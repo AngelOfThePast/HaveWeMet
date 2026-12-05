@@ -23,6 +23,13 @@ public static class Helper
     private const float ComboChromeWidth = 84f;
     private const float RowComboMaxShare = 0.6f;
     private const float StandaloneComboMaxShare = 0.9f;
+    private const int DefaultComboWidth = 100;
+    private const int SummaryNameCount = 2;
+    private const string NothingCheckedText = "None";
+    private const string CheckComboPopupId = "##CheckComboPopup";
+    private const float CheckComboPopupGap = 4f;
+    private const float ChevronHalfWidth = 4f;
+    private const float ChevronInset = 16f;
 
     /// <summary>
     /// An unformatted version for ImGui.TextColored
@@ -368,6 +375,111 @@ public static class Helper
     {
         using var grow = HoverGrow.BeginForItemWidth("Grow");
         return Gw.ComboBox(ref selected, labels);
+    }
+
+    public readonly record struct CheckOption(int Id, string Name);
+
+    public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null)
+    {
+        ImGuiHelpers.ScaledDummy(1f);
+        var rowMin = ImGui.GetCursorScreenPos();
+        var rowWidth = ImGui.GetContentRegionAvail().X;
+        var summary = CheckComboSummary(options, selectedIds);
+        var widthTexts = options.Select(option => option.Name).Append(summary).ToArray();
+
+        var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, true);
+
+        ImGui.PushID(title);
+        Gw.BeginRow(title, default, $"##{title}_CheckCombo");
+        var changed = DrawCheckComboField(summary, fieldWidth, options, selectedIds);
+        Gw.EndRow();
+        ImGui.PopID();
+
+        ShowRowHelp(title, rowMin, rowWidth, help);
+        return changed;
+    }
+
+    private static bool DrawCheckComboField(string summary, float fieldWidth, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds)
+    {
+        if (GlassButton($"{summary}##CheckComboField", fieldWidth / ImGuiHelpers.GlobalScale))
+            ImGui.OpenPopup(CheckComboPopupId);
+
+        var fieldMin = ImGui.GetItemRectMin();
+        var fieldMax = ImGui.GetItemRectMax();
+        DrawChevron(fieldMin, fieldMax);
+        PlaceCheckComboPopup(fieldMin, fieldMax);
+        return DrawCheckComboPopup(options, selectedIds);
+    }
+
+    private static void DrawChevron(Vector2 fieldMin, Vector2 fieldMax)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var halfWidth = ChevronHalfWidth * scale;
+        var centerX = fieldMax.X - (ChevronInset * scale);
+        var centerY = (fieldMin.Y + fieldMax.Y) * 0.5f;
+        var halfHeight = halfWidth * 0.5f;
+        ImGui.GetWindowDrawList().AddTriangleFilled(
+            new Vector2(centerX - halfWidth, centerY - halfHeight),
+            new Vector2(centerX + halfWidth, centerY - halfHeight),
+            new Vector2(centerX, centerY + halfHeight),
+            ImGui.GetColorU32(ImGuiCol.Text));
+    }
+
+    private static void PlaceCheckComboPopup(Vector2 fieldMin, Vector2 fieldMax)
+    {
+        var popupWidth = fieldMax.X - fieldMin.X;
+        var windowRight = ImGui.GetWindowPos().X + ImGui.GetWindowSize().X;
+        var popupLeft = Math.Min(fieldMin.X, windowRight - popupWidth);
+        var popupTop = fieldMax.Y + (CheckComboPopupGap * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextWindowPos(new Vector2(popupLeft, popupTop));
+        ImGui.SetNextWindowSize(new Vector2(popupWidth, 0f));
+    }
+
+    private static bool DrawCheckComboPopup(IReadOnlyList<CheckOption> options, ICollection<int> selectedIds)
+    {
+        using var clearBackground = ImRaii.PushColor(ImGuiCol.PopupBg, Vector4.Zero).Push(ImGuiCol.Border, Vector4.Zero);
+        using var noPadding = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        using var popup = ImRaii.Popup(CheckComboPopupId);
+        if (!popup.Success)
+            return false;
+
+        var changed = false;
+        if (Gw.BeginCard(0f, null))
+        {
+            foreach (var option in options)
+                changed |= DrawCheckOption(option, selectedIds);
+        }
+
+        Gw.EndCard();
+        return changed;
+    }
+
+    private static bool DrawCheckOption(CheckOption option, ICollection<int> selectedIds)
+    {
+        var isChecked = selectedIds.Contains(option.Id);
+        ImGui.PushID(option.Id);
+        var toggled = Gw.Checkbox(ref isChecked, option.Name);
+        ImGui.PopID();
+        if (!toggled)
+            return false;
+
+        if (isChecked)
+            selectedIds.Add(option.Id);
+        else
+            selectedIds.Remove(option.Id);
+
+        return true;
+    }
+
+    private static string CheckComboSummary(IReadOnlyList<CheckOption> options, ICollection<int> selectedIds)
+    {
+        var selectedNames = options.Where(option => selectedIds.Contains(option.Id)).Select(option => option.Name).ToList();
+        if (selectedNames.Count == 0)
+            return NothingCheckedText;
+
+        var shownNames = string.Join(", ", selectedNames.Take(SummaryNameCount));
+        var hiddenCount = selectedNames.Count - SummaryNameCount;
+        return hiddenCount > 0 ? $"{shownNames} +{hiddenCount}" : shownNames;
     }
 
     private static float ResolveComboWidth(string[] labels, int comboWidth, bool asRow)

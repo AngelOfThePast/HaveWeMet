@@ -1,9 +1,11 @@
-﻿namespace HaveWeMet.Models;
+﻿using System.Collections.Generic;
+
+namespace HaveWeMet.Models;
 
 public class TrackingLocationConfig
 {
     public bool AddPlayers = true;
     public bool AddEncounters = true;
     public bool TrackClears;
-    public int DefaultCategoryId;
+    public List<int> DefaultCategoryIds = [];
 }

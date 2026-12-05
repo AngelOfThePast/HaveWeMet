@@ -197,7 +197,7 @@ public class PlayerProcessService
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");
             var key = PlayerKeyBuilder.Build(toadPlayer.Name, toadPlayer.HomeWorld);
-            CreateNewPlayer(toadPlayer, key, isCurrent, enc.CategoryId, loc);
+            CreateNewPlayer(toadPlayer, key, isCurrent, enc.DefaultCategoryIds, loc);
             player = ServiceContext.PlayerDataService.GetPlayer(toadPlayer.ContentId, toadPlayer.Name, toadPlayer.HomeWorld);
             if (player != null)
             {
@@ -262,7 +262,7 @@ public class PlayerProcessService
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
 
-    private void CreateNewPlayer(PlayerData toadPlayer, string key, bool isCurrent, int categoryId, LocationData loc)
+    private void CreateNewPlayer(PlayerData toadPlayer, string key, bool isCurrent, IReadOnlyCollection<int> defaultCategoryIds, LocationData loc)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var player = new Player
@@ -272,7 +272,6 @@ public class PlayerProcessService
             ContentId = toadPlayer.ContentId,
             Name = toadPlayer.Name,
             WorldId = toadPlayer.HomeWorld,
-            PrimaryCategoryId = categoryId,
             FreeCompany = PlayerFCHelper.CheckFreeCompany(toadPlayer.CompanyTag, loc.InContent()),
             Customize = toadPlayer.Customize,
             LastTerritoryType = (ushort)(isCurrent ? loc.TerritoryId : 0),
@@ -285,6 +284,7 @@ public class PlayerProcessService
         };
 
         ServiceContext.PlayerDataService.AddPlayer(player);
+        PlayerCategoryService.AssignCategoriesToPlayer(player.Id, defaultCategoryIds);
         OnCurrentPlayerAdded?.Invoke(player);
     }
 

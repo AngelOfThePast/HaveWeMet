@@ -23,11 +23,11 @@ public class CategoryService : CacheService<Category>
         ReloadCategoryCache();
     }
 
-    public static int GetDefaultCategory(LocationData loc)
+    public static List<int> GetDefaultCategoryIds(LocationData loc)
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryService.GetDefaultCategory(): {loc.LocationType}");
+        Plugin.PluginLog.Verbose($"Entering CategoryService.GetDefaultCategoryIds(): {loc.LocationType}");
         var config = ServiceContext.ConfigService.GetConfig().GetTrackingLocationConfig(loc.LocationType);
-        return config.DefaultCategoryId != 0 ? config.DefaultCategoryId : 0;
+        return config.DefaultCategoryIds.ToList();
     }
 
     public Category? GetCategory(int id) =>

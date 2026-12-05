@@ -15,6 +15,8 @@ public class LocationComponent : ConfigViewComponent
     private const string DutiesTabLabel = "Duties";
     private const string FieldOpsTabLabel = "Field Ops";
     private const string FieldOpsTodoHeading = "To do";
+    private const string DefaultGroupsLabel = "Default Groups";
+    private const string DefaultGroupsHelp = "The groups new players from this source are placed in.";
 
     private static readonly string[] FieldOpsTodos =
     [
@@ -28,13 +30,13 @@ public class LocationComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        var categoryNames = ServiceContext.CategoryService.GetCategoryNames();
+        var groupOptions = BuildGroupOptions();
 
         Tabs.Draw(
         [
-            new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, categoryNames)),
-            new PillTab(DutiesTabLabel, () => DrawLocationTab(Config.Content, categoryNames)),
-            new PillTab(Language.HighEndContent, () => DrawLocationTab(Config.HighEndContent, categoryNames)),
+            new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, groupOptions)),
+            new PillTab(DutiesTabLabel, () => DrawLocationTab(Config.Content, groupOptions)),
+            new PillTab(Language.HighEndContent, () => DrawLocationTab(Config.HighEndContent, groupOptions)),
             new PillTab(FieldOpsTabLabel, DrawFieldOpsTab),
         ]);
     }
@@ -58,7 +60,7 @@ public class LocationComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
-    private void DrawLocationTab(TrackingLocationConfig trackingLocationConfig, IReadOnlyCollection<string> categoryNames)
+    private void DrawLocationTab(TrackingLocationConfig trackingLocationConfig, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         ImGuiHelpers.ScaledDummy(1f);
         var addPlayers = trackingLocationConfig.AddPlayers;
@@ -78,28 +80,20 @@ public class LocationComponent : ConfigViewComponent
         if (ReferenceEquals(trackingLocationConfig, Config.Content))
             DrawTrackClearsCheckbox(trackingLocationConfig);
 
-        var disableCategoryBox = categoryNames.Count == 1;
-        using (ImRaii.Disabled(disableCategoryBox))
-        {
-            var selectedCategoryIndex = 0;
-            var categoryName = ServiceContext.CategoryService.GetCategory(trackingLocationConfig.DefaultCategoryId)?.Name;
-            if (!string.IsNullOrEmpty(categoryName))
-                selectedCategoryIndex = categoryNames.ToList().IndexOf(categoryName);
+        DrawDefaultGroups(trackingLocationConfig, groupOptions);
+    }
 
-            if (Helper.Combo(Language.DefaultCategory, ref selectedCategoryIndex, categoryNames))
-            {
-                var category = ServiceContext.CategoryService.GetCategoryByName(categoryNames.ElementAt(selectedCategoryIndex));
-                if (category?.Id != null)
-                {
-                    trackingLocationConfig.DefaultCategoryId = category.Id;
-                    ServiceContext.ConfigService.SaveConfig(Config);
-                }
-                else if (selectedCategoryIndex == 0)
-                {
-                    trackingLocationConfig.DefaultCategoryId = 0;
-                    ServiceContext.ConfigService.SaveConfig(Config);
-                }
-            }
+    private void DrawDefaultGroups(TrackingLocationConfig trackingLocationConfig, IReadOnlyList<Helper.CheckOption> groupOptions)
+    {
+        using (ImRaii.Disabled(groupOptions.Count == 0))
+        {
+            if (Helper.CheckCombo(DefaultGroupsLabel, groupOptions, trackingLocationConfig.DefaultCategoryIds, DefaultGroupsHelp))
+                ServiceContext.ConfigService.SaveConfig(Config);
         }
     }
+
+    private static List<Helper.CheckOption> BuildGroupOptions() =>
+        ServiceContext.CategoryService.GetCategories()
+            .Select(category => new Helper.CheckOption(category.Id, category.Name))
+            .ToList();
 }
