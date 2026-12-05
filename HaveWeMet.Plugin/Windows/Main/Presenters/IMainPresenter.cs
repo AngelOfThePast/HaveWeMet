@@ -1,0 +1,46 @@
+﻿using System.Collections.Generic;
+using HaveWeMet.Models;
+using HaveWeMet.Windows.Config.Components;
+using HaveWeMet.Windows.ViewModels;
+
+namespace HaveWeMet.Windows.Main.Presenters;
+
+public interface IMainPresenter
+{
+    SettingsComponent Settings { get; }
+
+    PlayerView? GetSelectedPlayer();
+
+    void ClosePlayer();
+
+    bool IsPlayerLoading();
+
+    int GetPlayersCount();
+
+    List<Player> GetPlayers(int displayStart, int displayEnd);
+
+    void TogglePanel(PanelType panelType);
+
+    void HidePanel();
+
+    void SelectPlayer(Player player);
+    int SelectedEncounterId { get; }
+    void OpenPlayer(Player player);
+    void OpenPlayerInList(Player player, PlayerListFilter listFilter);
+    int? ConsumeScrollTargetIndex();
+    void ShowListingPlayers();
+    void RestoreListFilter();
+    void OpenPlayerFromEncounter(Player player);
+    void OpenEncounter(int encounterId);
+    void OpenEncounterFromPlayer(int encounterId);
+    bool CanReturnToPlayer { get; }
+    bool CanReturnToEncounter { get; }
+    void ReturnToPlayer();
+    void ReturnToEncounter();
+
+    void ShowPanel(PanelType panelType);
+
+    void ClearCache();
+
+    void OpenConfig(ConfigMenuOption configMenuOption);
+}

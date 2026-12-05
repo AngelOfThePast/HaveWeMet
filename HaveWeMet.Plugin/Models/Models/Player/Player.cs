@@ -1,0 +1,161 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Dalamud.Interface;
+using Dalamud.Interface.Colors;
+using Dapper.Contrib.Extensions;
+using HaveWeMet.Models.Structs;
+using HaveWeMet.Resource;
+
+namespace HaveWeMet.Models;
+
+using System.Linq;
+
+public class Player : IComparable<Player>, IEquatable<Player>
+{
+    public int Id { get; set; }
+
+    public long Created { get; set; }
+
+    public long Updated { get; set; }
+
+    public long LastAlertSent { get; set; }
+
+    public long FirstSeen { get; set; }
+
+    public long LastSeen { get; set; }
+
+    public byte[]? Customize { get; set; }
+
+    public int SeenCount { get; set; }
+
+    public KeyValuePair<FreeCompanyState, string> FreeCompany { get; set; } = new(FreeCompanyState.Unknown, string.Empty);
+
+    public string Key { get; set; } = string.Empty;
+
+    public string Name { get; set; } = string.Empty;
+
+    public string Notes { get; set; } = string.Empty;
+
+    public uint EntityId { get; set; }
+
+    public uint WorldId { get; set; }
+
+    public uint LastTerritoryType { get; set; }
+
+    public ulong ContentId { get; set; }
+
+    [Write(false)]
+    public int PrimaryCategoryId { get; set; }
+
+    [Write(false)]
+    public bool IsCurrent { get; set; }
+
+    [Write(false)]
+    public bool IsRecent { get; set; }
+
+    [Write(false)]
+    public int OpenPlayerEncounterId { get; set; }
+
+    [Write(false)]
+    public string[] PreviousNames { get; set; } = [];
+
+    [Write(false)]
+    public string[] PreviousWorlds { get; set; } = [];
+
+    [Write(false)]
+    public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Player);
+
+    [Write(false)]
+    public List<Tag> AssignedTags { get; set; } = [];
+
+    [Write(false)]
+    public List<Category> AssignedCategories { get; set; } = [];
+
+    [Write(false)]
+    public Vector4 PlayerListNameColor { get; set; } = ImGuiColors.DalamudWhite;
+
+    [Write(false)]
+    public string PlayerListIconString { get; set; } = FontAwesomeIcon.User.ToIconString();
+
+    public override int GetHashCode() => Key.GetHashCode();
+
+    public int CompareTo(Player? other)
+    {
+        if (other is null)
+            return -1;
+
+        return string.Compare(Name, other.Name, StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    public bool Equals(Player? other)
+    {
+        if (other is null)
+            return false;
+
+        return GetHashCode() == other.GetHashCode();
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is not Player player)
+            return false;
+
+        return GetHashCode() == player.GetHashCode();
+    }
+
+    public List<PlayerConfig> GetCategoryPlayerConfigs() => AssignedCategories.OrderBy(cat => cat.Rank).Select(cat => cat.PlayerConfig).ToList();
+
+    public string WorldName()
+    {
+        return Sheets.GetWorldNameById(WorldId);
+    }
+
+    public string DataCenterName()
+    {
+        return Sheets.GetDataCenterNameByWorldId(WorldId);
+    }
+
+    public string FullyQualifiedName()
+    {
+        return $"{Name}@{WorldName()} (#{Id})";
+    }
+
+    public string RaceName()
+    {
+        var customizeArr = Customize;
+        if (customizeArr is { Length: > 0 })
+        {
+            var customize = CharaCustomizeData.MapCustomizeData(customizeArr);
+            var gender = customize.Gender;
+            return gender switch
+            {
+                0 => Sheets.Races[customize.Race].MasculineName,
+                1 => Sheets.Races[customize.Race].FeminineName,
+                _ => string.Empty
+            };
+        }
+
+        return string.Empty;
+    }
+
+    public string GenderName()
+    {
+        var customizeArr = Customize;
+        if (customizeArr is { Length: > 0 })
+        {
+            var customize = CharaCustomizeData.MapCustomizeData(customizeArr);
+            var gender = customize.Gender;
+            return gender switch
+            {
+                0 => Language.Male,
+                1 => Language.Female,
+                _ => string.Empty
+            };
+        }
+
+        return string.Empty;
+    }
+
+
+}

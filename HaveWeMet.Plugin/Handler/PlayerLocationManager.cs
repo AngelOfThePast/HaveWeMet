@@ -1,0 +1,109 @@
+﻿using System;
+using System.Collections.Generic;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.DutyState;
+using HaveWeMet.Data;
+using HaveWeMet.Domain;
+
+namespace HaveWeMet.Handler;
+
+/// <summary>
+/// Manages player locations based on territory changes and game data.
+/// Provides events for location start and end points.
+/// </summary>
+public class PlayerLocationManager
+{
+    private uint CurrentTerritoryType;
+
+    public delegate void LocationDelegate(LocationData toadLocation);
+
+    public event LocationDelegate? OnLocationStarted;
+    public event LocationDelegate? OnLocationEnded;
+
+    /// <summary>
+    /// Starts the location manager and begins processing territory changes.
+    /// </summary>
+    public void Start()
+    {
+        Plugin.ClientStateHandler.TerritoryChanged += ProcessTerritoryChange;
+        Plugin.ClientStateHandler.Logout += OnLogout;
+        Plugin.DutyState.DutyCompleted += OnDutyCompleted;
+        if (Plugin.ClientStateHandler.IsLoggedIn)
+            ProcessTerritoryChange(Plugin.ClientStateHandler.TerritoryType);
+    }
+
+    /// <summary>
+    /// Retrieves the current location based on the territory type.
+    /// </summary>
+    /// <returns>The current location as a <see cref="LocationData" />.</returns>
+    public LocationData? GetCurrentLocation() =>
+        Sheets.Locations.GetValueOrDefault(CurrentTerritoryType);
+
+    /// <summary>
+    /// Disposes the location manager and stops processing territory changes.
+    /// </summary>
+    public void Dispose()
+    {
+        Plugin.ClientStateHandler.TerritoryChanged -= ProcessTerritoryChange;
+        Plugin.ClientStateHandler.Logout -= OnLogout;
+        Plugin.DutyState.DutyCompleted -= OnDutyCompleted;
+        OnLocationStarted = null;
+        OnLocationEnded = null;
+    }
+
+    private void ProcessTerritoryChange(uint newTerritoryType)
+    {
+        EndLocation(CurrentTerritoryType);
+        StartLocation(newTerritoryType);
+        CurrentTerritoryType = newTerritoryType;
+    }
+
+    private void EndLocation(uint territoryType)
+    {
+        if (territoryType == 0 || !Sheets.Locations.TryGetValue(territoryType, out var location))
+            return;
+
+        SafeAction.Run(() => OnLocationEnded?.Invoke(location), $"Failed to end location {territoryType}.");
+    }
+
+    private void StartLocation(uint territoryType)
+    {
+        if (territoryType == 0)
+            return;
+
+        if (!Sheets.Locations.TryGetValue(territoryType, out var location))
+        {
+            Plugin.PluginLog.Warning($"[Tracking] Territory {territoryType} is not in the location sheet, so no encounter was started.");
+            return;
+        }
+
+        Plugin.PluginLog.Information($"[Tracking] Location started: territory {territoryType} ({location.LocationType}).");
+        SafeAction.Run(() => OnLocationStarted?.Invoke(location), $"Failed to start location {territoryType}.");
+    }
+
+    private void OnDutyCompleted(IDutyStateEventArgs args)
+    {
+        SafeAction.Run(MarkClearUnlessReplay, "Failed to record duty clear.");
+    }
+
+    private static void MarkClearUnlessReplay()
+    {
+        Plugin.PluginLog.Information("[Clears] DutyCompleted event received from Dalamud.");
+
+        if (IsReplayPlaying())
+        {
+            Plugin.PluginLog.Information("[Clears] Ignored because a Duty Recorder replay is playing.");
+            return;
+        }
+
+        ServiceContext.EncounterService.MarkCurrentEncounterCleared();
+    }
+
+    private static bool IsReplayPlaying() => Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback);
+
+    private void OnLogout(int type, int code)
+    {
+        OnLocationEnded?.Invoke(Sheets.Locations[CurrentTerritoryType]);
+        ProcessTerritoryChange(0);
+    }
+}

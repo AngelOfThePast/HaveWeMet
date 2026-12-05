@@ -1,0 +1,63 @@
+﻿using System;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
+using Glasswork.Backend;
+using HaveWeMet.Models;
+using HaveWeMet.Windows.Components;
+
+namespace HaveWeMet.Windows.Main.Components;
+
+public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSettingsToggled) : ViewComponent
+{
+    private const string PlayersTooltip = "Players";
+    private const string EncountersTooltip = "Encounters";
+    private const string SettingsTooltip = "Settings";
+    private const float DefaultButtonWidth = 34f;
+
+    private float ButtonWidth;
+
+    public override void Draw()
+    {
+        using var rail = ImRaii.Child("###SideRail", new Vector2(PlayerListLayout.RailWidth * ImGuiHelpers.GlobalScale, 0), false);
+        if (!rail.Success)
+            return;
+
+        DrawModeButton(MainListMode.Players, FontAwesomeIcon.Users, PlayersTooltip);
+        DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, EncountersTooltip);
+        DrawSettingsButton();
+    }
+
+    private bool IsSettingsOpen => Config.PanelType == PanelType.Settings;
+
+    private void DrawModeButton(MainListMode mode, FontAwesomeIcon icon, string tooltip)
+    {
+        var isActive = !IsSettingsOpen && Config.MainListMode == mode;
+        CenterInRail();
+        if (Gw.IconButton(icon.ToIconString(), StyleFor(isActive), ButtonSize.Regular, tooltip))
+            onModeSelected(mode);
+
+        ButtonWidth = ImGui.GetItemRectSize().X;
+    }
+
+    private void DrawSettingsButton()
+    {
+        CenterInRail();
+        if (Gw.IconButton(FontAwesomeIcon.Cog.ToIconString(), StyleFor(IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
+            onSettingsToggled();
+
+        ButtonWidth = ImGui.GetItemRectSize().X;
+    }
+
+    private void CenterInRail()
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var width = ButtonWidth > 0f ? ButtonWidth : DefaultButtonWidth * scale;
+        var offset = Math.Max((PlayerListLayout.RailWidth * scale - width) / 2f, 0f);
+        ImGui.SetCursorPosX(offset);
+    }
+
+    private static ButtonStyle StyleFor(bool isActive) => isActive ? ButtonStyle.Prominent : ButtonStyle.Default;
+}

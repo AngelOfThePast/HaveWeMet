@@ -1,0 +1,12 @@
+namespace HaveWeMet.Infrastructure;
+
+public class EncounterListRow
+{
+    public int id { get; set; }
+
+    public long created { get; set; }
+
+    public long territory_type_id { get; set; }
+
+    public int cleared { get; set; }
+}
