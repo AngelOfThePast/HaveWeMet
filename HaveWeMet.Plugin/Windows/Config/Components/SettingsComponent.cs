@@ -1,0 +1,164 @@
+﻿using System;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
+using HaveWeMet.Domain;
+using HaveWeMet.Models;
+using HaveWeMet.Windows.Components;
+
+namespace HaveWeMet.Windows.Config.Components;
+
+public class SettingsComponent : IDisposable
+{
+    private const float NavigationWidth = 205f;
+    private const string IconsTabLabel = "Icons";
+    private const string TagsTabLabel = "Tags";
+    private const string GroupsTabLabel = "Groups";
+
+    private static readonly ConfigMenuOption[] MenuOptions =
+    [
+        ConfigMenuOption.Window,
+        ConfigMenuOption.ContextMenu,
+        ConfigMenuOption.PlayerIdentifiers,
+        ConfigMenuOption.PlayerDefaults,
+        ConfigMenuOption.Locations,
+        ConfigMenuOption.SocialLists,
+        ConfigMenuOption.Data,
+    ];
+
+    private readonly PillTabs IdentifierTabs = new("PlayerIdentifierTabs");
+
+    private readonly PluginConfig Config = ServiceContext.ConfigService.GetConfig();
+    private readonly WindowComponent WindowComponent = new();
+    private readonly ContextMenuComponent ContextMenuComponent = new();
+    private readonly IconComponent IconComponent = new();
+    private readonly TagComponent TagComponent = new();
+    private readonly PlayerDefaultsComponent PlayerDefaultsComponent = new();
+    private readonly CategoryComponent CategoryComponent = new();
+    private readonly LocationComponent LocationComponent = new();
+    private readonly SocialListComponent SocialListComponent = new();
+    private readonly BackupComponent BackupComponent = new();
+    private readonly DataComponent DataComponent = new();
+    private bool IsLanguageChanged = true;
+
+    public SettingsComponent()
+    {
+        BackupComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        CategoryComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        ContextMenuComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        ContextMenuComponent.UpdateContextMenu += () => OnContextMenuUpdated?.Invoke();
+        IconComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        PlayerDefaultsComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        TagComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        LocationComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        SocialListComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        WindowComponent.WindowConfigComponent_WindowConfigChanged += () => OnWindowConfigChanged?.Invoke();
+        WindowComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        DataComponent.DrawBackupsTab = BackupComponent.Draw;
+        Plugin.PluginInterface.LanguageChanged += OnLanguageChanged;
+    }
+
+    public delegate void WindowConfigChangedDelegate();
+    public delegate void PlayerConfigChangedDelegate();
+    public delegate void ContextMenuUpdatedDelegate();
+
+    public event WindowConfigChangedDelegate? OnWindowConfigChanged;
+    public event PlayerConfigChangedDelegate? OnPlayerConfigChanged;
+    public event ContextMenuUpdatedDelegate? OnContextMenuUpdated;
+
+    public void Select(ConfigMenuOption option)
+    {
+        Config.SelectedConfigOption = MapLegacyOption(option);
+        ServiceContext.ConfigService.SaveConfig(Config);
+    }
+
+    public void DrawNavigation()
+    {
+        using var child = ImRaii.Child("###Settings_Navigation", new Vector2(NavigationWidth * ImGuiHelpers.GlobalScale, 0), true);
+        if (!child.Success)
+            return;
+
+        foreach (var option in MenuOptions)
+        {
+            if (ImGui.Selectable(Utils.GetLoc(option.ToString()), SelectedOption == option))
+                Select(option);
+        }
+    }
+
+    public void DrawPage()
+    {
+        RefreshSizesAfterLanguageChange();
+
+        using var child = ImRaii.Child("###Settings_Page", new Vector2(-1, 0), false);
+        if (!child.Success)
+            return;
+
+        switch (SelectedOption)
+        {
+            case ConfigMenuOption.Window:
+                WindowComponent.Draw();
+                break;
+            case ConfigMenuOption.ContextMenu:
+                ContextMenuComponent.Draw();
+                break;
+            case ConfigMenuOption.PlayerIdentifiers:
+                DrawPlayerIdentifiers();
+                break;
+            case ConfigMenuOption.PlayerDefaults:
+                PlayerDefaultsComponent.Draw();
+                break;
+            case ConfigMenuOption.Locations:
+                LocationComponent.Draw();
+                break;
+            case ConfigMenuOption.SocialLists:
+                SocialListComponent.Draw();
+                break;
+            case ConfigMenuOption.Data:
+                DataComponent.Draw();
+                break;
+        }
+    }
+
+    public void Dispose()
+    {
+        Plugin.PluginInterface.LanguageChanged -= OnLanguageChanged;
+        CategoryComponent.Dispose();
+        PlayerDefaultsComponent.Dispose();
+        TagComponent.Dispose();
+        LocationComponent.Dispose();
+        SocialListComponent.Dispose();
+        BackupComponent.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    private void OnLanguageChanged(string languageCode) => IsLanguageChanged = true;
+
+    private void RefreshSizesAfterLanguageChange()
+    {
+        if (!IsLanguageChanged)
+            return;
+
+        IsLanguageChanged = false;
+        BackupComponent.CalcSize();
+    }
+
+    private void DrawPlayerIdentifiers()
+    {
+        IdentifierTabs.Draw(
+        [
+            new PillTab(GroupsTabLabel, CategoryComponent.Draw),
+            new PillTab(TagsTabLabel, TagComponent.Draw),
+            new PillTab(IconsTabLabel, IconComponent.Draw),
+        ]);
+    }
+
+    private static ConfigMenuOption MapLegacyOption(ConfigMenuOption option) => option switch
+    {
+        ConfigMenuOption.Icons or ConfigMenuOption.Tags or ConfigMenuOption.Categories => ConfigMenuOption.PlayerIdentifiers,
+        ConfigMenuOption.Backups => ConfigMenuOption.Data,
+        _ => option,
+    };
+
+    private ConfigMenuOption SelectedOption => Enum.IsDefined(Config.SelectedConfigOption) ? MapLegacyOption(Config.SelectedConfigOption) : ConfigMenuOption.Window;
+}

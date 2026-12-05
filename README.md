@@ -1,20 +1,16 @@
-# PlayerTrack
-Keep track of players you meet.
+# Have We Met?
+Remember who you've played with.
 
 ## Description
-PlayerTrack helps you keep a record of who you meet and the content you played together. 
-Organize players into categories, keep notes, and track them across name/world changes. 
-Customization options include colors, icons, nameplates, and alerts.
+Have We Met? is a Dalamud plugin for Final Fantasy XIV. It keeps a record of the players you meet:
+who they were, what they were like, and what you did together (clears, duties, parties).
+Add notes, sort players into groups, and follow them across name and world changes.
+Colors, icons, nameplates and alerts are all customizable.
 
 ## How to Use
 - Install through XIVLauncher/Dalamud.
-- Use `/ptrack` to open the main window.
-- Use `/ptrackconfig` to open settings.
+- Use `/havewemet` or `/hwm` to open the window. Settings are inside the same window.
 
-## Libraries Used
-- [AutoMapper](https://github.com/AutoMapper/AutoMapper)
-- [Dapper](https://github.com/DapperLib/Dapper)
-- [FlexConfig](https://github.com/kalilistic/FlexConfig)
-- [FluentDapperLite](https://github.com/kalilistic/FluentDapperLite)
-- [FluentMigrator](https://github.com/fluentmigrator/fluentmigrator)
-- [SQLite](https://github.com/sqlite/sqlite)
+## Credits
+Started as a fork of [PlayerTrack](https://github.com/Infiziert90/PlayerTrack) by Infi and kalilistic.
+Released under the MIT License. See `LICENSE` and `THIRD-PARTY-NOTICES.md`.

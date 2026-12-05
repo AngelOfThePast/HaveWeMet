@@ -1,0 +1,287 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
+using HaveWeMet.Data;
+using HaveWeMet.Domain;
+using HaveWeMet.Resource;
+using HaveWeMet.Windows.Components;
+using HaveWeMet.Windows.Helpers;
+using HaveWeMet.Windows.Main.Presenters;
+using HaveWeMet.Windows.ViewModels;
+
+namespace HaveWeMet.Windows.Main.Components;
+
+public class PlayerDutyComponent : ViewComponent
+{
+    private readonly record struct DutySummary(string Name, int Seen, int Clears);
+
+    private readonly record struct ListColumns(float SeenX, float ClearsX);
+
+    private const float CountColumnWidth = 55f;
+    private const float MinNameColumnWidth = 180f;
+    private const float AgoOffset = 150f;
+    private const float DurationOffset = 225f;
+    private const float JobOffset = 305f;
+
+    private readonly IMainPresenter Presenter;
+    private readonly bool IsHighEnd;
+    private readonly LocationType DutyType;
+    private readonly string IdPrefix;
+
+    private int LastPlayerId = -1;
+    private string? OpenedDuty;
+    private int SummarizedEncounterCount = -1;
+    private List<DutySummary> Summaries = [];
+
+    public PlayerDutyComponent(IMainPresenter presenter, bool highEnd)
+    {
+        Presenter = presenter;
+        IsHighEnd = highEnd;
+        DutyType = highEnd ? LocationType.HighEndContent : LocationType.Content;
+        IdPrefix = highEnd ? "HighEnd" : "Regular";
+    }
+
+    private bool ShowClears => IsHighEnd || ServiceContext.ConfigService.GetConfig().Content.TrackClears;
+
+    public override void Draw()
+    {
+        var player = Presenter.GetSelectedPlayer();
+        if (player == null)
+            return;
+
+        ResetWhenPlayerChanged(player);
+
+        using var child = ImRaii.Child($"###PlayerDuty_{IdPrefix}", new Vector2(-1, 0), false);
+        if (!child.Success)
+            return;
+
+        SummarizeDuties(player);
+
+        if (OpenedDuty == null)
+            DrawDutyList();
+        else
+            DrawDutyDetails(player);
+    }
+
+    private void ResetWhenPlayerChanged(PlayerView player)
+    {
+        if (player.Id == LastPlayerId)
+            return;
+
+        LastPlayerId = player.Id;
+        OpenedDuty = null;
+        RebuildSummaries();
+    }
+
+    private void RebuildSummaries() => SummarizedEncounterCount = -1;
+
+    private void SummarizeDuties(PlayerView player)
+    {
+        if (SummarizedEncounterCount == player.Encounters.Count)
+            return;
+
+        SummarizedEncounterCount = player.Encounters.Count;
+        Summaries = player.Encounters
+            .Where(encounter => encounter.LocationType == DutyType)
+            .GroupBy(encounter => encounter.LocationName)
+            .Select(group => new DutySummary(group.Key, group.Count(), group.Count(encounter => encounter.Cleared)))
+            .OrderByDescending(summary => summary.Seen)
+            .ThenBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private void DrawDutyList()
+    {
+        if (Summaries.Count == 0)
+        {
+            ImGui.TextUnformatted(Language.NoEncountersMessage);
+            return;
+        }
+
+        var columns = CalculateListColumns();
+        DrawListHeadings(columns);
+
+        for (var index = 0; index < Summaries.Count; index++)
+            DrawSummaryRow(index, columns);
+    }
+
+    private ListColumns CalculateListColumns()
+    {
+        var countWidth = CountColumnWidth * ImGuiHelpers.GlobalScale;
+        var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
+        var clearsX = rightEdge - countWidth;
+        var seenX = ShowClears ? clearsX - countWidth : clearsX;
+
+        seenX = Math.Max(seenX, MinNameColumnWidth * ImGuiHelpers.GlobalScale);
+        clearsX = Math.Max(clearsX, seenX + countWidth);
+        return new ListColumns(seenX, clearsX);
+    }
+
+    private void DrawListHeadings(ListColumns columns)
+    {
+        PanelText.Heading(Language.Location);
+        ImGui.SameLine(columns.SeenX);
+        PanelText.Heading(PanelLabels.Seen);
+
+        if (!ShowClears)
+            return;
+
+        ImGui.SameLine(columns.ClearsX);
+        PanelText.Heading(PanelLabels.Clears);
+    }
+
+    private void DrawSummaryRow(int index, ListColumns columns)
+    {
+        var summary = Summaries[index];
+        if (ImGui.Selectable($"{summary.Name}###DutyRow_{IdPrefix}_{index}", false))
+            OpenedDuty = summary.Name;
+
+        ImGui.SameLine(columns.SeenX);
+        ImGui.TextUnformatted(summary.Seen.ToString());
+
+        if (!ShowClears)
+            return;
+
+        ImGui.SameLine(columns.ClearsX);
+        ImGui.TextUnformatted(summary.Clears.ToString());
+    }
+
+    private void DrawDutyDetails(PlayerView player)
+    {
+        if (Helper.GlassButton(PanelLabels.Back))
+        {
+            OpenedDuty = null;
+            return;
+        }
+
+        ImGui.SameLine();
+        PanelText.Heading(OpenedDuty!);
+
+        var encounters = EncountersInOpenedDuty(player);
+        PanelText.SectionBreak();
+        DrawTotals(encounters);
+        ClassBreakdown.Draw(encounters.Select(encounter => encounter.JobId));
+        PanelText.SectionBreak();
+        DrawEncounterHeadings();
+        DrawEncounterRows(player, encounters);
+    }
+
+    private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player) => player.Encounters
+        .Where(encounter => encounter.LocationType == DutyType && encounter.LocationName == OpenedDuty)
+        .OrderByDescending(encounter => encounter.CreatedAt)
+        .ToList();
+
+    private void DrawTotals(List<PlayerEncounterView> encounters)
+    {
+        PanelText.LabelValue(PanelLabels.TotalSeen, encounters.Count.ToString());
+
+        if (ShowClears)
+            PanelText.LabelValue(PanelLabels.TotalClears, encounters.Count(encounter => encounter.Cleared).ToString());
+    }
+
+    private static void DrawEncounterHeadings()
+    {
+        PanelText.Heading(PanelLabels.Date);
+        ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
+        PanelText.Heading(PanelLabels.TimeAgo);
+        ImGuiHelpers.ScaledRelativeSameLine(DurationOffset);
+        PanelText.Heading(Language.Duration);
+        ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
+        PanelText.Heading(Language.Job);
+    }
+
+    private void DrawEncounterRows(PlayerView player, List<PlayerEncounterView> encounters)
+    {
+        var inProgressEncounterId = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
+
+        foreach (var encounter in encounters)
+        {
+            DrawEncounterRow(encounter);
+            DrawEncounterMenu(player, encounter, encounter.EncounterId == inProgressEncounterId);
+        }
+    }
+
+    private void DrawEncounterRow(PlayerEncounterView encounter)
+    {
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, PanelText.ClearedColor, ShowClears && encounter.Cleared);
+
+        if (ImGui.Selectable($"{encounter.DateTimeText}###EncounterRow_{IdPrefix}_{encounter.Id}", false))
+            Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
+
+        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
+            ImGui.OpenPopup(MenuId(encounter));
+
+        ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
+        ImGui.TextUnformatted(EncounterFormat.HoursAgo(encounter.CreatedAt));
+        ImGuiHelpers.ScaledRelativeSameLine(DurationOffset);
+        ImGui.TextUnformatted(encounter.Duration);
+        ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
+        ImGui.TextUnformatted(encounter.Job);
+    }
+
+    private string MenuId(PlayerEncounterView encounter) => $"###EncounterPopup_{IdPrefix}_{encounter.Id}";
+
+    private void DrawEncounterMenu(PlayerView player, PlayerEncounterView encounter, bool isInProgress)
+    {
+        using var popup = ImRaii.Popup(MenuId(encounter));
+        if (!popup.Success)
+            return;
+
+        if (ShowClears)
+        {
+            DrawClearedToggle(player, encounter, isInProgress);
+            ImGui.Separator();
+        }
+
+        if (ImGui.MenuItem(PanelLabels.DeleteForThisPlayer))
+            DeleteForThisPlayer(player, encounter);
+
+        using var disabled = ImRaii.Disabled(isInProgress);
+        if (ImGui.MenuItem(PanelLabels.DeleteForEveryone))
+            DeleteForEveryone(player, encounter);
+    }
+
+    private void DrawClearedToggle(PlayerView player, PlayerEncounterView encounter, bool isInProgress)
+    {
+        using var disabled = ImRaii.Disabled(isInProgress);
+        var label = encounter.Cleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
+        if (ImGui.MenuItem(label))
+            SetCleared(player, encounter, !encounter.Cleared);
+    }
+
+    private void SetCleared(PlayerView player, PlayerEncounterView encounter, bool cleared)
+    {
+        if (!PlayerEncounterService.SetEncounterCleared(encounter.EncounterId, cleared))
+            return;
+
+        foreach (var playerEncounter in player.Encounters.Where(e => e.EncounterId == encounter.EncounterId))
+            playerEncounter.Cleared = cleared;
+
+        RebuildSummaries();
+    }
+
+    private void DeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter)
+    {
+        if (PlayerEncounterService.DeletePlayerEncounter(encounter.Id))
+            RemoveFromView(player, e => e.Id == encounter.Id);
+    }
+
+    private void DeleteForEveryone(PlayerView player, PlayerEncounterView encounter)
+    {
+        if (PlayerEncounterService.DeleteEncounterForEveryone(encounter.EncounterId))
+            RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
+    }
+
+    private void RemoveFromView(PlayerView player, Predicate<PlayerEncounterView> isDeleted)
+    {
+        ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
+        player.Encounters.RemoveAll(isDeleted);
+
+        if (EncountersInOpenedDuty(player).Count == 0)
+            OpenedDuty = null;
+    }
+}

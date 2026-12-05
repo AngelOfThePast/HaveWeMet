@@ -1,0 +1,23 @@
+﻿using Dapper.Contrib.Extensions;
+
+namespace HaveWeMet.Models;
+
+public class Encounter
+{
+    public int Id { get; set; }
+
+    public uint TerritoryTypeId { get; set; }
+
+    public long Ended { get; set; }
+    public bool Cleared { get; set; }
+
+    public long Created { get; set; }
+
+    public long Updated { get; set; }
+
+    [Write(false)] public bool SaveEncounter { get; set; }
+
+    [Write(false)] public bool SavePlayers { get; set; }
+
+    [Write(false)] public int CategoryId { get; set; }
+}

@@ -1,0 +1,25 @@
+using System;
+using System.Linq;
+using Glasswork;
+
+namespace HaveWeMet.Windows;
+
+public static class GlassThemes
+{
+    private const string LightSuffix = "-light";
+    private const char NameSeparator = '-';
+
+    public static readonly string[] Families = Look.BuiltInNames
+        .ToArray()
+        .Where(name => !name.EndsWith(LightSuffix, StringComparison.Ordinal))
+        .ToArray();
+
+    public static readonly string[] FamilyLabels = Families.Select(ToLabel).ToArray();
+
+    public static string NameOf(string family, bool isLight) => isLight ? family + LightSuffix : family;
+
+    public static int IndexOf(string family) => Math.Max(0, Array.IndexOf(Families, family));
+
+    private static string ToLabel(string family) =>
+        string.Join(' ', family.Split(NameSeparator).Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+}

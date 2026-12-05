@@ -1,0 +1,18 @@
+{
+  "Author": "Your name",
+  "Name": "GlassDemo",
+  "InternalName": "GlassDemo",
+  "Punchline": "A Dalamud plugin built on Glasswork.",
+  "Description": "A window with glass behind it and Glasswork's drop-in widgets in front of it. Type /glassdemo.",
+  "RepoUrl": "https://github.com/your-name/GlassDemo",
+  "ApplicableVersion": "any",
+  "Tags": [ "ui" ],
+  "DalamudApiLevel": 15,
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "CanUnloadAsync": false,
+  "LoadPriority": 0,
+  "AcceptsFeedback": false,
+  "ImageUrls": [],
+  "IconUrl": null
+}

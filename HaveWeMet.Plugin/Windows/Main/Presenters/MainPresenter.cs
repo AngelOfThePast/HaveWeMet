@@ -1,0 +1,468 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using HaveWeMet.Data;
+using HaveWeMet.Domain;
+using HaveWeMet.Models;
+using HaveWeMet.Windows.Config.Components;
+using HaveWeMet.Windows.Main.Components;
+using HaveWeMet.Windows.Main.Views;
+using HaveWeMet.Windows.ViewModels;
+using HaveWeMet.Windows.ViewModels.Mappers;
+
+namespace HaveWeMet.Windows.Main.Presenters;
+
+public class MainPresenter : IMainPresenter
+{
+    private const int CacheChunkSize = 100;
+    private const long CacheTtl = 600000;
+    private const int OneSecond = 1000;
+
+    private readonly PluginConfig Config;
+    private readonly Dictionary<int, List<Player>> PlayerCache = new();
+    private readonly Dictionary<string, int> PlayerCountCache = new();
+    private PlayerView? SelectedPlayer;
+    private bool IsPlayerStillLoading;
+    private PlayerComponent PlayerComponent = null!;
+    private AddPlayerComponent AddPlayerComponent = null!;
+    private bool IsPlayerCacheStale;
+    private bool IsPlayerCountCacheStale;
+    private long PlayerCacheLastUpdated;
+    private long PlayerCountCacheLastUpdated;
+    private string LastSearchInput = string.Empty;
+
+    private long LastCacheClear = Environment.TickCount64;
+    private long LastDelayedCacheClear = Environment.TickCount64;
+    private bool PlayerCacheDelayedClear;
+
+    public MainPresenter()
+    {
+        Config = ServiceContext.ConfigService.GetConfig();
+        BuildComponents();
+        BuildViews();
+    }
+
+    public SettingsComponent Settings { get; private set; } = null!;
+
+    public Combined Combined { get; set; } = null!;
+
+    public PanelView PanelView { get; set; } = null!;
+
+    public PlayerList PlayerList { get; set; } = null!;
+
+    public PlayerView? GetSelectedPlayer() => SelectedPlayer;
+
+    public void ClosePlayer()
+    {
+        SelectedPlayer = null;
+        IsPlayerStillLoading = false;
+        IsEncounterFromPlayer = false;
+        ReturnEncounterId = null;
+        Config.PanelType = PanelType.None;
+    }
+
+    public bool IsPlayerLoading() => IsPlayerStillLoading;
+
+    public bool CanReturnToPlayer => IsEncounterFromPlayer && SelectedPlayer != null;
+
+    public bool CanReturnToEncounter => ReturnEncounterId != null;
+
+    public int GetPlayersCount()
+    {
+        CheckDelayedCacheClear();
+        InvalidateCacheIfStale(PlayerCountCache, ref PlayerCountCacheLastUpdated, ref IsPlayerCountCacheStale);
+        InvalidateCacheIfSearchChanged();
+
+        var filter = Config.PlayerListFilter;
+        var cacheKey = string.IsNullOrEmpty(Config.SearchInput) ?
+            filter.ToString() :
+            $"{filter}_{Config.SearchInput}_{Config.SearchType}";
+
+        if (PlayerCountCache.TryGetValue(cacheKey, out var cachedCount))
+            return cachedCount;
+
+        int count;
+        if (string.IsNullOrEmpty(Config.SearchInput))
+        {
+            count = Config.PlayerListFilter switch
+            {
+                PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(),
+                PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(),
+                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId),
+                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId),
+                PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.HighEnd),
+                PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Regular),
+                PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Cleared),
+                PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayersCount(),
+                PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(),
+                _ => 0,
+            };
+        }
+        else
+        {
+            count = Config.PlayerListFilter switch
+            {
+                PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(Config.SearchInput, Config.SearchType),
+                PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(Config.SearchInput, Config.SearchType),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(Config.SearchInput, Config.SearchType),
+                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.HighEnd, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Regular, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Cleared, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayersCount(Config.SearchInput, Config.SearchType),
+                PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(Config.SearchInput, Config.SearchType),
+                _ => 0,
+            };
+        }
+
+        PlayerCountCache[cacheKey] = count;
+        return count;
+    }
+
+    public List<Player> GetPlayersList(int start, int count)
+    {
+        if (string.IsNullOrEmpty(Config.SearchInput))
+        {
+            return Config.PlayerListFilter switch
+            {
+                PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count),
+                PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count),
+                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count),
+                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count),
+                PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.HighEnd, start, count),
+                PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Regular, start, count),
+                PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Cleared, start, count),
+                PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayers(start, count),
+                PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count),
+                _ => [],
+            };
+        }
+
+        return Config.PlayerListFilter switch
+        {
+            PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.HighEnd, start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Regular, start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Cleared, start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayers(start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count, Config.SearchInput, Config.SearchType),
+            _ => [],
+        };
+    }
+
+    public List<Player> GetPlayers(int displayStart, int displayEnd)
+    {
+        if (!PlayerSearchService.IsValidSearch(Config.SearchInput))
+            return []; // Return empty if the search input is invalid
+
+        InvalidateCacheIfStale(PlayerCache, ref PlayerCacheLastUpdated, ref IsPlayerCacheStale);
+        InvalidateCacheIfSearchChanged();
+
+        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        if (IsPlayerCacheStale && currentTime - PlayerCacheLastUpdated > CacheTtl)
+        {
+            PlayerCache.Clear();
+            IsPlayerCacheStale = false;
+            PlayerCacheLastUpdated = currentTime;
+        }
+
+        var playersCount = displayEnd - displayStart;
+        var players = new List<Player>(playersCount);
+
+        var startChunkIndex = displayStart / CacheChunkSize;
+        var endChunkIndex = (displayEnd - 1) / CacheChunkSize;
+
+        for (var chunkIndex = startChunkIndex; chunkIndex <= endChunkIndex; chunkIndex++)
+        {
+            if (!PlayerCache.TryGetValue(chunkIndex, out var cachedChunk))
+            {
+                var chunkStart = chunkIndex * CacheChunkSize;
+                var chunkEnd = Math.Min(chunkStart + CacheChunkSize, GetPlayersCount());
+                cachedChunk = GetPlayersList(chunkStart, chunkEnd - chunkStart);
+                PlayerCache[chunkIndex] = cachedChunk;
+            }
+
+            var relativeStart = Math.Max(displayStart - chunkIndex * CacheChunkSize, 0);
+            var relativeEnd = Math.Min(displayEnd - chunkIndex * CacheChunkSize, cachedChunk.Count);
+
+            for (var i = relativeStart; i < relativeEnd; i++)
+                players.Add(cachedChunk[i]);
+        }
+
+        return players;
+    }
+
+    public void ShowListingPlayers()
+    {
+        SetListMode(MainListMode.Players);
+        if (Config.PlayerListFilter != PlayerListFilter.SelectedPartyFinder)
+            FilterBeforeListing = Config.PlayerListFilter;
+
+        ShowPlayerListFilter(PlayerListFilter.SelectedPartyFinder);
+    }
+
+    public void RestoreListFilter()
+    {
+        if (Config.PlayerListFilter == PlayerListFilter.SelectedPartyFinder)
+            ShowPlayerListFilter(FilterBeforeListing);
+    }
+
+    public void OpenPlayerInList(Player player, PlayerListFilter listFilter)
+    {
+        SelectPlayer(player);
+        ShowPlayerListFilter(listFilter);
+        ScrollTargetPlayerId = player.Id;
+        ShowPanel(PanelType.Player);
+    }
+
+    public int? ConsumeScrollTargetIndex()
+    {
+        if (ScrollTargetPlayerId == null)
+            return null;
+
+        var targetPlayerId = ScrollTargetPlayerId.Value;
+        ScrollTargetPlayerId = null;
+        var index = GetPlayersList(0, GetPlayersCount()).FindIndex(player => player.Id == targetPlayerId);
+        return index >= 0 ? index : null;
+    }
+
+    public void OpenPlayer(Player player)
+    {
+        SelectPlayer(player);
+        ShowPanel(PanelType.Player);
+    }
+
+    public void OpenPlayerFromEncounter(Player player)
+    {
+        var encounterId = SelectedEncounterId;
+        OpenPlayer(player);
+        ReturnEncounterId = encounterId;
+    }
+
+    public void OpenEncounter(int encounterId)
+    {
+        IsEncounterFromPlayer = false;
+        ReturnEncounterId = null;
+        ShowEncounter(encounterId);
+    }
+
+    public void OpenEncounterFromPlayer(int encounterId)
+    {
+        var hasPlayer = SelectedPlayer != null;
+        ShowEncounter(encounterId);
+        IsEncounterFromPlayer = hasPlayer;
+    }
+
+    public void ReturnToPlayer()
+    {
+        SelectedEncounterId = 0;
+        SetListMode(MainListMode.Players);
+        ShowPanel(PanelType.Player);
+    }
+
+    public void ReturnToEncounter()
+    {
+        if (ReturnEncounterId is { } encounterId)
+            OpenEncounterFromPlayer(encounterId);
+    }
+
+    private void ShowEncounter(int encounterId)
+    {
+        SelectedEncounterId = encounterId;
+        if (SetListMode(MainListMode.Encounters))
+            SetEncounterFilterForType(encounterId);
+        PlayerComponent.EncounterPage.Open(encounterId);
+        ShowPanel(PanelType.Encounter);
+    }
+
+    public void TogglePanel(PanelType panelType) => CurrentPanelView().TogglePanel(panelType);
+
+    public void HidePanel() => CurrentPanelView().HidePanel();
+
+    public void ShowPanel(PanelType panelType) => CurrentPanelView().ShowPanel(panelType);
+
+    /// <summary>
+    /// Clears the cache and triggers a rebuild.
+    /// </summary>
+    /// <remarks>
+    /// Only allowed once every 1 second.
+    /// If the cooldown is active, any new clear request will be
+    /// pushed into a delayed pool which gets processed after 1 second
+    /// </remarks>
+    public void ClearCache()
+    {
+        if (Environment.TickCount64 < LastCacheClear)
+        {
+            PlayerCacheDelayedClear = true;
+            return;
+        }
+
+        LastCacheClear = Environment.TickCount64 + OneSecond;
+        LastDelayedCacheClear = Environment.TickCount64 + OneSecond;
+
+        IsPlayerCountCacheStale = true;
+        IsPlayerCacheStale = true;
+        PlayerCache.Clear();
+        PlayerCountCache.Clear();
+    }
+
+    public int SelectedEncounterId { get; private set; }
+
+    private int? ScrollTargetPlayerId;
+    private int? ReturnEncounterId;
+    private bool IsEncounterFromPlayer;
+    private PlayerListFilter FilterBeforeListing = PlayerListFilter.AllPlayers;
+
+    public void SelectPlayer(Player player)
+    {
+        IsPlayerStillLoading = true;
+
+        ReturnEncounterId = null;
+        SelectedEncounterId = 0;
+        SetListMode(MainListMode.Players);
+        PlayerComponent.RequestPlayersTab();
+
+        Task.Run(() => LoadPlayer(player));
+    }
+
+    private bool SetListMode(MainListMode mode)
+    {
+        if (Config.MainListMode == mode)
+            return false;
+
+        Config.MainListMode = mode;
+        if (mode == MainListMode.Players)
+            ShowPlayerListFilter(PlayerListFilter.AllPlayers);
+        else
+            SaveConfigAndClearCache();
+
+        return true;
+    }
+
+    private void ShowPlayerListFilter(PlayerListFilter listFilter)
+    {
+        Config.PlayerListFilter = listFilter;
+        Config.SearchInput = string.Empty;
+        ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
+        ServiceContext.PlayerCacheService.Resort();
+        SaveConfigAndClearCache();
+    }
+
+    private void SaveConfigAndClearCache()
+    {
+        ServiceContext.ConfigService.SaveConfig(Config);
+        ClearCache();
+    }
+
+    private void SetEncounterFilterForType(int encounterId)
+    {
+        var record = PlayerEncounterService.GetEncounter(encounterId);
+        if (record == null || !Sheets.Locations.TryGetValue(record.TerritoryTypeId, out var location))
+            return;
+
+        Config.EncounterFilter = location.LocationType == LocationType.HighEndContent
+            ? EncounterFilter.HighEndEncounters
+            : EncounterFilter.NormalEncounters;
+        ServiceContext.ConfigService.SaveConfig(Config);
+    }
+
+    public void OpenConfig(ConfigMenuOption configMenuOption)
+    {
+        Settings.Select(configMenuOption);
+        ShowPanel(PanelType.Settings);
+    }
+
+    public void ReloadPlayer()
+    {
+        Plugin.PluginLog.Verbose("Entering MainPresenter.ReloadPlayer()");
+        ClearCache();
+        if (SelectedPlayer == null)
+            return;
+
+        var player = ServiceContext.PlayerDataService.GetPlayer(SelectedPlayer.Id);
+        if (player == null)
+            return;
+
+        LoadPlayer(player);
+    }
+
+    private static void InvalidateCacheIfStale(IDictionary cache, ref long lastUpdated, ref bool isStale)
+    {
+        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        if (isStale && currentTime - lastUpdated > CacheTtl)
+        {
+            cache.Clear();
+            lastUpdated = currentTime;
+            isStale = false;
+        }
+    }
+
+    private void InvalidateCacheIfSearchChanged()
+    {
+        if (LastSearchInput != Config.SearchInput)
+        {
+            ClearCache();
+            LastSearchInput = Config.SearchInput;
+        }
+    }
+
+    private IViewWithPanel CurrentPanelView() => Config.IsWindowCombined ? Combined : PlayerList;
+
+    private void LoadPlayer(Player player)
+    {
+        SelectedPlayer = PlayerViewMapper.MapPlayer(player);
+        IsPlayerStillLoading = false;
+    }
+
+    private void BuildComponents()
+    {
+        PlayerComponent = new PlayerComponent(this);
+        AddPlayerComponent = new AddPlayerComponent();
+        Settings = new SettingsComponent();
+    }
+
+    private void BuildViews()
+    {
+        Combined = new Combined("Have We Met##Combined", Config, PlayerComponent, AddPlayerComponent, this)
+        {
+            IsOpen = Config is { IsWindowCombined: true, PreserveMainWindowState: true },
+        };
+        PanelView = new PanelView("Have We Met##PanelView", Config, PlayerComponent, AddPlayerComponent, this)
+        {
+            IsOpen = Config is { IsWindowCombined: false, PreserveMainWindowState: true },
+        };
+        PlayerList = new PlayerList("Have We Met##PlayerList", Config, this)
+        {
+            IsOpen = Config is { IsWindowCombined: false, PreserveMainWindowState: true },
+        };
+
+        PlayerList.OnOpenPanelView += () => PanelView.IsOpen = true;
+    }
+
+    /// <summary>
+    /// Clears the cache after 1 second of delay if there was multiple clear requests before
+    /// </summary>
+    private void CheckDelayedCacheClear()
+    {
+        if (!PlayerCacheDelayedClear)
+            return;
+
+        if (Environment.TickCount64 < LastDelayedCacheClear)
+            return;
+
+        PlayerCacheDelayedClear = false;
+
+        IsPlayerCountCacheStale = true;
+        IsPlayerCacheStale = true;
+        PlayerCache.Clear();
+        PlayerCountCache.Clear();
+    }
+}

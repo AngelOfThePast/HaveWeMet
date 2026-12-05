@@ -1,0 +1,66 @@
+﻿using System;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
+using Glasswork;
+using Glasswork.Dalamud;
+using HaveWeMet.Domain;
+
+namespace HaveWeMet.Windows;
+
+public class GlassUi : IDisposable
+{
+    public const float WindowRadius = 16f;
+
+    private const float FamilyTintStrength = 0.35f;
+
+    private readonly GlassworkHost Host;
+
+    private string AppliedTheme = string.Empty;
+
+    public GlassUi(IDalamudPluginInterface pluginInterface, IPluginLog log)
+    {
+        Host = new GlassworkHost(pluginInterface, log);
+    }
+
+    public float Scale => Host.Scale;
+
+    public Look Look => Host.Look;
+
+    public void BeginFrame()
+    {
+        ApplyConfiguredTheme();
+        Host.BeginFrame();
+    }
+
+    public void EndFrame() => Host.EndFrame();
+
+    public void DrawWindowBackground()
+    {
+        var look = Host.Look;
+        Host.DrawWindowBackground(WindowRadius, look.GlassAmount, look.IsLight);
+        DrawFamilyTint(look);
+    }
+
+    public void Dispose() => Host.Dispose();
+
+    private void DrawFamilyTint(Look look)
+    {
+        var tint = look.Background.WithAlpha(FamilyTintStrength).ToAbgr();
+        var position = ImGui.GetWindowPos();
+        var bottomRight = position + ImGui.GetWindowSize();
+        ImGui.GetWindowDrawList().AddRectFilled(position, bottomRight, tint, WindowRadius * Scale);
+    }
+
+    private void ApplyConfiguredTheme()
+    {
+        var config = ServiceContext.ConfigService.GetConfig();
+        var themeName = GlassThemes.NameOf(config.GlassFamily, config.GlassLight);
+        if (themeName == AppliedTheme)
+            return;
+
+        AppliedTheme = themeName;
+        if (Look.TryFromName(themeName, out var look))
+            Host.Look = look;
+    }
+}

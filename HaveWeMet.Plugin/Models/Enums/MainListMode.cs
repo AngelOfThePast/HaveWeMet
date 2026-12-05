@@ -1,0 +1,7 @@
+namespace HaveWeMet.Models;
+
+public enum MainListMode
+{
+    Players,
+    Encounters,
+}
