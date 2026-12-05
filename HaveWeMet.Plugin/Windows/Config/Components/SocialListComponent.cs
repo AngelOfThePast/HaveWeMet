@@ -27,7 +27,6 @@ public class SocialListComponent : ConfigViewComponent
     private const string SyncedGroupFormat = "Group: {0}";
     private const string UnsyncPrompt = "This will delete the group. Continue?";
     private const string DeleteGroupLabel = "Delete group";
-    private const string DefaultGroupsLabel = "Default Groups";
     private const string CharacterRowLabel = "Showing social list settings for";
     private const string CharacterRowHelp = "The character whose friend list, free company and linkshells you are looking at. Each of your characters has its own lists.";
     private const string ForgetTooltip = "Forget this character and remove all the players from its lists";
@@ -35,6 +34,7 @@ public class SocialListComponent : ConfigViewComponent
     private const string ForgetLabel = "Forget";
     private const string CancelLabel = "Cancel";
     private readonly PillTabs Tabs = new("SocialListTabs");
+    private readonly DefaultGroupsRow DefaultGroups = new();
     private LocalPlayer? Player;
     private List<LocalPlayer> Players = [];
     private List<string> PlayerNames = [];
@@ -294,10 +294,9 @@ public class SocialListComponent : ConfigViewComponent
 
     private void DrawDefaultGroups(SocialList socialList, string listName)
     {
-        using var disabled = ImRaii.Disabled(GroupOptions.Count == 0);
         using var listScope = ImRaii.PushId(listName);
-        if (Helper.CheckCombo(DefaultGroupsLabel, GroupOptions, socialList.DefaultCategoryIds, Language.SocialListDefaultCategoryHelpText))
-            socialList.Id = SocialListService.AddOrUpdateSocialList(socialList);
+        var source = GroupSource.SocialListDefault(socialList.Id);
+        DefaultGroups.Draw(GroupOptions, socialList.DefaultCategoryIds, source, Language.SocialListDefaultCategoryHelpText, () => socialList.Id = SocialListService.AddOrUpdateSocialList(socialList));
     }
 
     private void DrawSyncedGroupName(SocialList socialList)

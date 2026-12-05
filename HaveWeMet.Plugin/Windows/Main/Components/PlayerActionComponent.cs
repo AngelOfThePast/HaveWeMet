@@ -46,7 +46,7 @@ public class PlayerActionComponent : ViewComponent
         if (Helper.GlassButton(Language.Reset, buttonSize))
         {
             PlayerConfigService.ResetPlayerConfig(player.Id);
-            PlayerCategoryService.UnassignCategoriesFromPlayer(player.Id);
+            PlayerCategoryService.RemovePlayerAddedGroups(player.Id);
             PlayerTagService.UnassignTagsFromPlayer(player.Id);
             Presenter.ClosePlayer();
             Presenter.HidePanel();

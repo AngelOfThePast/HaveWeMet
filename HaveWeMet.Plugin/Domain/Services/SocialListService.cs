@@ -164,13 +164,6 @@ public class SocialListService
             {
                 Plugin.PluginLog.Verbose($"HandleMembersList: Removing member {socialListMember.Name} from page {socialListMember.PageNumber}");
                 RepositoryContext.SocialListMemberRepository.DeleteSocialListMember(socialListMember.Id);
-
-                // remove from synced category
-                if (syncedCategory != null)
-                {
-                    Plugin.PluginLog.Verbose($"HandleMembersList: Removing player {socialListMember.Name} from dynamic category {syncedCategory.Id}");
-                    PlayerCategoryService.UnassignCategoryFromPlayer(socialListMember.Id, syncedCategory.Id);
-                }
             }
         }
 
@@ -232,8 +225,7 @@ public class SocialListService
 
         }
 
-        // setup category list
-        var categoryIds = new List<int>();
+        var assignments = new List<GroupAssignment>();
 
         // sync with dynamic category
         Plugin.PluginLog.Verbose($"HandleMembersList: Syncing with dynamic category");
@@ -258,11 +250,11 @@ public class SocialListService
                 if (!players.Contains(player))
                 {
                     Plugin.PluginLog.Verbose($"HandleMembersList: Removing player {player.Name} from dynamic category {syncedCategory.Id}");
-                    PlayerCategoryService.UnassignCategoryFromPlayer(player.Id, syncedCategory.Id);
+                    PlayerCategoryService.RemoveSourceFromPlayer(player.Id, syncedCategory.Id, GroupSource.SocialListSync(socialList.Id));
                 }
             }
 
-            categoryIds.Add(syncedCategory.Id);
+            assignments.Add(new GroupAssignment(syncedCategory.Id, GroupSource.SocialListSync(socialList.Id)));
         }
         else if (syncedCategory != null)
         {
@@ -270,10 +262,10 @@ public class SocialListService
         }
 
         Plugin.PluginLog.Verbose($"HandleMembersList: Adding to default categories");
-        categoryIds.AddRange(socialList.DefaultCategoryIds);
+        assignments.AddRange(socialList.DefaultCategoryIds.Select(categoryId => new GroupAssignment(categoryId, GroupSource.SocialListDefault(socialList.Id))));
 
-        if (categoryIds.Count > 0)
-            PlayerCategoryService.AssignCategoriesToPlayers(players, categoryIds.Distinct().ToArray());
+        if (assignments.Count > 0)
+            PlayerCategoryService.AssignCategoriesToPlayers(players, assignments);
     }
 
     public static HashSet<ulong> ReadFriendContentIds()
@@ -354,6 +346,9 @@ public class SocialListService
             var syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(socialList.Id);
             if (syncedCategory != null)
                 ServiceContext.CategoryService.DeleteCategory(syncedCategory);
+
+            foreach (var defaultCategoryId in socialList.DefaultCategoryIds)
+                PlayerCategoryService.ConvertSourceToManual(defaultCategoryId, GroupSource.SocialListDefault(socialList.Id));
 
             RepositoryContext.SocialListMemberRepository.DeleteSocialListMembers(socialList.Id);
             RepositoryContext.SocialListRepository.DeleteSocialList(socialList.Id);

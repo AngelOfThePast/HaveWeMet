@@ -82,7 +82,7 @@ public class PlayerDataService
         player.PlayerConfig.PlayerId = player.Id;
         ServiceContext.PlayerCacheService.AddPlayer(player);
         if (player.PrimaryCategoryId != 0)
-            PlayerCategoryService.AssignCategoryToPlayer(player.Id, player.PrimaryCategoryId);
+            PlayerCategoryService.AssignCategoryToPlayer(player.Id, player.PrimaryCategoryId, GroupSource.Manual);
         else
             Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): No category assigned to player: {player.Id}");
     }

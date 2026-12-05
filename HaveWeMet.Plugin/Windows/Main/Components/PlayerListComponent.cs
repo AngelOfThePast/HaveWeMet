@@ -379,16 +379,19 @@ public class PlayerListComponent : ViewComponent
             if (!menu.Success)
                 return;
 
-            var playerCategoryIds = player.AssignedCategories.Select(cat => cat.Id).ToArray();
+            var playerAddedGroupIds = player.GroupLinks
+                .Where(link => link.Source == GroupSource.Manual)
+                .Select(link => link.CategoryId)
+                .ToHashSet();
             for (var j = 0; j < CategoryNames.Count; j++)
             {
-                var isCatSelected = playerCategoryIds.Contains(Categories[j].Id);
-                if (ImGui.MenuItem(CategoryNames[j], string.Empty, isCatSelected, true))
+                var isPlayerAdded = playerAddedGroupIds.Contains(Categories[j].Id);
+                if (ImGui.MenuItem(CategoryNames[j], string.Empty, isPlayerAdded, true))
                 {
-                    if (isCatSelected)
-                        PlayerCategoryService.UnassignCategoryFromPlayer(player.Id, Categories[j].Id);
+                    if (isPlayerAdded)
+                        PlayerCategoryService.RemoveSourceFromPlayer(player.Id, Categories[j].Id, GroupSource.Manual);
                     else
-                        PlayerCategoryService.AssignCategoryToPlayer(player.Id, Categories[j].Id);
+                        PlayerCategoryService.AssignCategoryToPlayer(player.Id, Categories[j].Id, GroupSource.Manual);
                 }
             }
         }

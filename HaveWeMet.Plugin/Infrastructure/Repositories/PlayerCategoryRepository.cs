@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using AutoMapper;
-
 using Dapper;
 using FluentDapperLite.Repository;
 using HaveWeMet.Models;
@@ -12,85 +11,64 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerCategoryRepository : BaseRepository
 {
+    private const string SourceMatch = "category_id = @categoryId AND source_type = @sourceType AND source_id = @sourceId";
+
     public PlayerCategoryRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
 
-    public bool DeletePlayerCategoryByCategoryId(int categoryId)
+    public void AddSource(int playerId, int categoryId, GroupSource source)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCategoryRepository.DeletePlayerCategoryByCategoryId(): {categoryId}");
+        const string sql = @"
+            INSERT OR IGNORE INTO player_group_sources (player_id, category_id, source_type, source_id, created)
+            VALUES (@playerId, @categoryId, @sourceType, @sourceId, @created)";
+        Connection.Execute(sql, SourceParameters(playerId, categoryId, source));
+    }
+
+    public bool RemoveSourceAndCheckMembership(int playerId, int categoryId, GroupSource source)
+    {
+        Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(playerId, categoryId, source));
+        const string membershipSql = "SELECT EXISTS (SELECT 1 FROM player_group_sources WHERE player_id = @playerId AND category_id = @categoryId)";
+        return Connection.ExecuteScalar<bool>(membershipSql, new { playerId, categoryId });
+    }
+
+    public void ConvertSourceToManual(int categoryId, GroupSource source)
+    {
+        var parameters = SourceParameters(0, categoryId, source);
+        Connection.Execute($"UPDATE OR IGNORE player_group_sources SET source_type = {(int)GroupSourceType.Manual}, source_id = 0 WHERE {SourceMatch}", parameters);
+        Connection.Execute($"DELETE FROM player_group_sources WHERE {SourceMatch}", parameters);
+    }
+
+    public List<int> GetPlayerIdsAddedBy(int categoryId, GroupSource source)
+    {
+        var sql = $"SELECT player_id FROM player_group_sources WHERE {SourceMatch}";
+        return Connection.Query<int>(sql, SourceParameters(0, categoryId, source)).ToList();
+    }
+
+    public bool DeletePlayerCategoryByCategoryId(int categoryId) =>
+        TryDelete("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId });
+
+    public bool DeletePlayerCategoryByPlayerId(int playerId) =>
+        TryDelete("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId });
+
+    private bool TryDelete(string sql, object parameters)
+    {
         try
         {
-            const string sql = "DELETE FROM player_categories WHERE category_id = @category_id";
-            Connection.Execute(sql, new { category_id = categoryId });
+            Connection.Execute(sql, parameters);
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player categories by category id {categoryId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete player group sources: {sql}");
             return false;
         }
     }
 
-    public bool DeletePlayerCategory(int playerId, int categoryId)
+    private static object SourceParameters(int playerId, int categoryId, GroupSource source) => new
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCategoryRepository.DeletePlayerCategory(): {playerId}, {categoryId}");
-        try
-        {
-            const string sql = "DELETE FROM player_categories WHERE player_id = @player_id AND category_id = @category_id";
-            Connection.Execute(sql, new { player_id = playerId, category_id = categoryId });
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player category by player id {playerId} and category id {categoryId}.");
-            return false;
-        }
-    }
-
-    public int CreatePlayerCategory(int playerId, int categoryId)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerCategoryRepository.CreatePlayerCategory(): {playerId}, {categoryId}");
-        var playerCategoryDto = new PlayerCategoryDTO { player_id = playerId, category_id = categoryId };
-        SetCreateTimestamp(playerCategoryDto);
-        const string insertSql = "INSERT INTO player_categories (player_id, category_id, created, updated) VALUES (@player_id, @category_id, @created, @updated) RETURNING id";
-        var newId = Connection.ExecuteScalar<int>(insertSql, playerCategoryDto);
-        return newId;
-    }
-
-    public bool DeletePlayerCategoryByPlayerId(int playerId)
-    {
-        try
-        {
-            const string sql = "DELETE FROM player_categories WHERE player_id = @player_id";
-            Connection.Execute(sql, new { player_id = playerId });
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player category by player id {playerId}.");
-            return false;
-        }
-    }
-
-    public bool CreatePlayerCategories(IEnumerable<PlayerCategory> playerCategories)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerCategoryRepository.CreatePlayerCategories()");
-        using var transaction = Connection.BeginTransaction();
-        try
-        {
-            var playerCategoryDTOs = playerCategories.Select(Mapper.Map<PlayerCategoryDTO>).ToList();
-            const string sql = @"
-                INSERT INTO player_categories (player_id, category_id, created, updated)
-                VALUES (@player_id, @category_id, @created, @updated)";
-            Connection.Execute(sql, playerCategoryDTOs, transaction);
-            transaction.Commit();
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to migrate players.");
-            transaction.Rollback();
-            return false;
-        }
-    }
+        playerId,
+        categoryId,
+        sourceType = (int)source.Type,
+        sourceId = source.SourceId,
+        created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+    };
 }

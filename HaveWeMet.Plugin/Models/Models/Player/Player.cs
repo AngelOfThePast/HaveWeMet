@@ -73,6 +73,9 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public List<Category> AssignedCategories { get; set; } = [];
 
     [Write(false)]
+    public List<GroupAssignment> GroupLinks { get; set; } = [];
+
+    [Write(false)]
     public Vector4 PlayerListNameColor { get; set; } = ImGuiColors.DalamudWhite;
 
     [Write(false)]

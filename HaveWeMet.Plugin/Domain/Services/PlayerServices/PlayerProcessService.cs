@@ -284,7 +284,7 @@ public class PlayerProcessService
         };
 
         ServiceContext.PlayerDataService.AddPlayer(player);
-        PlayerCategoryService.AssignCategoriesToPlayer(player.Id, defaultCategoryIds);
+        PlayerCategoryService.AssignCategoriesToPlayer(player.Id, defaultCategoryIds, GroupSource.LocationDefault(loc.LocationType));
         OnCurrentPlayerAdded?.Invoke(player);
     }
 
