@@ -27,6 +27,7 @@ public class SocialListComponent : ConfigViewComponent
     private const string SyncedGroupFormat = "Group: {0}";
     private const string UnsyncPrompt = "This will delete the group. Continue?";
     private const string DeleteGroupLabel = "Delete group";
+    private const string DefaultGroupsLabel = "Default Groups";
     private const string CharacterRowLabel = "Showing social list settings for";
     private const string CharacterRowHelp = "The character whose friend list, free company and linkshells you are looking at. Each of your characters has its own lists.";
     private const string ForgetTooltip = "Forget this character and remove all the players from its lists";
@@ -38,7 +39,7 @@ public class SocialListComponent : ConfigViewComponent
     private List<LocalPlayer> Players = [];
     private List<string> PlayerNames = [];
     private int SelectedPlayerIndex;
-    private List<string> CategoryNames = [];
+    private List<Helper.CheckOption> GroupOptions = [];
     private List<string> DataCenterNames = [];
     private List<SocialList> SocialLists = [];
     private int SelectedDataCenterIndex;
@@ -80,7 +81,9 @@ public class SocialListComponent : ConfigViewComponent
     private void Initialize()
     {
         SocialLists = SocialListService.GetSocialLists(Player!.ContentId);
-        CategoryNames = ServiceContext.CategoryService.GetCategoryNames();
+        GroupOptions = ServiceContext.CategoryService.GetCategories()
+            .Select(category => new Helper.CheckOption(category.Id, category.Name))
+            .ToList();
         DataCenterNames = Sheets.PhysicalDataCenters.Select(x => x.Value.Name).OrderBy(x => x).ToList();
         if (SelectedDataCenterId == 0)
         {
@@ -285,33 +288,16 @@ public class SocialListComponent : ConfigViewComponent
         DrawSyncConfirmation(socialList);
         DrawSyncedGroupName(socialList);
 
-        var disableCategoryBox = CategoryNames.Count == 1;
-        using (ImRaii.Disabled(disableCategoryBox))
-        {
-            var selectedCategoryIndex = 0;
-            var categoryName = ServiceContext.CategoryService.GetCategory(socialList.DefaultCategoryId)?.Name;
-            if (!string.IsNullOrEmpty(categoryName))
-            {
-                selectedCategoryIndex = CategoryNames.ToList().IndexOf(categoryName);
-            }
-
-            if (Helper.Combo(Language.DefaultCategory, listName, ref selectedCategoryIndex, CategoryNames, 140, Language.SocialListDefaultCategoryHelpText))
-            {
-                var category = ServiceContext.CategoryService.GetCategoryByName(CategoryNames.ElementAt(selectedCategoryIndex));
-                if (category?.Id != null)
-                {
-                    socialList.DefaultCategoryId = category.Id;
-                    socialList.Id = SocialListService.AddOrUpdateSocialList(socialList);
-                }
-                else if (selectedCategoryIndex == 0)
-                {
-                    socialList.DefaultCategoryId = 0;
-                    socialList.Id = SocialListService.AddOrUpdateSocialList(socialList);
-                }
-            }
-        }
-
+        DrawDefaultGroups(socialList, listName);
         ImGuiHelpers.ScaledDummy(3f);
+    }
+
+    private void DrawDefaultGroups(SocialList socialList, string listName)
+    {
+        using var disabled = ImRaii.Disabled(GroupOptions.Count == 0);
+        using var listScope = ImRaii.PushId(listName);
+        if (Helper.CheckCombo(DefaultGroupsLabel, GroupOptions, socialList.DefaultCategoryIds, Language.SocialListDefaultCategoryHelpText))
+            socialList.Id = SocialListService.AddOrUpdateSocialList(socialList);
     }
 
     private void DrawSyncedGroupName(SocialList socialList)

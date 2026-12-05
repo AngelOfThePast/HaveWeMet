@@ -20,7 +20,6 @@ public class SocialListMappingProfile : Profile
             .ForMember(dest => dest.page_count, opt => opt.MapFrom(src => src.PageCount))
             .ForMember(dest => dest.add_players, opt => opt.MapFrom(src => src.AddPlayers))
             .ForMember(dest => dest.sync_with_category, opt => opt.MapFrom(src => src.SyncWithCategory))
-            .ForMember(dest => dest.default_category_id, opt => opt.MapFrom(src => src.DefaultCategoryId))
             .ForMember(dest => dest.page_last_updated, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.PageLastUpdated)));
 
         CreateMap<SocialListDTO, SocialList>()
@@ -34,7 +33,7 @@ public class SocialListMappingProfile : Profile
             .ForMember(dest => dest.PageCount, opt => opt.MapFrom(src => src.page_count))
             .ForMember(dest => dest.AddPlayers, opt => opt.MapFrom(src => src.add_players))
             .ForMember(dest => dest.SyncWithCategory, opt => opt.MapFrom(src => src.sync_with_category))
-            .ForMember(dest => dest.DefaultCategoryId, opt => opt.MapFrom(src => src.default_category_id))
+            .ForMember(dest => dest.DefaultCategoryIds, opt => opt.Ignore())
             .ForMember(dest => dest.PageLastUpdated, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<Dictionary<ushort, long>>(src.page_last_updated)));
     }
 }
