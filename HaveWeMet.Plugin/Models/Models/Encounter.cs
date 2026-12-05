@@ -1,4 +1,5 @@
-﻿using Dapper.Contrib.Extensions;
+﻿using System.Collections.Generic;
+using Dapper.Contrib.Extensions;
 
 namespace HaveWeMet.Models;
 
@@ -19,5 +20,5 @@ public class Encounter
 
     [Write(false)] public bool SavePlayers { get; set; }
 
-    [Write(false)] public int CategoryId { get; set; }
+    [Write(false)] public List<int> DefaultCategoryIds { get; set; } = [];
 }

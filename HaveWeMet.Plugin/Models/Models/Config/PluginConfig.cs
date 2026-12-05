@@ -131,13 +131,8 @@ public class PluginConfig : IPluginConfig
 
     public void ClearCategoryIds(int categoryId)
     {
-        if (Overworld.DefaultCategoryId == categoryId)
-            Overworld.DefaultCategoryId = 0;
-
-        if (Content.DefaultCategoryId == categoryId)
-            Content.DefaultCategoryId = 0;
-
-        if (HighEndContent.DefaultCategoryId == categoryId)
-            HighEndContent.DefaultCategoryId = 0;
+        Overworld.DefaultCategoryIds.Remove(categoryId);
+        Content.DefaultCategoryIds.Remove(categoryId);
+        HighEndContent.DefaultCategoryIds.Remove(categoryId);
     }
 }

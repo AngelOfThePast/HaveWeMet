@@ -71,7 +71,7 @@ public class EncounterService
             return;
         }
 
-        CurrentEncounter.CategoryId = CategoryService.GetDefaultCategory(loc);
+        CurrentEncounter.DefaultCategoryIds = CategoryService.GetDefaultCategoryIds(loc);
         CurrentEncounter.SaveEncounter = ShouldSaveEncounter(loc);
         CurrentEncounter.SavePlayers = ShouldSavePlayers(loc);
     }

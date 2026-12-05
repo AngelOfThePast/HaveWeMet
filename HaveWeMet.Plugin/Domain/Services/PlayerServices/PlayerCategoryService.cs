@@ -59,6 +59,13 @@ public class PlayerCategoryService
             AssignCategoryToPlayerSync(playerId, categoryId);
         });
 
+    public static void AssignCategoriesToPlayer(int playerId, IReadOnlyCollection<int> categoryIds) =>
+        Task.Run(() =>
+        {
+            foreach (var categoryId in categoryIds)
+                AssignCategoryToPlayerSync(playerId, categoryId);
+        });
+
     public static void AssignCategoryToPlayerSync(int playerId, int categoryId)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.AssignCategoryToPlayer(): {playerId}, {categoryId}");
