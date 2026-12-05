@@ -12,6 +12,5 @@ public class SocialListDTO : DTO
     public ushort page_count { get; set; }
     public bool add_players { get; set; }
     public bool sync_with_category { get; set; }
-    public int default_category_id { get; set; }
     public string page_last_updated { get; set; } = string.Empty;
 }

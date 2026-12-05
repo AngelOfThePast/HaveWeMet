@@ -265,6 +265,7 @@ public class CategoryService : CacheService<Category>
     {
         PlayerCategoryService.DeletePlayerCategoryByCategoryId(category.Id);
         PlayerConfigService.DeletePlayerConfigByCategoryId(category.Id);
+        RepositoryContext.SocialListRepository.RemoveDefaultCategory(category.Id);
         RepositoryContext.CategoryRepository.DeleteCategory(category.Id);
         var config = ServiceContext.ConfigService.GetConfig();
         config.ClearCategoryIds(category.Id);

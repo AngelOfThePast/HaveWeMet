@@ -26,7 +26,7 @@ public class SocialList
 
     public bool SyncWithCategory { get; set; }
 
-    public int DefaultCategoryId { get; set; }
+    public List<int> DefaultCategoryIds { get; set; } = [];
 
     public readonly Dictionary<ushort, long> PageLastUpdated = new();
 

@@ -269,14 +269,11 @@ public class SocialListService
             ServiceContext.CategoryService.DeleteCategory(syncedCategory);
         }
 
-        // add to default category if missing
-        Plugin.PluginLog.Verbose($"HandleMembersList: Adding to default category");
-        if (socialList.DefaultCategoryId != 0)
-            categoryIds.Add(socialList.DefaultCategoryId);
+        Plugin.PluginLog.Verbose($"HandleMembersList: Adding to default categories");
+        categoryIds.AddRange(socialList.DefaultCategoryIds);
 
-        // assign categories
         if (categoryIds.Count > 0)
-            PlayerCategoryService.AssignCategoriesToPlayers(players, categoryIds.ToArray());
+            PlayerCategoryService.AssignCategoriesToPlayers(players, categoryIds.Distinct().ToArray());
     }
 
     public static HashSet<ulong> ReadFriendContentIds()
