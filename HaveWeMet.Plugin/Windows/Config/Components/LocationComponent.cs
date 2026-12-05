@@ -3,6 +3,7 @@ using System.Linq;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
+using HaveWeMet.Data;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Resource;
@@ -15,7 +16,6 @@ public class LocationComponent : ConfigViewComponent
     private const string DutiesTabLabel = "Duties";
     private const string FieldOpsTabLabel = "Field Ops";
     private const string FieldOpsTodoHeading = "To do";
-    private const string DefaultGroupsLabel = "Default Groups";
     private const string DefaultGroupsHelp = "The groups new players from this source are placed in.";
 
     private static readonly string[] FieldOpsTodos =
@@ -27,6 +27,7 @@ public class LocationComponent : ConfigViewComponent
     ];
 
     private readonly PillTabs Tabs = new("TrackingTabs");
+    private readonly DefaultGroupsRow DefaultGroups = new();
 
     public override void Draw()
     {
@@ -34,9 +35,9 @@ public class LocationComponent : ConfigViewComponent
 
         Tabs.Draw(
         [
-            new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, groupOptions)),
-            new PillTab(DutiesTabLabel, () => DrawLocationTab(Config.Content, groupOptions)),
-            new PillTab(Language.HighEndContent, () => DrawLocationTab(Config.HighEndContent, groupOptions)),
+            new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, LocationType.Overworld, groupOptions)),
+            new PillTab(DutiesTabLabel, () => DrawLocationTab(Config.Content, LocationType.Content, groupOptions)),
+            new PillTab(Language.HighEndContent, () => DrawLocationTab(Config.HighEndContent, LocationType.HighEndContent, groupOptions)),
             new PillTab(FieldOpsTabLabel, DrawFieldOpsTab),
         ]);
     }
@@ -60,7 +61,7 @@ public class LocationComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
-    private void DrawLocationTab(TrackingLocationConfig trackingLocationConfig, IReadOnlyList<Helper.CheckOption> groupOptions)
+    private void DrawLocationTab(TrackingLocationConfig trackingLocationConfig, LocationType locationType, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         ImGuiHelpers.ScaledDummy(1f);
         var addPlayers = trackingLocationConfig.AddPlayers;
@@ -80,16 +81,8 @@ public class LocationComponent : ConfigViewComponent
         if (ReferenceEquals(trackingLocationConfig, Config.Content))
             DrawTrackClearsCheckbox(trackingLocationConfig);
 
-        DrawDefaultGroups(trackingLocationConfig, groupOptions);
-    }
-
-    private void DrawDefaultGroups(TrackingLocationConfig trackingLocationConfig, IReadOnlyList<Helper.CheckOption> groupOptions)
-    {
-        using (ImRaii.Disabled(groupOptions.Count == 0))
-        {
-            if (Helper.CheckCombo(DefaultGroupsLabel, groupOptions, trackingLocationConfig.DefaultCategoryIds, DefaultGroupsHelp))
-                ServiceContext.ConfigService.SaveConfig(Config);
-        }
+        var source = GroupSource.LocationDefault(locationType);
+        DefaultGroups.Draw(groupOptions, trackingLocationConfig.DefaultCategoryIds, source, DefaultGroupsHelp, () => ServiceContext.ConfigService.SaveConfig(Config));
     }
 
     private static List<Helper.CheckOption> BuildGroupOptions() =>

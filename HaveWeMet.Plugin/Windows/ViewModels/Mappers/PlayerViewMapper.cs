@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
+using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Models.Structs;
 using HaveWeMet.Resource;
@@ -15,6 +16,9 @@ public static class PlayerViewMapper
     private const char MaleSymbol = '\u2642';
     private const char FemaleSymbol = '\u2640';
     private static string Na = string.Empty;
+    private const string InheritedFromPrefix = "From: ";
+    private const string DutiesLabel = "Duties";
+    private const string UnknownSocialListName = "A social list";
 
     public static PlayerView MapPlayer(Player player)
     {
@@ -38,7 +42,7 @@ public static class PlayerViewMapper
         };
 
         AddTags(player.AssignedTags, playerView);
-        AddCategories(player.AssignedCategories, playerView);
+        AddCategories(player, playerView);
         AddEncounters(player.Id, playerView);
         AddPlayerHistory(player.Id, playerView);
 
@@ -102,19 +106,64 @@ public static class PlayerViewMapper
         }
     }
 
-    private static void AddCategories(IReadOnlyCollection<Category> assignedCategories, PlayerView playerView)
+    private static void AddCategories(Player player, PlayerView playerView)
     {
-        var cats = ServiceContext.CategoryService.GetCategories();
-        if (cats.Count == 0)
-            return;
+        var playerAddedIds = player.GroupLinks
+            .Where(link => link.Source == GroupSource.Manual)
+            .Select(link => link.CategoryId)
+            .ToHashSet();
 
-        foreach (var cat in cats)
+        foreach (var cat in ServiceContext.CategoryService.GetCategories())
         {
-            if (assignedCategories.Any(c => c.Id == cat.Id))
-                playerView.AssignedCategories.Add(cat);
-            else if (cat.SocialListId == 0)
-                playerView.UnassignedCategories.Add(cat);
+            var isAssigned = player.AssignedCategories.Any(c => c.Id == cat.Id);
+            if (!isAssigned)
+            {
+                if (!cat.IsDynamicCategory())
+                    playerView.UnassignedCategories.Add(cat);
+
+                continue;
+            }
+
+            playerView.AssignedCategories.Add(cat);
+            var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(player, cat.Id), !cat.IsDynamicCategory());
+            playerView.GroupPills.Add(pill);
         }
+    }
+
+    private static string DescribeInheritedSources(Player player, int categoryId)
+    {
+        var sourceNames = player.GroupLinks
+            .Where(link => link.CategoryId == categoryId && link.Source != GroupSource.Manual)
+            .Select(link => DescribeSource(link.Source))
+            .ToList();
+        return sourceNames.Count == 0 ? string.Empty : $"{InheritedFromPrefix}{string.Join(", ", sourceNames)}";
+    }
+
+    private static string DescribeSource(GroupSource source) => source.Type switch
+    {
+        GroupSourceType.LocationDefault => $"{LocationName((LocationType)source.SourceId)} default",
+        GroupSourceType.SocialListDefault => $"{SocialListName(source.SourceId)} default",
+        GroupSourceType.SocialListSync => $"{SocialListName(source.SourceId)} sync",
+        _ => string.Empty,
+    };
+
+    private static string LocationName(LocationType locationType) => locationType switch
+    {
+        LocationType.Overworld => Language.Overworld,
+        LocationType.Content => DutiesLabel,
+        LocationType.HighEndContent => Language.HighEndContent,
+        _ => locationType.ToString(),
+    };
+
+    private static string SocialListName(int socialListId)
+    {
+        var socialList = RepositoryContext.SocialListRepository.GetSocialList(socialListId);
+        if (socialList == null)
+            return UnknownSocialListName;
+
+        var typeName = socialList.ListType.ToLocalizedString();
+        var hasNumberedLists = socialList.ListType is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell;
+        return hasNumberedLists ? $"{typeName} {socialList.ListNumber}" : typeName;
     }
 
     private static void AddEncounters(int playerId, PlayerView playerView)

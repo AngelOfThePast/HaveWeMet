@@ -8,150 +8,73 @@ namespace HaveWeMet.Domain;
 
 public class PlayerCategoryService
 {
-    public static void AssignCategoriesToPlayers(IEnumerable<Player> players, int[] categoryIds) => Task.Run(() =>
+    public static void AssignCategoriesToPlayers(IReadOnlyCollection<Player> players, IReadOnlyCollection<GroupAssignment> assignments) => Task.Run(() =>
     {
         Plugin.PluginLog.Verbose("Entering PlayerCategoryService.AssignCategoriesToPlayers()");
-
-        var categories = new List<Category>();
-        foreach (var categoryId in categoryIds)
-        {
-            var category = ServiceContext.CategoryService.GetCategoryById(categoryId);
-            if (category == null)
-            {
-                Plugin.PluginLog.Warning($"AssignCategoriesToPlayers: Category not found, categoryId: {categoryId}");
-                continue;
-            }
-
-            categories.Add(category);
-        }
-
-        if (categories.Count == 0)
-        {
-            Plugin.PluginLog.Warning("AssignCategoriesToPlayers: No categories found");
-            return;
-        }
-
-        var categoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
+        var anyPlayerJoined = false;
         foreach (var player in players)
-        {
-            var assignedCategories = player.AssignedCategories;
-            foreach (var category in categories)
-            {
-                if (assignedCategories.Any(c => c.Id == category.Id))
-                {
-                    Plugin.PluginLog.Verbose($"Category already assigned to player, playerId: {player.Id}, categoryId: {category.Id}");
-                    continue;
-                }
+        foreach (var assignment in assignments)
+            anyPlayerJoined |= TryAddToGroup(player.Id, assignment.CategoryId, assignment.Source);
 
-                assignedCategories.Add(category);
-                SetPrimaryCategoryId(player, categoryRanks);
-                ServiceContext.PlayerDataService.UpdatePlayer(player);
-                RepositoryContext.PlayerCategoryRepository.CreatePlayerCategory(player.Id, category.Id);
-            }
-        }
-
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+        if (anyPlayerJoined)
+            ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     });
 
-    public static void AssignCategoryToPlayer(int playerId, int categoryId) =>
-        Task.Run(() =>
-        {
-            AssignCategoryToPlayerSync(playerId, categoryId);
-        });
+    public static void AssignCategoryToPlayer(int playerId, int categoryId, GroupSource source) =>
+        Task.Run(() => AssignCategoriesToPlayerSync(playerId, [categoryId], source));
 
-    public static void AssignCategoriesToPlayer(int playerId, IReadOnlyCollection<int> categoryIds) =>
-        Task.Run(() =>
-        {
-            foreach (var categoryId in categoryIds)
-                AssignCategoryToPlayerSync(playerId, categoryId);
-        });
+    public static void AssignCategoriesToPlayer(int playerId, IReadOnlyCollection<int> categoryIds, GroupSource source) =>
+        Task.Run(() => AssignCategoriesToPlayerSync(playerId, categoryIds, source));
 
-    public static void AssignCategoryToPlayerSync(int playerId, int categoryId)
+    public static int CountPlayersAddedBy(int categoryId, GroupSource source) =>
+        RepositoryContext.PlayerCategoryRepository.GetPlayerIdsAddedBy(categoryId, source).Count;
+
+    public static void RemoveSourceFromAllPlayers(int categoryId, GroupSource source) => Task.Run(() =>
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.AssignCategoryToPlayer(): {playerId}, {categoryId}");
-        var category = ServiceContext.CategoryService.GetCategoryById(categoryId);
-        if (category == null)
-        {
-            Plugin.PluginLog.Warning($"Category not found, categoryId: {categoryId}");
-            return;
-        }
-
-        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
-        if (player == null)
-        {
-            Plugin.PluginLog.Warning($"Player not found, playerId: {playerId}");
-            return;
-        }
-
-        var assignedCategories = player.AssignedCategories;
-        if (assignedCategories.Any(c => c.Id == categoryId))
-        {
-            Plugin.PluginLog.Verbose($"Category already assigned to player, playerId: {playerId}, categoryId: {categoryId}");
-            return;
-        }
-
-        assignedCategories.Add(category);
-        var categoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
-        SetPrimaryCategoryId(player, categoryRanks);
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
-        RepositoryContext.PlayerCategoryRepository.CreatePlayerCategory(playerId, categoryId);
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
-    }
-
-    public static void UnassignCategoriesFromPlayer(int playerId) => Task.Run(() =>
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.UnassignCategoriesFromPlayer(): {playerId}");
-        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
-        if (player == null)
-        {
-            Plugin.PluginLog.Warning($"Player not found, playerId: {playerId}");
-            return;
-        }
-
-        var assignedCategories = player.AssignedCategories;
-        if (assignedCategories.Count == 0)
-        {
-            Plugin.PluginLog.Warning($"No categories assigned to player, playerId: {playerId}");
-            return;
-        }
-
-        player.AssignedCategories = [];
-        player.PrimaryCategoryId = 0;
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
-        RepositoryContext.PlayerCategoryRepository.DeletePlayerCategoryByPlayerId(playerId);
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+        Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.RemoveSourceFromAllPlayers(): {categoryId}, {source}");
+        foreach (var playerId in RepositoryContext.PlayerCategoryRepository.GetPlayerIdsAddedBy(categoryId, source))
+            RemoveSourceFromPlayerSync(playerId, categoryId, source);
     });
 
-    public static void UnassignCategoryFromPlayer(int playerId, int categoryId) => Task.Run(() =>
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.UnassignCategoryFromPlayer(): {playerId}, {categoryId}");
-        var category = ServiceContext.CategoryService.GetCategoryById(categoryId);
-        if (category == null)
-        {
-            Plugin.PluginLog.Warning($"Category not found, categoryId: {categoryId}");
-            return;
-        }
+    public static void RemoveSourceFromPlayer(int playerId, int categoryId, GroupSource source) =>
+        Task.Run(() => RemoveSourceFromPlayerSync(playerId, categoryId, source));
 
+    public static void RemovePlayerAddedGroups(int playerId) => Task.Run(() =>
+    {
+        Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.RemovePlayerAddedGroups(): {playerId}");
         var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
         if (player == null)
-        {
-            Plugin.PluginLog.Warning($"Player not found, playerId: {playerId}");
             return;
-        }
 
-        var assignedCategories = player.AssignedCategories;
-        if (assignedCategories.All(c => c.Id != categoryId))
+        var playerAddedGroupIds = player.GroupLinks
+            .Where(link => link.Source == GroupSource.Manual)
+            .Select(link => link.CategoryId)
+            .ToList();
+
+        foreach (var categoryId in playerAddedGroupIds)
+            RemoveSourceFromPlayerSync(playerId, categoryId, GroupSource.Manual);
+    });
+
+    public static void ConvertSourceToManual(int categoryId, GroupSource source) => Task.Run(() =>
+    {
+        Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.ConvertSourceToManual(): {categoryId}, {source}");
+        var affectedPlayerIds = RepositoryContext.PlayerCategoryRepository.GetPlayerIdsAddedBy(categoryId, source);
+        RepositoryContext.PlayerCategoryRepository.ConvertSourceToManual(categoryId, source);
+
+        var convertedLink = new GroupAssignment(categoryId, source);
+        var playerAddedLink = new GroupAssignment(categoryId, GroupSource.Manual);
+        foreach (var playerId in affectedPlayerIds)
         {
-            Plugin.PluginLog.Warning($"Category not assigned to player, playerId: {playerId}, categoryId: {categoryId}");
-            return;
-        }
+            var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+            if (player == null)
+                continue;
 
-        assignedCategories.RemoveAt(assignedCategories.FindIndex(c => c.Id == categoryId));
-        var categoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
-        SetPrimaryCategoryId(player, categoryRanks);
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
-        RepositoryContext.PlayerCategoryRepository.DeletePlayerCategory(playerId, categoryId);
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+            player.GroupLinks.Remove(convertedLink);
+            if (!player.GroupLinks.Contains(playerAddedLink))
+                player.GroupLinks.Add(playerAddedLink);
+
+            ServiceContext.PlayerDataService.UpdatePlayer(player);
+        }
     });
 
     public static void DeletePlayerCategoryByCategoryId(int categoryId) => RepositoryContext.PlayerCategoryRepository.DeletePlayerCategoryByCategoryId(categoryId);
@@ -159,6 +82,86 @@ public class PlayerCategoryService
     public static void DeletePlayerCategoryByPlayerId(int playerId) => RepositoryContext.PlayerCategoryRepository.DeletePlayerCategoryByPlayerId(playerId);
 
     public static void SetPrimaryCategoryId(Player player, Dictionary<int, int> categoryRanks) => player.PrimaryCategoryId = GetPrimaryCategoryId(player, categoryRanks);
+
+    private static void AssignCategoriesToPlayerSync(int playerId, IReadOnlyCollection<int> categoryIds, GroupSource source)
+    {
+        var joinedAnyGroup = false;
+        foreach (var categoryId in categoryIds)
+            joinedAnyGroup |= TryAddToGroup(playerId, categoryId, source);
+
+        if (joinedAnyGroup)
+            ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+    }
+
+    private static bool TryAddToGroup(int playerId, int categoryId, GroupSource source)
+    {
+        Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.TryAddToGroup(): {playerId}, {categoryId}, {source}");
+        var category = ServiceContext.CategoryService.GetCategoryById(categoryId);
+        if (category == null)
+        {
+            Plugin.PluginLog.Warning($"Category not found, categoryId: {categoryId}");
+            return false;
+        }
+
+        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+        if (player == null)
+        {
+            Plugin.PluginLog.Warning($"Player not found, playerId: {playerId}");
+            return false;
+        }
+
+        RepositoryContext.PlayerCategoryRepository.AddSource(playerId, categoryId, source);
+        var link = new GroupAssignment(categoryId, source);
+        var isNewLink = !player.GroupLinks.Contains(link);
+        if (isNewLink)
+            player.GroupLinks.Add(link);
+
+        if (player.AssignedCategories.Any(c => c.Id == categoryId))
+        {
+            if (isNewLink)
+                ServiceContext.PlayerDataService.UpdatePlayer(player);
+
+            return false;
+        }
+
+        player.AssignedCategories.Add(category);
+        SavePrimaryCategory(player);
+        return true;
+    }
+
+    private static void RemoveSourceFromPlayerSync(int playerId, int categoryId, GroupSource source)
+    {
+        var stillInGroup = RepositoryContext.PlayerCategoryRepository.RemoveSourceAndCheckMembership(playerId, categoryId, source);
+        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+        if (player == null)
+        {
+            Plugin.PluginLog.Warning($"Player not found, playerId: {playerId}");
+            return;
+        }
+
+        player.GroupLinks.Remove(new GroupAssignment(categoryId, source));
+        if (stillInGroup)
+        {
+            ServiceContext.PlayerDataService.UpdatePlayer(player);
+            return;
+        }
+
+        player.GroupLinks.RemoveAll(link => link.CategoryId == categoryId);
+        if (player.AssignedCategories.RemoveAll(c => c.Id == categoryId) > 0)
+            RefreshPlayerGroups(player);
+    }
+
+    private static void RefreshPlayerGroups(Player player)
+    {
+        SavePrimaryCategory(player);
+        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+    }
+
+    private static void SavePrimaryCategory(Player player)
+    {
+        SetPrimaryCategoryId(player, ServiceContext.CategoryService.GetCategoryRanks());
+        ServiceContext.PlayerDataService.UpdatePlayer(player);
+    }
 
     private static int GetPrimaryCategoryId(Player player, IReadOnlyDictionary<int, int> categoryRanks)
     {

@@ -261,6 +261,7 @@ public class PlayerCacheService
                 foreach (var player in updatedPlayers)
                 {
                     player.AssignedCategories.RemoveAll(c => c.Id == categoryIdToRemove);
+                    player.GroupLinks.RemoveAll(link => link.CategoryId == categoryIdToRemove);
                     PopulateDerivedFields(player);
                 }
 

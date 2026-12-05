@@ -150,7 +150,6 @@ public static class RepositoryContext
             cfg.AddProfile<PlayerNameWorldHistoryMappingProfile>();
             cfg.AddProfile<PlayerConfigMappingProfile>();
             cfg.AddProfile<PlayerTagMappingProfile>();
-            cfg.AddProfile<PlayerCategoryMappingProfile>();
             cfg.AddProfile<TagMappingProfile>();
             cfg.AddProfile<ArchiveRecordMappingProfile>();
             cfg.AddProfile<LocalPlayerMappingProfile>();

@@ -60,12 +60,16 @@ public class PlayerRepository : BaseRepository
                     dto => dto.category_id!.Value,
                     dto => Mapper.Map<PlayerConfig>(dto));
 
-            const string categorySql = "SELECT * FROM player_categories";
-            var playerCategoryDTOs = Connection.Query<PlayerCategoryDTO>(categorySql);
-            foreach (var dto in playerCategoryDTOs)
+            const string categorySql = "SELECT player_id, category_id, source_type, source_id FROM player_group_sources";
+            var groupSourceDTOs = Connection.Query<PlayerGroupSourceDTO>(categorySql);
+            foreach (var dto in groupSourceDTOs)
             {
                 if (players.TryGetValue(dto.player_id, out var player))
                 {
+                    player.GroupLinks.Add(new GroupAssignment(dto.category_id, new GroupSource((GroupSourceType)dto.source_type, dto.source_id)));
+                    if (player.AssignedCategories.Any(assigned => assigned.Id == dto.category_id))
+                        continue;
+
                     var category = categoryDict[dto.category_id];
                     if (categoryConfigDict.TryGetValue(category.Id, out var config))
                     {
@@ -163,7 +167,7 @@ public class PlayerRepository : BaseRepository
 
             Connection.Execute(string.Format(sqlFormat, "player_customize_histories"), new { player_ids = playerIds }, transaction);
             Connection.Execute(string.Format(sqlFormat, "player_name_world_histories"), new { player_ids = playerIds }, transaction);
-            Connection.Execute(string.Format(sqlFormat, "player_categories"), new { player_ids = playerIds }, transaction);
+            Connection.Execute(string.Format(sqlFormat, "player_group_sources"), new { player_ids = playerIds }, transaction);
             Connection.Execute(string.Format(sqlFormat, "player_config"), new { player_ids = playerIds }, transaction);
             Connection.Execute(string.Format(sqlFormat, "player_tags"), new { player_ids = playerIds }, transaction);
             Connection.Execute(string.Format(sqlFormat, "player_encounters"), new { player_ids = playerIds }, transaction);
