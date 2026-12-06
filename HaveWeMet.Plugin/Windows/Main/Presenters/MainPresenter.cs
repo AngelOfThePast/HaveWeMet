@@ -368,9 +368,8 @@ public class MainPresenter : IMainPresenter
         if (record == null || !Sheets.Locations.TryGetValue(record.TerritoryTypeId, out var location))
             return;
 
-        Config.EncounterFilter = location.LocationType == LocationType.HighEndContent
-            ? EncounterFilter.HighEndEncounters
-            : EncounterFilter.NormalEncounters;
+        Config.EncounterFilter = EncounterFilter.ByDutyType;
+        Config.EncounterDutyCategoryFilter = DutyCategories.Of(location.TerritoryId);
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 

@@ -24,8 +24,8 @@ public class PlayerDutyComponent : ViewComponent
     private const float CountColumnWidth = 55f;
     private const float MinNameColumnWidth = 180f;
     private const float AgoOffset = 150f;
-    private const float DurationOffset = 225f;
-    private const float JobOffset = 305f;
+    private const float DurationOffset = 260f;
+    private const float JobOffset = 340f;
 
     private readonly IMainPresenter Presenter;
     private readonly bool IsHighEnd;

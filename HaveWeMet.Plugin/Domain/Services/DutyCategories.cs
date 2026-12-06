@@ -13,12 +13,19 @@ public static class DutyCategories
     private const uint RaidsType = 5;
     private const uint PvPType = 6;
     private const uint TreasureHuntType = 9;
+    private const uint DisciplesOfTheLandType = 16;
     private const uint GoldSaucerType = 19;
     private const uint DeepDungeonsType = 21;
+    private const uint LegacyDiademType = 23;
     private const uint EurekaType = 26;
     private const uint UltimateRaidsType = 28;
     private const uint BozjaType = 29;
     private const uint VariantCriterionType = 30;
+    private const uint OceanFishingType = 31;
+    private const uint ChaoticAllianceRaidType = 37;
+    private const uint OccultCrescentType = 38;
+    private const uint OceanFishingUse = 46;
+    private const uint DiademUse = 47;
     private const int AlliancePartyCount = 3;
     private const string ExtremeTag = "(Extreme)";
     private const string UnrealTag = "(Unreal)";
@@ -51,6 +58,8 @@ public static class DutyCategories
         [DutyCategory.FieldOperationRaid] = "Field Operation Raid",
         [DutyCategory.PvP] = "PvP",
         [DutyCategory.GoldSaucer] = "Gold Saucer",
+        [DutyCategory.OceanFishing] = "Ocean Fishing",
+        [DutyCategory.Diadem] = "Diadem",
         [DutyCategory.Other] = "Other",
     };
 
@@ -77,6 +86,8 @@ public static class DutyCategories
         DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => EurekaType,
         DutyCategory.PvP => PvPType,
         DutyCategory.GoldSaucer => GoldSaucerType,
+        DutyCategory.OceanFishing => OceanFishingType,
+        DutyCategory.Diadem => DisciplesOfTheLandType,
         _ => null,
     };
 
@@ -97,11 +108,14 @@ public static class DutyCategories
             RaidsType => RaidCategory(name, condition),
             PvPType => DutyCategory.PvP,
             GoldSaucerType => DutyCategory.GoldSaucer,
+            DisciplesOfTheLandType => GatheringCategory(condition),
+            LegacyDiademType => DutyCategory.Diadem,
+            ChaoticAllianceRaidType => DutyCategory.ChaoticAllianceRaid,
             TreasureHuntType => DutyCategory.TreasureDungeon,
             DeepDungeonsType => DutyCategory.DeepDungeon,
             UltimateRaidsType => DutyCategory.UltimateRaid,
             VariantCriterionType => DutyCategory.VariantCriterion,
-            EurekaType or BozjaType => DutyCategory.FieldOperation,
+            EurekaType or BozjaType or OccultCrescentType => DutyCategory.FieldOperation,
             _ => DutyCategory.Other,
         };
     }
@@ -122,6 +136,14 @@ public static class DutyCategories
 
         return condition.HighEndDuty || HasTag(name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
     }
+
+    private static DutyCategory GatheringCategory(ContentFinderCondition condition) =>
+        condition.TerritoryType.ValueNullable?.TerritoryIntendedUse.RowId switch
+        {
+            OceanFishingUse => DutyCategory.OceanFishing,
+            DiademUse => DutyCategory.Diadem,
+            _ => DutyCategory.Other,
+        };
 
     private static bool HasTag(string name, string tag) => name.Contains(tag, StringComparison.OrdinalIgnoreCase);
 }

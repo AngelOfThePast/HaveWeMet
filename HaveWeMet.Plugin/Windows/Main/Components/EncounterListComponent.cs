@@ -68,6 +68,7 @@ public class EncounterListComponent : ViewComponent
             .OfType<EncounterListItem>()
             .ToList();
         AppliedQuery = null;
+        ResetUnknownFilter();
     }
 
     private static EncounterListItem? ToItem(EncounterListRow row)
@@ -85,6 +86,15 @@ public class EncounterListComponent : ViewComponent
             string.IsNullOrEmpty(dutyName) ? PanelLabels.UnknownDuty : dutyName,
             location.LocationType,
             row.cleared != 0);
+    }
+
+    private void ResetUnknownFilter()
+    {
+        if (Enum.IsDefined(Config.EncounterFilter))
+            return;
+
+        Config.EncounterFilter = EncounterFilter.AllEncounters;
+        ServiceContext.ConfigService.SaveConfig(Config);
     }
 
     private static bool IsDuty(LocationType type) => type is LocationType.Content or LocationType.HighEndContent;
@@ -135,9 +145,7 @@ public class EncounterListComponent : ViewComponent
     private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) => filter switch
     {
         EncounterFilter.ClearedEncounters => item.IsCleared,
-        EncounterFilter.UnclearedEncounters => !item.IsCleared,
         EncounterFilter.HighEndEncounters => item.Type == LocationType.HighEndContent,
-        EncounterFilter.NormalEncounters => item.Type == LocationType.Content,
         EncounterFilter.ByDutyType => item.Category == category,
         _ => true,
     };
@@ -252,8 +260,8 @@ public class EncounterListComponent : ViewComponent
             Presenter.OpenEncounter(item.Id);
 
         var nextRowStart = ImGui.GetCursorScreenPos();
-        if (Config.ShowEncounterDates)
-            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), EncounterFormat.LocalTime(item.Created));
+        if (ShowsTimeLine)
+            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
@@ -263,7 +271,12 @@ public class EncounterListComponent : ViewComponent
         ImGui.SetCursorScreenPos(nextRowStart);
     }
 
-    private float DateLineHeight => Config.ShowEncounterDates ? ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
+    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
+
+    private string TimeLine(long created) =>
+        Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+
+    private float DateLineHeight => ShowsTimeLine ?ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
 
     private float ItemHeight => DateLineHeight + DefaultTagLabel.RowHeight;
 }

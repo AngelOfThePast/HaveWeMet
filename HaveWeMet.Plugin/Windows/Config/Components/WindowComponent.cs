@@ -17,8 +17,8 @@ public class WindowComponent : ConfigViewComponent
     private const string ThemeLabel = "Theme";
     private const string AppearanceLabel = "Appearance";
     private const string ThemeRowId = "##theme";
-    private const string AppearanceRowId = "##appearance";
     private const float ThemeControlWidth = 200f;
+    private const float PillCellPadding = 12f;
     private const int DarkIndex = 0;
     private const int LightIndex = 1;
 
@@ -50,6 +50,7 @@ public class WindowComponent : ConfigViewComponent
 
     private static readonly string[] AppearanceChoices = ["Dark", "Light"];
     private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical"];
+    private static readonly string[] EncounterTimeLabels = ["Hidden", "Date and time", "Time ago"];
 
     public delegate void WindowConfigComponent_WindowConfigChangedDelegate();
 
@@ -85,16 +86,32 @@ public class WindowComponent : ConfigViewComponent
     private void DrawAppearanceRow()
     {
         var selected = Config.GlassLight ? LightIndex : DarkIndex;
-        Gw.BeginRow(AppearanceLabel, default, AppearanceRowId);
-        ImGui.SetNextItemWidth(ThemeControlWidth * ImGuiHelpers.GlobalScale);
-        var changed = Gw.Segmented(ref selected, AppearanceChoices);
-        Gw.EndRow();
+        if (DrawPillRow(AppearanceLabel, ref selected, AppearanceChoices))
+            SaveSetting(() => Config.GlassLight = selected == LightIndex);
+    }
 
-        if (!changed)
-            return;
+    private static bool DrawPillRow(string label, ref int selected, string[] choices)
+    {
+        using var row = Helper.BeginSettingRow(label, $"###{label}_PillRow");
+        using var id = ImRaii.PushId(label);
+        ImGui.SetNextItemWidth(PillWidth(choices));
+        return Gw.Segmented(ref selected, choices);
+    }
 
-        Config.GlassLight = selected == LightIndex;
-        ServiceContext.ConfigService.SaveConfig(Config);
+    private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum
+    {
+        var selected = Convert.ToInt32(value);
+        if (!DrawPillRow(label, ref selected, Enum.GetNames<T>().Select(Utils.GetLoc).ToArray()))
+            return false;
+
+        value = (T)Enum.ToObject(typeof(T), selected);
+        return true;
+    }
+
+    private static float PillWidth(string[] choices)
+    {
+        var cellWidth = choices.Max(choice => ImGui.CalcTextSize(choice).X) + (PillCellPadding * 2 * ImGuiHelpers.GlobalScale);
+        return Math.Max(ThemeControlWidth * ImGuiHelpers.GlobalScale, cellWidth * choices.Length);
     }
 
     private void DrawGeneralTab()
@@ -184,7 +201,7 @@ public class WindowComponent : ConfigViewComponent
     private void DrawPlayerSearchType()
     {
         var searchType = Config.SearchType;
-        if (Helper.Combo(Language.SearchType, ref searchType))
+        if (DrawEnumPillRow(Language.SearchType, ref searchType))
             SaveSetting(() => Config.SearchType = searchType);
     }
 
@@ -197,7 +214,7 @@ public class WindowComponent : ConfigViewComponent
     private void DrawNoGroupPlacement()
     {
         var noCategoryPlacement = Config.NoCategoryPlacement;
-        if (!Helper.Combo(Language.NoCategoryPlacement, ref noCategoryPlacement, 80))
+        if (!DrawEnumPillRow(Language.NoCategoryPlacement, ref noCategoryPlacement))
             return;
 
         Config.NoCategoryPlacement = noCategoryPlacement;
@@ -218,7 +235,7 @@ public class WindowComponent : ConfigViewComponent
         DrawEncounterSearchType();
 
         DrawSectionHeading(RowsHeading);
-        DrawSettingToggle(SettingHelp.ShowEncounterDatesLabel, Config.ShowEncounterDates, value => Config.ShowEncounterDates = value);
+        DrawEncounterTimeDisplay();
         DrawEncounterSortOrder();
 
         DrawSectionHeading(ClearedHeading);
@@ -237,8 +254,15 @@ public class WindowComponent : ConfigViewComponent
     private void DrawEncounterSortOrder()
     {
         var sortOrder = (int)Config.EncounterSortOrder;
-        if (DrawChoiceRow(SettingHelp.EncounterSortLabel, "###EncounterSortOrder", ref sortOrder, EncounterSortLabels))
+        if (DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
             SaveSetting(() => Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
+    }
+
+    private void DrawEncounterTimeDisplay()
+    {
+        var timeDisplay = (int)Config.EncounterTimeDisplay;
+        if (DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
+            SaveSetting(() => Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
     }
 
     private void DrawClearedColorRow()
@@ -262,11 +286,8 @@ public class WindowComponent : ConfigViewComponent
     private void DrawEncounterSearchType()
     {
         var searchType = Config.EncounterSearchType;
-        if (!Helper.Combo(SettingHelp.EncounterSearchTypeLabel, ref searchType))
-            return;
-
-        Config.EncounterSearchType = searchType;
-        ServiceContext.ConfigService.SaveConfig(Config);
+        if (DrawEnumPillRow(SettingHelp.EncounterSearchTypeLabel, ref searchType))
+            SaveSetting(() => Config.EncounterSearchType = searchType);
     }
 
     private void DrawRecentPlayersLimit()
