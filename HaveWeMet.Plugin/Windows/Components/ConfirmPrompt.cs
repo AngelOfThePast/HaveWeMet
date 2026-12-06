@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork;
 using Glasswork.Backend;
@@ -14,7 +12,6 @@ public readonly record struct PromptChoice(string Label, Action OnChosen);
 public class ConfirmPrompt(string popupId)
 {
     private const float PromptWidth = 380f;
-    private const float AutoFitHeight = 0f;
 
     private string Question = string.Empty;
     private IReadOnlyList<PromptChoice> Choices = [];
@@ -35,7 +32,7 @@ public class ConfirmPrompt(string popupId)
             OpenRequested = false;
         }
 
-        PlaceAtScreenCenter();
+        Helper.CenterNextWindowOnScreen(PromptWidth);
         using var popup = ImRaii.PopupModal(popupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
         if (!popup.Success)
             return;
@@ -58,13 +55,5 @@ public class ConfirmPrompt(string popupId)
             Choices[i].OnChosen();
             ImGui.CloseCurrentPopup();
         }
-    }
-
-    private static void PlaceAtScreenCenter()
-    {
-        var viewport = ImGui.GetMainViewport();
-        var center = viewport.Pos + (viewport.Size * 0.5f);
-        ImGui.SetNextWindowPos(center, ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
-        ImGui.SetNextWindowSize(new Vector2(PromptWidth * ImGuiHelpers.GlobalScale, AutoFitHeight));
     }
 }
