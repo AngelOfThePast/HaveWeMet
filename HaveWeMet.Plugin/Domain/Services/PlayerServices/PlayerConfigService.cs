@@ -28,13 +28,16 @@ public class PlayerConfigService
         };
     }
 
+    private static List<PlayerConfig> CategoryConfigs(Player player) =>
+        ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(category => category.Id));
+
     public static uint GetNameColor(Player player)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameColor(): {player.Name}");
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.PlayerListNameColor).PropertyValue;
     }
 
@@ -44,7 +47,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.PlayerListIcon).PropertyValue;
     }
 
@@ -54,7 +57,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.AlertProximity).PropertyValue;
     }
 
@@ -64,7 +67,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.AlertWorldTransfer).PropertyValue;
     }
 
@@ -74,7 +77,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.AlertNameChange).PropertyValue;
     }
 
@@ -84,7 +87,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateShowInOverworld).PropertyValue;
     }
 
@@ -94,7 +97,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateShowInContent).PropertyValue;
     }
 
@@ -104,7 +107,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateShowInHighEndContent).PropertyValue;
     }
 
@@ -114,7 +117,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateUseColor).PropertyValue;
     }
 
@@ -124,7 +127,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateColor).PropertyValue;
     }
 
@@ -134,7 +137,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateUseColorIfDead).PropertyValue;
     }
 
@@ -144,7 +147,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateTitleType).PropertyValue;
     }
 
@@ -154,7 +157,7 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            player.GetCategoryPlayerConfigs(),
+            CategoryConfigs(player),
             x => x.NameplateCustomTitle).PropertyValue;
     }
 
@@ -307,7 +310,7 @@ public class PlayerConfigService
             {
                 PlayerConfigType = PlayerConfigType.Player,
                 CurrentPlayerConfig = config,
-                CategoryPlayerConfigs = player.GetCategoryPlayerConfigs(),
+                CategoryPlayerConfigs = CategoryConfigs(player),
             };
 
             var changed = false;

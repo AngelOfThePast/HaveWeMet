@@ -107,7 +107,6 @@ public class Player : IComparable<Player>, IEquatable<Player>
         return GetHashCode() == player.GetHashCode();
     }
 
-    public List<PlayerConfig> GetCategoryPlayerConfigs() => AssignedCategories.OrderBy(cat => cat.Rank).Select(cat => cat.PlayerConfig).ToList();
 
     public string WorldName()
     {

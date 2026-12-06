@@ -1,12 +1,14 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
+using Glasswork;
+using Glasswork.Backend;
 using HaveWeMet.Domain;
-using HaveWeMet.Enums;
 using HaveWeMet.Models;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
@@ -15,30 +17,85 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class CategoryComponent : ConfigViewComponent
 {
-    private string CategoryInput = string.Empty;
-    private Tuple<ActionRequest, Category>? CategoryToDelete;
     private const string ManageTabLabel = "Manage";
     private const string SaveLabel = "Save";
     private const string SaveTooltip = "Saving group settings updates every player in this group who uses them. Players with a custom setting that now matches the group go back to using it.";
+    private const string SettingsExplanation = "Players in a group use the group's settings instead of the defaults. A player in more than one group uses the settings of the highest priority group, the one nearest the top of Groups with settings on the Manage tab. A setting you change on the player themselves still wins.";
+
+    private const string PlainGroupsHeading = "Groups";
+    private const string PlainGroupsCaption = "Click the -> to give a group settings, and click the <- to remove a group's settings.";
+    private const string SettingsGroupsHeading = "Groups with settings";
+    private const string SettingsGroupsCaption = "The top of the list is the highest priority. You can click and drag the = to change the priority of the groups.";
+    private const string EmptyListText = "None";
+
+    private const string RenameLabel = "Rename";
+    private const string AddSettingsLabel = "Add Settings";
+    private const string RemoveSettingsLabel = "Remove Settings";
+    private const string ResetNameLabel = "Reset Name";
+    private const string GroupMenuPopupId = "##GroupContextMenu";
+    private const float GroupMenuWidth = 200f;
+    private const float RowGrowPixels = 3f;
+    private const float RowHoverSpeed = 14f;
+    private const float RowHoverAlpha = 0.18f;
+    private const float RowBorderAlpha = 0.6f;
+    private const float RowRounding = 8f;
+    private const string MoveInTooltip = "Give this group settings";
+    private const string MoveOutTooltip = "Remove this group's settings";
+    private const string DragTooltip = "Drag to change priority";
+
+    private const string DeleteLabel = "Delete";
+    private const string RemoveSettingsQuestion = "Delete the settings for {0}? The group and its players stay.";
+    private const string DeleteSettingsLabel = "Delete Settings";
+    private const string CancelLabel = "Cancel";
+
+    private const string RenamePopupId = "##RenameGroup";
+    private const string RenameHeading = "Rename group";
+    private const int MaxNameLength = 50;
+    private const float RenamePopupWidth = 320f;
+    private const float DropLineThickness = 2f;
+    private const float NewGroupFieldWidth = 240f;
+    private const string AddGroupTooltip = "Add group";
+    private const string GroupClickHint = "Click on a group to rename or delete it.";
+
+    private readonly PillTabs Tabs = new("CategoryTabs");
+    private readonly PillTabs OverrideTabs = new("CategoryOverrideTabs");
+    private readonly ConfirmPrompt GroupPrompt = new("##GroupManagePrompt");
+
+    private string CategoryInput = string.Empty;
     private PlayerConfig? WorkingGroupConfig;
     private int WorkingGroupId = -1;
     private bool HasUnsavedGroupChanges;
     private int SelectedCategoryIndex;
-    private readonly PillTabs Tabs = new("CategoryTabs");
-    private readonly PillTabs OverrideTabs = new("CategoryOverrideTabs");
+
+    private int RenamingGroupId;
+    private string RenameText = string.Empty;
+    private bool RenameOpenRequested;
+
+    private int DraggingGroupId;
+    private readonly List<float> SettingsRowTops = [];
+    private float SettingsListBottom;
+
+    private int MenuGroupId;
+    private bool MenuOpenRequested;
+    private float SmallButtonWidth;
+    private readonly Dictionary<int, float> RowHover = [];
 
     public override void Draw()
     {
-        var categories = ServiceContext.CategoryService.GetCategories();
-        var tabs = new List<PillTab> { new(ManageTabLabel, () => DrawCategoryManagementTab(categories)) };
-        if (categories.Count > 0)
-            tabs.Add(new PillTab(Language.Settings, () => DrawEditCategoriesTab(categories)));
+        var settingsGroups = ServiceContext.CategoryService.GetSettingsCategories();
+        var tabs = new List<PillTab> { new(ManageTabLabel, DrawCategoryManagementTab) };
+        if (settingsGroups.Count > 0)
+            tabs.Add(new PillTab(Language.Settings, () => DrawEditCategoriesTab(settingsGroups)));
 
         Tabs.Draw(tabs);
     }
 
     private void DrawEditCategoriesTab(IReadOnlyList<Category> categories)
     {
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            Helper.TextWrapped(SettingsExplanation);
+
+        ImGuiHelpers.ScaledDummy(2f);
         var categoryNames = categories.Select(category => category.Name).ToList();
         Helper.Combo(Language.SelectCategory, ref SelectedCategoryIndex, categoryNames, 250);
         if (SelectedCategoryIndex >= 0 && SelectedCategoryIndex < categories.Count)
@@ -87,132 +144,408 @@ public class CategoryComponent : ConfigViewComponent
         HasUnsavedGroupChanges = false;
     }
 
-    private void DrawCategoryManagementTab(IEnumerable<Category> categories)
+    private void DrawCategoryManagementTab()
     {
         DrawNewCategoryInput();
-        DrawCategories(categories);
+        ImGuiHelpers.ScaledDummy(2f);
+
+        var columnWidth = (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2f;
+        var captionHeight = CaptionHeight(columnWidth);
+        DrawColumn("PlainGroupsColumn", columnWidth, () => DrawPlainGroups(captionHeight));
+        ImGui.SameLine();
+        DrawColumn("SettingsGroupsColumn", columnWidth, () => DrawSettingsGroups(captionHeight));
+
+        DrawGroupMenu();
+        GroupPrompt.Draw();
+        DrawRenamePopup();
     }
 
-    private void DrawCategories(IEnumerable<Category> categories)
+    private static void DrawColumn(string id, float width, Action drawContent)
     {
-        ImGuiHelpers.ScaledDummy(1f);
-        foreach (var category in categories)
-            DrawCategoryItem(category);
+        using var child = ImRaii.Child(id, new Vector2(width, 0f), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground);
+        if (child.Success)
+            drawContent();
     }
 
-    private void DrawCategoryItem(Category category)
+    private static float CaptionHeight(float columnWidth)
     {
-        DrawAndHandleEditInput(category);
-        DrawAndHandleDeleteIcon(category);
-        DrawAndHandleResetIcon(category);
-        DrawAndHandleRankIcons(category);
+        var wrapWidth = columnWidth - (ImGui.GetStyle().WindowPadding.X * 2f);
+        var plain = ImGui.CalcTextSize(PlainGroupsCaption, false, wrapWidth).Y;
+        var settings = ImGui.CalcTextSize(SettingsGroupsCaption, false, wrapWidth).Y;
+        return Math.Max(plain, settings);
     }
 
-    private void DrawAndHandleEditInput(Category category)
+    private static void DrawListHeading(string heading, string caption, float captionHeight)
     {
-        var name = category.Name;
-        ImGui.SetNextItemWidth(240f * ImGuiHelpers.GlobalScale);
-        if (ImGui.InputText($"###EditCategoryInput{category.Id}", ref name, 50))
+        ImGui.TextUnformatted(heading);
+        var captionTop = ImGui.GetCursorPosY();
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            Helper.TextWrapped(caption);
+
+        ImGui.SetCursorPosY(captionTop + captionHeight + ImGui.GetStyle().ItemSpacing.Y);
+    }
+
+    private void DrawPlainGroups(float captionHeight)
+    {
+        DrawListHeading(PlainGroupsHeading, PlainGroupsCaption, captionHeight);
+        var groups = ServiceContext.CategoryService.GetPlainCategories();
+        Gw.BeginCard(0f, null);
+        if (groups.Count == 0)
+            ImGui.TextDisabled(EmptyListText);
+
+        foreach (var group in groups)
         {
-            category.Name = name;
-            ServiceContext.CategoryService.UpdateCategory(category);
-            NotifyConfigChanged();
+            using var id = ImRaii.PushId(group.Id);
+            var rowMin = ImGui.GetCursorScreenPos();
+            var rowWidth = ImGui.GetContentRegionAvail().X;
+            Gw.BeginRow(group.Name, default, $"PlainGroup{group.Id}");
+            ImGui.BeginGroup();
+            if (Gw.IconButton(FontAwesomeIcon.ArrowRight.ToIconString(), ButtonStyle.Default, ButtonSize.Small, MoveInTooltip))
+                MoveToSettings(group);
+
+            ImGui.EndGroup();
+            var buttonsHovered = ImGui.IsItemHovered();
+            Gw.EndRow();
+            HandleRowInteraction(group, rowMin, rowWidth, buttonsHovered);
         }
+
+        Gw.EndCard();
     }
 
-    private void DrawAndHandleDeleteIcon(Category category)
+    private void DrawSettingsGroups(float captionHeight)
     {
-        if (category.IsDynamicCategory())
+        DrawListHeading(SettingsGroupsHeading, SettingsGroupsCaption, captionHeight);
+        var groups = ServiceContext.CategoryService.GetSettingsCategories();
+        SettingsRowTops.Clear();
+        Gw.BeginCard(0f, null);
+        if (groups.Count == 0)
+            ImGui.TextDisabled(EmptyListText);
+
+        var leadingPad = LeadingButtonPad();
+        for (var position = 0; position < groups.Count; position++)
+        {
+            var group = groups[position];
+            using var id = ImRaii.PushId(group.Id);
+            var rowMin = ImGui.GetCursorScreenPos();
+            var rowWidth = ImGui.GetContentRegionAvail().X;
+            SettingsRowTops.Add(rowMin.Y);
+            Gw.BeginRow($"{leadingPad}{position + 1}. {group.Name}", default, $"SettingsGroup{group.Id}");
+            ImGui.BeginGroup();
+            DrawDragGrip(group);
+            ImGui.EndGroup();
+            var gripTop = ImGui.GetItemRectMin().Y;
+            var buttonsHovered = ImGui.IsItemHovered();
+            Gw.EndRow();
+            buttonsHovered |= DrawMoveOutButton(group, rowMin, gripTop);
+            HandleRowInteraction(group, rowMin, rowWidth, buttonsHovered);
+        }
+
+        SettingsListBottom = ImGui.GetCursorScreenPos().Y;
+        var cardLeft = ImGui.GetCursorScreenPos().X;
+        var cardWidth = ImGui.GetContentRegionAvail().X;
+        Gw.EndCard();
+
+        HandleDrag(groups, cardLeft, cardWidth);
+    }
+
+    private string LeadingButtonPad()
+    {
+        var buttonWidth = SmallButtonWidth > 0f ? SmallButtonWidth : ImGui.GetFrameHeight();
+        var spaceWidth = Math.Max(1f, ImGui.CalcTextSize(" ").X);
+        var count = (int)Math.Ceiling((buttonWidth + ImGui.GetStyle().ItemSpacing.X) / spaceWidth);
+        return new string(' ', count);
+    }
+
+    private bool DrawMoveOutButton(Category group, Vector2 rowMin, float gripTop)
+    {
+        var resume = ImGui.GetCursorScreenPos();
+        ImGui.SetCursorScreenPos(new Vector2(rowMin.X, gripTop));
+        if (Gw.IconButton(FontAwesomeIcon.ArrowLeft.ToIconString(), ButtonStyle.Default, ButtonSize.Small, MoveOutTooltip))
+            AskToRemoveSettings(group);
+
+        var hovered = ImGui.IsItemHovered();
+        SmallButtonWidth = ImGui.GetItemRectSize().X;
+        ImGui.SetCursorScreenPos(resume);
+        return hovered;
+    }
+
+    private void HandleRowInteraction(Category group, Vector2 rowMin, float rowWidth, bool buttonsHovered)
+    {
+        var rowMax = new Vector2(rowMin.X + rowWidth, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
+        var rowHovered = DraggingGroupId == 0 && !buttonsHovered && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax);
+        var hover = AnimateRowHover(group.Id, rowHovered);
+        if (hover > 0f)
+            DrawRowHighlight(rowMin, rowMax, hover);
+
+        if (!rowHovered)
             return;
 
-        ImGui.SameLine();
-        Helper.Confirm(category, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref CategoryToDelete);
-        if (CategoryToDelete?.Item1 == ActionRequest.Confirmed)
-        {
-            ServiceContext.CategoryService.DeleteCategory(CategoryToDelete.Item2);
-            CategoryToDelete = null;
-            NotifyConfigChanged();
-        }
-        else if (CategoryToDelete?.Item1 == ActionRequest.None)
-        {
-            CategoryToDelete = null;
-        }
-    }
-
-    private void DrawAndHandleResetIcon(Category category)
-    {
-        if (!category.IsDynamicCategory())
+        ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        if (!ImGui.IsMouseClicked(ImGuiMouseButton.Left) && !ImGui.IsMouseClicked(ImGuiMouseButton.Right))
             return;
 
-        ImGui.SameLine();
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            ImGui.TextUnformatted(FontAwesomeIcon.Redo.ToIconString());
-        }
-
-        if (ImGui.IsItemClicked())
-            SocialListService.ResetCategoryName(category);
-
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip(string.Format(Language.ResetCategoryTooltip, SocialListService.GetCategoryName(category)));
+        MenuGroupId = group.Id;
+        MenuOpenRequested = true;
     }
 
-    private void DrawAndHandleRankIcons(Category category)
+    private float AnimateRowHover(int groupId, bool hovered)
     {
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            DrawAndHandleRankUp(category);
-            DrawAndHandleRankDown(category);
-        }
+        var current = RowHover.GetValueOrDefault(groupId);
+        var target = hovered ? 1f : 0f;
+        var step = ImGui.GetIO().DeltaTime * RowHoverSpeed;
+        current = current < target ? Math.Min(target, current + step) : Math.Max(target, current - step);
+        RowHover[groupId] = current;
+        return current;
     }
 
-    private void DrawAndHandleRankUp(Category category)
+    private static void DrawRowHighlight(Vector2 rowMin, Vector2 rowMax, float amount)
     {
-        if (!ServiceContext.CategoryService.IsMinRankCategory(category))
+        var grow = RowGrowPixels * ImGuiHelpers.GlobalScale * amount;
+        var min = rowMin - new Vector2(grow, grow);
+        var max = rowMax + new Vector2(grow, grow);
+        var accent = Plugin.Glass.Look.Accent;
+        var rounding = RowRounding * ImGuiHelpers.GlobalScale;
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(min, max, accent.WithAlpha(RowHoverAlpha * amount).ToAbgr(), rounding);
+        drawList.AddRect(min, max, accent.WithAlpha(RowBorderAlpha * amount).ToAbgr(), rounding);
+    }
+
+    private void DrawGroupMenu()
+    {
+        if (MenuOpenRequested)
         {
-            ImGui.SameLine();
-            ImGui.TextUnformatted(FontAwesomeIcon.ArrowUp.ToIconString());
-            if (ImGui.IsItemClicked())
+            ImGui.OpenPopup(GroupMenuPopupId);
+            MenuOpenRequested = false;
+        }
+
+        ImGui.SetNextWindowSize(new Vector2(GroupMenuWidth * ImGuiHelpers.GlobalScale, 0f));
+        using var clearBackground = ImRaii.PushColor(ImGuiCol.PopupBg, Vector4.Zero).Push(ImGuiCol.Border, Vector4.Zero);
+        using var noPadding = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        using var popup = ImRaii.Popup(GroupMenuPopupId);
+        if (!popup.Success)
+            return;
+
+        var group = ServiceContext.CategoryService.GetCategoryById(MenuGroupId);
+        if (group == null)
+        {
+            ImGui.CloseCurrentPopup();
+            return;
+        }
+
+        if (Gw.BeginCard(0f, null))
+            DrawGroupMenuItems(group);
+
+        Gw.EndCard();
+    }
+
+    private void DrawGroupMenuItems(Category group)
+    {
+        if (MenuItem(RenameLabel, FontAwesomeIcon.Pen))
+        {
+            RenamingGroupId = group.Id;
+            RenameText = group.Name;
+            RenameOpenRequested = true;
+        }
+
+        if (group.HasSettings)
+        {
+            if (MenuItem(RemoveSettingsLabel, FontAwesomeIcon.ArrowLeft))
+                AskToRemoveSettings(group);
+        }
+        else if (MenuItem(AddSettingsLabel, FontAwesomeIcon.ArrowRight))
+        {
+            MoveToSettings(group);
+        }
+
+        if (group.IsDynamicCategory())
+        {
+            if (MenuItem(ResetNameLabel, FontAwesomeIcon.Redo))
             {
-                ServiceContext.CategoryService.IncreaseCategoryRank(category.Id);
+                SocialListService.ResetCategoryName(group);
                 NotifyConfigChanged();
             }
         }
+        else if (MenuItem(DeleteLabel, FontAwesomeIcon.Trash))
+        {
+            DeleteGroup(group);
+        }
     }
 
-    private void DrawAndHandleRankDown(Category category)
+    private static bool MenuItem(string label, FontAwesomeIcon icon)
     {
-        if (!ServiceContext.CategoryService.IsMaxRankCategory(category))
+        if (!Gw.Row(label, default, default, icon.ToIconString(), null, false, default))
+            return false;
+
+        ImGui.CloseCurrentPopup();
+        return true;
+    }
+
+    private void MoveToSettings(Category group)
+    {
+        ServiceContext.CategoryService.MoveCategoryToSettings(group.Id);
+        NotifyConfigChanged();
+    }
+
+    private void DrawDragGrip(Category group)
+    {
+        Gw.IconButton(FontAwesomeIcon.GripLines.ToIconString(), ButtonStyle.Plain, ButtonSize.Small, DragTooltip);
+        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+            DraggingGroupId = group.Id;
+    }
+
+    private void HandleDrag(IReadOnlyList<Category> groups, float cardLeft, float cardWidth)
+    {
+        if (DraggingGroupId == 0)
+            return;
+
+        var fromIndex = groups.ToList().FindIndex(group => group.Id == DraggingGroupId);
+        if (fromIndex < 0 || SettingsRowTops.Count != groups.Count)
         {
-            ImGui.SameLine();
-            ImGui.TextUnformatted(FontAwesomeIcon.ArrowDown.ToIconString());
-            if (ImGui.IsItemClicked())
-            {
-                ServiceContext.CategoryService.DecreaseCategoryRank(category.Id);
-                NotifyConfigChanged();
-            }
+            DraggingGroupId = 0;
+            return;
         }
+
+        var slot = DropSlot(ImGui.GetMousePos().Y);
+        if (ImGui.IsMouseDown(ImGuiMouseButton.Left))
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNs);
+            DrawDropLine(slot, cardLeft, cardWidth);
+            return;
+        }
+
+        DraggingGroupId = 0;
+        var toIndex = slot > fromIndex ? slot - 1 : slot;
+        if (toIndex == fromIndex)
+            return;
+
+        var orderedIds = groups.Select(group => group.Id).ToList();
+        var movedId = orderedIds[fromIndex];
+        orderedIds.RemoveAt(fromIndex);
+        orderedIds.Insert(toIndex, movedId);
+        ServiceContext.CategoryService.ReorderSettingsCategories(orderedIds);
+        NotifyConfigChanged();
+    }
+
+    private int DropSlot(float mouseY)
+    {
+        var slot = 0;
+        for (var i = 0; i < SettingsRowTops.Count; i++)
+        {
+            var rowBottom = i + 1 < SettingsRowTops.Count ? SettingsRowTops[i + 1] : SettingsListBottom;
+            if (mouseY > (SettingsRowTops[i] + rowBottom) / 2f)
+                slot = i + 1;
+        }
+
+        return slot;
+    }
+
+    private void DrawDropLine(int slot, float cardLeft, float cardWidth)
+    {
+        var y = slot < SettingsRowTops.Count ? SettingsRowTops[slot] : SettingsListBottom;
+        var color = Plugin.Glass.Look.Accent.ToAbgr();
+        ImGui.GetForegroundDrawList().AddLine(new Vector2(cardLeft, y), new Vector2(cardLeft + cardWidth, y), color, DropLineThickness * ImGuiHelpers.GlobalScale);
+    }
+
+    private void DeleteGroup(Category group)
+    {
+        ServiceContext.CategoryService.DeleteCategory(group);
+        if (WorkingGroupId == group.Id)
+            WorkingGroupId = -1;
+
+        NotifyConfigChanged();
+    }
+
+    private void AskToRemoveSettings(Category group)
+    {
+        var groupId = group.Id;
+        GroupPrompt.Ask(
+            string.Format(RemoveSettingsQuestion, group.Name),
+            new PromptChoice(DeleteSettingsLabel, () =>
+            {
+                ServiceContext.CategoryService.RemoveCategorySettings(groupId);
+                if (WorkingGroupId == groupId)
+                    WorkingGroupId = -1;
+                NotifyConfigChanged();
+            }),
+            new PromptChoice(CancelLabel, () => { }));
+    }
+
+    private void DrawRenamePopup()
+    {
+        if (RenameOpenRequested)
+        {
+            ImGui.OpenPopup(RenamePopupId);
+            RenameOpenRequested = false;
+        }
+
+        var viewport = ImGui.GetMainViewport();
+        ImGui.SetNextWindowPos(viewport.Pos + (viewport.Size * 0.5f), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
+        ImGui.SetNextWindowSize(new Vector2(RenamePopupWidth * ImGuiHelpers.GlobalScale, 0f));
+        using var popup = ImRaii.PopupModal(RenamePopupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+        if (!popup.Success)
+            return;
+
+        Gw.TextWrapped(RenameHeading, TextRole.Headline, null);
+        if (ImGui.IsWindowAppearing())
+            ImGui.SetKeyboardFocusHere();
+
+        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
+        ImGui.PushID("RenameGroupText");
+        Gw.TextField(ref RenameText, RenameHeading, default, MaxNameLength);
+        ImGui.PopID();
+        var submitted = EnterPressedOnLastItem();
+        ImGui.Separator();
+
+        var save = Helper.GlassButton(SaveLabel) || submitted;
+        ImGui.SameLine();
+        var cancel = Helper.GlassButton(CancelLabel);
+
+        if (save)
+            SaveRename();
+
+        if (save || cancel)
+            ImGui.CloseCurrentPopup();
+    }
+
+    private static bool EnterPressedOnLastItem() =>
+        ImGui.IsItemDeactivated() && (ImGui.IsKeyPressed(ImGuiKey.Enter) || ImGui.IsKeyPressed(ImGuiKey.KeypadEnter));
+
+    private void SaveRename()
+    {
+        var name = RenameText.Trim();
+        var group = ServiceContext.CategoryService.GetCategoryById(RenamingGroupId);
+        if (group == null || name.Length == 0)
+            return;
+
+        group.Name = name;
+        ServiceContext.CategoryService.UpdateCategory(group);
+        NotifyConfigChanged();
+    }
+
+    private static void DrawGroupClickHint(float hintX, float fieldTop, float fieldHeight)
+    {
+        var hintY = fieldTop + ((fieldHeight - ImGui.GetTextLineHeight()) / 2f);
+        ImGui.GetWindowDrawList().AddText(new Vector2(hintX, hintY), ImGui.GetColorU32(ImGuiCol.TextDisabled), GroupClickHint);
     }
 
     private void DrawNewCategoryInput()
     {
-        ImGui.SetNextItemWidth(240f * ImGuiHelpers.GlobalScale);
-        ImGui.InputTextWithHint("###AddCategoryInput", Language.NewCategoryHint, ref CategoryInput, 20);
-        DrawAndHandleAddIcon();
-    }
-
-    private void DrawAndHandleAddIcon()
-    {
+        var rightColumnX = ImGui.GetCursorScreenPos().X + ((ImGui.GetContentRegionAvail().X + ImGui.GetStyle().ItemSpacing.X) / 2f) + ImGui.GetStyle().WindowPadding.X;
+        ImGui.SetNextItemWidth(NewGroupFieldWidth * ImGuiHelpers.GlobalScale);
+        ImGui.PushID("AddCategoryInput");
+        Gw.TextField(ref CategoryInput, Language.NewCategoryHint, default, MaxNameLength);
+        ImGui.PopID();
+        var submitted = EnterPressedOnLastItem();
+        var fieldTop = ImGui.GetItemRectMin().Y;
+        var fieldHeight = ImGui.GetItemRectSize().Y;
         ImGui.SameLine();
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            ImGui.TextUnformatted(FontAwesomeIcon.Plus.ToIconString());
-            if (ImGui.IsItemClicked() && !string.IsNullOrEmpty(CategoryInput))
-            {
-                ServiceContext.CategoryService.CreateCategory(CategoryInput);
-                CategoryInput = string.Empty;
-                NotifyConfigChanged();
-            }
-        }
+        var clicked = Gw.IconButton(FontAwesomeIcon.Plus.ToIconString(), ButtonStyle.Prominent, ButtonSize.Regular, AddGroupTooltip);
+        DrawGroupClickHint(rightColumnX, fieldTop, fieldHeight);
+        if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(CategoryInput))
+            return;
+
+        ServiceContext.CategoryService.CreateCategory(CategoryInput.Trim());
+        CategoryInput = string.Empty;
+        NotifyConfigChanged();
     }
 }

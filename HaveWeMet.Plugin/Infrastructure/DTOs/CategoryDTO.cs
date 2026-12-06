@@ -10,4 +10,6 @@ public class CategoryDTO : DTO
     public int rank { get; set; }
     
     public int social_list_id { get; set; }
+
+    public bool has_settings { get; set; }
 }

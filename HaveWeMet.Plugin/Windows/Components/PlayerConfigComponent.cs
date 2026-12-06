@@ -38,11 +38,8 @@ public static class PlayerConfigComponent
         {
             PlayerConfigType = PlayerConfigType.Player,
             CurrentPlayerConfig = player.PlayerConfig,
-            CategoryPlayerConfigs = [],
+            CategoryPlayerConfigs = ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(category => category.Id)),
         };
-
-        foreach (var category in player.AssignedCategories)
-            playerConfigSet.CategoryPlayerConfigs.Add(category.PlayerConfig);
 
         return DrawConfigTabs(playerConfigSet, tabs, extraTab, footer);
     }
