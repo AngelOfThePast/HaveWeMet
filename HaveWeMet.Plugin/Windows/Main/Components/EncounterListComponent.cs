@@ -18,7 +18,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, string DateText, string DutyName, LocationType Type, bool IsCleared);
+    private sealed record EncounterListItem(int Id, string DateText, uint TerritoryId, string DutyName, LocationType Type, bool IsCleared);
 
     private const long ReloadIntervalMs = 30000;
     private const float ListWidth = 205f;
@@ -77,6 +77,7 @@ public class EncounterListComponent : ViewComponent
         return new EncounterListItem(
             row.id,
             EncounterFormat.LocalTime(row.created),
+            (uint)row.territory_type_id,
             string.IsNullOrEmpty(dutyName) ? PanelLabels.UnknownDuty : dutyName,
             location.LocationType,
             row.cleared != 0);
@@ -181,7 +182,18 @@ public class EncounterListComponent : ViewComponent
         using var rowColor = ImRaii.PushColor(ImGuiCol.Text, PanelText.ClearedColor, item.IsCleared);
 
         var isSelected = Presenter.SelectedEncounterId == item.Id;
-        if (ImGui.Selectable($"{item.DateText}\n{item.DutyName}###EncounterListRow_{item.Id}", isSelected))
+        var rowMin = ImGui.GetCursorScreenPos();
+        if (ImGui.Selectable($"###EncounterListRow_{item.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(0, ItemHeight)))
             Presenter.OpenEncounter(item.Id);
+
+        var nextRowStart = ImGui.GetCursorScreenPos();
+        ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), item.DateText);
+        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
+        DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
+        ImGui.SetCursorScreenPos(nextRowStart);
     }
+
+    private static float DateLineHeight => ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y;
+
+    private static float ItemHeight => DateLineHeight + DefaultTagLabel.RowHeight;
 }

@@ -12,8 +12,11 @@ public static class DefaultTagCatalog
     private const uint JobIconBase = 62100;
     private const byte TankRole = 1;
     private const byte HealerRole = 4;
-    private const string JobDescriptionFormat = "You have seen this player as a {0}.";
-    private const string DutyDescriptionFormat = "You have been in {0} with this player.";
+    private const string LegacyJobDescriptionFormat = "You have seen this player as a {0}.";
+    private const string LegacyDutyDescriptionFormat = "You have been in {0} with this player.";
+    private const string DutyDescriptionFormat = "{0}: {1}";
+    private const string HighEndPrefix = "High-end ";
+    private const string GenericDutyTypeName = "Duty";
     private const string OtherDutiesName = "Other Duties";
 
     private static readonly Vector4 TankColor = new(0.25f, 0.45f, 0.95f, 1f);
@@ -63,7 +66,7 @@ public static class DefaultTagCatalog
             IsDefault = true,
             GameId = jobId,
             Name = job.Code,
-            Description = string.Format(JobDescriptionFormat, fullName),
+            Description = fullName,
             IconType = TagIconType.Game,
             IconId = JobIconBase + jobId,
             Color = Sheets.FindClosestUiColor(RoleColor(jobId)).Id,
@@ -83,12 +86,33 @@ public static class DefaultTagCatalog
             IsDefault = true,
             GameId = territoryId,
             Name = name,
-            Description = string.Format(DutyDescriptionFormat, location.ContentName),
+            Description = DutyDescription(location, name),
             IconType = iconId == 0 ? TagIconType.None : TagIconType.Game,
             IconId = iconId,
             Color = Sheets.FindClosestUiColor(location.LocationType == LocationType.HighEndContent ? HighEndDutyColor : DutyColor).Id,
         };
     }
+
+    // TODO: remove once every saved default tag has been given its new description.
+    public static bool HasLegacyDescription(Tag tag) => tag.Type switch
+    {
+        TagType.Job => Sheets.ClassJobs.TryGetValue(tag.GameId, out var job)
+                       && tag.Description == string.Format(LegacyJobDescriptionFormat, TitleCase(job.Name)),
+        TagType.Duty => Sheets.Locations.TryGetValue(tag.GameId, out var location)
+                        && tag.Description == string.Format(LegacyDutyDescriptionFormat, location.ContentName),
+        _ => false,
+    };
+
+    private static string DutyDescription(LocationData location, string dutyName)
+    {
+        var (order, typeName) = DutyType(location.TerritoryId);
+        var type = order == uint.MaxValue ? GenericDutyTypeName : Singular(typeName);
+        var prefix = location.LocationType == LocationType.HighEndContent ? HighEndPrefix : string.Empty;
+        return string.Format(DutyDescriptionFormat, prefix + type, dutyName);
+    }
+
+    private static string Singular(string pluralName) =>
+        pluralName.EndsWith('s') && !pluralName.EndsWith("ss") ? pluralName[..^1] : pluralName;
 
     private static Vector4 RoleColor(uint jobId)
     {

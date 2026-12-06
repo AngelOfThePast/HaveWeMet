@@ -2,9 +2,12 @@
 
 public static class PanelLabels
 {
-    public const string Back = "Back";
+    public const string BackToDuties = "Back to duties";
+    public const string BackToDutiesTooltip = "Return to this player's duty list.";
     public const string BackToPlayer = "Back to player";
+    public const string BackToPlayerTooltip = "Return to the player you opened this encounter from.";
     public const string ReturnToEncounter = "Return to encounter";
+    public const string ReturnToEncounterTooltip = "Go back to the encounter you opened this player from.";
     public const string Seen = "Seen";
     public const string Clears = "Clears";
     public const string TotalSeen = "Total Seen";

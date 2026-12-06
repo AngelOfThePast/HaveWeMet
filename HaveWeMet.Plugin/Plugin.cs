@@ -42,6 +42,7 @@ public class Plugin : IDalamudPlugin
     [PluginService] public static ITextureProvider TextureProvider { get; private set; } = null!;
 
     public static GlassUi Glass { get; set; } = null!;
+    public static PluginFonts Fonts { get; set; } = null!;
     public static WindowManager WindowManager { get; set; } = null!;
 
     public static SocialListHandler SocialListHandler { get; set; } = null!;
@@ -65,6 +66,7 @@ public class Plugin : IDalamudPlugin
         LanguageChanged(PluginInterface.UiLanguage);
 
         Glass = new GlassUi(PluginInterface, PluginLog);
+        Fonts = new PluginFonts(PluginInterface.UiBuilder);
         WindowManager = new WindowManager();
         SocialListHandler = new SocialListHandler();
         PlayerLocationManager = new PlayerLocationManager();
@@ -96,6 +98,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(() => PartyFinderWatcher.Dispose(), nameof(PartyFinderWatcher));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
+        DisposePart(() => Fonts.Dispose(), nameof(Fonts));
         PluginInterface.LanguageChanged -= LanguageChanged;
     }
 

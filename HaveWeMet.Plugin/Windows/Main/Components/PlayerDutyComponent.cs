@@ -17,7 +17,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerDutyComponent : ViewComponent
 {
-    private readonly record struct DutySummary(string Name, int Seen, int Clears);
+    private readonly record struct DutySummary(uint TerritoryId, string Name, int Seen, int Clears);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
@@ -33,7 +33,7 @@ public class PlayerDutyComponent : ViewComponent
     private readonly string IdPrefix;
 
     private int LastPlayerId = -1;
-    private string? OpenedDuty;
+    private DutySummary? OpenedDuty;
     private int SummarizedEncounterCount = -1;
     private List<DutySummary> Summaries = [];
 
@@ -87,8 +87,8 @@ public class PlayerDutyComponent : ViewComponent
         SummarizedEncounterCount = player.Encounters.Count;
         Summaries = player.Encounters
             .Where(encounter => encounter.LocationType == DutyType)
-            .GroupBy(encounter => encounter.LocationName)
-            .Select(group => new DutySummary(group.Key, group.Count(), group.Count(encounter => encounter.Cleared)))
+            .GroupBy(encounter => encounter.TerritoryTypeId)
+            .Select(group => new DutySummary(group.Key, group.First().LocationName, group.Count(), group.Count(encounter => encounter.Cleared)))
             .OrderByDescending(summary => summary.Seen)
             .ThenBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -137,29 +137,38 @@ public class PlayerDutyComponent : ViewComponent
     private void DrawSummaryRow(int index, ListColumns columns)
     {
         var summary = Summaries[index];
-        if (ImGui.Selectable($"{summary.Name}###DutyRow_{IdPrefix}_{index}", false))
-            OpenedDuty = summary.Name;
+        if (DefaultTagLabel.Row($"###DutyRow_{IdPrefix}_{index}"))
+            OpenedDuty = summary;
 
+        DefaultTagLabel.Duty(summary.TerritoryId, summary.Name);
         ImGui.SameLine(columns.SeenX);
-        ImGui.TextUnformatted(summary.Seen.ToString());
+        DefaultTagLabel.Text(summary.Seen.ToString());
 
         if (!ShowClears)
             return;
 
         ImGui.SameLine(columns.ClearsX);
-        ImGui.TextUnformatted(summary.Clears.ToString());
+        DefaultTagLabel.Text(summary.Clears.ToString());
     }
 
     private void DrawDutyDetails(PlayerView player)
     {
-        if (Helper.GlassButton(PanelLabels.Back))
+        using (var content = ImRaii.Child($"###DutyDetails_{IdPrefix}", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
-            OpenedDuty = null;
-            return;
+            if (content.Success)
+                DrawDutyDetailsContent(player);
         }
 
-        ImGui.SameLine();
-        PanelText.Heading(OpenedDuty!);
+        if (Helper.FooterButtonLeft(PanelLabels.BackToDuties, PanelLabels.BackToDutiesTooltip))
+            OpenedDuty = null;
+    }
+
+    private void DrawDutyDetailsContent(PlayerView player)
+    {
+        if (OpenedDuty is not { } duty)
+            return;
+
+        DefaultTagLabel.DutyHeading(duty.TerritoryId, duty.Name);
 
         var encounters = EncountersInOpenedDuty(player);
         PanelText.SectionBreak();
@@ -171,7 +180,7 @@ public class PlayerDutyComponent : ViewComponent
     }
 
     private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player) => player.Encounters
-        .Where(encounter => encounter.LocationType == DutyType && encounter.LocationName == OpenedDuty)
+        .Where(encounter => encounter.LocationType == DutyType && encounter.TerritoryTypeId == OpenedDuty?.TerritoryId)
         .OrderByDescending(encounter => encounter.CreatedAt)
         .ToList();
 
@@ -209,18 +218,19 @@ public class PlayerDutyComponent : ViewComponent
     {
         using var rowColor = ImRaii.PushColor(ImGuiCol.Text, PanelText.ClearedColor, ShowClears && encounter.Cleared);
 
-        if (ImGui.Selectable($"{encounter.DateTimeText}###EncounterRow_{IdPrefix}_{encounter.Id}", false))
+        if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.Id}"))
             Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
 
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
             ImGui.OpenPopup(MenuId(encounter));
 
+        DefaultTagLabel.Text(encounter.DateTimeText);
         ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
-        ImGui.TextUnformatted(EncounterFormat.HoursAgo(encounter.CreatedAt));
+        DefaultTagLabel.Text(EncounterFormat.HoursAgo(encounter.CreatedAt));
         ImGuiHelpers.ScaledRelativeSameLine(DurationOffset);
-        ImGui.TextUnformatted(encounter.Duration);
+        DefaultTagLabel.Text(encounter.Duration);
         ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
-        ImGui.TextUnformatted(encounter.Job);
+        DefaultTagLabel.Job(encounter.JobId);
     }
 
     private string MenuId(PlayerEncounterView encounter) => $"###EncounterPopup_{IdPrefix}_{encounter.Id}";
