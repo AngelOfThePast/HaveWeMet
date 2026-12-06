@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -17,9 +16,7 @@ public class TagIconPicker(string popupId)
 {
     private const float CellSize = 28f;
     private const int Columns = 10;
-    private const float PickerHeight = 320f;
-    private const float PickerPadding = 12f;
-    private const float PickerChromeHeight = 70f;
+    private const float GridHeight = 320f;
     private const float HoverAlpha = 0.25f;
     private const float CellRounding = 4f;
     private const string NoIconLabel = "No Icon";
@@ -31,20 +28,13 @@ public class TagIconPicker(string popupId)
     private static List<TagIconChoice>? DutyChoices;
 
     private bool OpenRequested;
-    private Vector2 AnchorBottomRight;
-    private float GridHeight;
 
-    public void Open(Vector2 anchorBottomRight)
-    {
-        AnchorBottomRight = anchorBottomRight;
-        OpenRequested = true;
-    }
+    public void Open() => OpenRequested = true;
 
-    public TagIconChoice? Draw(Vector2 boundsMin, Vector2 boundsMax)
+    public TagIconChoice? Draw()
     {
         if (OpenRequested)
         {
-            PlacePicker(boundsMin, boundsMax);
             ImGui.OpenPopup(popupId);
             OpenRequested = false;
         }
@@ -63,23 +53,13 @@ public class TagIconPicker(string popupId)
     private static float GridWidth() =>
         (Columns * ((CellSize * ImGuiHelpers.GlobalScale) + ImGui.GetStyle().ItemSpacing.X)) + ImGui.GetStyle().ScrollbarSize;
 
-    private void PlacePicker(Vector2 boundsMin, Vector2 boundsMax)
-    {
-        var scale = ImGuiHelpers.GlobalScale;
-        var chrome = PickerChromeHeight * scale;
-        GridHeight = Math.Max(CellSize * scale, Math.Min(PickerHeight * scale, boundsMax.Y - boundsMin.Y - chrome));
-        var size = new Vector2(GridWidth() + (PickerPadding * 2f * scale), GridHeight + chrome);
-        var x = Math.Clamp(AnchorBottomRight.X - size.X, boundsMin.X, Math.Max(boundsMin.X, boundsMax.X - size.X));
-        var y = Math.Clamp(AnchorBottomRight.Y, boundsMin.Y, Math.Max(boundsMin.Y, boundsMax.Y - size.Y));
-        ImGui.SetNextWindowPos(new Vector2(x, y));
-    }
-
-    private TagIconChoice? DrawGrids()
+    private static TagIconChoice? DrawGrids()
     {
         JobChoices ??= DefaultTagCatalog.JobIcons().Select(id => new TagIconChoice(TagIconType.Game, id)).ToList();
         DutyChoices ??= DefaultTagCatalog.DutyTypeIcons().Select(id => new TagIconChoice(TagIconType.Game, id)).ToList();
 
-        using var grids = ImRaii.Child("##TagIconGrids", new Vector2(GridWidth(), GridHeight), false, ImGuiWindowFlags.NoBackground);
+        var gridSize = new Vector2(GridWidth(), GridHeight * ImGuiHelpers.GlobalScale);
+        using var grids = ImRaii.Child("##TagIconGrids", gridSize, false, ImGuiWindowFlags.NoBackground);
         if (!grids.Success)
             return null;
 

@@ -14,6 +14,7 @@ public static class DefaultTagCatalog
     private const byte HealerRole = 4;
     private const string JobDescriptionFormat = "You have seen this player as a {0}.";
     private const string DutyDescriptionFormat = "You have been in {0} with this player.";
+    private const string OtherDutiesName = "Other Duties";
 
     private static readonly Vector4 TankColor = new(0.25f, 0.45f, 0.95f, 1f);
     private static readonly Vector4 HealerColor = new(0.3f, 0.75f, 0.35f, 1f);
@@ -34,6 +35,14 @@ public static class DefaultTagCatalog
             .Where(icon => icon != 0)
             .Distinct()
             .Order();
+
+    public static (uint Order, string Name) DutyType(uint territoryId)
+    {
+        var contentId = Sheets.Locations.TryGetValue(territoryId, out var location) ? location.ContentId : 0;
+        var contentType = Sheets.ContentFinderSheet.GetRowOrDefault(contentId)?.ContentType.ValueNullable;
+        var name = contentType?.Name.ExtractText() ?? string.Empty;
+        return string.IsNullOrWhiteSpace(name) ? (uint.MaxValue, OtherDutiesName) : (contentType!.Value.RowId, name);
+    }
 
     public static Tag? Create(TagType type, uint gameId) => type switch
     {

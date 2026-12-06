@@ -40,28 +40,45 @@ public static class Pill
     public static bool Draw(string id, string label, PillStyle style, PillAction? action, string labelTooltip, TagIconChoice? icon = null)
     {
         var height = Height;
-        var size = new Vector2(Width(label, action.HasValue, icon), height);
         var min = ImGui.GetCursorScreenPos();
-        var max = min + size;
-
+        var size = new Vector2(Width(label, action.HasValue, icon), height);
         var clicked = ImGui.InvisibleButton(id, size);
         var hovered = ImGui.IsItemHovered();
-        var iconLeft = max.X - height;
+        var iconLeft = min.X + size.X - height;
         var isOverAction = action.HasValue && hovered && ImGui.GetMousePos().X >= iconLeft;
 
-        var drawList = ImGui.GetWindowDrawList();
-        var textColor = ImGui.GetColorU32(style.Text);
-        drawList.AddRectFilled(min, max, ImGui.GetColorU32(style.Background), height * 0.5f);
-        if (HasIcon(icon))
-            DrawLeadingIcon(icon!.Value, min, textColor);
-
-        DrawLabel(drawList, label, new Vector2(min.X + LeadingWidth(icon), min.Y), height, textColor);
-
+        DrawBody(min, size, label, style, icon);
         if (action.HasValue)
-            DrawActionIcon(drawList, action.Value.Icon, new Vector2(iconLeft + (height * 0.5f), min.Y + (height * 0.5f)), height, style.Text, isOverAction);
+            DrawActionIcon(ImGui.GetWindowDrawList(), action.Value.Icon, new Vector2(iconLeft + (height * 0.5f), min.Y + (height * 0.5f)), height, style.Text, isOverAction);
 
         ShowTooltip(hovered, isOverAction, action, labelTooltip);
         return clicked && isOverAction;
+    }
+
+    public static bool DrawClickable(string id, string label, PillStyle style, string labelTooltip, TagIconChoice? icon = null)
+    {
+        var min = ImGui.GetCursorScreenPos();
+        var size = new Vector2(Width(label, false, icon), Height);
+        using var grow = HoverGrow.Begin($"{id}_Grow", size.X);
+        var clicked = ImGui.InvisibleButton(id, size, ImGuiButtonFlags.MouseButtonLeft | ImGuiButtonFlags.MouseButtonRight);
+        var hovered = ImGui.IsItemHovered();
+        if (hovered)
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+
+        DrawBody(min, size, label, style, icon);
+        ShowTooltip(hovered, false, null, labelTooltip);
+        return clicked;
+    }
+
+    private static void DrawBody(Vector2 min, Vector2 size, string label, PillStyle style, TagIconChoice? icon)
+    {
+        var drawList = ImGui.GetWindowDrawList();
+        var textColor = ImGui.GetColorU32(style.Text);
+        drawList.AddRectFilled(min, min + size, ImGui.GetColorU32(style.Background), size.Y * 0.5f);
+        if (HasIcon(icon))
+            DrawLeadingIcon(icon!.Value, min, textColor);
+
+        DrawLabel(drawList, label, new Vector2(min.X + LeadingWidth(icon), min.Y), size.Y, textColor);
     }
 
     private static bool HasIcon(TagIconChoice? icon) =>

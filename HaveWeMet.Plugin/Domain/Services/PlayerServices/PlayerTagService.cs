@@ -48,8 +48,38 @@ public class PlayerTagService
         }
 
         tags.RemoveAll(t => t.Id == tagId);
+        ServiceContext.PlayerDataService.GetPlayer(playerId)?.TagVisibilities.Remove(tagId);
         UpdateTags(playerId, tags);
         RepositoryContext.PlayerTagRepository.DeletePlayerTag(playerId, tagId);
+    }
+
+    public static bool IsHidden(Tag tag, IReadOnlyDictionary<int, TagVisibility> overrides) =>
+        overrides.TryGetValue(tag.Id, out var visibility) && visibility != TagVisibility.Inherit
+            ? visibility == TagVisibility.Hide
+            : tag.IsHidden;
+
+    public static TagVisibility ToggleHidden(int playerId, Tag tag, IReadOnlyDictionary<int, TagVisibility> overrides)
+    {
+        var hide = !IsHidden(tag, overrides);
+        var visibility = hide == tag.IsHidden ? TagVisibility.Inherit : hide ? TagVisibility.Hide : TagVisibility.Show;
+        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+        if (visibility == TagVisibility.Inherit)
+            player?.TagVisibilities.Remove(tag.Id);
+        else if (player != null)
+            player.TagVisibilities[tag.Id] = visibility;
+
+        RepositoryContext.PlayerTagRepository.UpdateVisibility(playerId, tag.Id, visibility);
+        return visibility;
+    }
+
+    public static void ClearRedundantVisibility(Tag tag)
+    {
+        var redundant = tag.IsHidden ? TagVisibility.Hide : TagVisibility.Show;
+        RepositoryContext.PlayerTagRepository.ClearVisibilityMatching(tag.Id, redundant);
+        var players = ServiceContext.PlayerCacheService.GetPlayers(player =>
+            player.TagVisibilities.TryGetValue(tag.Id, out var visibility) && visibility == redundant);
+        foreach (var player in players)
+            player.TagVisibilities.Remove(tag.Id);
     }
 
     public static void AssignTag(int playerId, int tagId)

@@ -42,6 +42,7 @@ public static class PlayerViewMapper
         };
 
         AddTags(player.AssignedTags, playerView);
+        playerView.TagVisibilities = new Dictionary<int, TagVisibility>(player.TagVisibilities);
         AddCategories(player, playerView);
         AddEncounters(player.Id, playerView);
         AddPlayerHistory(player.Id, playerView);

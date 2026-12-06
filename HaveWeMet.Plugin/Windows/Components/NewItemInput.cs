@@ -8,7 +8,7 @@ namespace HaveWeMet.Windows.Components;
 
 public class NewItemInput(string id, string placeholder, string addTooltip, string hint, int maxLength)
 {
-    private const float FieldWidth = 240f;
+    public const float FieldWidth = 240f;
     private const float DefaultHintGap = 32f;
 
     private string Text = string.Empty;

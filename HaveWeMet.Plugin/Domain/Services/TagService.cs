@@ -83,8 +83,11 @@ public class TagService : CacheService<Tag>
     public PlayerFilter GetTagFilters() =>
         PlayerTagFilter;
 
-    public void UpdateTag(Tag tag) =>
+    public void UpdateTag(Tag tag)
+    {
         UpdateTagInCacheAndRepository(tag);
+        PlayerTagService.ClearRedundantVisibility(tag);
+    }
 
     public List<Tag> GetAllTags() =>
         Cache.Values.ToList();

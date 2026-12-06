@@ -600,10 +600,14 @@ public static class Helper
     public static bool UiColorPalettePopup(string popupId, ref Vector4 color)
     {
         using var popup = BeginCardPopup(popupId);
-        return popup.Success && DrawUiColorChoices(popupId, ref color);
+        if (!popup.Success)
+            return false;
+
+        var cardInset = ImGui.GetCursorScreenPos().X - ImGui.GetWindowPos().X;
+        return DrawUiColorChoices(popupId, ref color, cardInset);
     }
 
-    private static bool DrawUiColorChoices(string id, ref Vector4 color)
+    private static bool DrawUiColorChoices(string id, ref Vector4 color, float rightPadding = 0f)
     {
         var itemsPerRow = (int)Math.Sqrt(Sheets.UiColor.Count);
         var shownCount = 0;
@@ -630,8 +634,15 @@ public static class Helper
                 ImGui.SetTooltip($"UIColor #{uiColorPair.Value.Id}");
 
             shownCount++;
-            if (shownCount % itemsPerRow != 0)
+            if (shownCount == itemsPerRow && rightPadding > 0f)
+            {
+                ImGui.SameLine(0f, 0f);
+                ImGui.Dummy(new Vector2(rightPadding, 1f));
+            }
+            else if (shownCount % itemsPerRow != 0)
+            {
                 ImGui.SameLine();
+            }
 
             shownColors.Add(buttonColor);
         }

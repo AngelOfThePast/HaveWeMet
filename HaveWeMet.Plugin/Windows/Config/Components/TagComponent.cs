@@ -17,7 +17,6 @@ public class TagComponent : ConfigViewComponent
 {
     private const int MaxNameLength = 20;
     private const string AddTagTooltip = "Add tag";
-    private const string TagClickHint = "Click on a tag to edit it.";
     private const string EmptyListText = "None";
     private const float SectionSpacing = 2f;
     private const float RowPadding = 4f;
@@ -27,6 +26,9 @@ public class TagComponent : ConfigViewComponent
     private const string HiddenTabLabel = "Hidden";
     private const string HiddenCaption = "Hidden tags stay on players but are not shown. Select one and turn off Hide Everywhere to show it again.";
     private const string NothingHiddenText = "Nothing is hidden.";
+    private const string SearchHint = "search tags";
+    private const string NoMatchText = "No tags match your search.";
+    private const int MaxSearchLength = 80;
 
     private readonly record struct TagSection(TagType Type, string Heading, string Caption);
 
@@ -36,13 +38,12 @@ public class TagComponent : ConfigViewComponent
     private static readonly TagSection[] DefaultSections = [JobSection, DutySection];
     private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection];
 
-    private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, TagClickHint, MaxNameLength);
+    private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, string.Empty, MaxNameLength);
     private readonly PillTabs Tabs = new("TagTabs");
     private readonly ClickableRows TagRows = new();
     private readonly TagEditPanel EditPanel;
     private int ShownTabIndex;
-    private Vector2 PageMin;
-    private Vector2 PageMax;
+    private string SearchText = string.Empty;
 
     public TagComponent()
     {
@@ -51,14 +52,12 @@ public class TagComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        PageMin = ImGui.GetWindowPos();
-        PageMax = PageMin + ImGui.GetWindowSize();
         ClearSelectionOnTabChange();
         Tabs.Draw(
         [
-            new PillTab(DefaultTabLabel, () => DrawColumns(() => DrawSections(DefaultSections, false))),
+            new PillTab(DefaultTabLabel, () => DrawSearchAndColumns(() => DrawTagList(DefaultSections, false))),
             new PillTab(CustomTabLabel, DrawCustomTab),
-            new PillTab(HiddenTabLabel, () => DrawColumns(DrawHiddenList)),
+            new PillTab(HiddenTabLabel, () => DrawSearchAndColumns(DrawHiddenList)),
         ]);
     }
 
@@ -75,7 +74,7 @@ public class TagComponent : ConfigViewComponent
     {
         DrawNewTagInput();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        DrawColumns(() => DrawSections([CustomSection], false));
+        DrawSearchAndColumns(() => DrawTagList([CustomSection], false));
     }
 
     private void DrawHiddenList()
@@ -84,12 +83,19 @@ public class TagComponent : ConfigViewComponent
             Helper.TextWrapped(HiddenCaption);
 
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        if (!DrawSections(AllSections, true))
-            ImGui.TextDisabled(NothingHiddenText);
+        DrawTagList(AllSections, true);
     }
 
     private static float ColumnWidth() =>
         (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2f;
+
+    private void DrawSearchAndColumns(Action drawTagList)
+    {
+        ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
+        Helper.GlassSearch("TagSearch", SearchHint, ref SearchText, MaxSearchLength);
+        ImGuiHelpers.ScaledDummy(SectionSpacing);
+        DrawColumns(drawTagList);
+    }
 
     private void DrawColumns(Action drawTagList)
     {
@@ -103,7 +109,7 @@ public class TagComponent : ConfigViewComponent
         using (var editColumn = ImRaii.Child("TagEditColumn", Vector2.Zero, false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
         {
             if (editColumn.Success)
-                EditPanel.Draw(PageMin, PageMax);
+                EditPanel.Draw();
         }
     }
 
@@ -122,10 +128,28 @@ public class TagComponent : ConfigViewComponent
         NotifyConfigChanged();
     }
 
+    private bool IsSearching => SearchText.Trim().Length > 0;
+
+    private bool MatchesSearch(Tag tag)
+    {
+        var search = SearchText.Trim();
+        return search.Length == 0
+               || tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
+               || tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void DrawTagList(IEnumerable<TagSection> sections, bool showHiddenTags)
+    {
+        if (DrawSections(sections, showHiddenTags))
+            return;
+
+        ImGui.TextDisabled(IsSearching ? NoMatchText : NothingHiddenText);
+    }
+
     private bool DrawSections(IEnumerable<TagSection> sections, bool showHiddenTags)
     {
         var tagsByType = ServiceContext.TagService.GetAllTags()
-            .Where(tag => tag.IsHidden == showHiddenTags)
+            .Where(tag => tag.IsHidden == showHiddenTags && MatchesSearch(tag))
             .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
             .ToLookup(tag => tag.Type);
 
@@ -133,7 +157,7 @@ public class TagComponent : ConfigViewComponent
         foreach (var section in sections)
         {
             var tags = tagsByType[section.Type].ToList();
-            if (showHiddenTags && tags.Count == 0)
+            if ((showHiddenTags || IsSearching) && tags.Count == 0)
                 continue;
 
             DrawTagSection(section.Heading, section.Caption, tags);
