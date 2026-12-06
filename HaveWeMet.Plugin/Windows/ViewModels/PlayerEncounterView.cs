@@ -21,5 +21,4 @@ public class PlayerEncounterView
     public string LocationName { get; init; } = string.Empty;
     public LocationType LocationType { get; init; }
     public long CreatedAt { get; init; }
-    public string DateTimeText { get; init; } = string.Empty;
 }

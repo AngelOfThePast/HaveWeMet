@@ -1,18 +1,22 @@
 using System;
-using HaveWeMet.Resource;
+using System.Globalization;
+using HaveWeMet.Domain;
+using HaveWeMet.Models;
 
 namespace HaveWeMet.Windows.Helpers;
 
 public static class EncounterFormat
 {
-    public static string LocalTime(long unixMs) =>
-        DateTimeOffset.FromUnixTimeMilliseconds(unixMs).LocalDateTime.ToString("g");
+    public static readonly string[] YearDisplayLabels = ["Hide year", "Show year", "Show year if not this year"];
+    public static readonly string[] DateOrderLabels = ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY/MM/DD"];
+    public static readonly string[] TimeDisplayLabels = ["h:mm AM/PM", "HH:mm", "HH"];
 
-    public static string HoursAgo(long unixMs)
+    public static string LocalTime(long unixMs)
     {
-        var elapsed = TimeSpan.FromMilliseconds(Math.Max(0, Now() - unixMs));
-        var hours = (int)elapsed.TotalHours;
-        return hours < 1 ? $"<1{Language.Hour} {Language.Ago}" : $"{hours}{Language.Hour} {Language.Ago}";
+        var config = ServiceContext.ConfigService.GetConfig();
+        var local = DateTimeOffset.FromUnixTimeMilliseconds(unixMs).LocalDateTime;
+        var pattern = $"{DatePattern(config.DateOrder, ShowsYear(config.DateYearDisplay, local))} {TimePattern(config.TimeDisplay)}";
+        return local.ToString(pattern, CultureInfo.InvariantCulture);
     }
 
     public static string Duration(long startedMs, long endedMs)
@@ -20,6 +24,27 @@ public static class EncounterFormat
         var finishedMs = endedMs == 0 ? Now() : endedMs;
         return (finishedMs - startedMs).ToDuration();
     }
+
+    private static bool ShowsYear(DateYearDisplay display, DateTime date) => display switch
+    {
+        DateYearDisplay.Hidden => false,
+        DateYearDisplay.Shown => true,
+        _ => date.Year != DateTime.Now.Year,
+    };
+
+    private static string DatePattern(DateOrder order, bool showYear) => order switch
+    {
+        DateOrder.DayMonthYear => showYear ? "dd/MM/yyyy" : "dd/MM",
+        DateOrder.YearMonthDay => showYear ? "yyyy/MM/dd" : "MM/dd",
+        _ => showYear ? "MM/dd/yyyy" : "MM/dd",
+    };
+
+    private static string TimePattern(TimeDisplay display) => display switch
+    {
+        TimeDisplay.TwentyFourHour => "HH:mm",
+        TimeDisplay.HourOnly => "HH",
+        _ => "h:mm tt",
+    };
 
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 }

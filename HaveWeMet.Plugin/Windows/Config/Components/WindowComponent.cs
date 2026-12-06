@@ -4,8 +4,10 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
 using HaveWeMet.Domain;
+using HaveWeMet.Models;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
+using HaveWeMet.Windows.Helpers;
 
 namespace HaveWeMet.Windows.Config.Components;
 
@@ -26,6 +28,14 @@ public class WindowComponent : ConfigViewComponent
     private const int MaxRecentLimit = 500;
     private const int LimitDigits = 3;
     private const float LimitFieldWidth = 72f;
+
+    private const string WindowHeading = "Window";
+    private const string StyleHeading = "Style";
+    private const string DatesHeading = "Dates and times";
+    private const string YearDisplayLabel = "Year";
+    private const string DateOrderLabel = "Date format";
+    private const string TimeDisplayLabel = "Time format";
+    private const int DateChoiceWidth = 200;
 
     private readonly PillTabs Tabs = new("WindowTabs");
     private string RecentLimitText = string.Empty;
@@ -82,6 +92,7 @@ public class WindowComponent : ConfigViewComponent
     private void DrawGeneralTab()
     {
         ImGuiHelpers.ScaledDummy(1f);
+        PanelText.Heading(WindowHeading);
         var isWindowPositionLocked = Config.IsWindowPositionLocked;
         if (Helper.Checkbox(Language.LockWindowPosition, ref isWindowPositionLocked))
         {
@@ -99,8 +110,40 @@ public class WindowComponent : ConfigViewComponent
         }
 
         ImGuiHelpers.ScaledDummy(AppearanceSpacing);
+        PanelText.Heading(StyleHeading);
         DrawThemeRow();
         DrawAppearanceRow();
+
+        ImGuiHelpers.ScaledDummy(AppearanceSpacing);
+        PanelText.Heading(DatesHeading);
+        DrawDateRows();
+    }
+
+    private void DrawDateRows()
+    {
+        var yearDisplay = (int)Config.DateYearDisplay;
+        if (DrawChoiceRow(YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
+            SaveDateSetting(() => Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
+
+        var dateOrder = (int)Config.DateOrder;
+        if (DrawChoiceRow(DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
+            SaveDateSetting(() => Config.DateOrder = (DateOrder)dateOrder);
+
+        var timeDisplay = (int)Config.TimeDisplay;
+        if (DrawChoiceRow(TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
+            SaveDateSetting(() => Config.TimeDisplay = (TimeDisplay)timeDisplay);
+    }
+
+    private static bool DrawChoiceRow(string label, string id, ref int selected, string[] choices)
+    {
+        using var row = Helper.BeginSettingRow(label, $"{id}_Row");
+        return Helper.Combo(id, ref selected, choices, DateChoiceWidth, false, false);
+    }
+
+    private void SaveDateSetting(Action apply)
+    {
+        apply();
+        ServiceContext.ConfigService.SaveConfig(Config);
     }
 
 
@@ -174,7 +217,6 @@ public class WindowComponent : ConfigViewComponent
         "Show the duty name on each row",
         "Sort order: newest or oldest first",
         "Group encounters by duty",
-        "Date and time format for each row",
         "Show the number of players in each encounter",
         "Remember the last selected filter",
         "Show the encounter count in the filter",

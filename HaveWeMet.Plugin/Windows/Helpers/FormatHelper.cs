@@ -60,7 +60,7 @@ public static class FormatHelper
     {
         var timeSpan = TimeSpan.FromMilliseconds(value);
         if (timeSpan.Days > 0)
-            return $"{timeSpan.Days}{Language.Day}";
+            return timeSpan.Hours > 0 ? $"{timeSpan.Days}{Language.Day} {timeSpan.Hours}{Language.Hour}" : $"{timeSpan.Days}{Language.Day}";
 
         if (timeSpan.Hours > 0)
             return $"{timeSpan.Hours}{Language.Hour}";

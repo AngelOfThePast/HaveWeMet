@@ -250,13 +250,16 @@ public class PlayerConfigService
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
 
-    public static T GetInheritedValue<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector)
+    public static T GetInheritedValue<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector) =>
+        GetInheritedProperty(playerConfigSet, propertySelector).PropertyValue;
+
+    public static ExtractedProperty<T> GetInheritedProperty<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector)
     {
         if (playerConfigSet.PlayerConfigType == PlayerConfigType.Category)
-            return ExtractDefaultProperty(GetDefaultConfig(), propertySelector).PropertyValue;
+            return ExtractDefaultProperty(GetDefaultConfig(), propertySelector);
 
         var blankPlayerConfig = new PlayerConfig(PlayerConfigType.Player);
-        return ExtractPlayerProperty(GetDefaultConfig(), blankPlayerConfig, playerConfigSet.CategoryPlayerConfigs, propertySelector).PropertyValue;
+        return ExtractPlayerProperty(GetDefaultConfig(), blankPlayerConfig, playerConfigSet.CategoryPlayerConfigs, propertySelector);
     }
 
     public static void PruneRedundantCategoryOverrides()

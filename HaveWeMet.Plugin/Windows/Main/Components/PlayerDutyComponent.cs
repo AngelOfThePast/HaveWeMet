@@ -224,9 +224,9 @@ public class PlayerDutyComponent : ViewComponent
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
             ImGui.OpenPopup(MenuId(encounter));
 
-        DefaultTagLabel.Text(encounter.DateTimeText);
+        DefaultTagLabel.Text(EncounterFormat.LocalTime(encounter.CreatedAt));
         ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
-        DefaultTagLabel.Text(EncounterFormat.HoursAgo(encounter.CreatedAt));
+        DefaultTagLabel.Text(encounter.CreatedAt.ToTimeSpan());
         ImGuiHelpers.ScaledRelativeSameLine(DurationOffset);
         DefaultTagLabel.Text(encounter.Duration);
         ImGuiHelpers.ScaledRelativeSameLine(JobOffset);

@@ -18,7 +18,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, string DateText, uint TerritoryId, string DutyName, LocationType Type, bool IsCleared);
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, string DutyName, LocationType Type, bool IsCleared);
 
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
@@ -75,7 +75,7 @@ public class EncounterListComponent : ViewComponent
         var dutyName = location.GetName();
         return new EncounterListItem(
             row.id,
-            EncounterFormat.LocalTime(row.created),
+            row.created,
             (uint)row.territory_type_id,
             string.IsNullOrEmpty(dutyName) ? PanelLabels.UnknownDuty : dutyName,
             location.LocationType,
@@ -186,7 +186,7 @@ public class EncounterListComponent : ViewComponent
             Presenter.OpenEncounter(item.Id);
 
         var nextRowStart = ImGui.GetCursorScreenPos();
-        ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), item.DateText);
+        ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), EncounterFormat.LocalTime(item.Created));
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
         ImGui.SetCursorScreenPos(nextRowStart);
