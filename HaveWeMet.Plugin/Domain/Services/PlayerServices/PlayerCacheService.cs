@@ -775,15 +775,9 @@ public class PlayerCacheService
         return PlayerCache.Get(p => p.PlayerConfig.Id != 0).Count;
     }
 
-    public int GetPlayersForDeletionCount()
-    {
-        return GetPlayersForDeletion().Count;
-    }
+    public int GetPlayersForDeletionCount(IReadOnlyCollection<int> groupIds) => GetPlayersForDeletion(groupIds).Count;
 
-    public int GetPlayerConfigsForDeletionCount()
-    {
-        return GetPlayerConfigsForDeletion().Count;
-    }
+    public int GetPlayerConfigsForDeletionCount(IReadOnlyCollection<int> groupIds) => GetPlayerConfigsForDeletion(groupIds).Count;
 
     public void PopulateDerivedFields(Player player)
     {
@@ -887,29 +881,35 @@ public class PlayerCacheService
         PlayerTagCache.Add(player);
     }
 
-    private List<Player> GetPlayersForDeletion()
+    private static bool IsInAnyGroup(Player player, IReadOnlyCollection<int> groupIds) =>
+        groupIds.Count == 0 || player.AssignedCategories.Any(category => groupIds.Contains(category.Id));
+
+    public List<Player> GetPlayersForDeletion(IReadOnlyCollection<int> groupIds)
     {
         var playersWithEncounters = RepositoryContext.PlayerEncounterRepository.GetPlayersWithEncounters();
         var currentTimeUnix = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var options = ServiceContext.ConfigService.GetConfig().PlayerDataActionOptions;
+        var filterByGroup = groupIds.Count > 0;
         return PlayerCache.Get(p =>
+            IsInAnyGroup(p, groupIds) &&
             (!options.KeepPlayersWithNotes || string.IsNullOrEmpty(p.Notes)) &&
-            (!options.KeepPlayersWithCategories || p.AssignedCategories.Count == 0) &&
+            (filterByGroup || !options.KeepPlayersWithCategories || p.AssignedCategories.Count == 0) &&
             (!options.KeepPlayersWithAnySettings || p.PlayerConfig.Id == 0) &&
             (!options.KeepPlayersWithEncounters || !playersWithEncounters.Contains(p.Id)) &&
             (!options.KeepPlayersSeenInLast90Days || currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds));
     }
 
-    private List<PlayerConfig> GetPlayerConfigsForDeletion()
+    public List<PlayerConfig> GetPlayerConfigsForDeletion(IReadOnlyCollection<int> groupIds)
     {
         var playersWithEncounters = RepositoryContext.PlayerEncounterRepository.GetPlayersWithEncounters();
         var currentTimeUnix = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var options = ServiceContext.ConfigService.GetConfig().PlayerSettingsDataActionOptions;
+        var filterByGroup = groupIds.Count > 0;
         return PlayerCache.Get(p =>
             p.PlayerConfig.Id != 0 &&
+            IsInAnyGroup(p, groupIds) &&
             (!options.KeepSettingsForPlayersWithNotes || string.IsNullOrEmpty(p.Notes)) &&
-            (!options.KeepSettingsForPlayersWithCategories || p.AssignedCategories.Count == 0) &&
-            (!options.KeepSettingsForPlayersWithAnySettings || p.PlayerConfig.Id == 0) &&
+            (filterByGroup || !options.KeepSettingsForPlayersWithCategories || p.AssignedCategories.Count == 0) &&
             (!options.KeepSettingsForPlayersWithEncounters || !playersWithEncounters.Contains(p.Id)) &&
             (!options.KeepSettingsForPlayersSeenInLast90Days || currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds)).Select(p => p.PlayerConfig).ToList();
     }

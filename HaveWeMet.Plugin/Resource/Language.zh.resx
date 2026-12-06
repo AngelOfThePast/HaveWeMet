@@ -368,9 +368,6 @@
   <data name="KeepSettingsForPlayersSeenInLast90Days" xml:space="preserve">
         <value>但仅保存曾在过去 90 天遇见过的</value>
     </data>
-  <data name="KeepSettingsForPlayersWithAnySettings" xml:space="preserve">
-        <value>并附带全部设置</value>
-    </data>
   <data name="KeepSettingsForPlayersWithCategories" xml:space="preserve">
         <value>并附带类别数据</value>
     </data>

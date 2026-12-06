@@ -1194,15 +1194,6 @@ namespace HaveWeMet.Resource {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to with any settings.
-        /// </summary>
-        internal static string KeepSettingsForPlayersWithAnySettings {
-            get {
-                return ResourceManager.GetString("KeepSettingsForPlayersWithAnySettings", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to with categories.
         /// </summary>
         internal static string KeepSettingsForPlayersWithCategories {

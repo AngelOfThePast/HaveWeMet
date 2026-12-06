@@ -11,7 +11,6 @@ namespace HaveWeMet.Domain;
 public class PlayerDataService
 {
     public Action<Player>? PlayerUpdated;
-    private const long NinetyDaysInMilliseconds = 7776000000;
     private const int MaxBatchSize = 500;
 
     public IEnumerable<Player> GetAllPlayers() => ServiceContext.PlayerCacheService.GetPlayers();
@@ -114,10 +113,9 @@ public class PlayerDataService
         });
     }
 
-    public void DeletePlayers()
+    public void DeletePlayers(IReadOnlyCollection<int> groupIds)
     {
-        var players = GetPlayersForDeletion();
-        var playerIds = players.Select(p => p.Id).ToList();
+        var playerIds = ServiceContext.PlayerCacheService.GetPlayersForDeletion(groupIds).Select(p => p.Id).ToList();
 
         for (var i = 0; i < playerIds.Count; i += MaxBatchSize)
             RepositoryContext.PlayerRepository.DeletePlayersWithRelations(playerIds.Skip(i).Take(MaxBatchSize).ToList());
@@ -126,9 +124,9 @@ public class PlayerDataService
         RefreshAllPlayers();
     }
 
-    public void DeletePlayerConfigs()
+    public void DeletePlayerConfigs(IReadOnlyCollection<int> groupIds)
     {
-        var playerConfigs = GetPlayerConfigsForDeletion();
+        var playerConfigs = ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletion(groupIds);
         var playerConfigIds = playerConfigs.Select(p => p.Id).ToList();
 
         for (var i = 0; i < playerConfigIds.Count; i += MaxBatchSize)
@@ -148,33 +146,6 @@ public class PlayerDataService
         player.Notes = notes;
         RepositoryContext.PlayerRepository.UpdatePlayer(player);
         ServiceContext.PlayerCacheService.UpdatePlayer(player);
-    }
-
-    private List<Player> GetPlayersForDeletion()
-    {
-        var playersWithEncounters = RepositoryContext.PlayerEncounterRepository.GetPlayersWithEncounters();
-        var currentTimeUnix = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var options = ServiceContext.ConfigService.GetConfig().PlayerDataActionOptions;
-        return ServiceContext.PlayerCacheService.GetPlayers(p =>
-            (!options.KeepPlayersWithNotes || string.IsNullOrEmpty(p.Notes)) &&
-            (!options.KeepPlayersWithCategories || !p.AssignedCategories.Any()) &&
-            (!options.KeepPlayersWithAnySettings || p.PlayerConfig.Id == 0) &&
-            (!options.KeepPlayersWithEncounters || !playersWithEncounters.Contains(p.Id)) &&
-            (!options.KeepPlayersSeenInLast90Days || currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds));
-    }
-
-    private List<PlayerConfig> GetPlayerConfigsForDeletion()
-    {
-        var playersWithEncounters = RepositoryContext.PlayerEncounterRepository.GetPlayersWithEncounters();
-        var currentTimeUnix = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var options = ServiceContext.ConfigService.GetConfig().PlayerSettingsDataActionOptions;
-        return ServiceContext.PlayerCacheService.GetPlayers(p =>
-            p.PlayerConfig.Id != 0 &&
-            (!options.KeepSettingsForPlayersWithNotes || string.IsNullOrEmpty(p.Notes)) &&
-            (!options.KeepSettingsForPlayersWithCategories || !p.AssignedCategories.Any()) &&
-            (!options.KeepSettingsForPlayersWithAnySettings || p.PlayerConfig.Id == 0) &&
-            (!options.KeepSettingsForPlayersWithEncounters || !playersWithEncounters.Contains(p.Id)) &&
-            (!options.KeepSettingsForPlayersSeenInLast90Days || currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds)).Select(p => p.PlayerConfig).ToList();
     }
 
     public void DeleteHistory(int playerId)

@@ -430,12 +430,12 @@ public static class Helper
 
     public readonly record struct CheckOption(int Id, string Name);
 
-    public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null)
+    public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null, string emptyText = NothingCheckedText)
     {
         ImGuiHelpers.ScaledDummy(1f);
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
-        var summary = CheckComboSummary(options, selectedIds);
+        var summary = CheckComboSummary(options, selectedIds, emptyText);
         var widthTexts = options.Select(option => option.Name).Append(summary).ToArray();
 
         var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, true);
@@ -516,11 +516,11 @@ public static class Helper
         return true;
     }
 
-    private static string CheckComboSummary(IReadOnlyList<CheckOption> options, ICollection<int> selectedIds)
+    private static string CheckComboSummary(IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string emptyText)
     {
         var selectedNames = options.Where(option => selectedIds.Contains(option.Id)).Select(option => option.Name).ToList();
         if (selectedNames.Count == 0)
-            return NothingCheckedText;
+            return emptyText;
 
         var shownNames = string.Join(", ", selectedNames.Take(SummaryNameCount));
         var hiddenCount = selectedNames.Count - SummaryNameCount;
