@@ -143,6 +143,57 @@ public static class Helper
 
     public static bool GlassButton(string label, Vector2 size) => GlassButton(label, size.X / ImGuiHelpers.GlobalScale);
 
+    public static bool GrowingIconButton(FontAwesomeIcon icon, ButtonStyle style, ButtonSize size, string tooltip)
+    {
+        var iconText = icon.ToIconString();
+        ImGui.PushID(iconText);
+        bool clicked;
+        using (HoverGrow.Begin("Grow", ImGui.GetFrameHeight()))
+            clicked = Gw.IconButton(iconText, style, size, tooltip);
+
+        ImGui.PopID();
+        return clicked;
+    }
+
+    public static void CenterNextWindowOnScreen(float logicalWidth)
+    {
+        var viewport = ImGui.GetMainViewport();
+        var center = viewport.Pos + (viewport.Size * 0.5f);
+        ImGui.SetNextWindowPos(center, ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
+        ImGui.SetNextWindowSize(new Vector2(logicalWidth * ImGuiHelpers.GlobalScale, 0f));
+    }
+
+    public static CardPopupScope BeginCardPopup(string popupId)
+    {
+        ImGui.PushStyleColor(ImGuiCol.PopupBg, Vector4.Zero);
+        ImGui.PushStyleColor(ImGuiCol.Border, Vector4.Zero);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
+        var isOpen = ImGui.BeginPopup(popupId);
+        if (isOpen)
+            Gw.BeginCard(0f, null);
+
+        return new CardPopupScope(isOpen);
+    }
+
+    public readonly struct CardPopupScope(bool isOpen) : IDisposable
+    {
+        private const int PushedColorCount = 2;
+
+        public bool Success => isOpen;
+
+        public void Dispose()
+        {
+            if (isOpen)
+            {
+                Gw.EndCard();
+                ImGui.EndPopup();
+            }
+
+            ImGui.PopStyleVar();
+            ImGui.PopStyleColor(PushedColorCount);
+        }
+    }
+
     private static bool ToggleRow(string title, string id, ref bool value, string? help = null)
     {
         var rowMin = ImGui.GetCursorScreenPos();
@@ -437,20 +488,14 @@ public static class Helper
 
     private static bool DrawCheckComboPopup(IReadOnlyList<CheckOption> options, ICollection<int> selectedIds)
     {
-        using var clearBackground = ImRaii.PushColor(ImGuiCol.PopupBg, Vector4.Zero).Push(ImGuiCol.Border, Vector4.Zero);
-        using var noPadding = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-        using var popup = ImRaii.Popup(CheckComboPopupId);
+        using var popup = BeginCardPopup(CheckComboPopupId);
         if (!popup.Success)
             return false;
 
         var changed = false;
-        if (Gw.BeginCard(0f, null))
-        {
-            foreach (var option in options)
-                changed |= DrawCheckOption(option, selectedIds);
-        }
+        foreach (var option in options)
+            changed |= DrawCheckOption(option, selectedIds);
 
-        Gw.EndCard();
         return changed;
     }
 
