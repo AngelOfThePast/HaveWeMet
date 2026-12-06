@@ -18,10 +18,12 @@ namespace HaveWeMet.Windows.Main.Components;
 public class PlayerListComponent : ViewComponent
 {
     private const int DebounceTime = 1000;
+    private const float LeftPanelWidth = 205f;
     private readonly IMainPresenter Presenter;
     private const ImGuiWindowFlags StaticPanelFlags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
 
     private readonly EncounterListComponent EncounterListComponent;
+    private readonly GroupListComponent GroupListComponent = new();
     private readonly SideRailComponent SideRail;
     private int? PendingScrollIndex;
     private List<Category> Categories = null!;
@@ -52,9 +54,18 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
+        if (Config.MainListMode == MainListMode.Groups)
+        {
+            using var groupPanel = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false);
+            if (groupPanel.Success)
+                GroupListComponent.Draw();
+
+            return;
+        }
+
         if (Config.MainListMode == MainListMode.Encounters)
         {
-            using var encounterPanel = ImRaii.Child("###LeftPanel", new Vector2(205 * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
+            using var encounterPanel = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
             if (!encounterPanel.Success)
                 return;
 
@@ -66,7 +77,7 @@ public class PlayerListComponent : ViewComponent
         {
             Presenter.ClearCache();
 
-            using var leftChild = ImRaii.Child("###LeftPanel", new Vector2(205 * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
+            using var leftChild = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
             if (leftChild.Success)
                 DrawControls(0);
 
@@ -86,13 +97,13 @@ public class PlayerListComponent : ViewComponent
         CategoryNames = ServiceContext.CategoryService.GetCategoryNames(false, false);
         var playersCount = Presenter.GetPlayersCount();
 
-        using var panelChild = ImRaii.Child("###LeftPanel", new Vector2(205 * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
+        using var panelChild = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
         if (!panelChild.Success)
             return;
 
         DrawControls(playersCount);
 
-        using var listChild = ImRaii.Child("###PlayerList", new Vector2(205 * ImGuiHelpers.GlobalScale, 0), true);
+        using var listChild = ImRaii.Child("###PlayerList", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), true);
         if (!listChild.Success)
             return;
 
