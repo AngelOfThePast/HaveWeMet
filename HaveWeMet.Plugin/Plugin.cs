@@ -83,29 +83,24 @@ public class Plugin : IDalamudPlugin
     {
         PluginLog.Verbose("Entering Plugin.Dispose()");
         GC.SuppressFinalize(this);
-        try
-        {
-            HaveWeMetProvider?.Dispose();
-            CommandHandler.Dispose();
-            NameplateHandler.Dispose();
-            EventDispatcher.Dispose();
-            ContextMenuHandler.Dispose();
-            GuiController.Dispose();
-            ServiceContext.Dispose();
-            RepositoryContext.Dispose();
-            PlayerLocationManager.Dispose();
-            PartyFinderWatcher.Dispose();
-            SocialListHandler.Dispose();
-            WindowManager.Dispose();
-            Glass.Dispose();
-
-            PluginInterface.LanguageChanged -= LanguageChanged;
-        }
-        catch (Exception ex)
-        {
-            PluginLog.Error(ex, "Failed to dispose plugin.");
-        }
+        DisposePart(() => SocialListHandler.Dispose(), nameof(SocialListHandler));
+        DisposePart(() => HaveWeMetProvider?.Dispose(), nameof(HaveWeMetProvider));
+        DisposePart(() => CommandHandler.Dispose(), nameof(CommandHandler));
+        DisposePart(() => NameplateHandler.Dispose(), nameof(NameplateHandler));
+        DisposePart(() => EventDispatcher.Dispose(), nameof(EventDispatcher));
+        DisposePart(() => ContextMenuHandler.Dispose(), nameof(ContextMenuHandler));
+        DisposePart(() => GuiController.Dispose(), nameof(GuiController));
+        DisposePart(ServiceContext.Dispose, nameof(ServiceContext));
+        DisposePart(RepositoryContext.Dispose, nameof(RepositoryContext));
+        DisposePart(() => PlayerLocationManager.Dispose(), nameof(PlayerLocationManager));
+        DisposePart(() => PartyFinderWatcher.Dispose(), nameof(PartyFinderWatcher));
+        DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
+        DisposePart(() => Glass.Dispose(), nameof(Glass));
+        PluginInterface.LanguageChanged -= LanguageChanged;
     }
+
+    private static void DisposePart(Action dispose, string partName) =>
+        SafeAction.Run(dispose, $"Failed to dispose {partName}.");
 
     /// <summary>
     /// Sets the language to be used for loc.

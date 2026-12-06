@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using Dalamud.Hooking;
+using Dalamud.Plugin.Services;
 using Dalamud.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Client.UI.Info;
@@ -134,34 +135,36 @@ public unsafe class SocialListHandler
         UnableToRetrieveMessage = isUnavailable;
     }
 
+    private static Hook<T> CreateHook<T>(void* address, T detour) where T : Delegate
+    {
+        var hook = Plugin.HookManager.HookFromAddress(address, detour, IGameInteropProvider.HookBackend.MinHook);
+        hook.Enable();
+        return hook;
+    }
+
     private void SetupFriendList()
     {
-        InfoProxyFriendListEndRequestHook = Plugin.HookManager.HookFromAddress<InfoProxyFriendList.Delegates.EndRequest>(InfoProxyFriendList.Instance()->VirtualTable->EndRequest, InfoProxyFriendListEndRequestDetour);
-        InfoProxyFriendListEndRequestHook.Enable();
+        InfoProxyFriendListEndRequestHook = CreateHook<InfoProxyFriendList.Delegates.EndRequest>(InfoProxyFriendList.Instance()->VirtualTable->EndRequest, InfoProxyFriendListEndRequestDetour);
     }
 
     private void SetupFreeCompany()
     {
-        InfoProxyFreeCompanyEndRequestHook = Plugin.HookManager.HookFromAddress<InfoProxyFreeCompanyMember.Delegates.EndRequest>(InfoProxyFreeCompanyMember.Instance()->VirtualTable->EndRequest, InfoProxyFreeCompanyEndRequestDetour);
-        InfoProxyFreeCompanyEndRequestHook.Enable();
+        InfoProxyFreeCompanyEndRequestHook = CreateHook<InfoProxyFreeCompanyMember.Delegates.EndRequest>(InfoProxyFreeCompanyMember.Instance()->VirtualTable->EndRequest, InfoProxyFreeCompanyEndRequestDetour);
     }
 
     private void SetupLinkShell()
     {
-        InfoProxyLinkShellEndRequestHook = Plugin.HookManager.HookFromAddress<InfoProxyLinkshellMember.Delegates.EndRequest>(InfoProxyLinkshellMember.Instance()->VirtualTable->EndRequest, InfoProxyLinkShellEndRequestDetour);
-        InfoProxyLinkShellEndRequestHook.Enable();
+        InfoProxyLinkShellEndRequestHook = CreateHook<InfoProxyLinkshellMember.Delegates.EndRequest>(InfoProxyLinkshellMember.Instance()->VirtualTable->EndRequest, InfoProxyLinkShellEndRequestDetour);
     }
 
     private void SetupCrossWorldLinkShell()
     {
-        InfoProxyCrossWorldLinkShellEndRequestHook = Plugin.HookManager.HookFromAddress<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>(InfoProxyCrossWorldLinkshellMember.Instance()->VirtualTable->EndRequest, InfoProxyCrossWorldLinkShellEndRequestDetour);
-        InfoProxyCrossWorldLinkShellEndRequestHook.Enable();
+        InfoProxyCrossWorldLinkShellEndRequestHook = CreateHook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>(InfoProxyCrossWorldLinkshellMember.Instance()->VirtualTable->EndRequest, InfoProxyCrossWorldLinkShellEndRequestDetour);
     }
 
     private void SetupBlackList()
     {
-        InfoProxyBlackListEndRequestHook = Plugin.HookManager.HookFromAddress<InfoProxyBlacklist.Delegates.EndRequest>(InfoProxyBlacklist.Instance()->VirtualTable->EndRequest, InfoProxyBlackListEndRequestDetour);
-        InfoProxyBlackListEndRequestHook.Enable();
+        InfoProxyBlackListEndRequestHook = CreateHook<InfoProxyBlacklist.Delegates.EndRequest>(InfoProxyBlacklist.Instance()->VirtualTable->EndRequest, InfoProxyBlackListEndRequestDetour);
     }
 
     private void InfoProxyFriendListEndRequestDetour(InfoProxyFriendList* infoProxyFriendList)
