@@ -101,7 +101,7 @@ public static class PlayerSearchService
         };
     }
 
-    private static bool Match(string? field, string searchValue, SearchType searchType)
+    public static bool Match(string? field, string searchValue, SearchType searchType)
     {
         if (string.IsNullOrEmpty(field))
             return false;

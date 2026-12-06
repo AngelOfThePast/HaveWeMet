@@ -216,7 +216,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawEncounterRow(PlayerEncounterView encounter)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, PanelText.ClearedColor, ShowClears && encounter.Cleared);
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, ShowClears && encounter.Cleared);
 
         if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.Id}"))
             Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
@@ -231,6 +231,8 @@ public class PlayerDutyComponent : ViewComponent
         DefaultTagLabel.Text(encounter.Duration);
         ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
         DefaultTagLabel.Job(encounter.JobId);
+        if (ShowClears && encounter.Cleared)
+            ClearedMark.DrawInPillRow();
     }
 
     private string MenuId(PlayerEncounterView encounter) => $"###EncounterPopup_{IdPrefix}_{encounter.Id}";

@@ -12,11 +12,13 @@ using Dalamud.Bindings.ImGui;
 using Glasswork;
 using Glasswork.Backend;
 using HaveWeMet.Enums;
+using HaveWeMet.Models;
+using HaveWeMet.Windows.Components;
 using HaveWeMet.Resource;
 
 namespace HaveWeMet.Windows;
 
-public static class Helper
+public static partial class Helper
 {
     private const int FillWidth = -1;
     public const float FooterHeight = 44f;
@@ -449,7 +451,7 @@ public static class Helper
         return Gw.ComboBox(ref selected, labels);
     }
 
-    public readonly record struct CheckOption(int Id, string Name);
+    public readonly record struct CheckOption(int Id, string Name, TagIconChoice Icon = default);
 
     public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null, string emptyText = NothingCheckedText)
     {
@@ -479,7 +481,7 @@ public static class Helper
         var fieldMin = ImGui.GetItemRectMin();
         var fieldMax = ImGui.GetItemRectMax();
         DrawChevron(fieldMin, fieldMax);
-        PlaceCheckComboPopup(fieldMin, fieldMax);
+        PlaceComboPopup(fieldMin, fieldMax);
         return DrawCheckComboPopup(options, selectedIds);
     }
 
@@ -497,7 +499,7 @@ public static class Helper
             ImGui.GetColorU32(ImGuiCol.Text));
     }
 
-    private static void PlaceCheckComboPopup(Vector2 fieldMin, Vector2 fieldMax)
+    private static void PlaceComboPopup(Vector2 fieldMin, Vector2 fieldMax)
     {
         var popupWidth = fieldMax.X - fieldMin.X;
         var windowRight = ImGui.GetWindowPos().X + ImGui.GetWindowSize().X;
@@ -513,9 +515,14 @@ public static class Helper
         if (!popup.Success)
             return false;
 
+        using var rows = BeginComboRows(options.Count);
         var changed = false;
         foreach (var option in options)
+        {
+            var rowTop = ImGui.GetCursorPosY();
             changed |= DrawCheckOption(option, selectedIds);
+            MeasuredComboRowHeight = ImGui.GetCursorPosY() - rowTop;
+        }
 
         return changed;
     }
@@ -524,7 +531,7 @@ public static class Helper
     {
         var isChecked = selectedIds.Contains(option.Id);
         ImGui.PushID(option.Id);
-        var toggled = Gw.Checkbox(ref isChecked, option.Name);
+        var toggled = TagIcon.Has(option.Icon.Type) ? DrawIconCheckbox(option, ref isChecked) : Gw.Checkbox(ref isChecked, option.Name);
         ImGui.PopID();
         if (!toggled)
             return false;
@@ -534,6 +541,19 @@ public static class Helper
         else
             selectedIds.Remove(option.Id);
 
+        return true;
+    }
+
+    private static bool DrawIconCheckbox(CheckOption option, ref bool isChecked)
+    {
+        var toggled = Gw.Checkbox(ref isChecked, string.Empty);
+        var rowHeight = ImGui.GetItemRectSize().Y;
+        ImGui.SameLine();
+        DrawOptionLabel(option.Icon, option.Name, rowHeight);
+        if (!ImGui.IsItemClicked())
+            return toggled;
+
+        isChecked = !isChecked;
         return true;
     }
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
@@ -23,7 +24,12 @@ public class WindowComponent : ConfigViewComponent
 
     private const string EncounterListTabLabel = "Encounter List";
     private const float AppearanceSpacing = 6f;
-    private const string EncounterListTodoHeading = "To do";
+    private const string ClearedHeading = "Cleared encounters";
+    private const string FilterHeading = "Filter";
+    private const string SearchHeading = "Search";
+    private const string ListHeading = "List";
+    private const string RowsHeading = "Rows";
+    private const string ClearedColorKey = "ClearedColor";
     private const int MinRecentLimit = 1;
     private const int MaxRecentLimit = 500;
     private const int LimitDigits = 3;
@@ -38,10 +44,12 @@ public class WindowComponent : ConfigViewComponent
     private const int DateChoiceWidth = 200;
 
     private readonly PillTabs Tabs = new("WindowTabs");
+    private readonly TagIconPicker ClearedIconPicker = new("##ClearedIconPicker");
     private string RecentLimitText = string.Empty;
     private bool IsEditingRecentLimit;
 
     private static readonly string[] AppearanceChoices = ["Dark", "Light"];
+    private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical"];
 
     public delegate void WindowConfigComponent_WindowConfigChangedDelegate();
 
@@ -109,29 +117,38 @@ public class WindowComponent : ConfigViewComponent
             WindowConfigComponent_WindowConfigChanged?.Invoke();
         }
 
-        ImGuiHelpers.ScaledDummy(AppearanceSpacing);
-        PanelText.Heading(StyleHeading);
+        DrawSettingToggle(SettingHelp.PreserveWindowStateLabel, Config.PreserveMainWindowState, value => Config.PreserveMainWindowState = value);
+
+        DrawSectionHeading(StyleHeading);
         DrawThemeRow();
         DrawAppearanceRow();
 
-        ImGuiHelpers.ScaledDummy(AppearanceSpacing);
-        PanelText.Heading(DatesHeading);
+        DrawSectionHeading(DatesHeading);
         DrawDateRows();
+    }
+
+    private void DrawSettingToggle(string label, bool value, Action<bool> apply)
+    {
+        if (!Helper.Checkbox(label, ref value))
+            return;
+
+        apply(value);
+        ServiceContext.ConfigService.SaveConfig(Config);
     }
 
     private void DrawDateRows()
     {
         var yearDisplay = (int)Config.DateYearDisplay;
         if (DrawChoiceRow(YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
-            SaveDateSetting(() => Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
+            SaveSetting(() => Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
 
         var dateOrder = (int)Config.DateOrder;
         if (DrawChoiceRow(DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
-            SaveDateSetting(() => Config.DateOrder = (DateOrder)dateOrder);
+            SaveSetting(() => Config.DateOrder = (DateOrder)dateOrder);
 
         var timeDisplay = (int)Config.TimeDisplay;
         if (DrawChoiceRow(TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
-            SaveDateSetting(() => Config.TimeDisplay = (TimeDisplay)timeDisplay);
+            SaveSetting(() => Config.TimeDisplay = (TimeDisplay)timeDisplay);
     }
 
     private static bool DrawChoiceRow(string label, string id, ref int selected, string[] choices)
@@ -140,7 +157,7 @@ public class WindowComponent : ConfigViewComponent
         return Helper.Combo(id, ref selected, choices, DateChoiceWidth, false, false);
     }
 
-    private void SaveDateSetting(Action apply)
+    private void SaveSetting(Action apply)
     {
         apply();
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -150,52 +167,31 @@ public class WindowComponent : ConfigViewComponent
     private void DrawPlayerListTab()
     {
         ImGuiHelpers.ScaledDummy(1f);
-        var showPlayerFilter = Config.ShowPlayerFilter;
-        if (Helper.Checkbox(Language.ShowPlayerFilter, ref showPlayerFilter))
-        {
-            Config.ShowPlayerFilter = showPlayerFilter;
-            ServiceContext.ConfigService.SaveConfig(Config);
-        }
+        PanelText.Heading(FilterHeading);
+        DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
+        DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
 
-        var showPlayerCountInFilter = Config.ShowPlayerCountInFilter;
-        if (Helper.Checkbox(Language.ShowPlayerCountInFilter, ref showPlayerCountInFilter))
-        {
-            Config.ShowPlayerCountInFilter = showPlayerCountInFilter;
-            ServiceContext.ConfigService.SaveConfig(Config);
-        }
+        DrawSectionHeading(SearchHeading);
+        DrawSettingToggle(Language.ShowSearchBox, Config.ShowSearchBox, value => Config.ShowSearchBox = value);
+        DrawPlayerSearchType();
 
-        var showSearchBox = Config.ShowSearchBox;
-        if (Helper.Checkbox(Language.ShowSearchBox, ref showSearchBox))
-        {
-            Config.ShowSearchBox = showSearchBox;
-            ServiceContext.ConfigService.SaveConfig(Config);
-        }
-
-        var searchType = Config.SearchType;
-        if (Helper.Combo(Language.SearchType, ref searchType))
-        {
-            Config.SearchType = searchType;
-            ServiceContext.ConfigService.SaveConfig(Config);
-        }
-
-        ImGuiHelpers.ScaledDummy(1f);
-
-        var showCategorySeparator = Config.ShowCategorySeparator;
-        if (Helper.Checkbox(Language.ShowCategorySeparator, ref showCategorySeparator))
-        {
-            Config.ShowCategorySeparator = showCategorySeparator;
-            ServiceContext.ConfigService.SaveConfig(Config);
-        }
-
-        var preserveMainWindowState = Config.PreserveMainWindowState;
-        if (Helper.Checkbox(Language.PreserveMainWindowState, ref preserveMainWindowState))
-        {
-            Config.PreserveMainWindowState = preserveMainWindowState;
-            ServiceContext.ConfigService.SaveConfig(Config);
-        }
-
+        DrawSectionHeading(ListHeading);
+        DrawSettingToggle(Language.ShowCategorySeparator, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
         DrawNoGroupPlacement();
         DrawRecentPlayersLimit();
+    }
+
+    private void DrawPlayerSearchType()
+    {
+        var searchType = Config.SearchType;
+        if (Helper.Combo(Language.SearchType, ref searchType))
+            SaveSetting(() => Config.SearchType = searchType);
+    }
+
+    private static void DrawSectionHeading(string heading)
+    {
+        ImGuiHelpers.ScaledDummy(AppearanceSpacing);
+        PanelText.Heading(heading);
     }
 
     private void DrawNoGroupPlacement()
@@ -209,25 +205,68 @@ public class WindowComponent : ConfigViewComponent
         NotifyConfigChanged();
     }
 
-    private static readonly string[] EncounterListTodos =
-    [
-        "Choose which duty types appear in the list",
-        "Hide encounters with no other players",
-        "Show cleared or not cleared on each row",
-        "Show the duty name on each row",
-        "Sort order: newest or oldest first",
-        "Group encounters by duty",
-        "Show the number of players in each encounter",
-        "Remember the last selected filter",
-        "Show the encounter count in the filter",
-    ];
-
-    private static void DrawEncounterListTab()
+    private void DrawEncounterListTab()
     {
         ImGuiHelpers.ScaledDummy(1f);
-        ImGui.TextDisabled(EncounterListTodoHeading);
-        foreach (var todo in EncounterListTodos)
-            ImGui.BulletText(todo);
+        PanelText.Heading(FilterHeading);
+        DrawSettingToggle(SettingHelp.ShowEncounterFilterLabel, Config.ShowEncounterFilter, value => Config.ShowEncounterFilter = value);
+        DrawSettingToggle(SettingHelp.ShowEncounterCountLabel, Config.ShowEncounterCountInFilter, value => Config.ShowEncounterCountInFilter = value);
+        DrawExcludedDutyTypes();
+
+        DrawSectionHeading(SearchHeading);
+        DrawSettingToggle(SettingHelp.ShowEncounterSearchLabel, Config.ShowEncounterSearchBox, value => Config.ShowEncounterSearchBox = value);
+        DrawEncounterSearchType();
+
+        DrawSectionHeading(RowsHeading);
+        DrawSettingToggle(SettingHelp.ShowEncounterDatesLabel, Config.ShowEncounterDates, value => Config.ShowEncounterDates = value);
+        DrawEncounterSortOrder();
+
+        DrawSectionHeading(ClearedHeading);
+        DrawClearedColorRow();
+        DrawClearedIconRow();
+    }
+
+    private void DrawExcludedDutyTypes()
+    {
+        var options = DutyCategories.All.Select(category => new Helper.CheckOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
+        var excludedIds = Config.ExcludedDutyCategories.Select(category => (int)category).ToList();
+        if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
+            SaveSetting(() => Config.ExcludedDutyCategories = excludedIds.Select(id => (DutyCategory)id).ToList());
+    }
+
+    private void DrawEncounterSortOrder()
+    {
+        var sortOrder = (int)Config.EncounterSortOrder;
+        if (DrawChoiceRow(SettingHelp.EncounterSortLabel, "###EncounterSortOrder", ref sortOrder, EncounterSortLabels))
+            SaveSetting(() => Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
+    }
+
+    private void DrawClearedColorRow()
+    {
+        using var row = Helper.BeginSettingRow(SettingHelp.ClearedColorLabel, "###ClearedColorRow");
+        var color = ClearedMark.Color;
+        if (Helper.SimpleUiColorPicker(ClearedColorKey, Config.ClearedColorId, ref color, false))
+            SaveSetting(() => Config.ClearedColorId = Sheets.FindClosestUiColor(color).Id);
+    }
+
+    private void DrawClearedIconRow()
+    {
+        using var row = Helper.BeginSettingRow(SettingHelp.ClearedIconLabel, "###ClearedIconRow");
+        if (TagIconPicker.DrawButton("##ClearedIconButton", Config.ClearedIcon, ImGui.GetColorU32(ClearedMark.Color)))
+            ClearedIconPicker.Open();
+
+        if (ClearedIconPicker.Draw() is { } choice)
+            SaveSetting(() => Config.ClearedIcon = choice);
+    }
+
+    private void DrawEncounterSearchType()
+    {
+        var searchType = Config.EncounterSearchType;
+        if (!Helper.Combo(SettingHelp.EncounterSearchTypeLabel, ref searchType))
+            return;
+
+        Config.EncounterSearchType = searchType;
+        ServiceContext.ConfigService.SaveConfig(Config);
     }
 
     private void DrawRecentPlayersLimit()

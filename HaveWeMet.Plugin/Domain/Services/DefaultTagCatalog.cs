@@ -40,10 +40,15 @@ public static class DefaultTagCatalog
             .Distinct()
             .Order();
 
-    public static (uint Order, string Name) DutyType(uint territoryId)
+    public static Lumina.Excel.Sheets.ContentFinderCondition? ContentFinderCondition(uint territoryId)
     {
         var contentId = Sheets.Locations.TryGetValue(territoryId, out var location) ? location.ContentId : 0;
-        var contentType = Sheets.ContentFinderSheet.GetRowOrDefault(contentId)?.ContentType.ValueNullable;
+        return Sheets.ContentFinderSheet.GetRowOrDefault(contentId);
+    }
+
+    public static (uint Order, string Name) DutyType(uint territoryId)
+    {
+        var contentType = ContentFinderCondition(territoryId)?.ContentType.ValueNullable;
         var name = contentType?.Name.ExtractText() ?? string.Empty;
         return string.IsNullOrWhiteSpace(name) ? (UnknownDutyTypeOrder, OtherDutiesName) : (contentType!.Value.RowId, name);
     }

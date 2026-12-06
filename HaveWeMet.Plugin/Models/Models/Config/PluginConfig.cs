@@ -40,6 +40,26 @@ public class PluginConfig : IPluginConfig
 
     public TimeDisplay TimeDisplay { get; set; } = TimeDisplay.TwelveHour;
 
+    public bool ShowEncounterFilter { get; set; } = true;
+
+    public bool ShowEncounterCountInFilter { get; set; } = true;
+
+    public bool ShowEncounterSearchBox { get; set; } = true;
+
+    public SearchType EncounterSearchType { get; set; } = SearchType.Contains;
+
+    public bool ShowEncounterDates { get; set; } = true;
+
+    public EncounterSortOrder EncounterSortOrder { get; set; } = EncounterSortOrder.NewestFirst;
+
+    public uint ClearedColorId { get; set; }
+
+    public TagIconChoice ClearedIcon { get; set; } = new(TagIconType.FontAwesome, (uint)FontAwesomeIcon.Check);
+
+    public List<DutyCategory> ExcludedDutyCategories { get; set; } = [];
+
+    public DutyCategory EncounterDutyCategoryFilter { get; set; }
+
     public PanelType PanelType { get; set; } = PanelType.None;
 
     [JsonIgnore] public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Default);
@@ -75,6 +95,7 @@ public class PluginConfig : IPluginConfig
 
     public List<FontAwesomeIcon> Icons { get; set; } =
     [
+        FontAwesomeIcon.Check,
         FontAwesomeIcon.User,
         FontAwesomeIcon.GrinBeam,
         FontAwesomeIcon.GrinAlt,

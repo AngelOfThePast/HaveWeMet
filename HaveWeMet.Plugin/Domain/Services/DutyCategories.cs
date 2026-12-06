@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using HaveWeMet.Models;
+using Lumina.Excel.Sheets;
+
+namespace HaveWeMet.Domain;
+
+public static class DutyCategories
+{
+    private const uint DungeonsType = 2;
+    private const uint GuildhestsType = 3;
+    private const uint TrialsType = 4;
+    private const uint RaidsType = 5;
+    private const uint PvPType = 6;
+    private const uint TreasureHuntType = 9;
+    private const uint DeepDungeonsType = 21;
+    private const uint EurekaType = 26;
+    private const uint UltimateRaidsType = 28;
+    private const uint BozjaType = 29;
+    private const uint VariantCriterionType = 30;
+    private const int AlliancePartyCount = 3;
+    private const string ExtremeTag = "(Extreme)";
+    private const string UnrealTag = "(Unreal)";
+    private const string SavageTag = "(Savage)";
+    private const string ChaoticTag = "(Chaotic)";
+
+    // TODO: field op raids mostly share their field op's territory; finish this with the field operations backlog item.
+    private static readonly HashSet<string> FieldOperationRaidNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Delubrum Reginae",
+        "Delubrum Reginae (Savage)",
+    };
+
+    private static readonly Dictionary<DutyCategory, string> Names = new()
+    {
+        [DutyCategory.Dungeon] = "Dungeon",
+        [DutyCategory.Guildhest] = "Guildhest",
+        [DutyCategory.Trial] = "Trial",
+        [DutyCategory.ExtremeTrial] = "Extreme Trial",
+        [DutyCategory.UnrealTrial] = "Unreal Trial",
+        [DutyCategory.NormalRaid] = "Normal Raid",
+        [DutyCategory.SavageRaid] = "Savage Raid",
+        [DutyCategory.AllianceRaid] = "Alliance Raid",
+        [DutyCategory.ChaoticAllianceRaid] = "Chaotic Alliance Raid",
+        [DutyCategory.UltimateRaid] = "Ultimate Raid",
+        [DutyCategory.DeepDungeon] = "Deep Dungeon",
+        [DutyCategory.VariantCriterion] = "Variant & Criterion",
+        [DutyCategory.TreasureDungeon] = "Treasure Dungeon",
+        [DutyCategory.FieldOperation] = "Field Operation",
+        [DutyCategory.FieldOperationRaid] = "Field Operation Raid",
+        [DutyCategory.PvP] = "PvP",
+        [DutyCategory.Other] = "Other",
+    };
+
+    public static IReadOnlyList<DutyCategory> All { get; } = Enum.GetValues<DutyCategory>();
+
+    public static string Name(DutyCategory category) => Names[category];
+
+    public static TagIconChoice Icon(DutyCategory category)
+    {
+        var iconId = IconContentType(category) is { } contentType ? DefaultTagCatalog.DutyTypeIcon(contentType) : 0;
+        return iconId == 0 ? default : new TagIconChoice(TagIconType.Game, iconId);
+    }
+
+    private static uint? IconContentType(DutyCategory category) => category switch
+    {
+        DutyCategory.Dungeon => DungeonsType,
+        DutyCategory.Guildhest => GuildhestsType,
+        DutyCategory.Trial or DutyCategory.ExtremeTrial or DutyCategory.UnrealTrial => TrialsType,
+        DutyCategory.NormalRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid => RaidsType,
+        DutyCategory.UltimateRaid => UltimateRaidsType,
+        DutyCategory.DeepDungeon => DeepDungeonsType,
+        DutyCategory.VariantCriterion => VariantCriterionType,
+        DutyCategory.TreasureDungeon => TreasureHuntType,
+        DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => EurekaType,
+        DutyCategory.PvP => PvPType,
+        _ => null,
+    };
+
+    public static DutyCategory Of(uint territoryId)
+    {
+        if (DefaultTagCatalog.ContentFinderCondition(territoryId) is not { } condition)
+            return DutyCategory.Other;
+
+        var name = condition.Name.ExtractText();
+        if (FieldOperationRaidNames.Contains(name))
+            return DutyCategory.FieldOperationRaid;
+
+        return condition.ContentType.RowId switch
+        {
+            DungeonsType => DutyCategory.Dungeon,
+            GuildhestsType => DutyCategory.Guildhest,
+            TrialsType => TrialCategory(name, condition.HighEndDuty),
+            RaidsType => RaidCategory(name, condition),
+            PvPType => DutyCategory.PvP,
+            TreasureHuntType => DutyCategory.TreasureDungeon,
+            DeepDungeonsType => DutyCategory.DeepDungeon,
+            UltimateRaidsType => DutyCategory.UltimateRaid,
+            VariantCriterionType => DutyCategory.VariantCriterion,
+            EurekaType or BozjaType => DutyCategory.FieldOperation,
+            _ => DutyCategory.Other,
+        };
+    }
+
+    private static DutyCategory TrialCategory(string name, bool isHighEnd)
+    {
+        if (HasTag(name, UnrealTag))
+            return DutyCategory.UnrealTrial;
+
+        return isHighEnd || HasTag(name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
+    }
+
+    private static DutyCategory RaidCategory(string name, ContentFinderCondition condition)
+    {
+        var isAlliance = condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount;
+        if (isAlliance)
+            return condition.HighEndDuty || HasTag(name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
+
+        return condition.HighEndDuty || HasTag(name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
+    }
+
+    private static bool HasTag(string name, string tag) => name.Contains(tag, StringComparison.OrdinalIgnoreCase);
+}
