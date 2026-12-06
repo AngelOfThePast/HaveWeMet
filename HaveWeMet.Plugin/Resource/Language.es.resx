@@ -368,9 +368,6 @@
   <data name="KeepSettingsForPlayersSeenInLast90Days" xml:space="preserve">
         <value>visto en los últimos 90 días</value>
     </data>
-  <data name="KeepSettingsForPlayersWithAnySettings" xml:space="preserve">
-        <value>con cualquier configuración</value>
-    </data>
   <data name="KeepSettingsForPlayersWithCategories" xml:space="preserve">
         <value>con categorías</value>
     </data>

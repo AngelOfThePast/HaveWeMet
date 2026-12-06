@@ -368,9 +368,6 @@
   <data name="KeepSettingsForPlayersSeenInLast90Days" xml:space="preserve">
         <value>seen in last 90 days</value>
     </data>
-  <data name="KeepSettingsForPlayersWithAnySettings" xml:space="preserve">
-        <value>with any settings</value>
-    </data>
   <data name="KeepSettingsForPlayersWithCategories" xml:space="preserve">
         <value>with categories</value>
     </data>
@@ -1225,9 +1222,6 @@
     </data>
     <data name="KeepSettingsForPlayersSeenInLast90Days" xml:space="preserve">
         <value>過去90日以内に確認</value>
-    </data>
-    <data name="KeepSettingsForPlayersWithAnySettings" xml:space="preserve">
-        <value>何らかの設定あり</value>
     </data>
     <data name="KeepSettingsForPlayersWithCategories" xml:space="preserve">
         <value>カテゴリあり</value>
