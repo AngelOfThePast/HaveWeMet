@@ -4,4 +4,5 @@ public enum MainListMode
 {
     Players,
     Encounters,
+    Groups,
 }
