@@ -5,7 +5,14 @@ using Dalamud.Interface.Utility;
 
 namespace HaveWeMet.Windows.Components;
 
-public readonly record struct PillStyle(Vector4 Background, Vector4 Text);
+public readonly record struct PillStyle(Vector4 Background, Vector4 Text)
+{
+    public static PillStyle FromUiColor(uint uiColorId)
+    {
+        var background = Sheets.GetUiColorAsVector4(uiColorId);
+        return new PillStyle(background, Sheets.GetLegibleFontColor(background));
+    }
+}
 
 public readonly record struct PillAction(FontAwesomeIcon Icon, string Tooltip);
 

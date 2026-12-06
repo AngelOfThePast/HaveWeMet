@@ -565,9 +565,6 @@ public static class Helper
     {
         var id = $"###{key}";
         var originalColor = color;
-        var itemsPerRow = (int)Math.Sqrt(Sheets.UiColor.Count);
-        var currentItemCount = 0;
-        var addedColors = new HashSet<Vector4>();
 
         if (ImGui.ColorButton($"{id}_UIColorButton", color, ImGuiColorEditFlags.NoTooltip))
             ImGui.OpenPopup($"{id}_UIColorButton_Popup");
@@ -577,32 +574,7 @@ public static class Helper
 
         if (ImGui.BeginPopup($"{id}_UIColorButton_Popup"))
         {
-            var sortedColors = Sheets.UiColor
-                                     .OrderBy(pair => Utils.ColorToHue(Sheets.GetUiColorAsVector4(pair.Value.Id)))
-                                     .ToList();
-
-            foreach (var uiColorPair in sortedColors)
-            {
-                var buttonColor = Sheets.GetUiColorAsVector4(uiColorPair.Value.Id);
-                if (addedColors.Any(existing => Utils.AreColorsSimilar(existing, buttonColor)))
-                    continue;
-
-                if (ImGui.ColorButton($"{id}_UIColorButton_{uiColorPair.Value.Id}", buttonColor))
-                {
-                    color = buttonColor;
-                    ImGui.CloseCurrentPopup();
-                }
-
-                if (ImGui.IsItemHovered())
-                    ImGui.SetTooltip($"UIColor #{uiColorPair.Value.Id}");
-
-                currentItemCount++;
-                if (currentItemCount % itemsPerRow != 0)
-                    ImGui.SameLine();
-
-                addedColors.Add(buttonColor);
-            }
-
+            DrawUiColorChoices(id, ref color);
             ImGui.EndPopup();
         }
 
@@ -613,6 +585,60 @@ public static class Helper
         }
 
         return color != originalColor;
+    }
+
+    public static bool UiColorPalettePopup(string popupId, ref Vector4 color)
+    {
+        using var popup = BeginCardPopup(popupId);
+        return popup.Success && DrawUiColorChoices(popupId, ref color);
+    }
+
+    private static bool DrawUiColorChoices(string id, ref Vector4 color)
+    {
+        var itemsPerRow = (int)Math.Sqrt(Sheets.UiColor.Count);
+        var shownCount = 0;
+        var shownColors = new List<Vector4>();
+        var chosen = false;
+        var sortedColors = Sheets.UiColor
+                                 .OrderBy(pair => Utils.ColorToHue(Sheets.GetUiColorAsVector4(pair.Value.Id)))
+                                 .ToList();
+
+        foreach (var uiColorPair in sortedColors)
+        {
+            var buttonColor = Sheets.GetUiColorAsVector4(uiColorPair.Value.Id);
+            if (shownColors.Any(existing => Utils.AreColorsSimilar(existing, buttonColor)))
+                continue;
+
+            if (ImGui.ColorButton($"{id}_UIColorButton_{uiColorPair.Value.Id}", buttonColor))
+            {
+                color = buttonColor;
+                chosen = true;
+                ImGui.CloseCurrentPopup();
+            }
+
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip($"UIColor #{uiColorPair.Value.Id}");
+
+            shownCount++;
+            if (shownCount % itemsPerRow != 0)
+                ImGui.SameLine();
+
+            shownColors.Add(buttonColor);
+        }
+
+        return chosen;
+    }
+
+    public static bool EnterPressedOnLastItem() =>
+        ImGui.IsItemDeactivated() && (ImGui.IsKeyPressed(ImGuiKey.Enter) || ImGui.IsKeyPressed(ImGuiKey.KeypadEnter));
+
+    public static bool CardMenuItem(string label, FontAwesomeIcon icon)
+    {
+        if (!Gw.Row(label, default, default, icon.ToIconString(), null, false, default))
+            return false;
+
+        ImGui.CloseCurrentPopup();
+        return true;
     }
 
     /// <summary>

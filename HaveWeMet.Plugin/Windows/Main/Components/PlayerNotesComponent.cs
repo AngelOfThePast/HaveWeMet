@@ -34,11 +34,13 @@ public class PlayerNotesComponent : ViewComponent
     private static readonly PillAction RemoveGroupAction = new(FontAwesomeIcon.Trash, "Remove from this group");
     private static readonly PillAction MakePlayerAddedAction = new(FontAwesomeIcon.Plus, "Add to this group yourself");
     private const string TagsHelp = "Tags are colored labels for your own reference. They do not change how a player looks.";
+    private const string PlayerTagsLabel = "Player Tags";
+    private const string PlayerTagsHelp = "The tags this player has.";
+    private static readonly PillAction RemoveTagAction = new(FontAwesomeIcon.Trash, "Remove this tag");
     private const float HelpSpacing = 4f;
 
     private readonly IMainPresenter Presenter;
     private readonly PillTabs Tabs = new("PlayerNotesTabs");
-    private int SelectedTagIndex;
 
     public PlayerNotesComponent(IMainPresenter presenter)
     {
@@ -135,16 +137,16 @@ public class PlayerNotesComponent : ViewComponent
         for (var i = 0; i < pills.Count; i++)
         {
             if (i > 0)
-                PlaceNextPill(pills[i]);
+                PlaceNextPill(PillWidth(pills[i]));
 
             DrawGroupPill(player, pills[i]);
         }
     }
 
-    private static void PlaceNextPill(GroupPillView pill)
+    private static void PlaceNextPill(float pillWidth)
     {
         ImGui.SameLine();
-        if (ImGui.GetContentRegionAvail().X < PillWidth(pill))
+        if (ImGui.GetContentRegionAvail().X < pillWidth)
             ImGui.NewLine();
     }
 
@@ -160,8 +162,7 @@ public class PlayerNotesComponent : ViewComponent
 
     private static void DrawGroupPill(PlayerView player, GroupPillView pill)
     {
-        var background = Sheets.GetUiColorAsVector4(PlayerConfigService.GetCategoryColor(pill.Category));
-        var style = new PillStyle(background, Sheets.GetLegibleFontColor(background));
+        var style = PillStyle.FromUiColor(PlayerConfigService.GetCategoryColor(pill.Category));
         var actionClicked = Pill.Draw($"##GroupPill{pill.Category.Id}", pill.Category.Name, style, PillActionFor(pill), pill.InheritedSourceText);
         if (!actionClicked)
             return;
@@ -172,69 +173,69 @@ public class PlayerNotesComponent : ViewComponent
             AddPlayerGroup(player, pill.Category.Id);
     }
 
-    private void DrawTagsTab(PlayerView player)
+    private static void DrawTagsTab(PlayerView player)
     {
-        ImGui.TextDisabled(TagsHelp);
-        ImGuiHelpers.ScaledDummy(HelpSpacing);
-        DrawTagCombo(player);
-        ImGuiHelpers.ScaledDummy(HelpSpacing);
-        DrawAssignedTags(player);
-    }
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            Helper.TextWrapped(TagsHelp);
 
-    private static float AssignedChildHeight(int itemCount)
-    {
-        if (itemCount == 0)
-            return ImGuiHelpers.GlobalScale;
-
-        return (int)Math.Ceiling((double)itemCount / 3) * ImGui.GetTextLineHeightWithSpacing();
-    }
-
-    private void DrawTagCombo(PlayerView player)
-    {
-        var tagNames = player.UnassignedTags.Select(tag => tag.Name).Prepend(string.Empty).ToList();
-        using var disabled = ImRaii.Disabled(tagNames.Count == 1);
-
-        if (Helper.Combo("###AddPlayerTag", ref SelectedTagIndex, tagNames, 160, false))
-        {
-            if (SelectedTagIndex != 0)
-            {
-                var selectedTag = ServiceContext.TagService.GetTagByName(tagNames[SelectedTagIndex]);
-                if (selectedTag != null && player.AssignedTags.All(tag => tag.Id != selectedTag.Id))
-                {
-                    PlayerTagService.AssignTag(player.Id, selectedTag.Id);
-                    player.AssignedTags.Add(selectedTag);
-                    player.UnassignedTags.RemoveAt(SelectedTagIndex - 1);
-                    SelectedTagIndex = 0;
-                }
-            }
-        }
-    }
-
-    private void DrawAssignedTags(PlayerView player)
-    {
-        using var child = ImRaii.Child("AssignedTags", new Vector2(0, AssignedChildHeight(player.AssignedTags.Count)), false);
-        if (!child.Success)
+        DrawPlayerTagsCombo(player);
+        if (player.AssignedTags.Count == 0)
             return;
 
-        for (var i = 0; i < player.AssignedTags.Count; i++)
+        ImGuiHelpers.ScaledDummy(HelpSpacing);
+        var tags = player.AssignedTags.ToList();
+        for (var i = 0; i < tags.Count; i++)
         {
-            var tag = player.AssignedTags[i];
-            var color = Sheets.GetUiColorAsVector4(tag.Color);
-            var fontColor = Sheets.GetLegibleFontColor(color);
+            if (i > 0)
+                PlaceNextPill(Pill.Width(tags[i].Name, true));
 
-            using (ImRaii.PushColor(ImGuiCol.Text, fontColor).Push(ImGuiCol.Button, color)
-                         .Push(ImGuiCol.ButtonActive, color).Push(ImGuiCol.ButtonHovered, color))
-            {
-                if (ImGui.SmallButton($"{tag.Name} x"))
-                {
-                    PlayerTagService.UnassignTagFromPlayer(player.Id, tag.Id);
-                    player.AssignedTags.RemoveAll(assignedTag => assignedTag.Id == tag.Id);
-                    player.UnassignedTags.Add(tag);
-                }
-            }
-
-            if ((i + 1) % 3 != 0 && i != player.AssignedTags.Count - 1)
-                ImGui.SameLine();
+            if (Pill.Draw($"##TagPill{tags[i].Id}", tags[i].Name, PillStyle.FromUiColor(tags[i].Color), RemoveTagAction, string.Empty))
+                RemovePlayerTag(player, tags[i].Id);
         }
+    }
+
+    private static void DrawPlayerTagsCombo(PlayerView player)
+    {
+        var tagOptions = ServiceContext.TagService.GetAllTags()
+            .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(tag => new Helper.CheckOption(tag.Id, tag.Name))
+            .ToList();
+        var assignedIds = player.AssignedTags.Select(tag => tag.Id).ToList();
+        var previousIds = assignedIds.ToList();
+
+        bool changed;
+        using (ImRaii.Disabled(tagOptions.Count == 0))
+            changed = Helper.CheckCombo(PlayerTagsLabel, tagOptions, assignedIds, PlayerTagsHelp);
+
+        if (!changed)
+            return;
+
+        foreach (var addedId in assignedIds.Except(previousIds))
+            AddPlayerTag(player, addedId);
+
+        foreach (var removedId in previousIds.Except(assignedIds))
+            RemovePlayerTag(player, removedId);
+    }
+
+    private static void AddPlayerTag(PlayerView player, int tagId)
+    {
+        var tag = ServiceContext.TagService.GetTagById(tagId);
+        if (tag == null || player.AssignedTags.Any(assigned => assigned.Id == tagId))
+            return;
+
+        PlayerTagService.AssignTag(player.Id, tagId);
+        player.AssignedTags.Add(tag);
+        player.UnassignedTags.RemoveAll(unassigned => unassigned.Id == tagId);
+    }
+
+    private static void RemovePlayerTag(PlayerView player, int tagId)
+    {
+        var tag = player.AssignedTags.FirstOrDefault(assigned => assigned.Id == tagId);
+        if (tag == null)
+            return;
+
+        PlayerTagService.UnassignTagFromPlayer(player.Id, tagId);
+        player.AssignedTags.Remove(tag);
+        player.UnassignedTags.Add(tag);
     }
 }
