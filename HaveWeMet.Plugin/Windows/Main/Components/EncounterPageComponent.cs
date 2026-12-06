@@ -17,7 +17,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterPageComponent
 {
-    private readonly record struct Participant(int PlayerId, Player? Player, string Name, string JobCode, int RoleOrder);
+    private readonly record struct Participant(int PlayerId, Player? Player, string Name, uint JobId, int RoleOrder);
 
     private const float ClassOffset = 220f;
     private const float ParticipantNameOffset = 2f;
@@ -60,17 +60,20 @@ public class EncounterPageComponent
         if (!child.Success)
             return;
 
-        if (Presenter.CanReturnToPlayer)
+        var hasFooter = Presenter.CanReturnToPlayer;
+        var footerHeight = hasFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
+        using (var content = ImRaii.Child("###EncounterPageContent", new Vector2(-1, -footerHeight), false))
         {
-            if (Helper.GlassButton(PanelLabels.BackToPlayer))
-            {
-                Presenter.ReturnToPlayer();
-                return;
-            }
-
-            ImGui.SameLine();
+            if (content.Success)
+                DrawContent();
         }
 
+        if (hasFooter && Helper.FooterButtonLeft(PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip))
+            Presenter.ReturnToPlayer();
+    }
+
+    private void DrawContent()
+    {
         if (OpenedEncounter == null)
         {
             ImGui.TextUnformatted(PanelLabels.EncounterNotFound);
@@ -78,7 +81,7 @@ public class EncounterPageComponent
         }
 
         var encounter = OpenedEncounter;
-        PanelText.Heading(Title);
+        DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
         PanelText.SectionBreak();
         Tabs.Draw(
         [
@@ -116,7 +119,7 @@ public class EncounterPageComponent
             playerEncounter.PlayerId,
             player,
             player?.Name ?? $"Player {playerEncounter.PlayerId}",
-            JobRoleData.CodeOf(playerEncounter.JobId),
+            playerEncounter.JobId,
             RoleOrder(playerEncounter.JobId));
     }
 
@@ -153,21 +156,21 @@ public class EncounterPageComponent
 
     private void DrawParticipant(int index, Participant participant)
     {
-        if (ImGui.Selectable($"###EncounterPagePlayer_{index}", false))
+        if (ImGui.Selectable($"###EncounterPagePlayer_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, DefaultTagLabel.RowHeight)))
             OpenPlayer(participant.PlayerId);
 
-        DrawParticipantName(participant);
-
         ImGuiHelpers.ScaledRelativeSameLine(ClassOffset);
-        ImGui.TextUnformatted(participant.JobCode);
+        DefaultTagLabel.Job(participant.JobId);
+
+        DrawParticipantName(participant);
     }
 
     private static void DrawParticipantName(Participant participant)
     {
         if (participant.Player == null)
-            PlayerNameText.DrawUnknown(participant.Name, ParticipantNameOffset);
+            PlayerNameText.DrawUnknownInPillRow(participant.Name, ParticipantNameOffset);
         else
-            PlayerNameText.Draw(participant.Player, ParticipantNameOffset);
+            PlayerNameText.DrawInPillRow(participant.Player, ParticipantNameOffset);
     }
 
     private void LoadPartyStyle()

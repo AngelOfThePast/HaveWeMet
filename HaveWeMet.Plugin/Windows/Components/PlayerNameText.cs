@@ -26,5 +26,19 @@ public static class PlayerNameText
         ImGui.TextUnformatted(name);
     }
 
+    public static void DrawInPillRow(Player player, float offset)
+    {
+        MoveOverSelectable(offset);
+        DefaultTagLabel.Icon(player.PlayerListIconString, player.PlayerListNameColor);
+        ImGui.SameLine();
+        DefaultTagLabel.Text(player.Name, player.PlayerListNameColor);
+    }
+
+    public static void DrawUnknownInPillRow(string name, float offset)
+    {
+        MoveOverSelectable(offset);
+        DefaultTagLabel.Text(name);
+    }
+
     private static void MoveOverSelectable(float offset) => ImGuiHelpers.ScaledRelativeSameLine(offset / ImGuiHelpers.GlobalScale);
 }

@@ -20,7 +20,6 @@ namespace HaveWeMet.Windows.Config.Components;
 public class SocialListComponent : ConfigViewComponent
 {
     private const int MaxLinkShells = 8;
-    private const float FooterHeight = 44f;
     private const string TrackPlayersLabel = "Track players in this list";
     private const string SyncGroupLabel = "Create a group from this list";
     private const string SyncGroupHelp = "Creates a group that always holds exactly the players in this list. You can't add or remove its players by hand. Turning this off deletes the group.";
@@ -61,7 +60,7 @@ public class SocialListComponent : ConfigViewComponent
             return;
 
         Initialize();
-        using (var content = ImRaii.Child("###SocialListContent", new Vector2(-1, -FooterHeight * ImGuiHelpers.GlobalScale), false))
+        using (var content = ImRaii.Child("###SocialListContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
             if (content.Success)
             {

@@ -18,7 +18,6 @@ namespace HaveWeMet.Windows.Components;
 
 public static class PlayerConfigComponent
 {
-    private const float FooterHeight = 44f;
     private const string IconPickerButtonLabel = "Change";
 
     private static char[] EnabledIconCodes = null!;
@@ -105,7 +104,7 @@ public static class PlayerConfigComponent
             return;
         }
 
-        using (var child = ImRaii.Child($"###ConfigTab_{id}", new Vector2(-1, -FooterHeight * ImGuiHelpers.GlobalScale), false))
+        using (var child = ImRaii.Child($"###ConfigTab_{id}", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
             if (child.Success)
                 content();

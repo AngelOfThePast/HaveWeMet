@@ -11,7 +11,6 @@ public class PlayerEncounterView
     public string Duration { get; init; } = null!;
 
     public uint JobId { get; init; }
-    public string Job { get; init; } = null!;
 
     public string Level { get; init; } = null!;
 

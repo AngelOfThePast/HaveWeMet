@@ -21,7 +21,6 @@ public class TagEditPanel(Action onTagChanged)
     private const float RowInset = 16f;
     private const float HalfGap = 24f;
     private const float DividerOverhang = 6f;
-    private const float FooterHeight = 44f;
     private const float HeaderSpacing = 4f;
 
     private const string NoSelectionText = "Select a tag to edit it.";
@@ -85,7 +84,7 @@ public class TagEditPanel(Action onTagChanged)
         if (WorkingTag == null || !HasUnsavedChanges)
             WorkingTag = source.Clone();
 
-        using (var content = ImRaii.Child("###TagEditContent", new Vector2(-1, -FooterHeight * ImGuiHelpers.GlobalScale), false, ImGuiWindowFlags.NoBackground))
+        using (var content = ImRaii.Child("###TagEditContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false, ImGuiWindowFlags.NoBackground))
         {
             if (content.Success)
             {

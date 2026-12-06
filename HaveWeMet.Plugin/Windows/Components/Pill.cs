@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
@@ -16,12 +17,19 @@ public readonly record struct PillStyle(Vector4 Background, Vector4 Text)
 
 public readonly record struct PillAction(FontAwesomeIcon Icon, string Tooltip);
 
+public enum PillSize
+{
+    Normal,
+    Heading,
+}
+
 public static class Pill
 {
     private const float PaddingX = 8f;
     private const float IconShareOfHeight = 0.7f;
     private const float LabelGapAfterIcon = 4f;
     private const float ExtraHeight = 10f;
+    private const float HeadingScale = 2f;
 
     public static float Height => ImGui.GetFrameHeight() + (ExtraHeight * ImGuiHelpers.GlobalScale);
     private const float IconGap = 2f;
@@ -30,11 +38,11 @@ public static class Pill
     private const float HoverCircleShare = 0.42f;
     private const float HoverCircleAlpha = 0.2f;
 
-    public static float Width(string label, bool hasAction, TagIconChoice? icon = null)
+    public static float Width(string label, bool hasAction, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal)
     {
-        var scale = ImGuiHelpers.GlobalScale;
-        var trailingWidth = hasAction ? (IconGap * scale) + Height : PaddingX * scale;
-        return LeadingWidth(icon) + ImGui.CalcTextSize(label).X + trailingWidth;
+        var globalScale = ImGuiHelpers.GlobalScale;
+        var trailingWidth = hasAction ? (IconGap * globalScale) + Height : PaddingX * globalScale;
+        return ((LeadingWidth(icon) + trailingWidth) * ScaleOf(pillSize)) + LabelSize(label, pillSize).X;
     }
 
     public static bool Draw(string id, string label, PillStyle style, PillAction? action, string labelTooltip, TagIconChoice? icon = null)
@@ -70,15 +78,26 @@ public static class Pill
         return clicked;
     }
 
-    private static void DrawBody(Vector2 min, Vector2 size, string label, PillStyle style, TagIconChoice? icon)
+    public static void DrawStatic(string label, PillStyle style, string tooltip, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal)
+    {
+        var min = ImGui.GetCursorScreenPos();
+        var size = new Vector2(Width(label, false, icon, pillSize), Height * ScaleOf(pillSize));
+        DrawBody(min, size, label, style, icon, pillSize);
+        ImGui.Dummy(size);
+
+        if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+            ImGui.SetTooltip(tooltip);
+    }
+
+    private static void DrawBody(Vector2 min, Vector2 size, string label, PillStyle style, TagIconChoice? icon, PillSize pillSize = PillSize.Normal)
     {
         var drawList = ImGui.GetWindowDrawList();
         var textColor = ImGui.GetColorU32(style.Text);
         drawList.AddRectFilled(min, min + size, ImGui.GetColorU32(style.Background), size.Y * 0.5f);
         if (HasIcon(icon))
-            DrawLeadingIcon(icon!.Value, min, textColor);
+            DrawLeadingIcon(icon!.Value, min, textColor, ScaleOf(pillSize));
 
-        DrawLabel(drawList, label, new Vector2(min.X + LeadingWidth(icon), min.Y), size.Y, textColor);
+        DrawLabel(drawList, label, new Vector2(min.X + (LeadingWidth(icon) * ScaleOf(pillSize)), min.Y), size.Y, textColor, pillSize);
     }
 
     private static bool HasIcon(TagIconChoice? icon) =>
@@ -96,18 +115,31 @@ public static class Pill
     private static float LeadingIconSize() =>
         Height * IconShareOfHeight;
 
-    private static void DrawLeadingIcon(TagIconChoice icon, Vector2 pillMin, uint symbolColor)
+    private static void DrawLeadingIcon(TagIconChoice icon, Vector2 pillMin, uint symbolColor, float scale)
     {
-        var inset = (Height - LeadingIconSize()) / 2f;
-        TagIcon.Draw(icon.Type, icon.Id, pillMin + new Vector2(inset, inset), LeadingIconSize(), symbolColor);
+        var iconSize = LeadingIconSize() * scale;
+        var inset = ((Height * scale) - iconSize) / 2f;
+        TagIcon.Draw(icon.Type, icon.Id, pillMin + new Vector2(inset, inset), iconSize, symbolColor);
     }
 
-    private static void DrawLabel(ImDrawListPtr drawList, string label, Vector2 labelMin, float height, uint textColor)
+    private static void DrawLabel(ImDrawListPtr drawList, string label, Vector2 labelMin, float height, uint textColor, PillSize pillSize)
     {
-        var labelHeight = ImGui.CalcTextSize(label).Y;
-        var position = new Vector2(labelMin.X, labelMin.Y + ((height - labelHeight) * 0.5f));
+        using var font = PushLabelFont(pillSize);
+        var position = new Vector2(labelMin.X, labelMin.Y + TextCentering.TopForCentredCapitals(height));
         drawList.AddText(position, textColor, label);
     }
+
+    private static Vector2 LabelSize(string label, PillSize pillSize)
+    {
+        using var font = PushLabelFont(pillSize);
+        return ImGui.CalcTextSize(label);
+    }
+
+    private static IDisposable? PushLabelFont(PillSize pillSize) =>
+        pillSize == PillSize.Heading ? Plugin.Fonts.Heading.Push() : null;
+
+    private static float ScaleOf(PillSize pillSize) =>
+        pillSize == PillSize.Heading ? HeadingScale : 1f;
 
     private static void DrawActionIcon(ImDrawListPtr drawList, FontAwesomeIcon icon, Vector2 center, float height, Vector4 textColor, bool isHovered)
     {

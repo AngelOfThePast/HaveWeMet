@@ -15,7 +15,7 @@ public class PlayerComponent
 {
     private const float SettingsIndent = 6f;
     private const float SettingsSpacing = 3f;
-    private const float ReturnButtonSpacing = 2f;
+    private const int SettingsTabIndex = 4;
     private const string RestoreLabel = "Restore Player Defaults";
     private const string RestoreTooltip = "Removes this player's custom settings so they use their group and default settings again.";
     private const int PlayersTabIndex = 0;
@@ -58,7 +58,19 @@ public class PlayerComponent
 
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
-        DrawReturnToEncounter();
+        var hasPageFooter = Presenter.CanReturnToEncounter && PlayerTabs.CurrentIndex != SettingsTabIndex;
+        var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
+        using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
+        {
+            if (content.Success)
+                DrawTabs(player);
+        }
+
+        if (hasPageFooter)
+            DrawReturnToEncounter();
+    }
+
+    private void DrawTabs(PlayerView player) =>
         PlayerTabs.Draw(
         [
             new PillTab(Language.Players, PlayerSummaryComponent.Draw),
@@ -67,17 +79,24 @@ public class PlayerComponent
             new PillTab(Language.Notes, PlayerNotesComponent.Draw),
             new PillTab(Language.Settings, () => DrawSettings(player)),
         ]);
-    }
 
-    private void DrawReturnToEncounter()
+    private bool DrawReturnToEncounter()
     {
         if (!Presenter.CanReturnToEncounter)
-            return;
+            return false;
 
-        if (Helper.GlassButton(PanelLabels.ReturnToEncounter))
+        if (Helper.FooterButtonLeft(PanelLabels.ReturnToEncounter, PanelLabels.ReturnToEncounterTooltip))
             Presenter.ReturnToEncounter();
 
-        ImGuiHelpers.ScaledDummy(ReturnButtonSpacing);
+        return true;
+    }
+
+    private void DrawSettingsFooter(ref bool restoreRequested)
+    {
+        if (DrawReturnToEncounter())
+            ImGui.SameLine();
+
+        restoreRequested = Helper.FooterButton(RestoreLabel, RestoreTooltip);
     }
 
     private void DrawSettings(PlayerView player)
@@ -91,7 +110,7 @@ public class PlayerComponent
             player,
             SettingsTabs,
             new PillTab(Language.Actions, PlayerActionComponent.Draw),
-            () => restoreRequested = Helper.FooterButton(RestoreLabel, RestoreTooltip));
+            () => DrawSettingsFooter(ref restoreRequested));
 
         if (restoreRequested)
         {

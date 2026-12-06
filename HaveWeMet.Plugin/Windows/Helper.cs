@@ -19,6 +19,7 @@ namespace HaveWeMet.Windows;
 public static class Helper
 {
     private const int FillWidth = -1;
+    public const float FooterHeight = 44f;
     private const float FooterButtonPadding = 40f;
     private const float ButtonTextPadding = 32f;
     private const float ComboChromeWidth = 84f;
@@ -106,7 +107,17 @@ public static class Helper
     public static bool FooterButton(string label, string tooltip, bool enabled = true, float rightInsetPixels = 0f)
     {
         ImGui.SetCursorPosX(ImGui.GetContentRegionMax().X - rightInsetPixels - FooterButtonWidth(label));
+        return DrawFooterButton(label, tooltip, enabled);
+    }
 
+    public static bool FooterButtonLeft(string label, string tooltip, bool enabled = true)
+    {
+        ImGui.SetCursorPosX(ImGui.GetWindowContentRegionMin().X);
+        return DrawFooterButton(label, tooltip, enabled);
+    }
+
+    private static bool DrawFooterButton(string label, string tooltip, bool enabled)
+    {
         bool clicked;
         using (ImRaii.Disabled(!enabled))
             clicked = GlassButton(label);

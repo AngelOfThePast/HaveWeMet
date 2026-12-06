@@ -33,7 +33,6 @@ public class DataComponent : ConfigViewComponent
     private string SqlResultDisplay = string.Empty;
     private const string BackupsTabLabel = "Backups";
     private const string DeleteTabLabel = "Delete Records";
-    private const float FooterHeight = 44f;
     private const string SelectDeleteLabel = "Select what you want to delete";
     private const string DeleteLabel = "Delete";
     private const string BackupWarning = "You may want to create a backup before deleting. You can do that in the Backups tab.";
@@ -65,7 +64,7 @@ public class DataComponent : ConfigViewComponent
         Helper.TextColored(ImGuiColors.DalamudYellow, BackupWarning);
         ImGui.Spacing();
 
-        using (var content = ImRaii.Child("###DeleteContent", new Vector2(-1, -FooterHeight * ImGuiHelpers.GlobalScale), false))
+        using (var content = ImRaii.Child("###DeleteContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
             if (content.Success)
             {

@@ -193,7 +193,6 @@ public static class PlayerViewMapper
                 Time = pEnc.Created.ToTimeSpan(),
                 Duration = pEnc.Ended == 0 ? (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - pEnc.Created).ToDuration() : (pEnc.Ended - pEnc.Created).ToDuration(),
                 JobId = pEnc.JobId,
-                Job = Sheets.ClassJobs[pEnc.JobId].Code,
                 Level = pEnc.JobLvl.ToString(),
                 Location = GetLastLocation(enc.TerritoryTypeId),
                 EncounterId = enc.Id,
