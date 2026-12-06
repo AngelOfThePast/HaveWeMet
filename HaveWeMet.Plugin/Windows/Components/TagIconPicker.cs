@@ -34,7 +34,7 @@ public class TagIconPicker(string popupId)
     {
         var size = ImGui.GetFrameHeight();
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.Button(id, new Vector2(size, size));
+        var clicked = GlassControls.SquareButton(id, size);
         if (TagIcon.Has(icon.Type))
             TagIcon.Draw(icon.Type, icon.Id, min, size, symbolColor);
         else
@@ -55,7 +55,7 @@ public class TagIconPicker(string popupId)
         if (!popup.Success)
             return null;
 
-        var chosen = Helper.GlassButton(NoIconLabel) ? new TagIconChoice(TagIconType.None, 0) : DrawGrids();
+        var chosen = GlassControls.Button(NoIconLabel) ? new TagIconChoice(TagIconType.None, 0) : DrawGrids();
         if (chosen != null)
             ImGui.CloseCurrentPopup();
 

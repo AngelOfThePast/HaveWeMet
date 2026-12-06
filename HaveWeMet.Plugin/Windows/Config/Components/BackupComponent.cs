@@ -66,12 +66,12 @@ public class BackupComponent : ConfigViewComponent
     private static void DrawBackupControls()
     {
         ImGuiHelpers.ScaledDummy(5f);
-        if (Helper.GlassButton(Language.RunBackup))
+        if (GlassControls.Button(Language.RunBackup))
             ServiceContext.BackupService.RunBackup(BackupType.Manual);
 
         ImGui.SameLine();
 
-        if (Helper.GlassButton(Language.RunBackupCleanup))
+        if (GlassControls.Button(Language.RunBackupCleanup))
             ServiceContext.BackupService.AutoDeleteBackups();
     }
 

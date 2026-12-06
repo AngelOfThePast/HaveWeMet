@@ -23,7 +23,6 @@ public static partial class Helper
     private const int FillWidth = -1;
     public const float FooterHeight = 44f;
     private const float FooterButtonPadding = 40f;
-    private const float ButtonTextPadding = 32f;
     private const float ComboChromeWidth = 84f;
     private const float RowComboMaxShare = 0.6f;
     private const float StandaloneComboMaxShare = 0.9f;
@@ -88,15 +87,15 @@ public static partial class Helper
     public static bool Checkbox(string key, string suffix, ref bool boolValue, bool useLabel = true, string? help = null)
     {
         var id = $"##{key}_{suffix}_Checkbox";
-        return useLabel ? ToggleRow(key, id, ref boolValue, help) : GrowingToggle(id, ref boolValue);
+        return useLabel ? ToggleRow(key, id, ref boolValue, help) : GlassControls.Toggle(ref boolValue, id);
     }
 
-    public static bool Toggle(string id, ref bool value) => GrowingToggle(id, ref value);
+    public static bool Toggle(string id, ref bool value) => GlassControls.Toggle(ref value, id);
 
     public static bool GlassSearch(string id, string hint, ref string text, int maxLength)
     {
         ImGui.PushID(id);
-        var changed = Gw.TextField(ref text, hint, default, maxLength);
+        var changed = GlassControls.TextField(ref text, hint, maxLength);
         ImGui.PopID();
         return changed;
     }
@@ -122,7 +121,7 @@ public static partial class Helper
     {
         bool clicked;
         using (ImRaii.Disabled(!enabled))
-            clicked = GlassButton(label);
+            clicked = GlassControls.Button(label);
 
         var isHovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
         if (!isHovered)
@@ -149,33 +148,6 @@ public static partial class Helper
             Gw.EndRow();
             ShowRowHelp(title, rowMin, rowWidth, help);
         }
-    }
-
-    public static bool GlassButton(string label, float width = 0f)
-    {
-        var visibleLabel = VisibleText(label);
-        var widthPixels = width > 0f ? width * ImGuiHelpers.GlobalScale : ImGui.CalcTextSize(visibleLabel).X + (ButtonTextPadding * ImGuiHelpers.GlobalScale);
-        ImGui.PushID(label);
-        bool clicked;
-        using (HoverGrow.Begin("Grow", widthPixels))
-            clicked = Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, width, null);
-
-        ImGui.PopID();
-        return clicked;
-    }
-
-    public static bool GlassButton(string label, Vector2 size) => GlassButton(label, size.X / ImGuiHelpers.GlobalScale);
-
-    public static bool GrowingIconButton(FontAwesomeIcon icon, ButtonStyle style, ButtonSize size, string tooltip)
-    {
-        var iconText = icon.ToIconString();
-        ImGui.PushID(iconText);
-        bool clicked;
-        using (HoverGrow.Begin("Grow", ImGui.GetFrameHeight()))
-            clicked = Gw.IconButton(iconText, style, size, tooltip);
-
-        ImGui.PopID();
-        return clicked;
     }
 
     public static void CenterNextWindowOnScreen(float logicalWidth)
@@ -222,16 +194,10 @@ public static partial class Helper
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         Gw.BeginRow(title, default, id);
-        var changed = GrowingToggle(id, ref value);
+        var changed = GlassControls.Toggle(ref value, id);
         Gw.EndRow();
         ShowRowHelp(title, rowMin, rowWidth, help);
         return changed;
-    }
-
-    private static bool GrowingToggle(string id, ref bool value)
-    {
-        using var grow = HoverGrow.BeginForLogicalWidth($"{id}_Grow", HoverGrow.ToggleWidth);
-        return Gw.Toggle(ref value, id);
     }
 
     private static void ShowRowHelp(string title, Vector2 rowMin, float rowWidth, string? explicitHelp = null)
@@ -244,7 +210,7 @@ public static partial class Helper
         Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax), help);
     }
 
-    private static string VisibleText(string label)
+    public static string VisibleText(string label)
     {
         var hiddenPartStart = label.IndexOf("##", StringComparison.Ordinal);
         return hiddenPartStart < 0 ? label : label[..hiddenPartStart];
@@ -323,11 +289,11 @@ public static partial class Helper
         ImGui.SameLine();
         TextColored(ImGuiColors.DalamudYellow, messageKey);
         ImGui.SameLine();
-        if (ImGui.SmallButton(Language.Cancel))
+        if (GlassControls.Button(Language.Cancel))
             request = new Tuple<ActionRequest, T>(ActionRequest.None, request.Item2);
 
         ImGui.SameLine();
-        if (ImGui.SmallButton(Language.OK))
+        if (GlassControls.Button(Language.OK))
             request = new Tuple<ActionRequest, T>(ActionRequest.Confirmed, request.Item2);
 
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (5.0f * ImGuiHelpers.GlobalScale));
@@ -359,11 +325,11 @@ public static partial class Helper
                 ImGui.SameLine();
                 TextColored(ImGuiColors.DalamudYellow, messageKey);
                 ImGui.SameLine();
-                if (ImGui.SmallButton(Language.Cancel))
+                if (GlassControls.Button(Language.Cancel))
                     request = new Tuple<ActionRequest, T>(ActionRequest.None, request.Item2);
 
                 ImGui.SameLine();
-                if (ImGui.SmallButton(Language.OK))
+                if (GlassControls.Button(Language.OK))
                     request = new Tuple<ActionRequest, T>(ActionRequest.Confirmed, request.Item2);
             }
         }
@@ -423,7 +389,7 @@ public static partial class Helper
         else
         {
             ImGui.SetNextItemWidth(width);
-            changed = DrawComboBox(ref selected, labels);
+            changed = GlassControls.ComboBox(ref selected, labels);
         }
 
         ImGui.PopID();
@@ -439,16 +405,10 @@ public static partial class Helper
         var rowWidth = ImGui.GetContentRegionAvail().X;
         Gw.BeginRow(title, default, id);
         ImGui.SetNextItemWidth(width);
-        var changed = DrawComboBox(ref selected, labels);
+        var changed = GlassControls.ComboBox(ref selected, labels);
         Gw.EndRow();
         ShowRowHelp(title, rowMin, rowWidth, help);
         return changed;
-    }
-
-    private static bool DrawComboBox(ref int selected, string[] labels)
-    {
-        using var grow = HoverGrow.BeginForItemWidth("Grow");
-        return Gw.ComboBox(ref selected, labels);
     }
 
     public readonly record struct CheckOption(int Id, string Name, TagIconChoice Icon = default);
@@ -475,7 +435,7 @@ public static partial class Helper
 
     private static bool DrawCheckComboField(string summary, float fieldWidth, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds)
     {
-        if (GlassButton($"{summary}##CheckComboField", fieldWidth / ImGuiHelpers.GlobalScale))
+        if (GlassControls.Button($"{summary}##CheckComboField", fieldWidth / ImGuiHelpers.GlobalScale))
             ImGui.OpenPopup(CheckComboPopupId);
 
         var fieldMin = ImGui.GetItemRectMin();
@@ -531,7 +491,7 @@ public static partial class Helper
     {
         var isChecked = selectedIds.Contains(option.Id);
         ImGui.PushID(option.Id);
-        var toggled = TagIcon.Has(option.Icon.Type) ? DrawIconCheckbox(option, ref isChecked) : Gw.Checkbox(ref isChecked, option.Name);
+        var toggled = TagIcon.Has(option.Icon.Type) ? DrawIconCheckbox(option, ref isChecked) : GlassControls.Checkbox(ref isChecked, option.Name);
         ImGui.PopID();
         if (!toggled)
             return false;
@@ -546,7 +506,7 @@ public static partial class Helper
 
     private static bool DrawIconCheckbox(CheckOption option, ref bool isChecked)
     {
-        var toggled = Gw.Checkbox(ref isChecked, string.Empty);
+        var toggled = GlassControls.Checkbox(ref isChecked, string.Empty);
         var rowHeight = ImGui.GetItemRectSize().Y;
         ImGui.SameLine();
         DrawOptionLabel(option.Icon, option.Name, rowHeight);

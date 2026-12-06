@@ -38,7 +38,7 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
     {
         var isActive = !IsSettingsOpen && Config.MainListMode == mode;
         CenterInRail();
-        if (Gw.IconButton(icon.ToIconString(), StyleFor(isActive), ButtonSize.Regular, tooltip))
+        if (GlassControls.IconButton(icon, StyleFor(isActive), ButtonSize.Regular, tooltip))
             onModeSelected(mode);
 
         ButtonWidth = ImGui.GetItemRectSize().X;
@@ -47,7 +47,7 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
     private void DrawSettingsButton()
     {
         CenterInRail();
-        if (Gw.IconButton(FontAwesomeIcon.Cog.ToIconString(), StyleFor(IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
+        if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
             onSettingsToggled();
 
         ButtonWidth = ImGui.GetItemRectSize().X;

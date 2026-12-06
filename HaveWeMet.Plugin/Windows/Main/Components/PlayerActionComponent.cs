@@ -43,7 +43,7 @@ public class PlayerActionComponent : ViewComponent
 
         ImGuiHelpers.ScaledDummy(1f);
 
-        if (Helper.GlassButton(Language.Reset, buttonSize))
+        if (GlassControls.Button(Language.Reset, buttonSize))
         {
             PlayerConfigService.ResetPlayerConfig(player.Id);
             PlayerCategoryService.RemovePlayerAddedGroups(player.Id);
@@ -52,14 +52,14 @@ public class PlayerActionComponent : ViewComponent
             Presenter.HidePanel();
         }
 
-        if (Helper.GlassButton(Language.Delete, buttonSize))
+        if (GlassControls.Button(Language.Delete, buttonSize))
         {
             ServiceContext.PlayerDataService.DeletePlayer(player.Id);
             Presenter.ClosePlayer();
             Presenter.HidePanel();
         }
 
-        if (Helper.GlassButton(Language.DeleteHistory, buttonSize))
+        if (GlassControls.Button(Language.DeleteHistory, buttonSize))
         {
             ServiceContext.PlayerDataService.DeleteHistory(player.Id);
             Presenter.ClosePlayer();

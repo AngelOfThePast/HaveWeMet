@@ -145,7 +145,7 @@ public class TagEditPanel(Action onTagChanged)
         var fieldWidth = TextFieldWidth();
         using var row = Helper.BeginSettingRow(label, $"##TagEdit{label}", help);
         ImGui.SetNextItemWidth(fieldWidth);
-        return Gw.TextField(ref text, placeholder, default, maxLength);
+        return GlassControls.TextField(ref text, placeholder, maxLength);
     }
 
     private void DrawColorAndIconRow(Tag tag)

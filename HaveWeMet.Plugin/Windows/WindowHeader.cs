@@ -80,11 +80,11 @@ public static class WindowHeader
         ImGui.SetCursorPos(new Vector2(minimizeX, buttonY));
         var chevron = isMinimized ? FontAwesomeIcon.ChevronDown : FontAwesomeIcon.ChevronUp;
         var tooltip = isMinimized ? ExpandTooltip : MinimizeTooltip;
-        if (Gw.IconButton(chevron.ToIconString(), ButtonStyle.Default, ButtonSize.Regular, tooltip))
+        if (GlassControls.IconButton(chevron, ButtonStyle.Default, ButtonSize.Regular, tooltip))
             action = HeaderAction.ToggleMinimize;
 
         ImGui.SetCursorPos(new Vector2(closeX, buttonY));
-        if (Gw.IconButton(FontAwesomeIcon.Times.ToIconString(), ButtonStyle.Default, ButtonSize.Regular, CloseTooltip))
+        if (GlassControls.IconButton(FontAwesomeIcon.Times, ButtonStyle.Default, ButtonSize.Regular, CloseTooltip))
             action = HeaderAction.Close;
 
         var size = ImGui.GetItemRectSize();

@@ -125,7 +125,7 @@ public class SocialListComponent : ConfigViewComponent
 
         Helper.Combo("##SelectPlayer", ref SelectedPlayerIndex, PlayerNames, 220, false, false);
         ImGui.SameLine();
-        if (Gw.IconButton(FontAwesomeIcon.Trash.ToIconString(), ButtonStyle.Default, ButtonSize.Regular, ForgetTooltip) && Player != null)
+        if (GlassControls.IconButton(FontAwesomeIcon.Trash, ButtonStyle.Default, ButtonSize.Regular, ForgetTooltip) && Player != null)
             LocalPlayerToRemove = new Tuple<ActionRequest, LocalPlayer>(ActionRequest.Pending, Player);
     }
 
@@ -134,11 +134,11 @@ public class SocialListComponent : ConfigViewComponent
         ImGui.AlignTextToFramePadding();
         ImGui.TextUnformatted(ForgetPrompt);
         ImGui.SameLine();
-        if (Helper.GlassButton(CancelLabel))
+        if (GlassControls.Button(CancelLabel))
             LocalPlayerToRemove = null;
 
         ImGui.SameLine();
-        if (!Helper.GlassButton(ForgetLabel) || LocalPlayerToRemove == null)
+        if (!GlassControls.Button(ForgetLabel) || LocalPlayerToRemove == null)
             return;
 
         LocalPlayerService.DeleteLocalPlayer(LocalPlayerToRemove.Item2);
@@ -316,14 +316,14 @@ public class SocialListComponent : ConfigViewComponent
         ImGui.AlignTextToFramePadding();
         Helper.TextColored(ImGuiColors.DalamudYellow, UnsyncPrompt);
         ImGui.SameLine();
-        if (Helper.GlassButton($"{Language.Cancel}##Unsync{socialList.Id}"))
+        if (GlassControls.Button($"{Language.Cancel}##Unsync{socialList.Id}"))
             SocialListToUnsync = null;
 
         if (SocialListToUnsync == null)
             return;
 
         ImGui.SameLine();
-        if (!Helper.GlassButton($"{DeleteGroupLabel}##Unsync{socialList.Id}"))
+        if (!GlassControls.Button($"{DeleteGroupLabel}##Unsync{socialList.Id}"))
             return;
 
         socialList.SyncWithCategory = false;

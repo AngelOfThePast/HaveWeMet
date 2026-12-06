@@ -44,7 +44,7 @@ public class AddPlayerComponent : ViewComponent
             ShowSuccessMessage = false;
 
         ImGuiHelpers.ScaledDummy(10f);
-        if (Helper.GlassButton(Language.AddPlayer))
+        if (GlassControls.Button(Language.AddPlayer))
         {
             ShowInvalidNameError = false;
             ShowInvalidWorldError = false;
