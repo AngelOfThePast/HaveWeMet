@@ -34,11 +34,6 @@ public class CategoryComponent : ConfigViewComponent
     private const string ResetNameLabel = "Reset Name";
     private const string GroupMenuPopupId = "##GroupContextMenu";
     private const float GroupMenuWidth = 200f;
-    private const float RowGrowPixels = 3f;
-    private const float RowHoverSpeed = 14f;
-    private const float RowHoverAlpha = 0.18f;
-    private const float RowBorderAlpha = 0.6f;
-    private const float RowRounding = 8f;
     private const string MoveInTooltip = "Give this group settings";
     private const string MoveOutTooltip = "Remove this group's settings";
     private const string DragTooltip = "Drag to change priority";
@@ -51,9 +46,7 @@ public class CategoryComponent : ConfigViewComponent
     private const string RenamePopupId = "##RenameGroup";
     private const string RenameHeading = "Rename group";
     private const int MaxNameLength = 50;
-    private const float RenamePopupWidth = 320f;
     private const float DropLineThickness = 2f;
-    private const float NewGroupFieldWidth = 240f;
     private const string AddGroupTooltip = "Add group";
     private const string GroupClickHint = "Click on a group to rename or delete it.";
     private const float SectionSpacing = 2f;
@@ -64,16 +57,14 @@ public class CategoryComponent : ConfigViewComponent
     private readonly PillTabs Tabs = new("CategoryTabs");
     private readonly PillTabs OverrideTabs = new("CategoryOverrideTabs");
     private readonly ConfirmPrompt GroupPrompt = new("##GroupManagePrompt");
+    private readonly RenamePrompt GroupRename = new(RenamePopupId, RenameHeading, MaxNameLength);
+    private readonly NewItemInput NewGroupInput = new("AddCategoryInput", Language.NewCategoryHint, AddGroupTooltip, GroupClickHint, MaxNameLength);
+    private readonly ClickableRows GroupRows = new();
 
-    private string CategoryInput = string.Empty;
     private PlayerConfig? WorkingGroupConfig;
     private int WorkingGroupId = -1;
     private bool HasUnsavedGroupChanges;
     private int SelectedCategoryIndex;
-
-    private int RenamingGroupId;
-    private string RenameText = string.Empty;
-    private bool RenameOpenRequested;
 
     private int DraggingGroupId;
     private readonly List<float> SettingsRowTops = [];
@@ -82,7 +73,6 @@ public class CategoryComponent : ConfigViewComponent
     private int MenuGroupId;
     private bool MenuOpenRequested;
     private float RowLabelHeight;
-    private readonly Dictionary<int, float> RowHover = [];
 
     public override void Draw()
     {
@@ -161,7 +151,7 @@ public class CategoryComponent : ConfigViewComponent
 
         DrawGroupMenu();
         GroupPrompt.Draw();
-        DrawRenamePopup();
+        GroupRename.Draw();
     }
 
     private static void DrawColumn(string id, float width, Action drawContent)
@@ -276,43 +266,11 @@ public class CategoryComponent : ConfigViewComponent
 
     private void HandleRowInteraction(Category group, Vector2 rowMin, float rowWidth, bool buttonsHovered)
     {
-        var rowMax = new Vector2(rowMin.X + rowWidth, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
-        var rowHovered = DraggingGroupId == 0 && !buttonsHovered && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax);
-        var hover = AnimateRowHover(group.Id, rowHovered);
-        if (hover > 0f)
-            DrawRowHighlight(rowMin, rowMax, hover);
-
-        if (!rowHovered)
-            return;
-
-        ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-        if (!ImGui.IsMouseClicked(ImGuiMouseButton.Left) && !ImGui.IsMouseClicked(ImGuiMouseButton.Right))
+        if (!GroupRows.Draw(group.Id, rowMin, rowWidth, buttonsHovered || DraggingGroupId != 0))
             return;
 
         MenuGroupId = group.Id;
         MenuOpenRequested = true;
-    }
-
-    private float AnimateRowHover(int groupId, bool hovered)
-    {
-        var current = RowHover.GetValueOrDefault(groupId);
-        var target = hovered ? 1f : 0f;
-        var step = ImGui.GetIO().DeltaTime * RowHoverSpeed;
-        current = current < target ? Math.Min(target, current + step) : Math.Max(target, current - step);
-        RowHover[groupId] = current;
-        return current;
-    }
-
-    private static void DrawRowHighlight(Vector2 rowMin, Vector2 rowMax, float amount)
-    {
-        var grow = RowGrowPixels * ImGuiHelpers.GlobalScale * amount;
-        var min = rowMin - new Vector2(grow, grow);
-        var max = rowMax + new Vector2(grow, grow);
-        var accent = Plugin.Glass.Look.Accent;
-        var rounding = RowRounding * ImGuiHelpers.GlobalScale;
-        var drawList = ImGui.GetWindowDrawList();
-        drawList.AddRectFilled(min, max, accent.WithAlpha(RowHoverAlpha * amount).ToAbgr(), rounding);
-        drawList.AddRect(min, max, accent.WithAlpha(RowBorderAlpha * amount).ToAbgr(), rounding);
     }
 
     private void DrawGroupMenu()
@@ -340,44 +298,31 @@ public class CategoryComponent : ConfigViewComponent
 
     private void DrawGroupMenuItems(Category group)
     {
-        if (MenuItem(RenameLabel, FontAwesomeIcon.Pen))
-        {
-            RenamingGroupId = group.Id;
-            RenameText = group.Name;
-            RenameOpenRequested = true;
-        }
+        if (Helper.CardMenuItem(RenameLabel, FontAwesomeIcon.Pen))
+            GroupRename.Open(group.Name, name => RenameGroup(group.Id, name));
 
         if (group.HasSettings)
         {
-            if (MenuItem(RemoveSettingsLabel, FontAwesomeIcon.ArrowLeft))
+            if (Helper.CardMenuItem(RemoveSettingsLabel, FontAwesomeIcon.ArrowLeft))
                 AskToRemoveSettings(group);
         }
-        else if (MenuItem(AddSettingsLabel, FontAwesomeIcon.ArrowRight))
+        else if (Helper.CardMenuItem(AddSettingsLabel, FontAwesomeIcon.ArrowRight))
         {
             MoveToSettings(group);
         }
 
         if (group.IsDynamicCategory())
         {
-            if (MenuItem(ResetNameLabel, FontAwesomeIcon.Redo))
+            if (Helper.CardMenuItem(ResetNameLabel, FontAwesomeIcon.Redo))
             {
                 SocialListService.ResetCategoryName(group);
                 NotifyConfigChanged();
             }
         }
-        else if (MenuItem(DeleteLabel, FontAwesomeIcon.Trash))
+        else if (Helper.CardMenuItem(DeleteLabel, FontAwesomeIcon.Trash))
         {
             DeleteGroup(group);
         }
-    }
-
-    private static bool MenuItem(string label, FontAwesomeIcon icon)
-    {
-        if (!Gw.Row(label, default, default, icon.ToIconString(), null, false, default))
-            return false;
-
-        ImGui.CloseCurrentPopup();
-        return true;
     }
 
     private void MoveToSettings(Category group)
@@ -463,49 +408,10 @@ public class CategoryComponent : ConfigViewComponent
             new PromptChoice(CancelLabel, () => { }));
     }
 
-    private void DrawRenamePopup()
+    private void RenameGroup(int groupId, string name)
     {
-        if (RenameOpenRequested)
-        {
-            ImGui.OpenPopup(RenamePopupId);
-            RenameOpenRequested = false;
-        }
-
-        Helper.CenterNextWindowOnScreen(RenamePopupWidth);
-        using var popup = ImRaii.PopupModal(RenamePopupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
-        if (!popup.Success)
-            return;
-
-        Gw.TextWrapped(RenameHeading, TextRole.Headline, null);
-        if (ImGui.IsWindowAppearing())
-            ImGui.SetKeyboardFocusHere();
-
-        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
-        ImGui.PushID("RenameGroupText");
-        Gw.TextField(ref RenameText, RenameHeading, default, MaxNameLength);
-        ImGui.PopID();
-        var submitted = EnterPressedOnLastItem();
-        ImGui.Separator();
-
-        var save = Helper.GlassButton(SaveLabel) || submitted;
-        ImGui.SameLine();
-        var cancel = Helper.GlassButton(CancelLabel);
-
-        if (save)
-            SaveRename();
-
-        if (save || cancel)
-            ImGui.CloseCurrentPopup();
-    }
-
-    private static bool EnterPressedOnLastItem() =>
-        ImGui.IsItemDeactivated() && (ImGui.IsKeyPressed(ImGuiKey.Enter) || ImGui.IsKeyPressed(ImGuiKey.KeypadEnter));
-
-    private void SaveRename()
-    {
-        var name = RenameText.Trim();
-        var group = ServiceContext.CategoryService.GetCategoryById(RenamingGroupId);
-        if (group == null || name.Length == 0)
+        var group = ServiceContext.CategoryService.GetCategoryById(groupId);
+        if (group == null)
             return;
 
         group.Name = name;
@@ -513,30 +419,14 @@ public class CategoryComponent : ConfigViewComponent
         NotifyConfigChanged();
     }
 
-    private static void DrawGroupClickHint(float hintX, float fieldTop, float fieldHeight)
-    {
-        var hintY = fieldTop + ((fieldHeight - ImGui.GetTextLineHeight()) / 2f);
-        ImGui.GetWindowDrawList().AddText(new Vector2(hintX, hintY), ImGui.GetColorU32(ImGuiCol.TextDisabled), GroupClickHint);
-    }
-
     private void DrawNewCategoryInput()
     {
         var rightColumnX = ImGui.GetCursorScreenPos().X + ((ImGui.GetContentRegionAvail().X + ImGui.GetStyle().ItemSpacing.X) / 2f) + ImGui.GetStyle().WindowPadding.X;
-        ImGui.SetNextItemWidth(NewGroupFieldWidth * ImGuiHelpers.GlobalScale);
-        ImGui.PushID("AddCategoryInput");
-        Gw.TextField(ref CategoryInput, Language.NewCategoryHint, default, MaxNameLength);
-        ImGui.PopID();
-        var submitted = EnterPressedOnLastItem();
-        var fieldTop = ImGui.GetItemRectMin().Y;
-        var fieldHeight = ImGui.GetItemRectSize().Y;
-        ImGui.SameLine();
-        var clicked = Helper.GrowingIconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, AddGroupTooltip);
-        DrawGroupClickHint(rightColumnX, fieldTop, fieldHeight);
-        if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(CategoryInput))
+        var name = NewGroupInput.Draw(rightColumnX);
+        if (name == null)
             return;
 
-        ServiceContext.CategoryService.CreateCategory(CategoryInput.Trim());
-        CategoryInput = string.Empty;
+        ServiceContext.CategoryService.CreateCategory(name);
         NotifyConfigChanged();
     }
 }

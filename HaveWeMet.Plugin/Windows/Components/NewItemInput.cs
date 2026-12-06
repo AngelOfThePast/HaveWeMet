@@ -1,0 +1,41 @@
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using Dalamud.Interface.Utility;
+using Glasswork.Backend;
+
+namespace HaveWeMet.Windows.Components;
+
+public class NewItemInput(string id, string placeholder, string addTooltip, string hint, int maxLength)
+{
+    private const float FieldWidth = 240f;
+    private const float DefaultHintGap = 32f;
+
+    private string Text = string.Empty;
+
+    public string? Draw(float? hintX = null)
+    {
+        ImGui.SetNextItemWidth(FieldWidth * ImGuiHelpers.GlobalScale);
+        ImGui.PushID(id);
+        Gw.TextField(ref Text, placeholder, default, maxLength);
+        ImGui.PopID();
+        var submitted = Helper.EnterPressedOnLastItem();
+        var fieldTop = ImGui.GetItemRectMin().Y;
+        var fieldHeight = ImGui.GetItemRectSize().Y;
+        ImGui.SameLine();
+        var clicked = Helper.GrowingIconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, addTooltip);
+        DrawHint(hintX ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale), fieldTop, fieldHeight);
+        if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(Text))
+            return null;
+
+        var name = Text.Trim();
+        Text = string.Empty;
+        return name;
+    }
+
+    private void DrawHint(float hintX, float fieldTop, float fieldHeight)
+    {
+        var hintY = fieldTop + ((fieldHeight - ImGui.GetTextLineHeight()) / 2f);
+        ImGui.GetWindowDrawList().AddText(new Vector2(hintX, hintY), ImGui.GetColorU32(ImGuiCol.TextDisabled), hint);
+    }
+}
