@@ -13,6 +13,7 @@ public static class DutyCategories
     private const uint RaidsType = 5;
     private const uint PvPType = 6;
     private const uint TreasureHuntType = 9;
+    private const uint GoldSaucerType = 19;
     private const uint DeepDungeonsType = 21;
     private const uint EurekaType = 26;
     private const uint UltimateRaidsType = 28;
@@ -49,6 +50,7 @@ public static class DutyCategories
         [DutyCategory.FieldOperation] = "Field Operation",
         [DutyCategory.FieldOperationRaid] = "Field Operation Raid",
         [DutyCategory.PvP] = "PvP",
+        [DutyCategory.GoldSaucer] = "Gold Saucer",
         [DutyCategory.Other] = "Other",
     };
 
@@ -74,6 +76,7 @@ public static class DutyCategories
         DutyCategory.TreasureDungeon => TreasureHuntType,
         DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => EurekaType,
         DutyCategory.PvP => PvPType,
+        DutyCategory.GoldSaucer => GoldSaucerType,
         _ => null,
     };
 
@@ -93,6 +96,7 @@ public static class DutyCategories
             TrialsType => TrialCategory(name, condition.HighEndDuty),
             RaidsType => RaidCategory(name, condition),
             PvPType => DutyCategory.PvP,
+            GoldSaucerType => DutyCategory.GoldSaucer,
             TreasureHuntType => DutyCategory.TreasureDungeon,
             DeepDungeonsType => DutyCategory.DeepDungeon,
             UltimateRaidsType => DutyCategory.UltimateRaid,
