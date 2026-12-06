@@ -42,14 +42,14 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
 
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
         ImGui.PushID("RenameText");
-        Gw.TextField(ref Text, heading, default, maxLength);
+        GlassControls.TextField(ref Text, heading, maxLength);
         ImGui.PopID();
         var submitted = Helper.EnterPressedOnLastItem();
         ImGui.Separator();
 
-        var save = Helper.GlassButton(SaveLabel) || submitted;
+        var save = GlassControls.Button(SaveLabel) || submitted;
         ImGui.SameLine();
-        var cancel = Helper.GlassButton(CancelLabel);
+        var cancel = GlassControls.Button(CancelLabel);
 
         if (save)
             Save();

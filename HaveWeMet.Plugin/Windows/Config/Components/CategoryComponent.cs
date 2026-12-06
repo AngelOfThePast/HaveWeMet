@@ -194,7 +194,7 @@ public class CategoryComponent : ConfigViewComponent
             var rowWidth = ImGui.GetContentRegionAvail().X;
             Gw.BeginRow(group.Name, default, $"PlainGroup{group.Id}");
             ImGui.BeginGroup();
-            if (Helper.GrowingIconButton(FontAwesomeIcon.ArrowRight, ButtonStyle.Default, ButtonSize.Small, MoveInTooltip))
+            if (GlassControls.IconButton(FontAwesomeIcon.ArrowRight, ButtonStyle.Default, ButtonSize.Small, MoveInTooltip))
                 MoveToSettings(group);
 
             ImGui.EndGroup();
@@ -224,7 +224,7 @@ public class CategoryComponent : ConfigViewComponent
             SettingsRowTops.Add(rowMin.Y);
             Gw.BeginRow(string.Empty, default, $"SettingsGroup{group.Id}");
             ImGui.BeginGroup();
-            Helper.GrowingIconButton(FontAwesomeIcon.GripLines, ButtonStyle.Plain, ButtonSize.Small, DragTooltip);
+            GlassControls.IconButton(FontAwesomeIcon.GripLines, ButtonStyle.Plain, ButtonSize.Small, DragTooltip);
             ImGui.EndGroup();
             var gripTop = ImGui.GetItemRectMin().Y;
             var gripHeight = ImGui.GetItemRectSize().Y;
@@ -250,7 +250,7 @@ public class CategoryComponent : ConfigViewComponent
         var resume = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(new Vector2(rowLeft, gripTop));
         ImGui.BeginGroup();
-        if (Helper.GrowingIconButton(FontAwesomeIcon.ArrowLeft, ButtonStyle.Default, ButtonSize.Small, MoveOutTooltip))
+        if (GlassControls.IconButton(FontAwesomeIcon.ArrowLeft, ButtonStyle.Default, ButtonSize.Small, MoveOutTooltip))
             AskToRemoveSettings(group);
 
         ImGui.EndGroup();

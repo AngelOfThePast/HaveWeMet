@@ -49,7 +49,7 @@ public class ConfirmPrompt(string popupId)
             if (i > 0)
                 ImGui.SameLine();
 
-            if (!Helper.GlassButton(Choices[i].Label))
+            if (!GlassControls.Button(Choices[i].Label))
                 continue;
 
             Choices[i].OnChosen();

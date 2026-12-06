@@ -95,12 +95,12 @@ public class DataComponent : ConfigViewComponent
         }
 
         ImGuiHelpers.ScaledDummy(1f);
-        if (Helper.GlassButton(Language.Execute))
+        if (GlassControls.Button(Language.Execute))
             ExecuteSql();
 
         ImGui.SameLine();
 
-        if (Helper.GlassButton(Language.CopyToClipboard))
+        if (GlassControls.Button(Language.CopyToClipboard))
             ImGui.SetClipboardText(SqlResult);
     }
 
@@ -141,7 +141,7 @@ public class DataComponent : ConfigViewComponent
         ImGui.TextUnformatted(DeleteRecordsTooltip());
         ImGui.TextUnformatted(Language.ConfirmationQuestion);
         ImGui.Separator();
-        if (Helper.GlassButton(Language.Yes))
+        if (GlassControls.Button(Language.Yes))
         {
             ImGui.CloseCurrentPopup();
             StartDelete(SelectedAction);
@@ -149,7 +149,7 @@ public class DataComponent : ConfigViewComponent
 
         ImGui.SameLine();
 
-        if (Helper.GlassButton(Language.No))
+        if (GlassControls.Button(Language.No))
             ImGui.CloseCurrentPopup();
     }
 

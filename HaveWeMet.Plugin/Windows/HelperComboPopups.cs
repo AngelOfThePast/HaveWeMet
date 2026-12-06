@@ -28,7 +28,7 @@ public static partial class Helper
 
         ImGui.PushID(id);
         var fieldWidth = ImGui.GetContentRegionAvail().X;
-        if (GlassButton($"{selected.Name}##IconComboField", fieldWidth / ImGuiHelpers.GlobalScale))
+        if (GlassControls.Button($"{selected.Name}##IconComboField", fieldWidth / ImGuiHelpers.GlobalScale))
             ImGui.OpenPopup(IconComboPopupId);
 
         var fieldMin = ImGui.GetItemRectMin();

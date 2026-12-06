@@ -17,13 +17,13 @@ public class NewItemInput(string id, string placeholder, string addTooltip, stri
     {
         ImGui.SetNextItemWidth(FieldWidth * ImGuiHelpers.GlobalScale);
         ImGui.PushID(id);
-        Gw.TextField(ref Text, placeholder, default, maxLength);
+        GlassControls.TextField(ref Text, placeholder, maxLength);
         ImGui.PopID();
         var submitted = Helper.EnterPressedOnLastItem();
         var fieldTop = ImGui.GetItemRectMin().Y;
         var fieldHeight = ImGui.GetItemRectSize().Y;
         ImGui.SameLine();
-        var clicked = Helper.GrowingIconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, addTooltip);
+        var clicked = GlassControls.IconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, addTooltip);
         DrawHint(hintX ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale), fieldTop, fieldHeight);
         if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(Text))
             return null;

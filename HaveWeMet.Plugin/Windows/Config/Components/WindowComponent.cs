@@ -72,7 +72,7 @@ public class WindowComponent : ConfigViewComponent
         Gw.BeginRow(ThemeLabel, default, ThemeRowId);
         ImGui.SetNextItemWidth(ThemeControlWidth * ImGuiHelpers.GlobalScale);
         ImGui.PushID(ThemeRowId);
-        var changed = Gw.ComboBox(ref selected, GlassThemes.FamilyLabels);
+        var changed = GlassControls.ComboBox(ref selected, GlassThemes.FamilyLabels);
         ImGui.PopID();
         Gw.EndRow();
 
@@ -95,7 +95,7 @@ public class WindowComponent : ConfigViewComponent
         using var row = Helper.BeginSettingRow(label, $"###{label}_PillRow");
         using var id = ImRaii.PushId(label);
         ImGui.SetNextItemWidth(PillWidth(choices));
-        return Gw.Segmented(ref selected, choices);
+        return GlassControls.Segmented(ref selected, choices);
     }
 
     private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum

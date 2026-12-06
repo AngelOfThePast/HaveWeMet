@@ -39,8 +39,7 @@ public class PillTabs(string id)
         var labels = tabs.Select(tab => tab.Label).ToArray();
         ImGui.PushID(id);
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
-        using (HoverGrow.BeginForItemWidth("Grow"))
-            Gw.Segmented(ref SelectedIndex, labels);
+        GlassControls.Segmented(ref SelectedIndex, labels);
 
         ImGui.PopID();
     }

@@ -151,7 +151,7 @@ public static class PlayerConfigComponent
             return;
         }
 
-        var clicked = Helper.GlassButton($"{UseDefaultLabel}###{key}_UseDefault");
+        var clicked = GlassControls.Button($"{UseDefaultLabel}###{key}_UseDefault");
         Gw.TooltipFor(ImGui.IsItemHovered(), string.Format(UseDefaultTooltip, defaultLabel));
         if (clicked)
             ResetToDefault(playerConfigSet, propertySelector, ref config, ref isChanged);
