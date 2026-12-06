@@ -18,5 +18,6 @@ public enum DutyCategory
     FieldOperation,
     FieldOperationRaid,
     PvP,
+    GoldSaucer,
     Other,
 }
