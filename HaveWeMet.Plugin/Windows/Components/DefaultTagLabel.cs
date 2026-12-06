@@ -20,7 +20,7 @@ public static class DefaultTagLabel
     public static void DutyHeading(uint territoryId, string fallbackName)
     {
         var tag = VisibleTag(TagType.Duty, territoryId);
-        var width = tag == null ? ImGui.CalcTextSize(fallbackName).X : TagPill.Width(tag, PillSize.Heading);
+        var width = tag == null ? PanelText.HeadingWidth(fallbackName) : TagPill.Width(tag, PillSize.Heading);
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ((ImGui.GetContentRegionAvail().X - width) / 2f));
 
         if (tag == null)

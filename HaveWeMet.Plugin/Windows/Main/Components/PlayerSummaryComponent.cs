@@ -157,9 +157,9 @@ public class PlayerSummaryComponent : ViewComponent
 
     private void DrawInfoStatHeadings()
     {
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.PlayerInfo);
+        PanelText.Heading(Language.PlayerInfo);
         ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[1]);
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.PlayerStats);
+        PanelText.Heading(Language.PlayerStats);
     }
 
 }
