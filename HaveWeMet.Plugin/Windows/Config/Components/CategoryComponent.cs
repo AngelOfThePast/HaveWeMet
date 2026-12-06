@@ -171,7 +171,7 @@ public class CategoryComponent : ConfigViewComponent
 
     private static void DrawListHeading(string heading, string caption, float captionHeight)
     {
-        ImGui.TextUnformatted(heading);
+        SettingsSection.Heading(heading);
         var captionTop = ImGui.GetCursorPosY();
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
             Helper.TextWrapped(caption);

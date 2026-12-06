@@ -13,6 +13,7 @@ public class GlassUi : IDisposable
     public const float WindowRadius = 16f;
 
     private const float FamilyTintStrength = 0.35f;
+    private const float MinimumTextSize = 15f;
 
     private readonly GlassworkHost Host;
 
@@ -60,7 +61,16 @@ public class GlassUi : IDisposable
             return;
 
         AppliedTheme = themeName;
-        if (Look.TryFromName(themeName, out var look))
-            Host.Look = look;
+        Host.Look = WithReadableText(Look.TryFromName(themeName, out var look) ? look : Host.Look);
+    }
+
+    private static Look WithReadableText(Look look)
+    {
+        var type = look.Type.Clone();
+        foreach (var role in Enum.GetValues<TextRole>())
+            type.Set(role, MathF.Max(type.Size(role), MinimumTextSize), FontWeight.Regular);
+
+        look.Type = type;
+        return look;
     }
 }

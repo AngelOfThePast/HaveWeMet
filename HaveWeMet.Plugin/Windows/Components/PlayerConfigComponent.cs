@@ -226,9 +226,18 @@ public static class PlayerConfigComponent
 
     private static void DrawNameplateTab(PlayerConfigSet playerConfigSet)
     {
-        ImGuiHelpers.ScaledDummy(1f);
+        using (SettingsSection.Begin(Language.NameplateColors))
+            DrawNameplateColorRows(playerConfigSet);
 
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.NameplateColors);
+        using (SettingsSection.Begin(Language.NameplateTitle))
+            DrawNameplateTitleRows(playerConfigSet);
+
+        using (SettingsSection.Begin(Language.NameplateConditions))
+            DrawNameplateConditionRows(playerConfigSet);
+    }
+
+    private static void DrawNameplateColorRows(PlayerConfigSet playerConfigSet)
+    {
         DrawCheckbox(Language.NameplateUseColor, playerConfigSet, pc => pc.NameplateUseColor,
                      ref playerConfigSet.CurrentPlayerConfig.NameplateUseColor,
                      ref playerConfigSet.CurrentPlayerConfig.IsChanged);
@@ -236,29 +245,29 @@ public static class PlayerConfigComponent
                      ref playerConfigSet.CurrentPlayerConfig.NameplateUseColorIfDead,
                      ref playerConfigSet.CurrentPlayerConfig.IsChanged);
 
-        if (playerConfigSet.CurrentPlayerConfig.NameplateUseColor.Value)
-        {
-            DrawColorPicker(Language.NameplateColor, playerConfigSet, pc => pc.NameplateColor,
-                            ref playerConfigSet.CurrentPlayerConfig.NameplateColor,
-                            ref playerConfigSet.CurrentPlayerConfig.IsChanged);
-        }
+        if (!playerConfigSet.CurrentPlayerConfig.NameplateUseColor.Value)
+            return;
 
-        ImGuiHelpers.ScaledDummy(3f);
+        DrawColorPicker(Language.NameplateColor, playerConfigSet, pc => pc.NameplateColor,
+                        ref playerConfigSet.CurrentPlayerConfig.NameplateColor,
+                        ref playerConfigSet.CurrentPlayerConfig.IsChanged);
+    }
 
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.NameplateTitle);
+    private static void DrawNameplateTitleRows(PlayerConfigSet playerConfigSet)
+    {
         DrawCombo(Language.NameplateTitle, playerConfigSet, pc => pc.NameplateTitleType,
                   ref playerConfigSet.CurrentPlayerConfig.NameplateTitleType,
                   ref playerConfigSet.CurrentPlayerConfig.IsChanged);
-        if (playerConfigSet.CurrentPlayerConfig.NameplateTitleType.Value == NameplateTitleType.CustomTitle)
-        {
-            DrawTextConfig(Language.CustomTitle, playerConfigSet, pc => pc.NameplateCustomTitle,
-                           ref playerConfigSet.CurrentPlayerConfig.NameplateCustomTitle,
-                           ref playerConfigSet.CurrentPlayerConfig.IsChanged);
-        }
+        if (playerConfigSet.CurrentPlayerConfig.NameplateTitleType.Value != NameplateTitleType.CustomTitle)
+            return;
 
-        ImGuiHelpers.ScaledDummy(3f);
+        DrawTextConfig(Language.CustomTitle, playerConfigSet, pc => pc.NameplateCustomTitle,
+                       ref playerConfigSet.CurrentPlayerConfig.NameplateCustomTitle,
+                       ref playerConfigSet.CurrentPlayerConfig.IsChanged);
+    }
 
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.NameplateConditions);
+    private static void DrawNameplateConditionRows(PlayerConfigSet playerConfigSet)
+    {
         DrawCheckbox(Language.ShowInOverworld, playerConfigSet, pc => pc.NameplateShowInOverworld,
                      ref playerConfigSet.CurrentPlayerConfig.NameplateShowInOverworld,
                      ref playerConfigSet.CurrentPlayerConfig.IsChanged);
@@ -268,8 +277,6 @@ public static class PlayerConfigComponent
         DrawCheckbox(Language.ShowInHighEndContent, playerConfigSet, pc => pc.NameplateShowInHighEndContent,
                      ref playerConfigSet.CurrentPlayerConfig.NameplateShowInHighEndContent,
                      ref playerConfigSet.CurrentPlayerConfig.IsChanged);
-
-        ImGuiHelpers.ScaledDummy(3f);
     }
 
     private static void DrawAlertsTab(PlayerConfigSet playerConfigSet)

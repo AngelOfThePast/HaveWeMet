@@ -40,7 +40,6 @@ public class DataComponent : ConfigViewComponent
     private const string AllGroupsText = "Any player";
     private const string PlayersGroupFilterHelp = "Pick groups to delete only players in them. While groups are picked, \"keep players with groups\" is ignored.";
     private const string SettingsGroupFilterHelp = "Pick groups to delete only the settings of players in them. While groups are picked, \"keep settings for players with groups\" is ignored.";
-    private const float OptionsIndent = 10f;
     private const int ActionPickerWidth = 180;
     private readonly List<int> SelectedGroupIds = [];
     private readonly PillTabs Tabs = new("DataTabs");
@@ -269,8 +268,7 @@ public class DataComponent : ConfigViewComponent
 
     private void DrawKeepOptions(string heading, object options, string? groupKeepOption)
     {
-        Helper.TextColored(ImGuiColors.DalamudViolet, heading);
-        using var indent = ImRaii.PushIndent(OptionsIndent);
+        using var section = SettingsSection.Begin(heading);
         foreach (var property in options.GetType().GetProperties())
         {
             var currentValue = (bool)(property.GetValue(options) ?? true);

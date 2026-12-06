@@ -22,7 +22,6 @@ public class EncounterPageComponent
 
     private const float ClassOffset = 220f;
     private const float ParticipantNameOffset = 2f;
-    private const float PartyLabelOffset = 90f;
     private const string PartyHeaderText = "Update party's display";
     private const string EncounterTabLabel = "Encounter";
     private const string PlayerSettingsTabLabel = "Player Settings";
@@ -191,17 +190,14 @@ public class EncounterPageComponent
         if (Participants.Count == 0)
             return;
 
-        PanelText.Heading(PartyHeaderText);
-        PanelText.SectionBreak();
+        using var section = SettingsSection.Begin(PartyHeaderText);
         DrawPartyColorRow();
         DrawPartyIconRow();
     }
 
     private void DrawPartyColorRow()
     {
-        ImGui.AlignTextToFramePadding();
-        PanelText.Heading(ColorLabel);
-        ImGuiHelpers.ScaledRelativeSameLine(PartyLabelOffset);
+        using var row = Helper.BeginSettingRow(ColorLabel, "###PartyColorRow");
 
         var color = Sheets.GetUiColorAsVector4(PartyColorId);
         if (Helper.SimpleUiColorPicker(PartyColorKey, PartyColorId, ref color, false))
@@ -210,9 +206,7 @@ public class EncounterPageComponent
 
     private void DrawPartyIconRow()
     {
-        ImGui.AlignTextToFramePadding();
-        PanelText.Heading(IconLabel);
-        ImGuiHelpers.ScaledRelativeSameLine(PartyLabelOffset);
+        using var row = Helper.BeginSettingRow(IconLabel, "###PartyIconRow");
 
         Helper.Combo("###PartyIconSlot", ref PartySlotIndex, PartySlotNames, PartySlotComboWidth, false, false);
         ImGui.SameLine();

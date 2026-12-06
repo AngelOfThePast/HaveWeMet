@@ -23,7 +23,6 @@ public class WindowComponent : ConfigViewComponent
     private const int LightIndex = 1;
 
     private const string EncounterListTabLabel = "Encounter List";
-    private const float AppearanceSpacing = 6f;
     private const string ClearedHeading = "Cleared encounters";
     private const string FilterHeading = "Filter";
     private const string SearchHeading = "Search";
@@ -116,8 +115,21 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawGeneralTab()
     {
-        ImGuiHelpers.ScaledDummy(1f);
-        PanelText.Heading(WindowHeading);
+        using (SettingsSection.Begin(WindowHeading))
+            DrawWindowLockRows();
+
+        using (SettingsSection.Begin(StyleHeading))
+        {
+            DrawThemeRow();
+            DrawAppearanceRow();
+        }
+
+        using (SettingsSection.Begin(DatesHeading))
+            DrawDateRows();
+    }
+
+    private void DrawWindowLockRows()
+    {
         var isWindowPositionLocked = Config.IsWindowPositionLocked;
         if (Helper.Checkbox(Language.LockWindowPosition, ref isWindowPositionLocked))
         {
@@ -135,13 +147,6 @@ public class WindowComponent : ConfigViewComponent
         }
 
         DrawSettingToggle(SettingHelp.PreserveWindowStateLabel, Config.PreserveMainWindowState, value => Config.PreserveMainWindowState = value);
-
-        DrawSectionHeading(StyleHeading);
-        DrawThemeRow();
-        DrawAppearanceRow();
-
-        DrawSectionHeading(DatesHeading);
-        DrawDateRows();
     }
 
     private void DrawSettingToggle(string label, bool value, Action<bool> apply)
@@ -183,19 +188,24 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawPlayerListTab()
     {
-        ImGuiHelpers.ScaledDummy(1f);
-        PanelText.Heading(FilterHeading);
-        DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
-        DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
+        using (SettingsSection.Begin(FilterHeading))
+        {
+            DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
+            DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
+        }
 
-        DrawSectionHeading(SearchHeading);
-        DrawSettingToggle(Language.ShowSearchBox, Config.ShowSearchBox, value => Config.ShowSearchBox = value);
-        DrawPlayerSearchType();
+        using (SettingsSection.Begin(SearchHeading))
+        {
+            DrawSettingToggle(Language.ShowSearchBox, Config.ShowSearchBox, value => Config.ShowSearchBox = value);
+            DrawPlayerSearchType();
+        }
 
-        DrawSectionHeading(ListHeading);
-        DrawSettingToggle(Language.ShowCategorySeparator, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
-        DrawNoGroupPlacement();
-        DrawRecentPlayersLimit();
+        using (SettingsSection.Begin(ListHeading))
+        {
+            DrawSettingToggle(Language.ShowCategorySeparator, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
+            DrawNoGroupPlacement();
+            DrawRecentPlayersLimit();
+        }
     }
 
     private void DrawPlayerSearchType()
@@ -203,12 +213,6 @@ public class WindowComponent : ConfigViewComponent
         var searchType = Config.SearchType;
         if (DrawEnumPillRow(Language.SearchType, ref searchType))
             SaveSetting(() => Config.SearchType = searchType);
-    }
-
-    private static void DrawSectionHeading(string heading)
-    {
-        ImGuiHelpers.ScaledDummy(AppearanceSpacing);
-        PanelText.Heading(heading);
     }
 
     private void DrawNoGroupPlacement()
@@ -224,23 +228,30 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawEncounterListTab()
     {
-        ImGuiHelpers.ScaledDummy(1f);
-        PanelText.Heading(FilterHeading);
-        DrawSettingToggle(SettingHelp.ShowEncounterFilterLabel, Config.ShowEncounterFilter, value => Config.ShowEncounterFilter = value);
-        DrawSettingToggle(SettingHelp.ShowEncounterCountLabel, Config.ShowEncounterCountInFilter, value => Config.ShowEncounterCountInFilter = value);
-        DrawExcludedDutyTypes();
+        using (SettingsSection.Begin(FilterHeading))
+        {
+            DrawSettingToggle(SettingHelp.ShowEncounterFilterLabel, Config.ShowEncounterFilter, value => Config.ShowEncounterFilter = value);
+            DrawSettingToggle(SettingHelp.ShowEncounterCountLabel, Config.ShowEncounterCountInFilter, value => Config.ShowEncounterCountInFilter = value);
+            DrawExcludedDutyTypes();
+        }
 
-        DrawSectionHeading(SearchHeading);
-        DrawSettingToggle(SettingHelp.ShowEncounterSearchLabel, Config.ShowEncounterSearchBox, value => Config.ShowEncounterSearchBox = value);
-        DrawEncounterSearchType();
+        using (SettingsSection.Begin(SearchHeading))
+        {
+            DrawSettingToggle(SettingHelp.ShowEncounterSearchLabel, Config.ShowEncounterSearchBox, value => Config.ShowEncounterSearchBox = value);
+            DrawEncounterSearchType();
+        }
 
-        DrawSectionHeading(RowsHeading);
-        DrawEncounterTimeDisplay();
-        DrawEncounterSortOrder();
+        using (SettingsSection.Begin(RowsHeading))
+        {
+            DrawEncounterTimeDisplay();
+            DrawEncounterSortOrder();
+        }
 
-        DrawSectionHeading(ClearedHeading);
-        DrawClearedColorRow();
-        DrawClearedIconRow();
+        using (SettingsSection.Begin(ClearedHeading))
+        {
+            DrawClearedColorRow();
+            DrawClearedIconRow();
+        }
     }
 
     private void DrawExcludedDutyTypes()
