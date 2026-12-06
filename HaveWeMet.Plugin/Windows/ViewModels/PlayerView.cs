@@ -29,6 +29,8 @@ public class PlayerView
 
     public List<Tag> AssignedTags { get; set; } = [];
 
+    public Dictionary<int, TagVisibility> TagVisibilities { get; set; } = [];
+
     public List<Tag> UnassignedTags { get; set; } = [];
 
     public int PrimaryCategoryId { get; set; }

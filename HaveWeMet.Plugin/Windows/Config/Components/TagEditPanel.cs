@@ -3,6 +3,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
+using Glasswork;
 using Glasswork.Backend;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
@@ -15,7 +16,11 @@ public class TagEditPanel(Action onTagChanged)
     private const int MaxNameLength = 20;
     private const int MaxDefaultNameLength = 80;
     private const int MaxDescriptionLength = 200;
-    private const float FieldWidth = 220f;
+    private const float FieldWidth = 260f;
+    private const float LabelGap = 16f;
+    private const float RowInset = 16f;
+    private const float HalfGap = 24f;
+    private const float DividerOverhang = 6f;
     private const float FooterHeight = 44f;
     private const float HeaderSpacing = 4f;
 
@@ -54,8 +59,6 @@ public class TagEditPanel(Action onTagChanged)
     private readonly TagIconPicker IconPicker = new("##TagEditIconPicker");
     private Tag? WorkingTag;
     private bool HasUnsavedChanges;
-    private Vector2 PageMin;
-    private Vector2 PageMax;
 
     public int SelectedTagId { get; private set; }
 
@@ -69,10 +72,8 @@ public class TagEditPanel(Action onTagChanged)
     public static string PlayerCountText(int count) =>
         count == 1 ? OnePlayerText : string.Format(PlayerCountFormat, count);
 
-    public void Draw(Vector2 pageMin, Vector2 pageMax)
+    public void Draw()
     {
-        PageMin = pageMin;
-        PageMax = pageMax;
         Prompt.Draw();
         var source = ServiceContext.TagService.GetTagById(SelectedTagId);
         if (source == null)
@@ -124,8 +125,7 @@ public class TagEditPanel(Action onTagChanged)
         if (DrawTextRow(DescriptionLabel, DescriptionHelp, ref description, DescriptionPlaceholder, MaxDescriptionLength))
             Change(() => tag.Description = description);
 
-        DrawColorRow(tag);
-        DrawIconRow(tag);
+        DrawColorAndIconRow(tag);
 
         var isHidden = tag.IsHidden;
         if (Helper.Checkbox(HiddenLabel, "TagEdit", ref isHidden, true, HiddenHelp))
@@ -134,38 +134,72 @@ public class TagEditPanel(Action onTagChanged)
         Gw.EndCard();
     }
 
+    private static float TextFieldWidth()
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var widestLabel = Math.Max(ImGui.CalcTextSize(NameLabel).X, ImGui.CalcTextSize(DescriptionLabel).X);
+        var spaceAfterLabel = ImGui.GetContentRegionAvail().X - widestLabel - ((LabelGap + RowInset * 2f) * scale);
+        return Math.Min(FieldWidth * scale, spaceAfterLabel);
+    }
+
     private static bool DrawTextRow(string label, string help, ref string text, string placeholder, int maxLength)
     {
+        var fieldWidth = TextFieldWidth();
         using var row = Helper.BeginSettingRow(label, $"##TagEdit{label}", help);
-        ImGui.SetNextItemWidth(FieldWidth * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(fieldWidth);
         return Gw.TextField(ref text, placeholder, default, maxLength);
     }
 
-    private void DrawColorRow(Tag tag)
+    private void DrawColorAndIconRow(Tag tag)
     {
-        var openRequested = false;
-        using (Helper.BeginSettingRow(ColorLabel, "##TagEditColor", ColorHelp))
-            openRequested = ImGui.ColorButton("##TagEditColorSwatch", Sheets.GetUiColorAsVector4(tag.Color), ImGuiColorEditFlags.NoTooltip);
+        var rowLeft = ImGui.GetCursorScreenPos().X;
+        var halfWidth = (ImGui.GetContentRegionAvail().X - (HalfGap * ImGuiHelpers.GlobalScale)) / 2f;
 
-        if (openRequested)
+        Gw.BeginRow(string.Empty, default, "##TagEditColorIcon");
+        ImGui.BeginGroup();
+        var groupStart = new Vector2(rowLeft, ImGui.GetCursorScreenPos().Y);
+        DrawHalfLabel(ColorLabel, ColorHelp, groupStart, halfWidth);
+        var colorClicked = ImGui.ColorButton("##TagEditColorSwatch", Sheets.GetUiColorAsVector4(tag.Color), ImGuiColorEditFlags.NoTooltip);
+
+        var secondHalfStart = groupStart + new Vector2(halfWidth + (HalfGap * ImGuiHelpers.GlobalScale), 0f);
+        DrawHalfDivider(groupStart, halfWidth);
+        DrawHalfLabel(IconLabel, IconHelp, secondHalfStart, halfWidth);
+        var iconClicked = DrawIconButton(tag);
+        ImGui.EndGroup();
+        Gw.EndRow();
+
+        if (colorClicked)
             ImGui.OpenPopup(ColorPopupId);
+
+        if (iconClicked)
+            IconPicker.Open();
 
         var color = Sheets.GetUiColorAsVector4(tag.Color);
         if (Helper.UiColorPalettePopup(ColorPopupId, ref color))
             Change(() => tag.Color = Sheets.FindClosestUiColor(color).Id);
-    }
 
-    private void DrawIconRow(Tag tag)
-    {
-        using (Helper.BeginSettingRow(IconLabel, "##TagEditIcon", IconHelp))
-        {
-            if (DrawIconButton(tag))
-                IconPicker.Open(ImGui.GetItemRectMax());
-        }
-
-        var choice = IconPicker.Draw(PageMin, PageMax);
+        var choice = IconPicker.Draw();
         if (choice.HasValue)
             Change(() => (tag.IconType, tag.IconId) = (choice.Value.Type, choice.Value.Id));
+    }
+
+    private static void DrawHalfLabel(string label, string help, Vector2 halfStart, float halfWidth)
+    {
+        var frameHeight = ImGui.GetFrameHeight();
+        ImGui.SetCursorScreenPos(new Vector2(halfStart.X, halfStart.Y + ((frameHeight - ImGui.GetTextLineHeight()) / 2f)));
+        Gw.Text(label, TextRole.Body, null);
+
+        var halfMax = halfStart + new Vector2(halfWidth, frameHeight);
+        Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(halfStart, halfMax), help);
+        ImGui.SetCursorScreenPos(new Vector2(halfMax.X - frameHeight, halfStart.Y));
+    }
+
+    private static void DrawHalfDivider(Vector2 groupStart, float halfWidth)
+    {
+        var x = groupStart.X + halfWidth + (HalfGap * ImGuiHelpers.GlobalScale / 2f);
+        var top = groupStart.Y - (DividerOverhang * ImGuiHelpers.GlobalScale);
+        var bottom = groupStart.Y + ImGui.GetFrameHeight() + (DividerOverhang * ImGuiHelpers.GlobalScale);
+        ImGui.GetWindowDrawList().AddLine(new Vector2(x, top), new Vector2(x, bottom), ImGui.GetColorU32(ImGuiCol.Separator));
     }
 
     private static bool DrawIconButton(Tag tag)

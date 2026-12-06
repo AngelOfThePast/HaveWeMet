@@ -49,6 +49,8 @@ public class PlayerRepository : BaseRepository
                 if (players.TryGetValue(dto.player_id, out var player))
                 {
                     player.AssignedTags.Add(tagDict[dto.tag_id]);
+                    if (dto.visibility != (int)TagVisibility.Inherit)
+                        player.TagVisibilities[dto.tag_id] = (TagVisibility)dto.visibility;
                 }
             }
 

@@ -69,6 +69,8 @@ public class Player : IComparable<Player>, IEquatable<Player>
     [Write(false)]
     public List<Tag> AssignedTags { get; set; } = [];
 
+    public Dictionary<int, TagVisibility> TagVisibilities { get; set; } = [];
+
     [Write(false)]
     public List<Category> AssignedCategories { get; set; } = [];
 

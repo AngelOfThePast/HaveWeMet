@@ -48,6 +48,18 @@ public class PlayerTagRepository : BaseRepository
         }
     }
 
+    public void UpdateVisibility(int playerId, int tagId, TagVisibility visibility)
+    {
+        const string sql = "UPDATE player_tags SET visibility = @visibility WHERE player_id = @player_id AND tag_id = @tag_id";
+        Connection.Execute(sql, new { visibility = (int)visibility, player_id = playerId, tag_id = tagId });
+    }
+
+    public void ClearVisibilityMatching(int tagId, TagVisibility redundant)
+    {
+        const string sql = "UPDATE player_tags SET visibility = @inherit WHERE tag_id = @tag_id AND visibility = @redundant";
+        Connection.Execute(sql, new { inherit = (int)TagVisibility.Inherit, tag_id = tagId, redundant = (int)redundant });
+    }
+
     public int CreatePlayerTag(int playerId, int tagId)
     {
         const string sql = @"
