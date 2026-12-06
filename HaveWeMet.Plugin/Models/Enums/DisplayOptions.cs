@@ -27,3 +27,10 @@ public enum EncounterSortOrder
     OldestFirst,
     Alphabetical,
 }
+
+public enum EncounterTimeDisplay
+{
+    Hidden,
+    DateAndTime,
+    TimeAgo,
+}

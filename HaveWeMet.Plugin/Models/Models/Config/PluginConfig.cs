@@ -48,7 +48,7 @@ public class PluginConfig : IPluginConfig
 
     public SearchType EncounterSearchType { get; set; } = SearchType.Contains;
 
-    public bool ShowEncounterDates { get; set; } = true;
+    public EncounterTimeDisplay EncounterTimeDisplay { get; set; } = EncounterTimeDisplay.DateAndTime;
 
     public EncounterSortOrder EncounterSortOrder { get; set; } = EncounterSortOrder.NewestFirst;
 

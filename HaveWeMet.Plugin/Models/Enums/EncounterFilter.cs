@@ -4,8 +4,6 @@ public enum EncounterFilter
 {
     AllEncounters,
     ClearedEncounters,
-    UnclearedEncounters,
     HighEndEncounters,
-    NormalEncounters,
     ByDutyType,
 }

@@ -74,8 +74,8 @@ public static class SettingHelp
             return "Show the search box above the encounter list.";
         if (label == EncounterSearchTypeLabel)
             return "How the search box matches duty names.";
-        if (label == ShowEncounterDatesLabel)
-            return "Show the date and time above each encounter.";
+        if (label == EncounterTimeLabel)
+            return "What to show above each encounter: nothing, the date and time it happened, or how long ago it was.";
         if (label == EncounterSortLabel)
             return "The order encounters are listed in.";
         if (label == ClearedColorLabel)
@@ -96,7 +96,7 @@ public static class SettingHelp
     public const string ShowEncounterCountLabel = "Show Encounter Count in Filter";
     public const string ShowEncounterSearchLabel = "Show Encounter Search Box";
     public const string EncounterSearchTypeLabel = "Encounter Search Type";
-    public const string ShowEncounterDatesLabel = "Show Dates";
+    public const string EncounterTimeLabel = "Time Above Each Encounter";
     public const string EncounterSortLabel = "Sort Order";
     public const string ExcludedDutyTypesLabel = "Duty Types to Exclude";
     public const string ClearedColorLabel = "Cleared Color";
