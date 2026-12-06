@@ -289,6 +289,10 @@ public class PlayerCacheService
         SetLock.EnterWriteLock();
         try
         {
+            DbCategoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
+            foreach (var player in PlayerCache.GetAll())
+                PopulateDerivedFields(player);
+
             InitializeComparer();
             ResortCache();
         }

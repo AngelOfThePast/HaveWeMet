@@ -44,7 +44,65 @@ public class CategoryService : CacheService<Category>
     }
 
     public Dictionary<int, int> GetCategoryRanks() =>
-        GetCategories().ToDictionary(cat => cat.Id, cat => cat.Rank);
+        GetSettingsCategories().ToDictionary(cat => cat.Id, cat => cat.Rank);
+
+    public List<Category> GetSettingsCategories() =>
+        Cache.Values.Where(cat => cat.HasSettings).OrderBy(cat => cat.Rank).ToList();
+
+    public List<Category> GetPlainCategories() =>
+        Cache.Values.Where(cat => !cat.HasSettings).OrderBy(cat => cat.Name, StringComparer.OrdinalIgnoreCase).ToList();
+
+    public List<PlayerConfig> GetSettingsConfigs(IEnumerable<int> categoryIds) =>
+        categoryIds.Select(GetCategoryById)
+            .OfType<Category>()
+            .Where(cat => cat.HasSettings)
+            .OrderBy(cat => cat.Rank)
+            .Select(cat => cat.PlayerConfig)
+            .ToList();
+
+    public void ReorderSettingsCategories(IReadOnlyList<int> orderedIds)
+    {
+        var settings = orderedIds.Select(GetCategoryById).OfType<Category>().Where(cat => cat.HasSettings);
+        ApplyRanks(settings.Concat(PlainCategoriesByRank()));
+    }
+
+    public void MoveCategoryToSettings(int id)
+    {
+        var category = GetCategoryById(id);
+        if (category is not { HasSettings: false })
+            return;
+
+        var settings = GetSettingsCategories();
+        category.HasSettings = true;
+        ApplyRanks(settings.Append(category).Concat(PlainCategoriesByRank()));
+    }
+
+    public void RemoveCategorySettings(int id)
+    {
+        var category = GetCategoryById(id);
+        if (category is not { HasSettings: true })
+            return;
+
+        PlayerConfigService.DeletePlayerConfigByCategoryId(id);
+        category.PlayerConfig = new PlayerConfig(PlayerConfigType.Category);
+        category.HasSettings = false;
+        ApplyRanks(GetSettingsCategories().Append(category).Concat(PlainCategoriesByRank().Where(cat => cat.Id != id)));
+    }
+
+    private IEnumerable<Category> PlainCategoriesByRank() =>
+        Cache.Values.Where(cat => !cat.HasSettings).OrderBy(cat => cat.Rank).ToList();
+
+    private void ApplyRanks(IEnumerable<Category> orderedCategories)
+    {
+        var rank = 1;
+        foreach (var category in orderedCategories.ToList())
+        {
+            category.Rank = rank++;
+            UpdateCategoryInCacheAndRepository(category);
+        }
+
+        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+    }
 
     public PlayerFilter GetCategoryFilters() =>
         PlayerCategoryFilter;
@@ -100,38 +158,6 @@ public class CategoryService : CacheService<Category>
         return includeBlank ? CategoryNamesExclDynamicWithBlank : CategoryNamesExclDynamic;
     }
 
-    public void DecreaseCategoryRank(int id) =>
-        SwapCategoryRanks(id, 1);
-
-    public void IncreaseCategoryRank(int id) =>
-        SwapCategoryRanks(id, -1);
-
-    public bool IsMaxRankCategory(Category category)
-    {
-        try
-        {
-            var categories = GetCategories();
-            return category.Rank == categories.Max(cat => cat.Rank);
-        }
-        catch (InvalidOperationException)
-        {
-            return false;
-        }
-    }
-
-    public bool IsMinRankCategory(Category category)
-    {
-        try
-        {
-            var categories = GetCategories();
-            return category.Rank == categories.Min(cat => cat.Rank);
-        }
-        catch (InvalidOperationException)
-        {
-            return false;
-        }
-    }
-
     public void RefreshCategories()
     {
         Plugin.PluginLog.Verbose("CategoryService.RefreshCategories()");
@@ -184,38 +210,6 @@ public class CategoryService : CacheService<Category>
             TotalFilters = totalCategories,
         };
     }
-
-    private void SwapCategoryRanks(int id, int rankOffset) => Task.Run(() =>
-    {
-        var categories = GetCategories();
-
-        var currentCategory = categories.FirstOrDefault(cat => cat.Id == id);
-        if (currentCategory == null)
-            return;
-
-        var swapCategory = categories.FirstOrDefault(cat => cat.Rank == currentCategory.Rank + rankOffset);
-        if (swapCategory == null)
-            return;
-
-        currentCategory.Rank += rankOffset;
-        swapCategory.Rank -= rankOffset;
-
-        UpdateCategory(currentCategory);
-        UpdateCategory(swapCategory);
-
-        var expectedRank = 1;
-        foreach (var category in categories.OrderBy(cat => cat.Rank))
-        {
-            if (category.Rank != expectedRank)
-            {
-                category.Rank = expectedRank;
-                UpdateCategory(category);
-            }
-            expectedRank++;
-        }
-
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
-    });
 
     private void ReloadCategoryCache() => ExecuteReloadCache(() =>
     {

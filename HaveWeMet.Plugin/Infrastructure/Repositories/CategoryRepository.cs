@@ -37,7 +37,7 @@ public class CategoryRepository : BaseRepository
         {
             var categoryDTO = Mapper.Map<CategoryDTO>(category);
             SetCreateTimestamp(categoryDTO);
-            const string insertSql = "INSERT INTO categories (name, rank, social_list_id, created, updated) VALUES (@name, @rank, @social_list_id, @created, @updated) RETURNING id";
+            const string insertSql = "INSERT INTO categories (name, rank, social_list_id, has_settings, created, updated) VALUES (@name, @rank, @social_list_id, @has_settings, @created, @updated) RETURNING id";
 
             return Connection.ExecuteScalar<int>(insertSql, categoryDTO);
         }
@@ -55,7 +55,7 @@ public class CategoryRepository : BaseRepository
         {
             var categoryDTO = Mapper.Map<CategoryDTO>(category);
             SetUpdateTimestamp(categoryDTO);
-            const string sql = "UPDATE categories SET name = @name, rank = @rank, social_list_id = @social_list_id, updated = @updated WHERE id = @id";
+            const string sql = "UPDATE categories SET name = @name, rank = @rank, social_list_id = @social_list_id, has_settings = @has_settings, updated = @updated WHERE id = @id";
             Connection.Execute(sql, categoryDTO);
             return true;
         }
@@ -93,12 +93,14 @@ public class CategoryRepository : BaseRepository
                         name,
                         rank,
                         social_list_id,
+                        has_settings,
                         created,
                         updated)
                     VALUES (
                         @name,
                         @rank,
                         @social_list_id,
+                        @has_settings,
                         @created,
                         @updated)";
 

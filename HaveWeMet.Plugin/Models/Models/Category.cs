@@ -16,6 +16,8 @@ public class Category
     
     public int SocialListId { get; set; }
 
+    public bool HasSettings { get; set; }
+
     public bool IsDynamicCategory()
     {
         return SocialListId != 0;
