@@ -9,6 +9,7 @@ using HaveWeMet.Domain;
 using HaveWeMet.Enums;
 using HaveWeMet.Models;
 using HaveWeMet.Resource;
+using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Helpers;
 
 namespace HaveWeMet.Windows.Config.Components;
@@ -102,7 +103,7 @@ public class BackupComponent : ConfigViewComponent
             foreach (var header in headers)
             {
                 ImGui.TableNextColumn();
-                Helper.TextColored(ImGuiColors.DalamudViolet, header);
+                PanelText.Heading(header);
             }
 
             ImGui.TableNextRow();

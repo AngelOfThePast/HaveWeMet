@@ -34,7 +34,7 @@ public class AddPlayerComponent : ViewComponent
         if (!child.Success)
             return;
 
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.AddPlayerInstructions);
+        Helper.TextWrapped(Language.AddPlayerInstructions);
         ImGuiHelpers.ScaledDummy(3f);
         ImGui.SetNextItemWidth(150f * ImGuiHelpers.GlobalScale);
         if (ImGui.InputText(Language.PlayerName, ref AddPlayerInput, 30))

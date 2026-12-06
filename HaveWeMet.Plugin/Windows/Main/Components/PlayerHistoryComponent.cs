@@ -24,9 +24,9 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
             return;
 
         // Player Name History
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.Time);
+        PanelText.Heading(Language.Time);
         ImGuiHelpers.ScaledRelativeSameLine(SameLineOffset1);
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.NameWorld);
+        PanelText.Heading(Language.NameWorld);
         if (player.PlayerNameWorldHistories.Count == 0)
         {
             ImGui.TextUnformatted(Language.NoHistoryMessage);
@@ -43,9 +43,9 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
 
         // Player Appearance History
         ImGuiHelpers.ScaledDummy(new Vector2(0, 10));
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.Time);
+        PanelText.Heading(Language.Time);
         ImGuiHelpers.ScaledRelativeSameLine(SameLineOffset1);
-        Helper.TextColored(ImGuiColors.DalamudViolet, Language.Appearance);
+        PanelText.Heading(Language.Appearance);
         if (player.PlayerCustomizeHistories.Count == 0)
         {
             ImGui.TextUnformatted(Language.NoHistoryMessage);

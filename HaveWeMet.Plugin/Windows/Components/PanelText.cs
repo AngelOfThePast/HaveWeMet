@@ -1,6 +1,6 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet.Windows.Components;
 
@@ -12,7 +12,18 @@ public static class PanelText
 
     public static void SectionBreak() => ImGuiHelpers.ScaledDummy(SectionSpacing);
 
-    public static void Heading(string text) => Helper.TextColored(ImGuiColors.DalamudViolet, text);
+    public static void Heading(string text)
+    {
+        using var font = Plugin.Fonts.RowText.Push();
+        using var color = ImRaii.PushColor(ImGuiCol.Text, Plugin.Glass.Look.Accent.ToAbgr());
+        ImGui.TextUnformatted(text);
+    }
+
+    public static float HeadingWidth(string text)
+    {
+        using var font = Plugin.Fonts.RowText.Push();
+        return ImGui.CalcTextSize(text).X;
+    }
 
     public static void LabelValue(string label, string value, bool isCleared = false)
     {
