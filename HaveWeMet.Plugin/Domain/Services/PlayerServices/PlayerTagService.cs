@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Linq;
+using HaveWeMet.Data;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 
@@ -61,9 +63,25 @@ public class PlayerTagService
         }
 
         var tags = ServiceContext.PlayerDataService.GetPlayer(playerId)?.AssignedTags ?? [];
+        if (tags.Any(assigned => assigned.Id == tagId))
+            return;
+
         tags.Add(tag);
         UpdateTags(playerId, tags);
         RepositoryContext.PlayerTagRepository.CreatePlayerTag(playerId, tagId);
+    }
+
+    public static void AssignEncounterTags(int playerId, uint jobId, LocationData location)
+    {
+        AssignDefaultTag(playerId, TagType.Job, jobId);
+        AssignDefaultTag(playerId, TagType.Duty, location.TerritoryId);
+    }
+
+    private static void AssignDefaultTag(int playerId, TagType type, uint gameId)
+    {
+        var tag = ServiceContext.TagService.GetOrCreateDefaultTag(type, gameId);
+        if (tag != null)
+            AssignTag(playerId, tag.Id);
     }
 
     public static void DeletePlayerTagsByTagId(int tagId) =>

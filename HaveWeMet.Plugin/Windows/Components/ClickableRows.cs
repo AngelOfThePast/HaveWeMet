@@ -16,11 +16,11 @@ public class ClickableRows
 
     private readonly Dictionary<int, float> HoverAmounts = [];
 
-    public bool Draw(int rowKey, Vector2 rowMin, float rowWidth, bool isBlocked)
+    public bool Draw(int rowKey, Vector2 rowMin, float rowWidth, bool isBlocked, bool isSelected = false)
     {
         var rowMax = new Vector2(rowMin.X + rowWidth, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
         var isHovered = !isBlocked && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax);
-        var amount = Animate(rowKey, isHovered);
+        var amount = Animate(rowKey, isHovered || isSelected);
         if (amount > 0f)
             DrawHighlight(rowMin, rowMax, amount);
 

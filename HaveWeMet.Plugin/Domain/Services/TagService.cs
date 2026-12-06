@@ -16,6 +16,58 @@ public class TagService : CacheService<Tag>
     public TagService()
     {
         ReloadTagCache();
+        SyncDefaultTags();
+        ReloadTagCache();
+    }
+
+    public Tag? GetDefaultTag(TagType type, uint gameId) =>
+        Cache.Values.FirstOrDefault(tag => tag.Type == type && tag.GameId == gameId);
+
+    public Tag? GetOrCreateDefaultTag(TagType type, uint gameId)
+    {
+        var tag = GetDefaultTag(type, gameId);
+        if (tag != null)
+            return tag;
+
+        tag = DefaultTagCatalog.Create(type, gameId);
+        if (tag != null)
+            AddTagToCacheAndRepository(tag);
+
+        return tag;
+    }
+
+    public void ResetDefaultTag(Tag tag)
+    {
+        var original = DefaultTagCatalog.Create(tag.Type, tag.GameId);
+        if (original == null)
+            return;
+
+        tag.Name = original.Name;
+        tag.Description = original.Description;
+        tag.Color = original.Color;
+        tag.IconType = original.IconType;
+        tag.IconId = original.IconId;
+        tag.IsHidden = false;
+        UpdateTag(tag);
+    }
+
+    private void SyncDefaultTags()
+    {
+        try
+        {
+            var repository = RepositoryContext.TagRepository;
+            var dutyTags = repository.GetEncounterTerritoryIds().Select(DefaultTagCatalog.Duty).OfType<Tag>();
+            var missingTags = DefaultTagCatalog.Jobs().Concat(dutyTags).Where(tag => GetDefaultTag(tag.Type, tag.GameId) == null);
+            foreach (var tag in missingTags)
+                repository.CreateTag(tag);
+
+            repository.LinkPlayersToJobTags();
+            repository.LinkPlayersToDutyTags();
+        }
+        catch (System.Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to sync default tags.");
+        }
     }
 
     public void CreateTag(string name)
@@ -46,6 +98,9 @@ public class TagService : CacheService<Tag>
     public void DeleteTag(Tag tag)
     {
         Plugin.PluginLog.Verbose($"Entering TagService.DeleteTag(): {tag.Name}");
+        if (tag.IsDefault)
+            return;
+
         PlayerTagService.DeletePlayerTagsByTagId(tag.Id);
         DeleteTagFromCacheAndRepository(tag);
     }

@@ -12,7 +12,36 @@ namespace HaveWeMet.Infrastructure;
 
 public class TagRepository : BaseRepository
 {
+    private const string InsertColumns = "name, color, description, icon_type, icon_id, type, game_id, is_hidden, is_default";
+    private const string InsertValues = "@name, @color, @description, @icon_type, @icon_id, @type, @game_id, @is_hidden, @is_default";
+
     public TagRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    public void LinkPlayersToJobTags()
+    {
+        const string sql = @"
+        INSERT OR IGNORE INTO player_tags (player_id, tag_id, created, updated)
+        SELECT pe.player_id, t.id, MIN(pe.created), MIN(pe.created)
+        FROM player_encounters pe
+        JOIN tags t ON t.type = @type AND t.game_id = pe.job_id
+        GROUP BY pe.player_id, t.id";
+        Connection.Execute(sql, new { type = (int)TagType.Job });
+    }
+
+    public void LinkPlayersToDutyTags()
+    {
+        const string sql = @"
+        INSERT OR IGNORE INTO player_tags (player_id, tag_id, created, updated)
+        SELECT pe.player_id, t.id, MIN(pe.created), MIN(pe.created)
+        FROM player_encounters pe
+        JOIN encounters e ON e.id = pe.encounter_id
+        JOIN tags t ON t.type = @type AND t.game_id = e.territory_type_id
+        GROUP BY pe.player_id, t.id";
+        Connection.Execute(sql, new { type = (int)TagType.Duty });
+    }
+
+    public List<uint> GetEncounterTerritoryIds() =>
+        Connection.Query<uint>("SELECT DISTINCT territory_type_id FROM encounters").ToList();
 
     public IEnumerable<Tag>? GetAllTags()
     {
@@ -33,7 +62,7 @@ public class TagRepository : BaseRepository
     public int CreateTag(Tag tag)
     {
         const string sql =
-            "INSERT INTO tags (name, color, created, updated) VALUES (@name, @color, @created, @updated) RETURNING id";
+            $"INSERT INTO tags ({InsertColumns}, created, updated) VALUES ({InsertValues}, @created, @updated) RETURNING id";
 
         var tagDTO = Mapper.Map<TagDTO>(tag);
         SetCreateTimestamp(tagDTO);
@@ -49,7 +78,11 @@ public class TagRepository : BaseRepository
         {
             var tagDTO = Mapper.Map<TagDTO>(tag);
             SetUpdateTimestamp(tagDTO);
-            const string sql = "UPDATE tags SET name = @name, color = @color, updated = @updated WHERE id = @id";
+            const string sql = @"
+            UPDATE tags
+            SET name = @name, color = @color, description = @description, icon_type = @icon_type,
+                icon_id = @icon_id, is_hidden = @is_hidden, updated = @updated
+            WHERE id = @id";
             Connection.Execute(sql, tagDTO);
             return true;
         }
@@ -82,19 +115,7 @@ public class TagRepository : BaseRepository
         using var transaction = Connection.BeginTransaction();
         try
         {
-            const string sql = @"
-            INSERT INTO tags (
-                id,
-                name,
-                color,
-                created,
-                updated)
-            VALUES (
-                @id,
-                @name,
-                @color,
-                @created,
-                @updated)";
+            const string sql = $"INSERT INTO tags (id, {InsertColumns}, created, updated) VALUES (@id, {InsertValues}, @created, @updated)";
 
             var tagDTOs = tags.Select(Mapper.Map<TagDTO>).ToList();
             Connection.Execute(sql, tagDTOs, transaction);

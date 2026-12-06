@@ -19,23 +19,28 @@ public readonly record struct PillAction(FontAwesomeIcon Icon, string Tooltip);
 public static class Pill
 {
     private const float PaddingX = 8f;
+    private const float IconShareOfHeight = 0.7f;
+    private const float LabelGapAfterIcon = 4f;
+    private const float ExtraHeight = 10f;
+
+    public static float Height => ImGui.GetFrameHeight() + (ExtraHeight * ImGuiHelpers.GlobalScale);
     private const float IconGap = 2f;
     private const float IconScale = 0.8f;
     private const float IconHoverScale = 1f;
     private const float HoverCircleShare = 0.42f;
     private const float HoverCircleAlpha = 0.2f;
 
-    public static float Width(string label, bool hasAction)
+    public static float Width(string label, bool hasAction, TagIconChoice? icon = null)
     {
         var scale = ImGuiHelpers.GlobalScale;
-        var trailingWidth = hasAction ? (IconGap * scale) + ImGui.GetFrameHeight() : PaddingX * scale;
-        return (PaddingX * scale) + ImGui.CalcTextSize(label).X + trailingWidth;
+        var trailingWidth = hasAction ? (IconGap * scale) + Height : PaddingX * scale;
+        return LeadingWidth(icon) + ImGui.CalcTextSize(label).X + trailingWidth;
     }
 
-    public static bool Draw(string id, string label, PillStyle style, PillAction? action, string labelTooltip)
+    public static bool Draw(string id, string label, PillStyle style, PillAction? action, string labelTooltip, TagIconChoice? icon = null)
     {
-        var height = ImGui.GetFrameHeight();
-        var size = new Vector2(Width(label, action.HasValue), height);
+        var height = Height;
+        var size = new Vector2(Width(label, action.HasValue, icon), height);
         var min = ImGui.GetCursorScreenPos();
         var max = min + size;
 
@@ -47,7 +52,10 @@ public static class Pill
         var drawList = ImGui.GetWindowDrawList();
         var textColor = ImGui.GetColorU32(style.Text);
         drawList.AddRectFilled(min, max, ImGui.GetColorU32(style.Background), height * 0.5f);
-        DrawLabel(drawList, label, min, height, textColor);
+        if (HasIcon(icon))
+            DrawLeadingIcon(icon!.Value, min, textColor);
+
+        DrawLabel(drawList, label, new Vector2(min.X + LeadingWidth(icon), min.Y), height, textColor);
 
         if (action.HasValue)
             DrawActionIcon(drawList, action.Value.Icon, new Vector2(iconLeft + (height * 0.5f), min.Y + (height * 0.5f)), height, style.Text, isOverAction);
@@ -56,10 +64,31 @@ public static class Pill
         return clicked && isOverAction;
     }
 
-    private static void DrawLabel(ImDrawListPtr drawList, string label, Vector2 pillMin, float height, uint textColor)
+    private static bool HasIcon(TagIconChoice? icon) =>
+        icon.HasValue && TagIcon.Has(icon.Value.Type);
+
+    private static float LeadingWidth(TagIconChoice? icon)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        if (!HasIcon(icon))
+            return PaddingX * scale;
+
+        return (Height / 2f) + (LeadingIconSize() / 2f) + (LabelGapAfterIcon * scale);
+    }
+
+    private static float LeadingIconSize() =>
+        Height * IconShareOfHeight;
+
+    private static void DrawLeadingIcon(TagIconChoice icon, Vector2 pillMin, uint symbolColor)
+    {
+        var inset = (Height - LeadingIconSize()) / 2f;
+        TagIcon.Draw(icon.Type, icon.Id, pillMin + new Vector2(inset, inset), LeadingIconSize(), symbolColor);
+    }
+
+    private static void DrawLabel(ImDrawListPtr drawList, string label, Vector2 labelMin, float height, uint textColor)
     {
         var labelHeight = ImGui.CalcTextSize(label).Y;
-        var position = new Vector2(pillMin.X + (PaddingX * ImGuiHelpers.GlobalScale), pillMin.Y + ((height - labelHeight) * 0.5f));
+        var position = new Vector2(labelMin.X, labelMin.Y + ((height - labelHeight) * 0.5f));
         drawList.AddText(position, textColor, label);
     }
 
