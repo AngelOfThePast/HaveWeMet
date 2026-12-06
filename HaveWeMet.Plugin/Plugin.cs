@@ -148,7 +148,6 @@ public class Plugin : IDalamudPlugin
     {
         PluginLog.Verbose("Entering Plugin.RunPostStartup()");
         EncounterService.EnsureNoOpenEncounters();
-        ServiceContext.ConfigService.SyncIcons();
         ServiceContext.PlayerCacheService.LoadPlayers();
         SetPluginVersion();
         ServiceContext.BackupService.Startup();

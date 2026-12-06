@@ -21,7 +21,6 @@ public class EncounterListComponent : ViewComponent
     private sealed record EncounterListItem(int Id, string DateText, uint TerritoryId, string DutyName, LocationType Type, bool IsCleared);
 
     private const long ReloadIntervalMs = 30000;
-    private const float ListWidth = 205f;
     private const int MaxSearchLength = 200;
 
     private readonly IMainPresenter Presenter;
@@ -159,7 +158,7 @@ public class EncounterListComponent : ViewComponent
 
     private void DrawItems()
     {
-        using var listChild = ImRaii.Child("###EncounterList", new Vector2(ListWidth * ImGuiHelpers.GlobalScale, 0), true);
+        using var listChild = ImRaii.Child("###EncounterList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
         if (!listChild.Success)
             return;
 
@@ -183,7 +182,7 @@ public class EncounterListComponent : ViewComponent
 
         var isSelected = Presenter.SelectedEncounterId == item.Id;
         var rowMin = ImGui.GetCursorScreenPos();
-        if (ImGui.Selectable($"###EncounterListRow_{item.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(0, ItemHeight)))
+        if (ImGui.Selectable($"###EncounterListRow_{item.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
             Presenter.OpenEncounter(item.Id);
 
         var nextRowStart = ImGui.GetCursorScreenPos();

@@ -81,7 +81,10 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public Vector4 PlayerListNameColor { get; set; } = ImGuiColors.DalamudWhite;
 
     [Write(false)]
-    public string PlayerListIconString { get; set; } = FontAwesomeIcon.User.ToIconString();
+    public List<TagIconChoice> ListIcons { get; set; } = [];
+
+    [Write(false)]
+    public EncounterTallies EncounterTallies { get; set; } = new();
 
     public override int GetHashCode() => Key.GetHashCode();
 

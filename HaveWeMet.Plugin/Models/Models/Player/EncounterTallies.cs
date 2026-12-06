@@ -1,0 +1,28 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace HaveWeMet.Models;
+
+public readonly record struct SeenTally(int Count, long LastSeen);
+
+public class EncounterTallies
+{
+    public Dictionary<uint, SeenTally> Jobs { get; } = [];
+    public Dictionary<uint, SeenTally> DutyTypes { get; } = [];
+
+    public static void Add(Dictionary<uint, SeenTally> tallies, uint key, int count, long lastSeen)
+    {
+        var existing = tallies.GetValueOrDefault(key);
+        tallies[key] = new SeenTally(existing.Count + count, Math.Max(existing.LastSeen, lastSeen));
+    }
+
+    public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies) => tallies
+        .OrderByDescending(entry => entry.Value.Count)
+        .ThenByDescending(entry => entry.Value.LastSeen)
+        .Select(entry => entry.Key);
+
+    public static IEnumerable<uint> ByMostRecent(Dictionary<uint, SeenTally> tallies) => tallies
+        .OrderByDescending(entry => entry.Value.LastSeen)
+        .Select(entry => entry.Key);
+}

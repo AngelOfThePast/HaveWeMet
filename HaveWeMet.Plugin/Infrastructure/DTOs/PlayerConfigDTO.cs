@@ -10,7 +10,7 @@ public class PlayerConfigDTO : DTO
 
     public string player_list_name_color { get; set; } = string.Empty;
 
-    public string player_list_icon { get; set; } = string.Empty;
+    public string player_list_icons { get; set; } = string.Empty;
 
     public string nameplate_custom_title { get; set; } = string.Empty;
 

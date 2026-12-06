@@ -18,7 +18,15 @@ public class PlayerEncounterService
         RepositoryContext.PlayerEncounterRepository.GetPlayerTerritories();
 
     public static bool DeletePlayerEncounter(int playerEncounterId) =>
-        RepositoryContext.PlayerEncounterRepository.DeleteById(playerEncounterId);
+        RefreshPlayersAfter(RepositoryContext.PlayerEncounterRepository.DeleteById(playerEncounterId));
+
+    private static bool RefreshPlayersAfter(bool deleted)
+    {
+        if (deleted)
+            ServiceContext.PlayerDataService.RefreshAllPlayers();
+
+        return deleted;
+    }
 
     public static Encounter? GetEncounter(int encounterId) =>
         RepositoryContext.EncounterRepository.GetEncounter(encounterId);
@@ -36,7 +44,7 @@ public class PlayerEncounterService
         RepositoryContext.EncounterRepository.SetCleared(encounterId, cleared);
 
     public static bool DeleteEncounterForEveryone(int encounterId) =>
-        RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([encounterId]);
+        RefreshPlayersAfter(RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([encounterId]));
 
     public static void DeletePlayerEncountersByPlayer(int playerId) =>
         RepositoryContext.PlayerEncounterRepository.DeleteAllByPlayerId(playerId);
@@ -69,7 +77,10 @@ public class PlayerEncounterService
             JobLvl = toadPlayer.Level,
         };
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
-        PlayerTagService.AssignEncounterTags(player.Id, toadPlayer.ClassJob, GetEncounterLocation());
+        var location = GetEncounterLocation();
+        EncounterTallyService.Record(player, toadPlayer.ClassJob, location.TerritoryId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        PlayerTagService.AssignEncounterTags(player.Id, toadPlayer.ClassJob, location);
+        ServiceContext.PlayerCacheService.UpdatePlayer(player);
         return playerEncounterId;
     }
 

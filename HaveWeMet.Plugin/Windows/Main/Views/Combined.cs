@@ -19,8 +19,6 @@ public class Combined : HaveWeMetView, IViewWithPanel
     private readonly IMainPresenter Presenter;
     private const string HeaderTitle = "Have We Met?";
     private const float WindowPaddingY = 8f;
-    private const float ExpandedMinimumHeight = 120f;
-    private const float MaximumWindowSize = 1000f;
     private const float AnimationSeconds = 0.25f;
     private bool IsPendingSizeUpdate;
     private bool IsMinimized;
@@ -49,7 +47,7 @@ public class Combined : HaveWeMetView, IViewWithPanel
             CheckResize();
 
         PlayerListComponent.Draw();
-        ImGui.SameLine();
+        PanelDivider.Draw(Config);
         PanelComponent.Draw();
     }
 
@@ -147,8 +145,8 @@ public class Combined : HaveWeMetView, IViewWithPanel
         var isCollapsed = CollapseProgress >= 1f;
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(PlayerListLayout.WindowWidth, isExpanded ? ExpandedMinimumHeight : collapsedHeight),
-            MaximumSize = new Vector2(MaximumWindowSize, isCollapsed ? collapsedHeight : MaximumWindowSize),
+            MinimumSize = new Vector2(PlayerListLayout.MinimumWindowWidth, isExpanded ? PlayerListLayout.MinimumWindowHeight : collapsedHeight),
+            MaximumSize = new Vector2(PlayerListLayout.LargestWindowSize, isCollapsed ? collapsedHeight : PlayerListLayout.LargestWindowSize),
         };
         Size = new Vector2(ImGui.GetWindowWidth() / scale, height);
         SizeCondition = ImGuiCond.Always;
@@ -171,8 +169,8 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(PlayerListLayout.WindowWidth, ExpandedMinimumHeight),
-            MaximumSize = new Vector2(MaximumWindowSize, MaximumWindowSize),
+            MinimumSize = new Vector2(PlayerListLayout.MinimumWindowWidth, PlayerListLayout.MinimumWindowHeight),
+            MaximumSize = new Vector2(PlayerListLayout.LargestWindowSize, PlayerListLayout.LargestWindowSize),
         };
         Size = new Vector2(Config.MainWindowWidth, Config.MainWindowHeight);
         SizeCondition = ImGuiCond.Always;
@@ -184,10 +182,10 @@ public class Combined : HaveWeMetView, IViewWithPanel
         if (!Enum.IsDefined(Config.PanelType))
             Config.PanelType = PanelType.None;
 
-        if (Config.MainWindowWidth is < PlayerListLayout.WindowWidth or > 1000f)
-            Config.MainWindowWidth = PlayerListLayout.WindowWidth;
+        if (Config.MainWindowWidth < PlayerListLayout.MinimumWindowWidth)
+            Config.MainWindowWidth = PlayerListLayout.MinimumWindowWidth;
 
-        if (Config.MainWindowHeight is < 120f or > 1000f)
-            Config.MainWindowHeight = 120f;
+        if (Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
+            Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
     }
 }

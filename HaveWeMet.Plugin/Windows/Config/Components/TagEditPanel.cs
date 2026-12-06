@@ -36,7 +36,6 @@ public class TagEditPanel(Action onTagChanged)
     private const string ColorPopupId = "##TagEditColorPalette";
     private const string IconLabel = "Icon";
     private const string IconHelp = "A game icon or symbol shown before the tag.";
-    private const string NoIconText = "-";
 
     private const string CustomCaption = "A tag you made. Add it to players from their Tags tab.";
     private const string JobCaption = "A default tag. It is added when you see a player on this job.";
@@ -163,7 +162,7 @@ public class TagEditPanel(Action onTagChanged)
         var secondHalfStart = groupStart + new Vector2(halfWidth + (HalfGap * ImGuiHelpers.GlobalScale), 0f);
         DrawHalfDivider(groupStart, halfWidth);
         DrawHalfLabel(IconLabel, IconHelp, secondHalfStart, halfWidth);
-        var iconClicked = DrawIconButton(tag);
+        var iconClicked = TagIconPicker.DrawButton("##TagEditIconButton", TagPill.Icon(tag));
         ImGui.EndGroup();
         Gw.EndRow();
 
@@ -201,18 +200,6 @@ public class TagEditPanel(Action onTagChanged)
         ImGui.GetWindowDrawList().AddLine(new Vector2(x, top), new Vector2(x, bottom), ImGui.GetColorU32(ImGuiCol.Separator));
     }
 
-    private static bool DrawIconButton(Tag tag)
-    {
-        var size = ImGui.GetFrameHeight();
-        var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.Button("##TagEditIconButton", new Vector2(size, size));
-        if (TagIcon.Has(tag.IconType))
-            TagIcon.Draw(tag.IconType, tag.IconId, min, size);
-        else
-            ImGui.GetWindowDrawList().AddText(min + ((new Vector2(size, size) - ImGui.CalcTextSize(NoIconText)) / 2f), ImGui.GetColorU32(ImGuiCol.TextDisabled), NoIconText);
-
-        return clicked;
-    }
 
     private void Change(Action apply)
     {

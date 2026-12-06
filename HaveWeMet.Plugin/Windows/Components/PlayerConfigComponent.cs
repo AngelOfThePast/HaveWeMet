@@ -18,10 +18,15 @@ namespace HaveWeMet.Windows.Components;
 
 public static class PlayerConfigComponent
 {
-    private const string IconPickerButtonLabel = "Change";
+    private const string ListIconLabel = "Icon {0}";
+    private const string ListIconHelp = "Shown before the player's name in the list.";
+    private const int ListIconSourceWidth = 150;
 
-    private static char[] EnabledIconCodes = null!;
-    private static string[] EnabledIconNames = null!;
+    private static readonly string[] ListIconSourceNames = ["Empty", "Custom icon", "Most seen job", "Most seen duty type", "Recent job", "Recent duty type"];
+
+    private static readonly TagIconPicker[] ListIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
+        .Select(index => new TagIconPicker($"##ListIconPicker{index}"))
+        .ToArray();
 
     public static string[] InheritOrOverride { get; } =
     {
@@ -31,7 +36,6 @@ public static class PlayerConfigComponent
 
     public static PlayerConfig DrawPlayerConfigTabs(PlayerView player, PillTabs tabs, PillTab? extraTab = null, Action? footer = null)
     {
-        PrepareSettings();
 
         var playerConfigSet = new PlayerConfigSet
         {
@@ -45,7 +49,6 @@ public static class PlayerConfigComponent
 
     public static PlayerConfig DrawCategoryConfigTabs(PillTabs tabs, PlayerConfig workingConfig, Action? footer = null)
     {
-        PrepareSettings();
         var playerConfigSet = new PlayerConfigSet
         {
             PlayerConfigType = PlayerConfigType.Category,
@@ -57,7 +60,6 @@ public static class PlayerConfigComponent
 
     public static PlayerConfig DrawDefaultConfigTabs(PillTabs tabs, PlayerConfig workingConfig, Action? footer = null)
     {
-        PrepareSettings();
         var playerConfigSet = new PlayerConfigSet
         {
             PlayerConfigType = PlayerConfigType.Default,
@@ -65,19 +67,6 @@ public static class PlayerConfigComponent
         };
 
         return DrawConfigTabs(playerConfigSet, tabs, null, footer);
-    }
-
-    public static (char[] Codes, string[] Names) GetEnabledIcons()
-    {
-        PrepareSettings();
-        return (EnabledIconCodes, EnabledIconNames);
-    }
-
-    private static void PrepareSettings()
-    {
-        var enabledIcons = ServiceContext.ConfigService.GetConfig().Icons;
-        EnabledIconCodes = enabledIcons.Select(icon => icon.ToIconChar()).ToArray();
-        EnabledIconNames = enabledIcons.Select(icon => icon.ToString()).ToArray();
     }
 
     private static PlayerConfig DrawConfigTabs(PlayerConfigSet playerConfigSet, PillTabs tabs, PillTab? extraTab = null, Action? footer = null)
@@ -131,9 +120,41 @@ public static class PlayerConfigComponent
         DrawColorPicker(Language.NameColor, playerConfigSet, pc => pc.PlayerListNameColor,
                         ref playerConfigSet.CurrentPlayerConfig.PlayerListNameColor,
                         ref playerConfigSet.CurrentPlayerConfig.IsChanged);
-        DrawIconPicker(Language.Icon, playerConfigSet, pc => pc.PlayerListIcon,
-                       ref playerConfigSet.CurrentPlayerConfig.PlayerListIcon,
-                       ref playerConfigSet.CurrentPlayerConfig.IsChanged);
+
+        for (var index = 0; index < PlayerConfig.ListIconSlotCount; index++)
+            DrawListIconSlot(playerConfigSet, index);
+    }
+
+    private static void DrawListIconSlot(PlayerConfigSet playerConfigSet, int index)
+    {
+        var slot = PlayerConfigService.ExtractProperty(playerConfigSet, config => config.ListIcons[index]).PropertyValue;
+        using var row = Helper.BeginSettingRow(string.Format(ListIconLabel, index + 1), $"###ListIcon{index}_SettingRow", ListIconHelp);
+
+        var sourceIndex = (int)slot.Source;
+        if (Helper.Combo($"###ListIcon{index}_Source", ref sourceIndex, ListIconSourceNames, ListIconSourceWidth, false, false))
+            SetListIconSlot(playerConfigSet, index, WithSource(slot, (ListIconSource)sourceIndex));
+
+        if (slot.Source != ListIconSource.Custom)
+            return;
+
+        ImGui.SameLine();
+        var picker = ListIconPickers[index];
+        if (TagIconPicker.DrawButton($"##ListIcon{index}_Button", slot.CustomIcon))
+            picker.Open();
+
+        if (picker.Draw() is { } choice)
+            SetListIconSlot(playerConfigSet, index, slot with { CustomIcon = choice });
+    }
+
+    private static ListIconSlot WithSource(ListIconSlot slot, ListIconSource source) =>
+        source == ListIconSource.Custom ? slot with { Source = source } : new ListIconSlot(source);
+
+    private static void SetListIconSlot(PlayerConfigSet playerConfigSet, int index, ListIconSlot slot)
+    {
+        var config = playerConfigSet.CurrentPlayerConfig;
+        config.ListIcons[index].InheritOverride = ResolveInheritOverride(playerConfigSet, pc => pc.ListIcons[index], slot);
+        config.ListIcons[index].Value = slot;
+        config.IsChanged = true;
     }
 
     private static void DrawNameplateTab(PlayerConfigSet playerConfigSet)
@@ -261,27 +282,6 @@ public static class PlayerConfigComponent
             var selectedColorId = Sheets.FindClosestUiColor(color).Id;
             config.InheritOverride = ResolveInheritOverride(playerConfigSet, propertySelector, selectedColorId);
             config.Value = selectedColorId;
-            isChanged = true;
-        }
-    }
-
-    private static void DrawIconPicker<T>(
-        string key,
-        PlayerConfigSet playerConfigSet,
-        Func<PlayerConfig, ConfigValue<T>> propertySelector,
-        ref ConfigValue<char> config,
-        ref bool isChanged)
-    {
-        var extractedProperty = PlayerConfigService.ExtractProperty(playerConfigSet, propertySelector);
-        if (extractedProperty.PropertyValue is not char charValue)
-            return;
-
-        using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
-
-        if (Helper.IconPicker(IconPickerButtonLabel, ref charValue, EnabledIconCodes, EnabledIconNames, false))
-        {
-            config.InheritOverride = ResolveInheritOverride(playerConfigSet, propertySelector, charValue);
-            config.Value = charValue;
             isChanged = true;
         }
     }

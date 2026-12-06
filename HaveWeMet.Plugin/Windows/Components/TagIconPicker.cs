@@ -10,8 +10,6 @@ using HaveWeMet.Models;
 
 namespace HaveWeMet.Windows.Components;
 
-public readonly record struct TagIconChoice(TagIconType Type, uint Id);
-
 public class TagIconPicker(string popupId)
 {
     private const float CellSize = 28f;
@@ -20,6 +18,7 @@ public class TagIconPicker(string popupId)
     private const float HoverAlpha = 0.25f;
     private const float CellRounding = 4f;
     private const string NoIconLabel = "No Icon";
+    private const string NoIconText = "-";
     private const string EnabledIconsHeading = "Icons (enable more on the Icons page)";
     private const string JobsHeading = "Jobs";
     private const string DutiesHeading = "Duties";
@@ -30,6 +29,19 @@ public class TagIconPicker(string popupId)
     private bool OpenRequested;
 
     public void Open() => OpenRequested = true;
+
+    public static bool DrawButton(string id, TagIconChoice icon, uint? symbolColor = null)
+    {
+        var size = ImGui.GetFrameHeight();
+        var min = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.Button(id, new Vector2(size, size));
+        if (TagIcon.Has(icon.Type))
+            TagIcon.Draw(icon.Type, icon.Id, min, size, symbolColor);
+        else
+            ImGui.GetWindowDrawList().AddText(min + ((new Vector2(size, size) - ImGui.CalcTextSize(NoIconText)) / 2f), ImGui.GetColorU32(ImGuiCol.TextDisabled), NoIconText);
+
+        return clicked;
+    }
 
     public TagIconChoice? Draw()
     {

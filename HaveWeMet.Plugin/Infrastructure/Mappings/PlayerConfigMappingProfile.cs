@@ -18,7 +18,7 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId))
             .ForMember(dest => dest.category_id, opt => opt.MapFrom(src => src.CategoryId))
             .ForMember(dest => dest.player_list_name_color, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.PlayerListNameColor)))
-            .ForMember(dest => dest.player_list_icon, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.PlayerListIcon)))
+            .ForMember(dest => dest.player_list_icons, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.ListIcons)))
             .ForMember(dest => dest.nameplate_custom_title, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateCustomTitle)))
             .ForMember(dest => dest.nameplate_show_in_overworld, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateShowInOverworld)))
             .ForMember(dest => dest.nameplate_show_in_content, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateShowInContent)))
@@ -42,7 +42,7 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
             .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.category_id))
             .ForMember(dest => dest.PlayerListNameColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<uint>>(src.player_list_name_color)))
-            .ForMember(dest => dest.PlayerListIcon, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<char>>(src.player_list_icon)))
+            .ForMember(dest => dest.ListIcons, opt => opt.MapFrom(src => ReadListIcons(src.player_list_icons, src.player_config_type)))
             .ForMember(dest => dest.NameplateCustomTitle, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<string>>(src.nameplate_custom_title)))
             .ForMember(dest => dest.NameplateShowInOverworld, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_show_in_overworld)))
             .ForMember(dest => dest.NameplateShowInContent, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_show_in_content)))
@@ -56,5 +56,27 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.AlertProximity, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_proximity)))
             .ForMember(dest => dest.AlertFormatIncludeCategory, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_format_include_category)))
             .ForMember(dest => dest.AlertFormatIncludeCustomTitle, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_format_include_custom_title)));
+    }
+
+    private static ConfigValue<ListIconSlot>[] ReadListIcons(string? json, PlayerConfigType configType)
+    {
+        var stored = string.IsNullOrWhiteSpace(json) ? null : TryDeserialize<ConfigValue<ListIconSlot>[]>(json);
+        if (stored?.Length == PlayerConfig.ListIconSlotCount)
+            return stored;
+
+        var inheritOverride = configType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
+        return PlayerConfig.CreateListIcons(inheritOverride);
+    }
+
+    private static T? TryDeserialize<T>(string json) where T : class
+    {
+        try
+        {
+            return JsonConvert.DeserializeObject<T>(json);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 }

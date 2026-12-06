@@ -32,6 +32,8 @@ public class PluginConfig : IPluginConfig
 
     public float MainWindowWidth { get; set; } = 700f;
 
+    public float LeftPanelWidth { get; set; } = 250f;
+
     public PanelType PanelType { get; set; } = PanelType.None;
 
     [JsonIgnore] public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Default);

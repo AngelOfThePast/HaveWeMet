@@ -28,6 +28,29 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public List<EncounterTallyRow> GetEncounterTallies()
+    {
+        const string sql = @"
+            SELECT player_encounters.player_id,
+                   player_encounters.job_id,
+                   encounters.territory_type_id,
+                   COUNT(*) AS seen,
+                   MAX(player_encounters.created) AS last_seen
+            FROM player_encounters
+            JOIN encounters ON encounters.id = player_encounters.encounter_id
+            GROUP BY player_encounters.player_id, player_encounters.job_id, encounters.territory_type_id";
+
+        try
+        {
+            return Connection.Query<EncounterTallyRow>(sql).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to count player encounters.");
+            return [];
+        }
+    }
+
     public List<PlayerEncounter>? GetAllByPlayerId(int playerId)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.GetAllByPlayerId(): {playerId}");
