@@ -135,7 +135,7 @@ public class EncounterPageComponent
     private void DrawSummary(Encounter encounter)
     {
         PanelText.LabelValue(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
-        PanelText.LabelValue(PanelLabels.TimeAgo, EncounterFormat.HoursAgo(encounter.Created));
+        PanelText.LabelValue(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
 
         if (!IsHighEnd)

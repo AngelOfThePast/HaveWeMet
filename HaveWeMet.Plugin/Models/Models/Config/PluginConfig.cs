@@ -34,6 +34,12 @@ public class PluginConfig : IPluginConfig
 
     public float LeftPanelWidth { get; set; } = 250f;
 
+    public DateYearDisplay DateYearDisplay { get; set; } = DateYearDisplay.ShownIfNotCurrentYear;
+
+    public DateOrder DateOrder { get; set; } = DateOrder.MonthDayYear;
+
+    public TimeDisplay TimeDisplay { get; set; } = TimeDisplay.TwelveHour;
+
     public PanelType PanelType { get; set; } = PanelType.None;
 
     [JsonIgnore] public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Default);
