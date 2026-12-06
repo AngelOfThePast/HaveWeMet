@@ -262,7 +262,7 @@ public class SocialListComponent : ConfigViewComponent
     private void DrawSocialList(SocialList socialList)
     {
         var listName = SocialListService.GetSocialListName(socialList.ListType, socialList.ListNumber);
-        Helper.TextColored(ImGuiColors.DalamudViolet, listName);
+        using var section = SettingsSection.Begin(listName);
         var addPlayers = socialList.AddPlayers;
         if (Helper.Checkbox(TrackPlayersLabel, listName, ref addPlayers, help: AddPlayersHelp(socialList)))
         {
@@ -288,7 +288,6 @@ public class SocialListComponent : ConfigViewComponent
         DrawSyncedGroupName(socialList);
 
         DrawDefaultGroups(socialList, listName);
-        ImGuiHelpers.ScaledDummy(3f);
     }
 
     private void DrawDefaultGroups(SocialList socialList, string listName)
