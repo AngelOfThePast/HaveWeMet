@@ -461,7 +461,7 @@ public static partial class Helper
         var summary = CheckComboSummary(options, selectedIds, emptyText);
         var widthTexts = options.Select(option => option.Name).Append(summary).ToArray();
 
-        var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, true);
+        var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, true) + ComboRowExtraWidth(options.Any(option => TagIcon.Has(option.Icon.Type)), options.Count);
 
         ImGui.PushID(title);
         Gw.BeginRow(title, default, $"##{title}_CheckCombo");

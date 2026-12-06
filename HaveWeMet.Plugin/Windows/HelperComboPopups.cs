@@ -103,6 +103,14 @@ public static partial class Helper
         ImGui.TextUnformatted(name);
     }
 
+    private static float ComboRowExtraWidth(bool hasIcons, int rowCount)
+    {
+        var style = ImGui.GetStyle();
+        var iconWidth = hasIcons ? (ImGui.GetFrameHeight() * OptionIconShare) + style.ItemSpacing.X : 0f;
+        var scrollbarWidth = rowCount > MaxVisibleComboRows ? style.ScrollbarSize : 0f;
+        return iconWidth + scrollbarWidth;
+    }
+
     private static ImRaii.ChildDisposable BeginComboRows(int rowCount)
     {
         var rowHeight = MeasuredComboRowHeight > 0f ? MeasuredComboRowHeight : ImGui.GetFrameHeightWithSpacing();
