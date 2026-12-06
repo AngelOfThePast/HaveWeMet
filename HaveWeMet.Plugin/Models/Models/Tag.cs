@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Models;
+namespace HaveWeMet.Models;
 
 public class Tag
 {
@@ -11,4 +11,20 @@ public class Tag
     public long Updated { get; set; }
 
     public uint Color { get; set; } = 5;
+
+    public string Description { get; set; } = string.Empty;
+
+    public TagIconType IconType { get; set; }
+
+    public uint IconId { get; set; }
+
+    public TagType Type { get; set; }
+
+    public uint GameId { get; set; }
+
+    public bool IsHidden { get; set; }
+
+    public bool IsDefault { get; set; }
+
+    public Tag Clone() => (Tag)MemberwiseClone();
 }

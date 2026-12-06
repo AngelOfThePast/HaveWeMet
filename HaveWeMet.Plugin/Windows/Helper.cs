@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
+using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
@@ -30,6 +31,8 @@ public static class Helper
     private const float CheckComboPopupGap = 4f;
     private const float ChevronHalfWidth = 4f;
     private const float ChevronInset = 16f;
+
+    private static readonly Dictionary<string, float> MeasuredFooterWidths = [];
 
     /// <summary>
     /// An unformatted version for ImGui.TextColored
@@ -95,17 +98,24 @@ public static class Helper
         return changed;
     }
 
-    public static bool FooterButton(string label, string tooltip, bool enabled = true)
+    public static float FooterButtonWidth(string label) =>
+        MeasuredFooterWidths.TryGetValue(label, out var measured)
+            ? measured
+            : ImGui.CalcTextSize(label).X + (FooterButtonPadding * ImGuiHelpers.GlobalScale);
+
+    public static bool FooterButton(string label, string tooltip, bool enabled = true, float rightInsetPixels = 0f)
     {
-        var scale = ImGuiHelpers.GlobalScale;
-        var widthPixels = ImGui.CalcTextSize(label).X + (FooterButtonPadding * scale);
-        ImGui.SetCursorPosX(ImGui.GetContentRegionMax().X - widthPixels);
+        ImGui.SetCursorPosX(ImGui.GetContentRegionMax().X - rightInsetPixels - FooterButtonWidth(label));
 
         bool clicked;
         using (ImRaii.Disabled(!enabled))
-            clicked = GlassButton(label, widthPixels / scale);
+            clicked = GlassButton(label);
 
-        Gw.TooltipFor(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled), tooltip);
+        var isHovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
+        if (!isHovered)
+            MeasuredFooterWidths[label] = ImGui.GetItemRectSize().X;
+
+        Gw.TooltipFor(isHovered, tooltip);
         return clicked && enabled;
     }
 
@@ -627,6 +637,12 @@ public static class Helper
         }
 
         return chosen;
+    }
+
+    public static void DrawGameIcon(uint iconId, Vector2 min, float sizePixels)
+    {
+        var texture = Plugin.TextureProvider.GetFromGameIcon(new GameIconLookup(iconId)).GetWrapOrEmpty();
+        ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + new Vector2(sizePixels, sizePixels));
     }
 
     public static bool EnterPressedOnLastItem() =>

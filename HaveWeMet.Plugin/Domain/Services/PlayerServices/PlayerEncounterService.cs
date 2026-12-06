@@ -68,7 +68,9 @@ public class PlayerEncounterService
             JobId = toadPlayer.ClassJob,
             JobLvl = toadPlayer.Level,
         };
-        return RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
+        var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
+        PlayerTagService.AssignEncounterTags(player.Id, toadPlayer.ClassJob, GetEncounterLocation());
+        return playerEncounterId;
     }
 
     public static LocationData GetEncounterLocation()

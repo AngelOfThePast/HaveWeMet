@@ -15,6 +15,8 @@ public class PillTabs(string id)
 
     private int SelectedIndex;
 
+    public int CurrentIndex => SelectedIndex;
+
     public void Select(int index) => SelectedIndex = index;
 
     public void Draw(IReadOnlyList<PillTab> tabs)

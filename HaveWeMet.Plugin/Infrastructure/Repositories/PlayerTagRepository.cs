@@ -51,7 +51,7 @@ public class PlayerTagRepository : BaseRepository
     public int CreatePlayerTag(int playerId, int tagId)
     {
         const string sql = @"
-    INSERT INTO player_tags (player_id, tag_id, created, updated)
+    INSERT OR IGNORE INTO player_tags (player_id, tag_id, created, updated)
     VALUES (@player_id, @tag_id, @created, @updated)
     RETURNING id";
 
@@ -85,7 +85,7 @@ public class PlayerTagRepository : BaseRepository
         try
         {
             const string sql = @"
-            INSERT INTO player_tags (player_id, tag_id, created, updated)
+            INSERT OR IGNORE INTO player_tags (player_id, tag_id, created, updated)
             VALUES (@player_id, @tag_id, @created, @updated)";
 
             var playerTagDTOs = playerTags.Select(tag => new PlayerTagDTO

@@ -1,8 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork.Backend;
@@ -17,70 +17,138 @@ public class TagComponent : ConfigViewComponent
 {
     private const int MaxNameLength = 20;
     private const string AddTagTooltip = "Add tag";
-    private const string TagClickHint = "Click on a tag to rename, recolor or delete it.";
-    private const string TagsHeading = "Tags";
-    private const string TagsCaption = "Tags are colored labels for your own reference. They do not change how a player looks.";
+    private const string TagClickHint = "Click on a tag to edit it.";
     private const string EmptyListText = "None";
-    private const string PlayerCountFormat = "{0} players";
-    private const string OnePlayerText = "1 player";
     private const float SectionSpacing = 2f;
     private const float RowPadding = 4f;
 
-    private const string TagMenuPopupId = "##TagContextMenu";
-    private const string ColorPopupId = "##TagColorPalette";
-    private const float TagMenuWidth = 200f;
-    private const string RenameLabel = "Rename";
-    private const string ChangeColorLabel = "Change Color";
-    private const string DeleteLabel = "Delete";
-    private const string RenameHeading = "Rename tag";
-    private const string DeleteTagQuestion = "Delete the tag {0}? It will be removed from {1}.";
-    private const string CancelLabel = "Cancel";
+    private const string DefaultTabLabel = "Default";
+    private const string CustomTabLabel = "Custom";
+    private const string HiddenTabLabel = "Hidden";
+    private const string HiddenCaption = "Hidden tags stay on players but are not shown. Select one and turn off Hide Everywhere to show it again.";
+    private const string NothingHiddenText = "Nothing is hidden.";
+
+    private readonly record struct TagSection(TagType Type, string Heading, string Caption);
+
+    private static readonly TagSection CustomSection = new(TagType.Custom, "Your Tags", "Tags you made and add to players yourself.");
+    private static readonly TagSection JobSection = new(TagType.Job, "Jobs", "Added when you see a player on a job.");
+    private static readonly TagSection DutySection = new(TagType.Duty, "Duties", "Added when you are in a duty with a player.");
+    private static readonly TagSection[] DefaultSections = [JobSection, DutySection];
+    private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection];
 
     private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, TagClickHint, MaxNameLength);
-    private readonly RenamePrompt TagRename = new("##RenameTag", RenameHeading, MaxNameLength);
-    private readonly ConfirmPrompt TagPrompt = new("##TagManagePrompt");
+    private readonly PillTabs Tabs = new("TagTabs");
     private readonly ClickableRows TagRows = new();
+    private readonly TagEditPanel EditPanel;
+    private int ShownTabIndex;
+    private Vector2 PageMin;
+    private Vector2 PageMax;
 
-    private int MenuTagId;
-    private bool MenuOpenRequested;
-    private int ColorTagId;
-    private bool ColorOpenRequested;
+    public TagComponent()
+    {
+        EditPanel = new TagEditPanel(NotifyConfigChanged);
+    }
 
     public override void Draw()
     {
+        PageMin = ImGui.GetWindowPos();
+        PageMax = PageMin + ImGui.GetWindowSize();
+        ClearSelectionOnTabChange();
+        Tabs.Draw(
+        [
+            new PillTab(DefaultTabLabel, () => DrawColumns(() => DrawSections(DefaultSections, false))),
+            new PillTab(CustomTabLabel, DrawCustomTab),
+            new PillTab(HiddenTabLabel, () => DrawColumns(DrawHiddenList)),
+        ]);
+    }
+
+    private void ClearSelectionOnTabChange()
+    {
+        if (Tabs.CurrentIndex == ShownTabIndex)
+            return;
+
+        ShownTabIndex = Tabs.CurrentIndex;
+        EditPanel.Select(0);
+    }
+
+    private void DrawCustomTab()
+    {
         DrawNewTagInput();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
+        DrawColumns(() => DrawSections([CustomSection], false));
+    }
 
-        var columnWidth = (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2f;
-        using (var column = ImRaii.Child("TagsColumn", new Vector2(columnWidth, 0f), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
+    private void DrawHiddenList()
+    {
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            Helper.TextWrapped(HiddenCaption);
+
+        ImGuiHelpers.ScaledDummy(SectionSpacing);
+        if (!DrawSections(AllSections, true))
+            ImGui.TextDisabled(NothingHiddenText);
+    }
+
+    private static float ColumnWidth() =>
+        (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2f;
+
+    private void DrawColumns(Action drawTagList)
+    {
+        using (var column = ImRaii.Child("TagsColumn", new Vector2(ColumnWidth(), 0f), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
         {
             if (column.Success)
-                DrawTagList();
+                drawTagList();
         }
 
-        DrawTagMenu();
-        DrawColorPalette();
-        TagPrompt.Draw();
-        TagRename.Draw();
+        ImGui.SameLine();
+        using (var editColumn = ImRaii.Child("TagEditColumn", Vector2.Zero, false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
+        {
+            if (editColumn.Success)
+                EditPanel.Draw(PageMin, PageMax);
+        }
     }
 
     private void DrawNewTagInput()
     {
-        var name = NewTagInput.Draw();
+        var rightColumnX = ImGui.GetCursorScreenPos().X + ColumnWidth() + ImGui.GetStyle().ItemSpacing.X;
+        var name = NewTagInput.Draw(rightColumnX);
         if (name == null)
             return;
 
         ServiceContext.TagService.CreateTag(name);
+        var created = ServiceContext.TagService.GetTagByName(name);
+        if (created != null)
+            EditPanel.Select(created.Id);
+
         NotifyConfigChanged();
     }
 
-    private void DrawTagList()
+    private bool DrawSections(IEnumerable<TagSection> sections, bool showHiddenTags)
     {
-        ImGui.TextUnformatted(TagsHeading);
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
-            Helper.TextWrapped(TagsCaption);
+        var tagsByType = ServiceContext.TagService.GetAllTags()
+            .Where(tag => tag.IsHidden == showHiddenTags)
+            .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
+            .ToLookup(tag => tag.Type);
 
-        var tags = ServiceContext.TagService.GetAllTags().OrderBy(tag => tag.Name, System.StringComparer.OrdinalIgnoreCase).ToList();
+        var anyDrawn = false;
+        foreach (var section in sections)
+        {
+            var tags = tagsByType[section.Type].ToList();
+            if (showHiddenTags && tags.Count == 0)
+                continue;
+
+            DrawTagSection(section.Heading, section.Caption, tags);
+            anyDrawn = true;
+        }
+
+        return anyDrawn;
+    }
+
+    private void DrawTagSection(string heading, string caption, IReadOnlyList<Tag> tags)
+    {
+        ImGui.TextUnformatted(heading);
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            Helper.TextWrapped(caption);
+
         Gw.BeginCard(0f, null);
         if (tags.Count == 0)
             ImGui.TextDisabled(EmptyListText);
@@ -89,6 +157,7 @@ public class TagComponent : ConfigViewComponent
             DrawTagRow(tags[i], i == 0);
 
         Gw.EndCard();
+        ImGuiHelpers.ScaledDummy(SectionSpacing);
     }
 
     private void DrawTagRow(Tag tag, bool isFirst)
@@ -97,20 +166,17 @@ public class TagComponent : ConfigViewComponent
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         var padding = RowPadding * ImGuiHelpers.GlobalScale;
-        var rowHeight = ImGui.GetFrameHeight() + (padding * 2f);
+        var rowHeight = Pill.Height + (padding * 2f);
 
         if (!isFirst)
             DrawRowDivider(rowMin, rowWidth);
 
+        ImGui.Dummy(new Vector2(rowWidth, rowHeight));
+        if (TagRows.Draw(tag.Id, rowMin, rowWidth, false, tag.Id == EditPanel.SelectedTagId))
+            EditPanel.Select(tag.Id);
+
         DrawTagPill(tag, rowMin + new Vector2(padding, padding));
         DrawPlayerCount(tag.Id, rowMin, rowWidth, rowHeight, padding);
-        ImGui.Dummy(new Vector2(rowWidth, rowHeight));
-
-        if (!TagRows.Draw(tag.Id, rowMin, rowWidth, false))
-            return;
-
-        MenuTagId = tag.Id;
-        MenuOpenRequested = true;
     }
 
     private static void DrawRowDivider(Vector2 rowMin, float rowWidth)
@@ -123,101 +189,15 @@ public class TagComponent : ConfigViewComponent
     {
         var resume = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(position);
-        Pill.Draw("##TagPill", tag.Name, PillStyle.FromUiColor(tag.Color), null, string.Empty);
+        TagPill.Draw("##TagPill", tag);
         ImGui.SetCursorScreenPos(resume);
     }
 
     private static void DrawPlayerCount(int tagId, Vector2 rowMin, float rowWidth, float rowHeight, float padding)
     {
-        var text = PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tagId));
+        var text = TagEditPanel.PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tagId));
         var size = ImGui.CalcTextSize(text);
         var position = new Vector2(rowMin.X + rowWidth - padding - size.X, rowMin.Y + ((rowHeight - size.Y) / 2f));
         ImGui.GetWindowDrawList().AddText(position, ImGui.GetColorU32(ImGuiCol.TextDisabled), text);
-    }
-
-    private static string PlayerCountText(int count) =>
-        count == 1 ? OnePlayerText : string.Format(PlayerCountFormat, count);
-
-    private void DrawTagMenu()
-    {
-        if (MenuOpenRequested)
-        {
-            ImGui.OpenPopup(TagMenuPopupId);
-            MenuOpenRequested = false;
-        }
-
-        ImGui.SetNextWindowSize(new Vector2(TagMenuWidth * ImGuiHelpers.GlobalScale, 0f));
-        using var popup = Helper.BeginCardPopup(TagMenuPopupId);
-        if (!popup.Success)
-            return;
-
-        var tag = ServiceContext.TagService.GetTagById(MenuTagId);
-        if (tag == null)
-        {
-            ImGui.CloseCurrentPopup();
-            return;
-        }
-
-        if (Helper.CardMenuItem(RenameLabel, FontAwesomeIcon.Pen))
-            TagRename.Open(tag.Name, name => RenameTag(tag.Id, name));
-
-        if (Helper.CardMenuItem(ChangeColorLabel, FontAwesomeIcon.Palette))
-        {
-            ColorTagId = tag.Id;
-            ColorOpenRequested = true;
-        }
-
-        if (Helper.CardMenuItem(DeleteLabel, FontAwesomeIcon.Trash))
-            AskToDeleteTag(tag);
-    }
-
-    private void DrawColorPalette()
-    {
-        if (ColorOpenRequested)
-        {
-            ImGui.OpenPopup(ColorPopupId);
-            ColorOpenRequested = false;
-        }
-
-        var tag = ServiceContext.TagService.GetTagById(ColorTagId);
-        var color = tag == null ? Vector4.Zero : Sheets.GetUiColorAsVector4(tag.Color);
-        if (!Helper.UiColorPalettePopup(ColorPopupId, ref color) || tag == null)
-            return;
-
-        tag.Color = Sheets.FindClosestUiColor(color).Id;
-        ServiceContext.TagService.UpdateTag(tag);
-        NotifyConfigChanged();
-    }
-
-    private void RenameTag(int tagId, string name)
-    {
-        var tag = ServiceContext.TagService.GetTagById(tagId);
-        if (tag == null)
-            return;
-
-        tag.Name = name;
-        ServiceContext.TagService.UpdateTag(tag);
-        NotifyConfigChanged();
-    }
-
-    private void AskToDeleteTag(Tag tag)
-    {
-        var playerCount = ServiceContext.PlayerCacheService.GetTagPlayersCount(tag.Id);
-        if (playerCount == 0)
-        {
-            DeleteTag(tag);
-            return;
-        }
-
-        TagPrompt.Ask(
-            string.Format(DeleteTagQuestion, tag.Name, PlayerCountText(playerCount)),
-            new PromptChoice(DeleteLabel, () => DeleteTag(tag)),
-            new PromptChoice(CancelLabel, () => { }));
-    }
-
-    private void DeleteTag(Tag tag)
-    {
-        ServiceContext.TagService.DeleteTag(tag);
-        NotifyConfigChanged();
     }
 }

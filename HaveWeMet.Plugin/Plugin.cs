@@ -39,6 +39,7 @@ public class Plugin : IDalamudPlugin
     [PluginService] public static IPartyList PartyList { get; private set; } = null!;
     [PluginService] public static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
     [PluginService] public static IGameGui GameGui { get; private set; } = null!;
+    [PluginService] public static ITextureProvider TextureProvider { get; private set; } = null!;
 
     public static GlassUi Glass { get; set; } = null!;
     public static WindowManager WindowManager { get; set; } = null!;

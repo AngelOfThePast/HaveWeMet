@@ -179,28 +179,38 @@ public class PlayerNotesComponent : ViewComponent
             Helper.TextWrapped(TagsHelp);
 
         DrawPlayerTagsCombo(player);
-        if (player.AssignedTags.Count == 0)
+        var tags = VisibleTags(player);
+        if (tags.Count == 0)
             return;
 
         ImGuiHelpers.ScaledDummy(HelpSpacing);
-        var tags = player.AssignedTags.ToList();
         for (var i = 0; i < tags.Count; i++)
         {
+            var action = tags[i].IsDefault ? (PillAction?)null : RemoveTagAction;
             if (i > 0)
-                PlaceNextPill(Pill.Width(tags[i].Name, true));
+                PlaceNextPill(TagPill.Width(tags[i], action.HasValue));
 
-            if (Pill.Draw($"##TagPill{tags[i].Id}", tags[i].Name, PillStyle.FromUiColor(tags[i].Color), RemoveTagAction, string.Empty))
+            if (TagPill.Draw($"##TagPill{tags[i].Id}", tags[i], action))
                 RemovePlayerTag(player, tags[i].Id);
         }
     }
 
+    private static List<Tag> VisibleTags(PlayerView player) =>
+        player.AssignedTags
+            .Select(tag => ServiceContext.TagService.GetTagById(tag.Id) ?? tag)
+            .Where(tag => !tag.IsHidden)
+            .OrderBy(tag => tag.Type)
+            .ThenBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
     private static void DrawPlayerTagsCombo(PlayerView player)
     {
         var tagOptions = ServiceContext.TagService.GetAllTags()
+            .Where(tag => !tag.IsDefault)
             .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
             .Select(tag => new Helper.CheckOption(tag.Id, tag.Name))
             .ToList();
-        var assignedIds = player.AssignedTags.Select(tag => tag.Id).ToList();
+        var assignedIds = player.AssignedTags.Where(tag => !tag.IsDefault).Select(tag => tag.Id).ToList();
         var previousIds = assignedIds.ToList();
 
         bool changed;
