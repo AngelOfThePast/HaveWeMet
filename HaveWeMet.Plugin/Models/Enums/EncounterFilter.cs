@@ -7,4 +7,5 @@ public enum EncounterFilter
     UnclearedEncounters,
     HighEndEncounters,
     NormalEncounters,
+    ByDutyType,
 }

@@ -642,6 +642,9 @@
     <data name="SelectedPartyFinder" xml:space="preserve">
         <value>Selected PF</value>
     </data>
+    <data name="ByDutyType" xml:space="preserve">
+        <value>By Duty Type</value>
+    </data>
     <data name="AllEncounters" xml:space="preserve">
         <value>All Encounters</value>
     </data>

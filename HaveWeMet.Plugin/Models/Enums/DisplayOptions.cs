@@ -20,3 +20,10 @@ public enum TimeDisplay
     TwentyFourHour,
     HourOnly,
 }
+
+public enum EncounterSortOrder
+{
+    NewestFirst,
+    OldestFirst,
+    Alphabetical,
+}

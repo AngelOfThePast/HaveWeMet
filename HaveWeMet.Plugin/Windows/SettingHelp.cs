@@ -40,7 +40,7 @@ public static class SettingHelp
             return "How the search box matches player names.";
         if (label == Language.ShowCategorySeparator)
             return "Draw a divider between groups in the player list.";
-        if (label == Language.PreserveMainWindowState)
+        if (label == PreserveWindowStateLabel)
             return "Reopen the window in the same state the next time the game starts.";
         if (label == Language.SyncWithCategory)
             return "Keep the players in this list in sync with a dynamic group.";
@@ -66,6 +66,24 @@ public static class SettingHelp
             return "Alert you when this player moves to another world.";
         if (label == Language.ProximityAlert)
             return "Alert you when this player comes near you.";
+        if (label == ShowEncounterFilterLabel)
+            return "Show the filter dropdown above the encounter list.";
+        if (label == ShowEncounterCountLabel)
+            return "Show how many encounters match the filter.";
+        if (label == ShowEncounterSearchLabel)
+            return "Show the search box above the encounter list.";
+        if (label == EncounterSearchTypeLabel)
+            return "How the search box matches duty names.";
+        if (label == ShowEncounterDatesLabel)
+            return "Show the date and time above each encounter.";
+        if (label == EncounterSortLabel)
+            return "The order encounters are listed in.";
+        if (label == ClearedColorLabel)
+            return "The text color for cleared encounters in the encounter list and duty pages.";
+        if (label == ClearedIconLabel)
+            return "The icon shown next to cleared encounters. Choose No Icon to hide it.";
+        if (label == ExcludedDutyTypesLabel)
+            return "Duty types that never appear in the encounter list.";
         if (label == TrackClears)
             return "Keep track of whether you cleared duties of this kind.";
 
@@ -73,5 +91,15 @@ public static class SettingHelp
     }
 
     public const string TrackClears = "Track Clears";
+    public const string PreserveWindowStateLabel = "Preserve Window State on Next Load";
+    public const string ShowEncounterFilterLabel = "Show Encounter Filter";
+    public const string ShowEncounterCountLabel = "Show Encounter Count in Filter";
+    public const string ShowEncounterSearchLabel = "Show Encounter Search Box";
+    public const string EncounterSearchTypeLabel = "Encounter Search Type";
+    public const string ShowEncounterDatesLabel = "Show Dates";
+    public const string EncounterSortLabel = "Sort Order";
+    public const string ExcludedDutyTypesLabel = "Duty Types to Exclude";
+    public const string ClearedColorLabel = "Cleared Color";
+    public const string ClearedIconLabel = "Cleared Icon";
     public const string PartyFinderButtonLabel = "Add button to Party Finder";
 }
