@@ -6,12 +6,12 @@ using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Components;
+using HaveWeMet.Windows.Main;
 
 namespace HaveWeMet.Windows.Config.Components;
 
 public class SettingsComponent : IDisposable
 {
-    private const float NavigationWidth = 205f;
     private const string IconsTabLabel = "Icons";
     private const string TagsTabLabel = "Tags";
     private const string GroupsTabLabel = "Groups";
@@ -75,7 +75,7 @@ public class SettingsComponent : IDisposable
 
     public void DrawNavigation()
     {
-        using var child = ImRaii.Child("###Settings_Navigation", new Vector2(NavigationWidth * ImGuiHelpers.GlobalScale, 0), true);
+        using var child = ImRaii.Child("###Settings_Navigation", new Vector2(PlayerListLayout.PanelWidth, 0), true);
         if (!child.Success)
             return;
 

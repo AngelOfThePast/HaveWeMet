@@ -18,7 +18,6 @@ namespace HaveWeMet.Windows.Main.Components;
 public class PlayerListComponent : ViewComponent
 {
     private const int DebounceTime = 1000;
-    private const float LeftPanelWidth = 205f;
     private readonly IMainPresenter Presenter;
     private const ImGuiWindowFlags StaticPanelFlags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
 
@@ -56,7 +55,7 @@ public class PlayerListComponent : ViewComponent
 
         if (Config.MainListMode == MainListMode.Groups)
         {
-            using var groupPanel = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false);
+            using var groupPanel = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, ImGuiWindowFlags.HorizontalScrollbar);
             if (groupPanel.Success)
                 GroupListComponent.Draw();
 
@@ -65,7 +64,7 @@ public class PlayerListComponent : ViewComponent
 
         if (Config.MainListMode == MainListMode.Encounters)
         {
-            using var encounterPanel = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
+            using var encounterPanel = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
             if (!encounterPanel.Success)
                 return;
 
@@ -77,7 +76,7 @@ public class PlayerListComponent : ViewComponent
         {
             Presenter.ClearCache();
 
-            using var leftChild = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
+            using var leftChild = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
             if (leftChild.Success)
                 DrawControls(0);
 
@@ -97,13 +96,13 @@ public class PlayerListComponent : ViewComponent
         CategoryNames = ServiceContext.CategoryService.GetCategoryNames(false, false);
         var playersCount = Presenter.GetPlayersCount();
 
-        using var panelChild = ImRaii.Child("###LeftPanel", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), false, StaticPanelFlags);
+        using var panelChild = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
         if (!panelChild.Success)
             return;
 
         DrawControls(playersCount);
 
-        using var listChild = ImRaii.Child("###PlayerList", new Vector2(LeftPanelWidth * ImGuiHelpers.GlobalScale, 0), true);
+        using var listChild = ImRaii.Child("###PlayerList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
         if (!listChild.Success)
             return;
 
@@ -322,8 +321,9 @@ public class PlayerListComponent : ViewComponent
         bool isSelected;
         using (ImRaii.Group())
         {
+            using var font = Plugin.Fonts.PlayerList.Push();
             isSelected = Presenter.GetSelectedPlayer()?.Id == player.Id;
-            if (ImGui.Selectable($"###PlayerSelectable{player.Id}", isSelected))
+            if (ImGui.Selectable($"###PlayerSelectable{player.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
             {
                 if (isSelected && Config.PanelType == PanelType.Player)
                 {

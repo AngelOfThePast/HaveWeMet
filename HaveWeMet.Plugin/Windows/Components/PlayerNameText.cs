@@ -1,7 +1,5 @@
 ﻿using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using Dalamud.Interface.Utility;
-using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Models;
 
 namespace HaveWeMet.Windows.Components;
@@ -9,14 +7,15 @@ namespace HaveWeMet.Windows.Components;
 public static class PlayerNameText
 {
     public const float ListOffset = -10f;
+    private const float PillRowIconShare = 0.7f;
 
     public static void Draw(Player player, float offset = ListOffset)
     {
         MoveOverSelectable(offset);
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-            ImGui.TextColored(player.PlayerListNameColor, player.PlayerListIconString);
+        var lineHeight = ImGui.GetTextLineHeight();
+        if (ListIconStrip.Draw(player.ListIcons, player.PlayerListNameColor, lineHeight, lineHeight))
+            ImGui.SameLine();
 
-        ImGui.SameLine();
         Helper.TextColored(player.PlayerListNameColor, player.Name);
     }
 
@@ -29,8 +28,10 @@ public static class PlayerNameText
     public static void DrawInPillRow(Player player, float offset)
     {
         MoveOverSelectable(offset);
-        DefaultTagLabel.Icon(player.PlayerListIconString, player.PlayerListNameColor);
-        ImGui.SameLine();
+        var rowHeight = DefaultTagLabel.RowHeight;
+        if (ListIconStrip.Draw(player.ListIcons, player.PlayerListNameColor, rowHeight, rowHeight * PillRowIconShare))
+            ImGui.SameLine();
+
         DefaultTagLabel.Text(player.Name, player.PlayerListNameColor);
     }
 

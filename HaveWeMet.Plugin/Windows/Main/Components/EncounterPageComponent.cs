@@ -8,6 +8,7 @@ using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
+using HaveWeMet.Models.Structs;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Helpers;
@@ -28,18 +29,20 @@ public class EncounterPageComponent
     private const string ColorLabel = "Color";
     private const string IconLabel = "Icon";
     private const string PartyColorKey = "EncounterPartyColor";
-    private const string PartyIconButton = "Change";
+    private const int PartySlotComboWidth = 80;
+
+    private static readonly string[] PartySlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount).Select(slot => $"Slot {slot}").ToArray();
 
     private readonly IMainPresenter Presenter;
     private readonly PillTabs Tabs = new("EncounterPageTabs");
+    private readonly TagIconPicker PartyIconPicker = new("##PartyIconPicker");
     private Encounter? OpenedEncounter;
     private string Title = string.Empty;
     private bool IsHighEnd;
     private List<Participant> Participants = [];
     private uint PartyColorId;
-    private char PartyIcon;
-    private char[] IconCodes = [];
-    private string[] IconNames = [];
+    private ListIconSlot[] PartySlots = [];
+    private int PartySlotIndex;
 
     public EncounterPageComponent(IMainPresenter presenter)
     {
@@ -175,13 +178,12 @@ public class EncounterPageComponent
 
     private void LoadPartyStyle()
     {
-        (IconCodes, IconNames) = PlayerConfigComponent.GetEnabledIcons();
         var first = Participants.Select(participant => participant.Player).FirstOrDefault(player => player != null);
         if (first == null)
             return;
 
         PartyColorId = PlayerConfigService.GetNameColor(first);
-        PartyIcon = PlayerConfigService.GetIcon(first);
+        PartySlots = PlayerConfigService.GetListIcons(first);
     }
 
     private void DrawPlayerSettingsTab()
@@ -212,9 +214,22 @@ public class EncounterPageComponent
         PanelText.Heading(IconLabel);
         ImGuiHelpers.ScaledRelativeSameLine(PartyLabelOffset);
 
-        var icon = PartyIcon;
-        if (Helper.IconPicker(PartyIconButton, ref icon, IconCodes, IconNames, false))
-            ApplyPartyIcon(icon);
+        Helper.Combo("###PartyIconSlot", ref PartySlotIndex, PartySlotNames, PartySlotComboWidth, false, false);
+        ImGui.SameLine();
+        if (TagIconPicker.DrawButton("##PartyIconButton", PartyCustomIcon()))
+            PartyIconPicker.Open();
+
+        if (PartyIconPicker.Draw() is { } choice)
+            ApplyPartyIcon(new ListIconSlot(ListIconSource.Custom, choice));
+    }
+
+    private TagIconChoice PartyCustomIcon()
+    {
+        if (PartySlotIndex >= PartySlots.Length)
+            return default;
+
+        var slot = PartySlots[PartySlotIndex];
+        return slot.Source == ListIconSource.Custom ? slot.CustomIcon : default;
     }
 
     private void ApplyPartyColor(uint colorId)
@@ -227,14 +242,13 @@ public class EncounterPageComponent
         });
     }
 
-    private void ApplyPartyIcon(char icon)
+    private void ApplyPartyIcon(ListIconSlot slot)
     {
-        PartyIcon = icon;
-        ApplyToParty(config =>
-        {
-            config.PlayerListIcon.InheritOverride = InheritOverride.Override;
-            config.PlayerListIcon.Value = icon;
-        });
+        var slotIndex = PartySlotIndex;
+        if (slotIndex < PartySlots.Length)
+            PartySlots[slotIndex] = slot;
+
+        ApplyToParty(config => config.ListIcons[slotIndex] = new ConfigValue<ListIconSlot>(InheritOverride.Override, slot));
     }
 
     private void ApplyToParty(Action<PlayerConfig> change)

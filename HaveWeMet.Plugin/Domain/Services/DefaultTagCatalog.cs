@@ -18,6 +18,7 @@ public static class DefaultTagCatalog
     private const string HighEndPrefix = "High-end ";
     private const string GenericDutyTypeName = "Duty";
     private const string OtherDutiesName = "Other Duties";
+    private const uint UnknownDutyTypeOrder = uint.MaxValue;
 
     private static readonly Vector4 TankColor = new(0.25f, 0.45f, 0.95f, 1f);
     private static readonly Vector4 HealerColor = new(0.3f, 0.75f, 0.35f, 1f);
@@ -44,8 +45,17 @@ public static class DefaultTagCatalog
         var contentId = Sheets.Locations.TryGetValue(territoryId, out var location) ? location.ContentId : 0;
         var contentType = Sheets.ContentFinderSheet.GetRowOrDefault(contentId)?.ContentType.ValueNullable;
         var name = contentType?.Name.ExtractText() ?? string.Empty;
-        return string.IsNullOrWhiteSpace(name) ? (uint.MaxValue, OtherDutiesName) : (contentType!.Value.RowId, name);
+        return string.IsNullOrWhiteSpace(name) ? (UnknownDutyTypeOrder, OtherDutiesName) : (contentType!.Value.RowId, name);
     }
+
+    public static uint? DutyTypeId(uint territoryId)
+    {
+        var (order, _) = DutyType(territoryId);
+        return order == UnknownDutyTypeOrder ? null : order;
+    }
+
+    public static uint DutyTypeIcon(uint dutyTypeId) =>
+        Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Icon ?? 0;
 
     public static Tag? Create(TagType type, uint gameId) => type switch
     {
@@ -106,7 +116,7 @@ public static class DefaultTagCatalog
     private static string DutyDescription(LocationData location, string dutyName)
     {
         var (order, typeName) = DutyType(location.TerritoryId);
-        var type = order == uint.MaxValue ? GenericDutyTypeName : Singular(typeName);
+        var type = order == UnknownDutyTypeOrder ? GenericDutyTypeName : Singular(typeName);
         var prefix = location.LocationType == LocationType.HighEndContent ? HighEndPrefix : string.Empty;
         return string.Format(DutyDescriptionFormat, prefix + type, dutyName);
     }

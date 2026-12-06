@@ -94,10 +94,10 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
         IsPendingSizeUpdate = false;
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(PlayerListLayout.WindowWidth, 120f),
-            MaximumSize = new Vector2(PlayerListLayout.WindowWidth, 1000f),
+            MinimumSize = new Vector2(PlayerListLayout.ListOnlyWindowWidth, PlayerListLayout.MinimumWindowHeight),
+            MaximumSize = new Vector2(PlayerListLayout.ListOnlyWindowWidth, PlayerListLayout.LargestWindowSize),
         };
-        Size = new Vector2(PlayerListLayout.WindowWidth, Config.MainWindowHeight);
+        Size = new Vector2(PlayerListLayout.ListOnlyWindowWidth, Config.MainWindowHeight);
         SizeCondition = ImGuiCond.Always;
     }
 
@@ -106,7 +106,7 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
         if (!Enum.IsDefined(Config.PanelType))
             Config.PanelType = PanelType.None;
 
-        if (Config.MainWindowHeight is < 120f or > 1000f)
-            Config.MainWindowHeight = 120f;
+        if (Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
+            Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
     }
 }

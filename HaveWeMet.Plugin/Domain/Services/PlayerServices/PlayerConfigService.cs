@@ -41,14 +41,13 @@ public class PlayerConfigService
             x => x.PlayerListNameColor).PropertyValue;
     }
 
-    public static char GetIcon(Player player)
+    public static ListIconSlot[] GetListIcons(Player player)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetIcon(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.PlayerListIcon).PropertyValue;
+        var defaultConfig = GetDefaultConfig();
+        var categoryConfigs = CategoryConfigs(player);
+        return Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
+            .Select(index => ExtractPlayerProperty(defaultConfig, player.PlayerConfig, categoryConfigs, config => config.ListIcons[index]).PropertyValue)
+            .ToArray();
     }
 
     public static bool GetIsProximityAlertEnabled(Player player)
@@ -275,7 +274,7 @@ public class PlayerConfigService
 
             var changed = false;
             changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
-            changed |= PruneValue(set, x => x.PlayerListIcon, ref config.PlayerListIcon);
+            changed |= PruneListIcons(set, config);
             changed |= PruneValue(set, x => x.NameplateCustomTitle, ref config.NameplateCustomTitle);
             changed |= PruneValue(set, x => x.NameplateShowInOverworld, ref config.NameplateShowInOverworld);
             changed |= PruneValue(set, x => x.NameplateShowInContent, ref config.NameplateShowInContent);
@@ -315,7 +314,7 @@ public class PlayerConfigService
 
             var changed = false;
             changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
-            changed |= PruneValue(set, x => x.PlayerListIcon, ref config.PlayerListIcon);
+            changed |= PruneListIcons(set, config);
             changed |= PruneValue(set, x => x.NameplateCustomTitle, ref config.NameplateCustomTitle);
             changed |= PruneValue(set, x => x.NameplateShowInOverworld, ref config.NameplateShowInOverworld);
             changed |= PruneValue(set, x => x.NameplateShowInContent, ref config.NameplateShowInContent);
@@ -355,6 +354,18 @@ public class PlayerConfigService
             player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = player.Id, };
             ServiceContext.PlayerCacheService.UpdatePlayer(player);
         }
+    }
+
+    private static bool PruneListIcons(PlayerConfigSet playerConfigSet, PlayerConfig config)
+    {
+        var changed = false;
+        for (var index = 0; index < PlayerConfig.ListIconSlotCount; index++)
+        {
+            var slotIndex = index;
+            changed |= PruneValue(playerConfigSet, x => x.ListIcons[slotIndex], ref config.ListIcons[slotIndex]);
+        }
+
+        return changed;
     }
 
     private static bool PruneValue<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector, ref ConfigValue<T> field)

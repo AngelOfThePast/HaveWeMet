@@ -131,6 +131,7 @@ public class PlayerCacheService
             var existingPlayer = PlayerCache.Get(playerToUpdate.Id);
             if (existingPlayer != null)
             {
+                playerToUpdate.EncounterTallies = existingPlayer.EncounterTallies;
                 RemovePlayerFromAllCaches(existingPlayer);
                 PopulateDerivedFields(playerToUpdate);
             }
@@ -785,7 +786,7 @@ public class PlayerCacheService
         var colorId = PlayerConfigService.GetNameColor(player);
         var color = Sheets.UiColor.TryGetValue(colorId, out var uiColor) ? uiColor : new UiColorData();
         player.PlayerListNameColor = color.Foreground.ToVector4();
-        player.PlayerListIconString = ((FontAwesomeIcon)PlayerConfigService.GetIcon(player)).ToIconString();
+        player.ListIcons = ListIconResolver.Resolve(player);
     }
 
     private void ResortCache()
@@ -835,6 +836,7 @@ public class PlayerCacheService
     private void FetchDataFromDatabase()
     {
         DbPlayers = RepositoryContext.PlayerRepository.GetAllPlayersWithRelations().ToList();
+        EncounterTallyService.LoadAll(DbPlayers);
         DbCategoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
     }
 

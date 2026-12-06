@@ -1,5 +1,4 @@
-﻿using Dalamud.Interface;
-using HaveWeMet.Infrastructure;
+﻿using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
@@ -22,21 +21,6 @@ public class ConfigService
         RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(updatedPluginConfig.PlayerConfig);
         if (RepositoryContext.ConfigRepository.UpdatePluginConfig(updatedPluginConfig))
             PluginConfig = updatedPluginConfig;
-    }
-
-    public void SyncIcons()
-    {
-        var icons = RepositoryContext.PlayerConfigRepository.GetDistinctIcons();
-        if (icons.Count == 0)
-            return;
-
-        var existingIcons = PluginConfig.Icons;
-        foreach (var icon in icons)
-            if (!existingIcons.Contains((FontAwesomeIcon)icon.Value))
-                existingIcons.Add((FontAwesomeIcon)icon.Value);
-
-        PluginConfig.Icons = existingIcons;
-        SaveConfig(PluginConfig);
     }
 
     public PluginConfig GetConfig() =>

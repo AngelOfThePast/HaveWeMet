@@ -15,23 +15,6 @@ public class PlayerConfigRepository : BaseRepository
 {
     public PlayerConfigRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
 
-    public List<ConfigValue<char>> GetDistinctIcons()
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetDistinctIcons()");
-        try
-        {
-            const string sql = "SELECT DISTINCT player_list_icon FROM player_config WHERE player_list_icon IS NOT NULL";
-            var iconJsonStrings = Connection.Query<string>(sql).ToList();
-
-            return iconJsonStrings.Select(JsonConvert.DeserializeObject<ConfigValue<char>>).ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to fetch distinct icons from player_config.");
-            return new List<ConfigValue<char>>();
-        }
-    }
-
     public int? GetIdByPlayerId(int playerId)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetIdByPlayerId(): {playerId}");
@@ -62,7 +45,7 @@ public class PlayerConfigRepository : BaseRepository
                 (
                     player_config_type,
                     player_list_name_color,
-                    player_list_icon,
+                    player_list_icons,
                     nameplate_custom_title,
                     nameplate_show_in_overworld,
                     nameplate_show_in_content,
@@ -85,7 +68,7 @@ public class PlayerConfigRepository : BaseRepository
                 (
                     @player_config_type,
                     @player_list_name_color,
-                    @player_list_icon,
+                    @player_list_icons,
                     @nameplate_custom_title,
                     @nameplate_show_in_overworld,
                     @nameplate_show_in_content,
@@ -129,7 +112,7 @@ public class PlayerConfigRepository : BaseRepository
             SET
                 player_config_type = @player_config_type,
                 player_list_name_color = @player_list_name_color,
-                player_list_icon = @player_list_icon,
+                player_list_icons = @player_list_icons,
                 nameplate_custom_title = @nameplate_custom_title,
                 nameplate_show_in_overworld = @nameplate_show_in_overworld,
                 nameplate_show_in_content = @nameplate_show_in_content,
@@ -252,7 +235,7 @@ public class PlayerConfigRepository : BaseRepository
                 (
                     player_config_type,
                     player_list_name_color,
-                    player_list_icon,
+                    player_list_icons,
                     nameplate_custom_title,
                     nameplate_show_in_overworld,
                     nameplate_show_in_content,
@@ -275,7 +258,7 @@ public class PlayerConfigRepository : BaseRepository
                 (
                     @player_config_type,
                     @player_list_name_color,
-                    @player_list_icon,
+                    @player_list_icons,
                     @nameplate_custom_title,
                     @nameplate_show_in_overworld,
                     @nameplate_show_in_content,
