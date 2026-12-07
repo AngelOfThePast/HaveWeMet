@@ -4,7 +4,12 @@ One list of everything left to do, roughly in priority order. Code TODOs are lis
 
 1. **Expand how encounters work.**
    - Encounter-specific settings.
-   - Field operations (Eureka, Bozja, Occult Crescent): decide what counts as an encounter there, whether the whole instance or only the people near you, in your party or in the same CE/FATE.
+   - Field operations (Eureka, Bozja, Occult Crescent), decided so far:
+     - Settings live in the Duties tab and are shared by all three zones: toggles for Track CEs, Track FATEs and Track Notorious Monsters (NMs kept separate from FATEs), plus a pill for how much is tracked: Don't track, Party, Events or Instance.
+     - The pill applies at every level. Instance saves everyone in the instance and everyone at each event. Events saves only people present at a tracked event. Party saves only your party, for the visit and each event.
+     - A visit is one entry (for example "South Horn") holding its players and its events (CEs, FATEs, NMs, Castrum Lacus Litore and Dalriada). Clicking an event shows who was present.
+     - Castrum Lacus Litore and the Dalriada count as field op raids.
+     - Still to check in game: whether other players' FATE (the game's FateId field) and CE attendance can be read exactly. Your own FATE and CE can be.
    - Split field ops from field op raids (Baldesion Arsenal, Delubrum Reginae and its savage version, Dalriada, Forked Tower). The game files both under field ops, so this needs a hand-kept list (TODO in `DutyCategories.cs`).
    - Decide how field op raids show on the player page and in the encounter list.
 2. **Grouping tab.**

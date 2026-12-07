@@ -28,6 +28,7 @@ public static class PlayerCharacterExtension
             CompanyTag = character.CompanyTag.TextValue,
             IsLocalPlayer = false,
             IsDead = character.IsDead,
+            Position = character.Position,
         };
 
     /// <summary>

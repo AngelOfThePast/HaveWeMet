@@ -15,16 +15,7 @@ public class LocationComponent : ConfigViewComponent
 {
     private const string DutiesTabLabel = "Duties";
     private const string FieldOpsTabLabel = "Field Ops";
-    private const string FieldOpsTodoHeading = "To do";
     private const string DefaultGroupsHelp = "The groups new players from this source are placed in.";
-
-    private static readonly string[] FieldOpsTodos =
-    [
-        "Add players met in Field Ops",
-        "Add encounters from Field Ops",
-        "Default group for Field Ops players",
-        "Track clears",
-    ];
 
     private readonly PillTabs Tabs = new("TrackingTabs");
     private readonly DefaultGroupsRow DefaultGroups = new();
@@ -38,17 +29,38 @@ public class LocationComponent : ConfigViewComponent
             new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, LocationType.Overworld, groupOptions)),
             new PillTab(DutiesTabLabel, () => DrawLocationTab(Config.Content, LocationType.Content, groupOptions)),
             new PillTab(Language.HighEndContent, () => DrawLocationTab(Config.HighEndContent, LocationType.HighEndContent, groupOptions)),
-            new PillTab(FieldOpsTabLabel, DrawFieldOpsTab),
+            new PillTab(FieldOpsTabLabel, () => DrawFieldOpsTab(Config.FieldOps)),
         ]);
     }
 
     private const string TrackClearsLabel = SettingHelp.TrackClears;
 
-    private static void DrawFieldOpsTab()
+    private static readonly string[] FieldOpTrackingChoices = ["Don't track", "Party", "Events", "Instance"];
+
+    private void DrawFieldOpsTab(FieldOpTrackingConfig fieldOps)
     {
-        ImGui.TextDisabled(FieldOpsTodoHeading);
-        foreach (var todo in FieldOpsTodos)
-            ImGui.BulletText(todo);
+        ImGuiHelpers.ScaledDummy(1f);
+        var tracking = fieldOps.Tracking;
+        if (Helper.DrawEnumPillRow(SettingHelp.FieldOpTracking, ref tracking, FieldOpTrackingChoices))
+            SaveFieldOps(() => fieldOps.Tracking = tracking);
+
+        var trackCriticalEngagements = fieldOps.TrackCriticalEngagements;
+        if (Helper.Checkbox(SettingHelp.TrackCriticalEngagements, ref trackCriticalEngagements))
+            SaveFieldOps(() => fieldOps.TrackCriticalEngagements = trackCriticalEngagements);
+
+        var trackFates = fieldOps.TrackFates;
+        if (Helper.Checkbox(SettingHelp.TrackFates, ref trackFates))
+            SaveFieldOps(() => fieldOps.TrackFates = trackFates);
+
+        var trackNotoriousMonsters = fieldOps.TrackNotoriousMonsters;
+        if (Helper.Checkbox(SettingHelp.TrackNotoriousMonsters, ref trackNotoriousMonsters))
+            SaveFieldOps(() => fieldOps.TrackNotoriousMonsters = trackNotoriousMonsters);
+    }
+
+    private void SaveFieldOps(System.Action change)
+    {
+        change();
+        ServiceContext.ConfigService.SaveConfig(Config);
     }
 
     private void DrawTrackClearsCheckbox(TrackingLocationConfig trackingLocationConfig)

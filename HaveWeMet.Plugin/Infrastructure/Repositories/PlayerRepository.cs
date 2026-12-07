@@ -172,6 +172,7 @@ public class PlayerRepository : BaseRepository
             Connection.Execute(string.Format(sqlFormat, "player_group_sources"), new { player_ids = playerIds }, transaction);
             Connection.Execute(string.Format(sqlFormat, "player_config"), new { player_ids = playerIds }, transaction);
             Connection.Execute(string.Format(sqlFormat, "player_tags"), new { player_ids = playerIds }, transaction);
+            Connection.Execute(string.Format(sqlFormat, "encounter_event_players"), new { player_ids = playerIds }, transaction);
             Connection.Execute(string.Format(sqlFormat, "player_encounters"), new { player_ids = playerIds }, transaction);
 
             const string deletePlayersSql = "DELETE FROM players WHERE id IN @player_ids";

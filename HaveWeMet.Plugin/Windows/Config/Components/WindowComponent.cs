@@ -18,7 +18,6 @@ public class WindowComponent : ConfigViewComponent
     private const string AppearanceLabel = "Appearance";
     private const string ThemeRowId = "##theme";
     private const float ThemeControlWidth = 200f;
-    private const float PillCellPadding = 12f;
     private const int DarkIndex = 0;
     private const int LightIndex = 1;
 
@@ -86,33 +85,12 @@ public class WindowComponent : ConfigViewComponent
     private void DrawAppearanceRow()
     {
         var selected = Config.GlassLight ? LightIndex : DarkIndex;
-        if (DrawPillRow(AppearanceLabel, ref selected, AppearanceChoices))
+        if (Helper.DrawPillRow(AppearanceLabel, ref selected, AppearanceChoices))
             SaveSetting(() => Config.GlassLight = selected == LightIndex);
     }
 
-    private static bool DrawPillRow(string label, ref int selected, string[] choices)
-    {
-        using var row = Helper.BeginSettingRow(label, $"###{label}_PillRow");
-        using var id = ImRaii.PushId(label);
-        ImGui.SetNextItemWidth(PillWidth(choices));
-        return GlassControls.Segmented(ref selected, choices);
-    }
-
-    private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum
-    {
-        var selected = Convert.ToInt32(value);
-        if (!DrawPillRow(label, ref selected, Enum.GetNames<T>().Select(Utils.GetLoc).ToArray()))
-            return false;
-
-        value = (T)Enum.ToObject(typeof(T), selected);
-        return true;
-    }
-
-    private static float PillWidth(string[] choices)
-    {
-        var cellWidth = choices.Max(choice => ImGui.CalcTextSize(choice).X) + (PillCellPadding * 2 * ImGuiHelpers.GlobalScale);
-        return Math.Max(ThemeControlWidth * ImGuiHelpers.GlobalScale, cellWidth * choices.Length);
-    }
+    private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum =>
+        Helper.DrawEnumPillRow(label, ref value, Enum.GetNames<T>().Select(Utils.GetLoc).ToArray());
 
     private void DrawGeneralTab()
     {
@@ -269,14 +247,14 @@ public class WindowComponent : ConfigViewComponent
     private void DrawEncounterSortOrder()
     {
         var sortOrder = (int)Config.EncounterSortOrder;
-        if (DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
+        if (Helper.DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
             SaveSetting(() => Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
     }
 
     private void DrawEncounterTimeDisplay()
     {
         var timeDisplay = (int)Config.EncounterTimeDisplay;
-        if (DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
+        if (Helper.DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
             SaveSetting(() => Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
     }
 

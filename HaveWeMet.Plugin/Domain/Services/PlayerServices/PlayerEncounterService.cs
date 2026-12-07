@@ -9,8 +9,11 @@ namespace HaveWeMet.Domain;
 
 public class PlayerEncounterService
 {
-    public static void UpdatePlayerId(int originalPlayerId, int newPlayerId) =>
+    public static void UpdatePlayerId(int originalPlayerId, int newPlayerId)
+    {
         RepositoryContext.PlayerEncounterRepository.UpdatePlayerId(originalPlayerId, newPlayerId);
+        RepositoryContext.EncounterEventRepository.UpdatePlayerId(originalPlayerId, newPlayerId);
+    }
 
     public static List<PlayerEncounter>? GetPlayerEncountersByPlayer(int playerId) =>
         RepositoryContext.PlayerEncounterRepository.GetAllByPlayerId(playerId);
@@ -50,8 +53,11 @@ public class PlayerEncounterService
     public static bool DeleteEncountersForEveryone(List<int> encounterIds) =>
         RefreshPlayersAfter(RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(encounterIds));
 
-    public static void DeletePlayerEncountersByPlayer(int playerId) =>
+    public static void DeletePlayerEncountersByPlayer(int playerId)
+    {
         RepositoryContext.PlayerEncounterRepository.DeleteAllByPlayerId(playerId);
+        RepositoryContext.EncounterEventRepository.DeleteByPlayerId(playerId);
+    }
 
     public static int CreatePlayerEncounter(PlayerData toadPlayer, Player player)
     {

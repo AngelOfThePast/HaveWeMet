@@ -32,5 +32,7 @@ public class Encounter
 
     [Write(false)] public bool IsCompleted { get; set; }
 
+    [Write(false)] public bool IsFieldOp { get; set; }
+
     [Write(false)] public List<int> DefaultCategoryIds { get; set; } = [];
 }

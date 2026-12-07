@@ -61,6 +61,8 @@ public class PlayerData
     /// </summary>
     public ulong ContentId;
 
+    public System.Numerics.Vector3 Position;
+
     /// <summary>
     /// Is Player Valid.
     /// </summary>

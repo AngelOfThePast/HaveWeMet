@@ -17,6 +17,7 @@ public static class ServiceContext
     public static PlayerEncounterService PlayerEncounterService { get; set; } = null!;
     public static PlayerAlertService PlayerAlertService { get; set; } = null!;
     public static PlayerProcessService PlayerProcessService { get; set; } = null!;
+    public static FieldOpService FieldOpService { get; set; } = null!;
     public static PlayerCacheService PlayerCacheService { get; set; } = null!;
     public static TagService TagService { get; set; } = null!;
     public static LocalPlayerService LocalPlayerService { get; set; } = null!;
@@ -39,6 +40,7 @@ public static class ServiceContext
         PlayerEncounterService = new PlayerEncounterService();
         PlayerAlertService = new PlayerAlertService();
         PlayerProcessService = new PlayerProcessService();
+        FieldOpService = new FieldOpService();
         PlayerConfigService = new PlayerConfigService();
         LocalPlayerService = new LocalPlayerService();
         SocialListService = new SocialListService();
@@ -51,6 +53,7 @@ public static class ServiceContext
         {
             PlayerCacheService.Dispose();
             PlayerProcessService.Dispose();
+            FieldOpService.Dispose();
             EncounterService.Dispose();
             PlayerAlertService.Dispose();
         }
