@@ -14,7 +14,7 @@ public class FieldOpService
     private FieldOpEvent? OpenEvent;
     private int OpenEventId;
     private int OpenEventEncounterId;
-    private bool TracksDeaths;
+    private bool RecordsDeaths;
 
     private static FieldOpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().FieldOps;
 
@@ -79,7 +79,7 @@ public class FieldOpService
 
         OpenEvent = fieldOpEvent;
         OpenEventEncounterId = encounter.Id;
-        TracksDeaths = encounter.TrackDeaths;
+        RecordsDeaths = encounter.RecordsDeaths;
         OpenEventId = RepositoryContext.EncounterEventRepository.CreateEvent(encounter.Id, fieldOpEvent.Type, fieldOpEvent.GameId, Now(), StartingDeaths);
         FieldOpEvents.EnsureTag(fieldOpEvent.Type, fieldOpEvent.GameId);
     }
@@ -107,7 +107,7 @@ public class FieldOpService
 
     public void RecordDeath(int playerId)
     {
-        if (OpenEventId != 0 && TracksDeaths && RecordedPlayerIds.Contains(playerId))
+        if (OpenEventId != 0 && RecordsDeaths && RecordedPlayerIds.Contains(playerId))
             RepositoryContext.EncounterEventRepository.AddDeath(OpenEventId, playerId);
     }
 
@@ -119,7 +119,7 @@ public class FieldOpService
 
     public void RecordYourDeath()
     {
-        if (OpenEventId != 0 && TracksDeaths)
+        if (OpenEventId != 0 && RecordsDeaths)
             RepositoryContext.EncounterEventRepository.AddYourDeath(OpenEventId);
     }
 
@@ -142,7 +142,7 @@ public class FieldOpService
             EncounterTallyService.RecordRaid(player, jobsByContentId[player.ContentId], now);
     }
 
-    private int? StartingDeaths => TracksDeaths ? 0 : null;
+    private int? StartingDeaths => RecordsDeaths ? 0 : null;
 
     private IEnumerable<PlayerData> PresentAtOpenEvent(List<PlayerData> objectPlayers, FieldOpFrame frame)
     {

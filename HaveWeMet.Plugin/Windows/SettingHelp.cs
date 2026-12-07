@@ -86,10 +86,10 @@ public static class SettingHelp
             return "The icon shown next to cleared encounters. Choose No Icon to hide it.";
         if (label == ExcludedDutyTypesLabel)
             return "Duty types that never appear in the encounter list.";
-        if (label == TrackClears)
-            return "Keep track of whether you cleared duties of this kind. High end duties track clears regardless of settings.";
-        if (label == TrackDeaths)
-            return "Count how many times each player dies in duties of this kind and show it on the encounter page.";
+        if (label == ShowClears)
+            return "Show whether you cleared duties of this kind. Clears are always recorded, so turning this on also shows past clears. High end duties always show clears.";
+        if (label == ShowDeaths)
+            return "Show how many times each player died in duties of this kind on the encounter page. Deaths are always counted, so turning this on also shows past deaths.";
         if (label == FieldOpTracking)
             return "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds only players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";
         if (label == TrackCriticalEngagements)
@@ -100,8 +100,8 @@ public static class SettingHelp
         return null;
     }
 
-    public const string TrackClears = "Track Clears";
-    public const string TrackDeaths = "Track Deaths";
+    public const string ShowClears = "Show Clears";
+    public const string ShowDeaths = "Show Deaths";
     public const string FieldOpTracking = "Add Players";
     public const string TrackCriticalEngagements = "Track Critical Engagements";
     public const string TrackNotoriousMonsters = "Track Notorious Monsters";

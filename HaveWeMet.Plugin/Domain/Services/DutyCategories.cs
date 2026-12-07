@@ -95,6 +95,13 @@ public static class DutyCategories
 
     public static bool IsFieldOpVisit(uint territoryId) => Of(territoryId) == DutyCategory.FieldOperation;
 
+    public static bool HasDeaths(DutyCategory category) =>
+        category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
+
+    public static bool HasClears(DutyCategory category) =>
+        category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing or DutyCategory.Diadem or DutyCategory.FieldOperation
+            or DutyCategory.TreasureDungeon or DutyCategory.PvP or DutyCategory.Other);
+
     public static DutyCategory Of(uint territoryId)
     {
         if (DefaultTagCatalog.ContentFinderCondition(territoryId) is not { } condition)

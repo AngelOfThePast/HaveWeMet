@@ -44,3 +44,5 @@ One list of everything left to do, roughly in priority order. Code TODOs are lis
    - `player_tags` has no cascading foreign keys, so every delete path must clear its links explicitly.
 7. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back (the Valentione's Ceremony already has its own game category).
 8. **PvP.** What it should track is still to be decided.
+9. **Treasure dungeons.** No clears for now. They have their own things worth tracking, but not their own tab; what exactly is still to be decided.
+10. **Deep dungeons.** Richer tracking beyond clears; what exactly is still to be decided.

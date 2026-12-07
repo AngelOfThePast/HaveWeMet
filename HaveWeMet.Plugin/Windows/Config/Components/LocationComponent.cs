@@ -53,7 +53,7 @@ public class LocationComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
-    private const string TrackClearsLabel = SettingHelp.TrackClears;
+    private const string ShowClearsLabel = SettingHelp.ShowClears;
 
     private static readonly string[] FieldOpTrackingChoices = ["Never", "Party", "Events", "Instance"];
 
@@ -72,9 +72,9 @@ public class LocationComponent : ConfigViewComponent
         if (Helper.Checkbox(SettingHelp.TrackNotoriousMonsters, ref trackNotoriousMonsters))
             SaveFieldOps(() => fieldOps.TrackNotoriousMonsters = trackNotoriousMonsters);
 
-        var trackDeaths = fieldOps.TrackDeaths;
-        if (Helper.Checkbox(SettingHelp.TrackDeaths, ref trackDeaths))
-            SaveFieldOps(() => fieldOps.TrackDeaths = trackDeaths);
+        var showDeaths = fieldOps.ShowDeaths;
+        if (Helper.Checkbox(SettingHelp.ShowDeaths, ref showDeaths))
+            SaveFieldOps(() => fieldOps.ShowDeaths = showDeaths);
     }
 
     private void SaveFieldOps(System.Action change)
@@ -83,23 +83,23 @@ public class LocationComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
-    private void DrawTrackClearsCheckbox(TrackingLocationConfig trackingLocationConfig)
+    private void DrawShowClearsCheckbox(TrackingLocationConfig trackingLocationConfig)
     {
-        var trackClears = trackingLocationConfig.TrackClears;
-        if (!Helper.Checkbox(TrackClearsLabel, ref trackClears))
+        var showClears = trackingLocationConfig.ShowClears;
+        if (!Helper.Checkbox(ShowClearsLabel, ref showClears))
             return;
 
-        trackingLocationConfig.TrackClears = trackClears;
+        trackingLocationConfig.ShowClears = showClears;
         SaveTracking();
     }
 
-    private void DrawTrackDeathsCheckbox(TrackingLocationConfig trackingLocationConfig)
+    private void DrawShowDeathsCheckbox(TrackingLocationConfig trackingLocationConfig)
     {
-        var trackDeaths = trackingLocationConfig.TrackDeaths;
-        if (!Helper.Checkbox(SettingHelp.TrackDeaths, ref trackDeaths))
+        var showDeaths = trackingLocationConfig.ShowDeaths;
+        if (!Helper.Checkbox(SettingHelp.ShowDeaths, ref showDeaths))
             return;
 
-        trackingLocationConfig.TrackDeaths = trackDeaths;
+        trackingLocationConfig.ShowDeaths = showDeaths;
         SaveTracking();
     }
 
@@ -121,10 +121,10 @@ public class LocationComponent : ConfigViewComponent
         }
 
         if (ReferenceEquals(trackingLocationConfig, Config.Content))
-            DrawTrackClearsCheckbox(trackingLocationConfig);
+            DrawShowClearsCheckbox(trackingLocationConfig);
 
         if (locationType != LocationType.Overworld)
-            DrawTrackDeathsCheckbox(trackingLocationConfig);
+            DrawShowDeathsCheckbox(trackingLocationConfig);
 
         var source = GroupSource.LocationDefault(locationType);
         DefaultGroups.Draw(groupOptions, trackingLocationConfig.DefaultCategoryIds, source, DefaultGroupsHelp, SaveTracking);
