@@ -75,7 +75,7 @@ public static class EventDispatcher
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {location.GetName()}");
-            ServiceContext.EncounterService.EndCurrentEncounter();
+            ServiceContext.EncounterService.LeaveCurrentEncounter();
         });
 
     private static void OnSelectPlayer(PlayerData toadPlayer, bool isCurrent, PlayerListFilter listFilter) =>

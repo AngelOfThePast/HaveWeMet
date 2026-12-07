@@ -15,4 +15,6 @@ public class PlayerEncounterDTO : DTO
     public long ended { get; set; }
 
     public int? deaths { get; set; }
+
+    public string marker_ids { get; set; } = string.Empty;
 }

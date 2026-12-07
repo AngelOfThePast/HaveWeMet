@@ -28,8 +28,6 @@ public class PlayerListComponent : ViewComponent
     private readonly GroupListComponent GroupListComponent = new();
     private readonly SideRailComponent SideRail;
     private int? PendingScrollIndex;
-    private List<Category> Categories = null!;
-    private List<string> CategoryNames = null!;
     private bool PendingFilterUpdate;
     private long LastInputTime;
     private bool IsSearchDirty;
@@ -108,8 +106,6 @@ public class PlayerListComponent : ViewComponent
             Presenter.ClearCache();
         }
 
-        Categories = ServiceContext.CategoryService.GetCategories(false);
-        CategoryNames = ServiceContext.CategoryService.GetCategoryNames(false, false);
         var playersCount = Presenter.GetPlayersCount();
 
         using var panelChild = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
@@ -428,28 +424,6 @@ public class PlayerListComponent : ViewComponent
                 Plugin.TargetManager.OpenPlateWindow(player.EntityId);
         }
 
-        // sub menu for selecting category
-        if (CategoryNames.Count > 0)
-        {
-            using var menu = ImRaii.Menu(Language.AssignPlayerCategory);
-            if (!menu.Success)
-                return;
-
-            var playerAddedGroupIds = player.GroupLinks
-                .Where(link => link.Source == GroupSource.Manual)
-                .Select(link => link.CategoryId)
-                .ToHashSet();
-            for (var j = 0; j < CategoryNames.Count; j++)
-            {
-                var isPlayerAdded = playerAddedGroupIds.Contains(Categories[j].Id);
-                if (ImGui.MenuItem(CategoryNames[j], string.Empty, isPlayerAdded, true))
-                {
-                    if (isPlayerAdded)
-                        PlayerCategoryService.RemoveSourceFromPlayer(player.Id, Categories[j].Id, GroupSource.Manual);
-                    else
-                        PlayerCategoryService.AssignCategoryToPlayer(player.Id, Categories[j].Id, GroupSource.Manual);
-                }
-            }
-        }
+        PlayerAssignMenus.Draw(player);
     }
 }

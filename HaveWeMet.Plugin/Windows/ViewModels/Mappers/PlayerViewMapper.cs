@@ -208,7 +208,8 @@ public static class PlayerViewMapper
                 TerritoryTypeId = enc.TerritoryTypeId,
                 LocationName = GetLastLocation(enc.TerritoryTypeId),
                 LocationType = locationType,
-                CreatedAt = pEnc.Created
+                CreatedAt = pEnc.Created,
+                MarkerIds = pEnc.MarkerIds,
             });
         }
     }

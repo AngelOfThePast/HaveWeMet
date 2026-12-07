@@ -1,4 +1,6 @@
-﻿namespace HaveWeMet.Models;
+﻿using System.Collections.Generic;
+
+namespace HaveWeMet.Models;
 
 public class PlayerEncounter
 {
@@ -19,4 +21,6 @@ public class PlayerEncounter
     public long Ended { get; set; }
 
     public int? Deaths { get; init; }
+
+    public List<uint> MarkerIds { get; init; } = [];
 }

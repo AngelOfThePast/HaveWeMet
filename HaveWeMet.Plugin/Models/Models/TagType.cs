@@ -5,4 +5,5 @@ public enum TagType
     Custom,
     Job,
     Duty,
+    Marker,
 }

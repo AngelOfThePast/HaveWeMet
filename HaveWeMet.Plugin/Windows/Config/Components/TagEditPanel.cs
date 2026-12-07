@@ -40,6 +40,7 @@ public class TagEditPanel(Action onTagChanged)
     private const string CustomCaption = "A tag you made. Add it to players from their Tags tab.";
     private const string JobCaption = "A default tag. It is added when you see a player on this job.";
     private const string DutyCaption = "A default tag. It is added when you are in this duty with a player.";
+    private const string MarkerCaption = "A default tag. It is shown on a player's encounter when this happens, not added to the player.";
     private const string PlayerCountFormat = "{0} players";
     private const string OnePlayerText = "1 player";
 
@@ -109,6 +110,7 @@ public class TagEditPanel(Action onTagChanged)
     {
         TagType.Job => JobCaption,
         TagType.Duty => DutyCaption,
+        TagType.Marker => MarkerCaption,
         _ => CustomCaption,
     };
 
