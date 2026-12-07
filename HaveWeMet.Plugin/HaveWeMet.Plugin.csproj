@@ -38,6 +38,7 @@
         <PackageReference Include="FluentMigrator.Abstractions" Version="3.3.2" />
         <PackageReference Include="FluentMigrator.Runner" Version="3.3.2" />
         <PackageReference Include="FlexConfig" Version="1.0.0" />
+        <PackageReference Include="KamiToolKit" Version="3.0.36" />
         <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
         <PackageReference Include="Glasswork" Version="0.1.0-beta.3" />
         <PackageReference Include="Glasswork.Glass" Version="0.1.0-beta.3" />

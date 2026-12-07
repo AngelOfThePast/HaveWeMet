@@ -39,7 +39,6 @@ public static class GuiController
         }
 
         Plugin.PartyFinderWatcher.ListingClosed += Presenter.RestoreListFilter;
-        Plugin.PluginInterface.UiBuilder.Draw += PartyFinderButton.Draw;
         Plugin.PluginInterface.UiBuilder.OpenMainUi += OnPlayerWindowToggled;
         Plugin.PluginInterface.UiBuilder.OpenConfigUi += OpenSettings;
         Plugin.WindowManager.Enable();
@@ -51,7 +50,6 @@ public static class GuiController
         try
         {
             Plugin.PartyFinderWatcher.ListingClosed -= Presenter.RestoreListFilter;
-            Plugin.PluginInterface.UiBuilder.Draw -= PartyFinderButton.Draw;
             Plugin.PluginInterface.UiBuilder.OpenMainUi -= OnPlayerWindowToggled;
             Plugin.PluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
             CommandHandler.OnPlayerWindowToggled -= OnPlayerWindowToggled;

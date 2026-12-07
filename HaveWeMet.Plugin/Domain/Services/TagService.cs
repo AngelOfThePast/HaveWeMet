@@ -61,26 +61,12 @@ public class TagService : CacheService<Tag>
             foreach (var tag in missingTags)
                 repository.CreateTag(tag);
 
-            RefreshLegacyDescriptions(repository);
             repository.LinkPlayersToJobTags();
             repository.LinkPlayersToDutyTags();
         }
         catch (System.Exception ex)
         {
             Plugin.PluginLog.Error(ex, "Failed to sync default tags.");
-        }
-    }
-
-    private void RefreshLegacyDescriptions(TagRepository repository)
-    {
-        foreach (var tag in Cache.Values.Where(DefaultTagCatalog.HasLegacyDescription))
-        {
-            var original = DefaultTagCatalog.Create(tag.Type, tag.GameId);
-            if (original == null)
-                continue;
-
-            tag.Description = original.Description;
-            repository.UpdateTag(tag);
         }
     }
 

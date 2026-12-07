@@ -135,6 +135,12 @@
           "Glasswork": "0.1.0-beta.3"
         }
       },
+      "KamiToolKit": {
+        "type": "Direct",
+        "requested": "[3.0.36, )",
+        "resolved": "3.0.36",
+        "contentHash": "NX/4vtP7uEaXxVQYJbYl/+57Y2BL946pjzE4dtRqwqMvcO4j5tvWIfc0pUyO07m4h+0HmLVWb/KXRMbIDQDRPw=="
+      },
       "System.Data.SQLite.Core": {
         "type": "Direct",
         "requested": "[1.0.119, )",
