@@ -65,6 +65,8 @@ public class PlayerData
 
     public uint[] StatusIds = [];
 
+    public bool IsOutOfSight;
+
     /// <summary>
     /// Is Player Valid.
     /// </summary>

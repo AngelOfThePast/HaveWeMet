@@ -12,6 +12,7 @@ public class EncounterService
 {
     private const long NinetyDaysInMilliseconds = 7776000000;
     private const int MaxBatchSize = 500;
+    private const long ResumeWindowMilliseconds = 3600000;
 
     public Encounter? CurrentEncounter { get; private set;  }
     public Encounter? CurrentEncounterSnapshot { get; private set;  }
@@ -98,8 +99,7 @@ public class EncounterService
         var isFieldOp = DutyCategories.IsFieldOpVisit(location.TerritoryId);
         var settings = DutySettings.For(loc);
         var recordsDeaths = loc.LocationType.IsDuty() && DutyCategories.HasDeaths(DutyCategories.Of(location.TerritoryId));
-        CreateEncounter(new Encounter { TerritoryTypeId = location.TerritoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null });
-        CurrentEncounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
+        CurrentEncounter = ResumeEncounter(loc) ?? CreateCurrentEncounter(location.TerritoryId, recordsDeaths);
         if (CurrentEncounter == null)
         {
             Plugin.PluginLog.Warning("Failed to start encounter.");
@@ -109,9 +109,61 @@ public class EncounterService
         CurrentEncounter.DefaultCategoryIds = settings.DefaultGroupIds.ToList();
         CurrentEncounter.DefaultGroupSource = settings.DefaultGroupSource;
         CurrentEncounter.IsFieldOp = isFieldOp;
+        CurrentEncounter.IsDeepDungeon = DeepDungeonSets.IsSet(location.TerritoryId);
         CurrentEncounter.SaveEncounter = isFieldOp ? TracksFieldOps() : settings.AddEncounters;
         CurrentEncounter.SavePlayers = isFieldOp ? TracksFieldOps() : settings.AddPlayers;
         CurrentEncounter.RecordsDeaths = recordsDeaths;
+    }
+
+    private static Encounter? CreateCurrentEncounter(uint territoryId, bool recordsDeaths)
+    {
+        CreateEncounter(new Encounter { TerritoryTypeId = territoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null });
+        return RepositoryContext.EncounterRepository.GetOpenEncounter();
+    }
+
+    private static Encounter? ResumeEncounter(LocationData location)
+    {
+        if (!location.LocationType.IsDuty() || RepositoryContext.EncounterRepository.GetLatestEncounter() is not { } latest || !IsResumable(latest, location.TerritoryId))
+            return null;
+
+        latest.Ended = 0;
+        latest.WasResumed = true;
+        UpdateEncounter(latest);
+        Plugin.PluginLog.Information($"[Tracking] Resumed encounter {latest.Id} in territory {location.TerritoryId} after a reload or disconnect.");
+        return latest;
+    }
+
+    private static bool IsResumable(Encounter latest, uint territoryId) =>
+        latest.Ended != 0 &&
+        DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - latest.Ended <= ResumeWindowMilliseconds &&
+        DeepDungeonSets.DutyTerritory(latest.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(territoryId);
+
+    public void FoldInto(int runEncounterId)
+    {
+        if (CurrentEncounter is not { } current || current.Id == runEncounterId || GetEncounter(runEncounterId) is not { } run)
+            return;
+
+        var replacedIds = EncounterFold.Move(current.Id, runEncounterId);
+        run.Ended = 0;
+        run.YourContentId ??= current.YourContentId;
+        run.YourJobIds = run.YourJobIds.Union(current.YourJobIds).ToList();
+        run.YourDeaths = run.YourDeaths is null && current.YourDeaths is null ? null : (run.YourDeaths ?? 0) + (current.YourDeaths ?? 0);
+        run.Wipes = (run.Wipes ?? 0) + (current.Wipes ?? 0);
+        UpdateEncounter(run);
+        CopyRuntimeState(current, run);
+        CurrentEncounter = run;
+        ServiceContext.PlayerCacheService.ReplaceOpenPlayerEncounters(replacedIds);
+    }
+
+    private static void CopyRuntimeState(Encounter from, Encounter to)
+    {
+        to.SaveEncounter = from.SaveEncounter;
+        to.SavePlayers = from.SavePlayers;
+        to.RecordsDeaths = from.RecordsDeaths;
+        to.IsFieldOp = from.IsFieldOp;
+        to.IsDeepDungeon = from.IsDeepDungeon;
+        to.DefaultCategoryIds = from.DefaultCategoryIds;
+        to.DefaultGroupSource = from.DefaultGroupSource;
     }
 
     public void AddYourDeath()
@@ -136,6 +188,12 @@ public class EncounterService
 
     public void CompleteCurrentEncounter()
     {
+        if (IsMidRunFloorSet)
+        {
+            LogClear($"Floor set completed in encounter {CurrentEncounter!.Id}; the run is cleared on its final set.");
+            return;
+        }
+
         if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter)
         {
             encounter.IsCompleted = true;
@@ -207,6 +265,20 @@ public class EncounterService
         encounter.YourJobIds.Add(jobId);
         UpdateEncounter(encounter);
     }
+
+    public void RecordYourJobPair(JobPair pair)
+    {
+        var encounter = CurrentEncounter;
+        if (encounter is not { SaveEncounter: true } || encounter.YourJobPairs.Contains(pair))
+            return;
+
+        encounter.YourJobPairs.Add(pair);
+        UpdateEncounter(encounter);
+        PhantomJobs.EnsureTag(pair.PhantomJobId);
+    }
+
+    private bool IsMidRunFloorSet =>
+        CurrentEncounter is { IsDeepDungeon: true } && !DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType);
 
     private static bool RecordsClears(LocationData location) =>
         location.LocationType.IsDuty() && DutyCategories.HasClears(DutyCategories.Of(location.TerritoryId));

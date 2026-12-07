@@ -18,10 +18,12 @@ public class PlayerProcessService
     private volatile bool IsProcessing;
     private readonly ReaderWriterLockSlim Locker = new ();
     private readonly HashSet<ulong> DeadContentIds = [];
+    private readonly HashSet<ulong> OutOfSightContentIds = [];
     private readonly Dictionary<ulong, uint> LastJobs = [];
+    private readonly HashSet<(int PlayerEncounterId, JobPair Pair)> RecordedJobPairs = [];
     private bool WereYouDead;
 
-    private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead);
+    private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead, uint? PhantomJobId);
     public event Action<Player, PlayerListFilter>? OnPlayerSelected;
     public event Action<Player>? OnCurrentPlayerAdded;
     public event Action<Player>? OnCurrentPlayerRemoved;
@@ -87,13 +89,16 @@ public class PlayerProcessService
                 return;
             }
 
-            var objectPlayers = Plugin.ObjectCollection.GetPlayers().ToList();
             var you = Plugin.ObjectCollection.LocalPlayer;
+            var objectPlayers = Plugin.ObjectCollection.GetPlayers().ToList();
             var yourJobId = you?.ClassJob.RowId ?? 0;
             var areYouDead = you?.IsDead ?? false;
+            var yourPhantomJobId = PhantomJobs.Of(you?.StatusList.Select(status => status.StatusId) ?? []);
             var yourContentId = you == null ? 0 : Plugin.PlayerState.ContentId;
+            objectPlayers.AddRange(PartyRoster.ReadOutOfSight(objectPlayers, yourContentId));
             var fieldOp = FieldOpReader.Read(you?.Position ?? default);
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead), fieldOp));
+            var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId), fieldOp, deepDungeon));
         }
         catch (Exception ex)
         {
@@ -102,7 +107,7 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon)
     {
         try
         {
@@ -112,10 +117,15 @@ public class PlayerProcessService
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             RecordDeaths(currentPlayers, objectPlayers);
             RecordJobChanges(currentPlayers, objectPlayers);
+            RecordJobPairs(currentPlayers, objectPlayers);
+            RecordYourJobPair(you);
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
-            ServiceContext.FieldOpService.SyncEvent(fieldOp);
+            var eventFrame = fieldOp ?? deepDungeon?.FloorSet;
+            ServiceContext.FieldOpService.SyncEvent(eventFrame);
             AddNewPlayers(currentPlayers, FieldOpService.Admit(objectPlayers, fieldOp));
-            ServiceContext.FieldOpService.RecordEvent(objectPlayers, fieldOp, you.JobId);
+            FillAppearancesOnceSeen(currentPlayers, objectPlayers);
+            ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId);
+            ServiceContext.DeepDungeonService.Sync(deepDungeon);
         }
         catch (Exception ex)
         {
@@ -176,6 +186,30 @@ public class PlayerProcessService
             SafeAction.Run(() => PlayerEncounterService.AddJob(player, objectPlayer.ClassJob), $"Failed to record a job change for player {player.Id}.");
             SafeAction.Run(() => ServiceContext.FieldOpService.RecordJob(player.Id, objectPlayer.ClassJob), $"Failed to record an event job change for player {player.Id}.");
         }
+    }
+
+    private void RecordJobPairs(List<Player> currentPlayers, List<PlayerData> objectPlayers)
+    {
+        foreach (var objectPlayer in objectPlayers)
+        {
+            if (PhantomJobs.Of(objectPlayer.StatusIds) is not { } phantomJobId)
+                continue;
+
+            var player = currentPlayers.FirstOrDefault(current => current.ContentId == objectPlayer.ContentId);
+            var pair = new JobPair(objectPlayer.ClassJob, phantomJobId);
+            if (player is { OpenPlayerEncounterId: not 0 } && RecordedJobPairs.Add((player.OpenPlayerEncounterId, pair)))
+                SafeAction.Run(() => PlayerEncounterService.AddJobPair(player, pair), $"Failed to record a job pair for player {player.Id}.");
+        }
+    }
+
+    private static void RecordYourJobPair(YouThisFrame you)
+    {
+        if (you.PhantomJobId is not { } phantomJobId)
+            return;
+
+        var pair = new JobPair(you.JobId, phantomJobId);
+        ServiceContext.EncounterService.RecordYourJobPair(pair);
+        ServiceContext.FieldOpService.RecordYourJobPair(pair);
     }
 
     private void RemovePlayersWhoLeft(List<Player> currentPlayers, List<PlayerData> objectPlayers)
@@ -341,7 +375,7 @@ public class PlayerProcessService
             ContentId = toadPlayer.ContentId,
             Name = toadPlayer.Name,
             WorldId = toadPlayer.HomeWorld,
-            FreeCompany = PlayerFCHelper.CheckFreeCompany(toadPlayer.CompanyTag, loc.InContent()),
+            FreeCompany = PlayerFCHelper.CheckFreeCompany(toadPlayer.CompanyTag, loc.InContent() || toadPlayer.IsOutOfSight),
             Customize = toadPlayer.Customize,
             LastTerritoryType = (ushort)(isCurrent ? loc.TerritoryId : 0),
             Created = currentTime,
@@ -357,13 +391,35 @@ public class PlayerProcessService
         OnCurrentPlayerAdded?.Invoke(player);
     }
 
+    private static void ApplyAppearance(Player player, PlayerData toadPlayer, LocationData loc)
+    {
+        if (player.Customize != null && !StructuralComparisons.StructuralEqualityComparer.Equals(player.Customize, toadPlayer.Customize))
+            PlayerChangeService.AddCustomizeHistory(player.Id, player.Customize);
+
+        player.Customize = toadPlayer.Customize;
+        player.FreeCompany = PlayerFCHelper.CheckFreeCompany(toadPlayer.CompanyTag, player.FreeCompany, loc.InContent());
+    }
+
+    private void FillAppearancesOnceSeen(List<Player> currentPlayers, List<PlayerData> players)
+    {
+        var loc = PlayerEncounterService.GetEncounterLocation();
+        foreach (var seen in players.Where(player => !player.IsOutOfSight && OutOfSightContentIds.Remove(player.ContentId)))
+        {
+            var player = currentPlayers.FirstOrDefault(current => current.ContentId == seen.ContentId);
+            if (player == null)
+                continue;
+
+            ApplyAppearance(player, seen, loc);
+            SafeAction.Run(() => ServiceContext.PlayerDataService.UpdatePlayer(player), $"Failed to fill in the appearance of player {player.Id}.");
+        }
+
+        OutOfSightContentIds.UnionWith(players.Where(player => player.IsOutOfSight).Select(player => player.ContentId));
+    }
+
     private Player UpdateExistingPlayer(Player player, PlayerData toadPlayer, bool isCurrent, LocationData loc)
     {
         if (isCurrent)
         {
-            if (player.Customize != null && !StructuralComparisons.StructuralEqualityComparer.Equals(player.Customize, toadPlayer.Customize))
-                PlayerChangeService.AddCustomizeHistory(player.Id, player.Customize);
-
             if (player.Name != toadPlayer.Name || player.WorldId != toadPlayer.HomeWorld)
             {
                 PlayerChangeService.AddNameWorldHistory(player.Id, player.Name, player.WorldId);
@@ -374,8 +430,8 @@ public class PlayerProcessService
             player.Key = PlayerKeyBuilder.Build(toadPlayer.Name, toadPlayer.HomeWorld);
             player.Name = toadPlayer.Name;
             player.WorldId = toadPlayer.HomeWorld;
-            player.Customize = toadPlayer.Customize;
-            player.FreeCompany = PlayerFCHelper.CheckFreeCompany(toadPlayer.CompanyTag, player.FreeCompany, loc.InContent());
+            if (!toadPlayer.IsOutOfSight)
+                ApplyAppearance(player, toadPlayer, loc);
             player.EntityId = toadPlayer.EntityId;
             player.ContentId = toadPlayer.ContentId;
             player.SeenCount += 1;

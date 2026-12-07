@@ -89,6 +89,7 @@ public class PlayerEncounterService
         {
             if (!encounter!.IsCompleted)
                 ReopenIfLeft(playerEncounter);
+            RepositoryContext.PlayerEncounterRepository.AddJob(playerEncounter.Id, toadPlayer.ClassJob);
             return playerEncounter.Id;
         }
 
@@ -177,6 +178,15 @@ public class PlayerEncounterService
     {
         if (player.OpenPlayerEncounterId != 0 && ServiceContext.EncounterService.CurrentEncounter is { RecordsDeaths: true })
             RepositoryContext.PlayerEncounterRepository.AddDeath(player.OpenPlayerEncounterId);
+    }
+
+    public static void AddJobPair(Player player, JobPair pair)
+    {
+        if (player.OpenPlayerEncounterId == 0)
+            return;
+
+        RepositoryContext.PlayerEncounterRepository.AddJobPair(player.OpenPlayerEncounterId, pair);
+        PhantomJobs.EnsureTag(pair.PhantomJobId);
     }
 
     public static void AddJob(Player player, uint jobId)

@@ -20,7 +20,10 @@ public class EncounterEventRepository : BaseRepository
                encounter_events.ended AS Ended,
                (SELECT COUNT(*) FROM encounter_event_players WHERE event_id = encounter_events.id) AS PlayerCount,
                encounter_events.your_job_ids AS YourJobIdsText,
-               encounter_events.your_deaths AS YourDeaths
+               encounter_events.your_job_pairs AS YourJobPairsText,
+               encounter_events.your_deaths AS YourDeaths,
+               encounter_events.cleared AS Cleared,
+               encounter_events.wiped AS Wiped
         FROM encounter_events";
 
     private sealed class EventRow
@@ -33,7 +36,10 @@ public class EncounterEventRepository : BaseRepository
         public long Ended { get; init; }
         public int PlayerCount { get; init; }
         public string YourJobIdsText { get; init; } = string.Empty;
+        public string YourJobPairsText { get; init; } = string.Empty;
         public int? YourDeaths { get; init; }
+        public bool Cleared { get; init; }
+        public bool Wiped { get; init; }
 
         public EncounterEvent ToEvent() => new()
         {
@@ -45,7 +51,10 @@ public class EncounterEventRepository : BaseRepository
             Ended = Ended,
             PlayerCount = PlayerCount,
             YourJobIds = IdListFormat.Parse(YourJobIdsText),
+            YourJobPairs = JobPairFormat.Parse(YourJobPairsText),
             YourDeaths = YourDeaths,
+            Cleared = Cleared,
+            Wiped = Wiped,
         };
     }
 
@@ -70,6 +79,28 @@ public class EncounterEventRepository : BaseRepository
 
     public void EndEvent(int eventId, long ended) =>
         Run("UPDATE encounter_events SET ended = @ended WHERE id = @id", new { id = eventId, ended }, $"end event {eventId}");
+
+    public void SetYourJobPairs(int eventId, IEnumerable<JobPair> pairs) =>
+        Run("UPDATE encounter_events SET your_job_pairs = @your_job_pairs WHERE id = @id", new { id = eventId, your_job_pairs = JobPairFormat.Join(pairs) }, $"set your job pairs on event {eventId}");
+
+    public void AddJobPair(int eventId, int playerId, JobPair pair) =>
+        Run($"UPDATE encounter_event_players SET {JobPairFormat.Append("job_pairs")} WHERE event_id = @event_id AND player_id = @player_id AND {JobPairFormat.IsNew("job_pairs")}",
+            new { event_id = eventId, player_id = playerId, pair = JobPairFormat.Format(pair) }, $"add job pair {JobPairFormat.Format(pair)} to player {playerId} in event {eventId}");
+
+    public void ReopenEvent(int eventId) =>
+        Run("UPDATE encounter_events SET ended = 0 WHERE id = @id", new { id = eventId }, $"reopen event {eventId}");
+
+    public void MoveToEncounter(int fromEncounterId, int intoEncounterId) =>
+        Run("UPDATE encounter_events SET encounter_id = @into_id WHERE encounter_id = @from_id", new { from_id = fromEncounterId, into_id = intoEncounterId }, $"move events from encounter {fromEncounterId} to {intoEncounterId}");
+
+    public void DeleteEvent(int eventId) =>
+        Run("DELETE FROM encounter_event_players WHERE event_id = @id; DELETE FROM encounter_events WHERE id = @id;", new { id = eventId }, $"delete event {eventId}");
+
+    public void MarkCleared(int eventId) =>
+        Run("UPDATE encounter_events SET cleared = 1 WHERE id = @id", new { id = eventId }, $"mark event {eventId} cleared");
+
+    public void MarkWiped(int eventId) =>
+        Run("UPDATE encounter_events SET wiped = 1 WHERE id = @id", new { id = eventId }, $"mark event {eventId} wiped");
 
     public void SetYourJobs(int eventId, IEnumerable<uint> jobIds) =>
         Run("UPDATE encounter_events SET your_job_ids = @your_job_ids WHERE id = @id", new { id = eventId, your_job_ids = IdListFormat.Join(jobIds) }, $"set your jobs on event {eventId}");
@@ -164,7 +195,7 @@ public class EncounterEventRepository : BaseRepository
         try
         {
             return Connection.Query<(int PlayerId, uint JobId, string JobIds, long Started)>(sql, new { event_type = (int)type })
-                .Select(row => (row.PlayerId, new EncounterEventPlayer(row.PlayerId, row.JobId, null, IdListFormat.Parse(row.JobIds)).AllJobIds.ToList(), row.Started))
+                .Select(row => (row.PlayerId, new EncounterEventPlayer(row.PlayerId, row.JobId, null, IdListFormat.Parse(row.JobIds), []).AllJobIds.ToList(), row.Started))
                 .ToList();
         }
         catch (Exception ex)
@@ -211,8 +242,8 @@ public class EncounterEventRepository : BaseRepository
     {
         try
         {
-            return Connection.Query<(int, uint, int?, string)>("SELECT player_id, job_id, deaths, job_ids FROM encounter_event_players WHERE event_id = @event_id", new { event_id = eventId })
-                .Select(row => new EncounterEventPlayer(row.Item1, row.Item2, row.Item3, IdListFormat.Parse(row.Item4)))
+            return Connection.Query<(int, uint, int?, string, string)>("SELECT player_id, job_id, deaths, job_ids, job_pairs FROM encounter_event_players WHERE event_id = @event_id", new { event_id = eventId })
+                .Select(row => new EncounterEventPlayer(row.Item1, row.Item2, row.Item3, IdListFormat.Parse(row.Item4), JobPairFormat.Parse(row.Item5)))
                 .ToList();
         }
         catch (Exception ex)

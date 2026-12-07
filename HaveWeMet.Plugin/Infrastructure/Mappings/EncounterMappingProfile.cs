@@ -15,9 +15,12 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.ended, opt => opt.MapFrom(src => src.Ended))
             .ForMember(dest => dest.cleared, opt => opt.MapFrom(src => src.Cleared ? 1 : 0))
             .ForMember(dest => dest.your_jobs, opt => opt.MapFrom(src => IdListFormat.Join(src.YourJobIds)))
+            .ForMember(dest => dest.your_job_pairs, opt => opt.MapFrom(src => JobPairFormat.Join(src.YourJobPairs)))
             .ForMember(dest => dest.wipes, opt => opt.MapFrom(src => src.Wipes))
             .ForMember(dest => dest.your_deaths, opt => opt.MapFrom(src => src.YourDeaths))
-            .ForMember(dest => dest.your_content_id, opt => opt.MapFrom(src => (long?)src.YourContentId));
+            .ForMember(dest => dest.your_content_id, opt => opt.MapFrom(src => (long?)src.YourContentId))
+            .ForMember(dest => dest.misc_int_1, opt => opt.MapFrom(src => src.MiscInt1))
+            .ForMember(dest => dest.misc_int_2, opt => opt.MapFrom(src => src.MiscInt2));
 
         CreateMap<EncounterDTO, Encounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -27,8 +30,11 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.Ended, opt => opt.MapFrom(src => src.ended))
             .ForMember(dest => dest.Cleared, opt => opt.MapFrom(src => src.cleared != 0))
             .ForMember(dest => dest.YourJobIds, opt => opt.MapFrom(src => IdListFormat.Parse(src.your_jobs)))
+            .ForMember(dest => dest.YourJobPairs, opt => opt.MapFrom(src => JobPairFormat.Parse(src.your_job_pairs)))
             .ForMember(dest => dest.Wipes, opt => opt.MapFrom(src => src.wipes))
             .ForMember(dest => dest.YourDeaths, opt => opt.MapFrom(src => src.your_deaths))
-            .ForMember(dest => dest.YourContentId, opt => opt.MapFrom(src => (ulong?)src.your_content_id));
+            .ForMember(dest => dest.YourContentId, opt => opt.MapFrom(src => (ulong?)src.your_content_id))
+            .ForMember(dest => dest.MiscInt1, opt => opt.MapFrom(src => src.misc_int_1))
+            .ForMember(dest => dest.MiscInt2, opt => opt.MapFrom(src => src.misc_int_2));
     }
 }

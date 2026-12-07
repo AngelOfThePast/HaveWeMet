@@ -14,11 +14,17 @@ public class Encounter
 
     public List<uint> YourJobIds { get; set; } = [];
 
+    public List<JobPair> YourJobPairs { get; set; } = [];
+
     public int? Wipes { get; set; }
 
     public int? YourDeaths { get; set; }
 
     public ulong? YourContentId { get; set; }
+
+    public int? MiscInt1 { get; set; }
+
+    public int? MiscInt2 { get; set; }
 
     public long Created { get; set; }
 
@@ -32,7 +38,13 @@ public class Encounter
 
     [Write(false)] public bool IsCompleted { get; set; }
 
+    [Write(false)] public bool WasResumed { get; set; }
+
     [Write(false)] public bool IsFieldOp { get; set; }
+
+    [Write(false)] public bool IsDeepDungeon { get; set; }
+
+    [Write(false)] public bool HasEvents => IsFieldOp || IsDeepDungeon;
 
     [Write(false)] public List<int> DefaultCategoryIds { get; set; } = [];
     [Write(false)] public GroupSource DefaultGroupSource { get; set; } = GroupSource.Manual;

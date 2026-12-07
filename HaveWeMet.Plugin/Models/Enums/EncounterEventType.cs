@@ -6,4 +6,5 @@ public enum EncounterEventType
     NotoriousMonster = 2,
     CriticalEngagement = 3,
     FieldOpRaid = 4,
+    DeepDungeonSet = 5,
 }

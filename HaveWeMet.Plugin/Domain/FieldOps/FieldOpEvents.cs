@@ -14,8 +14,14 @@ public static class FieldOpEvents
     public static List<EncounterEventPlayer> Players(int eventId) =>
         RepositoryContext.EncounterEventRepository.GetPlayers(eventId);
 
+    public static void Delete(int eventId) =>
+        RepositoryContext.EncounterEventRepository.DeleteEvent(eventId);
+
     public static string Name(EncounterEvent encounterEvent)
     {
+        if (encounterEvent.Type == EncounterEventType.DeepDungeonSet)
+            return DeepDungeonSets.Of(encounterEvent.GameId)?.FloorRange ?? TypeName(encounterEvent.Type);
+
         var name = encounterEvent.Type is EncounterEventType.Fate or EncounterEventType.NotoriousMonster
             ? Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(encounterEvent.GameId)?.Name.ExtractText()
             : Plugin.DataManager.GetExcelSheet<DynamicEvent>().GetRowOrDefault(encounterEvent.GameId)?.Name.ExtractText();
@@ -27,6 +33,7 @@ public static class FieldOpEvents
     {
         EncounterEventType.CriticalEngagement or EncounterEventType.FieldOpRaid => TagType.CriticalEngagement,
         EncounterEventType.NotoriousMonster => TagType.NotoriousMonster,
+        EncounterEventType.DeepDungeonSet => TagType.Duty,
         _ => null,
     };
 
@@ -46,6 +53,7 @@ public static class FieldOpEvents
         EncounterEventType.Fate => "FATE",
         EncounterEventType.NotoriousMonster => "Notorious Monster",
         EncounterEventType.CriticalEngagement => "Critical Engagement",
+        EncounterEventType.DeepDungeonSet => "Floor Set",
         _ => "Raid",
     };
 }

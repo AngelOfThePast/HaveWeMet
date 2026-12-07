@@ -20,10 +20,16 @@ public class EncounterEvent
 
     public List<uint> YourJobIds { get; init; } = [];
 
+    public List<JobPair> YourJobPairs { get; init; } = [];
+
     public int? YourDeaths { get; init; }
+
+    public bool Cleared { get; init; }
+
+    public bool Wiped { get; init; }
 }
 
-public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int? Deaths, List<uint> JobIds)
+public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int? Deaths, List<uint> JobIds, List<JobPair> JobPairs)
 {
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }

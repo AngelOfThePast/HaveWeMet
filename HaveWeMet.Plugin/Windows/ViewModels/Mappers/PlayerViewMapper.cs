@@ -208,7 +208,7 @@ public static class PlayerViewMapper
             {
                 Id = pEnc.Id,
                 Time = pEnc.Created.ToTimeSpan(),
-                Duration = pEnc.Ended == 0 ? (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - pEnc.Created).ToDuration() : (pEnc.Ended - pEnc.Created).ToDuration(),
+                Duration = PlayerDuration(enc, pEnc),
                 JobId = pEnc.JobId,
                 JobIds = pEnc.JobIds,
                 Level = pEnc.JobLvl.ToString(),
@@ -220,8 +220,18 @@ public static class PlayerViewMapper
                 LocationType = locationType,
                 CreatedAt = pEnc.Created,
                 MarkerIds = pEnc.MarkerIds,
+                FloorReached = DeepDungeonRun.FloorReached(enc),
             });
         }
+    }
+
+    private static string PlayerDuration(Encounter encounter, PlayerEncounter playerEncounter)
+    {
+        if (encounter.IsDeepDungeonRun())
+            return DeepDungeonRun.TotalDuration(encounter.Id).ToDuration();
+
+        var ended = playerEncounter.Ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : playerEncounter.Ended;
+        return (ended - playerEncounter.Created).ToDuration();
     }
 
     private static void AddCharacterEncounters(ulong contentId, PlayerView playerView)
@@ -283,7 +293,7 @@ public static class PlayerViewMapper
         {
             Id = encounter.Id,
             Time = encounter.Created.ToTimeSpan(),
-            Duration = EncounterFormat.Duration(encounter.Created, encounter.Ended),
+            Duration = encounter.IsDeepDungeonRun() ? DeepDungeonRun.TotalDuration(encounter.Id).ToDuration() : EncounterFormat.Duration(encounter.Created, encounter.Ended),
             JobId = encounter.YourJobIds.FirstOrDefault(),
             JobIds = encounter.YourJobIds,
             Level = string.Empty,
@@ -294,6 +304,7 @@ public static class PlayerViewMapper
             LocationName = GetLastLocation(encounter.TerritoryTypeId),
             LocationType = locationType,
             CreatedAt = encounter.Created,
+            FloorReached = DeepDungeonRun.FloorReached(encounter),
         };
     }
 

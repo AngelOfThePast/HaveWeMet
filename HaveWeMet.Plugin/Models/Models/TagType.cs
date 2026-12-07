@@ -8,4 +8,5 @@ public enum TagType
     Marker,
     CriticalEngagement,
     NotoriousMonster,
+    PhantomJob,
 }

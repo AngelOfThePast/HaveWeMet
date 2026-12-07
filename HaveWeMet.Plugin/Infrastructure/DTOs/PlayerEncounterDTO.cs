@@ -19,4 +19,6 @@ public class PlayerEncounterDTO : DTO
     public string marker_ids { get; set; } = string.Empty;
 
     public string job_ids { get; set; } = string.Empty;
+
+    public string job_pairs { get; set; } = string.Empty;
 }

@@ -26,5 +26,7 @@ public class PlayerEncounter
 
     public List<uint> JobIds { get; init; } = [];
 
+    public List<JobPair> JobPairs { get; init; } = [];
+
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }

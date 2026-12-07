@@ -571,6 +571,15 @@ public class PlayerCacheService
         }
     }
 
+    public void ReplaceOpenPlayerEncounters(IReadOnlyDictionary<int, int> replacedIds)
+    {
+        foreach (var player in GetCurrentPlayers())
+        {
+            if (replacedIds.TryGetValue(player.OpenPlayerEncounterId, out var keptId))
+                player.OpenPlayerEncounterId = keptId;
+        }
+    }
+
     public List<Player> GetCurrentPlayers()
     {
         SetLock.EnterReadLock();

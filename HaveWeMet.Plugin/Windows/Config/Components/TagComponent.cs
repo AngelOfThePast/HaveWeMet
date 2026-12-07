@@ -33,7 +33,7 @@ public class TagComponent : ConfigViewComponent
     private readonly record struct TagSection(TagType[] Types, string Heading, string Caption);
 
     private static readonly TagSection CustomSection = new([TagType.Custom], "Your Tags", "Tags you made and add to players yourself.");
-    private static readonly TagSection JobSection = new([TagType.Job], "Jobs", "Added when you see a player on a job.");
+    private static readonly TagSection JobSection = new([TagType.Job, TagType.PhantomJob], "Jobs", "Added when you see a player on a job or phantom job.");
     private static readonly TagSection DutySection = new([TagType.Duty], "Duties", "Added when you are in a duty with a player.");
     private static readonly TagSection FieldOpSection = new([TagType.CriticalEngagement, TagType.NotoriousMonster], "Field Ops", "Critical engagements, field op raids and notorious monsters you have been in.");
     private static readonly TagSection MarkerSection = new([TagType.Marker], "Markers", "Shown on a player's encounter when something happens, like leaving early.");

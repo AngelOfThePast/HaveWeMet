@@ -159,6 +159,44 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public bool MoveToEncounter(int id, int encounterId)
+    {
+        try
+        {
+            Connection.Execute("UPDATE player_encounters SET encounter_id = @encounter_id WHERE id = @id", new { id, encounter_id = encounterId });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to move player encounter {id} to encounter {encounterId}.");
+            return false;
+        }
+    }
+
+    public bool MergeInto(int fromId, int intoId)
+    {
+        const string sql = @"
+            UPDATE player_encounters SET
+                deaths = CASE
+                    WHEN deaths IS NULL AND (SELECT deaths FROM player_encounters WHERE id = @from_id) IS NULL THEN NULL
+                    ELSE COALESCE(deaths, 0) + COALESCE((SELECT deaths FROM player_encounters WHERE id = @from_id), 0) END,
+                ended = CASE
+                    WHEN (SELECT ended FROM player_encounters WHERE id = @from_id) = 0 THEN 0
+                    ELSE MAX(ended, (SELECT ended FROM player_encounters WHERE id = @from_id)) END
+            WHERE id = @into_id;
+            DELETE FROM player_encounters WHERE id = @from_id;";
+        try
+        {
+            Connection.Execute(sql, new { from_id = fromId, into_id = intoId });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to merge player encounter {fromId} into {intoId}.");
+            return false;
+        }
+    }
+
     public bool UpdatePlayerEncounter(PlayerEncounter playerEncounter)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerEncounter(): {playerEncounter.Id}");
@@ -212,6 +250,20 @@ public class PlayerEncounterRepository : BaseRepository
         catch (Exception ex)
         {
             Plugin.PluginLog.Error(ex, $"Failed to set markers on player encounter {id}.");
+            return false;
+        }
+    }
+
+    public bool AddJobPair(int id, JobPair pair)
+    {
+        try
+        {
+            Connection.Execute($"UPDATE player_encounters SET {JobPairFormat.Append("job_pairs")} WHERE id = @id AND {JobPairFormat.IsNew("job_pairs")}", new { id, pair = JobPairFormat.Format(pair) });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to add job pair {JobPairFormat.Format(pair)} to player encounter {id}.");
             return false;
         }
     }

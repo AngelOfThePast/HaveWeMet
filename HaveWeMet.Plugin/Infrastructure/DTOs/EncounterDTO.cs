@@ -11,9 +11,15 @@ public class EncounterDTO : DTO
 
     public string your_jobs { get; set; } = string.Empty;
 
+    public string your_job_pairs { get; set; } = string.Empty;
+
     public int? wipes { get; set; }
 
     public int? your_deaths { get; set; }
 
     public long? your_content_id { get; set; }
+
+    public int? misc_int_1 { get; set; }
+
+    public int? misc_int_2 { get; set; }
 }

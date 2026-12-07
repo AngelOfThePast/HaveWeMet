@@ -35,6 +35,20 @@ public class EncounterRepository : BaseRepository
         }
     }
 
+    public Encounter? GetLatestEncounter()
+    {
+        try
+        {
+            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters ORDER BY id DESC LIMIT 1");
+            return encounterDTO == null ? null : Mapper.Map<Encounter>(encounterDTO);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get the latest encounter.");
+            return null;
+        }
+    }
+
     public List<Encounter>? GetAllEncounters()
     {
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetAllEncounters()");
@@ -173,9 +187,12 @@ public class EncounterRepository : BaseRepository
                                     ended = @ended,
                                     cleared = @cleared,
                                     your_jobs = @your_jobs,
+                                    your_job_pairs = @your_job_pairs,
                                     wipes = @wipes,
                                     your_deaths = @your_deaths,
                                     your_content_id = @your_content_id,
+                                    misc_int_1 = @misc_int_1,
+                                    misc_int_2 = @misc_int_2,
                                     updated = @updated
                                 WHERE id = @id";
             Connection.Execute(sql, encounterDTO);
@@ -223,9 +240,12 @@ public class EncounterRepository : BaseRepository
             ended,
             cleared,
             your_jobs,
+            your_job_pairs,
             wipes,
             your_deaths,
-            your_content_id
+            your_content_id,
+            misc_int_1,
+            misc_int_2
         )
         VALUES
         (
@@ -235,9 +255,12 @@ public class EncounterRepository : BaseRepository
             @ended,
             @cleared,
             @your_jobs,
+            @your_job_pairs,
             @wipes,
             @your_deaths,
-            @your_content_id
+            @your_content_id,
+            @misc_int_1,
+            @misc_int_2
         ) RETURNING id";
             var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
@@ -264,9 +287,12 @@ public class EncounterRepository : BaseRepository
                     ended,
                     cleared,
                     your_jobs,
+                    your_job_pairs,
                     wipes,
                     your_deaths,
-                    your_content_id
+                    your_content_id,
+                    misc_int_1,
+                    misc_int_2
                 )
                 VALUES
                 (
@@ -276,9 +302,12 @@ public class EncounterRepository : BaseRepository
                     @ended,
                     @cleared,
                     @your_jobs,
+                    @your_job_pairs,
                     @wipes,
                     @your_deaths,
-                    @your_content_id
+                    @your_content_id,
+                    @misc_int_1,
+                    @misc_int_2
                 )";
 
             var encounterDTOs = encounters.Select(Mapper.Map<EncounterDTO>).ToList();
@@ -300,6 +329,9 @@ public class EncounterRepository : BaseRepository
         using var transaction = Connection.BeginTransaction();
         try
         {
+            const string unlinkDeepDungeonSavesSql = "UPDATE deep_dungeon_saves SET encounter_id = NULL WHERE encounter_id IN @encounter_ids";
+            Connection.Execute(unlinkDeepDungeonSavesSql, new { encounter_ids = currentBatch }, transaction);
+
             const string deleteEventPlayersSql = "DELETE FROM encounter_event_players WHERE event_id IN (SELECT id FROM encounter_events WHERE encounter_id IN @encounter_ids)";
             Connection.Execute(deleteEventPlayersSql, new { encounter_ids = currentBatch }, transaction);
 

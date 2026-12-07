@@ -24,6 +24,14 @@ public class EncounterPageComponent
     private const string EncounterTabLabel = "Encounter";
     private const string PlayerSettingsTabLabel = "Player Settings";
     private const string EventsTabLabel = "Events";
+    private const string RunTabLabel = "Run";
+    private const string FloorSetsTabLabel = "Floor Sets";
+    private const string FloorSetTabLabel = "Floor Set";
+    private const string StartedLabel = "Started";
+    private const string CompletedLabel = "Completed";
+    private const string LastPlayedLabel = "Last Played";
+    private const string FloorReachedLabel = "Floor Reached";
+    private const string StatusLabel = "Status";
     private const string ReturnToPrefix = "Return to ";
     private const int EncounterTabIndex = 0;
     private const int EventsTabIndex = 1;
@@ -34,6 +42,7 @@ public class EncounterPageComponent
     private const string ParticipantMenuPopupId = "###EncounterPagePlayerMenu";
     private const string AssignMarkerLabel = "Assign Marker";
     private const string MarkerMenuPopupId = "###AssignMarkerMenu";
+    private static readonly EncounterMarker[] PlayerMarkers = [EncounterMarker.LeftEarly, EncounterMarker.FirstToLeave];
     private const string GroupsLabel = "Groups";
     private const string TagsLabel = "Tags";
     private const string SaveGroupsAndTagsLabel = "Save";
@@ -51,7 +60,10 @@ public class EncounterPageComponent
     private string Title = string.Empty;
     private string YourCharacterName = string.Empty;
     private bool IsHighEnd;
-    private bool IsFieldOpVisit;
+    private bool HasEvents;
+    private bool IsRun;
+    private long RunDuration;
+    private long RunLastPlayed;
     private List<Participant> Participants = [];
     private uint PartyColorId;
     private ListIconSlot[] PartySlots = [];
@@ -63,7 +75,15 @@ public class EncounterPageComponent
     public EncounterPageComponent(IMainPresenter presenter)
     {
         Presenter = presenter;
-        Events = new EncounterEventsComponent(OpenEvent);
+        Events = new EncounterEventsComponent(OpenEvent, AfterEventDeleted);
+    }
+
+    private void AfterEventDeleted(bool encounterRemains)
+    {
+        if (!encounterRemains)
+            Presenter.HidePanel();
+        else if (OpenedEncounter != null)
+            Open(OpenedEncounter.Id);
     }
 
     public void Open(int encounterId)
@@ -73,8 +93,11 @@ public class EncounterPageComponent
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
         YourCharacterName = CharacterName(OpenedEncounter?.YourContentId);
         Participants = LoadParticipants(encounterId);
-        IsFieldOpVisit = OpenedEncounter != null && DutyCategories.IsFieldOpVisit(OpenedEncounter.TerritoryTypeId);
-        Events.Load(encounterId);
+        IsRun = OpenedEncounter != null && DeepDungeonSets.IsSet(OpenedEncounter.TerritoryTypeId);
+        HasEvents = IsRun || (OpenedEncounter != null && DutyCategories.IsFieldOpVisit(OpenedEncounter.TerritoryTypeId));
+        RunDuration = IsRun ? DeepDungeonRun.TotalDuration(encounterId) : 0;
+        RunLastPlayed = IsRun ? DeepDungeonRun.LastPlayed(encounterId) : 0;
+        Events.Load(encounterId, IsRun);
         LoadPartyStyle();
         ClearPartyAssignments();
     }
@@ -114,7 +137,7 @@ public class EncounterPageComponent
 
         DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
         PanelText.SectionBreak();
-        Tabs.Draw(BuildTabs(() => DrawEncounterTab(encounter), IsFieldOpVisit), showSingleTab: true);
+        Tabs.Draw(BuildTabs(IsRun ? RunTabLabel : EncounterTabLabel, () => DrawEncounterTab(encounter), HasEvents), showSingleTab: true);
     }
 
     private void DrawEventContent(Encounter encounter, EncounterEvent openedEvent)
@@ -122,14 +145,14 @@ public class EncounterPageComponent
         DrawReturnToVisit(encounter);
         DefaultTagLabel.EventHeading(openedEvent, OpenedEventName);
         PanelText.SectionBreak();
-        Tabs.Draw(BuildTabs(() => DrawEventTab(openedEvent), false), showSingleTab: true);
+        Tabs.Draw(BuildTabs(IsRun ? FloorSetTabLabel : EncounterTabLabel, () => DrawEventTab(openedEvent), false), showSingleTab: true);
     }
 
-    private List<PillTab> BuildTabs(Action drawEncounterTab, bool showsEvents)
+    private List<PillTab> BuildTabs(string firstTabLabel, Action drawFirstTab, bool showsEvents)
     {
-        var tabs = new List<PillTab> { new(EncounterTabLabel, drawEncounterTab) };
+        var tabs = new List<PillTab> { new(firstTabLabel, drawFirstTab) };
         if (showsEvents)
-            tabs.Add(new PillTab(EventsTabLabel, Events.Draw));
+            tabs.Add(new PillTab(IsRun ? FloorSetsTabLabel : EventsTabLabel, Events.Draw));
 
         if (Participants.Count > 0)
             tabs.Add(new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab));
@@ -172,7 +195,7 @@ public class EncounterPageComponent
         if (openedEvent.Ended > 0)
             PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(openedEvent.Started, openedEvent.Ended));
 
-        DefaultTagLabel.YourJobs(openedEvent.YourJobIds);
+        DefaultTagLabel.YourJobs(openedEvent.YourJobIds, openedEvent.YourJobPairs);
         if (ShowsDeaths && openedEvent.YourDeaths is { } yourDeaths)
             PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
 
@@ -185,7 +208,7 @@ public class EncounterPageComponent
 
     private static List<Participant> LoadEventParticipants(int eventId) =>
         ParticipantList.Sort(FieldOpEvents.Players(eventId)
-            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.Deaths, [])));
+            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, [])));
 
     private void ReloadParticipants()
     {
@@ -213,22 +236,28 @@ public class EncounterPageComponent
         if (encounter == null || !Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var location))
             return (PanelLabels.UnknownDuty, false);
 
-        return (location.GetName(), location.LocationType == LocationType.HighEndContent);
+        return (DeepDungeonSets.RunName(encounter.TerritoryTypeId) ?? location.GetName(), location.LocationType == LocationType.HighEndContent);
     }
 
     private static List<Participant> LoadParticipants(int encounterId) =>
         ParticipantList.Sort(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
-            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.Deaths, playerEncounter.MarkerIds)));
+            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, playerEncounter.MarkerIds)));
 
     private void DrawSummary(Encounter encounter)
     {
+        if (IsRun)
+        {
+            DrawRunSummary(encounter);
+            return;
+        }
+
         PanelText.LabelValue(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
         PanelText.LabelValue(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
         if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && YourCharacterName.Length > 0)
             PanelText.LabelValue(PanelLabels.Character, YourCharacterName);
 
-        DefaultTagLabel.YourJobs(encounter.YourJobIds);
+        DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
         if (ShowsDeaths && encounter.YourDeaths is { } yourDeaths)
             PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
 
@@ -236,6 +265,35 @@ public class EncounterPageComponent
 
         if (encounter.Wipes is { } wipes && (IsHighEnd || wipes > 0))
             PanelText.LabelValue(PanelLabels.Wipes, wipes.ToString());
+    }
+
+    private void DrawRunSummary(Encounter encounter)
+    {
+        var status = DeepDungeonRun.Status(encounter);
+        PanelText.LabelValue(StartedLabel, EncounterFormat.LocalTime(encounter.Created));
+        if (RunLastPlayed > 0)
+            PanelText.LabelValue(status == RunStatus.Cleared ? CompletedLabel : LastPlayedLabel, EncounterFormat.LocalTime(RunLastPlayed));
+
+        PanelText.LabelValue(Language.Duration, RunDuration.ToDuration());
+        if (DeepDungeonRun.FloorReached(encounter) is { } floor)
+            PanelText.LabelValue(FloorReachedLabel, floor.ToString());
+
+        if (status is { } runStatus)
+            DrawRunStatus(runStatus);
+
+        if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && YourCharacterName.Length > 0)
+            PanelText.LabelValue(PanelLabels.Character, YourCharacterName);
+
+        DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
+        if (encounter.YourDeaths is { } yourDeaths)
+            PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
+    }
+
+    private static void DrawRunStatus(RunStatus status)
+    {
+        var marker = DeepDungeonRun.StatusMarker(status);
+        PanelText.LabelCenteredOn(StatusLabel, DefaultTagLabel.RowHeight);
+        DefaultTagLabel.Default(TagType.Marker, (uint)marker, marker.ToString());
     }
 
     private static void DrawResult(Encounter encounter)
@@ -294,7 +352,7 @@ public class EncounterPageComponent
             return;
 
         var markerIds = Participants.FirstOrDefault(participant => participant.PlayerId == MenuPlayerId).MarkerIds ?? [];
-        foreach (var marker in Enum.GetValues<EncounterMarker>())
+        foreach (var marker in PlayerMarkers)
         {
             if (!GlassMenu.CheckItem(MarkerName(marker), markerIds.Contains((uint)marker)))
                 continue;
