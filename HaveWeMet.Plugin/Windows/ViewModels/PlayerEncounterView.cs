@@ -25,5 +25,7 @@ public class PlayerEncounterView
 
     public IReadOnlyList<uint> JobIds { get; init; } = [];
 
+    public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
+
     public IReadOnlyList<uint> MarkerIds { get; init; } = [];
 }

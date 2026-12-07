@@ -171,6 +171,12 @@ public class PlayerEncounterService
             RepositoryContext.PlayerEncounterRepository.AddDeath(player.OpenPlayerEncounterId);
     }
 
+    public static void AddJob(Player player, uint jobId)
+    {
+        if (player.OpenPlayerEncounterId != 0)
+            RepositoryContext.PlayerEncounterRepository.AddJob(player.OpenPlayerEncounterId, jobId);
+    }
+
     public static LocationData GetEncounterLocation()
     {
         Plugin.PluginLog.Verbose("Entering PlayerEncounterService.GetEncounterLocation()");

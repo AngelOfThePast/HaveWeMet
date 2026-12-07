@@ -10,9 +10,11 @@ namespace HaveWeMet.Domain;
 public class FieldOpService
 {
     private readonly HashSet<int> RecordedPlayerIds = [];
+    private readonly List<uint> YourJobIds = [];
     private FieldOpEvent? OpenEvent;
     private int OpenEventId;
     private int OpenEventEncounterId;
+    private bool TracksDeaths;
 
     private static FieldOpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().FieldOps;
 
@@ -31,7 +33,7 @@ public class FieldOpService
         };
     }
 
-    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame)
+    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId)
     {
         var encounter = ServiceContext.EncounterService.CurrentEncounter;
         var trackedEvent = encounter is { IsFieldOp: true, SaveEncounter: true } ? TrackedEvent(frame) : null;
@@ -41,8 +43,11 @@ public class FieldOpService
             OpenNewEvent(trackedEvent, encounter);
         }
 
-        if (OpenEventId != 0 && frame != null)
-            RecordPresence(objectPlayers, frame);
+        if (OpenEventId == 0 || frame == null)
+            return;
+
+        RecordYourJob(yourJobId);
+        RecordPresence(objectPlayers, frame);
     }
 
     private static List<PlayerData> InParty(List<PlayerData> players, FieldOpFrame frame) =>
@@ -50,7 +55,7 @@ public class FieldOpService
 
     private static List<PlayerData> AtTrackedEvent(List<PlayerData> players, FieldOpFrame frame) =>
         TrackedEvent(frame) is { } trackedEvent
-            ? players.Where(player => trackedEvent.IsPresent(player.Position)).ToList()
+            ? players.Where(player => trackedEvent.IsPresent(player)).ToList()
             : [];
 
     private static FieldOpEvent? TrackedEvent(FieldOpFrame? frame) =>
@@ -58,7 +63,6 @@ public class FieldOpService
 
     private static bool IsTracked(EncounterEventType type) => type switch
     {
-        EncounterEventType.Fate => Config.TrackFates,
         EncounterEventType.NotoriousMonster => Config.TrackNotoriousMonsters,
         _ => Config.TrackCriticalEngagements,
     };
@@ -75,7 +79,9 @@ public class FieldOpService
 
         OpenEvent = fieldOpEvent;
         OpenEventEncounterId = encounter.Id;
-        OpenEventId = RepositoryContext.EncounterEventRepository.CreateEvent(encounter.Id, fieldOpEvent.Type, fieldOpEvent.GameId, Now());
+        TracksDeaths = encounter.TrackDeaths;
+        OpenEventId = RepositoryContext.EncounterEventRepository.CreateEvent(encounter.Id, fieldOpEvent.Type, fieldOpEvent.GameId, Now(), StartingDeaths);
+        FieldOpEvents.EnsureTag(fieldOpEvent.Type, fieldOpEvent.GameId);
     }
 
     private void CloseEvent()
@@ -87,24 +93,53 @@ public class FieldOpService
         OpenEventId = 0;
         OpenEventEncounterId = 0;
         RecordedPlayerIds.Clear();
+        YourJobIds.Clear();
+    }
+
+    private void RecordYourJob(uint jobId)
+    {
+        if (jobId == 0 || YourJobIds.Contains(jobId))
+            return;
+
+        YourJobIds.Add(jobId);
+        RepositoryContext.EncounterEventRepository.SetYourJobs(OpenEventId, YourJobIds);
+    }
+
+    public void RecordDeath(int playerId)
+    {
+        if (OpenEventId != 0 && TracksDeaths && RecordedPlayerIds.Contains(playerId))
+            RepositoryContext.EncounterEventRepository.AddDeath(OpenEventId, playerId);
+    }
+
+    public void RecordJob(int playerId, uint jobId)
+    {
+        if (OpenEventId != 0 && RecordedPlayerIds.Contains(playerId))
+            RepositoryContext.EncounterEventRepository.AddJob(OpenEventId, playerId, jobId);
+    }
+
+    public void RecordYourDeath()
+    {
+        if (OpenEventId != 0 && TracksDeaths)
+            RepositoryContext.EncounterEventRepository.AddYourDeath(OpenEventId);
     }
 
     private void RecordPresence(List<PlayerData> objectPlayers, FieldOpFrame frame)
     {
-        var present = PresentAtOpenEvent(objectPlayers, frame).Select(player => player.ContentId).ToHashSet();
-        var newPlayerIds = ServiceContext.PlayerCacheService.GetCurrentPlayers()
-            .Where(player => player.Id > 0 && present.Contains(player.ContentId))
-            .Select(player => player.Id)
-            .Where(RecordedPlayerIds.Add)
+        var jobsByContentId = PresentAtOpenEvent(objectPlayers, frame).DistinctBy(player => player.ContentId).ToDictionary(player => player.ContentId, player => player.ClassJob);
+        var newPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers()
+            .Where(player => player.Id > 0 && jobsByContentId.ContainsKey(player.ContentId) && RecordedPlayerIds.Add(player.Id))
+            .Select(player => (player.Id, jobsByContentId[player.ContentId]))
             .ToList();
 
-        RepositoryContext.EncounterEventRepository.AddPlayers(OpenEventId, newPlayerIds);
+        RepositoryContext.EncounterEventRepository.AddPlayers(OpenEventId, newPlayers, StartingDeaths);
     }
+
+    private int? StartingDeaths => TracksDeaths ? 0 : null;
 
     private IEnumerable<PlayerData> PresentAtOpenEvent(List<PlayerData> objectPlayers, FieldOpFrame frame)
     {
         var openEvent = OpenEvent!.Value;
-        var present = objectPlayers.Where(player => openEvent.IsPresent(player.Position));
+        var present = objectPlayers.Where(player => openEvent.IsPresent(player));
         return Config.Tracking == FieldOpTracking.Party
             ? present.Where(player => frame.PartyContentIds.Contains(player.ContentId))
             : present;

@@ -216,6 +216,20 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public bool AddJob(int id, uint jobId)
+    {
+        try
+        {
+            Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id, job = (int)jobId });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to add job {jobId} to player encounter {id}.");
+            return false;
+        }
+    }
+
     public int CreatePlayerEncounter(PlayerEncounter playerEncounter)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounter(): {playerEncounter.Id}");

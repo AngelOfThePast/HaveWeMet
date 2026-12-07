@@ -199,7 +199,7 @@ public class PlayerDutyComponent : ViewComponent
         var encounters = EncountersInOpenedDuty(player);
         PanelText.SectionBreak();
         DrawTotals(encounters);
-        ClassBreakdown.Draw(encounters.Select(encounter => encounter.JobId));
+        ClassBreakdown.Draw(encounters.SelectMany(encounter => encounter.AllJobIds));
         PanelText.SectionBreak();
         DrawEncounterHeadings();
         DrawEncounterRows(player, encounters);
@@ -255,7 +255,7 @@ public class PlayerDutyComponent : ViewComponent
         ImGuiHelpers.ScaledRelativeSameLine(DurationOffset);
         DefaultTagLabel.Text(encounter.Duration);
         ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
-        DefaultTagLabel.Job(encounter.JobId);
+        DefaultTagLabel.Jobs(encounter.AllJobIds);
         if (ShowClears && encounter.Cleared)
             ClearedMark.DrawInPillRow();
 

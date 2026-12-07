@@ -63,6 +63,8 @@ public class PlayerData
 
     public System.Numerics.Vector3 Position;
 
+    public uint[] StatusIds = [];
+
     /// <summary>
     /// Is Player Valid.
     /// </summary>

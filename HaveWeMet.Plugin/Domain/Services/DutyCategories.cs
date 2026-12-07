@@ -91,6 +91,9 @@ public static class DutyCategories
         _ => null,
     };
 
+    public static bool AllowsMarkers(uint territoryId) =>
+        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid);
+
     public static DutyCategory Of(uint territoryId)
     {
         if (DefaultTagCatalog.ContentFinderCondition(territoryId) is not { } condition)

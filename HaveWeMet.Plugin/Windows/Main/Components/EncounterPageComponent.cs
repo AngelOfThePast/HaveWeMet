@@ -20,17 +20,13 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterPageComponent
 {
-    private readonly record struct Participant(int PlayerId, Player? Player, string Name, uint JobId, int RoleOrder, int? Deaths, IReadOnlyList<uint> MarkerIds);
-
-    private const float ClassOffset = 220f;
-    private const float DeathsOffset = 300f;
-    private const float MarkersAfterDeathsOffset = 360f;
-    private const string MarkersHeading = "Markers";
-    private const float ParticipantNameOffset = 2f;
     private const string PartyHeaderText = "Update party's display";
     private const string EncounterTabLabel = "Encounter";
     private const string PlayerSettingsTabLabel = "Player Settings";
     private const string EventsTabLabel = "Events";
+    private const string ReturnToPrefix = "Return to ";
+    private const int EncounterTabIndex = 0;
+    private const int EventsTabIndex = 1;
     private const string ColorLabel = "Color";
     private const string IconLabel = "Icon";
     private const string PartyColorKey = "EncounterPartyColor";
@@ -51,6 +47,8 @@ public class EncounterPageComponent
     private readonly EncounterEventsComponent Events;
     private readonly TagIconPicker PartyIconPicker = new("##PartyIconPicker");
     private Encounter? OpenedEncounter;
+    private EncounterEvent? OpenedEvent;
+    private string OpenedEventName = string.Empty;
     private string Title = string.Empty;
     private string YourCharacterName = string.Empty;
     private bool IsHighEnd;
@@ -66,11 +64,12 @@ public class EncounterPageComponent
     public EncounterPageComponent(IMainPresenter presenter)
     {
         Presenter = presenter;
-        Events = new EncounterEventsComponent(OpenPlayer);
+        Events = new EncounterEventsComponent(OpenEvent);
     }
 
     public void Open(int encounterId)
     {
+        OpenedEvent = null;
         OpenedEncounter = PlayerEncounterService.GetEncounter(encounterId);
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
         YourCharacterName = CharacterName(OpenedEncounter?.YourContentId);
@@ -108,21 +107,93 @@ public class EncounterPageComponent
         }
 
         var encounter = OpenedEncounter;
+        if (OpenedEvent is { } openedEvent)
+        {
+            DrawEventContent(encounter, openedEvent);
+            return;
+        }
+
         DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
         PanelText.SectionBreak();
-        Tabs.Draw(BuildTabs(encounter), showSingleTab: true);
+        Tabs.Draw(BuildTabs(() => DrawEncounterTab(encounter), IsFieldOpVisit), showSingleTab: true);
     }
 
-    private List<PillTab> BuildTabs(Encounter encounter)
+    private void DrawEventContent(Encounter encounter, EncounterEvent openedEvent)
     {
-        var tabs = new List<PillTab> { new(EncounterTabLabel, () => DrawEncounterTab(encounter)) };
-        if (IsFieldOpVisit)
+        DrawReturnToVisit(encounter);
+        DefaultTagLabel.EventHeading(openedEvent, OpenedEventName);
+        PanelText.SectionBreak();
+        Tabs.Draw(BuildTabs(() => DrawEventTab(openedEvent), false), showSingleTab: true);
+    }
+
+    private List<PillTab> BuildTabs(Action drawEncounterTab, bool showsEvents)
+    {
+        var tabs = new List<PillTab> { new(EncounterTabLabel, drawEncounterTab) };
+        if (showsEvents)
             tabs.Add(new PillTab(EventsTabLabel, Events.Draw));
 
         if (Participants.Count > 0)
             tabs.Add(new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab));
 
         return tabs;
+    }
+
+    private void DrawReturnToVisit(Encounter encounter)
+    {
+        if (DefaultTagLabel.ClickableDuty("###ReturnToVisit", encounter.TerritoryTypeId, Title, ReturnToPrefix))
+            ReturnToVisit();
+    }
+
+    private void OpenEvent(EncounterEvent encounterEvent)
+    {
+        OpenedEvent = encounterEvent;
+        OpenedEventName = FieldOpEvents.Name(encounterEvent);
+        Participants = LoadEventParticipants(encounterEvent.Id);
+        Tabs.Select(EncounterTabIndex);
+        LoadPartyStyle();
+        ClearPartyAssignments();
+    }
+
+    private void ReturnToVisit()
+    {
+        if (OpenedEncounter == null)
+            return;
+
+        OpenedEvent = null;
+        Participants = LoadParticipants(OpenedEncounter.Id);
+        Tabs.Select(EventsTabIndex);
+        LoadPartyStyle();
+        ClearPartyAssignments();
+    }
+
+    private void DrawEventTab(EncounterEvent openedEvent)
+    {
+        PanelText.LabelValue(PanelLabels.Date, EncounterFormat.LocalTime(openedEvent.Started));
+        PanelText.LabelValue(PanelLabels.TimeAgo, openedEvent.Started.ToTimeSpan());
+        if (openedEvent.Ended > 0)
+            PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(openedEvent.Started, openedEvent.Ended));
+
+        DefaultTagLabel.YourJobs(openedEvent.YourJobIds);
+        if (openedEvent.YourDeaths is { } yourDeaths)
+            PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
+
+        if (Participants.Count == 0)
+            return;
+
+        PanelText.SectionBreak();
+        DrawParticipants();
+    }
+
+    private static List<Participant> LoadEventParticipants(int eventId) =>
+        ParticipantList.Sort(FieldOpEvents.Players(eventId)
+            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.Deaths, [])));
+
+    private void ReloadParticipants()
+    {
+        if (OpenedEvent != null)
+            Participants = LoadEventParticipants(OpenedEvent.Id);
+        else if (OpenedEncounter != null)
+            Participants = LoadParticipants(OpenedEncounter.Id);
     }
 
     private void DrawEncounterTab(Encounter encounter)
@@ -147,30 +218,8 @@ public class EncounterPageComponent
     }
 
     private static List<Participant> LoadParticipants(int encounterId) =>
-        PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
-            .Select(ToParticipant)
-            .OrderBy(participant => participant.RoleOrder)
-            .ThenBy(participant => participant.Name, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-    private static Participant ToParticipant(PlayerEncounter playerEncounter)
-    {
-        var player = ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId);
-        return new Participant(
-            playerEncounter.PlayerId,
-            player,
-            player?.Name ?? $"Player {playerEncounter.PlayerId}",
-            playerEncounter.JobId,
-            RoleOrder(playerEncounter.JobId),
-            playerEncounter.Deaths,
-            playerEncounter.MarkerIds);
-    }
-
-    private static int RoleOrder(uint jobId)
-    {
-        var role = JobRoleData.RoleOf(jobId);
-        return role == null ? int.MaxValue : Array.IndexOf(JobRoleData.DisplayOrder, role.Value);
-    }
+        ParticipantList.Sort(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
+            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.Deaths, playerEncounter.MarkerIds)));
 
     private void DrawSummary(Encounter encounter)
     {
@@ -180,7 +229,7 @@ public class EncounterPageComponent
         if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && YourCharacterName.Length > 0)
             PanelText.LabelValue(PanelLabels.Character, YourCharacterName);
 
-        DrawYourJobs(encounter.YourJobIds);
+        DefaultTagLabel.YourJobs(encounter.YourJobIds);
         if (encounter.YourDeaths is { } yourDeaths)
             PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
 
@@ -197,73 +246,10 @@ public class EncounterPageComponent
         PanelText.LabelValue(PanelLabels.Result, result, encounter.Cleared);
     }
 
-    private bool ShowsDeaths => Participants.Any(participant => participant.Deaths != null);
-
-    private bool ShowsMarkers => Participants.Any(participant => DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds));
-
-    private float MarkersOffset => ShowsDeaths ? MarkersAfterDeathsOffset : DeathsOffset;
-
     private void DrawParticipants()
     {
-        PanelText.Heading(PanelLabels.Players(Participants.Count));
-        ImGuiHelpers.ScaledRelativeSameLine(ClassOffset);
-        PanelText.Heading(PanelLabels.Class);
-        if (ShowsDeaths)
-        {
-            ImGuiHelpers.ScaledRelativeSameLine(DeathsOffset);
-            PanelText.Heading(PanelLabels.Deaths);
-        }
-
-        if (ShowsMarkers)
-        {
-            ImGuiHelpers.ScaledRelativeSameLine(MarkersOffset);
-            PanelText.Heading(MarkersHeading);
-        }
-
-        for (var index = 0; index < Participants.Count; index++)
-            DrawParticipant(index, Participants[index]);
-
+        ParticipantList.Draw("EncounterPagePlayer", Participants, OpenPlayer, OpenParticipantMenu);
         DrawParticipantMenu();
-    }
-
-    private static void DrawYourJobs(List<uint> jobIds)
-    {
-        if (jobIds.Count == 0)
-            return;
-
-        PanelText.LabelCenteredOn(PanelLabels.YourJobs(jobIds.Count), DefaultTagLabel.RowHeight);
-        for (var index = 0; index < jobIds.Count; index++)
-        {
-            if (index > 0)
-                ImGui.SameLine();
-
-            DefaultTagLabel.Job(jobIds[index]);
-        }
-    }
-
-    private void DrawParticipant(int index, Participant participant)
-    {
-        if (ImGui.Selectable($"###EncounterPagePlayer_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, DefaultTagLabel.RowHeight)))
-            OpenPlayer(participant.PlayerId);
-
-        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
-            OpenParticipantMenu(participant.PlayerId);
-
-        ImGuiHelpers.ScaledRelativeSameLine(ClassOffset);
-        DefaultTagLabel.Job(participant.JobId);
-        if (ShowsDeaths)
-        {
-            ImGuiHelpers.ScaledRelativeSameLine(DeathsOffset);
-            DefaultTagLabel.Text(participant.Deaths?.ToString() ?? string.Empty);
-        }
-
-        if (DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds))
-        {
-            ImGuiHelpers.ScaledRelativeSameLine(MarkersOffset);
-            DefaultTagLabel.Markers(participant.MarkerIds);
-        }
-
-        DrawParticipantName(participant);
     }
 
     private void OpenParticipantMenu(int playerId)
@@ -294,7 +280,7 @@ public class EncounterPageComponent
 
     private void DrawMarkerMenu()
     {
-        if (OpenedEncounter == null)
+        if (OpenedEncounter == null || !DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId))
             return;
 
         GlassMenu.Submenu(AssignMarkerLabel, FontAwesomeIcon.Flag, MarkerMenuPopupId);
@@ -315,14 +301,6 @@ public class EncounterPageComponent
 
     private static string MarkerName(EncounterMarker marker) =>
         ServiceContext.TagService.GetDefaultTag(TagType.Marker, (uint)marker)?.Name ?? marker.ToString();
-
-    private static void DrawParticipantName(Participant participant)
-    {
-        if (participant.Player == null)
-            PlayerNameText.DrawUnknownInPillRow(participant.Name, ParticipantNameOffset);
-        else
-            PlayerNameText.DrawInPillRow(participant.Player, ParticipantNameOffset);
-    }
 
     private void LoadPartyStyle()
     {
@@ -450,8 +428,7 @@ public class EncounterPageComponent
             PlayerConfigService.UpdateConfig(participant.PlayerId, config);
         }
 
-        if (OpenedEncounter != null)
-            Participants = LoadParticipants(OpenedEncounter.Id);
+        ReloadParticipants();
     }
 
     private void OpenPlayer(int playerId)

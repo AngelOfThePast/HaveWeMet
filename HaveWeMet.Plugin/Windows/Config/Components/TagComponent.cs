@@ -30,14 +30,15 @@ public class TagComponent : ConfigViewComponent
     private const string NoMatchText = "No tags match your search.";
     private const int MaxSearchLength = 80;
 
-    private readonly record struct TagSection(TagType Type, string Heading, string Caption);
+    private readonly record struct TagSection(TagType[] Types, string Heading, string Caption);
 
-    private static readonly TagSection CustomSection = new(TagType.Custom, "Your Tags", "Tags you made and add to players yourself.");
-    private static readonly TagSection JobSection = new(TagType.Job, "Jobs", "Added when you see a player on a job.");
-    private static readonly TagSection DutySection = new(TagType.Duty, "Duties", "Added when you are in a duty with a player.");
-    private static readonly TagSection MarkerSection = new(TagType.Marker, "Markers", "Shown on a player's encounter when something happens, like leaving early.");
-    private static readonly TagSection[] DefaultSections = [JobSection, DutySection, MarkerSection];
-    private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, MarkerSection];
+    private static readonly TagSection CustomSection = new([TagType.Custom], "Your Tags", "Tags you made and add to players yourself.");
+    private static readonly TagSection JobSection = new([TagType.Job], "Jobs", "Added when you see a player on a job.");
+    private static readonly TagSection DutySection = new([TagType.Duty], "Duties", "Added when you are in a duty with a player.");
+    private static readonly TagSection FieldOpSection = new([TagType.CriticalEngagement, TagType.NotoriousMonster], "Field Ops", "Critical engagements, field op raids and notorious monsters you have been in.");
+    private static readonly TagSection MarkerSection = new([TagType.Marker], "Markers", "Shown on a player's encounter when something happens, like leaving early.");
+    private static readonly TagSection[] DefaultSections = [JobSection, DutySection, FieldOpSection, MarkerSection];
+    private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, FieldOpSection, MarkerSection];
 
     private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, string.Empty, MaxNameLength);
     private readonly PillTabs Tabs = new("TagTabs");
@@ -157,7 +158,10 @@ public class TagComponent : ConfigViewComponent
         var anyDrawn = false;
         foreach (var section in sections)
         {
-            var tags = tagsByType[section.Type].ToList();
+            var tags = section.Types
+                .SelectMany(type => tagsByType[type])
+                .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
             if ((showHiddenTags || IsSearching) && tags.Count == 0)
                 continue;
 

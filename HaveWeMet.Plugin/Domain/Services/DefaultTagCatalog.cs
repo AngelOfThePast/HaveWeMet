@@ -19,6 +19,12 @@ public static class DefaultTagCatalog
     private const string GenericDutyTypeName = "Duty";
     private const string OtherDutiesName = "Other Duties";
     private const uint UnknownDutyTypeOrder = uint.MaxValue;
+    private const uint FieldOpRaidEventType = 4;
+    private const uint FieldOpEventUiColor = 543;
+    private const uint EurekaContentType = 26;
+    private const string CriticalEngagementName = "Critical engagement";
+    private const string FieldOpRaidName = "Field op raid";
+    private const string NotoriousMonsterName = "Notorious monster";
 
     private static readonly Vector4 TankColor = new(0.25f, 0.45f, 0.95f, 1f);
     private static readonly Vector4 HealerColor = new(0.3f, 0.75f, 0.35f, 1f);
@@ -69,8 +75,46 @@ public static class DefaultTagCatalog
         TagType.Job => Job(gameId),
         TagType.Duty => Duty(gameId),
         TagType.Marker => Marker((EncounterMarker)gameId),
+        TagType.CriticalEngagement => CriticalEngagement(gameId),
+        TagType.NotoriousMonster => NotoriousMonster(gameId),
         _ => null,
     };
+
+    public static Tag? CriticalEngagement(uint dynamicEventId)
+    {
+        if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.DynamicEvent>().GetRowOrDefault(dynamicEventId) is not { } engagement)
+            return null;
+
+        var isRaid = engagement.EventType.RowId == FieldOpRaidEventType;
+        var iconId = engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
+        return FieldOpEventTag(TagType.CriticalEngagement, dynamicEventId, engagement.Name.ExtractText(), isRaid ? FieldOpRaidName : CriticalEngagementName, iconId);
+    }
+
+    public static Tag? NotoriousMonster(uint fateId)
+    {
+        if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Fate>().GetRowOrDefault(fateId) is not { } fate)
+            return null;
+
+        return FieldOpEventTag(TagType.NotoriousMonster, fateId, fate.Name.ExtractText(), NotoriousMonsterName, DutyTypeIcon(EurekaContentType));
+    }
+
+    private static Tag? FieldOpEventTag(TagType type, uint gameId, string name, string typeName, uint iconId)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return null;
+
+        return new Tag
+        {
+            Type = type,
+            IsDefault = true,
+            GameId = gameId,
+            Name = name,
+            Description = string.Format(DutyDescriptionFormat, typeName, name),
+            IconType = iconId == 0 ? TagIconType.None : TagIconType.Game,
+            IconId = iconId,
+            Color = FieldOpEventUiColor,
+        };
+    }
 
     public static IEnumerable<Tag> Markers() =>
         Enum.GetValues<EncounterMarker>().Select(Marker).OfType<Tag>();

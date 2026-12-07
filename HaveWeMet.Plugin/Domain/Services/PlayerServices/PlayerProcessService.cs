@@ -18,6 +18,7 @@ public class PlayerProcessService
     private volatile bool IsProcessing;
     private readonly ReaderWriterLockSlim Locker = new ();
     private readonly HashSet<ulong> DeadContentIds = [];
+    private readonly Dictionary<ulong, uint> LastJobs = [];
     private bool WereYouDead;
 
     private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead);
@@ -110,9 +111,10 @@ public class PlayerProcessService
             RecordYourDeath(you.IsDead);
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             RecordDeaths(currentPlayers, objectPlayers);
+            RecordJobChanges(currentPlayers, objectPlayers);
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             AddNewPlayers(currentPlayers, FieldOpService.Admit(objectPlayers, fieldOp));
-            ServiceContext.FieldOpService.RecordEvent(objectPlayers, fieldOp);
+            ServiceContext.FieldOpService.RecordEvent(objectPlayers, fieldOp, you.JobId);
         }
         catch (Exception ex)
         {
@@ -128,8 +130,11 @@ public class PlayerProcessService
     {
         var justDied = areYouDead && !WereYouDead;
         WereYouDead = areYouDead;
-        if (justDied)
-            ServiceContext.EncounterService.AddYourDeath();
+        if (!justDied)
+            return;
+
+        ServiceContext.EncounterService.AddYourDeath();
+        ServiceContext.FieldOpService.RecordYourDeath();
     }
 
     private void RecordDeaths(List<Player> currentPlayers, List<PlayerData> objectPlayers)
@@ -146,8 +151,29 @@ public class PlayerProcessService
                 continue;
 
             var player = currentPlayers.FirstOrDefault(current => current.ContentId == objectPlayer.ContentId);
-            if (player != null)
-                SafeAction.Run(() => PlayerEncounterService.AddDeath(player), $"Failed to record a death for player {player.Id}.");
+            if (player == null)
+                continue;
+
+            SafeAction.Run(() => PlayerEncounterService.AddDeath(player), $"Failed to record a death for player {player.Id}.");
+            SafeAction.Run(() => ServiceContext.FieldOpService.RecordDeath(player.Id), $"Failed to record an event death for player {player.Id}.");
+        }
+    }
+
+    private void RecordJobChanges(List<Player> currentPlayers, List<PlayerData> objectPlayers)
+    {
+        foreach (var objectPlayer in objectPlayers)
+        {
+            var hadJob = LastJobs.TryGetValue(objectPlayer.ContentId, out var lastJob);
+            LastJobs[objectPlayer.ContentId] = objectPlayer.ClassJob;
+            if (!hadJob || lastJob == objectPlayer.ClassJob)
+                continue;
+
+            var player = currentPlayers.FirstOrDefault(current => current.ContentId == objectPlayer.ContentId);
+            if (player == null)
+                continue;
+
+            SafeAction.Run(() => PlayerEncounterService.AddJob(player, objectPlayer.ClassJob), $"Failed to record a job change for player {player.Id}.");
+            SafeAction.Run(() => ServiceContext.FieldOpService.RecordJob(player.Id, objectPlayer.ClassJob), $"Failed to record an event job change for player {player.Id}.");
         }
     }
 

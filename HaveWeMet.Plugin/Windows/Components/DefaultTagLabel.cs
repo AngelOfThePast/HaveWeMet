@@ -4,6 +4,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using Glasswork;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
 
@@ -17,7 +18,31 @@ public static class DefaultTagLabel
 
     public static void Job(uint jobId) => Draw(VisibleTag(TagType.Job, jobId), JobRoleData.CodeOf(jobId));
 
-    public static void Duty(uint territoryId, string fallbackName) => Draw(VisibleTag(TagType.Duty, territoryId), fallbackName);
+    public static void YourJobs(IReadOnlyList<uint> jobIds)
+    {
+        if (jobIds.Count == 0)
+            return;
+
+        PanelText.LabelCenteredOn(PanelLabels.YourJobs(jobIds.Count), RowHeight);
+        Jobs(jobIds);
+    }
+
+    public static void Jobs(IReadOnlyList<uint> jobIds)
+    {
+        var top = ImGui.GetCursorPosY();
+        for (var index = 0; index < jobIds.Count; index++)
+        {
+            if (index > 0)
+            {
+                ImGui.SameLine();
+                ImGui.SetCursorPosY(top);
+            }
+
+            Job(jobIds[index]);
+        }
+    }
+
+    public static void Duty(uint territoryId, string fallbackName) => Default(TagType.Duty, territoryId, fallbackName);
 
     public static bool HasVisibleMarkers(IReadOnlyList<uint> markerIds) => VisibleMarkers(markerIds).Any();
 
@@ -37,9 +62,34 @@ public static class DefaultTagLabel
     private static IEnumerable<Tag> VisibleMarkers(IReadOnlyList<uint> markerIds) =>
         markerIds.Select(markerId => VisibleTag(TagType.Marker, markerId)).OfType<Tag>();
 
-    public static void DutyHeading(uint territoryId, string fallbackName)
+    public static void Default(TagType type, uint gameId, string fallbackName) => Draw(VisibleTag(type, gameId), fallbackName);
+
+    public static void DutyHeading(uint territoryId, string fallbackName) => Heading(TagType.Duty, territoryId, fallbackName);
+
+    public static void Event(EncounterEvent encounterEvent, string fallbackName)
+    {
+        if (FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } tagType)
+            Default(tagType, encounterEvent.GameId, fallbackName);
+        else
+            Text(fallbackName);
+    }
+
+    public static void EventHeading(EncounterEvent encounterEvent, string fallbackName)
+    {
+        var tag = FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } tagType ? VisibleTag(tagType, encounterEvent.GameId) : null;
+        CenteredHeading(tag, fallbackName);
+    }
+
+    public static bool ClickableDuty(string id, uint territoryId, string fallbackName, string prefix)
     {
         var tag = VisibleTag(TagType.Duty, territoryId);
+        return tag == null ? GlassControls.Button($"{prefix}{fallbackName}") : TagPill.DrawClickable(id, tag, $"{prefix}{tag.Name}");
+    }
+
+    public static void Heading(TagType type, uint gameId, string fallbackName) => CenteredHeading(VisibleTag(type, gameId), fallbackName);
+
+    private static void CenteredHeading(Tag? tag, string fallbackName)
+    {
         var width = tag == null ? PanelText.HeadingWidth(fallbackName) : TagPill.Width(tag, PillSize.Heading);
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ((ImGui.GetContentRegionAvail().X - width) / 2f));
 

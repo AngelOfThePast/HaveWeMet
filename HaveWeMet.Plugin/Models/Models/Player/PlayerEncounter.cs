@@ -23,4 +23,8 @@ public class PlayerEncounter
     public int? Deaths { get; init; }
 
     public List<uint> MarkerIds { get; init; } = [];
+
+    public List<uint> JobIds { get; init; } = [];
+
+    public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }
