@@ -38,6 +38,7 @@ public class EncounterPageComponent
     private readonly TagIconPicker PartyIconPicker = new("##PartyIconPicker");
     private Encounter? OpenedEncounter;
     private string Title = string.Empty;
+    private string YourCharacterName = string.Empty;
     private bool IsHighEnd;
     private List<Participant> Participants = [];
     private uint PartyColorId;
@@ -53,6 +54,7 @@ public class EncounterPageComponent
     {
         OpenedEncounter = PlayerEncounterService.GetEncounter(encounterId);
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
+        YourCharacterName = CharacterName(OpenedEncounter?.YourContentId);
         Participants = LoadParticipants(encounterId);
         LoadPartyStyle();
     }
@@ -103,6 +105,9 @@ public class EncounterPageComponent
         DrawParticipants();
     }
 
+    private static string CharacterName(ulong? contentId) =>
+        contentId is { } id ? LocalPlayerService.GetLocalPlayer(id)?.Name ?? string.Empty : string.Empty;
+
     private static (string Title, bool IsHighEnd) DescribeLocation(Encounter? encounter)
     {
         if (encounter == null || !Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var location))
@@ -141,6 +146,9 @@ public class EncounterPageComponent
         PanelText.LabelValue(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
         PanelText.LabelValue(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
+        if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && YourCharacterName.Length > 0)
+            PanelText.LabelValue(PanelLabels.Character, YourCharacterName);
+
         DrawYourJobs(encounter.YourJobIds);
         if (encounter.YourDeaths is { } yourDeaths)
             PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());

@@ -19,6 +19,8 @@ public class PlayerProcessService
     private readonly ReaderWriterLockSlim Locker = new ();
     private readonly HashSet<ulong> DeadContentIds = [];
     private bool WereYouDead;
+
+    private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead);
     public event Action<Player, PlayerListFilter>? OnPlayerSelected;
     public event Action<Player>? OnCurrentPlayerAdded;
     public event Action<Player>? OnCurrentPlayerRemoved;
@@ -88,7 +90,8 @@ public class PlayerProcessService
             var you = Plugin.ObjectCollection.LocalPlayer;
             var yourJobId = you?.ClassJob.RowId ?? 0;
             var areYouDead = you?.IsDead ?? false;
-            Task.Run(() => ProcessPlayers(objectPlayers, yourJobId, areYouDead));
+            var yourContentId = you == null ? 0 : Plugin.PlayerState.ContentId;
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead)));
         }
         catch (Exception ex)
         {
@@ -97,12 +100,13 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, uint yourJobId, bool areYouDead)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you)
     {
         try
         {
-            ServiceContext.EncounterService.RecordYourJob(yourJobId);
-            RecordYourDeath(areYouDead);
+            ServiceContext.EncounterService.RecordYourCharacter(you.ContentId);
+            ServiceContext.EncounterService.RecordYourJob(you.JobId);
+            RecordYourDeath(you.IsDead);
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             RecordDeaths(currentPlayers, objectPlayers);
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);

@@ -28,6 +28,7 @@ public class WindowComponent : ConfigViewComponent
     private const string SearchHeading = "Search";
     private const string ListHeading = "List";
     private const string RowsHeading = "Rows";
+    private const string EncounterPageHeading = "Encounter page";
     private const string ClearedColorKey = "ClearedColor";
     private const int MinRecentLimit = 1;
     private const int MaxRecentLimit = 500;
@@ -252,6 +253,9 @@ public class WindowComponent : ConfigViewComponent
             DrawClearedColorRow();
             DrawClearedIconRow();
         }
+
+        using (SettingsSection.Begin(EncounterPageHeading))
+            DrawSettingToggle(SettingHelp.ShowYourCharacterLabel, Config.ShowYourCharacterOnEncounters, value => Config.ShowYourCharacterOnEncounters = value);
     }
 
     private void DrawExcludedDutyTypes()

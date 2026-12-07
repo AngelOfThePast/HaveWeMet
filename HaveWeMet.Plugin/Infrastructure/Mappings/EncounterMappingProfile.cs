@@ -21,7 +21,8 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.cleared, opt => opt.MapFrom(src => src.Cleared ? 1 : 0))
             .ForMember(dest => dest.your_jobs, opt => opt.MapFrom(src => string.Join(JobSeparator, src.YourJobIds)))
             .ForMember(dest => dest.wipes, opt => opt.MapFrom(src => src.Wipes))
-            .ForMember(dest => dest.your_deaths, opt => opt.MapFrom(src => src.YourDeaths));
+            .ForMember(dest => dest.your_deaths, opt => opt.MapFrom(src => src.YourDeaths))
+            .ForMember(dest => dest.your_content_id, opt => opt.MapFrom(src => (long?)src.YourContentId));
 
         CreateMap<EncounterDTO, Encounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -32,7 +33,8 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.Cleared, opt => opt.MapFrom(src => src.cleared != 0))
             .ForMember(dest => dest.YourJobIds, opt => opt.MapFrom(src => ParseJobIds(src.your_jobs)))
             .ForMember(dest => dest.Wipes, opt => opt.MapFrom(src => src.wipes))
-            .ForMember(dest => dest.YourDeaths, opt => opt.MapFrom(src => src.your_deaths));
+            .ForMember(dest => dest.YourDeaths, opt => opt.MapFrom(src => src.your_deaths))
+            .ForMember(dest => dest.YourContentId, opt => opt.MapFrom(src => (ulong?)src.your_content_id));
     }
 
     private static List<uint> ParseJobIds(string jobIds) =>

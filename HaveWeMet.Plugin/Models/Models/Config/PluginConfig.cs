@@ -45,6 +45,7 @@ public class PluginConfig : IPluginConfig
     public bool ShowEncounterCountInFilter { get; set; } = true;
 
     public bool ShowEncounterSearchBox { get; set; } = true;
+    public bool ShowYourCharacterOnEncounters { get; set; }
 
     public SearchType EncounterSearchType { get; set; } = SearchType.Contains;
 

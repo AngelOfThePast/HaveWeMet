@@ -132,6 +132,16 @@ public class EncounterService
         LogClear($"Marked encounter {CurrentEncounter.Id} (territory {CurrentEncounter.TerritoryTypeId}, {location.LocationType}) as cleared.");
     }
 
+    public void RecordYourCharacter(ulong contentId)
+    {
+        var encounter = CurrentEncounter;
+        if (contentId == 0 || encounter is not { SaveEncounter: true } || encounter.YourContentId != null)
+            return;
+
+        encounter.YourContentId = contentId;
+        UpdateEncounter(encounter);
+    }
+
     public void RecordYourJob(uint jobId)
     {
         var encounter = CurrentEncounter;
