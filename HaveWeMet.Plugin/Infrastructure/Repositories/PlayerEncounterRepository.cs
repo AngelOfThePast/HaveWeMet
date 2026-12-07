@@ -192,6 +192,21 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public bool SetMarkers(int id, IEnumerable<uint> markerIds)
+    {
+        try
+        {
+            const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
+            Connection.Execute(sql, new { id, marker_ids = IdListFormat.Join(markerIds) });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to set markers on player encounter {id}.");
+            return false;
+        }
+    }
+
     public int CreatePlayerEncounter(PlayerEncounter playerEncounter)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounter(): {playerEncounter.Id}");
@@ -199,9 +214,9 @@ public class PlayerEncounterRepository : BaseRepository
         SetCreateTimestamp(playerEncounterDTO);
         const string sql = @"
         INSERT INTO player_encounters
-        (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths)
+        (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths, marker_ids)
         VALUES
-        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths) RETURNING id";
+        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids) RETURNING id";
 
         var newId = Connection.ExecuteScalar<int>(sql, playerEncounterDTO);
         return newId;
@@ -250,9 +265,9 @@ public class PlayerEncounterRepository : BaseRepository
         {
             const string sql = @"
             INSERT INTO player_encounters
-            (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths)
+            (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths, marker_ids)
             VALUES
-            (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths)";
+            (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids)";
 
             var playerEncounterDTOs = playerEncounters.Select(Mapper.Map<PlayerEncounterDTO>).ToList();
 

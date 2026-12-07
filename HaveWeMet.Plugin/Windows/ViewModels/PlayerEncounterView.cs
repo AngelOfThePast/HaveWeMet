@@ -24,4 +24,6 @@ public class PlayerEncounterView
     public long CreatedAt { get; init; }
 
     public IReadOnlyList<uint> JobIds { get; init; } = [];
+
+    public IReadOnlyList<uint> MarkerIds { get; init; } = [];
 }

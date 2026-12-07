@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using Dalamud.Interface;
 using HaveWeMet.Data;
 using HaveWeMet.Models;
 
@@ -24,6 +26,8 @@ public static class DefaultTagCatalog
     private static readonly Vector4 CrafterGathererColor = new(0.8f, 0.65f, 0.3f, 1f);
     private static readonly Vector4 HighEndDutyColor = new(0.65f, 0.35f, 0.85f, 1f);
     private static readonly Vector4 DutyColor = new(0.3f, 0.6f, 0.7f, 1f);
+    private static readonly Vector4 LeftEarlyColor = new(0.9f, 0.55f, 0.2f, 1f);
+    private static readonly Vector4 FirstToLeaveColor = new(0.85f, 0.25f, 0.25f, 1f);
 
     public static IEnumerable<Tag> Jobs() =>
         Sheets.ClassJobs.Keys.Select(Job).OfType<Tag>();
@@ -64,7 +68,30 @@ public static class DefaultTagCatalog
     {
         TagType.Job => Job(gameId),
         TagType.Duty => Duty(gameId),
+        TagType.Marker => Marker((EncounterMarker)gameId),
         _ => null,
+    };
+
+    public static IEnumerable<Tag> Markers() =>
+        Enum.GetValues<EncounterMarker>().Select(Marker).OfType<Tag>();
+
+    public static Tag? Marker(EncounterMarker marker) => marker switch
+    {
+        EncounterMarker.LeftEarly => MarkerTag(marker, "Left early", "Left before the duty was completed.", FontAwesomeIcon.DoorOpen, LeftEarlyColor),
+        EncounterMarker.FirstToLeave => MarkerTag(marker, "First to leave", "First to leave a duty that was never completed.", FontAwesomeIcon.SignOutAlt, FirstToLeaveColor),
+        _ => null,
+    };
+
+    private static Tag MarkerTag(EncounterMarker marker, string name, string description, FontAwesomeIcon icon, Vector4 color) => new()
+    {
+        Type = TagType.Marker,
+        IsDefault = true,
+        GameId = (uint)marker,
+        Name = name,
+        Description = description,
+        IconType = TagIconType.FontAwesome,
+        IconId = (uint)icon,
+        Color = Sheets.FindClosestUiColor(color).Id,
     };
 
     public static Tag? Job(uint jobId)

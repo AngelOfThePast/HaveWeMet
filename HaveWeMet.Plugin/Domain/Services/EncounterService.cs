@@ -123,7 +123,27 @@ public class EncounterService
         UpdateEncounter(encounter);
     }
 
-    public void MarkCurrentEncounterCleared()
+    public void CompleteCurrentEncounter()
+    {
+        if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter)
+        {
+            encounter.IsCompleted = true;
+            PlayerEncounterService.MarkLeftEarly(encounter.Id);
+            PlayerEncounterService.EndPlayerEncounters(encounter.Id);
+        }
+
+        MarkCurrentEncounterCleared();
+    }
+
+    public void LeaveCurrentEncounter()
+    {
+        if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter && LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
+            PlayerEncounterService.MarkFirstToLeave(encounter.Id);
+
+        EndCurrentEncounter();
+    }
+
+    private void MarkCurrentEncounterCleared()
     {
         if (CurrentEncounter == null)
         {

@@ -252,6 +252,12 @@ public class PlayerDutyComponent : ViewComponent
         DefaultTagLabel.Job(encounter.JobId);
         if (ShowClears && encounter.Cleared)
             ClearedMark.DrawInPillRow();
+
+        if (DefaultTagLabel.HasVisibleMarkers(encounter.MarkerIds))
+        {
+            ImGui.SameLine();
+            DefaultTagLabel.Markers(encounter.MarkerIds);
+        }
     }
 
     private string MenuId(PlayerEncounterView encounter) => $"###EncounterPopup_{IdPrefix}_{encounter.Id}";

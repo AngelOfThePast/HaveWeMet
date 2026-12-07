@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
@@ -16,6 +18,24 @@ public static class DefaultTagLabel
     public static void Job(uint jobId) => Draw(VisibleTag(TagType.Job, jobId), JobRoleData.CodeOf(jobId));
 
     public static void Duty(uint territoryId, string fallbackName) => Draw(VisibleTag(TagType.Duty, territoryId), fallbackName);
+
+    public static bool HasVisibleMarkers(IReadOnlyList<uint> markerIds) => VisibleMarkers(markerIds).Any();
+
+    public static void Markers(IReadOnlyList<uint> markerIds)
+    {
+        var isFirst = true;
+        foreach (var tag in VisibleMarkers(markerIds))
+        {
+            if (!isFirst)
+                ImGui.SameLine();
+
+            TagPill.DrawStatic(tag);
+            isFirst = false;
+        }
+    }
+
+    private static IEnumerable<Tag> VisibleMarkers(IReadOnlyList<uint> markerIds) =>
+        markerIds.Select(markerId => VisibleTag(TagType.Marker, markerId)).OfType<Tag>();
 
     public static void DutyHeading(uint territoryId, string fallbackName)
     {

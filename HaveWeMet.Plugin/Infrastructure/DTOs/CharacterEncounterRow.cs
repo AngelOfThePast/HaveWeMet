@@ -14,5 +14,5 @@ public class CharacterEncounterRow
 
     public long last_played { get; set; }
 
-    public List<uint> JobIds => YourJobsFormat.Parse(your_jobs);
+    public List<uint> JobIds => IdListFormat.Parse(your_jobs);
 }

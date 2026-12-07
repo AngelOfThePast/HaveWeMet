@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using System.Collections.Generic;
@@ -68,7 +69,11 @@ public class PlayerEncounterService
 
         var playerEncounter = RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, encId);
         if (playerEncounter != null)
+        {
+            if (!encounter!.IsCompleted)
+                ReopenIfLeft(playerEncounter);
             return playerEncounter.Id;
+        }
 
         playerEncounter = new PlayerEncounter
         {
@@ -84,6 +89,71 @@ public class PlayerEncounterService
         PlayerTagService.AssignEncounterTags(player.Id, toadPlayer.ClassJob, location);
         ServiceContext.PlayerCacheService.UpdatePlayer(player);
         return playerEncounterId;
+    }
+
+    public static void MarkLeftEarly(int encounterId)
+    {
+        foreach (var playerEncounter in GetPlayerEncountersByEncounter(encounterId).Where(HasLeft))
+            AddMarker(playerEncounter, EncounterMarker.LeftEarly);
+    }
+
+    public static void MarkFirstToLeave(int encounterId)
+    {
+        var firstToLeave = GetPlayerEncountersByEncounter(encounterId)
+            .Where(HasLeft)
+            .MinBy(playerEncounter => playerEncounter.Ended);
+        if (firstToLeave != null)
+            AddMarker(firstToLeave, EncounterMarker.FirstToLeave);
+    }
+
+    public static void ToggleMarker(int encounterId, int playerId, EncounterMarker marker)
+    {
+        var playerEncounters = GetPlayerEncountersByEncounter(encounterId);
+        var target = playerEncounters.FirstOrDefault(playerEncounter => playerEncounter.PlayerId == playerId);
+        if (target == null)
+            return;
+
+        if (HasMarker(target, marker))
+        {
+            RemoveMarker(target, marker);
+            return;
+        }
+
+        if (IsOnePerEncounter(marker))
+        {
+            foreach (var other in playerEncounters.Where(playerEncounter => playerEncounter != target))
+                RemoveMarker(other, marker);
+        }
+
+        AddMarker(target, marker);
+    }
+
+    private static bool IsOnePerEncounter(EncounterMarker marker) => marker == EncounterMarker.FirstToLeave;
+
+    private static bool HasMarker(PlayerEncounter playerEncounter, EncounterMarker marker) =>
+        playerEncounter.MarkerIds.Contains((uint)marker);
+
+    private static void RemoveMarker(PlayerEncounter playerEncounter, EncounterMarker marker)
+    {
+        if (HasMarker(playerEncounter, marker))
+            RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, playerEncounter.MarkerIds.Where(markerId => markerId != (uint)marker));
+    }
+
+    private static void AddMarker(PlayerEncounter playerEncounter, EncounterMarker marker)
+    {
+        if (!HasMarker(playerEncounter, marker))
+            RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, playerEncounter.MarkerIds.Append((uint)marker));
+    }
+
+    private static bool HasLeft(PlayerEncounter playerEncounter) => playerEncounter.Ended != 0;
+
+    private static void ReopenIfLeft(PlayerEncounter playerEncounter)
+    {
+        if (!HasLeft(playerEncounter))
+            return;
+
+        playerEncounter.Ended = 0;
+        RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(playerEncounter);
     }
 
     public static void AddDeath(Player player)
@@ -109,6 +179,9 @@ public class PlayerEncounterService
         var ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         foreach (var playerEncounter in playerEncounters)
         {
+            if (HasLeft(playerEncounter))
+                continue;
+
             playerEncounter.Ended = ended;
             RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(playerEncounter);
         }
@@ -136,7 +209,7 @@ public class PlayerEncounterService
         }
 
         var pEnc = RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, encounter.Id);
-        if (pEnc == null)
+        if (pEnc == null || HasLeft(pEnc))
             return;
 
         pEnc.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

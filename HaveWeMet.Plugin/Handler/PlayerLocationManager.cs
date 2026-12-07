@@ -85,10 +85,10 @@ public class PlayerLocationManager
 
     private void OnDutyCompleted(IDutyStateEventArgs args)
     {
-        SafeAction.Run(MarkClearUnlessReplay, "Failed to record duty clear.");
+        SafeAction.Run(CompleteUnlessReplay, "Failed to record duty clear.");
     }
 
-    private static void MarkClearUnlessReplay()
+    private static void CompleteUnlessReplay()
     {
         Plugin.PluginLog.Information("[Clears] DutyCompleted event received from Dalamud.");
 
@@ -98,7 +98,7 @@ public class PlayerLocationManager
             return;
         }
 
-        ServiceContext.EncounterService.MarkCurrentEncounterCleared();
+        ServiceContext.EncounterService.CompleteCurrentEncounter();
     }
 
     private void OnDutyWiped(IDutyStateEventArgs args)

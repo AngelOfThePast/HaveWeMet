@@ -35,8 +35,9 @@ public class TagComponent : ConfigViewComponent
     private static readonly TagSection CustomSection = new(TagType.Custom, "Your Tags", "Tags you made and add to players yourself.");
     private static readonly TagSection JobSection = new(TagType.Job, "Jobs", "Added when you see a player on a job.");
     private static readonly TagSection DutySection = new(TagType.Duty, "Duties", "Added when you are in a duty with a player.");
-    private static readonly TagSection[] DefaultSections = [JobSection, DutySection];
-    private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection];
+    private static readonly TagSection MarkerSection = new(TagType.Marker, "Markers", "Shown on a player's encounter when something happens, like leaving early.");
+    private static readonly TagSection[] DefaultSections = [JobSection, DutySection, MarkerSection];
+    private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, MarkerSection];
 
     private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, string.Empty, MaxNameLength);
     private readonly PillTabs Tabs = new("TagTabs");
