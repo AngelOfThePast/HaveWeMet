@@ -15,6 +15,7 @@ using HaveWeMet.Handler;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows;
+using KamiToolKit;
 
 namespace HaveWeMet;
 
@@ -80,6 +81,7 @@ public class Plugin : IDalamudPlugin
     }
 
     private HaveWeMetProvider? HaveWeMetProvider { get; set; }
+    private PartyFinderButton? PartyFinderButton { get; set; }
 
     public void Dispose()
     {
@@ -95,6 +97,8 @@ public class Plugin : IDalamudPlugin
         DisposePart(ServiceContext.Dispose, nameof(ServiceContext));
         DisposePart(RepositoryContext.Dispose, nameof(RepositoryContext));
         DisposePart(() => PlayerLocationManager.Dispose(), nameof(PlayerLocationManager));
+        DisposePart(() => PartyFinderButton?.Dispose(), nameof(PartyFinderButton));
+        DisposePart(KamiToolKitLibrary.Dispose, nameof(KamiToolKitLibrary));
         DisposePart(() => PartyFinderWatcher.Dispose(), nameof(PartyFinderWatcher));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
@@ -144,7 +148,7 @@ public class Plugin : IDalamudPlugin
         }
     }
 
-    private void RunPostStartup() => Task.Run(() =>
+    private void RunPostStartup() => Task.Run(async () =>
     {
         PluginLog.Verbose("Entering Plugin.RunPostStartup()");
         EncounterService.EnsureNoOpenEncounters();
@@ -161,5 +165,8 @@ public class Plugin : IDalamudPlugin
         SocialListHandler.Start();
         ServiceContext.PlayerProcessService.Start();
         HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());
+        await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Have We Met?");
+        PartyFinderButton = new PartyFinderButton();
+        await PartyFinderButton.EnableAsync();
     });
 }

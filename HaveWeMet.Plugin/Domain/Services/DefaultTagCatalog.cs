@@ -12,8 +12,6 @@ public static class DefaultTagCatalog
     private const uint JobIconBase = 62100;
     private const byte TankRole = 1;
     private const byte HealerRole = 4;
-    private const string LegacyJobDescriptionFormat = "You have seen this player as a {0}.";
-    private const string LegacyDutyDescriptionFormat = "You have been in {0} with this player.";
     private const string DutyDescriptionFormat = "{0}: {1}";
     private const string HighEndPrefix = "High-end ";
     private const string GenericDutyTypeName = "Duty";
@@ -107,16 +105,6 @@ public static class DefaultTagCatalog
             Color = Sheets.FindClosestUiColor(location.LocationType == LocationType.HighEndContent ? HighEndDutyColor : DutyColor).Id,
         };
     }
-
-    // TODO: remove once every saved default tag has been given its new description.
-    public static bool HasLegacyDescription(Tag tag) => tag.Type switch
-    {
-        TagType.Job => Sheets.ClassJobs.TryGetValue(tag.GameId, out var job)
-                       && tag.Description == string.Format(LegacyJobDescriptionFormat, TitleCase(job.Name)),
-        TagType.Duty => Sheets.Locations.TryGetValue(tag.GameId, out var location)
-                        && tag.Description == string.Format(LegacyDutyDescriptionFormat, location.ContentName),
-        _ => false,
-    };
 
     private static string DutyDescription(LocationData location, string dutyName)
     {

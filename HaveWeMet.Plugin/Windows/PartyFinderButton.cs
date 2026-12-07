@@ -1,49 +1,96 @@
+using System;
 using System.Numerics;
-using Dalamud.Bindings.ImGui;
+using System.Threading.Tasks;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using HaveWeMet.Domain;
 using HaveWeMet.Handler;
+using KamiToolKit.Core.Enums;
+using KamiToolKit.Services.Controllers;
+using KamiToolKit.UI.Nodes.Components;
 
 namespace HaveWeMet.Windows;
 
-public static class PartyFinderButton
+public sealed unsafe class PartyFinderButton : IDisposable
 {
     private const string ListingWindowName = "LookingForGroupDetail";
-    private const string ButtonWindowId = "###HaveWeMetPartyFinderButton";
     private const string ButtonLabel = "Have we met?";
-    private const float BottomClearance = 56f;
-    private const float BackButtonCenterAcrossWindow = 0.80f;
+    private const string ButtonTooltip = "Show the players in this listing that you've met.";
+    private const uint ButtonNodeId = 100_000;
+    private const float GapAboveBackButton = 16f;
+    private const int FirstComponentNodeType = 1000;
 
-    private const ImGuiWindowFlags WindowFlags =
-        ImGuiWindowFlags.NoDecoration |
-        ImGuiWindowFlags.NoMove |
-        ImGuiWindowFlags.NoBackground |
-        ImGuiWindowFlags.NoSavedSettings |
-        ImGuiWindowFlags.NoFocusOnAppearing |
-        ImGuiWindowFlags.AlwaysAutoResize;
+    private readonly AddonController<AtkUnitBase> listingWindow;
+    private TextButtonNode? button;
 
-    public static unsafe void Draw()
+    public PartyFinderButton()
     {
-        if (!ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton)
+        listingWindow = new AddonController<AtkUnitBase>
+        {
+            AddonName = ListingWindowName,
+            OnUpdate = ShowOrAttach,
+            OnFinalize = _ => DetachButton(),
+        };
+    }
+
+    public Task EnableAsync() => listingWindow.EnableAsync();
+
+    private void ShowOrAttach(AtkUnitBase* window)
+    {
+        if (button == null)
+            AttachButton(window);
+
+        if (button != null)
+            button.IsVisible = ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton;
+    }
+
+    private void AttachButton(AtkUnitBase* window)
+    {
+        var back = FindBackButton(window);
+        if (back == null)
             return;
 
-        if (!Plugin.PartyFinderWatcher.IsViewingListing)
-            return;
+        var backNode = (AtkResNode*)back;
+        button = new TextButtonNode
+        {
+            NodeId = ButtonNodeId,
+            String = ButtonLabel,
+            TextTooltip = ButtonTooltip,
+            Size = new Vector2(backNode->Width, backNode->Height),
+            Position = new Vector2(backNode->X, backNode->Y - backNode->Height - GapAboveBackButton),
+        };
+        button.OnClick = GuiController.ShowPartyFinderPlayers;
+        button.AttachNode(back, NodePosition.AfterTarget);
+    }
 
-        var listingWindow = Plugin.GameGui.GetAddonByName<AtkUnitBase>(ListingWindowName);
-        if (listingWindow == null || !listingWindow->IsVisible)
-            return;
+    private void DetachButton()
+    {
+        button?.Dispose();
+        button = null;
+    }
 
-        var scale = listingWindow->Scale;
-        var aboveBackButton = new Vector2(
-            listingWindow->X + (listingWindow->GetScaledWidth(true) * BackButtonCenterAcrossWindow),
-            listingWindow->Y + listingWindow->GetScaledHeight(true) - (BottomClearance * scale));
+    private static AtkComponentNode* FindBackButton(AtkUnitBase* window)
+    {
+        AtkResNode* back = null;
+        for (var i = 0; i < window->UldManager.NodeListCount; i++)
+        {
+            var node = window->UldManager.NodeList[i];
+            if (IsVisibleButton(node) && (back == null || IsFurtherDownRight(node, back)))
+                back = node;
+        }
 
-        ImGui.SetNextWindowPos(aboveBackButton, ImGuiCond.Always, new Vector2(0.5f, 1));
-        // TODO: match the width and font of the game's own Back button.
-        if (ImGui.Begin(ButtonWindowId, WindowFlags) && ImGui.Button(ButtonLabel))
-            GuiController.ShowPartyFinderPlayers();
+        return (AtkComponentNode*)back;
+    }
 
-        ImGui.End();
+    private static bool IsVisibleButton(AtkResNode* node) =>
+        node != null && node->IsVisible() && (int)node->Type >= FirstComponentNodeType &&
+        ((AtkComponentNode*)node)->GetAsAtkComponentButton() != null;
+
+    private static bool IsFurtherDownRight(AtkResNode* node, AtkResNode* current) =>
+        node->ScreenY > current->ScreenY || (node->ScreenY == current->ScreenY && node->ScreenX > current->ScreenX);
+
+    public void Dispose()
+    {
+        listingWindow.Dispose();
+        DetachButton();
     }
 }

@@ -2,7 +2,7 @@
 
 One list of everything left to do, roughly in priority order. Code TODOs are listed here too, with the file they live in.
 
-1. **Party Finder button.** Match the width and font of the game's own Back button (TODO in `PartyFinderButton.cs`).
+1. **Show yourself in an encounter's party.** The party list skips you, so an 8-player duty reads "Players (7)". Encounters store nothing about you yet, so record which of your characters was there and your job on new encounters; older encounters can show you without a job.
 2. **Wipes and deaths in encounters.** The encounter page shows a hard-coded "Wipes: 0" (TODO in `EncounterPageComponent.cs`). Track wipes per encounter and deaths per player.
 3. **Group and tag players from an encounter.** Build on the party display settings on the encounter page.
 4. **Expand how encounters work.**
