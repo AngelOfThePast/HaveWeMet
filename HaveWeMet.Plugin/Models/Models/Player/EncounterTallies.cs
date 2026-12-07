@@ -10,6 +10,9 @@ public class EncounterTallies
 {
     public Dictionary<uint, SeenTally> Jobs { get; } = [];
     public Dictionary<uint, SeenTally> DutyTypes { get; } = [];
+    public Dictionary<uint, SeenTally> FieldOpJobs { get; } = [];
+
+    public Dictionary<uint, SeenTally> JobsForIcons => Jobs.Values.Any(tally => tally.Count > 0) ? Jobs : FieldOpJobs;
 
     public static void Add(Dictionary<uint, SeenTally> tallies, uint key, int count, long lastSeen)
     {

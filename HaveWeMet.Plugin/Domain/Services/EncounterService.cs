@@ -46,18 +46,28 @@ public class EncounterService
             .Where(row => LocationTypeExtension.IsDutyTerritory((uint)row.territory_type_id))
             .ToList();
 
-    public static Dictionary<ulong, int> GetDutyCountsByCharacter() =>
-        GetCharacterDutyRows()
-            .GroupBy(row => (ulong)row.content_id)
-            .ToDictionary(group => group.Key, group => group.Sum(row => row.count));
+    public static Dictionary<ulong, int> GetDutyCountsByCharacter()
+    {
+        var raidCounts = RepositoryContext.EncounterEventRepository.GetEventCountsByCharacter(EncounterEventType.FieldOpRaid);
+        return GetCharacterDutyRows()
+            .Select(row => (ContentId: (ulong)row.content_id, Count: row.count))
+            .Concat(raidCounts.Select(raid => (ContentId: raid.Key, Count: raid.Value)))
+            .GroupBy(row => row.ContentId)
+            .ToDictionary(group => group.Key, group => group.Sum(row => row.Count));
+    }
 
-    public static List<(int PlayerId, int Encounters)> GetMostPlayedWith(ulong contentId) =>
-        RepositoryContext.EncounterRepository.GetCharacterPartnerRows(contentId)
+    public static List<(int PlayerId, int Encounters)> GetMostPlayedWith(ulong contentId)
+    {
+        var raidCounts = RepositoryContext.EncounterEventRepository.GetEventCountsByPlayer(EncounterEventType.FieldOpRaid, contentId);
+        return RepositoryContext.EncounterRepository.GetCharacterPartnerRows(contentId)
             .Where(row => LocationTypeExtension.IsDutyTerritory((uint)row.territory_type_id))
-            .GroupBy(row => row.player_id)
-            .Select(group => (PlayerId: group.Key, Encounters: group.Sum(row => row.count)))
+            .Select(row => (PlayerId: row.player_id, Count: row.count))
+            .Concat(raidCounts.Select(raid => (PlayerId: raid.Key, Count: raid.Value)))
+            .GroupBy(row => row.PlayerId)
+            .Select(group => (PlayerId: group.Key, Encounters: group.Sum(row => row.Count)))
             .OrderByDescending(partner => partner.Encounters)
             .ToList();
+    }
 
     public static List<Encounter> GetEncountersForCharacter(ulong contentId) =>
         RepositoryContext.EncounterRepository.GetEncountersForCharacter(contentId);

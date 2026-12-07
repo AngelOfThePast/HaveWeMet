@@ -33,6 +33,7 @@ public interface IMainPresenter
     void OpenPlayerFromEncounter(Player player);
     void OpenEncounter(int encounterId);
     void OpenEncounterFromPlayer(int encounterId);
+    void OpenEventFromPlayer(EncounterEvent encounterEvent);
     bool CanReturnToPlayer { get; }
     bool CanReturnToEncounter { get; }
     void ReturnToPlayer();

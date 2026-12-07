@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using HaveWeMet.Data;
+using HaveWeMet.Models;
 
 namespace HaveWeMet.Windows.ViewModels;
 
@@ -28,4 +29,8 @@ public class PlayerEncounterView
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 
     public IReadOnlyList<uint> MarkerIds { get; init; } = [];
+
+    public EncounterEvent? Raid { get; init; }
+
+    public uint RaidGameId => Raid?.GameId ?? 0;
 }

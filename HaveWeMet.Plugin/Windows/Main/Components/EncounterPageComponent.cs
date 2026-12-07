@@ -144,7 +144,7 @@ public class EncounterPageComponent
             ReturnToVisit();
     }
 
-    private void OpenEvent(EncounterEvent encounterEvent)
+    public void OpenEvent(EncounterEvent encounterEvent)
     {
         OpenedEvent = encounterEvent;
         OpenedEventName = FieldOpEvents.Name(encounterEvent);

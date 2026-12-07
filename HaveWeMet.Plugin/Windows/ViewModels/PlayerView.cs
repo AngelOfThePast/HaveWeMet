@@ -83,6 +83,8 @@ public class PlayerView
 
     public List<PlayerEncounterView> Encounters { get; set; } = [];
 
+    public List<PlayerEncounterView> FieldOpRaids { get; set; } = [];
+
     public List<PlayerNameWorldHistoryView> PlayerNameWorldHistories { get; set; } = [];
 
     public List<PlayerCustomizeHistoryView> PlayerCustomizeHistories { get; set; } = [];

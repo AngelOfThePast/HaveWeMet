@@ -21,7 +21,7 @@ public class PlayerDutyComponent : ViewComponent
 {
     private const float CategorySpacing = 4f;
 
-    private readonly record struct DutySummary(uint TerritoryId, string Name, DutyCategory Category, int Seen, int Clears);
+    private readonly record struct DutySummary(uint TerritoryId, uint RaidGameId, string Name, DutyCategory Category, int Seen, int Clears);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
@@ -33,6 +33,7 @@ public class PlayerDutyComponent : ViewComponent
     private const float AgoOffset = 150f;
     private const float DurationOffset = 260f;
     private const float JobOffset = 340f;
+    private static readonly TagType RaidTagType = FieldOpEvents.TagTypeOf(EncounterEventType.FieldOpRaid)!.Value;
 
     private readonly IMainPresenter Presenter;
     private readonly bool IsHighEnd;
@@ -91,18 +92,40 @@ public class PlayerDutyComponent : ViewComponent
 
     private void SummarizeDuties(PlayerView player)
     {
-        if (SummarizedEncounterCount == player.Encounters.Count)
+        var rowCount = player.Encounters.Count + player.FieldOpRaids.Count;
+        if (SummarizedEncounterCount == rowCount)
             return;
 
-        SummarizedEncounterCount = player.Encounters.Count;
-        Summaries = player.Encounters
+        SummarizedEncounterCount = rowCount;
+        Summaries = DutyRows(player)
             .Where(encounter => encounter.LocationType == DutyType)
-            .GroupBy(encounter => encounter.TerritoryTypeId)
-            .Select(group => new DutySummary(group.Key, group.First().LocationName, DutyCategories.Of(group.Key), group.Count(), group.Count(encounter => encounter.Cleared)))
+            .GroupBy(encounter => (encounter.TerritoryTypeId, encounter.RaidGameId))
+            .Select(group => new DutySummary(group.Key.TerritoryTypeId, group.Key.RaidGameId, group.First().LocationName, CategoryOf(group.Key.TerritoryTypeId, group.Key.RaidGameId), group.Count(), group.Count(encounter => encounter.Cleared)))
             .OrderBy(summary => summary.Category)
             .ThenByDescending(summary => summary.Seen)
             .ThenBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    private static IEnumerable<PlayerEncounterView> DutyRows(PlayerView player) => player.Encounters.Concat(player.FieldOpRaids);
+
+    private static DutyCategory CategoryOf(uint territoryId, uint raidGameId) =>
+        raidGameId != 0 ? DutyCategory.FieldOperationRaid : DutyCategories.Of(territoryId);
+
+    private static void DrawDutyPill(DutySummary summary)
+    {
+        if (summary.RaidGameId == 0)
+            DefaultTagLabel.Duty(summary.TerritoryId, summary.Name);
+        else
+            DefaultTagLabel.Default(RaidTagType, summary.RaidGameId, summary.Name);
+    }
+
+    private static void DrawDutyHeading(DutySummary summary)
+    {
+        if (summary.RaidGameId == 0)
+            DefaultTagLabel.DutyHeading(summary.TerritoryId, summary.Name);
+        else
+            DefaultTagLabel.Heading(RaidTagType, summary.RaidGameId, summary.Name);
     }
 
     private void DrawDutyList()
@@ -166,7 +189,7 @@ public class PlayerDutyComponent : ViewComponent
         if (DefaultTagLabel.Row($"###DutyRow_{IdPrefix}_{index}"))
             OpenedDuty = summary;
 
-        DefaultTagLabel.Duty(summary.TerritoryId, summary.Name);
+        DrawDutyPill(summary);
         ImGui.SameLine(columns.SeenX);
         DefaultTagLabel.Text(summary.Seen.ToString());
 
@@ -194,7 +217,7 @@ public class PlayerDutyComponent : ViewComponent
         if (OpenedDuty is not { } duty)
             return;
 
-        DefaultTagLabel.DutyHeading(duty.TerritoryId, duty.Name);
+        DrawDutyHeading(duty);
 
         var encounters = EncountersInOpenedDuty(player);
         PanelText.SectionBreak();
@@ -205,8 +228,8 @@ public class PlayerDutyComponent : ViewComponent
         DrawEncounterRows(player, encounters);
     }
 
-    private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player) => player.Encounters
-        .Where(encounter => encounter.LocationType == DutyType && encounter.TerritoryTypeId == OpenedDuty?.TerritoryId)
+    private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player) => DutyRows(player)
+        .Where(encounter => encounter.LocationType == DutyType && encounter.TerritoryTypeId == OpenedDuty?.TerritoryId && encounter.RaidGameId == OpenedDuty?.RaidGameId)
         .OrderByDescending(encounter => encounter.CreatedAt)
         .ToList();
 
@@ -236,7 +259,8 @@ public class PlayerDutyComponent : ViewComponent
         foreach (var encounter in encounters)
         {
             DrawEncounterRow(encounter);
-            DrawEncounterMenu(player, encounter, encounter.EncounterId == inProgressEncounterId);
+            if (encounter.Raid == null)
+                DrawEncounterMenu(player, encounter, encounter.EncounterId == inProgressEncounterId);
         }
     }
 
@@ -244,10 +268,11 @@ public class PlayerDutyComponent : ViewComponent
     {
         using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, ShowClears && encounter.Cleared);
 
-        if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.Id}"))
-            Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
+        if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
+            OpenRow(encounter);
 
-        GlassMenu.OpenOnRightClick(MenuId(encounter));
+        if (encounter.Raid == null)
+            GlassMenu.OpenOnRightClick(MenuId(encounter));
 
         DefaultTagLabel.Text(EncounterFormat.LocalTime(encounter.CreatedAt));
         ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
@@ -264,6 +289,14 @@ public class PlayerDutyComponent : ViewComponent
             ImGui.SameLine();
             DefaultTagLabel.Markers(encounter.MarkerIds);
         }
+    }
+
+    private void OpenRow(PlayerEncounterView encounter)
+    {
+        if (encounter.Raid is { } raid)
+            Presenter.OpenEventFromPlayer(raid);
+        else
+            Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
     }
 
     private string MenuId(PlayerEncounterView encounter) => $"###EncounterPopup_{IdPrefix}_{encounter.Id}";
@@ -320,8 +353,11 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DeleteForEveryone(PlayerView player, PlayerEncounterView encounter)
     {
-        if (PlayerEncounterService.DeleteEncounterForEveryone(encounter.EncounterId))
-            RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
+        if (!PlayerEncounterService.DeleteEncounterForEveryone(encounter.EncounterId))
+            return;
+
+        player.FieldOpRaids.RemoveAll(raid => raid.EncounterId == encounter.EncounterId);
+        RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
     }
 
     private void RemoveFromView(PlayerView player, Predicate<PlayerEncounterView> isDeleted)
