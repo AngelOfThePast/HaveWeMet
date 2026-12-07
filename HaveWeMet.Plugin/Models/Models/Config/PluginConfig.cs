@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dalamud.Interface;
 using Newtonsoft.Json;
 using HaveWeMet.Data;
@@ -122,11 +123,9 @@ public class PluginConfig : IPluginConfig
         AddEncounters = true,
     };
 
-    public TrackingLocationConfig HighEndContent { get; set; } = new()
-    {
-        AddPlayers = true,
-        AddEncounters = true,
-    };
+    public Dictionary<DutyCategory, DutySettingsLayer> DutyTypeSettings { get; set; } = [];
+
+    public Dictionary<uint, DutySettingsLayer> DutySettings { get; set; } = [];
 
     public FieldOpTrackingConfig FieldOps { get; set; } = new();
 
@@ -154,19 +153,11 @@ public class PluginConfig : IPluginConfig
 
     public NoCategoryPlacement NoCategoryPlacement { get; set; } = NoCategoryPlacement.Bottom;
 
-    public TrackingLocationConfig GetTrackingLocationConfig(LocationType locType) => locType switch
-    {
-        LocationType.Overworld => Overworld,
-        LocationType.Content => Content,
-        LocationType.HighEndContent => HighEndContent,
-        LocationType.None => throw new ArgumentException($"Unsupported location type: {locType}"),
-        _ => throw new ArgumentException($"Unsupported location type: {locType}"),
-    };
-
     public void ClearCategoryIds(int categoryId)
     {
         Overworld.DefaultCategoryIds.Remove(categoryId);
         Content.DefaultCategoryIds.Remove(categoryId);
-        HighEndContent.DefaultCategoryIds.Remove(categoryId);
+        foreach (var layer in DutyTypeSettings.Values.Concat(DutySettings.Values))
+            layer.DefaultCategoryIds?.Remove(categoryId);
     }
 }

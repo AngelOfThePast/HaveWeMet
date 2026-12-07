@@ -95,8 +95,9 @@ public class EncounterService
         Plugin.PluginLog.Verbose($"Entering EncounterService.StartCurrentEncounter(): {location.TerritoryId}");
         var loc = Sheets.Locations[location.TerritoryId];
 
-        var isFieldOp = DutyCategories.Of(location.TerritoryId) == DutyCategory.FieldOperation;
-        var trackDeaths = isFieldOp ? FieldOpConfig.TrackDeaths : ShouldTrackDeaths(loc);
+        var isFieldOp = DutyCategories.IsFieldOpVisit(location.TerritoryId);
+        var settings = DutySettings.For(loc);
+        var trackDeaths = isFieldOp ? FieldOpConfig.TrackDeaths : settings.TrackDeaths;
         CreateEncounter(new Encounter { TerritoryTypeId = location.TerritoryId, Wipes = 0, YourDeaths = trackDeaths ? 0 : null });
         CurrentEncounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
         if (CurrentEncounter == null)
@@ -105,10 +106,11 @@ public class EncounterService
             return;
         }
 
-        CurrentEncounter.DefaultCategoryIds = CategoryService.GetDefaultCategoryIds(loc);
+        CurrentEncounter.DefaultCategoryIds = settings.DefaultGroupIds.ToList();
+        CurrentEncounter.DefaultGroupSource = settings.DefaultGroupSource;
         CurrentEncounter.IsFieldOp = isFieldOp;
-        CurrentEncounter.SaveEncounter = CurrentEncounter.IsFieldOp ? TracksFieldOps() : ShouldSaveEncounter(loc);
-        CurrentEncounter.SavePlayers = CurrentEncounter.IsFieldOp ? TracksFieldOps() : ShouldSavePlayers(loc);
+        CurrentEncounter.SaveEncounter = isFieldOp ? TracksFieldOps() : settings.AddEncounters;
+        CurrentEncounter.SavePlayers = isFieldOp ? TracksFieldOps() : settings.AddPlayers;
         CurrentEncounter.TrackDeaths = trackDeaths;
     }
 
@@ -121,9 +123,6 @@ public class EncounterService
         encounter.YourDeaths = (encounter.YourDeaths ?? 0) + 1;
         UpdateEncounter(encounter);
     }
-
-    private static bool ShouldTrackDeaths(LocationData loc) =>
-        ServiceContext.ConfigService.GetConfig().GetTrackingLocationConfig(loc.LocationType).TrackDeaths;
 
     public void RecordWipe()
     {
@@ -177,9 +176,9 @@ public class EncounterService
             return;
         }
 
-        if (!TracksClears(location.LocationType))
+        if (!TracksClears(location))
         {
-            LogClear($"Duty completed; territory {CurrentEncounter.TerritoryTypeId} is type {location.LocationType}, which is not tracked (Track Clears off for regular duties?).");
+            LogClear($"Duty completed; territory {CurrentEncounter.TerritoryTypeId} has Track Clears off in its duty settings.");
             return;
         }
 
@@ -208,9 +207,8 @@ public class EncounterService
         UpdateEncounter(encounter);
     }
 
-    private static bool TracksClears(LocationType locationType) =>
-        locationType == LocationType.HighEndContent ||
-        (locationType == LocationType.Content && ServiceContext.ConfigService.GetConfig().Content.TrackClears);
+    private static bool TracksClears(LocationData location) =>
+        location.LocationType.IsDuty() && DutySettings.For(location).TrackClears;
 
     private static void LogClear(string message) => Plugin.PluginLog.Information($"[Clears] {message}");
 
@@ -248,20 +246,6 @@ public class EncounterService
     private static FieldOpTrackingConfig FieldOpConfig => ServiceContext.ConfigService.GetConfig().FieldOps;
 
     private static bool TracksFieldOps() => FieldOpConfig.Tracking != FieldOpTracking.DontTrack;
-
-    private static bool ShouldSaveEncounter(LocationData loc)
-    {
-        Plugin.PluginLog.Verbose($"Entering EncounterService.ShouldSaveEncounter(): {loc.LocationType}");
-        var config = ServiceContext.ConfigService.GetConfig().GetTrackingLocationConfig(loc.LocationType);
-        return config.AddEncounters;
-    }
-
-    private static bool ShouldSavePlayers(LocationData loc)
-    {
-        Plugin.PluginLog.Verbose($"Entering EncounterService.ShouldSavePlayers(): {loc.LocationType}");
-        var config = ServiceContext.ConfigService.GetConfig().GetTrackingLocationConfig(loc.LocationType);
-        return config.AddPlayers;
-    }
 
     private List<Encounter> GetEncountersForDeletion()
     {

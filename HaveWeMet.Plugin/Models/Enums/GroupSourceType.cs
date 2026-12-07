@@ -6,4 +6,6 @@ public enum GroupSourceType
     LocationDefault = 1,
     SocialListDefault = 2,
     SocialListSync = 3,
+    DutyTypeDefault = 4,
+    DutyDefault = 5,
 }

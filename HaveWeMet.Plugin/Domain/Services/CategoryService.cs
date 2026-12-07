@@ -23,13 +23,6 @@ public class CategoryService : CacheService<Category>
         ReloadCategoryCache();
     }
 
-    public static List<int> GetDefaultCategoryIds(LocationData loc)
-    {
-        Plugin.PluginLog.Verbose($"Entering CategoryService.GetDefaultCategoryIds(): {loc.LocationType}");
-        var config = ServiceContext.ConfigService.GetConfig().GetTrackingLocationConfig(loc.LocationType);
-        return config.DefaultCategoryIds.ToList();
-    }
-
     public Category? GetCategory(int id) =>
         Cache.Values.FirstOrDefault(cat => cat.Id == id);
 
@@ -263,6 +256,7 @@ public class CategoryService : CacheService<Category>
         RepositoryContext.CategoryRepository.DeleteCategory(category.Id);
         var config = ServiceContext.ConfigService.GetConfig();
         config.ClearCategoryIds(category.Id);
+        DutySettings.Prune();
         ServiceContext.ConfigService.SaveConfig(config);
         Cache.TryRemove(category.Id, out _);
         ServiceContext.CategoryService.RefreshCategories();

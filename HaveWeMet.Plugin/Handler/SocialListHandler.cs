@@ -137,7 +137,7 @@ public unsafe class SocialListHandler
 
     private static Hook<T> CreateHook<T>(void* address, T detour) where T : Delegate
     {
-        var hook = Plugin.HookManager.HookFromAddress(address, detour, IGameInteropProvider.HookBackend.MinHook);
+        var hook = Plugin.HookManager.HookFromAddress(address, detour, IGameInteropProvider.HookBackend.Automatic);
         hook.Enable();
         return hook;
     }

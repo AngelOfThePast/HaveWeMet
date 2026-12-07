@@ -3,7 +3,12 @@
 One list of everything left to do, roughly in priority order. Code TODOs are listed here too, with the file they live in.
 
 1. **Expand how encounters work.**
-   - Encounter-specific settings.
+   - Encounter-specific settings, built:
+     - The Duties and High-End tabs are merged into one Duties tab. Overworld and Field Ops stay as they are, and Field Operation is left out of the duty type list because the Field Ops tab covers it.
+     - Page layout: an explanation of which settings win, then Default Duty Settings, then a duty type combo. Picking a type shows Duty Type Settings and a specific duty combo, which shows Specific Duty Settings.
+     - Every setting is layered (not markers). A layer inherits until it has its own value, like player settings, and an override is erased once it matches what it inherits.
+     - Track Clears is hidden on high-end-only types and high-end duties, and its hover says high end duties always track clears.
+     - Players added by a type's or duty's own default groups are tracked as coming from that type or duty.
    - Field operations (Eureka, Bozja, Occult Crescent), decided so far:
      - Settings live in the Field Ops tab and are shared by all three zones: toggles for Track CEs and Track Notorious Monsters, plus an Add Players pill: Never, Party, Events or Instance. FATEs are not tracked, because the game gives no way to tell who took part.
      - The pill applies at every level. Instance saves everyone in the instance and everyone at each event. Events saves only people present at a tracked event. Party saves only your party, for the visit and each event.
@@ -38,3 +43,4 @@ One list of everything left to do, roughly in priority order. Code TODOs are lis
    - Remove the full reloads from tag, group and player-default saves once nothing depends on them.
    - `player_tags` has no cascading foreign keys, so every delete path must clear its links explicitly.
 7. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back (the Valentione's Ceremony already has its own game category).
+8. **PvP.** What it should track is still to be decided.

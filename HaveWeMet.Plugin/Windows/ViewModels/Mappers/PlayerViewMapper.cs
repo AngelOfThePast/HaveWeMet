@@ -156,6 +156,8 @@ public static class PlayerViewMapper
     private static string DescribeSource(GroupSource source) => source.Type switch
     {
         GroupSourceType.LocationDefault => $"{LocationName((LocationType)source.SourceId)} default",
+        GroupSourceType.DutyTypeDefault => $"{DutyCategories.Name((DutyCategory)source.SourceId)} default",
+        GroupSourceType.DutyDefault => $"{DutyName((uint)source.SourceId)} default",
         GroupSourceType.SocialListDefault => $"{SocialListName(source.SourceId)} default",
         GroupSourceType.SocialListSync => $"{SocialListName(source.SourceId)} sync",
         _ => string.Empty,
@@ -165,9 +167,11 @@ public static class PlayerViewMapper
     {
         LocationType.Overworld => Language.Overworld,
         LocationType.Content => DutiesLabel,
-        LocationType.HighEndContent => Language.HighEndContent,
         _ => locationType.ToString(),
     };
+
+    private static string DutyName(uint territoryId) =>
+        Sheets.Locations.TryGetValue(territoryId, out var location) ? location.GetName() : territoryId.ToString();
 
     private static string SocialListName(int socialListId)
     {

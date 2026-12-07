@@ -16,9 +16,12 @@ public class LocationComponent : ConfigViewComponent
     private const string DutiesTabLabel = "Duties";
     private const string FieldOpsTabLabel = "Field Ops";
     private const string DefaultGroupsHelp = "The groups new players from this source are placed in.";
+    private const string DefaultDutyHeading = "Default Duty Settings";
+    private const string DutySettingsExplanation = "Duties use the default duty settings. A duty type can have its own settings, and a single duty can have its own on top of that. The most specific one wins: a duty's own setting, then its duty type's, then the defaults. A setting that ends up matching what it would inherit goes back to the default.";
 
     private readonly PillTabs Tabs = new("TrackingTabs");
     private readonly DefaultGroupsRow DefaultGroups = new();
+    private readonly DutyLayerSections DutyLayers = new();
 
     public override void Draw()
     {
@@ -27,10 +30,27 @@ public class LocationComponent : ConfigViewComponent
         Tabs.Draw(
         [
             new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, LocationType.Overworld, groupOptions)),
-            new PillTab(DutiesTabLabel, () => DrawLocationTab(Config.Content, LocationType.Content, groupOptions)),
-            new PillTab(Language.HighEndContent, () => DrawLocationTab(Config.HighEndContent, LocationType.HighEndContent, groupOptions)),
+            new PillTab(DutiesTabLabel, () => DrawDutiesTab(groupOptions)),
             new PillTab(FieldOpsTabLabel, () => DrawFieldOpsTab(Config.FieldOps)),
         ]);
+    }
+
+    private void DrawDutiesTab(IReadOnlyList<Helper.CheckOption> groupOptions)
+    {
+        ImGuiHelpers.ScaledDummy(1f);
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            Helper.TextWrapped(DutySettingsExplanation);
+
+        using (SettingsSection.Begin(DefaultDutyHeading))
+            DrawLocationTab(Config.Content, LocationType.Content, groupOptions);
+
+        DutyLayers.Draw(groupOptions, SaveTracking);
+    }
+
+    private void SaveTracking()
+    {
+        DutySettings.Prune();
+        ServiceContext.ConfigService.SaveConfig(Config);
     }
 
     private const string TrackClearsLabel = SettingHelp.TrackClears;
@@ -70,7 +90,7 @@ public class LocationComponent : ConfigViewComponent
             return;
 
         trackingLocationConfig.TrackClears = trackClears;
-        ServiceContext.ConfigService.SaveConfig(Config);
+        SaveTracking();
     }
 
     private void DrawTrackDeathsCheckbox(TrackingLocationConfig trackingLocationConfig)
@@ -80,7 +100,7 @@ public class LocationComponent : ConfigViewComponent
             return;
 
         trackingLocationConfig.TrackDeaths = trackDeaths;
-        ServiceContext.ConfigService.SaveConfig(Config);
+        SaveTracking();
     }
 
     private void DrawLocationTab(TrackingLocationConfig trackingLocationConfig, LocationType locationType, IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -90,14 +110,14 @@ public class LocationComponent : ConfigViewComponent
         if (Helper.Checkbox(Language.AddPlayers, ref addPlayers))
         {
             trackingLocationConfig.AddPlayers = addPlayers;
-            ServiceContext.ConfigService.SaveConfig(Config);
+            SaveTracking();
         }
 
         var addEncounters = trackingLocationConfig.AddEncounters;
         if (Helper.Checkbox(Language.AddEncounters, ref addEncounters))
         {
             trackingLocationConfig.AddEncounters = addEncounters;
-            ServiceContext.ConfigService.SaveConfig(Config);
+            SaveTracking();
         }
 
         if (ReferenceEquals(trackingLocationConfig, Config.Content))
@@ -107,7 +127,7 @@ public class LocationComponent : ConfigViewComponent
             DrawTrackDeathsCheckbox(trackingLocationConfig);
 
         var source = GroupSource.LocationDefault(locationType);
-        DefaultGroups.Draw(groupOptions, trackingLocationConfig.DefaultCategoryIds, source, DefaultGroupsHelp, () => ServiceContext.ConfigService.SaveConfig(Config));
+        DefaultGroups.Draw(groupOptions, trackingLocationConfig.DefaultCategoryIds, source, DefaultGroupsHelp, SaveTracking);
     }
 
     private static List<Helper.CheckOption> BuildGroupOptions() =>

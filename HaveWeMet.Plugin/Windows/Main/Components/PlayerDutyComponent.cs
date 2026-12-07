@@ -55,7 +55,7 @@ public class PlayerDutyComponent : ViewComponent
         DeletePrompt = new ConfirmPrompt($"##DutyDeletePrompt_{IdPrefix}");
     }
 
-    private bool ShowClears => IsHighEnd || ServiceContext.ConfigService.GetConfig().Content.TrackClears;
+    private bool ShowClears => IsHighEnd || DutySettings.AnyTracksClears();
 
     public override void Draw()
     {

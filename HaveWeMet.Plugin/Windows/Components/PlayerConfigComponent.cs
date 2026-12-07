@@ -21,9 +21,6 @@ public static class PlayerConfigComponent
     private const string ListIconLabel = "Icon {0}";
     private const string ListIconHelp = "Shown before the player's name in the list.";
     private const int ListIconSourceWidth = 150;
-    private const string DefaultChoiceLabel = "Default";
-    private const string UseDefaultLabel = "Use default";
-    private const string UseDefaultTooltip = "Go back to {0}.";
 
     private static readonly string[] ListIconSourceNames = ["Empty", "Custom icon", "Most seen job", "Most seen duty type", "Recent job", "Recent duty type"];
 
@@ -129,14 +126,13 @@ public static class PlayerConfigComponent
     private static string DefaultSourceLabel<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector)
     {
         var inherited = PlayerConfigService.GetInheritedProperty(playerConfigSet, propertySelector);
-        if (inherited.PlayerConfigType != PlayerConfigType.Category)
-            return DefaultChoiceLabel;
-
-        var groupName = ServiceContext.CategoryService.GetCategoryById(inherited.CategoryId)?.Name;
-        return groupName == null ? DefaultChoiceLabel : $"{DefaultChoiceLabel} ({groupName})";
+        var groupName = inherited.PlayerConfigType == PlayerConfigType.Category
+            ? ServiceContext.CategoryService.GetCategoryById(inherited.CategoryId)?.Name
+            : null;
+        return InheritChoice.SourceLabel(groupName);
     }
 
-    private static void DrawDefaultChoice<T>(
+    private static IDisposable? BeginDefaultChoice<T>(
         string key,
         PlayerConfigSet playerConfigSet,
         Func<PlayerConfig, ConfigValue<T>> propertySelector,
@@ -144,21 +140,13 @@ public static class PlayerConfigComponent
         ref bool isChanged)
     {
         if (!CanInherit(playerConfigSet))
-            return;
+            return null;
 
-        ImGui.SameLine();
-        var defaultLabel = DefaultSourceLabel(playerConfigSet, propertySelector);
-        if (IsUsingDefault(playerConfigSet, propertySelector))
-        {
-            ImGui.AlignTextToFramePadding();
-            ImGui.TextDisabled(defaultLabel);
-            return;
-        }
-
-        var clicked = GlassControls.Button($"{UseDefaultLabel}###{key}_UseDefault");
-        Gw.TooltipFor(ImGui.IsItemHovered(), string.Format(UseDefaultTooltip, defaultLabel));
-        if (clicked)
+        var choice = InheritChoice.Begin(key, IsUsingDefault(playerConfigSet, propertySelector), DefaultSourceLabel(playerConfigSet, propertySelector), out var resetClicked);
+        if (resetClicked)
             ResetToDefault(playerConfigSet, propertySelector, ref config, ref isChanged);
+
+        return choice;
     }
 
     private static void ResetToDefault<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector, ref ConfigValue<T> config, ref bool isChanged)
@@ -307,6 +295,7 @@ public static class PlayerConfigComponent
     {
         var boolValue = PlayerConfigService.ExtractProperty(playerConfigSet, propertySelector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
+        using var choice = BeginDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
 
         if (Helper.Toggle($"##{key}_Toggle", ref boolValue))
         {
@@ -314,8 +303,6 @@ public static class PlayerConfigComponent
             config.Value = boolValue;
             isChanged = true;
         }
-
-        DrawDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
     }
 
     private static void DrawTextConfig(
@@ -327,6 +314,7 @@ public static class PlayerConfigComponent
     {
         var stringValue = PlayerConfigService.ExtractProperty(playerConfigSet, propertySelector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
+        using var choice = BeginDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
 
         ImGui.SetNextItemWidth(Helper.CalcScaledComboWidth(150f));
         if (ImGui.InputText($"###{key}_Text", ref stringValue, 150))
@@ -335,8 +323,6 @@ public static class PlayerConfigComponent
             config.Value = stringValue;
             isChanged = true;
         }
-
-        DrawDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
     }
 
     private static void DrawColorPicker(
@@ -348,6 +334,7 @@ public static class PlayerConfigComponent
     {
         var colorId = PlayerConfigService.ExtractProperty(playerConfigSet, propertySelector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
+        using var choice = BeginDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
 
         var color = Sheets.GetUiColorAsVector4(colorId);
         if (Helper.SimpleUiColorPicker(key, colorId, ref color, false))
@@ -357,8 +344,6 @@ public static class PlayerConfigComponent
             config.Value = selectedColorId;
             isChanged = true;
         }
-
-        DrawDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
     }
 
     private static void DrawCombo<TEnum>(
@@ -370,6 +355,7 @@ public static class PlayerConfigComponent
     {
         var enumValue = PlayerConfigService.ExtractProperty(playerConfigSet, propertySelector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
+        using var choice = BeginDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
 
         var enumNames = Enum.GetNames<TEnum>();
         var selectedIndex = Array.IndexOf(enumNames, enumValue.ToString());
@@ -380,7 +366,5 @@ public static class PlayerConfigComponent
             config.Value = selectedEnum;
             isChanged = true;
         }
-
-        DrawDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
     }
 }
