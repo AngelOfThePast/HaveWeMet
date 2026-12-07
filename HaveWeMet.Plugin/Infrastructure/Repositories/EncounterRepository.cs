@@ -121,6 +121,7 @@ public class EncounterRepository : BaseRepository
                                     territory_type_id = @territory_type_id,
                                     ended = @ended,
                                     cleared = @cleared,
+                                    your_jobs = @your_jobs,
                                     updated = @updated
                                 WHERE id = @id";
             Connection.Execute(sql, encounterDTO);
@@ -166,7 +167,8 @@ public class EncounterRepository : BaseRepository
             updated,
             territory_type_id,
             ended,
-            cleared
+            cleared,
+            your_jobs
         )
         VALUES
         (
@@ -174,7 +176,8 @@ public class EncounterRepository : BaseRepository
             @updated,
             @territory_type_id,
             @ended,
-            @cleared
+            @cleared,
+            @your_jobs
         ) RETURNING id";
             var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
@@ -199,7 +202,8 @@ public class EncounterRepository : BaseRepository
                     updated,
                     territory_type_id,
                     ended,
-                    cleared
+                    cleared,
+                    your_jobs
                 )
                 VALUES
                 (
@@ -207,7 +211,8 @@ public class EncounterRepository : BaseRepository
                     @updated,
                     @territory_type_id,
                     @ended,
-                    @cleared
+                    @cleared,
+                    @your_jobs
                 )";
 
             var encounterDTOs = encounters.Select(Mapper.Map<EncounterDTO>).ToList();

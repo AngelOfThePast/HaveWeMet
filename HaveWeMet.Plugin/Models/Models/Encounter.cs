@@ -12,6 +12,8 @@ public class Encounter
     public long Ended { get; set; }
     public bool Cleared { get; set; }
 
+    public List<uint> YourJobIds { get; set; } = [];
+
     public long Created { get; set; }
 
     public long Updated { get; set; }

@@ -83,7 +83,8 @@ public class PlayerProcessService
             }
 
             var objectPlayers = Plugin.ObjectCollection.GetPlayers().ToList();
-            Task.Run(() => ProcessPlayers(objectPlayers));
+            var yourJobId = Plugin.ObjectCollection.LocalPlayer?.ClassJob.RowId ?? 0;
+            Task.Run(() => ProcessPlayers(objectPlayers, yourJobId));
         }
         catch (Exception ex)
         {
@@ -92,10 +93,11 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, uint yourJobId)
     {
         try
         {
+            ServiceContext.EncounterService.RecordYourJob(yourJobId);
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             AddNewPlayers(currentPlayers, objectPlayers);
