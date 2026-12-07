@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
@@ -37,6 +38,14 @@ public class LocationComponent : ConfigViewComponent
 
     private void DrawDutiesTab(IReadOnlyList<Helper.CheckOption> groupOptions)
     {
+        using (ImRaii.Child("###DutiesContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
+            DrawDutySettings(groupOptions);
+
+        DutyLayers.DrawRestoreAll(SaveTracking);
+    }
+
+    private void DrawDutySettings(IReadOnlyList<Helper.CheckOption> groupOptions)
+    {
         ImGuiHelpers.ScaledDummy(1f);
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
             Helper.TextWrapped(DutySettingsExplanation);
@@ -48,7 +57,6 @@ public class LocationComponent : ConfigViewComponent
         }
 
         DutyLayers.Draw(groupOptions, SaveTracking);
-        DutyLayers.DrawRestoreAll(SaveTracking);
     }
 
     private void SaveTracking()

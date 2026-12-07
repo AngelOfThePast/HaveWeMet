@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dalamud.Interface.Utility;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
@@ -25,7 +24,7 @@ public class DutyLayerSections
     private const string RestoreAllLabel = "Restore All Duty Settings to Default";
     private const string RestoreAllQuestion = "Restore every duty setting on this page to its default? This includes Default Duty Settings, every duty type and every individual duty.";
     private const string RestoreLabel = "Restore";
-    private const float RestoreAllGap = 8f;
+    private const string RestoreAllTooltip = "Restore Default Duty Settings, every duty type and every individual duty to their defaults.";
 
     private readonly DefaultGroupsRow TypeGroups = new("DutyType");
     private readonly DefaultGroupsRow DutyGroups = new("Duty");
@@ -75,8 +74,7 @@ public class DutyLayerSections
 
     public void DrawRestoreAll(Action save)
     {
-        ImGuiHelpers.ScaledDummy(RestoreAllGap);
-        if (GlassControls.Button(RestoreAllLabel))
+        if (Helper.FooterButtonLeft(RestoreAllLabel, RestoreAllTooltip))
             RestoreAllPrompt.AskToConfirm(RestoreAllQuestion, RestoreLabel, () => RestoreAll(save));
 
         RestoreAllPrompt.Draw();
