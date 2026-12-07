@@ -17,6 +17,8 @@ public static class PanelLabels
     public const string Class = "Class";
     public const string Result = "Result";
     public const string Wipes = "Wipes";
+    public const string Deaths = "Deaths";
+    public const string YourDeaths = "Your Deaths";
     public const string Cleared = "Clear";
     public const string NotCleared = "Not cleared";
     public const string MarkAsCleared = "Mark as cleared";

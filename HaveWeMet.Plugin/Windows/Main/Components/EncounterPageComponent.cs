@@ -18,9 +18,10 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterPageComponent
 {
-    private readonly record struct Participant(int PlayerId, Player? Player, string Name, uint JobId, int RoleOrder);
+    private readonly record struct Participant(int PlayerId, Player? Player, string Name, uint JobId, int RoleOrder, int? Deaths);
 
     private const float ClassOffset = 220f;
+    private const float DeathsOffset = 300f;
     private const float ParticipantNameOffset = 2f;
     private const string PartyHeaderText = "Update party's display";
     private const string EncounterTabLabel = "Encounter";
@@ -85,16 +86,19 @@ public class EncounterPageComponent
         var encounter = OpenedEncounter;
         DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
         PanelText.SectionBreak();
-        Tabs.Draw(
-        [
-            new PillTab(EncounterTabLabel, () => DrawEncounterTab(encounter)),
-            new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab),
-        ]);
+        var encounterTab = new PillTab(EncounterTabLabel, () => DrawEncounterTab(encounter));
+        if (Participants.Count == 0)
+            Tabs.Draw([encounterTab], showSingleTab: true);
+        else
+            Tabs.Draw([encounterTab, new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab)]);
     }
 
     private void DrawEncounterTab(Encounter encounter)
     {
         DrawSummary(encounter);
+        if (Participants.Count == 0)
+            return;
+
         PanelText.SectionBreak();
         DrawParticipants();
     }
@@ -122,7 +126,8 @@ public class EncounterPageComponent
             player,
             player?.Name ?? $"Player {playerEncounter.PlayerId}",
             playerEncounter.JobId,
-            RoleOrder(playerEncounter.JobId));
+            RoleOrder(playerEncounter.JobId),
+            playerEncounter.Deaths);
     }
 
     private static int RoleOrder(uint jobId)
@@ -137,21 +142,34 @@ public class EncounterPageComponent
         PanelText.LabelValue(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
         DrawYourJobs(encounter.YourJobIds);
+        if (encounter.YourDeaths is { } yourDeaths)
+            PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
 
-        if (!IsHighEnd)
-            return;
+        if (IsHighEnd)
+            DrawResult(encounter);
 
+        if (encounter.Wipes is { } wipes && (IsHighEnd || wipes > 0))
+            PanelText.LabelValue(PanelLabels.Wipes, wipes.ToString());
+    }
+
+    private static void DrawResult(Encounter encounter)
+    {
         var result = encounter.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared;
         PanelText.LabelValue(PanelLabels.Result, result, encounter.Cleared);
-        // TODO: wipe tracking is not implemented yet; always shows 0.
-        PanelText.LabelValue(PanelLabels.Wipes, "0");
     }
+
+    private bool ShowsDeaths => Participants.Any(participant => participant.Deaths != null);
 
     private void DrawParticipants()
     {
         PanelText.Heading(PanelLabels.Players(Participants.Count));
         ImGuiHelpers.ScaledRelativeSameLine(ClassOffset);
         PanelText.Heading(PanelLabels.Class);
+        if (ShowsDeaths)
+        {
+            ImGuiHelpers.ScaledRelativeSameLine(DeathsOffset);
+            PanelText.Heading(PanelLabels.Deaths);
+        }
 
         for (var index = 0; index < Participants.Count; index++)
             DrawParticipant(index, Participants[index]);
@@ -179,6 +197,11 @@ public class EncounterPageComponent
 
         ImGuiHelpers.ScaledRelativeSameLine(ClassOffset);
         DefaultTagLabel.Job(participant.JobId);
+        if (ShowsDeaths)
+        {
+            ImGuiHelpers.ScaledRelativeSameLine(DeathsOffset);
+            DefaultTagLabel.Text(participant.Deaths?.ToString() ?? string.Empty);
+        }
 
         DrawParticipantName(participant);
     }

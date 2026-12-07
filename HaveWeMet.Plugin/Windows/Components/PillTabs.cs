@@ -19,13 +19,13 @@ public class PillTabs(string id)
 
     public void Select(int index) => SelectedIndex = index;
 
-    public void Draw(IReadOnlyList<PillTab> tabs)
+    public void Draw(IReadOnlyList<PillTab> tabs, bool showSingleTab = false)
     {
         if (tabs.Count == 0)
             return;
 
         SelectedIndex = Math.Clamp(SelectedIndex, 0, tabs.Count - 1);
-        if (tabs.Count > 1)
+        if (tabs.Count > 1 || showSingleTab)
         {
             DrawPills(tabs);
             ImGuiHelpers.ScaledDummy(SpacingBelow);

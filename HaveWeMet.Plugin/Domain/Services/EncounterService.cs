@@ -63,7 +63,8 @@ public class EncounterService
         Plugin.PluginLog.Verbose($"Entering EncounterService.StartCurrentEncounter(): {location.TerritoryId}");
         var loc = Sheets.Locations[location.TerritoryId];
 
-        CreateEncounter(new Encounter { TerritoryTypeId = location.TerritoryId });
+        var trackDeaths = ShouldTrackDeaths(loc);
+        CreateEncounter(new Encounter { TerritoryTypeId = location.TerritoryId, Wipes = 0, YourDeaths = trackDeaths ? 0 : null });
         CurrentEncounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
         if (CurrentEncounter == null)
         {
@@ -74,6 +75,30 @@ public class EncounterService
         CurrentEncounter.DefaultCategoryIds = CategoryService.GetDefaultCategoryIds(loc);
         CurrentEncounter.SaveEncounter = ShouldSaveEncounter(loc);
         CurrentEncounter.SavePlayers = ShouldSavePlayers(loc);
+        CurrentEncounter.TrackDeaths = trackDeaths;
+    }
+
+    public void AddYourDeath()
+    {
+        var encounter = CurrentEncounter;
+        if (encounter is not { TrackDeaths: true })
+            return;
+
+        encounter.YourDeaths = (encounter.YourDeaths ?? 0) + 1;
+        UpdateEncounter(encounter);
+    }
+
+    private static bool ShouldTrackDeaths(LocationData loc) =>
+        ServiceContext.ConfigService.GetConfig().GetTrackingLocationConfig(loc.LocationType).TrackDeaths;
+
+    public void RecordWipe()
+    {
+        var encounter = CurrentEncounter;
+        if (encounter == null)
+            return;
+
+        encounter.Wipes = (encounter.Wipes ?? 0) + 1;
+        UpdateEncounter(encounter);
     }
 
     public void MarkCurrentEncounterCleared()

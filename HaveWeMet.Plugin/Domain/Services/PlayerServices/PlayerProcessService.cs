@@ -17,6 +17,8 @@ public class PlayerProcessService
 {
     private volatile bool IsProcessing;
     private readonly ReaderWriterLockSlim Locker = new ();
+    private readonly HashSet<ulong> DeadContentIds = [];
+    private bool WereYouDead;
     public event Action<Player, PlayerListFilter>? OnPlayerSelected;
     public event Action<Player>? OnCurrentPlayerAdded;
     public event Action<Player>? OnCurrentPlayerRemoved;
@@ -83,8 +85,10 @@ public class PlayerProcessService
             }
 
             var objectPlayers = Plugin.ObjectCollection.GetPlayers().ToList();
-            var yourJobId = Plugin.ObjectCollection.LocalPlayer?.ClassJob.RowId ?? 0;
-            Task.Run(() => ProcessPlayers(objectPlayers, yourJobId));
+            var you = Plugin.ObjectCollection.LocalPlayer;
+            var yourJobId = you?.ClassJob.RowId ?? 0;
+            var areYouDead = you?.IsDead ?? false;
+            Task.Run(() => ProcessPlayers(objectPlayers, yourJobId, areYouDead));
         }
         catch (Exception ex)
         {
@@ -93,12 +97,14 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, uint yourJobId)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, uint yourJobId, bool areYouDead)
     {
         try
         {
             ServiceContext.EncounterService.RecordYourJob(yourJobId);
+            RecordYourDeath(areYouDead);
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
+            RecordDeaths(currentPlayers, objectPlayers);
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             AddNewPlayers(currentPlayers, objectPlayers);
         }
@@ -109,6 +115,33 @@ public class PlayerProcessService
         finally
         {
             EndProcessing();
+        }
+    }
+
+    private void RecordYourDeath(bool areYouDead)
+    {
+        var justDied = areYouDead && !WereYouDead;
+        WereYouDead = areYouDead;
+        if (justDied)
+            ServiceContext.EncounterService.AddYourDeath();
+    }
+
+    private void RecordDeaths(List<Player> currentPlayers, List<PlayerData> objectPlayers)
+    {
+        foreach (var objectPlayer in objectPlayers)
+        {
+            if (!objectPlayer.IsDead)
+            {
+                DeadContentIds.Remove(objectPlayer.ContentId);
+                continue;
+            }
+
+            if (!DeadContentIds.Add(objectPlayer.ContentId))
+                continue;
+
+            var player = currentPlayers.FirstOrDefault(current => current.ContentId == objectPlayer.ContentId);
+            if (player != null)
+                SafeAction.Run(() => PlayerEncounterService.AddDeath(player), $"Failed to record a death for player {player.Id}.");
         }
     }
 

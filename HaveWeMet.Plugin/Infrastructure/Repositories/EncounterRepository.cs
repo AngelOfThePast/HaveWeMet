@@ -79,9 +79,9 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
         {
-            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared,
+                                        EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
-                                 WHERE EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id)
                                  ORDER BY e.created DESC";
             return Connection.Query<EncounterListRow>(sql).ToList();
         }
@@ -122,6 +122,8 @@ public class EncounterRepository : BaseRepository
                                     ended = @ended,
                                     cleared = @cleared,
                                     your_jobs = @your_jobs,
+                                    wipes = @wipes,
+                                    your_deaths = @your_deaths,
                                     updated = @updated
                                 WHERE id = @id";
             Connection.Execute(sql, encounterDTO);
@@ -168,7 +170,9 @@ public class EncounterRepository : BaseRepository
             territory_type_id,
             ended,
             cleared,
-            your_jobs
+            your_jobs,
+            wipes,
+            your_deaths
         )
         VALUES
         (
@@ -177,7 +181,9 @@ public class EncounterRepository : BaseRepository
             @territory_type_id,
             @ended,
             @cleared,
-            @your_jobs
+            @your_jobs,
+            @wipes,
+            @your_deaths
         ) RETURNING id";
             var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
@@ -203,7 +209,9 @@ public class EncounterRepository : BaseRepository
                     territory_type_id,
                     ended,
                     cleared,
-                    your_jobs
+                    your_jobs,
+                    wipes,
+                    your_deaths
                 )
                 VALUES
                 (
@@ -212,7 +220,9 @@ public class EncounterRepository : BaseRepository
                     @territory_type_id,
                     @ended,
                     @cleared,
-                    @your_jobs
+                    @your_jobs,
+                    @wipes,
+                    @your_deaths
                 )";
 
             var encounterDTOs = encounters.Select(Mapper.Map<EncounterDTO>).ToList();

@@ -15,7 +15,8 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.job_id, opt => opt.MapFrom(src => src.JobId))
             .ForMember(dest => dest.job_lvl, opt => opt.MapFrom(src => src.JobLvl))
             .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId))
-            .ForMember(dest => dest.encounter_id, opt => opt.MapFrom(src => src.EncounterId));
+            .ForMember(dest => dest.encounter_id, opt => opt.MapFrom(src => src.EncounterId))
+            .ForMember(dest => dest.deaths, opt => opt.MapFrom(src => src.Deaths));
 
         CreateMap<PlayerEncounterDTO, PlayerEncounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -25,6 +26,7 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.JobId, opt => opt.MapFrom(src => src.job_id))
             .ForMember(dest => dest.JobLvl, opt => opt.MapFrom(src => src.job_lvl))
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
-            .ForMember(dest => dest.EncounterId, opt => opt.MapFrom(src => src.encounter_id));
+            .ForMember(dest => dest.EncounterId, opt => opt.MapFrom(src => src.encounter_id))
+            .ForMember(dest => dest.Deaths, opt => opt.MapFrom(src => src.deaths));
     }
 }

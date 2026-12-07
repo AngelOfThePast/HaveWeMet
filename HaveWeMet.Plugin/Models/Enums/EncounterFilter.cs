@@ -6,4 +6,5 @@ public enum EncounterFilter
     ClearedEncounters,
     HighEndEncounters,
     ByDutyType,
+    SoloEncounters,
 }

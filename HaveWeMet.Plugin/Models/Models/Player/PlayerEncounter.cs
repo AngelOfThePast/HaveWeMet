@@ -17,4 +17,6 @@ public class PlayerEncounter
     public byte JobLvl { get; init; }
 
     public long Ended { get; set; }
+
+    public int? Deaths { get; init; }
 }

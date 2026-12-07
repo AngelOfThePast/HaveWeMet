@@ -61,6 +61,16 @@ public class LocationComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
+    private void DrawTrackDeathsCheckbox(TrackingLocationConfig trackingLocationConfig)
+    {
+        var trackDeaths = trackingLocationConfig.TrackDeaths;
+        if (!Helper.Checkbox(SettingHelp.TrackDeaths, ref trackDeaths))
+            return;
+
+        trackingLocationConfig.TrackDeaths = trackDeaths;
+        ServiceContext.ConfigService.SaveConfig(Config);
+    }
+
     private void DrawLocationTab(TrackingLocationConfig trackingLocationConfig, LocationType locationType, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         ImGuiHelpers.ScaledDummy(1f);
@@ -80,6 +90,9 @@ public class LocationComponent : ConfigViewComponent
 
         if (ReferenceEquals(trackingLocationConfig, Config.Content))
             DrawTrackClearsCheckbox(trackingLocationConfig);
+
+        if (locationType != LocationType.Overworld)
+            DrawTrackDeathsCheckbox(trackingLocationConfig);
 
         var source = GroupSource.LocationDefault(locationType);
         DefaultGroups.Draw(groupOptions, trackingLocationConfig.DefaultCategoryIds, source, DefaultGroupsHelp, () => ServiceContext.ConfigService.SaveConfig(Config));
