@@ -8,4 +8,5 @@ public enum GroupSourceType
     SocialListSync = 3,
     DutyTypeDefault = 4,
     DutyDefault = 5,
+    FieldOpRaidDefault = 6,
 }

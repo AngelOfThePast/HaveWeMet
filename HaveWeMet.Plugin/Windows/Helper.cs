@@ -24,7 +24,8 @@ public static partial class Helper
     public const float FooterHeight = 44f;
     private const float FooterButtonPadding = 40f;
     private const float ComboChromeWidth = 84f;
-    private const float RowComboMaxShare = 0.6f;
+    private const float RowLabelGap = 64f;
+    private static readonly TextStyle ComboTextStyle = new(TextRole.Body, null);
     private const float StandaloneComboMaxShare = 0.9f;
     private const int DefaultComboWidth = 100;
     private const int SummaryNameCount = 2;
@@ -378,7 +379,7 @@ public static partial class Helper
     {
         var visibleText = VisibleText(label);
         var asRow = visibleText.Length > 0 && !inline;
-        var width = ResolveComboWidth(labels, comboWidth, asRow);
+        var width = ResolveComboWidth(labels, comboWidth, asRow ? visibleText : null);
 
         ImGui.PushID(label);
         bool changed;
@@ -421,7 +422,7 @@ public static partial class Helper
         var summary = CheckComboSummary(options, selectedIds, emptyText);
         var widthTexts = options.Select(option => option.Name).Append(summary).ToArray();
 
-        var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, true) + ComboRowExtraWidth(options.Any(option => TagIcon.Has(option.Icon.Type)), options.Count);
+        var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, title) + ComboRowExtraWidth(options.Any(option => TagIcon.Has(option.Icon.Type)), options.Count);
 
         ImGui.PushID(title);
         Gw.BeginRow(title, default, $"##{title}_CheckCombo");
@@ -530,21 +531,25 @@ public static partial class Helper
         return hiddenCount > 0 ? $"{shownNames} +{hiddenCount}" : shownNames;
     }
 
-    private static float ResolveComboWidth(string[] labels, int comboWidth, bool asRow)
+    private static float ResolveComboWidth(string[] labels, int comboWidth, string? rowTitle)
     {
         if (comboWidth == FillWidth)
             return FillWidth;
 
+        var look = Plugin.Glass.Look;
         var widest = 0f;
         foreach (var option in labels)
-            widest = Math.Max(widest, ImGui.CalcTextSize(option).X);
+            widest = Math.Max(widest, TextPaint.Measure(option, ComboTextStyle, in look, ImGuiHelpers.GlobalScale).X);
 
         var wanted = Math.Max(CalcScaledComboWidth(comboWidth), widest + (ComboChromeWidth * ImGuiHelpers.GlobalScale));
-        var cap = asRow
-            ? ImGui.GetContentRegionAvail().X * RowComboMaxShare
+        var cap = rowTitle != null
+            ? RowFieldRoom(rowTitle)
             : ImGui.GetWindowWidth() * StandaloneComboMaxShare;
         return cap > 0f ? Math.Min(wanted, cap) : wanted;
     }
+
+    private static float RowFieldRoom(string rowTitle) =>
+        ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(rowTitle).X - (RowLabelGap * ImGuiHelpers.GlobalScale);
 
     private static void DrawVisibleLabel(string label)
     {

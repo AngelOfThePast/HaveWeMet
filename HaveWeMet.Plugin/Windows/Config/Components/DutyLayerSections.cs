@@ -30,8 +30,10 @@ public class DutyLayerSections
 
     private int SelectedTypeIndex;
     private int SelectedDutyIndex;
-    private List<LocationData> SelectedTypeDuties = [];
+    private List<DutyChoice> SelectedTypeDuties = [];
     private bool SelectedTypeIsHighEndOnly;
+
+    private readonly record struct DutyChoice(string Name, LocationData? Duty, uint RaidId);
 
     private readonly record struct LayerTarget(
         string Key,
@@ -56,11 +58,11 @@ public class DutyLayerSections
         using (SettingsSection.Begin(DutyTypeHeading))
             DrawLayer(TypeTarget(type), TypeGroups, groupOptions, save);
 
-        if (DrawDutyPicker() is not { } duty)
+        if (!DutyCategories.HasSpecificDuties(type) || DrawDutyPicker() is not { } choice)
             return;
 
         using (SettingsSection.Begin(DutyHeading))
-            DrawLayer(DutyTarget(type, duty), DutyGroups, groupOptions, save);
+            DrawLayer(ChoiceTarget(type, choice), DutyGroups, groupOptions, save);
     }
 
     private bool DrawTypePicker(out DutyCategory type)
@@ -79,13 +81,23 @@ public class DutyLayerSections
         if (SelectedTypeIndex == 0)
             return;
 
-        SelectedTypeDuties = DutySettings.DutiesOf(DutyTypes[SelectedTypeIndex - 1]).ToList();
-        SelectedTypeIsHighEndOnly = SelectedTypeDuties.All(duty => duty.LocationType == LocationType.HighEndContent);
+        var type = DutyTypes[SelectedTypeIndex - 1];
+        var duties = DutySettings.DutiesOf(type).ToList();
+        SelectedTypeIsHighEndOnly = duties.All(duty => duty.LocationType == LocationType.HighEndContent);
+        var dutyChoices = duties.Select(duty => new DutyChoice(duty.GetName(), duty, 0)).ToList();
+        SelectedTypeDuties = type == DutyCategory.FieldOperationRaid ? InReleaseOrder(dutyChoices) : dutyChoices;
     }
 
-    private LocationData? DrawDutyPicker()
+    private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrumDuties)
     {
-        var names = SelectedTypeDuties.Select(location => location.GetName()).Prepend(ChooseDuty);
+        var raids = FieldOpRaids.All.Select(raid => new DutyChoice(raid.Name, null, raid.Id)).ToList();
+        var delubrumIndex = raids.FindIndex(raid => raid.RaidId == FieldOpRaids.CastrumLacusLitoreId) + 1;
+        return raids.Take(delubrumIndex).Concat(delubrumDuties).Concat(raids.Skip(delubrumIndex)).ToList();
+    }
+
+    private DutyChoice? DrawDutyPicker()
+    {
+        var names = SelectedTypeDuties.Select(choice => choice.Name).Prepend(ChooseDuty);
         Helper.Combo(DutyLabel, nameof(DutyLabel), ref SelectedDutyIndex, names, PickerWidth, DutyHelp);
 
         return SelectedDutyIndex > 0 ? SelectedTypeDuties[SelectedDutyIndex - 1] : null;
@@ -101,6 +113,20 @@ public class DutyLayerSections
         GroupSource.DutyTypeDefault(type),
         DutyCategories.HasClears(type) && !SelectedTypeIsHighEndOnly,
         DutyCategories.HasDeaths(type));
+
+    private static LayerTarget ChoiceTarget(DutyCategory type, DutyChoice choice) =>
+        choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId);
+
+    private static LayerTarget RaidTarget(uint raidId) => new(
+        $"Raid{raidId}",
+        DutySettings.RaidLayer(raidId),
+        () => EditLayer(ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings, raidId),
+        DutySettings.ForType(DutyCategory.FieldOperationRaid),
+        DutySettings.TypeLayer(DutyCategory.FieldOperationRaid),
+        DutyCategories.Name(DutyCategory.FieldOperationRaid),
+        GroupSource.FieldOpRaidDefault(raidId),
+        false,
+        true);
 
     private static LayerTarget DutyTarget(DutyCategory type, LocationData duty) => new(
         $"Duty{duty.TerritoryId}",

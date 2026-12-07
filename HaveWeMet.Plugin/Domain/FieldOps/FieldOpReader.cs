@@ -8,7 +8,6 @@ namespace HaveWeMet.Domain;
 public static unsafe class FieldOpReader
 {
     private const byte EurekaNotoriousMonsterKind = 1;
-    private const byte RaidEventType = 4;
     private const float CriticalEngagementRadius = 50f;
     private const uint BozjaContentType = 29;
     private const uint DutiesAsAssignedStatusId = 2415;
@@ -47,7 +46,7 @@ public static unsafe class FieldOpReader
         if (engagement == null)
             return null;
 
-        return engagement->EventType == RaidEventType
+        return engagement->EventType == FieldOpRaids.RaidEventType
             ? new FieldOpEvent(EncounterEventType.FieldOpRaid, engagement->DynamicEventId, yourPosition, float.MaxValue, JoinedStatusId())
             : new FieldOpEvent(EncounterEventType.CriticalEngagement, engagement->DynamicEventId, yourPosition, CriticalEngagementRadius, JoinedStatusId());
     }

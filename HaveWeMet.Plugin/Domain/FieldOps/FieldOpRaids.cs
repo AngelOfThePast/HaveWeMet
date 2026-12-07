@@ -1,0 +1,29 @@
+using System.Collections.Generic;
+using System.Linq;
+using Lumina.Excel.Sheets;
+
+namespace HaveWeMet.Domain;
+
+public static class FieldOpRaids
+{
+    public const byte RaidEventType = 4;
+    public const uint BaldesionArsenalId = 0;
+    public const uint CastrumLacusLitoreId = 16;
+    private const string BaldesionArsenalName = "The Baldesion Arsenal";
+
+    public readonly record struct Raid(uint Id, string Name);
+
+    private static List<Raid>? LoadedRaids;
+
+    public static IReadOnlyList<Raid> All => LoadedRaids ??= LoadRaids();
+
+    public static string Name(uint raidId) =>
+        All.FirstOrDefault(raid => raid.Id == raidId).Name ?? raidId.ToString();
+
+    private static List<Raid> LoadRaids() =>
+        Plugin.DataManager.GetExcelSheet<DynamicEvent>()
+            .Where(dynamicEvent => dynamicEvent.EventType.RowId == RaidEventType)
+            .Select(dynamicEvent => new Raid(dynamicEvent.RowId, dynamicEvent.Name.ExtractText()))
+            .Prepend(new Raid(BaldesionArsenalId, BaldesionArsenalName))
+            .ToList();
+}

@@ -63,9 +63,14 @@ public static class DutySettings
     public static TrackingSettings ForDuty(uint territoryId) =>
         ForType(DutyCategories.Of(territoryId)).With(DutyLayer(territoryId), GroupSource.DutyDefault(territoryId));
 
+    public static TrackingSettings ForRaid(uint raidId) =>
+        ForType(DutyCategory.FieldOperationRaid).With(RaidLayer(raidId), GroupSource.FieldOpRaidDefault(raidId));
+
     public static DutySettingsLayer? TypeLayer(DutyCategory type) => Config.DutyTypeSettings.GetValueOrDefault(type);
 
     public static DutySettingsLayer? DutyLayer(uint territoryId) => Config.DutySettings.GetValueOrDefault(territoryId);
+
+    public static DutySettingsLayer? RaidLayer(uint raidId) => Config.FieldOpRaidSettings.GetValueOrDefault(raidId);
 
     public static bool IsHighEnd(uint territoryId) =>
         Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType == LocationType.HighEndContent;
@@ -74,13 +79,14 @@ public static class DutySettings
         Sheets.Locations.Values
             .Where(location => location.InContent() && DutyCategories.Of(location.TerritoryId) == type)
             .DistinctBy(location => location.ContentId)
-            .OrderBy(location => location.ContentName);
+            .OrderBy(location => DutyCategories.FinderOrder(location.TerritoryId));
 
     public static void Prune()
     {
         var config = Config;
         PruneLayers(config.DutyTypeSettings, _ => Defaults());
         PruneLayers(config.DutySettings, territoryId => ForType(DutyCategories.Of(territoryId)));
+        PruneLayers(config.FieldOpRaidSettings, _ => ForType(DutyCategory.FieldOperationRaid));
     }
 
     private static void PruneLayers<TKey>(Dictionary<TKey, DutySettingsLayer> layers, System.Func<TKey, TrackingSettings> inheritedFor) where TKey : notnull

@@ -15,6 +15,7 @@ public class FieldOpService
     private int OpenEventId;
     private int OpenEventEncounterId;
     private bool RecordsDeaths;
+    private TrackingSettings? OpenRaidSettings;
 
     private static FieldOpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().FieldOps;
 
@@ -33,7 +34,7 @@ public class FieldOpService
         };
     }
 
-    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId)
+    public void SyncEvent(FieldOpFrame? frame)
     {
         var encounter = ServiceContext.EncounterService.CurrentEncounter;
         var trackedEvent = encounter is { IsFieldOp: true, SaveEncounter: true } ? TrackedEvent(frame) : null;
@@ -42,7 +43,13 @@ public class FieldOpService
             CloseEvent();
             OpenNewEvent(trackedEvent, encounter);
         }
+    }
 
+    public TrackingSettings? RaidSettingsFor(PlayerData player) =>
+        OpenRaidSettings is { } settings && OpenEvent is { } openEvent && openEvent.IsPresent(player) ? settings : null;
+
+    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId)
+    {
         if (OpenEventId == 0 || frame == null)
             return;
 
@@ -59,11 +66,12 @@ public class FieldOpService
             : [];
 
     private static FieldOpEvent? TrackedEvent(FieldOpFrame? frame) =>
-        frame?.Event is { } fieldOpEvent && IsTracked(fieldOpEvent.Type) ? fieldOpEvent : null;
+        frame?.Event is { } fieldOpEvent && IsTracked(fieldOpEvent) ? fieldOpEvent : null;
 
-    private static bool IsTracked(EncounterEventType type) => type switch
+    private static bool IsTracked(FieldOpEvent fieldOpEvent) => fieldOpEvent.Type switch
     {
         EncounterEventType.NotoriousMonster => Config.TrackNotoriousMonsters,
+        EncounterEventType.FieldOpRaid => DutySettings.ForRaid(fieldOpEvent.GameId).AddEncounters,
         _ => Config.TrackCriticalEngagements,
     };
 
@@ -80,6 +88,7 @@ public class FieldOpService
         OpenEvent = fieldOpEvent;
         OpenEventEncounterId = encounter.Id;
         RecordsDeaths = encounter.RecordsDeaths;
+        OpenRaidSettings = fieldOpEvent.Type == EncounterEventType.FieldOpRaid ? DutySettings.ForRaid(fieldOpEvent.GameId) : null;
         OpenEventId = RepositoryContext.EncounterEventRepository.CreateEvent(encounter.Id, fieldOpEvent.Type, fieldOpEvent.GameId, Now(), StartingDeaths);
         FieldOpEvents.EnsureTag(fieldOpEvent.Type, fieldOpEvent.GameId);
     }
@@ -92,6 +101,7 @@ public class FieldOpService
         OpenEvent = null;
         OpenEventId = 0;
         OpenEventEncounterId = 0;
+        OpenRaidSettings = null;
         RecordedPlayerIds.Clear();
         YourJobIds.Clear();
     }
@@ -125,6 +135,9 @@ public class FieldOpService
 
     private void RecordPresence(List<PlayerData> objectPlayers, FieldOpFrame frame)
     {
+        if (OpenRaidSettings is { AddPlayers: false })
+            return;
+
         var jobsByContentId = PresentAtOpenEvent(objectPlayers, frame).DistinctBy(player => player.ContentId).ToDictionary(player => player.ContentId, player => player.ClassJob);
         var newPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers()
             .Where(player => player.Id > 0 && jobsByContentId.ContainsKey(player.ContentId) && RecordedPlayerIds.Add(player.Id))

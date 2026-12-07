@@ -127,6 +127,8 @@ public class PluginConfig : IPluginConfig
 
     public Dictionary<uint, DutySettingsLayer> DutySettings { get; set; } = [];
 
+    public Dictionary<uint, DutySettingsLayer> FieldOpRaidSettings { get; set; } = [];
+
     public FieldOpTrackingConfig FieldOps { get; set; } = new();
 
     public PlayerDataActionOptions PlayerDataActionOptions { get; set; } = new();
@@ -157,7 +159,7 @@ public class PluginConfig : IPluginConfig
     {
         Overworld.DefaultCategoryIds.Remove(categoryId);
         Content.DefaultCategoryIds.Remove(categoryId);
-        foreach (var layer in DutyTypeSettings.Values.Concat(DutySettings.Values))
+        foreach (var layer in DutyTypeSettings.Values.Concat(DutySettings.Values).Concat(FieldOpRaidSettings.Values))
             layer.DefaultCategoryIds?.Remove(categoryId);
     }
 }

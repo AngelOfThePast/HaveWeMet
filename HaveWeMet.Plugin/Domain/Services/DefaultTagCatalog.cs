@@ -20,7 +20,6 @@ public static class DefaultTagCatalog
     private const string GenericDutyTypeName = "Duty";
     private const string OtherDutiesName = "Other Duties";
     private const uint UnknownDutyTypeOrder = uint.MaxValue;
-    private const uint FieldOpRaidEventType = 4;
     private const uint FieldOpEventUiColor = 543;
     private const uint EurekaContentType = 26;
     private const string CriticalEngagementName = "Critical engagement";
@@ -86,7 +85,7 @@ public static class DefaultTagCatalog
         if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.DynamicEvent>().GetRowOrDefault(dynamicEventId) is not { } engagement)
             return null;
 
-        var isRaid = engagement.EventType.RowId == FieldOpRaidEventType;
+        var isRaid = engagement.EventType.RowId == FieldOpRaids.RaidEventType;
         var iconId = engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
         return FieldOpEventTag(TagType.CriticalEngagement, dynamicEventId, engagement.Name.ExtractText(), isRaid ? FieldOpRaidName : CriticalEngagementName, iconId);
     }

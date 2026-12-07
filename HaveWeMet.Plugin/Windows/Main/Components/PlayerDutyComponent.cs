@@ -106,8 +106,8 @@ public class PlayerDutyComponent : ViewComponent
             .GroupBy(encounter => (encounter.TerritoryTypeId, encounter.RaidGameId))
             .Select(group => new DutySummary(group.Key.TerritoryTypeId, group.Key.RaidGameId, group.First().LocationName, CategoryOf(group.Key.TerritoryTypeId, group.Key.RaidGameId), group.Count(), group.Count(encounter => encounter.Cleared)))
             .OrderBy(summary => summary.Category)
-            .ThenByDescending(summary => summary.Seen)
-            .ThenBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(summary => DutyCategories.FinderOrder(summary.TerritoryId))
+            .ThenBy(summary => summary.RaidGameId)
             .ToList();
     }
 
