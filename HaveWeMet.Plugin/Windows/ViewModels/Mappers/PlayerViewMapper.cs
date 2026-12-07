@@ -49,10 +49,15 @@ public static class PlayerViewMapper
         if (player.IsYourCharacter)
         {
             AddCharacterEncounters(player.ContentId, playerView);
+            AddCharacterRaids(playerView);
             playerView.PlayedWith = EncounterService.GetMostPlayedWith(player.ContentId);
         }
         else
+        {
             AddEncounters(player.Id, playerView);
+            AddRaids(player.Id, playerView);
+        }
+
         AddPlayerHistory(player.Id, playerView);
 
         return playerView;
@@ -191,9 +196,7 @@ public static class PlayerViewMapper
             if (enc == null)
                 continue;
 
-            var locationType = Sheets.Locations.TryGetValue(enc.TerritoryTypeId, out var locationData)
-                ? locationData.LocationType
-                : LocationType.None;
+            var locationType = LocationTypeOf(enc.TerritoryTypeId);
 
             playerView.Encounters.Add(new PlayerEncounterView
             {
@@ -223,11 +226,52 @@ public static class PlayerViewMapper
             .ToList();
     }
 
+    private static void AddRaids(int playerId, PlayerView playerView) =>
+        playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)
+            .Select(raid => ToRaidView(raid, JobsOf(playerId, raid)))
+            .OfType<PlayerEncounterView>()
+            .ToList();
+
+    private static void AddCharacterRaids(PlayerView playerView) =>
+        playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, playerView.Encounters.Select(encounter => encounter.EncounterId))
+            .Select(raid => ToRaidView(raid, raid.YourJobIds))
+            .OfType<PlayerEncounterView>()
+            .ToList();
+
+    private static IReadOnlyList<uint> JobsOf(int playerId, EncounterEvent raid) =>
+        FieldOpEvents.Players(raid.Id).Where(eventPlayer => eventPlayer.PlayerId == playerId).Select(eventPlayer => eventPlayer.AllJobIds).FirstOrDefault() ?? [];
+
+    private static PlayerEncounterView? ToRaidView(EncounterEvent raid, IReadOnlyList<uint> jobIds)
+    {
+        var visit = EncounterService.GetEncounter(raid.EncounterId);
+        if (visit == null)
+            return null;
+
+        var name = FieldOpEvents.Name(raid);
+        return new PlayerEncounterView
+        {
+            Id = raid.Id,
+            Time = raid.Started.ToTimeSpan(),
+            Duration = EncounterFormat.Duration(raid.Started, raid.Ended),
+            JobId = jobIds.FirstOrDefault(),
+            JobIds = jobIds,
+            Level = string.Empty,
+            Location = name,
+            EncounterId = visit.Id,
+            TerritoryTypeId = visit.TerritoryTypeId,
+            LocationName = name,
+            LocationType = LocationTypeOf(visit.TerritoryTypeId),
+            CreatedAt = raid.Started,
+            Raid = raid,
+        };
+    }
+
+    private static LocationType LocationTypeOf(uint territoryId) =>
+        Sheets.Locations.TryGetValue(territoryId, out var locationData) ? locationData.LocationType : LocationType.None;
+
     private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter)
     {
-        var locationType = Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var locationData)
-            ? locationData.LocationType
-            : LocationType.None;
+        var locationType = LocationTypeOf(encounter.TerritoryTypeId);
 
         return new PlayerEncounterView
         {

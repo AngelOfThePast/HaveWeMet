@@ -32,7 +32,6 @@ public static class DutyCategories
     private const string SavageTag = "(Savage)";
     private const string ChaoticTag = "(Chaotic)";
 
-    // TODO: field op raids mostly share their field op's territory; finish this with the field operations backlog item.
     private static readonly HashSet<string> FieldOperationRaidNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "Delubrum Reginae",
@@ -91,8 +90,10 @@ public static class DutyCategories
         _ => null,
     };
 
-    public static bool AllowsMarkers(uint territoryId) =>
-        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid);
+    public static bool AllowsMarkers(uint territoryId) => !IsFieldOp(territoryId);
+
+    public static bool IsFieldOp(uint territoryId) =>
+        Of(territoryId) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
 
     public static DutyCategory Of(uint territoryId)
     {

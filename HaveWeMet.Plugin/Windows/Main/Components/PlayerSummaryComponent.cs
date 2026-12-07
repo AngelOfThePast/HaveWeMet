@@ -174,7 +174,9 @@ public class PlayerSummaryComponent : ViewComponent
 
     private static void DrawClassBreakdown(PlayerView player)
     {
-        ClassBreakdown.Draw(player.Encounters.SelectMany(encounter => encounter.AllJobIds));
+        ClassBreakdown.Draw(player.Encounters
+            .Where(encounter => !DutyCategories.IsFieldOp(encounter.TerritoryTypeId))
+            .SelectMany(encounter => encounter.AllJobIds));
     }
 
     private void DrawInfoStatHeadings()

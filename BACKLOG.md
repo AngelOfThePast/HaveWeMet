@@ -7,17 +7,18 @@ One list of everything left to do, roughly in priority order. Code TODOs are lis
    - Field operations (Eureka, Bozja, Occult Crescent), decided so far:
      - Settings live in the Field Ops tab and are shared by all three zones: toggles for Track CEs and Track Notorious Monsters, plus an Add Players pill: Never, Party, Events or Instance. FATEs are not tracked, because the game gives no way to tell who took part.
      - The pill applies at every level. Instance saves everyone in the instance and everyone at each event. Events saves only people present at a tracked event. Party saves only your party, for the visit and each event.
-     - A visit is one entry (for example "South Horn") holding its players and its events (CEs, NMs, Castrum Lacus Litore and Dalriada). Clicking an event shows who was present. Each CE (raids included) and NM gets its own default tag once you've been in it, shown as the event's pill and listed under Field Ops in the Tags tab.
-     - Castrum Lacus Litore and the Dalriada count as field op raids.
+     - A visit is one entry (for example "South Horn") holding its players and its events (CEs, NMs and raids). Clicking an event shows who was present. Each CE (raids included) and NM gets its own default tag once you've been in it, shown as the event's pill and listed under Field Ops in the Tags tab.
+     - Field op raids are Castrum Lacus Litore, the Dalriada, the Forked Tower: Blood, the Forked Tower: Magic and its Extreme version, all recognised as the game's raid events, plus Delubrum Reginae and its savage version, which are their own duties. Raids show in their visit's events and also as their own rows under Field Operation Raid in Duties.
      - In game: Bozja CE attendance is exact from the Duties as Assigned status (2415). NM attendance is a guess (inside the FATE circle).
    - Still to test in game:
      - Other players' job changes, saved on both the visit and the event.
      - Several job pills on one row, and the Markers column moving over to make room.
      - Occult CEs (counted within 50y) and Forked Tower (everyone visible counts).
-     - Whether Castrum Lacus Litore, the Dalriada and Baldesion Arsenal give the Duties as Assigned status. If BA doesn't, it isn't detected at all.
+     - Whether Castrum Lacus Litore and the Dalriada give the Duties as Assigned status.
      - Death counts at events, and turning Track Deaths off.
-   - Split field ops from field op raids (Baldesion Arsenal, Delubrum Reginae and its savage version, Dalriada, Forked Tower). The game files both under field ops, so this needs a hand-kept list (TODO in `DutyCategories.cs`).
-   - Decide how field op raids show on the player page and in the encounter list.
+     - Raid rows under Field Operation Raid in Duties, and opening a run there goes to its event page.
+     - Each raid run counts once. If detection drops for a moment mid-raid (a death, a wipe), one run would be saved as two.
+   - Detect the Baldesion Arsenal. It has no event or territory of its own in the game data, so it needs another signal (a status, its map area, or the portal in).
 2. **Grouping tab.**
 3. **Automatic tags.** Tags handed out by settings and thresholds (seen often, cleared together and so on), so the data is useful without anyone changing settings.
 4. **Overworld tracking.** Make the overworld matter: maps and breakdowns. Undecided whether it stays part of encounters or splits off entirely.

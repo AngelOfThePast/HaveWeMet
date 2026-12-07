@@ -36,22 +36,26 @@ public static class EncounterTallyService
     {
         foreach (var row in rows)
         {
-            AddDutyType(tallies, (uint)row.territory_type_id, row.count, row.last_played);
+            var territoryId = (uint)row.territory_type_id;
+            AddDutyType(tallies, territoryId, row.count, row.last_played);
             foreach (var jobId in row.JobIds)
-                AddJob(tallies, jobId, row.count, row.last_played);
+                AddJob(tallies, jobId, territoryId, row.count, row.last_played);
         }
     }
 
     private static void Add(EncounterTallies tallies, uint jobId, uint territoryId, int count, long lastSeen)
     {
-        AddJob(tallies, jobId, count, lastSeen);
+        AddJob(tallies, jobId, territoryId, count, lastSeen);
         AddDutyType(tallies, territoryId, count, lastSeen);
     }
 
-    private static void AddJob(EncounterTallies tallies, uint jobId, int count, long lastSeen)
+    private static void AddJob(EncounterTallies tallies, uint jobId, uint territoryId, int count, long lastSeen)
     {
-        if (jobId != 0)
-            EncounterTallies.Add(tallies.Jobs, JobRoleData.ResolveJob(jobId), count, lastSeen);
+        if (jobId == 0)
+            return;
+
+        var jobs = DutyCategories.IsFieldOp(territoryId) ? tallies.FieldOpJobs : tallies.Jobs;
+        EncounterTallies.Add(jobs, JobRoleData.ResolveJob(jobId), count, lastSeen);
     }
 
     private static void AddDutyType(EncounterTallies tallies, uint territoryId, int count, long lastSeen)

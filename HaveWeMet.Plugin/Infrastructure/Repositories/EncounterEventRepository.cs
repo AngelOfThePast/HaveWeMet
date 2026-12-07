@@ -93,15 +93,63 @@ public class EncounterEventRepository : BaseRepository
     public void AddYourDeath(int eventId) =>
         Run("UPDATE encounter_events SET your_deaths = COALESCE(your_deaths, 0) + 1 WHERE id = @id", new { id = eventId }, $"add your death to event {eventId}");
 
-    public List<EncounterEvent> GetEvents(int encounterId)
+    public List<EncounterEvent> GetEvents(int encounterId) =>
+        QueryEvents("encounter_id = @encounter_id", new { encounter_id = encounterId }, $"events for encounter {encounterId}");
+
+    public List<EncounterEvent> GetEventsWithPlayer(EncounterEventType type, int playerId) =>
+        QueryEvents("event_type = @event_type AND id IN (SELECT event_id FROM encounter_event_players WHERE player_id = @player_id)", new { event_type = (int)type, player_id = playerId }, $"{type} events with player {playerId}");
+
+    public List<EncounterEvent> GetEventsInEncounters(EncounterEventType type, IEnumerable<int> encounterIds) =>
+        QueryEvents("event_type = @event_type AND encounter_id IN @encounter_ids", new { event_type = (int)type, encounter_ids = encounterIds.ToList() }, $"{type} events in encounters");
+
+    private List<EncounterEvent> QueryEvents(string where, object parameters, string description)
     {
         try
         {
-            return Connection.Query<EventRow>($"{SelectEvents} WHERE encounter_id = @encounter_id ORDER BY started", new { encounter_id = encounterId }).Select(row => row.ToEvent()).ToList();
+            return Connection.Query<EventRow>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(row => row.ToEvent()).ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get events for encounter {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get {description}.");
+            return [];
+        }
+    }
+
+    public Dictionary<ulong, int> GetEventCountsByCharacter(EncounterEventType type)
+    {
+        const string sql = @"
+            SELECT encounters.your_content_id, COUNT(*)
+            FROM encounter_events
+            JOIN encounters ON encounters.id = encounter_events.encounter_id
+            WHERE encounter_events.event_type = @event_type AND encounters.your_content_id IS NOT NULL
+            GROUP BY encounters.your_content_id";
+        try
+        {
+            return Connection.Query<(long ContentId, int Count)>(sql, new { event_type = (int)type }).ToDictionary(row => (ulong)row.ContentId, row => row.Count);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to count {type} events by character.");
+            return [];
+        }
+    }
+
+    public Dictionary<int, int> GetEventCountsByPlayer(EncounterEventType type, ulong contentId)
+    {
+        const string sql = @"
+            SELECT encounter_event_players.player_id, COUNT(*)
+            FROM encounter_event_players
+            JOIN encounter_events ON encounter_events.id = encounter_event_players.event_id
+            JOIN encounters ON encounters.id = encounter_events.encounter_id
+            WHERE encounter_events.event_type = @event_type AND encounters.your_content_id = @content_id
+            GROUP BY encounter_event_players.player_id";
+        try
+        {
+            return Connection.Query<(int PlayerId, int Count)>(sql, new { event_type = (int)type, content_id = (long)contentId }).ToDictionary(row => row.PlayerId, row => row.Count);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to count {type} events by player for character {contentId}.");
             return [];
         }
     }

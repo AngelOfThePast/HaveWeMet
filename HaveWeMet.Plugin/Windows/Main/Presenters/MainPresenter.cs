@@ -261,6 +261,12 @@ public class MainPresenter : IMainPresenter
         IsEncounterFromPlayer = hasPlayer;
     }
 
+    public void OpenEventFromPlayer(EncounterEvent encounterEvent)
+    {
+        OpenEncounterFromPlayer(encounterEvent.EncounterId);
+        PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
+    }
+
     public void ReturnToPlayer()
     {
         SelectedEncounterId = 0;

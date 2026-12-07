@@ -15,8 +15,8 @@ public static class ListIconResolver
     private static TagIconChoice? Resolve(ListIconSlot slot, EncounterTallies tallies) => slot.Source switch
     {
         ListIconSource.Custom when slot.CustomIcon.Type != TagIconType.None => slot.CustomIcon,
-        ListIconSource.MostSeenJob => FirstVisibleJobIcon(EncounterTallies.ByMostSeen(tallies.Jobs)),
-        ListIconSource.RecentJob => FirstVisibleJobIcon(EncounterTallies.ByMostRecent(tallies.Jobs)),
+        ListIconSource.MostSeenJob => FirstVisibleJobIcon(EncounterTallies.ByMostSeen(tallies.JobsForIcons)),
+        ListIconSource.RecentJob => FirstVisibleJobIcon(EncounterTallies.ByMostRecent(tallies.JobsForIcons)),
         ListIconSource.MostSeenDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostSeen(tallies.DutyTypes)),
         ListIconSource.RecentDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostRecent(tallies.DutyTypes)),
         _ => null,
