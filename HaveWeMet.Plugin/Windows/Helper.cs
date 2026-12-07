@@ -582,16 +582,13 @@ public static partial class Helper
         return clicked;
     }
 
-    public static bool SimpleUiColorPicker(string key, uint colorId, ref Vector4 color, bool includeLabel = true)
+    public static bool SimpleUiColorPicker(string key, ref Vector4 color, bool includeLabel = true)
     {
         var id = $"###{key}";
         var originalColor = color;
 
         if (ColorSwatchButton($"{id}_UIColorButton", color))
             ImGui.OpenPopup($"{id}_UIColorButton_Popup");
-
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip($"UIColor #{colorId}");
 
         if (ImGui.BeginPopup($"{id}_UIColorButton_Popup"))
         {

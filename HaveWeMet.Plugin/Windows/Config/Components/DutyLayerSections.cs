@@ -23,7 +23,7 @@ public class DutyLayerSections
     private const string DefaultGroupsHelp = "The groups new players met in these duties are placed in.";
     private const int PickerWidth = 250;
     private const string RestoreAllLabel = "Restore All Duty Settings to Default";
-    private const string RestoreAllQuestion = "Restore every duty setting on this page to its default? This includes Default Duty Settings and every duty type and duty.";
+    private const string RestoreAllQuestion = "Restore every duty setting on this page to its default? This includes Default Duty Settings, every duty type and every individual duty.";
     private const string RestoreLabel = "Restore";
     private const float RestoreAllGap = 8f;
 
@@ -77,7 +77,7 @@ public class DutyLayerSections
     {
         ImGuiHelpers.ScaledDummy(RestoreAllGap);
         if (GlassControls.Button(RestoreAllLabel))
-            RestoreAllPrompt.Ask(RestoreAllQuestion, new PromptChoice(RestoreLabel, () => RestoreAll(save)), new PromptChoice(Language.Cancel, () => { }));
+            RestoreAllPrompt.AskToConfirm(RestoreAllQuestion, RestoreLabel, () => RestoreAll(save));
 
         RestoreAllPrompt.Draw();
     }

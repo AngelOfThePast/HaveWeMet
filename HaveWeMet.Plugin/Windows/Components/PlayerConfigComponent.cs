@@ -337,7 +337,7 @@ public static class PlayerConfigComponent
         using var choice = BeginDefaultChoice(key, playerConfigSet, propertySelector, ref config, ref isChanged);
 
         var color = Sheets.GetUiColorAsVector4(colorId);
-        if (Helper.SimpleUiColorPicker(key, colorId, ref color, false))
+        if (Helper.SimpleUiColorPicker(key, ref color, false))
         {
             var selectedColorId = Sheets.FindClosestUiColor(color).Id;
             config.InheritOverride = ResolveInheritOverride(playerConfigSet, propertySelector, selectedColorId);

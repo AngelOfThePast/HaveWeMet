@@ -38,7 +38,10 @@ public class ConfirmPrompt(string popupId)
     }
 
     public void AskToDelete(string question, Action onDelete, int delaySeconds = DefaultDeleteDelaySeconds) =>
-        Ask(question, new PromptChoice(Language.Delete, onDelete, delaySeconds), new PromptChoice(Language.Cancel, () => { }));
+        AskToConfirm(question, Language.Delete, onDelete, delaySeconds);
+
+    public void AskToConfirm(string question, string confirmLabel, Action onConfirm, int delaySeconds = DefaultDeleteDelaySeconds) =>
+        Ask(question, new PromptChoice(confirmLabel, onConfirm, delaySeconds), new PromptChoice(Language.Cancel, () => { }));
 
     public void AskToDeleteOrBatch(string question, string itemsName, Action onDelete, Action openBatchDelete) =>
         AskWithNote(

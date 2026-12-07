@@ -87,13 +87,13 @@ public static class SettingHelp
         if (label == ClearedTags)
             return "Tags everyone in the duty is given when you clear it.";
         if (label == ClearedDutyColor)
-            return "The color cleared duties show in the encounter list and duty pages.";
+            return "The color cleared duties show in the encounter list and duty pages. This applies to past clears too.";
         if (label == ClearedDutyIcon)
-            return "The icon shown next to cleared duties. Choose No Icon to hide it.";
+            return "The icon shown next to cleared duties. This applies to past clears too. Choose No Icon to hide it.";
         if (label == ClearedPlayerColor)
-            return "The name color everyone in the duty is given when you clear it.";
+            return "The name color everyone in the duty is given once when you clear it. Changing this later does not change players who already have it.";
         if (label == ClearedPlayerIcons)
-            return "Icons everyone in the duty is given in their list icon slots when you clear it. Slots left on No Icon are not changed.";
+            return "Icons everyone in the duty is given once in their list icon slots when you clear it. Changing this later does not change players who already have them. Slots left on No Icon are not changed.";
         if (label == ExcludedDutyTypesLabel)
             return "Duty types that never appear in the encounter list.";
         if (label == ShowClears)

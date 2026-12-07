@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Dalamud.Interface;
 using HaveWeMet.Data;
 using HaveWeMet.Extensions;
 using HaveWeMet.Models;
@@ -42,7 +41,7 @@ public readonly record struct ClearSettings(
     public const uint NoColorId = 0;
 
     public static readonly ClearSettings BuiltIn = new(
-        false, [], [], NoColorId, new TagIconChoice(TagIconType.FontAwesome, (uint)FontAwesomeIcon.Check), NoColorId, new TagIconChoice[PlayerConfig.ListIconSlotCount]);
+        false, [], [], NoColorId, default, NoColorId, new TagIconChoice[PlayerConfig.ListIconSlotCount]);
 
     public ClearSettings With(DutySettingsLayer? layer)
     {

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
-using Glasswork.Backend;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Components;
@@ -33,10 +32,10 @@ internal class ClearSettingsRows(string id)
             IdListCell(target, SettingHelp.ClearedGroups, groupOptions, layer => layer.ClearedCategoryIds, (layer, ids) => layer.ClearedCategoryIds = ids, target.InheritedClears.GroupIds, save),
             IdListCell(target, SettingHelp.ClearedTags, TagOptions(), layer => layer.ClearedTagIds, (layer, ids) => layer.ClearedTagIds = ids, target.InheritedClears.TagIds, save));
         Helper.PairedRow("ClearedDuty",
-            ColorCell(target, SettingHelp.ClearedDutyColor, ClearedMark.ColorOf(clears.DutyColorId), clears.DutyColorId, layer => layer.ClearedDutyColorId, (layer, colorId) => layer.ClearedDutyColorId = colorId, save),
+            ColorCell(target, SettingHelp.ClearedDutyColor, ClearedMark.ColorOf(clears.DutyColorId), layer => layer.ClearedDutyColorId, (layer, colorId) => layer.ClearedDutyColorId = colorId, save),
             DutyIconCell(target, clears, save));
         Helper.PairedRow("ClearedPlayer",
-            ColorCell(target, SettingHelp.ClearedPlayerColor, Sheets.GetUiColorAsVector4(clears.PlayerColorId), clears.PlayerColorId, layer => layer.ClearedPlayerColorId, (layer, colorId) => layer.ClearedPlayerColorId = colorId, save),
+            ColorCell(target, SettingHelp.ClearedPlayerColor, Sheets.GetUiColorAsVector4(clears.PlayerColorId), layer => layer.ClearedPlayerColorId, (layer, colorId) => layer.ClearedPlayerColorId = colorId, save),
             PlayerIconsCell(target, clears, save));
     }
 
@@ -55,12 +54,12 @@ internal class ClearSettingsRows(string id)
                 target.Change(layer => setField(layer, ids), save);
         });
 
-    private static Helper.PairCell ColorCell(DutyLayerTarget target, string label, Vector4 color, uint colorId, Func<DutySettingsLayer, uint?> field, Action<DutySettingsLayer, uint?> setField, Action save) =>
+    private static Helper.PairCell ColorCell(DutyLayerTarget target, string label, Vector4 color, Func<DutySettingsLayer, uint?> field, Action<DutySettingsLayer, uint?> setField, Action save) =>
         new(label, () =>
         {
             using var choice = target.BeginChoice(label, target.Layer == null || field(target.Layer) == null, layer => field(layer), layer => setField(layer, null), save);
             var chosen = color;
-            if (!Helper.SimpleUiColorPicker(label, colorId, ref chosen, false))
+            if (!Helper.SimpleUiColorPicker(label, ref chosen, false))
                 return;
 
             var chosenId = Sheets.FindClosestUiColor(chosen).Id;
@@ -96,7 +95,6 @@ internal class ClearSettingsRows(string id)
         if (TagIconPicker.DrawButton($"##ClearedPlayerIcon{slot}", clears.PlayerIcons[slot]))
             PlayerIconPickers[slot].Open();
 
-        Gw.TooltipFor(ImGui.IsItemHovered(), ListIconStrip.SlotNames[slot]);
         if (PlayerIconPickers[slot].Draw() is { } icon)
             target.Change(layer => SetIcon(layer, slot, icon), save);
     }
