@@ -90,10 +90,10 @@ public static class DutyCategories
         _ => null,
     };
 
-    public static bool AllowsMarkers(uint territoryId) => !IsFieldOp(territoryId);
+    public static bool AllowsMarkers(uint territoryId) =>
+        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid);
 
-    public static bool IsFieldOp(uint territoryId) =>
-        Of(territoryId) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
+    public static bool IsFieldOpVisit(uint territoryId) => Of(territoryId) == DutyCategory.FieldOperation;
 
     public static DutyCategory Of(uint territoryId)
     {
