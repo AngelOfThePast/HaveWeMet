@@ -6,7 +6,7 @@ public class TrackingLocationConfig
 {
     public bool AddPlayers = true;
     public bool AddEncounters = true;
-    public bool TrackClears;
-    public bool TrackDeaths;
+    public bool ShowClears;
+    public bool ShowDeaths;
     public List<int> DefaultCategoryIds = [];
 }

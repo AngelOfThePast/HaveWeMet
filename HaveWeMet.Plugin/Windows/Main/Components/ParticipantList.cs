@@ -36,9 +36,9 @@ public static class ParticipantList
             .ThenBy(participant => participant.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    public static void Draw(string idPrefix, IReadOnlyList<Participant> participants, Action<int> openPlayer, Action<int> openMenu)
+    public static void Draw(string idPrefix, IReadOnlyList<Participant> participants, bool allowDeaths, Action<int> openPlayer, Action<int> openMenu)
     {
-        var showsDeaths = participants.Any(participant => participant.Deaths != null);
+        var showsDeaths = allowDeaths && participants.Any(participant => participant.Deaths != null);
         var showsMarkers = participants.Any(participant => DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds));
         var classOffset = showsDeaths ? ClassAfterDeathsOffset : DeathsOffset;
         var markersOffset = classOffset + MarkersAfterClassGap * participants.Select(participant => participant.JobIds.Count).DefaultIfEmpty(1).Max();

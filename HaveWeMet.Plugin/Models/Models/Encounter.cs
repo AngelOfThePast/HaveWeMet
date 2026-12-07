@@ -28,7 +28,7 @@ public class Encounter
 
     [Write(false)] public bool SavePlayers { get; set; }
 
-    [Write(false)] public bool TrackDeaths { get; set; }
+    [Write(false)] public bool RecordsDeaths { get; set; }
 
     [Write(false)] public bool IsCompleted { get; set; }
 

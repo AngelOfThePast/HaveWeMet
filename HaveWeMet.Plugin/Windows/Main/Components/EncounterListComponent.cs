@@ -152,7 +152,7 @@ public class EncounterListComponent : ViewComponent
 
     private static bool MatchesChosenFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) => filter switch
     {
-        EncounterFilter.ClearedEncounters => item.IsCleared,
+        EncounterFilter.ClearedEncounters => IsShownCleared(item),
         EncounterFilter.HighEndEncounters => item.Type == LocationType.HighEndContent,
         EncounterFilter.ByDutyType => item.Category == category,
         _ => true,
@@ -265,7 +265,7 @@ public class EncounterListComponent : ViewComponent
 
     private void DrawItem(EncounterListItem item)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, item.IsCleared);
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, IsShownCleared(item));
 
         var isSelected = Presenter.SelectedEncounterId == item.Id;
         var rowMin = ImGui.GetCursorScreenPos();
@@ -280,7 +280,7 @@ public class EncounterListComponent : ViewComponent
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
-        if (item.IsCleared)
+        if (IsShownCleared(item))
             ClearedMark.DrawInPillRow();
 
         ImGui.SetCursorScreenPos(nextRowStart);
@@ -299,10 +299,13 @@ public class EncounterListComponent : ViewComponent
 
         var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
         using var disabled = ImRaii.Disabled(isInProgress);
-        DrawClearedItem(item);
+        if (DutySettings.ShowsClears(item.TerritoryId))
+            DrawClearedItem(item);
         if (GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
             DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => DeleteEncounter(item), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
     }
+
+    private static bool IsShownCleared(EncounterListItem item) => item.IsCleared && DutySettings.ShowsClears(item.TerritoryId);
 
     private void DrawClearedItem(EncounterListItem item)
     {

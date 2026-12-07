@@ -55,7 +55,11 @@ public class PlayerDutyComponent : ViewComponent
         DeletePrompt = new ConfirmPrompt($"##DutyDeletePrompt_{IdPrefix}");
     }
 
-    private bool ShowClears => IsHighEnd || DutySettings.AnyTracksClears();
+    private bool ListShowsClears => Summaries.Any(ShowsClears);
+
+    private bool OpenedDutyShowsClears => OpenedDuty is { } duty && ShowsClears(duty);
+
+    private static bool ShowsClears(DutySummary summary) => summary.RaidGameId == 0 && DutySettings.ShowsClears(summary.TerritoryId);
 
     public override void Draw()
     {
@@ -163,7 +167,7 @@ public class PlayerDutyComponent : ViewComponent
         var countWidth = CountColumnWidth * ImGuiHelpers.GlobalScale;
         var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
         var clearsX = rightEdge - countWidth;
-        var seenX = ShowClears ? clearsX - countWidth : clearsX;
+        var seenX = ListShowsClears ? clearsX - countWidth : clearsX;
 
         seenX = Math.Max(seenX, MinNameColumnWidth * ImGuiHelpers.GlobalScale);
         clearsX = Math.Max(clearsX, seenX + countWidth);
@@ -176,7 +180,7 @@ public class PlayerDutyComponent : ViewComponent
         ImGui.SameLine(columns.SeenX);
         PanelText.Heading(PanelLabels.Seen);
 
-        if (!ShowClears)
+        if (!ListShowsClears)
             return;
 
         ImGui.SameLine(columns.ClearsX);
@@ -193,7 +197,7 @@ public class PlayerDutyComponent : ViewComponent
         ImGui.SameLine(columns.SeenX);
         DefaultTagLabel.TextCenteredUnder(PanelLabels.Seen, summary.Seen.ToString());
 
-        if (!ShowClears)
+        if (!ShowsClears(summary))
             return;
 
         ImGui.SameLine(columns.ClearsX);
@@ -237,7 +241,7 @@ public class PlayerDutyComponent : ViewComponent
     {
         PanelText.LabelValue(PanelLabels.TotalSeen, encounters.Count.ToString());
 
-        if (ShowClears)
+        if (OpenedDutyShowsClears)
             PanelText.LabelValue(PanelLabels.TotalClears, encounters.Count(encounter => encounter.Cleared).ToString());
     }
 
@@ -266,7 +270,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawEncounterRow(PlayerEncounterView encounter)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, ShowClears && encounter.Cleared);
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, OpenedDutyShowsClears && encounter.Cleared);
 
         if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
             OpenRow(encounter);
@@ -281,7 +285,7 @@ public class PlayerDutyComponent : ViewComponent
         DefaultTagLabel.Text(encounter.Duration);
         ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
         DefaultTagLabel.Jobs(encounter.AllJobIds);
-        if (ShowClears && encounter.Cleared)
+        if (OpenedDutyShowsClears && encounter.Cleared)
             ClearedMark.DrawInPillRow();
 
         if (DefaultTagLabel.HasVisibleMarkers(encounter.MarkerIds))
@@ -307,7 +311,7 @@ public class PlayerDutyComponent : ViewComponent
         if (!popup.Success)
             return;
 
-        if (ShowClears)
+        if (OpenedDutyShowsClears)
         {
             DrawClearedToggle(player, encounter, isInProgress);
         }

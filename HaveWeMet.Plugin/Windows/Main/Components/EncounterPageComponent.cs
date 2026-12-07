@@ -174,7 +174,7 @@ public class EncounterPageComponent
             PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(openedEvent.Started, openedEvent.Ended));
 
         DefaultTagLabel.YourJobs(openedEvent.YourJobIds);
-        if (openedEvent.YourDeaths is { } yourDeaths)
+        if (ShowsDeaths && openedEvent.YourDeaths is { } yourDeaths)
             PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
 
         if (Participants.Count == 0)
@@ -230,11 +230,10 @@ public class EncounterPageComponent
             PanelText.LabelValue(PanelLabels.Character, YourCharacterName);
 
         DefaultTagLabel.YourJobs(encounter.YourJobIds);
-        if (encounter.YourDeaths is { } yourDeaths)
+        if (ShowsDeaths && encounter.YourDeaths is { } yourDeaths)
             PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
 
-        if (IsHighEnd)
-            DrawResult(encounter);
+        DrawResult(encounter);
 
         if (encounter.Wipes is { } wipes && (IsHighEnd || wipes > 0))
             PanelText.LabelValue(PanelLabels.Wipes, wipes.ToString());
@@ -242,13 +241,18 @@ public class EncounterPageComponent
 
     private static void DrawResult(Encounter encounter)
     {
+        if (!DutySettings.ShowsClears(encounter.TerritoryTypeId))
+            return;
+
         var result = encounter.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared;
         PanelText.LabelValue(PanelLabels.Result, result, encounter.Cleared);
     }
 
+    private bool ShowsDeaths => OpenedEncounter is { } encounter && DutySettings.ShowsDeaths(encounter.TerritoryTypeId);
+
     private void DrawParticipants()
     {
-        ParticipantList.Draw("EncounterPagePlayer", Participants, OpenPlayer, OpenParticipantMenu);
+        ParticipantList.Draw("EncounterPagePlayer", Participants, ShowsDeaths, OpenPlayer, OpenParticipantMenu);
         DrawParticipantMenu();
     }
 

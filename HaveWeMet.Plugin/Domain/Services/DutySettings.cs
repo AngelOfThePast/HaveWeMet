@@ -9,8 +9,8 @@ namespace HaveWeMet.Domain;
 public readonly record struct TrackingSettings(
     bool AddPlayers,
     bool AddEncounters,
-    bool TrackClears,
-    bool TrackDeaths,
+    bool ShowClears,
+    bool ShowDeaths,
     IReadOnlyList<int> DefaultGroupIds,
     GroupSource DefaultGroupSource)
 {
@@ -22,8 +22,8 @@ public readonly record struct TrackingSettings(
         return new TrackingSettings(
             layer.AddPlayers ?? AddPlayers,
             layer.AddEncounters ?? AddEncounters,
-            layer.TrackClears ?? TrackClears,
-            layer.TrackDeaths ?? TrackDeaths,
+            layer.ShowClears ?? ShowClears,
+            layer.ShowDeaths ?? ShowDeaths,
             layer.DefaultCategoryIds ?? DefaultGroupIds,
             layer.DefaultCategoryIds == null ? DefaultGroupSource : layerSource);
     }
@@ -39,7 +39,20 @@ public static class DutySettings
             return FromLocation(Config.Overworld, LocationType.Overworld);
 
         var settings = ForDuty(location.TerritoryId);
-        return IsHighEnd(location.TerritoryId) ? settings with { TrackClears = true } : settings;
+        var showClears = DutyCategories.HasClears(DutyCategories.Of(location.TerritoryId)) && (IsHighEnd(location.TerritoryId) || settings.ShowClears);
+        return settings with { ShowClears = showClears };
+    }
+
+    public static bool ShowsClears(uint territoryId) =>
+        Sheets.Locations.TryGetValue(territoryId, out var location) && For(location).ShowClears;
+
+    public static bool ShowsDeaths(uint territoryId)
+    {
+        if (DutyCategories.IsFieldOpVisit(territoryId))
+            return Config.FieldOps.ShowDeaths;
+
+        return DutyCategories.HasDeaths(DutyCategories.Of(territoryId))
+            && Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType.IsDuty() && For(location).ShowDeaths;
     }
 
     public static TrackingSettings Defaults() => FromLocation(Config.Content, LocationType.Content);
@@ -62,12 +75,6 @@ public static class DutySettings
             .Where(location => location.InContent() && DutyCategories.Of(location.TerritoryId) == type)
             .DistinctBy(location => location.ContentId)
             .OrderBy(location => location.ContentName);
-
-    public static bool IsHighEndOnly(DutyCategory type) =>
-        DutiesOf(type).All(location => location.LocationType == LocationType.HighEndContent);
-
-    public static bool AnyTracksClears() =>
-        Defaults().TrackClears || Config.DutyTypeSettings.Values.Concat(Config.DutySettings.Values).Any(layer => layer.TrackClears == true);
 
     public static void Prune()
     {
@@ -92,10 +99,10 @@ public static class DutySettings
             layer.AddPlayers = null;
         if (layer.AddEncounters == inherited.AddEncounters)
             layer.AddEncounters = null;
-        if (layer.TrackClears == inherited.TrackClears)
-            layer.TrackClears = null;
-        if (layer.TrackDeaths == inherited.TrackDeaths)
-            layer.TrackDeaths = null;
+        if (layer.ShowClears == inherited.ShowClears)
+            layer.ShowClears = null;
+        if (layer.ShowDeaths == inherited.ShowDeaths)
+            layer.ShowDeaths = null;
         if (layer.DefaultCategoryIds != null && SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
             layer.DefaultCategoryIds = null;
     }
@@ -104,5 +111,5 @@ public static class DutySettings
         first.Order().SequenceEqual(second.Order());
 
     private static TrackingSettings FromLocation(TrackingLocationConfig config, LocationType locationType) =>
-        new(config.AddPlayers, config.AddEncounters, config.TrackClears, config.TrackDeaths, config.DefaultCategoryIds, GroupSource.LocationDefault(locationType));
+        new(config.AddPlayers, config.AddEncounters, config.ShowClears, config.ShowDeaths, config.DefaultCategoryIds, GroupSource.LocationDefault(locationType));
 }

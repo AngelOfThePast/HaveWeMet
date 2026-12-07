@@ -38,8 +38,8 @@ public class PlayerEncounterService
     public static List<PlayerEncounter> GetPlayerEncountersByEncounter(int encounterId) =>
         RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounterId) ?? [];
 
-    public static List<int> GetClearedPlayerIds() =>
-        RepositoryContext.PlayerEncounterRepository.GetClearedPlayerIds();
+    public static IEnumerable<PlayerTerritoryRow> GetClearedPlayerTerritories() =>
+        RepositoryContext.PlayerEncounterRepository.GetClearedPlayerTerritories();
 
     public static List<EncounterListRow> GetEncounterListRows() =>
         RepositoryContext.EncounterRepository.GetEncounterListRows();
@@ -90,7 +90,7 @@ public class PlayerEncounterService
             EncounterId = encId,
             JobId = toadPlayer.ClassJob,
             JobLvl = toadPlayer.Level,
-            Deaths = encounter!.TrackDeaths ? 0 : null,
+            Deaths = encounter!.RecordsDeaths ? 0 : null,
         };
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
         var location = GetEncounterLocation();
@@ -167,7 +167,7 @@ public class PlayerEncounterService
 
     public static void AddDeath(Player player)
     {
-        if (player.OpenPlayerEncounterId != 0 && ServiceContext.EncounterService.CurrentEncounter is { TrackDeaths: true })
+        if (player.OpenPlayerEncounterId != 0 && ServiceContext.EncounterService.CurrentEncounter is { RecordsDeaths: true })
             RepositoryContext.PlayerEncounterRepository.AddDeath(player.OpenPlayerEncounterId);
     }
 

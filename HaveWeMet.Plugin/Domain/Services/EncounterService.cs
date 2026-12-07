@@ -97,8 +97,8 @@ public class EncounterService
 
         var isFieldOp = DutyCategories.IsFieldOpVisit(location.TerritoryId);
         var settings = DutySettings.For(loc);
-        var trackDeaths = isFieldOp ? FieldOpConfig.TrackDeaths : settings.TrackDeaths;
-        CreateEncounter(new Encounter { TerritoryTypeId = location.TerritoryId, Wipes = 0, YourDeaths = trackDeaths ? 0 : null });
+        var recordsDeaths = loc.LocationType.IsDuty() && DutyCategories.HasDeaths(DutyCategories.Of(location.TerritoryId));
+        CreateEncounter(new Encounter { TerritoryTypeId = location.TerritoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null });
         CurrentEncounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
         if (CurrentEncounter == null)
         {
@@ -111,13 +111,13 @@ public class EncounterService
         CurrentEncounter.IsFieldOp = isFieldOp;
         CurrentEncounter.SaveEncounter = isFieldOp ? TracksFieldOps() : settings.AddEncounters;
         CurrentEncounter.SavePlayers = isFieldOp ? TracksFieldOps() : settings.AddPlayers;
-        CurrentEncounter.TrackDeaths = trackDeaths;
+        CurrentEncounter.RecordsDeaths = recordsDeaths;
     }
 
     public void AddYourDeath()
     {
         var encounter = CurrentEncounter;
-        if (encounter is not { TrackDeaths: true })
+        if (encounter is not { RecordsDeaths: true })
             return;
 
         encounter.YourDeaths = (encounter.YourDeaths ?? 0) + 1;
@@ -176,9 +176,9 @@ public class EncounterService
             return;
         }
 
-        if (!TracksClears(location))
+        if (!RecordsClears(location))
         {
-            LogClear($"Duty completed; territory {CurrentEncounter.TerritoryTypeId} has Track Clears off in its duty settings.");
+            LogClear($"Duty completed; territory {CurrentEncounter.TerritoryTypeId} is a kind of duty without clears.");
             return;
         }
 
@@ -207,8 +207,8 @@ public class EncounterService
         UpdateEncounter(encounter);
     }
 
-    private static bool TracksClears(LocationData location) =>
-        location.LocationType.IsDuty() && DutySettings.For(location).TrackClears;
+    private static bool RecordsClears(LocationData location) =>
+        location.LocationType.IsDuty() && DutyCategories.HasClears(DutyCategories.Of(location.TerritoryId));
 
     private static void LogClear(string message) => Plugin.PluginLog.Information($"[Clears] {message}");
 

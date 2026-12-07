@@ -41,7 +41,8 @@ public class DutyLayerSections
         DutySettingsLayer? ParentLayer,
         string? ParentName,
         GroupSource GroupSource,
-        bool ShowTrackClears)
+        bool CanShowClears,
+        bool CanShowDeaths)
     {
         public string SourceLabel(Func<DutySettingsLayer, object?> field) =>
             InheritChoice.SourceLabel(ParentLayer != null && field(ParentLayer) != null ? ParentName : null);
@@ -98,7 +99,8 @@ public class DutyLayerSections
         null,
         null,
         GroupSource.DutyTypeDefault(type),
-        !SelectedTypeIsHighEndOnly);
+        DutyCategories.HasClears(type) && !SelectedTypeIsHighEndOnly,
+        DutyCategories.HasDeaths(type));
 
     private static LayerTarget DutyTarget(DutyCategory type, LocationData duty) => new(
         $"Duty{duty.TerritoryId}",
@@ -108,7 +110,8 @@ public class DutyLayerSections
         DutySettings.TypeLayer(type),
         DutyCategories.Name(type),
         GroupSource.DutyDefault(duty.TerritoryId),
-        duty.LocationType != LocationType.HighEndContent);
+        DutyCategories.HasClears(type) && duty.LocationType != LocationType.HighEndContent,
+        DutyCategories.HasDeaths(type));
 
     private static DutySettingsLayer EditLayer<TKey>(Dictionary<TKey, DutySettingsLayer> layers, TKey key) where TKey : notnull
     {
@@ -122,10 +125,11 @@ public class DutyLayerSections
     {
         DrawToggle(Language.AddPlayers, target, layer => layer.AddPlayers, (layer, value) => layer.AddPlayers = value, target.Inherited.AddPlayers, save);
         DrawToggle(Language.AddEncounters, target, layer => layer.AddEncounters, (layer, value) => layer.AddEncounters = value, target.Inherited.AddEncounters, save);
-        if (target.ShowTrackClears)
-            DrawToggle(SettingHelp.TrackClears, target, layer => layer.TrackClears, (layer, value) => layer.TrackClears = value, target.Inherited.TrackClears, save);
+        if (target.CanShowClears)
+            DrawToggle(SettingHelp.ShowClears, target, layer => layer.ShowClears, (layer, value) => layer.ShowClears = value, target.Inherited.ShowClears, save);
 
-        DrawToggle(SettingHelp.TrackDeaths, target, layer => layer.TrackDeaths, (layer, value) => layer.TrackDeaths = value, target.Inherited.TrackDeaths, save);
+        if (target.CanShowDeaths)
+            DrawToggle(SettingHelp.ShowDeaths, target, layer => layer.ShowDeaths, (layer, value) => layer.ShowDeaths = value, target.Inherited.ShowDeaths, save);
         DrawGroups(target, groups, groupOptions, save);
     }
 

@@ -511,7 +511,11 @@ public class PlayerCacheService
 
         HighEndPlayerIds = highEndIds;
         RegularOnlyPlayerIds = regularIds.Except(highEndIds).ToHashSet();
-        ClearedPlayerIds = PlayerEncounterService.GetClearedPlayerIds().ToHashSet();
+        ClearedPlayerIds = PlayerEncounterService.GetClearedPlayerTerritories()
+            .GroupBy(row => (uint)row.territory_type_id)
+            .Where(group => DutySettings.ShowsClears(group.Key))
+            .SelectMany(group => group.Select(row => row.player_id))
+            .ToHashSet();
         DutyPlayerSetsUpdated = Environment.TickCount64;
     }
 
