@@ -28,6 +28,7 @@ public static class PanelLabels
     public const string DeleteForEveryone = "Delete for everyone in this encounter";
     public const string DeleteEncounter = "Delete encounter";
     public const string EncounterNotFound = "Encounter not found.";
+    public const string Encounters = "Encounters";
     public const string NoEncounters = "No encounters";
     public const string SearchEncounters = "Search encounters";
     public const string UnknownDuty = "Unknown";

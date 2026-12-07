@@ -47,7 +47,10 @@ public static class PlayerViewMapper
         playerView.TagVisibilities = new Dictionary<int, TagVisibility>(player.TagVisibilities);
         AddCategories(player, playerView);
         if (player.IsYourCharacter)
+        {
             AddCharacterEncounters(player.ContentId, playerView);
+            playerView.PlayedWith = EncounterService.GetMostPlayedWith(player.ContentId);
+        }
         else
             AddEncounters(player.Id, playerView);
         AddPlayerHistory(player.Id, playerView);

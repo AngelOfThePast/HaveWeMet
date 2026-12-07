@@ -72,6 +72,24 @@ public class EncounterRepository : BaseRepository
         }
     }
 
+    public List<CharacterPartnerRow> GetCharacterPartnerRows(ulong contentId)
+    {
+        try
+        {
+            const string sql = @"SELECT pe.player_id AS player_id, e.territory_type_id AS territory_type_id, COUNT(*) AS count
+                                 FROM player_encounters pe
+                                 JOIN encounters e ON e.id = pe.encounter_id
+                                 WHERE e.your_content_id = @content_id
+                                 GROUP BY pe.player_id, e.territory_type_id";
+            return Connection.Query<CharacterPartnerRow>(sql, new { content_id = (long)contentId }).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to read players for character {contentId}.");
+            return [];
+        }
+    }
+
     public List<Encounter> GetEncountersForCharacter(ulong contentId)
     {
         try
