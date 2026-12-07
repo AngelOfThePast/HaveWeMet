@@ -16,7 +16,7 @@ public sealed unsafe class PartyFinderButton : IDisposable
     private const string ButtonLabel = "Have we met?";
     private const string ButtonTooltip = "Show the players in this listing that you've met.";
     private const uint ButtonNodeId = 100_000;
-    private const float GapAboveBackButton = 16f;
+    private const float HeightAboveJoinPartyButton = 244f;
     private const int FirstComponentNodeType = 1000;
 
     private readonly AddonController<AtkUnitBase> listingWindow;
@@ -45,21 +45,21 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     private void AttachButton(AtkUnitBase* window)
     {
-        var back = FindBackButton(window);
-        if (back == null)
+        var joinParty = FindJoinPartyButton(window);
+        if (joinParty == null)
             return;
 
-        var backNode = (AtkResNode*)back;
+        var joinPartyNode = (AtkResNode*)joinParty;
         button = new TextButtonNode
         {
             NodeId = ButtonNodeId,
             String = ButtonLabel,
             TextTooltip = ButtonTooltip,
-            Size = new Vector2(backNode->Width, backNode->Height),
-            Position = new Vector2(backNode->X, backNode->Y - backNode->Height - GapAboveBackButton),
+            Size = new Vector2(joinPartyNode->Width, joinPartyNode->Height),
+            Position = new Vector2(joinPartyNode->X, joinPartyNode->Y - HeightAboveJoinPartyButton),
         };
         button.OnClick = GuiController.ShowPartyFinderPlayers;
-        button.AttachNode(back, NodePosition.AfterTarget);
+        button.AttachNode(joinParty, NodePosition.AfterTarget);
     }
 
     private void DetachButton()
@@ -68,25 +68,25 @@ public sealed unsafe class PartyFinderButton : IDisposable
         button = null;
     }
 
-    private static AtkComponentNode* FindBackButton(AtkUnitBase* window)
+    private static AtkComponentNode* FindJoinPartyButton(AtkUnitBase* window)
     {
-        AtkResNode* back = null;
+        AtkResNode* joinParty = null;
         for (var i = 0; i < window->UldManager.NodeListCount; i++)
         {
             var node = window->UldManager.NodeList[i];
-            if (IsVisibleButton(node) && (back == null || IsFurtherDownRight(node, back)))
-                back = node;
+            if (IsVisibleButton(node) && (joinParty == null || IsFurtherDownLeft(node, joinParty)))
+                joinParty = node;
         }
 
-        return (AtkComponentNode*)back;
+        return (AtkComponentNode*)joinParty;
     }
 
     private static bool IsVisibleButton(AtkResNode* node) =>
         node != null && node->IsVisible() && (int)node->Type >= FirstComponentNodeType &&
         ((AtkComponentNode*)node)->GetAsAtkComponentButton() != null;
 
-    private static bool IsFurtherDownRight(AtkResNode* node, AtkResNode* current) =>
-        node->ScreenY > current->ScreenY || (node->ScreenY == current->ScreenY && node->ScreenX > current->ScreenX);
+    private static bool IsFurtherDownLeft(AtkResNode* node, AtkResNode* current) =>
+        node->ScreenY > current->ScreenY || (node->ScreenY == current->ScreenY && node->ScreenX < current->ScreenX);
 
     public void Dispose()
     {
