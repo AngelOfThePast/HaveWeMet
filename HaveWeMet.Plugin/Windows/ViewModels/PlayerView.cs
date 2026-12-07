@@ -43,6 +43,8 @@ public class PlayerView
 
     public List<GroupPillView> GroupPills { get; set; } = [];
 
+    public List<(int PlayerId, int Encounters)> PlayedWith { get; set; } = [];
+
     public void MarkGroupPlayerAdded(Category category)
     {
         var pillIndex = GroupPills.FindIndex(pill => pill.Category.Id == category.Id);

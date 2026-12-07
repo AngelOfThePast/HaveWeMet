@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
@@ -15,7 +16,6 @@ public class PlayerComponent
 {
     private const float SettingsIndent = 6f;
     private const float SettingsSpacing = 3f;
-    private const int SettingsTabIndex = 4;
     private const string RestoreLabel = "Restore Player Defaults";
     private const string RestoreTooltip = "Removes this player's custom settings so they use their group and default settings again.";
     private const int PlayersTabIndex = 0;
@@ -28,6 +28,7 @@ public class PlayerComponent
     private readonly PlayerDutyComponent HighEndDutyComponent;
     private readonly PlayerDutyComponent RegularDutyComponent;
     private readonly PlayerActionComponent PlayerActionComponent;
+    private readonly PlayerPlayedWithComponent PlayedWithComponent;
     public EncounterPageComponent EncounterPage { get; }
     private readonly PillTabs PlayerTabs = new("PlayerPanelTabs");
     private readonly PillTabs SettingsTabs = new("PlayerSettingsTabs");
@@ -42,6 +43,7 @@ public class PlayerComponent
         HighEndDutyComponent = new PlayerDutyComponent(presenter, true);
         RegularDutyComponent = new PlayerDutyComponent(presenter, false);
         PlayerActionComponent = new PlayerActionComponent(presenter);
+        PlayedWithComponent = new PlayerPlayedWithComponent(presenter);
     }
 
     public void RequestPlayersTab() => PlayerTabs.Select(PlayersTabIndex);
@@ -59,7 +61,7 @@ public class PlayerComponent
 
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
-        var hasPageFooter = Presenter.CanReturnToEncounter && PlayerTabs.CurrentIndex != SettingsTabIndex;
+        var hasPageFooter = Presenter.CanReturnToEncounter && !IsSettingsTabOpen(player);
         var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
         {
@@ -71,15 +73,26 @@ public class PlayerComponent
             DrawReturnToEncounter();
     }
 
-    private void DrawTabs(PlayerView player) =>
-        PlayerTabs.Draw(
+    private void DrawTabs(PlayerView player) => PlayerTabs.Draw(BuildTabs(player));
+
+    private bool IsSettingsTabOpen(PlayerView player) => PlayerTabs.CurrentIndex == BuildTabs(player).Count - 1;
+
+    private List<PillTab> BuildTabs(PlayerView player)
+    {
+        List<PillTab> tabs =
         [
-            new PillTab(player.IsYourCharacter ? CharacterTabLabel : Language.Players, PlayerSummaryComponent.Draw),
-            new PillTab("High End Duties", HighEndDutyComponent.Draw),
-            new PillTab("Regular Duties", RegularDutyComponent.Draw),
-            new PillTab(Language.Notes, PlayerNotesComponent.Draw),
-            new PillTab(Language.Settings, () => DrawSettings(player)),
-        ]);
+            new(player.IsYourCharacter ? CharacterTabLabel : Language.Players, PlayerSummaryComponent.Draw),
+            new("High End Duties", HighEndDutyComponent.Draw),
+            new("Regular Duties", RegularDutyComponent.Draw),
+        ];
+
+        if (player.IsYourCharacter)
+            tabs.Add(new PillTab(Language.Players, PlayedWithComponent.Draw));
+
+        tabs.Add(new PillTab(Language.Notes, PlayerNotesComponent.Draw));
+        tabs.Add(new PillTab(Language.Settings, () => DrawSettings(player)));
+        return tabs;
+    }
 
     private bool DrawReturnToEncounter()
     {

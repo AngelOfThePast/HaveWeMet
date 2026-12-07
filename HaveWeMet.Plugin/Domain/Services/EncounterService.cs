@@ -51,6 +51,14 @@ public class EncounterService
             .GroupBy(row => (ulong)row.content_id)
             .ToDictionary(group => group.Key, group => group.Sum(row => row.count));
 
+    public static List<(int PlayerId, int Encounters)> GetMostPlayedWith(ulong contentId) =>
+        RepositoryContext.EncounterRepository.GetCharacterPartnerRows(contentId)
+            .Where(row => LocationTypeExtension.IsDutyTerritory((uint)row.territory_type_id))
+            .GroupBy(row => row.player_id)
+            .Select(group => (PlayerId: group.Key, Encounters: group.Sum(row => row.count)))
+            .OrderByDescending(partner => partner.Encounters)
+            .ToList();
+
     public static List<Encounter> GetEncountersForCharacter(ulong contentId) =>
         RepositoryContext.EncounterRepository.GetEncountersForCharacter(contentId);
 
