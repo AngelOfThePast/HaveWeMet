@@ -72,6 +72,12 @@ public class PlayerSummaryComponent : ViewComponent
         if (!child.Success)
             return;
 
+        if (player.IsYourCharacter)
+        {
+            DrawCharacterSummary(player);
+            return;
+        }
+
         DrawInfoStatHeadings();
         DrawName(player);
         DrawFirstSeen(player);
@@ -82,6 +88,22 @@ public class PlayerSummaryComponent : ViewComponent
         DrawAppearance(player);
         DrawSeenCount(player);
         DrawClassBreakdown(player);
+    }
+
+    private void DrawCharacterSummary(PlayerView player)
+    {
+        PanelText.Heading(Language.PlayerInfo);
+        DrawInfoRow(Language.Name, player.Name);
+        DrawInfoRow(Language.Homeworld, player.HomeWorld);
+        DrawInfoRow(Language.FreeCompany, player.FreeCompany);
+        DrawClassBreakdown(player);
+    }
+
+    private void DrawInfoRow(string label, string value)
+    {
+        ImGui.TextUnformatted(label);
+        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[0]);
+        ImGui.TextUnformatted(value);
     }
 
     private void DrawAppearance(PlayerView player)
@@ -152,7 +174,7 @@ public class PlayerSummaryComponent : ViewComponent
 
     private static void DrawClassBreakdown(PlayerView player)
     {
-        ClassBreakdown.Draw(player.Encounters.Select(encounter => encounter.JobId));
+        ClassBreakdown.Draw(player.Encounters.SelectMany(encounter => encounter.JobIds.Count > 0 ? encounter.JobIds : [encounter.JobId]));
     }
 
     private void DrawInfoStatHeadings()

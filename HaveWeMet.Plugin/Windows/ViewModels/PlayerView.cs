@@ -7,6 +7,8 @@ public class PlayerView
 {
     public int Id { get; set; }
 
+    public bool IsYourCharacter { get; init; }
+
     public string Name { get; set; } = null!;
 
     public string HomeWorld { get; set; } = null!;

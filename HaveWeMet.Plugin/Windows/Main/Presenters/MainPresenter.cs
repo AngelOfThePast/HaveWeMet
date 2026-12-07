@@ -264,7 +264,7 @@ public class MainPresenter : IMainPresenter
     public void ReturnToPlayer()
     {
         SelectedEncounterId = 0;
-        SetListMode(MainListMode.Players);
+        SetListMode(ListModeFor(SelectedPlayer?.IsYourCharacter == true));
         ShowPanel(PanelType.Player);
     }
 
@@ -327,11 +327,14 @@ public class MainPresenter : IMainPresenter
 
         ReturnEncounterId = null;
         SelectedEncounterId = 0;
-        SetListMode(MainListMode.Players);
+        SetListMode(ListModeFor(player.IsYourCharacter));
         PlayerComponent.RequestPlayersTab();
 
         Task.Run(() => LoadPlayer(player));
     }
+
+    private static MainListMode ListModeFor(bool isYourCharacter) =>
+        isYourCharacter ? MainListMode.Characters : MainListMode.Players;
 
     private bool SetListMode(MainListMode mode)
     {

@@ -1,4 +1,5 @@
-﻿using HaveWeMet.Data;
+﻿using System.Collections.Generic;
+using HaveWeMet.Data;
 
 namespace HaveWeMet.Windows.ViewModels;
 
@@ -21,4 +22,6 @@ public class PlayerEncounterView
     public string LocationName { get; init; } = string.Empty;
     public LocationType LocationType { get; init; }
     public long CreatedAt { get; init; }
+
+    public IReadOnlyList<uint> JobIds { get; init; } = [];
 }

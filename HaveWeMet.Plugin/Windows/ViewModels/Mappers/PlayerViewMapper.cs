@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
+using HaveWeMet.Extensions;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Models.Structs;
@@ -26,6 +27,7 @@ public static class PlayerViewMapper
         var playerView = new PlayerView
         {
             Id = player.Id,
+            IsYourCharacter = player.IsYourCharacter,
             Name = player.Name,
             PrimaryCategoryId = player.PrimaryCategoryId,
             PlayerConfig = player.PlayerConfig,
@@ -44,7 +46,10 @@ public static class PlayerViewMapper
         AddTags(player.AssignedTags, playerView);
         playerView.TagVisibilities = new Dictionary<int, TagVisibility>(player.TagVisibilities);
         AddCategories(player, playerView);
-        AddEncounters(player.Id, playerView);
+        if (player.IsYourCharacter)
+            AddCharacterEncounters(player.ContentId, playerView);
+        else
+            AddEncounters(player.Id, playerView);
         AddPlayerHistory(player.Id, playerView);
 
         return playerView;
@@ -203,6 +208,38 @@ public static class PlayerViewMapper
                 CreatedAt = pEnc.Created
             });
         }
+    }
+
+    private static void AddCharacterEncounters(ulong contentId, PlayerView playerView)
+    {
+        playerView.Encounters = EncounterService.GetEncountersForCharacter(contentId)
+            .Where(encounter => LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
+            .Select(ToCharacterEncounterView)
+            .ToList();
+    }
+
+    private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter)
+    {
+        var locationType = Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var locationData)
+            ? locationData.LocationType
+            : LocationType.None;
+
+        return new PlayerEncounterView
+        {
+            Id = encounter.Id,
+            Time = encounter.Created.ToTimeSpan(),
+            Duration = EncounterFormat.Duration(encounter.Created, encounter.Ended),
+            JobId = encounter.YourJobIds.FirstOrDefault(),
+            JobIds = encounter.YourJobIds,
+            Level = string.Empty,
+            Location = GetLastLocation(encounter.TerritoryTypeId),
+            EncounterId = encounter.Id,
+            Cleared = encounter.Cleared,
+            TerritoryTypeId = encounter.TerritoryTypeId,
+            LocationName = GetLastLocation(encounter.TerritoryTypeId),
+            LocationType = locationType,
+            CreatedAt = encounter.Created,
+        };
     }
 
     private static void AddPlayerHistory(int playerId, PlayerView playerView)

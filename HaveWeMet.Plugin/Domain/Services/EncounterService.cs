@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using HaveWeMet.Data;
+using HaveWeMet.Extensions;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 
@@ -39,6 +40,19 @@ public class EncounterService
 
     public static Encounter? GetEncounter(int id) =>
         RepositoryContext.EncounterRepository.GetEncounter(id);
+
+    public static List<CharacterEncounterRow> GetCharacterDutyRows() =>
+        RepositoryContext.EncounterRepository.GetCharacterEncounterRows()
+            .Where(row => LocationTypeExtension.IsDutyTerritory((uint)row.territory_type_id))
+            .ToList();
+
+    public static Dictionary<ulong, int> GetDutyCountsByCharacter() =>
+        GetCharacterDutyRows()
+            .GroupBy(row => (ulong)row.content_id)
+            .ToDictionary(group => group.Key, group => group.Sum(row => row.count));
+
+    public static List<Encounter> GetEncountersForCharacter(ulong contentId) =>
+        RepositoryContext.EncounterRepository.GetEncountersForCharacter(contentId);
 
     public static void CreateEncounter(Encounter encounter) =>
         RepositoryContext.EncounterRepository.CreateEncounter(encounter);

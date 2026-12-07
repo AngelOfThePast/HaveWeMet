@@ -37,7 +37,7 @@ public static class PlayerConfigComponent
         InheritOverride.Override.ToString(),
     };
 
-    public static PlayerConfig DrawPlayerConfigTabs(PlayerView player, PillTabs tabs, PillTab? extraTab = null, Action? footer = null)
+    public static PlayerConfig DrawPlayerConfigTabs(PlayerView player, PillTabs tabs, PillTab? extraTab = null, Action? footer = null, bool displayOnly = false)
     {
 
         var playerConfigSet = new PlayerConfigSet
@@ -47,7 +47,7 @@ public static class PlayerConfigComponent
             CategoryPlayerConfigs = ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(category => category.Id)),
         };
 
-        return DrawConfigTabs(playerConfigSet, tabs, extraTab, footer);
+        return DrawConfigTabs(playerConfigSet, tabs, extraTab, footer, displayOnly);
     }
 
     public static PlayerConfig DrawCategoryConfigTabs(PillTabs tabs, PlayerConfig workingConfig, Action? footer = null)
@@ -72,14 +72,18 @@ public static class PlayerConfigComponent
         return DrawConfigTabs(playerConfigSet, tabs, null, footer);
     }
 
-    private static PlayerConfig DrawConfigTabs(PlayerConfigSet playerConfigSet, PillTabs tabs, PillTab? extraTab = null, Action? footer = null)
+    private static PlayerConfig DrawConfigTabs(PlayerConfigSet playerConfigSet, PillTabs tabs, PillTab? extraTab = null, Action? footer = null, bool displayOnly = false)
     {
         var pills = new List<PillTab>
         {
             new(Language.Display, () => DrawTabContent("Display", () => DrawDisplayTab(playerConfigSet), footer)),
-            new(Language.Nameplate, () => DrawTabContent("Nameplate", () => DrawNameplateTab(playerConfigSet), footer)),
-            new(Language.Alerts, () => DrawTabContent("Alerts", () => DrawAlertsTab(playerConfigSet), footer)),
         };
+        if (!displayOnly)
+        {
+            pills.Add(new(Language.Nameplate, () => DrawTabContent("Nameplate", () => DrawNameplateTab(playerConfigSet), footer)));
+            pills.Add(new(Language.Alerts, () => DrawTabContent("Alerts", () => DrawAlertsTab(playerConfigSet), footer)));
+        }
+
         if (extraTab is { } extra)
             pills.Add(new PillTab(extra.Label, () => DrawTabContent(extra.Label, extra.Content, footer)));
 

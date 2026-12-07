@@ -153,6 +153,7 @@ public class Plugin : IDalamudPlugin
         PluginLog.Verbose("Entering Plugin.RunPostStartup()");
         EncounterService.EnsureNoOpenEncounters();
         ServiceContext.PlayerCacheService.LoadPlayers();
+        LocalPlayerService.EnsureYourCharacterPlayers();
         SetPluginVersion();
         ServiceContext.BackupService.Startup();
         GuiController.Start();

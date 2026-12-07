@@ -7,6 +7,7 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
+using HaveWeMet.Models;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Helpers;
@@ -17,7 +18,9 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerDutyComponent : ViewComponent
 {
-    private readonly record struct DutySummary(uint TerritoryId, string Name, int Seen, int Clears);
+    private const float CategorySpacing = 4f;
+
+    private readonly record struct DutySummary(uint TerritoryId, string Name, DutyCategory Category, int Seen, int Clears);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
@@ -88,8 +91,9 @@ public class PlayerDutyComponent : ViewComponent
         Summaries = player.Encounters
             .Where(encounter => encounter.LocationType == DutyType)
             .GroupBy(encounter => encounter.TerritoryTypeId)
-            .Select(group => new DutySummary(group.Key, group.First().LocationName, group.Count(), group.Count(encounter => encounter.Cleared)))
-            .OrderByDescending(summary => summary.Seen)
+            .Select(group => new DutySummary(group.Key, group.First().LocationName, DutyCategories.Of(group.Key), group.Count(), group.Count(encounter => encounter.Cleared)))
+            .OrderBy(summary => summary.Category)
+            .ThenByDescending(summary => summary.Seen)
             .ThenBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
@@ -106,7 +110,22 @@ public class PlayerDutyComponent : ViewComponent
         DrawListHeadings(columns);
 
         for (var index = 0; index < Summaries.Count; index++)
+        {
+            if (StartsNewCategory(index))
+                DrawCategoryLabel(index);
+
             DrawSummaryRow(index, columns);
+        }
+    }
+
+    private bool StartsNewCategory(int index) => index == 0 || Summaries[index].Category != Summaries[index - 1].Category;
+
+    private void DrawCategoryLabel(int index)
+    {
+        if (index > 0)
+            ImGuiHelpers.ScaledDummy(CategorySpacing);
+
+        ImGui.TextDisabled(DutyCategories.Name(Summaries[index].Category));
     }
 
     private ListColumns CalculateListColumns()
@@ -249,11 +268,11 @@ public class PlayerDutyComponent : ViewComponent
             ImGui.Separator();
         }
 
-        if (ImGui.MenuItem(PanelLabels.DeleteForThisPlayer))
+        if (!player.IsYourCharacter && ImGui.MenuItem(PanelLabels.DeleteForThisPlayer))
             DeleteForThisPlayer(player, encounter);
 
         using var disabled = ImRaii.Disabled(isInProgress);
-        if (ImGui.MenuItem(PanelLabels.DeleteForEveryone))
+        if (ImGui.MenuItem(player.IsYourCharacter ? PanelLabels.DeleteEncounter : PanelLabels.DeleteForEveryone))
             DeleteForEveryone(player, encounter);
     }
 
