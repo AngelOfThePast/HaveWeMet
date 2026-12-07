@@ -248,7 +248,9 @@ public class EncounterPageComponent
         PanelText.LabelValue(PanelLabels.Result, result, encounter.Cleared);
     }
 
-    private bool ShowsDeaths => OpenedEncounter is { } encounter && DutySettings.ShowsDeaths(encounter.TerritoryTypeId);
+    private bool ShowsDeaths => OpenedEvent is { Type: EncounterEventType.FieldOpRaid } raid
+        ? DutySettings.ForRaid(raid.GameId).ShowDeaths
+        : OpenedEncounter is { } encounter && DutySettings.ShowsDeaths(encounter.TerritoryTypeId);
 
     private void DrawParticipants()
     {

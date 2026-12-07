@@ -95,6 +95,12 @@ public static class DutyCategories
 
     public static bool IsFieldOpVisit(uint territoryId) => Of(territoryId) == DutyCategory.FieldOperation;
 
+    public static bool HasSpecificDuties(DutyCategory category) =>
+        category is not (DutyCategory.Diadem or DutyCategory.OceanFishing or DutyCategory.Other);
+
+    public static (ushort SortKey, uint RowId) FinderOrder(uint territoryId) =>
+        DefaultTagCatalog.ContentFinderCondition(territoryId) is { } condition ? (condition.SortKey, condition.RowId) : (ushort.MaxValue, uint.MaxValue);
+
     public static bool HasDeaths(DutyCategory category) =>
         category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
 

@@ -113,6 +113,7 @@ public class PlayerProcessService
             RecordDeaths(currentPlayers, objectPlayers);
             RecordJobChanges(currentPlayers, objectPlayers);
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
+            ServiceContext.FieldOpService.SyncEvent(fieldOp);
             AddNewPlayers(currentPlayers, FieldOpService.Admit(objectPlayers, fieldOp));
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, fieldOp, you.JobId);
         }
@@ -252,7 +253,8 @@ public class PlayerProcessService
             return;
         }
 
-        if (!enc.SavePlayers && !isUserRequest)
+        var raidSettings = ServiceContext.FieldOpService.RaidSettingsFor(toadPlayer);
+        if (!(raidSettings?.AddPlayers ?? enc.SavePlayers) && !isUserRequest)
         {
             HandleContentIdUpdateOnly(player, toadPlayer);
             Plugin.PluginLog.Verbose("Encounter is not set to save players.");
@@ -264,7 +266,7 @@ public class PlayerProcessService
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");
             var key = PlayerKeyBuilder.Build(toadPlayer.Name, toadPlayer.HomeWorld);
-            CreateNewPlayer(toadPlayer, key, isCurrent, enc.DefaultCategoryIds, enc.DefaultGroupSource, loc);
+            CreateNewPlayer(toadPlayer, key, isCurrent, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, loc);
             player = ServiceContext.PlayerDataService.GetPlayer(toadPlayer.ContentId, toadPlayer.Name, toadPlayer.HomeWorld);
             if (player != null)
             {
