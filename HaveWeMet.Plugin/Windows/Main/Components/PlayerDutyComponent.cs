@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Data;
@@ -26,6 +27,9 @@ public class PlayerDutyComponent : ViewComponent
 
     private const float CountColumnWidth = 55f;
     private const float MinNameColumnWidth = 180f;
+    private const string DeleteForThisPlayerQuestion = "Delete this encounter for {0}? Everyone else keeps it.";
+    private const string DeleteForEveryoneQuestion = "Delete this Encounter? This will delete it for everyone who was in it.";
+    private const string DeleteEncounterQuestion = "Delete this encounter?";
     private const float AgoOffset = 150f;
     private const float DurationOffset = 260f;
     private const float JobOffset = 340f;
@@ -34,6 +38,7 @@ public class PlayerDutyComponent : ViewComponent
     private readonly bool IsHighEnd;
     private readonly LocationType DutyType;
     private readonly string IdPrefix;
+    private readonly ConfirmPrompt DeletePrompt;
 
     private int LastPlayerId = -1;
     private DutySummary? OpenedDuty;
@@ -46,12 +51,14 @@ public class PlayerDutyComponent : ViewComponent
         IsHighEnd = highEnd;
         DutyType = highEnd ? LocationType.HighEndContent : LocationType.Content;
         IdPrefix = highEnd ? "HighEnd" : "Regular";
+        DeletePrompt = new ConfirmPrompt($"##DutyDeletePrompt_{IdPrefix}");
     }
 
     private bool ShowClears => IsHighEnd || ServiceContext.ConfigService.GetConfig().Content.TrackClears;
 
     public override void Draw()
     {
+        DeletePrompt.Draw();
         var player = Presenter.GetSelectedPlayer();
         if (player == null)
             return;
@@ -240,8 +247,7 @@ public class PlayerDutyComponent : ViewComponent
         if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.Id}"))
             Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
 
-        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
-            ImGui.OpenPopup(MenuId(encounter));
+        GlassMenu.OpenOnRightClick(MenuId(encounter));
 
         DefaultTagLabel.Text(EncounterFormat.LocalTime(encounter.CreatedAt));
         ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
@@ -264,29 +270,28 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawEncounterMenu(PlayerView player, PlayerEncounterView encounter, bool isInProgress)
     {
-        using var popup = ImRaii.Popup(MenuId(encounter));
+        using var popup = GlassMenu.Begin(MenuId(encounter));
         if (!popup.Success)
             return;
 
         if (ShowClears)
         {
             DrawClearedToggle(player, encounter, isInProgress);
-            ImGui.Separator();
         }
 
-        if (!player.IsYourCharacter && ImGui.MenuItem(PanelLabels.DeleteForThisPlayer))
-            DeleteForThisPlayer(player, encounter);
+        if (!player.IsYourCharacter && GlassMenu.Item(PanelLabels.DeleteForThisPlayer, FontAwesomeIcon.UserMinus))
+            AskToDeleteForThisPlayer(player, encounter);
 
         using var disabled = ImRaii.Disabled(isInProgress);
-        if (ImGui.MenuItem(player.IsYourCharacter ? PanelLabels.DeleteEncounter : PanelLabels.DeleteForEveryone))
-            DeleteForEveryone(player, encounter);
+        if (GlassMenu.Item(player.IsYourCharacter ? PanelLabels.DeleteEncounter : PanelLabels.DeleteForEveryone, FontAwesomeIcon.Trash))
+            AskToDeleteForEveryone(player, encounter);
     }
 
     private void DrawClearedToggle(PlayerView player, PlayerEncounterView encounter, bool isInProgress)
     {
         using var disabled = ImRaii.Disabled(isInProgress);
         var label = encounter.Cleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
-        if (ImGui.MenuItem(label))
+        if (GlassMenu.Item(label, encounter.Cleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
             SetCleared(player, encounter, !encounter.Cleared);
     }
 
@@ -300,6 +305,12 @@ public class PlayerDutyComponent : ViewComponent
 
         RebuildSummaries();
     }
+
+    private void AskToDeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter) =>
+        DeletePrompt.AskToDeleteOrBatch(string.Format(DeleteForThisPlayerQuestion, player.Name), ConfirmPrompt.EncountersName, () => DeleteForThisPlayer(player, encounter), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+
+    private void AskToDeleteForEveryone(PlayerView player, PlayerEncounterView encounter) =>
+        DeletePrompt.AskToDeleteOrBatch(player.IsYourCharacter ? DeleteEncounterQuestion : DeleteForEveryoneQuestion, ConfirmPrompt.EncountersName, () => DeleteForEveryone(player, encounter), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
 
     private void DeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter)
     {

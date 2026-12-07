@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Extensions;
@@ -25,8 +26,11 @@ public class EncounterListComponent : ViewComponent
 
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
+    private const string OpenEncounterLabel = "Open encounter";
+    private const string DeleteEncounterQuestion = "Delete this Encounter? This will delete it for everyone who was in it.";
 
     private readonly IMainPresenter Presenter;
+    private readonly ConfirmPrompt DeletePrompt = new("##EncounterListDeletePrompt");
     private List<EncounterListItem> AllItems = [];
     private List<EncounterListItem> VisibleItems = [];
     private List<DutyCategory> FilterCategories = [];
@@ -44,6 +48,7 @@ public class EncounterListComponent : ViewComponent
 
     public override void Draw()
     {
+        DeletePrompt.Draw();
         ReloadWhenStale();
         RefreshVisibleItems();
         ShowSelectedEncounter();
@@ -251,7 +256,10 @@ public class EncounterListComponent : ViewComponent
         while (clipper.Step())
         {
             for (var index = clipper.DisplayStart; index < clipper.DisplayEnd && index < VisibleItems.Count; index++)
+            {
                 DrawItem(VisibleItems[index]);
+                DrawItemMenu(VisibleItems[index]);
+            }
         }
     }
 
@@ -264,6 +272,8 @@ public class EncounterListComponent : ViewComponent
         if (ImGui.Selectable($"###EncounterListRow_{item.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
             Presenter.OpenEncounter(item.Id);
 
+        GlassMenu.OpenOnRightClick(MenuId(item));
+
         var nextRowStart = ImGui.GetCursorScreenPos();
         if (ShowsTimeLine)
             ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
@@ -274,6 +284,49 @@ public class EncounterListComponent : ViewComponent
             ClearedMark.DrawInPillRow();
 
         ImGui.SetCursorScreenPos(nextRowStart);
+    }
+
+    private static string MenuId(EncounterListItem item) => $"###EncounterListMenu_{item.Id}";
+
+    private void DrawItemMenu(EncounterListItem item)
+    {
+        using var popup = GlassMenu.Begin(MenuId(item));
+        if (!popup.Success)
+            return;
+
+        if (GlassMenu.Item(OpenEncounterLabel, FontAwesomeIcon.FolderOpen))
+            Presenter.OpenEncounter(item.Id);
+
+        var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
+        using var disabled = ImRaii.Disabled(isInProgress);
+        DrawClearedItem(item);
+        if (GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
+            DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => DeleteEncounter(item), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+    }
+
+    private void DrawClearedItem(EncounterListItem item)
+    {
+        var label = item.IsCleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
+        if (!GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
+            return;
+
+        if (!PlayerEncounterService.SetEncounterCleared(item.Id, !item.IsCleared))
+            return;
+
+        Invalidate();
+        if (Presenter.SelectedEncounterId == item.Id)
+            Presenter.OpenEncounter(item.Id);
+    }
+
+    private void DeleteEncounter(EncounterListItem item)
+    {
+        if (!PlayerEncounterService.DeleteEncounterForEveryone(item.Id))
+            return;
+
+        if (Presenter.SelectedEncounterId == item.Id)
+            Presenter.HidePanel();
+
+        Invalidate();
     }
 
     private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;

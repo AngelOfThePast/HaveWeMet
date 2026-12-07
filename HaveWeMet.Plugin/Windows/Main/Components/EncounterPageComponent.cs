@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork;
@@ -35,6 +36,7 @@ public class EncounterPageComponent
     private const int PartySlotComboWidth = 80;
     private const string ParticipantMenuPopupId = "###EncounterPagePlayerMenu";
     private const string AssignMarkerLabel = "Assign Marker";
+    private const string MarkerMenuPopupId = "###AssignMarkerMenu";
     private const string GroupsLabel = "Groups";
     private const string TagsLabel = "Tags";
     private const string SaveGroupsAndTagsLabel = "Save";
@@ -120,7 +122,7 @@ public class EncounterPageComponent
     }
 
     private static string CharacterName(ulong? contentId) =>
-        contentId is { } id ? LocalPlayerService.GetLocalPlayer(id)?.Name ?? string.Empty : string.Empty;
+        contentId is { } id ? LocalPlayerService.CharacterDisplayName(id) : string.Empty;
 
     private static (string Title, bool IsHighEnd) DescribeLocation(Encounter? encounter)
     {
@@ -258,7 +260,7 @@ public class EncounterPageComponent
 
     private void DrawParticipantMenu()
     {
-        using var popup = ImRaii.Popup(ParticipantMenuPopupId);
+        using var popup = GlassMenu.Begin(ParticipantMenuPopupId);
         if (!popup.Success)
             return;
 
@@ -269,7 +271,7 @@ public class EncounterPageComponent
             return;
         }
 
-        if (ImGui.MenuItem(Language.OpenPlayer))
+        if (GlassMenu.Item(Language.OpenPlayer, FontAwesomeIcon.User))
             Presenter.OpenPlayerFromEncounter(player);
 
         PlayerAssignMenus.Draw(player);
@@ -281,14 +283,15 @@ public class EncounterPageComponent
         if (OpenedEncounter == null)
             return;
 
-        using var menu = ImRaii.Menu(AssignMarkerLabel);
+        GlassMenu.Submenu(AssignMarkerLabel, FontAwesomeIcon.Flag, MarkerMenuPopupId);
+        using var menu = GlassMenu.Begin(MarkerMenuPopupId);
         if (!menu.Success)
             return;
 
         var markerIds = Participants.FirstOrDefault(participant => participant.PlayerId == MenuPlayerId).MarkerIds ?? [];
         foreach (var marker in Enum.GetValues<EncounterMarker>())
         {
-            if (!ImGui.MenuItem(MarkerName(marker), string.Empty, markerIds.Contains((uint)marker)))
+            if (!GlassMenu.CheckItem(MarkerName(marker), markerIds.Contains((uint)marker)))
                 continue;
 
             PlayerEncounterService.ToggleMarker(OpenedEncounter.Id, MenuPlayerId, marker);

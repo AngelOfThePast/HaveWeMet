@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using HaveWeMet.Data;
 using HaveWeMet.Domain.Common;
 using HaveWeMet.Extensions;
@@ -55,6 +56,41 @@ public class LocalPlayerService
         ServiceContext.PlayerCacheService.MarkAsYourCharacter(contentId);
         if (ServiceContext.PlayerDataService.GetPlayer(contentId) == null)
             PlayerProcessService.CreateNewPlayer(name, worldId, contentId, false);
+    }
+
+    public static void DeleteYourCharacter(Player character)
+    {
+        DeleteCharacterEncounters(character.ContentId);
+        DeleteLocalPlayerRecord(character.ContentId);
+        ServiceContext.PlayerDataService.DeletePlayer(character.Id);
+    }
+
+    private static void DeleteCharacterEncounters(ulong contentId)
+    {
+        var currentEncounterId = ServiceContext.EncounterService.CurrentEncounter?.Id;
+        var encounterIds = EncounterService.GetEncountersForCharacter(contentId)
+            .Select(encounter => encounter.Id)
+            .Where(id => id != currentEncounterId)
+            .ToList();
+        if (encounterIds.Count > 0)
+            PlayerEncounterService.DeleteEncountersForEveryone(encounterIds);
+    }
+
+    private static void DeleteLocalPlayerRecord(ulong contentId)
+    {
+        if (GetLocalPlayer(contentId) is { } localPlayer)
+            RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(localPlayer.Id);
+    }
+
+    public static string CharacterDisplayName(ulong contentId)
+    {
+        var characters = GetLocalPlayers();
+        var character = characters.FirstOrDefault(localPlayer => localPlayer.ContentId == contentId);
+        if (character == null)
+            return string.Empty;
+
+        var sharesName = characters.Any(other => other.ContentId != contentId && other.Name == character.Name);
+        return sharesName ? $"{character.Name} ({Sheets.GetWorldNameById(character.WorldId)})" : character.Name;
     }
 
     public static LocalPlayer? GetLocalPlayer(ulong contentId)

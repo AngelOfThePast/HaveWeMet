@@ -19,9 +19,15 @@ public class PlayerListComponent : ViewComponent
 {
     private const int DebounceTime = 1000;
     private readonly IMainPresenter Presenter;
+    private const string DeletePlayerQuestion = "Delete player {0}?";
+    private const int CharacterDeleteDelaySeconds = 5;
+    private const string DeleteCharacterQuestion = "Delete {0}? This deletes the character and every encounter played on them, for everyone who was in them.";
+    private const string ReallyDeleteCharacterQuestion = "Are you sure? Most of what Have We Met? knows comes through your characters, so deleting {0} loses everything you saw and recorded on them. This can't be undone.";
+    private readonly ConfirmPrompt DeletePrompt = new("##PlayerListDeletePrompt");
     private const ImGuiWindowFlags StaticPanelFlags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
     private const long CharacterReloadIntervalMs = 30000;
     private List<Player> SortedCharacters = [];
+    private Dictionary<int, string> CharacterNames = [];
     private long CharactersLoadedAt;
 
     private readonly EncounterListComponent EncounterListComponent;
@@ -41,6 +47,7 @@ public class PlayerListComponent : ViewComponent
 
     public override void Draw()
     {
+        DeletePrompt.Draw();
         SideRail.Draw();
         ImGui.SameLine();
         DrawList();
@@ -333,14 +340,44 @@ public class PlayerListComponent : ViewComponent
     {
         foreach (var character in YourCharactersByEncounters())
         {
-            using var group = ImRaii.Group();
-            using var font = Plugin.Fonts.PlayerList.Push();
             var isSelected = Presenter.GetSelectedPlayer()?.Id == character.Id;
-            if (ImGui.Selectable($"###CharacterSelectable{character.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
-                ToggleOpenPlayer(character, isSelected);
+            DrawCharacterRow(character, isSelected);
 
-            PlayerNameText.Draw(character);
+            var menuId = $"###CharacterMenu_{character.Id}";
+            GlassMenu.OpenOnRightClick(menuId);
+            DrawCharacterMenu(menuId, character, isSelected);
         }
+    }
+
+    private void DrawCharacterRow(Player character, bool isSelected)
+    {
+        using var group = ImRaii.Group();
+        using var font = Plugin.Fonts.PlayerList.Push();
+        if (ImGui.Selectable($"###CharacterSelectable{character.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
+            ToggleOpenPlayer(character, isSelected);
+
+        PlayerNameText.Draw(character, displayName: CharacterNames.GetValueOrDefault(character.Id));
+    }
+
+    private void DrawCharacterMenu(string menuId, Player character, bool isSelected)
+    {
+        using var popup = GlassMenu.Begin(menuId);
+        if (!popup.Success)
+            return;
+
+        DrawOpenOrClose(character, isSelected);
+        if (GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
+            DeletePrompt.AskToDelete(string.Format(DeleteCharacterQuestion, character.Name), () => AskToReallyDeleteCharacter(character), CharacterDeleteDelaySeconds);
+    }
+
+    private void AskToReallyDeleteCharacter(Player character) =>
+        DeletePrompt.AskToDelete(string.Format(ReallyDeleteCharacterQuestion, character.Name), () => DeleteCharacter(character), CharacterDeleteDelaySeconds);
+
+    private void DeleteCharacter(Player character)
+    {
+        CloseIfOpen(character);
+        LocalPlayerService.DeleteYourCharacter(character);
+        CharactersLoadedAt = 0;
     }
 
     private List<Player> YourCharactersByEncounters()
@@ -353,8 +390,15 @@ public class PlayerListComponent : ViewComponent
         SortedCharacters = ServiceContext.PlayerCacheService.GetYourCharacters()
             .OrderByDescending(character => encounterCounts.GetValueOrDefault(character.ContentId))
             .ToList();
+        CharacterNames = SortedCharacters.ToDictionary(character => character.Id, CharacterName);
         CharactersLoadedAt = Environment.TickCount64;
         return SortedCharacters;
+    }
+
+    private static string CharacterName(Player character)
+    {
+        var displayName = LocalPlayerService.CharacterDisplayName(character.ContentId);
+        return displayName.Length > 0 ? displayName : character.Name;
     }
 
     private void ToggleOpenPlayer(Player player, bool isSelected)
@@ -383,47 +427,72 @@ public class PlayerListComponent : ViewComponent
             PlayerNameText.Draw(player);
         }
 
-        // open menu options for selected player
-        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
-            ImGui.OpenPopup($"###PlayerList_Popup_{player.Id}");
+        var menuId = $"###PlayerList_Popup_{player.Id}";
+        GlassMenu.OpenOnRightClick(menuId);
+        DrawPlayerMenu(menuId, player, isSelected);
+    }
 
-        // pop up for selected player
-        using var popup = ImRaii.Popup($"###PlayerList_Popup_{player.Id}");
+    private void DrawPlayerMenu(string menuId, Player player, bool isSelected)
+    {
+        using var popup = GlassMenu.Begin(menuId);
         if (!popup.Success)
             return;
 
-        if (isSelected)
-        {
-            if (ImGui.MenuItem(Language.ClosePlayer))
-            {
-                Presenter.ClosePlayer();
-                Presenter.HidePanel();
-            }
-        }
-        else
-        {
-            if (ImGui.MenuItem(Language.OpenPlayer))
-            {
-                Presenter.SelectPlayer(player);
-                Presenter.ShowPanel(PanelType.Player);
-            }
-        }
-
+        DrawOpenOrClose(player, isSelected);
         if (player.IsCurrent)
-        {
-            if (ImGui.MenuItem(Language.TargetPlayer))
-                Plugin.TargetManager.SetTarget(player.EntityId);
-
-            if (ImGui.MenuItem(Language.FocusTargetPlayer))
-                Plugin.TargetManager.SetFocusTarget(player.EntityId);
-
-            if (ImGui.MenuItem(Language.ExaminePlayer))
-                Plugin.TargetManager.ExamineTarget(player.EntityId);
-
-            if (ImGui.MenuItem(Language.OpenPlayerPlate))
-                Plugin.TargetManager.OpenPlateWindow(player.EntityId);
-        }
+            DrawTargetItems(player);
 
         PlayerAssignMenus.Draw(player);
+        if (!player.IsYourCharacter && GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
+            DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => DeletePlayer(player), () => Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
+    }
+
+    private void CloseIfOpen(Player player)
+    {
+        if (Presenter.GetSelectedPlayer()?.Id != player.Id)
+            return;
+
+        Presenter.ClosePlayer();
+        Presenter.HidePanel();
+    }
+
+    private void DeletePlayer(Player player)
+    {
+        CloseIfOpen(player);
+        ServiceContext.PlayerDataService.DeletePlayer(player.Id);
+    }
+
+    private void DrawOpenOrClose(Player player, bool isSelected)
+    {
+        if (isSelected)
+        {
+            if (!GlassMenu.Item(Language.ClosePlayer, FontAwesomeIcon.Times))
+                return;
+
+            Presenter.ClosePlayer();
+            Presenter.HidePanel();
+            return;
+        }
+
+        if (!GlassMenu.Item(Language.OpenPlayer, FontAwesomeIcon.User))
+            return;
+
+        Presenter.SelectPlayer(player);
+        Presenter.ShowPanel(PanelType.Player);
+    }
+
+    private static void DrawTargetItems(Player player)
+    {
+        if (GlassMenu.Item(Language.TargetPlayer, FontAwesomeIcon.Crosshairs))
+            Plugin.TargetManager.SetTarget(player.EntityId);
+
+        if (GlassMenu.Item(Language.FocusTargetPlayer, FontAwesomeIcon.Bullseye))
+            Plugin.TargetManager.SetFocusTarget(player.EntityId);
+
+        if (GlassMenu.Item(Language.ExaminePlayer, FontAwesomeIcon.Search))
+            Plugin.TargetManager.ExamineTarget(player.EntityId);
+
+        if (GlassMenu.Item(Language.OpenPlayerPlate, FontAwesomeIcon.IdCard))
+            Plugin.TargetManager.OpenPlateWindow(player.EntityId);
     }
 }

@@ -43,4 +43,6 @@ public interface IMainPresenter
     void ClearCache();
 
     void OpenConfig(ConfigMenuOption configMenuOption);
+
+    void OpenBatchDelete(DataActionType action);
 }

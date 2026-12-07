@@ -67,6 +67,12 @@ public class SettingsComponent : IDisposable
     public event PlayerConfigChangedDelegate? OnPlayerConfigChanged;
     public event ContextMenuUpdatedDelegate? OnContextMenuUpdated;
 
+    public void ShowBatchDelete(DataActionType action)
+    {
+        DataComponent.ShowDeleteRecords(action);
+        Select(ConfigMenuOption.Data);
+    }
+
     public void Select(ConfigMenuOption option)
     {
         Config.SelectedConfigOption = MapLegacyOption(option);

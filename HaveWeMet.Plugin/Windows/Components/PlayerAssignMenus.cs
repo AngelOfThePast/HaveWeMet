@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
+using Dalamud.Interface;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Resource;
@@ -12,6 +11,8 @@ namespace HaveWeMet.Windows.Components;
 public static class PlayerAssignMenus
 {
     private const string AssignTagLabel = "Assign Tag";
+    private const string GroupPopupId = "###AssignGroupMenu";
+    private const string TagPopupId = "###AssignTagMenu";
 
     public static void Draw(Player player)
     {
@@ -31,8 +32,9 @@ public static class PlayerAssignMenus
         if (groups.Count == 0)
             return;
 
-        using var menu = ImRaii.Menu(Language.AssignPlayerCategory);
-        if (!menu.Success)
+        GlassMenu.Submenu(Language.AssignPlayerCategory, FontAwesomeIcon.Users, GroupPopupId);
+        using var popup = GlassMenu.Begin(GroupPopupId);
+        if (!popup.Success)
             return;
 
         var addedGroupIds = player.GroupLinks
@@ -42,7 +44,7 @@ public static class PlayerAssignMenus
         foreach (var group in groups)
         {
             var isAdded = addedGroupIds.Contains(group.Id);
-            if (!ImGui.MenuItem(group.Name, string.Empty, isAdded))
+            if (!GlassMenu.CheckItem(group.Name, isAdded))
                 continue;
 
             if (isAdded)
@@ -58,15 +60,16 @@ public static class PlayerAssignMenus
         if (tags.Count == 0)
             return;
 
-        using var menu = ImRaii.Menu(AssignTagLabel);
-        if (!menu.Success)
+        GlassMenu.Submenu(AssignTagLabel, FontAwesomeIcon.Tag, TagPopupId);
+        using var popup = GlassMenu.Begin(TagPopupId);
+        if (!popup.Success)
             return;
 
         var assignedTagIds = player.AssignedTags.Select(tag => tag.Id).ToHashSet();
         foreach (var tag in tags)
         {
             var isAssigned = assignedTagIds.Contains(tag.Id);
-            if (!ImGui.MenuItem(tag.Name, string.Empty, isAssigned))
+            if (!GlassMenu.CheckItem(tag.Name, isAssigned))
                 continue;
 
             if (isAssigned)
