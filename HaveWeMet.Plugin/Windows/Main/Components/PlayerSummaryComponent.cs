@@ -174,7 +174,7 @@ public class PlayerSummaryComponent : ViewComponent
 
     private static void DrawClassBreakdown(PlayerView player)
     {
-        ClassBreakdown.Draw(player.Encounters.SelectMany(encounter => encounter.JobIds.Count > 0 ? encounter.JobIds : [encounter.JobId]));
+        ClassBreakdown.Draw(player.Encounters.SelectMany(encounter => encounter.AllJobIds));
     }
 
     private void DrawInfoStatHeadings()

@@ -17,7 +17,8 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId))
             .ForMember(dest => dest.encounter_id, opt => opt.MapFrom(src => src.EncounterId))
             .ForMember(dest => dest.deaths, opt => opt.MapFrom(src => src.Deaths))
-            .ForMember(dest => dest.marker_ids, opt => opt.MapFrom(src => IdListFormat.Join(src.MarkerIds)));
+            .ForMember(dest => dest.marker_ids, opt => opt.MapFrom(src => IdListFormat.Join(src.MarkerIds)))
+            .ForMember(dest => dest.job_ids, opt => opt.MapFrom(src => IdListFormat.Join(src.JobIds)));
 
         CreateMap<PlayerEncounterDTO, PlayerEncounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -29,6 +30,7 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
             .ForMember(dest => dest.EncounterId, opt => opt.MapFrom(src => src.encounter_id))
             .ForMember(dest => dest.Deaths, opt => opt.MapFrom(src => src.deaths))
-            .ForMember(dest => dest.MarkerIds, opt => opt.MapFrom(src => IdListFormat.Parse(src.marker_ids)));
+            .ForMember(dest => dest.MarkerIds, opt => opt.MapFrom(src => IdListFormat.Parse(src.marker_ids)))
+            .ForMember(dest => dest.JobIds, opt => opt.MapFrom(src => IdListFormat.Parse(src.job_ids)));
     }
 }

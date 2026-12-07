@@ -18,20 +18,48 @@ public class EncounterEventRepository : BaseRepository
                encounter_events.game_id AS GameId,
                encounter_events.started AS Started,
                encounter_events.ended AS Ended,
-               (SELECT COUNT(*) FROM encounter_event_players WHERE event_id = encounter_events.id) AS PlayerCount
+               (SELECT COUNT(*) FROM encounter_event_players WHERE event_id = encounter_events.id) AS PlayerCount,
+               encounter_events.your_job_ids AS YourJobIdsText,
+               encounter_events.your_deaths AS YourDeaths
         FROM encounter_events";
+
+    private sealed class EventRow
+    {
+        public int Id { get; init; }
+        public int EncounterId { get; init; }
+        public EncounterEventType Type { get; init; }
+        public uint GameId { get; init; }
+        public long Started { get; init; }
+        public long Ended { get; init; }
+        public int PlayerCount { get; init; }
+        public string YourJobIdsText { get; init; } = string.Empty;
+        public int? YourDeaths { get; init; }
+
+        public EncounterEvent ToEvent() => new()
+        {
+            Id = Id,
+            EncounterId = EncounterId,
+            Type = Type,
+            GameId = GameId,
+            Started = Started,
+            Ended = Ended,
+            PlayerCount = PlayerCount,
+            YourJobIds = IdListFormat.Parse(YourJobIdsText),
+            YourDeaths = YourDeaths,
+        };
+    }
 
     public EncounterEventRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
 
-    public int CreateEvent(int encounterId, EncounterEventType type, uint gameId, long started)
+    public int CreateEvent(int encounterId, EncounterEventType type, uint gameId, long started, int? yourDeaths)
     {
         const string sql = @"
-            INSERT INTO encounter_events (encounter_id, event_type, game_id, started)
-            VALUES (@encounter_id, @event_type, @game_id, @started)
+            INSERT INTO encounter_events (encounter_id, event_type, game_id, started, your_deaths)
+            VALUES (@encounter_id, @event_type, @game_id, @started, @your_deaths)
             RETURNING id";
         try
         {
-            return Connection.ExecuteScalar<int>(sql, new { encounter_id = encounterId, event_type = (int)type, game_id = (long)gameId, started });
+            return Connection.ExecuteScalar<int>(sql, new { encounter_id = encounterId, event_type = (int)type, game_id = (long)gameId, started, your_deaths = yourDeaths });
         }
         catch (Exception ex)
         {
@@ -43,21 +71,33 @@ public class EncounterEventRepository : BaseRepository
     public void EndEvent(int eventId, long ended) =>
         Run("UPDATE encounter_events SET ended = @ended WHERE id = @id", new { id = eventId, ended }, $"end event {eventId}");
 
-    public void AddPlayers(int eventId, IEnumerable<int> playerIds)
+    public void SetYourJobs(int eventId, IEnumerable<uint> jobIds) =>
+        Run("UPDATE encounter_events SET your_job_ids = @your_job_ids WHERE id = @id", new { id = eventId, your_job_ids = IdListFormat.Join(jobIds) }, $"set your jobs on event {eventId}");
+
+    public void AddPlayers(int eventId, IEnumerable<(int PlayerId, uint JobId)> players, int? deaths)
     {
-        const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id) VALUES (@event_id, @player_id)";
-        var rows = playerIds.Select(playerId => new { event_id = eventId, player_id = playerId }).ToList();
+        const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id, job_id, deaths) VALUES (@event_id, @player_id, @job_id, @deaths)";
+        var rows = players.Select(player => new { event_id = eventId, player_id = player.PlayerId, job_id = (int)player.JobId, deaths }).ToList();
         if (rows.Count == 0)
             return;
 
         Run(sql, rows, $"add players to event {eventId}");
     }
 
+    public void AddJob(int eventId, int playerId, uint jobId) =>
+        Run($"UPDATE encounter_event_players SET {JobListSql.Append} WHERE event_id = @event_id AND player_id = @player_id AND {JobListSql.IsNew}", new { event_id = eventId, player_id = playerId, job = (int)jobId }, $"add job {jobId} to player {playerId} in event {eventId}");
+
+    public void AddDeath(int eventId, int playerId) =>
+        Run("UPDATE encounter_event_players SET deaths = COALESCE(deaths, 0) + 1 WHERE event_id = @event_id AND player_id = @player_id", new { event_id = eventId, player_id = playerId }, $"add a death to player {playerId} in event {eventId}");
+
+    public void AddYourDeath(int eventId) =>
+        Run("UPDATE encounter_events SET your_deaths = COALESCE(your_deaths, 0) + 1 WHERE id = @id", new { id = eventId }, $"add your death to event {eventId}");
+
     public List<EncounterEvent> GetEvents(int encounterId)
     {
         try
         {
-            return Connection.Query<EncounterEvent>($"{SelectEvents} WHERE encounter_id = @encounter_id ORDER BY started", new { encounter_id = encounterId }).ToList();
+            return Connection.Query<EventRow>($"{SelectEvents} WHERE encounter_id = @encounter_id ORDER BY started", new { encounter_id = encounterId }).Select(row => row.ToEvent()).ToList();
         }
         catch (Exception ex)
         {
@@ -66,11 +106,26 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
-    public List<int> GetPlayerIds(int eventId)
+    public List<(EncounterEventType Type, uint GameId)> GetEventKeys()
     {
         try
         {
-            return Connection.Query<int>("SELECT player_id FROM encounter_event_players WHERE event_id = @event_id", new { event_id = eventId }).ToList();
+            return Connection.Query<(EncounterEventType, uint)>("SELECT DISTINCT event_type, game_id FROM encounter_events").ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get event keys.");
+            return [];
+        }
+    }
+
+    public List<EncounterEventPlayer> GetPlayers(int eventId)
+    {
+        try
+        {
+            return Connection.Query<(int, uint, int?, string)>("SELECT player_id, job_id, deaths, job_ids FROM encounter_event_players WHERE event_id = @event_id", new { event_id = eventId })
+                .Select(row => new EncounterEventPlayer(row.Item1, row.Item2, row.Item3, IdListFormat.Parse(row.Item4)))
+                .ToList();
         }
         catch (Exception ex)
         {

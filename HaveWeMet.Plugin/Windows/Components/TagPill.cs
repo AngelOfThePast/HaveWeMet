@@ -15,6 +15,6 @@ public static class TagPill
     public static void DrawStatic(Tag tag, PillSize pillSize = PillSize.Normal) =>
         Pill.DrawStatic(tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag), pillSize);
 
-    public static bool DrawClickable(string id, Tag tag) =>
-        Pill.DrawClickable(id, tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag));
+    public static bool DrawClickable(string id, Tag tag, string? label = null) =>
+        Pill.DrawClickable(id, label ?? tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag));
 }

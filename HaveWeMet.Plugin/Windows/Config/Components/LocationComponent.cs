@@ -35,7 +35,7 @@ public class LocationComponent : ConfigViewComponent
 
     private const string TrackClearsLabel = SettingHelp.TrackClears;
 
-    private static readonly string[] FieldOpTrackingChoices = ["Don't track", "Party", "Events", "Instance"];
+    private static readonly string[] FieldOpTrackingChoices = ["Never", "Party", "Events", "Instance"];
 
     private void DrawFieldOpsTab(FieldOpTrackingConfig fieldOps)
     {
@@ -48,13 +48,13 @@ public class LocationComponent : ConfigViewComponent
         if (Helper.Checkbox(SettingHelp.TrackCriticalEngagements, ref trackCriticalEngagements))
             SaveFieldOps(() => fieldOps.TrackCriticalEngagements = trackCriticalEngagements);
 
-        var trackFates = fieldOps.TrackFates;
-        if (Helper.Checkbox(SettingHelp.TrackFates, ref trackFates))
-            SaveFieldOps(() => fieldOps.TrackFates = trackFates);
-
         var trackNotoriousMonsters = fieldOps.TrackNotoriousMonsters;
         if (Helper.Checkbox(SettingHelp.TrackNotoriousMonsters, ref trackNotoriousMonsters))
             SaveFieldOps(() => fieldOps.TrackNotoriousMonsters = trackNotoriousMonsters);
+
+        var trackDeaths = fieldOps.TrackDeaths;
+        if (Helper.Checkbox(SettingHelp.TrackDeaths, ref trackDeaths))
+            SaveFieldOps(() => fieldOps.TrackDeaths = trackDeaths);
     }
 
     private void SaveFieldOps(System.Action change)

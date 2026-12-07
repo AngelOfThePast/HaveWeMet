@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace HaveWeMet.Models;
 
 public class EncounterEvent
@@ -15,4 +17,13 @@ public class EncounterEvent
     public long Ended { get; init; }
 
     public int PlayerCount { get; init; }
+
+    public List<uint> YourJobIds { get; init; } = [];
+
+    public int? YourDeaths { get; init; }
+}
+
+public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int? Deaths, List<uint> JobIds)
+{
+    public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }

@@ -91,11 +91,9 @@ public static class SettingHelp
         if (label == TrackDeaths)
             return "Count how many times each player dies in duties of this kind and show it on the encounter page.";
         if (label == FieldOpTracking)
-            return "Who to record in Eureka, Bozja and Occult Crescent. Party records only your party. Events records only players at a tracked FATE, notorious monster or critical engagement. Instance records everyone in the zone and at each event.";
+            return "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds only players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";
         if (label == TrackCriticalEngagements)
             return "Record critical engagements in field operations, including Castrum Lacus Litore and the Dalriada.";
-        if (label == TrackFates)
-            return "Record FATEs and skirmishes in field operations.";
         if (label == TrackNotoriousMonsters)
             return "Record notorious monsters in Eureka.";
 
@@ -104,9 +102,8 @@ public static class SettingHelp
 
     public const string TrackClears = "Track Clears";
     public const string TrackDeaths = "Track Deaths";
-    public const string FieldOpTracking = "Track";
+    public const string FieldOpTracking = "Add Players";
     public const string TrackCriticalEngagements = "Track Critical Engagements";
-    public const string TrackFates = "Track FATEs";
     public const string TrackNotoriousMonsters = "Track Notorious Monsters";
     public const string PreserveWindowStateLabel = "Preserve Window State on Next Load";
     public const string ShowEncounterFilterLabel = "Show Encounter Filter";

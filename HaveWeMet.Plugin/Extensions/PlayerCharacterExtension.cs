@@ -1,4 +1,5 @@
-﻿using Dalamud.Game.ClientState.Objects.SubKinds;
+﻿using System.Linq;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using HaveWeMet.Data;
 
@@ -29,6 +30,7 @@ public static class PlayerCharacterExtension
             IsLocalPlayer = false,
             IsDead = character.IsDead,
             Position = character.Position,
+            StatusIds = character.StatusList.Select(status => status.StatusId).Where(statusId => statusId != 0).ToArray(),
         };
 
     /// <summary>

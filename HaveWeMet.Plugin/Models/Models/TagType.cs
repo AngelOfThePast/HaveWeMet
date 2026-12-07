@@ -6,4 +6,6 @@ public enum TagType
     Job,
     Duty,
     Marker,
+    CriticalEngagement,
+    NotoriousMonster,
 }

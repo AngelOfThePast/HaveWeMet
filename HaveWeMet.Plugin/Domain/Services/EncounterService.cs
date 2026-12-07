@@ -85,7 +85,8 @@ public class EncounterService
         Plugin.PluginLog.Verbose($"Entering EncounterService.StartCurrentEncounter(): {location.TerritoryId}");
         var loc = Sheets.Locations[location.TerritoryId];
 
-        var trackDeaths = ShouldTrackDeaths(loc);
+        var isFieldOp = DutyCategories.Of(location.TerritoryId) == DutyCategory.FieldOperation;
+        var trackDeaths = isFieldOp ? FieldOpConfig.TrackDeaths : ShouldTrackDeaths(loc);
         CreateEncounter(new Encounter { TerritoryTypeId = location.TerritoryId, Wipes = 0, YourDeaths = trackDeaths ? 0 : null });
         CurrentEncounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
         if (CurrentEncounter == null)
@@ -95,7 +96,7 @@ public class EncounterService
         }
 
         CurrentEncounter.DefaultCategoryIds = CategoryService.GetDefaultCategoryIds(loc);
-        CurrentEncounter.IsFieldOp = DutyCategories.Of(location.TerritoryId) == DutyCategory.FieldOperation;
+        CurrentEncounter.IsFieldOp = isFieldOp;
         CurrentEncounter.SaveEncounter = CurrentEncounter.IsFieldOp ? TracksFieldOps() : ShouldSaveEncounter(loc);
         CurrentEncounter.SavePlayers = CurrentEncounter.IsFieldOp ? TracksFieldOps() : ShouldSavePlayers(loc);
         CurrentEncounter.TrackDeaths = trackDeaths;
@@ -129,7 +130,9 @@ public class EncounterService
         if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter)
         {
             encounter.IsCompleted = true;
-            PlayerEncounterService.MarkLeftEarly(encounter.Id);
+            if (DutyCategories.AllowsMarkers(encounter.TerritoryTypeId))
+                PlayerEncounterService.MarkLeftEarly(encounter.Id);
+
             PlayerEncounterService.EndPlayerEncounters(encounter.Id);
         }
 
@@ -138,7 +141,7 @@ public class EncounterService
 
     public void LeaveCurrentEncounter()
     {
-        if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false, IsFieldOp: false } encounter && LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
+        if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter && LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId) && DutyCategories.AllowsMarkers(encounter.TerritoryTypeId))
             PlayerEncounterService.MarkFirstToLeave(encounter.Id);
 
         EndCurrentEncounter();
@@ -232,8 +235,9 @@ public class EncounterService
         RepositoryContext.RunMaintenanceChecks(true);
     }
 
-    private static bool TracksFieldOps() =>
-        ServiceContext.ConfigService.GetConfig().FieldOps.Tracking != FieldOpTracking.DontTrack;
+    private static FieldOpTrackingConfig FieldOpConfig => ServiceContext.ConfigService.GetConfig().FieldOps;
+
+    private static bool TracksFieldOps() => FieldOpConfig.Tracking != FieldOpTracking.DontTrack;
 
     private static bool ShouldSaveEncounter(LocationData loc)
     {
