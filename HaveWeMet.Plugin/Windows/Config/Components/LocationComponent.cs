@@ -42,9 +42,13 @@ public class LocationComponent : ConfigViewComponent
             Helper.TextWrapped(DutySettingsExplanation);
 
         using (SettingsSection.Begin(DefaultDutyHeading))
+        {
             DrawLocationTab(Config.Content, LocationType.Content, groupOptions);
+            DutyLayers.DrawDefaultClearsAndRestore(groupOptions, SaveTracking);
+        }
 
         DutyLayers.Draw(groupOptions, SaveTracking);
+        DutyLayers.DrawRestoreAll(SaveTracking);
     }
 
     private void SaveTracking()

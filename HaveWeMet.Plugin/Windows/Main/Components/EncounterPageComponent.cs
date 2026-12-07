@@ -40,7 +40,6 @@ public class EncounterPageComponent
     private const string GroupsHelp = "Groups to add everyone in this party to when you press Save.";
     private const string TagsHelp = "Tags to give everyone in this party when you press Save.";
 
-    private static readonly string[] PartySlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount).Select(slot => $"Slot {slot}").ToArray();
 
     private readonly IMainPresenter Presenter;
     private readonly PillTabs Tabs = new("EncounterPageTabs");
@@ -245,7 +244,7 @@ public class EncounterPageComponent
             return;
 
         var result = encounter.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared;
-        PanelText.LabelValue(PanelLabels.Result, result, encounter.Cleared);
+        PanelText.LabelValue(PanelLabels.Result, result, encounter.Cleared ? ClearedMark.Color(encounter.TerritoryTypeId) : null);
     }
 
     private bool ShowsDeaths => OpenedEvent is { Type: EncounterEventType.FieldOpRaid } raid
@@ -353,14 +352,7 @@ public class EncounterPageComponent
 
     private void SavePartyAssignments()
     {
-        foreach (var participant in Participants)
-        {
-            if (PartyGroupIds.Count > 0)
-                PlayerCategoryService.AssignCategoriesToPlayer(participant.PlayerId, PartyGroupIds.ToList(), GroupSource.Manual);
-
-            foreach (var tagId in PartyTagIds)
-                PlayerTagService.AssignTag(participant.PlayerId, tagId);
-        }
+        PlayerBatch.Assign(PartyPlayerIds, PartyGroupIds.ToList(), PartyTagIds.ToList(), GroupSource.Manual);
 
         ClearPartyAssignments();
     }
@@ -384,7 +376,7 @@ public class EncounterPageComponent
     {
         using var row = Helper.BeginSettingRow(IconLabel, "###PartyIconRow");
 
-        Helper.Combo("###PartyIconSlot", ref PartySlotIndex, PartySlotNames, PartySlotComboWidth, false, false);
+        Helper.Combo("###PartyIconSlot", ref PartySlotIndex, ListIconStrip.SlotNames, PartySlotComboWidth, false, false);
         ImGui.SameLine();
         if (TagIconPicker.DrawButton("##PartyIconButton", PartyCustomIcon()))
             PartyIconPicker.Open();
@@ -405,11 +397,8 @@ public class EncounterPageComponent
     private void ApplyPartyColor(uint colorId)
     {
         PartyColorId = colorId;
-        ApplyToParty(config =>
-        {
-            config.PlayerListNameColor.InheritOverride = InheritOverride.Override;
-            config.PlayerListNameColor.Value = colorId;
-        });
+        PlayerBatch.SetNameColor(PartyPlayerIds, colorId);
+        ReloadParticipants();
     }
 
     private void ApplyPartyIcon(ListIconSlot slot)
@@ -418,24 +407,11 @@ public class EncounterPageComponent
         if (slotIndex < PartySlots.Length)
             PartySlots[slotIndex] = slot;
 
-        ApplyToParty(config => config.ListIcons[slotIndex] = new ConfigValue<ListIconSlot>(InheritOverride.Override, slot));
-    }
-
-    private void ApplyToParty(Action<PlayerConfig> change)
-    {
-        foreach (var participant in Participants)
-        {
-            var player = ServiceContext.PlayerDataService.GetPlayer(participant.PlayerId);
-            if (player == null)
-                continue;
-
-            var config = player.PlayerConfig;
-            change(config);
-            PlayerConfigService.UpdateConfig(participant.PlayerId, config);
-        }
-
+        PlayerBatch.SetListIcon(PartyPlayerIds, slotIndex, slot);
         ReloadParticipants();
     }
+
+    private IEnumerable<int> PartyPlayerIds => Participants.Select(participant => participant.PlayerId);
 
     private void OpenPlayer(int playerId)
     {

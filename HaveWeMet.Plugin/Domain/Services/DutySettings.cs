@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Dalamud.Interface;
 using HaveWeMet.Data;
 using HaveWeMet.Extensions;
 using HaveWeMet.Models;
@@ -26,6 +27,44 @@ public readonly record struct TrackingSettings(
             layer.ShowDeaths ?? ShowDeaths,
             layer.DefaultCategoryIds ?? DefaultGroupIds,
             layer.DefaultCategoryIds == null ? DefaultGroupSource : layerSource);
+    }
+}
+
+public readonly record struct ClearSettings(
+    bool Use,
+    IReadOnlyList<int> GroupIds,
+    IReadOnlyList<int> TagIds,
+    uint DutyColorId,
+    TagIconChoice DutyIcon,
+    uint PlayerColorId,
+    IReadOnlyList<TagIconChoice> PlayerIcons)
+{
+    public const uint NoColorId = 0;
+
+    public static readonly ClearSettings BuiltIn = new(
+        false, [], [], NoColorId, new TagIconChoice(TagIconType.FontAwesome, (uint)FontAwesomeIcon.Check), NoColorId, new TagIconChoice[PlayerConfig.ListIconSlotCount]);
+
+    public ClearSettings With(DutySettingsLayer? layer)
+    {
+        if (layer == null)
+            return this;
+
+        return new ClearSettings(
+            layer.UseClearSettings ?? Use,
+            layer.ClearedCategoryIds ?? GroupIds,
+            layer.ClearedTagIds ?? TagIds,
+            layer.ClearedDutyColorId ?? DutyColorId,
+            layer.ClearedDutyIcon ?? DutyIcon,
+            layer.ClearedPlayerColorId ?? PlayerColorId,
+            MergeIcons(layer.ClearedPlayerIcons));
+    }
+
+    private IReadOnlyList<TagIconChoice> MergeIcons(TagIconChoice?[]? ownIcons)
+    {
+        if (ownIcons == null)
+            return PlayerIcons;
+
+        return PlayerIcons.Select((icon, slot) => slot < ownIcons.Length ? ownIcons[slot] ?? icon : icon).ToArray();
     }
 }
 
@@ -63,6 +102,13 @@ public static class DutySettings
     public static TrackingSettings ForDuty(uint territoryId) =>
         ForType(DutyCategories.Of(territoryId)).With(DutyLayer(territoryId), GroupSource.DutyDefault(territoryId));
 
+    public static ClearSettings ClearDefaults() => ClearSettings.BuiltIn.With(Config.DutyClearDefaults);
+
+    public static ClearSettings ClearsForType(DutyCategory type) => ClearDefaults().With(TypeLayer(type));
+
+    public static ClearSettings ClearsFor(uint territoryId) =>
+        ClearsForType(DutyCategories.Of(territoryId)).With(DutyLayer(territoryId));
+
     public static TrackingSettings ForRaid(uint raidId) =>
         ForType(DutyCategory.FieldOperationRaid).With(RaidLayer(raidId), GroupSource.FieldOpRaidDefault(raidId));
 
@@ -84,16 +130,18 @@ public static class DutySettings
     public static void Prune()
     {
         var config = Config;
-        PruneLayers(config.DutyTypeSettings, _ => Defaults());
-        PruneLayers(config.DutySettings, territoryId => ForType(DutyCategories.Of(territoryId)));
-        PruneLayers(config.FieldOpRaidSettings, _ => ForType(DutyCategory.FieldOperationRaid));
+        PruneClears(config.DutyClearDefaults, ClearSettings.BuiltIn);
+        PruneLayers(config.DutyTypeSettings, _ => Defaults(), _ => ClearDefaults());
+        PruneLayers(config.DutySettings, territoryId => ForType(DutyCategories.Of(territoryId)), territoryId => ClearsForType(DutyCategories.Of(territoryId)));
+        PruneLayers(config.FieldOpRaidSettings, _ => ForType(DutyCategory.FieldOperationRaid), _ => ClearsForType(DutyCategory.FieldOperationRaid));
     }
 
-    private static void PruneLayers<TKey>(Dictionary<TKey, DutySettingsLayer> layers, System.Func<TKey, TrackingSettings> inheritedFor) where TKey : notnull
+    private static void PruneLayers<TKey>(Dictionary<TKey, DutySettingsLayer> layers, System.Func<TKey, TrackingSettings> inheritedFor, System.Func<TKey, ClearSettings> inheritedClearsFor) where TKey : notnull
     {
         foreach (var (key, layer) in layers.ToList())
         {
             PruneLayer(layer, inheritedFor(key));
+            PruneClears(layer, inheritedClearsFor(key));
             if (layer.IsEmpty)
                 layers.Remove(key);
         }
@@ -111,6 +159,39 @@ public static class DutySettings
             layer.ShowDeaths = null;
         if (layer.DefaultCategoryIds != null && SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
             layer.DefaultCategoryIds = null;
+    }
+
+    private static void PruneClears(DutySettingsLayer layer, ClearSettings inherited)
+    {
+        if (layer.UseClearSettings == inherited.Use)
+            layer.UseClearSettings = null;
+        if (layer.ClearedCategoryIds != null && SameGroups(layer.ClearedCategoryIds, inherited.GroupIds))
+            layer.ClearedCategoryIds = null;
+        if (layer.ClearedTagIds != null && SameGroups(layer.ClearedTagIds, inherited.TagIds))
+            layer.ClearedTagIds = null;
+        if (layer.ClearedDutyColorId == inherited.DutyColorId)
+            layer.ClearedDutyColorId = null;
+        if (layer.ClearedDutyIcon == inherited.DutyIcon)
+            layer.ClearedDutyIcon = null;
+        if (layer.ClearedPlayerColorId == inherited.PlayerColorId)
+            layer.ClearedPlayerColorId = null;
+        PruneIcons(layer, inherited.PlayerIcons);
+    }
+
+    private static void PruneIcons(DutySettingsLayer layer, IReadOnlyList<TagIconChoice> inherited)
+    {
+        var icons = layer.ClearedPlayerIcons;
+        if (icons == null)
+            return;
+
+        for (var slot = 0; slot < icons.Length && slot < inherited.Count; slot++)
+        {
+            if (icons[slot] == inherited[slot])
+                icons[slot] = null;
+        }
+
+        if (icons.All(icon => icon == null))
+            layer.ClearedPlayerIcons = null;
     }
 
     private static bool SameGroups(IEnumerable<int> first, IEnumerable<int> second) =>

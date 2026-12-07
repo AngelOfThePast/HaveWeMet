@@ -80,10 +80,20 @@ public static class SettingHelp
             return "What to show above each encounter: nothing, the date and time it happened, or how long ago it was.";
         if (label == EncounterSortLabel)
             return "The order encounters are listed in.";
-        if (label == ClearedColorLabel)
-            return "The text color for cleared encounters in the encounter list and duty pages.";
-        if (label == ClearedIconLabel)
-            return "The icon shown next to cleared encounters. Choose No Icon to hide it.";
+        if (label == UseClearSettings)
+            return "Do things when you clear duties of this kind: add everyone in the duty to groups and tags, give them a name color and icons, and choose how cleared duties look. Unclearing a duty does not undo any of it.";
+        if (label == ClearedGroups)
+            return "Groups everyone in the duty is added to when you clear it.";
+        if (label == ClearedTags)
+            return "Tags everyone in the duty is given when you clear it.";
+        if (label == ClearedDutyColor)
+            return "The color cleared duties show in the encounter list and duty pages.";
+        if (label == ClearedDutyIcon)
+            return "The icon shown next to cleared duties. Choose No Icon to hide it.";
+        if (label == ClearedPlayerColor)
+            return "The name color everyone in the duty is given when you clear it.";
+        if (label == ClearedPlayerIcons)
+            return "Icons everyone in the duty is given in their list icon slots when you clear it. Slots left on No Icon are not changed.";
         if (label == ExcludedDutyTypesLabel)
             return "Duty types that never appear in the encounter list.";
         if (label == ShowClears)
@@ -114,7 +124,12 @@ public static class SettingHelp
     public const string EncounterTimeLabel = "Time Above Each Encounter";
     public const string EncounterSortLabel = "Sort Order";
     public const string ExcludedDutyTypesLabel = "Duty Types to Exclude";
-    public const string ClearedColorLabel = "Cleared Color";
-    public const string ClearedIconLabel = "Cleared Icon";
+    public const string UseClearSettings = "Use Clear Settings";
+    public const string ClearedGroups = "Cleared Groups";
+    public const string ClearedTags = "Cleared Tags";
+    public const string ClearedDutyColor = "Cleared Duty Color";
+    public const string ClearedPlayerColor = "Cleared Player Color";
+    public const string ClearedDutyIcon = "Cleared Duty Icon";
+    public const string ClearedPlayerIcons = "Cleared Player Icons";
     public const string PartyFinderButtonLabel = "Add button to Party Finder";
 }

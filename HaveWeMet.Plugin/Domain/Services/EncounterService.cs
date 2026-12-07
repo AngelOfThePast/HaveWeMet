@@ -184,6 +184,7 @@ public class EncounterService
 
         CurrentEncounter.Cleared = true;
         UpdateEncounter(CurrentEncounter);
+        ClearRewards.Apply(CurrentEncounter);
         LogClear($"Marked encounter {CurrentEncounter.Id} (territory {CurrentEncounter.TerritoryTypeId}, {location.LocationType}) as cleared.");
     }
 

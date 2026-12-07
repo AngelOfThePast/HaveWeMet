@@ -59,6 +59,8 @@ public class PlayerDutyComponent : ViewComponent
 
     private bool OpenedDutyShowsClears => OpenedDuty is { } duty && ShowsClears(duty);
 
+    private uint OpenedTerritoryId => OpenedDuty?.TerritoryId ?? 0;
+
     private static bool ShowsClears(DutySummary summary) => summary.RaidGameId == 0 && DutySettings.ShowsClears(summary.TerritoryId);
 
     public override void Draw()
@@ -270,7 +272,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawEncounterRow(PlayerEncounterView encounter)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, OpenedDutyShowsClears && encounter.Cleared);
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(OpenedTerritoryId), OpenedDutyShowsClears && encounter.Cleared);
 
         if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
             OpenRow(encounter);
@@ -286,7 +288,7 @@ public class PlayerDutyComponent : ViewComponent
         ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
         DefaultTagLabel.Jobs(encounter.AllJobIds);
         if (OpenedDutyShowsClears && encounter.Cleared)
-            ClearedMark.DrawInPillRow();
+            ClearedMark.DrawInPillRow(OpenedTerritoryId);
 
         if (DefaultTagLabel.HasVisibleMarkers(encounter.MarkerIds))
         {

@@ -9,4 +9,5 @@ public enum GroupSourceType
     DutyTypeDefault = 4,
     DutyDefault = 5,
     FieldOpRaidDefault = 6,
+    ClearedDuty = 7,
 }

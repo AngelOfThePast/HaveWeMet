@@ -7,26 +7,27 @@ namespace HaveWeMet.Windows.Components;
 
 public static class ClearedMark
 {
-    public const uint DefaultColorId = 0;
     private const float IconShare = 0.7f;
 
-    public static Vector4 Color
-    {
-        get
-        {
-            var colorId = ServiceContext.ConfigService.GetConfig().ClearedColorId;
-            return colorId == DefaultColorId ? ImGuiColors.HealerGreen : Sheets.GetUiColorAsVector4(colorId);
-        }
-    }
+    public static Vector4 Color(uint territoryId) => ColorOf(Look(territoryId).DutyColorId);
 
-    public static void DrawInPillRow()
+    public static Vector4 ColorOf(uint colorId) =>
+        colorId == ClearSettings.NoColorId ? ImGuiColors.HealerGreen : Sheets.GetUiColorAsVector4(colorId);
+
+    public static void DrawInPillRow(uint territoryId)
     {
-        var icon = ServiceContext.ConfigService.GetConfig().ClearedIcon;
-        if (!TagIcon.Has(icon.Type))
+        var look = Look(territoryId);
+        if (!TagIcon.Has(look.DutyIcon.Type))
             return;
 
         ImGui.SameLine();
         var rowHeight = DefaultTagLabel.RowHeight;
-        ListIconStrip.Draw([icon], Color, rowHeight, rowHeight * IconShare);
+        ListIconStrip.Draw([look.DutyIcon], ColorOf(look.DutyColorId), rowHeight, rowHeight * IconShare);
+    }
+
+    private static ClearSettings Look(uint territoryId)
+    {
+        var settings = DutySettings.ClearsFor(territoryId);
+        return settings.Use ? settings : ClearSettings.BuiltIn;
     }
 }

@@ -159,6 +159,7 @@ public static class PlayerViewMapper
         GroupSourceType.DutyTypeDefault => $"{DutyCategories.Name((DutyCategory)source.SourceId)} default",
         GroupSourceType.DutyDefault => $"{DutyName((uint)source.SourceId)} default",
         GroupSourceType.FieldOpRaidDefault => $"{FieldOpRaids.Name((uint)source.SourceId)} default",
+        GroupSourceType.ClearedDuty => $"Cleared {DutyName((uint)source.SourceId)}",
         GroupSourceType.SocialListDefault => $"{SocialListName(source.SourceId)} default",
         GroupSourceType.SocialListSync => $"{SocialListName(source.SourceId)} sync",
         _ => string.Empty,
