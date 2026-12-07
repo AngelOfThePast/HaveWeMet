@@ -1,10 +1,15 @@
-﻿using AutoMapper;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AutoMapper;
 using HaveWeMet.Models;
 
 namespace HaveWeMet.Infrastructure;
 
 public class EncounterMappingProfile : Profile
 {
+    private const char JobSeparator = ',';
+
     public EncounterMappingProfile()
     {
         CreateMap<Encounter, EncounterDTO>()
@@ -13,7 +18,8 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
             .ForMember(dest => dest.territory_type_id, opt => opt.MapFrom(src => src.TerritoryTypeId))
             .ForMember(dest => dest.ended, opt => opt.MapFrom(src => src.Ended))
-            .ForMember(dest => dest.cleared, opt => opt.MapFrom(src => src.Cleared ? 1 : 0));
+            .ForMember(dest => dest.cleared, opt => opt.MapFrom(src => src.Cleared ? 1 : 0))
+            .ForMember(dest => dest.your_jobs, opt => opt.MapFrom(src => string.Join(JobSeparator, src.YourJobIds)));
 
         CreateMap<EncounterDTO, Encounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -21,6 +27,10 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
             .ForMember(dest => dest.TerritoryTypeId, opt => opt.MapFrom(src => src.territory_type_id))
             .ForMember(dest => dest.Ended, opt => opt.MapFrom(src => src.ended))
-            .ForMember(dest => dest.Cleared, opt => opt.MapFrom(src => src.cleared != 0));
+            .ForMember(dest => dest.Cleared, opt => opt.MapFrom(src => src.cleared != 0))
+            .ForMember(dest => dest.YourJobIds, opt => opt.MapFrom(src => ParseJobIds(src.your_jobs)));
     }
+
+    private static List<uint> ParseJobIds(string jobIds) =>
+        jobIds.Split(JobSeparator, StringSplitOptions.RemoveEmptyEntries).Select(uint.Parse).ToList();
 }

@@ -107,6 +107,16 @@ public class EncounterService
         LogClear($"Marked encounter {CurrentEncounter.Id} (territory {CurrentEncounter.TerritoryTypeId}, {location.LocationType}) as cleared.");
     }
 
+    public void RecordYourJob(uint jobId)
+    {
+        var encounter = CurrentEncounter;
+        if (jobId == 0 || encounter is not { SaveEncounter: true } || encounter.YourJobIds.Contains(jobId))
+            return;
+
+        encounter.YourJobIds.Add(jobId);
+        UpdateEncounter(encounter);
+    }
+
     private static bool TracksClears(LocationType locationType) =>
         locationType == LocationType.HighEndContent ||
         (locationType == LocationType.Content && ServiceContext.ConfigService.GetConfig().Content.TrackClears);

@@ -136,6 +136,7 @@ public class EncounterPageComponent
         PanelText.LabelValue(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
         PanelText.LabelValue(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
+        DrawYourJobs(encounter.YourJobIds);
 
         if (!IsHighEnd)
             return;
@@ -154,6 +155,21 @@ public class EncounterPageComponent
 
         for (var index = 0; index < Participants.Count; index++)
             DrawParticipant(index, Participants[index]);
+    }
+
+    private static void DrawYourJobs(List<uint> jobIds)
+    {
+        if (jobIds.Count == 0)
+            return;
+
+        PanelText.LabelCenteredOn(PanelLabels.YourJobs(jobIds.Count), DefaultTagLabel.RowHeight);
+        for (var index = 0; index < jobIds.Count; index++)
+        {
+            if (index > 0)
+                ImGui.SameLine();
+
+            DefaultTagLabel.Job(jobIds[index]);
+        }
     }
 
     private void DrawParticipant(int index, Participant participant)

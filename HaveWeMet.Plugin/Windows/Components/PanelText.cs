@@ -25,10 +25,29 @@ public static class PanelText
         return ImGui.CalcTextSize(text).X;
     }
 
-    public static void LabelValue(string label, string value, bool isCleared = false)
+    public static void Label(string label)
     {
         Heading(label);
         ImGuiHelpers.ScaledRelativeSameLine(LabelValueOffset);
+    }
+
+    public static void LabelCenteredOn(string label, float rowHeight)
+    {
+        var top = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosY(top + ((rowHeight - HeadingHeight()) / 2f));
+        Label(label);
+        ImGui.SetCursorPosY(top);
+    }
+
+    private static float HeadingHeight()
+    {
+        using var font = Plugin.Fonts.RowText.Push();
+        return ImGui.GetTextLineHeight();
+    }
+
+    public static void LabelValue(string label, string value, bool isCleared = false)
+    {
+        Label(label);
         if (isCleared)
             Helper.TextColored(ClearedMark.Color, value);
         else
