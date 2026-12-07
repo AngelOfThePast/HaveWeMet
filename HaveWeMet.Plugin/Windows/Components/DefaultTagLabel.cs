@@ -119,6 +119,12 @@ public static class DefaultTagLabel
         DrawAt(iconText, color, (RowHeight - ImGui.CalcTextSize(iconText).Y) / 2f);
     }
 
+    public static void TextCenteredUnder(string heading, string text)
+    {
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ((PanelText.HeadingWidth(heading) - TextWidth(text)) / 2f));
+        Text(text);
+    }
+
     public static float TextWidth(string text)
     {
         using var font = Plugin.Fonts.RowText.Push();

@@ -16,6 +16,7 @@ public static class DefaultTagCatalog
     private const byte HealerRole = 4;
     private const string DutyDescriptionFormat = "{0}: {1}";
     private const string HighEndPrefix = "High-end ";
+    private const string LevelledDutyNameFormat = "Lvl.{0} - {1}";
     private const string GenericDutyTypeName = "Duty";
     private const string OtherDutiesName = "Other Duties";
     private const uint UnknownDutyTypeOrder = uint.MaxValue;
@@ -169,12 +170,19 @@ public static class DefaultTagCatalog
             Type = TagType.Duty,
             IsDefault = true,
             GameId = territoryId,
-            Name = name,
+            Name = DutyTagName(territoryId, name),
             Description = DutyDescription(location, name),
             IconType = iconId == 0 ? TagIconType.None : TagIconType.Game,
             IconId = iconId,
             Color = Sheets.FindClosestUiColor(location.LocationType == LocationType.HighEndContent ? HighEndDutyColor : DutyColor).Id,
         };
+    }
+
+    private static string DutyTagName(uint territoryId, string dutyName)
+    {
+        var showsLevel = DutyCategories.Of(territoryId) is DutyCategory.Dungeon or DutyCategory.Guildhest;
+        var level = ContentFinderCondition(territoryId)?.ClassJobLevelRequired ?? 0;
+        return showsLevel && level > 0 ? string.Format(LevelledDutyNameFormat, level, dutyName) : dutyName;
     }
 
     private static string DutyDescription(LocationData location, string dutyName)

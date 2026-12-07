@@ -82,7 +82,7 @@ public class PlayerPlayedWithComponent
             Presenter.OpenPlayerInList(player, PlayerListFilter.AllPlayers);
 
         ImGuiHelpers.ScaledRelativeSameLine(EncountersOffset);
-        DefaultTagLabel.Text(encounters.ToString());
+        DefaultTagLabel.TextCenteredUnder(PanelLabels.Encounters, encounters.ToString());
 
         if (player == null)
             PlayerNameText.DrawUnknownInPillRow($"Player {playerId}", NameOffset);
