@@ -9,14 +9,14 @@ public static class PlayerNameText
     public const float ListOffset = -10f;
     private const float PillRowIconShare = 0.7f;
 
-    public static void Draw(Player player, float offset = ListOffset)
+    public static void Draw(Player player, float offset = ListOffset, string? displayName = null)
     {
         MoveOverSelectable(offset);
         var lineHeight = ImGui.GetTextLineHeight();
         if (ListIconStrip.Draw(player.ListIcons, player.PlayerListNameColor, lineHeight, lineHeight))
             ImGui.SameLine();
 
-        Helper.TextColored(player.PlayerListNameColor, player.Name);
+        Helper.TextColored(player.PlayerListNameColor, displayName ?? player.Name);
     }
 
     public static void DrawUnknown(string name, float offset = ListOffset)

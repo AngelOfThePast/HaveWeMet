@@ -45,7 +45,10 @@ public class PlayerEncounterService
         RepositoryContext.EncounterRepository.SetCleared(encounterId, cleared);
 
     public static bool DeleteEncounterForEveryone(int encounterId) =>
-        RefreshPlayersAfter(RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([encounterId]));
+        DeleteEncountersForEveryone([encounterId]);
+
+    public static bool DeleteEncountersForEveryone(List<int> encounterIds) =>
+        RefreshPlayersAfter(RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(encounterIds));
 
     public static void DeletePlayerEncountersByPlayer(int playerId) =>
         RepositoryContext.PlayerEncounterRepository.DeleteAllByPlayerId(playerId);

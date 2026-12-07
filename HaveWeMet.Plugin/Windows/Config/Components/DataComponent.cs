@@ -43,8 +43,16 @@ public class DataComponent : ConfigViewComponent
     private const int ActionPickerWidth = 180;
     private readonly List<int> SelectedGroupIds = [];
     private readonly PillTabs Tabs = new("DataTabs");
+    private const int DeleteTabIndex = 0;
 
     public Action? DrawBackupsTab { get; set; }
+
+    public void ShowDeleteRecords(DataActionType action)
+    {
+        Tabs.Select(DeleteTabIndex);
+        SelectedActionIndex = (int)action;
+        MarkOptionsChanged();
+    }
 
     public override void Draw() => DrawControls();
 

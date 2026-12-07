@@ -5,6 +5,7 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using HaveWeMet.Domain;
+using HaveWeMet.Models;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Main.Presenters;
@@ -13,7 +14,11 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerActionComponent : ViewComponent
 {
+    private const string DeletePlayerQuestion = "Delete player {0}?";
+    private const string DeleteHistoryQuestion = "Delete {0}'s name, world and appearance history?";
+
     private readonly IMainPresenter Presenter;
+    private readonly ConfirmPrompt DeletePrompt = new("##PlayerActionDeletePrompt");
 
     public PlayerActionComponent(IMainPresenter presenter)
     {
@@ -22,6 +27,7 @@ public class PlayerActionComponent : ViewComponent
 
     public override void Draw()
     {
+        DeletePrompt.Draw();
         var player = Presenter.GetSelectedPlayer();
         if (player == null)
             return;
@@ -53,17 +59,16 @@ public class PlayerActionComponent : ViewComponent
         }
 
         if (GlassControls.Button(Language.Delete, buttonSize))
-        {
-            ServiceContext.PlayerDataService.DeletePlayer(player.Id);
-            Presenter.ClosePlayer();
-            Presenter.HidePanel();
-        }
+            DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => RunAndClose(() => ServiceContext.PlayerDataService.DeletePlayer(player.Id)), () => Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
 
         if (GlassControls.Button(Language.DeleteHistory, buttonSize))
-        {
-            ServiceContext.PlayerDataService.DeleteHistory(player.Id);
-            Presenter.ClosePlayer();
-            Presenter.HidePanel();
-        }
+            DeletePrompt.AskToDelete(string.Format(DeleteHistoryQuestion, player.Name), () => RunAndClose(() => ServiceContext.PlayerDataService.DeleteHistory(player.Id)));
+    }
+
+    private void RunAndClose(System.Action action)
+    {
+        action();
+        Presenter.ClosePlayer();
+        Presenter.HidePanel();
     }
 }

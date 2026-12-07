@@ -382,6 +382,12 @@ public class MainPresenter : IMainPresenter
         ShowPanel(PanelType.Settings);
     }
 
+    public void OpenBatchDelete(DataActionType action)
+    {
+        Settings.ShowBatchDelete(action);
+        ShowPanel(PanelType.Settings);
+    }
+
     public void ReloadPlayer()
     {
         Plugin.PluginLog.Verbose("Entering MainPresenter.ReloadPlayer()");
