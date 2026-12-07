@@ -70,6 +70,8 @@ public static class SettingHelp
             return "Show the filter dropdown above the encounter list.";
         if (label == ShowEncounterCountLabel)
             return "Show how many encounters match the filter.";
+        if (label == ShowYourCharacterLabel)
+            return "Show which of your characters played the encounter, above your job on the encounter page.";
         if (label == ShowEncounterSearchLabel)
             return "Show the search box above the encounter list.";
         if (label == EncounterSearchTypeLabel)
@@ -98,6 +100,7 @@ public static class SettingHelp
     public const string ShowEncounterFilterLabel = "Show Encounter Filter";
     public const string ShowEncounterCountLabel = "Show Encounter Count in Filter";
     public const string ShowEncounterSearchLabel = "Show Encounter Search Box";
+    public const string ShowYourCharacterLabel = "Display Your Character Name";
     public const string EncounterSearchTypeLabel = "Encounter Search Type";
     public const string EncounterTimeLabel = "Time Above Each Encounter";
     public const string EncounterSortLabel = "Sort Order";

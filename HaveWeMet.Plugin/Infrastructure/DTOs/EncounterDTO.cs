@@ -14,4 +14,6 @@ public class EncounterDTO : DTO
     public int? wipes { get; set; }
 
     public int? your_deaths { get; set; }
+
+    public long? your_content_id { get; set; }
 }

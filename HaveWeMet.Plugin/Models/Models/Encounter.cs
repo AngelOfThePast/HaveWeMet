@@ -18,6 +18,8 @@ public class Encounter
 
     public int? YourDeaths { get; set; }
 
+    public ulong? YourContentId { get; set; }
+
     public long Created { get; set; }
 
     public long Updated { get; set; }
