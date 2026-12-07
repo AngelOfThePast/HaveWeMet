@@ -191,13 +191,13 @@ public class PlayerDutyComponent : ViewComponent
 
         DrawDutyPill(summary);
         ImGui.SameLine(columns.SeenX);
-        DefaultTagLabel.Text(summary.Seen.ToString());
+        DefaultTagLabel.TextCenteredUnder(PanelLabels.Seen, summary.Seen.ToString());
 
         if (!ShowClears)
             return;
 
         ImGui.SameLine(columns.ClearsX);
-        DefaultTagLabel.Text(summary.Clears.ToString());
+        DefaultTagLabel.TextCenteredUnder(PanelLabels.Clears, summary.Clears.ToString());
     }
 
     private void DrawDutyDetails(PlayerView player)
