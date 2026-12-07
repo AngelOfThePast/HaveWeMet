@@ -16,7 +16,7 @@ public static partial class Helper
     private const float PairInset = 14f;
     private const float PairDividerInset = 10f;
     private static readonly TextStyle PairLabelStyle = new(TextRole.Body, null);
-    private static readonly Dictionary<string, float> MeasuredPairWidths = [];
+    private static readonly Dictionary<uint, float> MeasuredPairWidths = [];
 
     public readonly record struct PairCell(string Label, Action Draw);
 
@@ -40,7 +40,7 @@ public static partial class Helper
 
     private static void DrawCell(string id, PairCell cell, Vector2 cellMin, float cellWidth, float rowHeight)
     {
-        var key = $"{id}_{cell.Label}";
+        var key = ImGui.GetID($"{id}_{cell.Label}");
         var controlWidth = MeasuredPairWidths.GetValueOrDefault(key);
         var controlTop = cellMin.Y + ((rowHeight - ControlHeight) / 2f);
         ImGui.SetCursorScreenPos(new Vector2(cellMin.X + cellWidth - controlWidth, controlTop));

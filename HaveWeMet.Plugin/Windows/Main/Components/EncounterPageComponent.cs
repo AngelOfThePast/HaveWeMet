@@ -368,7 +368,7 @@ public class EncounterPageComponent
         using var row = Helper.BeginSettingRow(ColorLabel, "###PartyColorRow");
 
         var color = Sheets.GetUiColorAsVector4(PartyColorId);
-        if (Helper.SimpleUiColorPicker(PartyColorKey, PartyColorId, ref color, false))
+        if (Helper.SimpleUiColorPicker(PartyColorKey, ref color, false))
             ApplyPartyColor(Sheets.FindClosestUiColor(color).Id);
     }
 
