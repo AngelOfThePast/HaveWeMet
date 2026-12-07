@@ -56,10 +56,6 @@ public class PluginConfig : IPluginConfig
 
     public EncounterSortOrder EncounterSortOrder { get; set; } = EncounterSortOrder.NewestFirst;
 
-    public uint ClearedColorId { get; set; }
-
-    public TagIconChoice ClearedIcon { get; set; } = new(TagIconType.FontAwesome, (uint)FontAwesomeIcon.Check);
-
     public List<DutyCategory> ExcludedDutyCategories { get; set; } = [];
 
     public DutyCategory EncounterDutyCategoryFilter { get; set; }
@@ -129,6 +125,8 @@ public class PluginConfig : IPluginConfig
 
     public Dictionary<uint, DutySettingsLayer> FieldOpRaidSettings { get; set; } = [];
 
+    public DutySettingsLayer DutyClearDefaults { get; set; } = new();
+
     public FieldOpTrackingConfig FieldOps { get; set; } = new();
 
     public PlayerDataActionOptions PlayerDataActionOptions { get; set; } = new();
@@ -159,7 +157,34 @@ public class PluginConfig : IPluginConfig
     {
         Overworld.DefaultCategoryIds.Remove(categoryId);
         Content.DefaultCategoryIds.Remove(categoryId);
-        foreach (var layer in DutyTypeSettings.Values.Concat(DutySettings.Values).Concat(FieldOpRaidSettings.Values))
+        foreach (var layer in AllDutyLayers())
+        {
             layer.DefaultCategoryIds?.Remove(categoryId);
+            layer.ClearedCategoryIds?.Remove(categoryId);
+        }
     }
+
+    public void ClearTagIds(int tagId)
+    {
+        foreach (var layer in AllDutyLayers())
+            layer.ClearedTagIds?.Remove(tagId);
+    }
+
+    public void RestoreDefaultDutySettings()
+    {
+        var defaults = new PluginConfig();
+        Content = defaults.Content;
+        DutyClearDefaults = defaults.DutyClearDefaults;
+    }
+
+    public void RestoreAllDutySettings()
+    {
+        RestoreDefaultDutySettings();
+        DutyTypeSettings = [];
+        DutySettings = [];
+        FieldOpRaidSettings = [];
+    }
+
+    private IEnumerable<DutySettingsLayer> AllDutyLayers() =>
+        DutyTypeSettings.Values.Concat(DutySettings.Values).Concat(FieldOpRaidSettings.Values).Prepend(DutyClearDefaults);
 }

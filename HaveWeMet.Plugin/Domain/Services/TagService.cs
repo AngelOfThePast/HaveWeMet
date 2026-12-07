@@ -109,6 +109,7 @@ public class TagService : CacheService<Tag>
             return;
 
         PlayerTagService.DeletePlayerTagsByTagId(tag.Id);
+        RemoveFromClearSettings(tag.Id);
         DeleteTagFromCacheAndRepository(tag);
     }
 
@@ -126,6 +127,14 @@ public class TagService : CacheService<Tag>
         tag.Id = RepositoryContext.TagRepository.CreateTag(tag);
         Cache.TryAdd(tag.Id, tag);
         ServiceContext.PlayerCacheService.AddTag(tag.Id);
+    }
+
+    private static void RemoveFromClearSettings(int tagId)
+    {
+        var config = ServiceContext.ConfigService.GetConfig();
+        config.ClearTagIds(tagId);
+        DutySettings.Prune();
+        ServiceContext.ConfigService.SaveConfig(config);
     }
 
     private void DeleteTagFromCacheAndRepository(Tag tag)

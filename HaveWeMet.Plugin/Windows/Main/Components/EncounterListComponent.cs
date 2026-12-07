@@ -265,7 +265,7 @@ public class EncounterListComponent : ViewComponent
 
     private void DrawItem(EncounterListItem item)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color, IsShownCleared(item));
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(item.TerritoryId), IsShownCleared(item));
 
         var isSelected = Presenter.SelectedEncounterId == item.Id;
         var rowMin = ImGui.GetCursorScreenPos();
@@ -281,7 +281,7 @@ public class EncounterListComponent : ViewComponent
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
         if (IsShownCleared(item))
-            ClearedMark.DrawInPillRow();
+            ClearedMark.DrawInPillRow(item.TerritoryId);
 
         ImGui.SetCursorScreenPos(nextRowStart);
     }

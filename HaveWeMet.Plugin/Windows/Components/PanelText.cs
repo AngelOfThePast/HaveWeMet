@@ -1,3 +1,4 @@
+using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
@@ -45,11 +46,11 @@ public static class PanelText
         return ImGui.GetTextLineHeight();
     }
 
-    public static void LabelValue(string label, string value, bool isCleared = false)
+    public static void LabelValue(string label, string value, Vector4? color = null)
     {
         Label(label);
-        if (isCleared)
-            Helper.TextColored(ClearedMark.Color, value);
+        if (color is { } valueColor)
+            Helper.TextColored(valueColor, value);
         else
             ImGui.TextUnformatted(value);
     }

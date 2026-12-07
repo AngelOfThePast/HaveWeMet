@@ -10,8 +10,20 @@ public class DutySettingsLayer
     public bool? ShowClears;
     public bool? ShowDeaths;
     public List<int>? DefaultCategoryIds;
+    public bool? UseClearSettings;
+    public List<int>? ClearedCategoryIds;
+    public List<int>? ClearedTagIds;
+    public uint? ClearedDutyColorId;
+    public TagIconChoice? ClearedDutyIcon;
+    public uint? ClearedPlayerColorId;
+    public TagIconChoice?[]? ClearedPlayerIcons;
 
     [JsonIgnore]
     public bool IsEmpty =>
-        AddPlayers == null && AddEncounters == null && ShowClears == null && ShowDeaths == null && DefaultCategoryIds == null;
+        AddPlayers == null && AddEncounters == null && ShowClears == null && ShowDeaths == null && DefaultCategoryIds == null && HasNoClearSettings;
+
+    [JsonIgnore]
+    private bool HasNoClearSettings =>
+        UseClearSettings == null && ClearedCategoryIds == null && ClearedTagIds == null && ClearedDutyColorId == null
+        && ClearedDutyIcon == null && ClearedPlayerColorId == null && ClearedPlayerIcons == null;
 }

@@ -44,8 +44,16 @@ public class PlayerEncounterService
     public static List<EncounterListRow> GetEncounterListRows() =>
         RepositoryContext.EncounterRepository.GetEncounterListRows();
 
-    public static bool SetEncounterCleared(int encounterId, bool cleared) =>
-        RepositoryContext.EncounterRepository.SetCleared(encounterId, cleared);
+    public static bool SetEncounterCleared(int encounterId, bool cleared)
+    {
+        if (!RepositoryContext.EncounterRepository.SetCleared(encounterId, cleared))
+            return false;
+
+        if (cleared && GetEncounter(encounterId) is { } encounter)
+            ClearRewards.Apply(encounter);
+
+        return true;
+    }
 
     public static bool DeleteEncounterForEveryone(int encounterId) =>
         DeleteEncountersForEveryone([encounterId]);

@@ -34,6 +34,8 @@ public static partial class Helper
     private const float CheckComboPopupGap = 4f;
     private const float ChevronHalfWidth = 4f;
     private const float ChevronInset = 16f;
+    private const float SwatchInsetShare = 0.2f;
+    private const float SwatchRounding = 4f;
 
     private static readonly Dictionary<string, float> MeasuredFooterWidths = [];
 
@@ -416,7 +418,6 @@ public static partial class Helper
 
     public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null, string emptyText = NothingCheckedText, Func<IDisposable?>? beforeField = null)
     {
-        ImGuiHelpers.ScaledDummy(1f);
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         var summary = CheckComboSummary(options, selectedIds, emptyText);
@@ -569,12 +570,24 @@ public static partial class Helper
     /// <param name="color">current color.</param>
     /// <param name="includeLabel">indicator whether to include label.</param>
     /// <returns>indicator whether color changed.</returns>
+    public static float ControlHeight => Plugin.Glass.Look.ControlHeight * Plugin.Glass.Scale;
+
+    public static bool ColorSwatchButton(string id, Vector4 color)
+    {
+        var size = ControlHeight;
+        var min = ImGui.GetCursorScreenPos();
+        var clicked = GlassControls.SquareButton(id, size);
+        var inset = size * SwatchInsetShare;
+        ImGui.GetWindowDrawList().AddRectFilled(min + new Vector2(inset), min + new Vector2(size - inset), ImGui.GetColorU32(color), SwatchRounding * Plugin.Glass.Scale);
+        return clicked;
+    }
+
     public static bool SimpleUiColorPicker(string key, uint colorId, ref Vector4 color, bool includeLabel = true)
     {
         var id = $"###{key}";
         var originalColor = color;
 
-        if (ImGui.ColorButton($"{id}_UIColorButton", color, ImGuiColorEditFlags.NoTooltip))
+        if (ColorSwatchButton($"{id}_UIColorButton", color))
             ImGui.OpenPopup($"{id}_UIColorButton_Popup");
 
         if (ImGui.IsItemHovered())

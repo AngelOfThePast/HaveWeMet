@@ -32,7 +32,7 @@ public class TagIconPicker(string popupId)
 
     public static bool DrawButton(string id, TagIconChoice icon, uint? symbolColor = null)
     {
-        var size = ImGui.GetFrameHeight();
+        var size = Helper.ControlHeight;
         var min = ImGui.GetCursorScreenPos();
         var clicked = GlassControls.SquareButton(id, size);
         if (TagIcon.Has(icon.Type))

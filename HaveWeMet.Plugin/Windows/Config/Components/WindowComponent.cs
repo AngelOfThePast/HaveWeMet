@@ -22,13 +22,11 @@ public class WindowComponent : ConfigViewComponent
     private const int LightIndex = 1;
 
     private const string EncounterListTabLabel = "Encounter List";
-    private const string ClearedHeading = "Cleared encounters";
     private const string FilterHeading = "Filter";
     private const string SearchHeading = "Search";
     private const string ListHeading = "List";
     private const string RowsHeading = "Rows";
     private const string EncounterPageHeading = "Encounter page";
-    private const string ClearedColorKey = "ClearedColor";
     private const int MinRecentLimit = 1;
     private const int MaxRecentLimit = 500;
     private const int LimitDigits = 3;
@@ -43,7 +41,6 @@ public class WindowComponent : ConfigViewComponent
     private const int DateChoiceWidth = 200;
 
     private readonly PillTabs Tabs = new("WindowTabs");
-    private readonly TagIconPicker ClearedIconPicker = new("##ClearedIconPicker");
     private string RecentLimitText = string.Empty;
     private bool IsEditingRecentLimit;
 
@@ -226,12 +223,6 @@ public class WindowComponent : ConfigViewComponent
             DrawEncounterSortOrder();
         }
 
-        using (SettingsSection.Begin(ClearedHeading))
-        {
-            DrawClearedColorRow();
-            DrawClearedIconRow();
-        }
-
         using (SettingsSection.Begin(EncounterPageHeading))
             DrawSettingToggle(SettingHelp.ShowYourCharacterLabel, Config.ShowYourCharacterOnEncounters, value => Config.ShowYourCharacterOnEncounters = value);
     }
@@ -256,24 +247,6 @@ public class WindowComponent : ConfigViewComponent
         var timeDisplay = (int)Config.EncounterTimeDisplay;
         if (Helper.DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
             SaveSetting(() => Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
-    }
-
-    private void DrawClearedColorRow()
-    {
-        using var row = Helper.BeginSettingRow(SettingHelp.ClearedColorLabel, "###ClearedColorRow");
-        var color = ClearedMark.Color;
-        if (Helper.SimpleUiColorPicker(ClearedColorKey, Config.ClearedColorId, ref color, false))
-            SaveSetting(() => Config.ClearedColorId = Sheets.FindClosestUiColor(color).Id);
-    }
-
-    private void DrawClearedIconRow()
-    {
-        using var row = Helper.BeginSettingRow(SettingHelp.ClearedIconLabel, "###ClearedIconRow");
-        if (TagIconPicker.DrawButton("##ClearedIconButton", Config.ClearedIcon, ImGui.GetColorU32(ClearedMark.Color)))
-            ClearedIconPicker.Open();
-
-        if (ClearedIconPicker.Draw() is { } choice)
-            SaveSetting(() => Config.ClearedIcon = choice);
     }
 
     private void DrawEncounterSearchType()
