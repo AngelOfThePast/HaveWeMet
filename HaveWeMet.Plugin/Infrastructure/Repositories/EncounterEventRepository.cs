@@ -154,6 +154,46 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
+    public List<(int PlayerId, List<uint> JobIds, long Started)> GetPlayerJobsInEvents(EncounterEventType type)
+    {
+        const string sql = @"
+            SELECT encounter_event_players.player_id, encounter_event_players.job_id, encounter_event_players.job_ids, encounter_events.started
+            FROM encounter_event_players
+            JOIN encounter_events ON encounter_events.id = encounter_event_players.event_id
+            WHERE encounter_events.event_type = @event_type";
+        try
+        {
+            return Connection.Query<(int PlayerId, uint JobId, string JobIds, long Started)>(sql, new { event_type = (int)type })
+                .Select(row => (row.PlayerId, new EncounterEventPlayer(row.PlayerId, row.JobId, null, IdListFormat.Parse(row.JobIds)).AllJobIds.ToList(), row.Started))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to get player jobs in {type} events.");
+            return [];
+        }
+    }
+
+    public List<(ulong ContentId, List<uint> JobIds, long Started)> GetYourJobsInEvents(EncounterEventType type)
+    {
+        const string sql = @"
+            SELECT encounters.your_content_id, encounter_events.your_job_ids, encounter_events.started
+            FROM encounter_events
+            JOIN encounters ON encounters.id = encounter_events.encounter_id
+            WHERE encounter_events.event_type = @event_type AND encounters.your_content_id IS NOT NULL";
+        try
+        {
+            return Connection.Query<(long ContentId, string JobIds, long Started)>(sql, new { event_type = (int)type })
+                .Select(row => ((ulong)row.ContentId, IdListFormat.Parse(row.JobIds), row.Started))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to get your jobs in {type} events.");
+            return [];
+        }
+    }
+
     public List<(EncounterEventType Type, uint GameId)> GetEventKeys()
     {
         try

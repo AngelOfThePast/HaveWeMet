@@ -128,10 +128,18 @@ public class FieldOpService
         var jobsByContentId = PresentAtOpenEvent(objectPlayers, frame).DistinctBy(player => player.ContentId).ToDictionary(player => player.ContentId, player => player.ClassJob);
         var newPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers()
             .Where(player => player.Id > 0 && jobsByContentId.ContainsKey(player.ContentId) && RecordedPlayerIds.Add(player.Id))
-            .Select(player => (player.Id, jobsByContentId[player.ContentId]))
             .ToList();
 
-        RepositoryContext.EncounterEventRepository.AddPlayers(OpenEventId, newPlayers, StartingDeaths);
+        RepositoryContext.EncounterEventRepository.AddPlayers(OpenEventId, newPlayers.Select(player => (player.Id, jobsByContentId[player.ContentId])), StartingDeaths);
+        if (OpenEvent?.Type == EncounterEventType.FieldOpRaid)
+            TallyRaidJobs(newPlayers, jobsByContentId);
+    }
+
+    private static void TallyRaidJobs(List<Player> players, Dictionary<ulong, uint> jobsByContentId)
+    {
+        var now = Now();
+        foreach (var player in players)
+            EncounterTallyService.RecordRaid(player, jobsByContentId[player.ContentId], now);
     }
 
     private int? StartingDeaths => TracksDeaths ? 0 : null;

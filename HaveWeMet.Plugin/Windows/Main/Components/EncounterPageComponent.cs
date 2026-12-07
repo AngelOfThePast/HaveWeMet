@@ -74,7 +74,7 @@ public class EncounterPageComponent
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
         YourCharacterName = CharacterName(OpenedEncounter?.YourContentId);
         Participants = LoadParticipants(encounterId);
-        IsFieldOpVisit = OpenedEncounter != null && DutyCategories.Of(OpenedEncounter.TerritoryTypeId) == DutyCategory.FieldOperation;
+        IsFieldOpVisit = OpenedEncounter != null && DutyCategories.IsFieldOpVisit(OpenedEncounter.TerritoryTypeId);
         Events.Load(encounterId);
         LoadPartyStyle();
         ClearPartyAssignments();
