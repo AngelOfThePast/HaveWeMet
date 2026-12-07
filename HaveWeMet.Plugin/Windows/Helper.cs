@@ -413,7 +413,7 @@ public static partial class Helper
 
     public readonly record struct CheckOption(int Id, string Name, TagIconChoice Icon = default);
 
-    public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null, string emptyText = NothingCheckedText)
+    public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null, string emptyText = NothingCheckedText, Func<IDisposable?>? beforeField = null)
     {
         ImGuiHelpers.ScaledDummy(1f);
         var rowMin = ImGui.GetCursorScreenPos();
@@ -425,7 +425,9 @@ public static partial class Helper
 
         ImGui.PushID(title);
         Gw.BeginRow(title, default, $"##{title}_CheckCombo");
-        var changed = DrawCheckComboField(summary, fieldWidth, options, selectedIds);
+        bool changed;
+        using (beforeField?.Invoke())
+            changed = DrawCheckComboField(summary, fieldWidth, options, selectedIds);
         Gw.EndRow();
         ImGui.PopID();
 

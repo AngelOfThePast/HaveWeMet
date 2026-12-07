@@ -7,7 +7,7 @@ using HaveWeMet.Models;
 
 namespace HaveWeMet.Windows.Components;
 
-public class DefaultGroupsRow
+public class DefaultGroupsRow(string id = "")
 {
     private const string Label = "Default Groups";
     private const string RemoveAddedPlayersQuestion = "Would you like to remove all players added to these groups through this setting?";
@@ -15,14 +15,14 @@ public class DefaultGroupsRow
     private const string KeepGroupingLabel = "Keep Grouping";
     private const string CancelLabel = "Cancel";
 
-    private readonly ConfirmPrompt RemoveAddedPlayersPrompt = new("##RemoveDefaultGroupPlayers");
+    private readonly ConfirmPrompt RemoveAddedPlayersPrompt = new($"##RemoveDefaultGroupPlayers{id}");
 
-    public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions, List<int> defaultGroupIds, GroupSource source, string help, Action save)
+    public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions, List<int> defaultGroupIds, GroupSource source, string help, Action save, Func<IDisposable?>? beforeField = null)
     {
         var previousGroupIds = defaultGroupIds.ToList();
         bool changed;
         using (ImRaii.Disabled(groupOptions.Count == 0))
-            changed = Helper.CheckCombo(Label, groupOptions, defaultGroupIds, help);
+            changed = Helper.CheckCombo(Label, groupOptions, defaultGroupIds, help, beforeField: beforeField);
 
         if (changed)
         {

@@ -87,7 +87,7 @@ public static class SettingHelp
         if (label == ExcludedDutyTypesLabel)
             return "Duty types that never appear in the encounter list.";
         if (label == TrackClears)
-            return "Keep track of whether you cleared duties of this kind.";
+            return "Keep track of whether you cleared duties of this kind. High end duties track clears regardless of settings.";
         if (label == TrackDeaths)
             return "Count how many times each player dies in duties of this kind and show it on the encounter page.";
         if (label == FieldOpTracking)

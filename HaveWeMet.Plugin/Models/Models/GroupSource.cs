@@ -8,6 +8,10 @@ public readonly record struct GroupSource(GroupSourceType Type, int SourceId)
 
     public static GroupSource LocationDefault(LocationType locationType) => new(GroupSourceType.LocationDefault, (int)locationType);
 
+    public static GroupSource DutyTypeDefault(DutyCategory type) => new(GroupSourceType.DutyTypeDefault, (int)type);
+
+    public static GroupSource DutyDefault(uint territoryId) => new(GroupSourceType.DutyDefault, (int)territoryId);
+
     public static GroupSource SocialListDefault(int socialListId) => new(GroupSourceType.SocialListDefault, socialListId);
 
     public static GroupSource SocialListSync(int socialListId) => new(GroupSourceType.SocialListSync, socialListId);
