@@ -58,7 +58,8 @@ public class PlayerEncounterService
             return 0;
         }
 
-        var encId = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
+        var encounter = ServiceContext.EncounterService.CurrentEncounter;
+        var encId = encounter?.Id ?? 0;
         if (encId == 0)
         {
             Plugin.PluginLog.Verbose("Encounter Id is 0, cannot create player encounter.");
@@ -75,6 +76,7 @@ public class PlayerEncounterService
             EncounterId = encId,
             JobId = toadPlayer.ClassJob,
             JobLvl = toadPlayer.Level,
+            Deaths = encounter!.TrackDeaths ? 0 : null,
         };
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
         var location = GetEncounterLocation();
@@ -82,6 +84,12 @@ public class PlayerEncounterService
         PlayerTagService.AssignEncounterTags(player.Id, toadPlayer.ClassJob, location);
         ServiceContext.PlayerCacheService.UpdatePlayer(player);
         return playerEncounterId;
+    }
+
+    public static void AddDeath(Player player)
+    {
+        if (player.OpenPlayerEncounterId != 0 && ServiceContext.EncounterService.CurrentEncounter is { TrackDeaths: true })
+            RepositoryContext.PlayerEncounterRepository.AddDeath(player.OpenPlayerEncounterId);
     }
 
     public static LocationData GetEncounterLocation()

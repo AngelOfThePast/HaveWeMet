@@ -9,4 +9,6 @@ public class EncounterListRow
     public long territory_type_id { get; set; }
 
     public int cleared { get; set; }
+
+    public int has_players { get; set; }
 }

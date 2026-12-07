@@ -86,11 +86,14 @@ public static class SettingHelp
             return "Duty types that never appear in the encounter list.";
         if (label == TrackClears)
             return "Keep track of whether you cleared duties of this kind.";
+        if (label == TrackDeaths)
+            return "Count how many times each player dies in duties of this kind and show it on the encounter page.";
 
         return null;
     }
 
     public const string TrackClears = "Track Clears";
+    public const string TrackDeaths = "Track Deaths";
     public const string PreserveWindowStateLabel = "Preserve Window State on Next Load";
     public const string ShowEncounterFilterLabel = "Show Encounter Filter";
     public const string ShowEncounterCountLabel = "Show Encounter Count in Filter";

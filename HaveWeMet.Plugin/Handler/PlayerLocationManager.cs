@@ -28,6 +28,7 @@ public class PlayerLocationManager
         Plugin.ClientStateHandler.TerritoryChanged += ProcessTerritoryChange;
         Plugin.ClientStateHandler.Logout += OnLogout;
         Plugin.DutyState.DutyCompleted += OnDutyCompleted;
+        Plugin.DutyState.DutyWiped += OnDutyWiped;
         if (Plugin.ClientStateHandler.IsLoggedIn)
             ProcessTerritoryChange(Plugin.ClientStateHandler.TerritoryType);
     }
@@ -47,6 +48,7 @@ public class PlayerLocationManager
         Plugin.ClientStateHandler.TerritoryChanged -= ProcessTerritoryChange;
         Plugin.ClientStateHandler.Logout -= OnLogout;
         Plugin.DutyState.DutyCompleted -= OnDutyCompleted;
+        Plugin.DutyState.DutyWiped -= OnDutyWiped;
         OnLocationStarted = null;
         OnLocationEnded = null;
     }
@@ -97,6 +99,12 @@ public class PlayerLocationManager
         }
 
         ServiceContext.EncounterService.MarkCurrentEncounterCleared();
+    }
+
+    private void OnDutyWiped(IDutyStateEventArgs args)
+    {
+        if (!IsReplayPlaying())
+            SafeAction.Run(ServiceContext.EncounterService.RecordWipe, "Failed to record duty wipe.");
     }
 
     private static bool IsReplayPlaying() => Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback);

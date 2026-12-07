@@ -13,4 +13,6 @@ public class PlayerEncounterDTO : DTO
     public byte job_lvl { get; set; }
 
     public long ended { get; set; }
+
+    public int? deaths { get; set; }
 }

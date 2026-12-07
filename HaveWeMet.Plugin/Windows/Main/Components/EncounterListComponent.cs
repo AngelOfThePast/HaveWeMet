@@ -18,7 +18,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared);
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers);
 
     private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded);
 
@@ -85,7 +85,8 @@ public class EncounterListComponent : ViewComponent
             DutyCategories.Of(territoryId),
             string.IsNullOrEmpty(dutyName) ? PanelLabels.UnknownDuty : dutyName,
             location.LocationType,
-            row.cleared != 0);
+            row.cleared != 0,
+            row.has_players != 0);
     }
 
     private void ResetUnknownFilter()
@@ -106,7 +107,7 @@ public class EncounterListComponent : ViewComponent
             return;
 
         AppliedQuery = query;
-        FilterCategories = AllItems.Select(item => item.Category).Distinct().Order().ToList();
+        FilterCategories = AllItems.Where(item => item.HasPlayers).Select(item => item.Category).Distinct().Order().ToList();
         var category = SelectedCategory();
         var matches = CandidateItems(query.Filter).Where(item => MatchesFilter(item, query.Filter, category) && MatchesSearch(item, query.Search, query.SearchType));
         VisibleItems = Sort(matches, query.SortOrder).ToList();
@@ -142,7 +143,10 @@ public class EncounterListComponent : ViewComponent
     private string ActiveSearch() =>
         Config.ShowEncounterSearchBox ? SearchText.Trim() : string.Empty;
 
-    private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) => filter switch
+    private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) =>
+        item.HasPlayers == (filter != EncounterFilter.SoloEncounters) && MatchesChosenFilter(item, filter, category);
+
+    private static bool MatchesChosenFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) => filter switch
     {
         EncounterFilter.ClearedEncounters => item.IsCleared,
         EncounterFilter.HighEndEncounters => item.Type == LocationType.HighEndContent,
@@ -176,10 +180,12 @@ public class EncounterListComponent : ViewComponent
         if (IsVisible(selectedId))
             return;
 
-        Config.EncounterFilter = EncounterFilter.AllEncounters;
+        Config.EncounterFilter = IsSolo(selectedId) ? EncounterFilter.SoloEncounters : EncounterFilter.AllEncounters;
         ServiceContext.ConfigService.SaveConfig(Config);
         RefreshVisibleItems();
     }
+
+    private bool IsSolo(int encounterId) => AllItems.Any(item => item.Id == encounterId && !item.HasPlayers);
 
     private bool IsVisible(int encounterId) => VisibleItems.Any(item => item.Id == encounterId);
 

@@ -177,6 +177,21 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public bool AddDeath(int id)
+    {
+        try
+        {
+            const string sql = "UPDATE player_encounters SET deaths = COALESCE(deaths, 0) + 1 WHERE id = @id";
+            Connection.Execute(sql, new { id });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to add a death to player encounter {id}.");
+            return false;
+        }
+    }
+
     public int CreatePlayerEncounter(PlayerEncounter playerEncounter)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounter(): {playerEncounter.Id}");
@@ -184,9 +199,9 @@ public class PlayerEncounterRepository : BaseRepository
         SetCreateTimestamp(playerEncounterDTO);
         const string sql = @"
         INSERT INTO player_encounters
-        (job_id, job_lvl, player_id, encounter_id, created, updated, ended)
+        (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths)
         VALUES
-        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended) RETURNING id";
+        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths) RETURNING id";
 
         var newId = Connection.ExecuteScalar<int>(sql, playerEncounterDTO);
         return newId;
@@ -235,9 +250,9 @@ public class PlayerEncounterRepository : BaseRepository
         {
             const string sql = @"
             INSERT INTO player_encounters
-            (job_id, job_lvl, player_id, encounter_id, created, updated, ended)
+            (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths)
             VALUES
-            (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended)";
+            (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths)";
 
             var playerEncounterDTOs = playerEncounters.Select(Mapper.Map<PlayerEncounterDTO>).ToList();
 

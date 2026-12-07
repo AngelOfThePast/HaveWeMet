@@ -14,6 +14,10 @@ public class Encounter
 
     public List<uint> YourJobIds { get; set; } = [];
 
+    public int? Wipes { get; set; }
+
+    public int? YourDeaths { get; set; }
+
     public long Created { get; set; }
 
     public long Updated { get; set; }
@@ -21,6 +25,8 @@ public class Encounter
     [Write(false)] public bool SaveEncounter { get; set; }
 
     [Write(false)] public bool SavePlayers { get; set; }
+
+    [Write(false)] public bool TrackDeaths { get; set; }
 
     [Write(false)] public List<int> DefaultCategoryIds { get; set; } = [];
 }

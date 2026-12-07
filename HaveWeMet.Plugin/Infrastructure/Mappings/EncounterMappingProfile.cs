@@ -19,7 +19,9 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.territory_type_id, opt => opt.MapFrom(src => src.TerritoryTypeId))
             .ForMember(dest => dest.ended, opt => opt.MapFrom(src => src.Ended))
             .ForMember(dest => dest.cleared, opt => opt.MapFrom(src => src.Cleared ? 1 : 0))
-            .ForMember(dest => dest.your_jobs, opt => opt.MapFrom(src => string.Join(JobSeparator, src.YourJobIds)));
+            .ForMember(dest => dest.your_jobs, opt => opt.MapFrom(src => string.Join(JobSeparator, src.YourJobIds)))
+            .ForMember(dest => dest.wipes, opt => opt.MapFrom(src => src.Wipes))
+            .ForMember(dest => dest.your_deaths, opt => opt.MapFrom(src => src.YourDeaths));
 
         CreateMap<EncounterDTO, Encounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -28,7 +30,9 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.TerritoryTypeId, opt => opt.MapFrom(src => src.territory_type_id))
             .ForMember(dest => dest.Ended, opt => opt.MapFrom(src => src.ended))
             .ForMember(dest => dest.Cleared, opt => opt.MapFrom(src => src.cleared != 0))
-            .ForMember(dest => dest.YourJobIds, opt => opt.MapFrom(src => ParseJobIds(src.your_jobs)));
+            .ForMember(dest => dest.YourJobIds, opt => opt.MapFrom(src => ParseJobIds(src.your_jobs)))
+            .ForMember(dest => dest.Wipes, opt => opt.MapFrom(src => src.wipes))
+            .ForMember(dest => dest.YourDeaths, opt => opt.MapFrom(src => src.your_deaths));
     }
 
     private static List<uint> ParseJobIds(string jobIds) =>
