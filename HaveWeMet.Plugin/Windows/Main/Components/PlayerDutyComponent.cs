@@ -33,6 +33,7 @@ public class PlayerDutyComponent : ViewComponent
     private const float AgoOffset = 150f;
     private const float DurationOffset = 260f;
     private const float JobOffset = 340f;
+    private const string FloorFormat = "Floor {0}";
     private static readonly TagType RaidTagType = FieldOpEvents.TagTypeOf(EncounterEventType.FieldOpRaid)!.Value;
 
     private readonly IMainPresenter Presenter;
@@ -105,8 +106,8 @@ public class PlayerDutyComponent : ViewComponent
         SummarizedEncounterCount = rowCount;
         Summaries = DutyRows(player)
             .Where(encounter => encounter.LocationType == DutyType)
-            .GroupBy(encounter => (encounter.TerritoryTypeId, encounter.RaidGameId))
-            .Select(group => new DutySummary(group.Key.TerritoryTypeId, group.Key.RaidGameId, group.First().LocationName, CategoryOf(group.Key.TerritoryTypeId, group.Key.RaidGameId), group.Count(), group.Count(encounter => encounter.Cleared)))
+            .GroupBy(encounter => (TerritoryTypeId: DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId), encounter.RaidGameId))
+            .Select(group => new DutySummary(group.First().TerritoryTypeId, group.Key.RaidGameId, group.First().LocationName, CategoryOf(group.Key.TerritoryTypeId, group.Key.RaidGameId), group.Count(), group.Count(encounter => encounter.Cleared)))
             .OrderBy(summary => summary.Category)
             .ThenBy(summary => DutyCategories.FinderOrder(summary.TerritoryId))
             .ThenBy(summary => summary.RaidGameId)
@@ -235,9 +236,12 @@ public class PlayerDutyComponent : ViewComponent
     }
 
     private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player) => DutyRows(player)
-        .Where(encounter => encounter.LocationType == DutyType && encounter.TerritoryTypeId == OpenedDuty?.TerritoryId && encounter.RaidGameId == OpenedDuty?.RaidGameId)
+        .Where(encounter => encounter.LocationType == DutyType && IsInOpenedDuty(encounter) && encounter.RaidGameId == OpenedDuty?.RaidGameId)
         .OrderByDescending(encounter => encounter.CreatedAt)
         .ToList();
+
+    private bool IsInOpenedDuty(PlayerEncounterView encounter) =>
+        OpenedDuty is { } duty && DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId);
 
     private void DrawTotals(List<PlayerEncounterView> encounters)
     {
@@ -287,6 +291,12 @@ public class PlayerDutyComponent : ViewComponent
         DefaultTagLabel.Text(encounter.Duration);
         ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
         DefaultTagLabel.Jobs(encounter.AllJobIds);
+        if (encounter.FloorReached is { } floor)
+        {
+            ImGui.SameLine();
+            DefaultTagLabel.Text(string.Format(FloorFormat, floor));
+        }
+
         if (OpenedDutyShowsClears && encounter.Cleared)
             ClearedMark.DrawInPillRow(OpenedTerritoryId);
 

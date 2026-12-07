@@ -19,6 +19,7 @@ public class PlayerLocationManager
 
     public event LocationDelegate? OnLocationStarted;
     public event LocationDelegate? OnLocationEnded;
+    public event Action? OnLoggedOut;
 
     /// <summary>
     /// Starts the location manager and begins processing territory changes.
@@ -27,6 +28,7 @@ public class PlayerLocationManager
     {
         Plugin.ClientStateHandler.TerritoryChanged += ProcessTerritoryChange;
         Plugin.ClientStateHandler.Logout += OnLogout;
+        Plugin.ClientStateHandler.Login += OnLogin;
         Plugin.DutyState.DutyCompleted += OnDutyCompleted;
         Plugin.DutyState.DutyWiped += OnDutyWiped;
         if (Plugin.ClientStateHandler.IsLoggedIn)
@@ -47,14 +49,20 @@ public class PlayerLocationManager
     {
         Plugin.ClientStateHandler.TerritoryChanged -= ProcessTerritoryChange;
         Plugin.ClientStateHandler.Logout -= OnLogout;
+        Plugin.ClientStateHandler.Login -= OnLogin;
         Plugin.DutyState.DutyCompleted -= OnDutyCompleted;
         Plugin.DutyState.DutyWiped -= OnDutyWiped;
         OnLocationStarted = null;
         OnLocationEnded = null;
+        OnLoggedOut = null;
     }
 
     private void ProcessTerritoryChange(uint newTerritoryType)
     {
+        if (newTerritoryType == CurrentTerritoryType)
+            return;
+
+        SafeAction.Run(ServiceContext.DeepDungeonService.LeaveSet, "Failed to record leaving a floor set.");
         EndLocation(CurrentTerritoryType);
         StartLocation(newTerritoryType);
         CurrentTerritoryType = newTerritoryType;
@@ -99,19 +107,30 @@ public class PlayerLocationManager
         }
 
         ServiceContext.EncounterService.CompleteCurrentEncounter();
+        ServiceContext.DeepDungeonService.CompleteSet();
     }
 
     private void OnDutyWiped(IDutyStateEventArgs args)
     {
-        if (!IsReplayPlaying())
-            SafeAction.Run(ServiceContext.EncounterService.RecordWipe, "Failed to record duty wipe.");
+        if (IsReplayPlaying())
+            return;
+
+        SafeAction.Run(ServiceContext.EncounterService.RecordWipe, "Failed to record duty wipe.");
+        SafeAction.Run(ServiceContext.DeepDungeonService.RecordWipe, "Failed to record a floor set wipe.");
     }
 
     private static bool IsReplayPlaying() => Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback);
 
+    private void OnLogin()
+    {
+        var territoryType = (uint)Plugin.ClientStateHandler.TerritoryType;
+        if (territoryType != 0)
+            ProcessTerritoryChange(territoryType);
+    }
+
     private void OnLogout(int type, int code)
     {
-        OnLocationEnded?.Invoke(Sheets.Locations[CurrentTerritoryType]);
-        ProcessTerritoryChange(0);
+        OnLoggedOut?.Invoke();
+        CurrentTerritoryType = 0;
     }
 }

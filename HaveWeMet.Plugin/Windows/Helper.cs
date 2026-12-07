@@ -661,7 +661,18 @@ public static partial class Helper
     public static void DrawGameIcon(uint iconId, Vector2 min, float sizePixels)
     {
         var texture = Plugin.TextureProvider.GetFromGameIcon(new GameIconLookup(iconId)).GetWrapOrEmpty();
-        ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + new Vector2(sizePixels, sizePixels));
+        var fitted = FitInSquare(texture.Size, sizePixels);
+        var offset = (new Vector2(sizePixels, sizePixels) - fitted) / 2f;
+        ImGui.GetWindowDrawList().AddImage(texture.Handle, min + offset, min + offset + fitted);
+    }
+
+    private static Vector2 FitInSquare(Vector2 textureSize, float side)
+    {
+        if (textureSize.X <= 0 || textureSize.Y <= 0)
+            return new Vector2(side, side);
+
+        var scale = side / Math.Max(textureSize.X, textureSize.Y);
+        return textureSize * scale;
     }
 
     public static bool EnterPressedOnLastItem() =>

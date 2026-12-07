@@ -27,6 +27,12 @@ public static class PanelLabels
     public const string DeleteForThisPlayer = "Delete (this player only)";
     public const string DeleteForEveryone = "Delete for everyone in this encounter";
     public const string DeleteEncounter = "Delete encounter";
+    public const string DeleteFloorSet = "Delete floor set";
+    public static string DeleteFloorSetQuestion(bool isOnlyFloorSet) => isOnlyFloorSet
+        ? "Delete this floor set? It's the only one in the run, so the run is deleted too."
+        : "Delete this floor set? The run stays.";
+    public const string DeleteEvent = "Delete event";
+    public const string DeleteEventQuestion = "Delete this event? The visit and its players stay.";
     public const string EncounterNotFound = "Encounter not found.";
     public const string Encounters = "Encounters";
     public const string NoEncounters = "No encounters";

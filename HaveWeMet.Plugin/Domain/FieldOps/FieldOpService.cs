@@ -11,6 +11,8 @@ public class FieldOpService
 {
     private readonly HashSet<int> RecordedPlayerIds = [];
     private readonly List<uint> YourJobIds = [];
+    private readonly List<JobPair> YourJobPairs = [];
+    private readonly HashSet<(int PlayerId, JobPair Pair)> RecordedJobPairs = [];
     private FieldOpEvent? OpenEvent;
     private int OpenEventId;
     private int OpenEventEncounterId;
@@ -29,7 +31,7 @@ public class FieldOpService
         return Config.Tracking switch
         {
             FieldOpTracking.Party => InParty(objectPlayers, frame),
-            FieldOpTracking.Events => AtTrackedEvent(objectPlayers, frame),
+            FieldOpTracking.Events => InParty(objectPlayers, frame).Union(AtTrackedEvent(objectPlayers, frame)).ToList(),
             _ => objectPlayers,
         };
     }
@@ -37,12 +39,22 @@ public class FieldOpService
     public void SyncEvent(FieldOpFrame? frame)
     {
         var encounter = ServiceContext.EncounterService.CurrentEncounter;
-        var trackedEvent = encounter is { IsFieldOp: true, SaveEncounter: true } ? TrackedEvent(frame) : null;
+        var trackedEvent = encounter is { HasEvents: true, SaveEncounter: true } ? TrackedEvent(frame) : null;
         if (!IsOpen(trackedEvent, encounter))
         {
             CloseEvent();
             OpenNewEvent(trackedEvent, encounter);
         }
+    }
+
+    public int OpenFloorSetId => OpenEvent?.Type == EncounterEventType.DeepDungeonSet ? OpenEventId : 0;
+
+    public bool IsOpenEvent(int eventId) => OpenEvent != null && OpenEventId == eventId;
+
+    public void MoveOpenEvent(int encounterId)
+    {
+        if (OpenEventId != 0)
+            OpenEventEncounterId = encounterId;
     }
 
     public TrackingSettings? RaidSettingsFor(PlayerData player) =>
@@ -72,6 +84,7 @@ public class FieldOpService
     {
         EncounterEventType.NotoriousMonster => Config.TrackNotoriousMonsters,
         EncounterEventType.FieldOpRaid => DutySettings.ForRaid(fieldOpEvent.GameId).AddEncounters,
+        EncounterEventType.DeepDungeonSet => true,
         _ => Config.TrackCriticalEngagements,
     };
 
@@ -89,8 +102,25 @@ public class FieldOpService
         OpenEventEncounterId = encounter.Id;
         RecordsDeaths = encounter.RecordsDeaths;
         OpenRaidSettings = fieldOpEvent.Type == EncounterEventType.FieldOpRaid ? DutySettings.ForRaid(fieldOpEvent.GameId) : null;
-        OpenEventId = RepositoryContext.EncounterEventRepository.CreateEvent(encounter.Id, fieldOpEvent.Type, fieldOpEvent.GameId, Now(), StartingDeaths);
+        OpenEventId = ResumeEvent(encounter, fieldOpEvent) ?? RepositoryContext.EncounterEventRepository.CreateEvent(encounter.Id, fieldOpEvent.Type, fieldOpEvent.GameId, Now(), StartingDeaths);
         FieldOpEvents.EnsureTag(fieldOpEvent.Type, fieldOpEvent.GameId);
+    }
+
+    private int? ResumeEvent(Encounter encounter, FieldOpEvent fieldOpEvent)
+    {
+        if (!encounter.WasResumed)
+            return null;
+
+        encounter.WasResumed = false;
+        var last = RepositoryContext.EncounterEventRepository.GetEvents(encounter.Id).MaxBy(encounterEvent => encounterEvent.Started);
+        if (last == null || last.Type != fieldOpEvent.Type || last.GameId != fieldOpEvent.GameId)
+            return null;
+
+        RepositoryContext.EncounterEventRepository.ReopenEvent(last.Id);
+        YourJobIds.AddRange(last.YourJobIds);
+        YourJobPairs.AddRange(last.YourJobPairs);
+        Plugin.PluginLog.Information($"[Tracking] Reopened event {last.Id} in resumed encounter {encounter.Id}.");
+        return last.Id;
     }
 
     private void CloseEvent()
@@ -104,6 +134,17 @@ public class FieldOpService
         OpenRaidSettings = null;
         RecordedPlayerIds.Clear();
         YourJobIds.Clear();
+        YourJobPairs.Clear();
+        RecordedJobPairs.Clear();
+    }
+
+    public void RecordYourJobPair(JobPair pair)
+    {
+        if (OpenEventId == 0 || YourJobPairs.Contains(pair))
+            return;
+
+        YourJobPairs.Add(pair);
+        RepositoryContext.EncounterEventRepository.SetYourJobPairs(OpenEventId, YourJobPairs);
     }
 
     private void RecordYourJob(uint jobId)
@@ -138,14 +179,32 @@ public class FieldOpService
         if (OpenRaidSettings is { AddPlayers: false })
             return;
 
-        var jobsByContentId = PresentAtOpenEvent(objectPlayers, frame).DistinctBy(player => player.ContentId).ToDictionary(player => player.ContentId, player => player.ClassJob);
-        var newPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers()
+        var present = PresentAtOpenEvent(objectPlayers, frame).DistinctBy(player => player.ContentId).ToList();
+        var jobsByContentId = present.ToDictionary(player => player.ContentId, player => player.ClassJob);
+        var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
+        var newPlayers = currentPlayers
             .Where(player => player.Id > 0 && jobsByContentId.ContainsKey(player.ContentId) && RecordedPlayerIds.Add(player.Id))
             .ToList();
 
         RepositoryContext.EncounterEventRepository.AddPlayers(OpenEventId, newPlayers.Select(player => (player.Id, jobsByContentId[player.ContentId])), StartingDeaths);
         if (OpenEvent?.Type == EncounterEventType.FieldOpRaid)
             TallyRaidJobs(newPlayers, jobsByContentId);
+
+        RecordJobPairs(present, currentPlayers);
+    }
+
+    private void RecordJobPairs(List<PlayerData> present, List<Player> currentPlayers)
+    {
+        var playerIdsByContentId = currentPlayers.Where(player => RecordedPlayerIds.Contains(player.Id)).DistinctBy(player => player.ContentId).ToDictionary(player => player.ContentId, player => player.Id);
+        foreach (var objectPlayer in present)
+        {
+            if (PhantomJobs.Of(objectPlayer.StatusIds) is not { } phantomJobId || !playerIdsByContentId.TryGetValue(objectPlayer.ContentId, out var playerId))
+                continue;
+
+            var pair = new JobPair(objectPlayer.ClassJob, phantomJobId);
+            if (RecordedJobPairs.Add((playerId, pair)))
+                RepositoryContext.EncounterEventRepository.AddJobPair(OpenEventId, playerId, pair);
+        }
     }
 
     private static void TallyRaidJobs(List<Player> players, Dictionary<ulong, uint> jobsByContentId)

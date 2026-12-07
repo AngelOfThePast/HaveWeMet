@@ -18,13 +18,60 @@ public static class DefaultTagLabel
 
     public static void Job(uint jobId) => Draw(VisibleTag(TagType.Job, jobId), JobRoleData.CodeOf(jobId));
 
-    public static void YourJobs(IReadOnlyList<uint> jobIds)
+    public static void YourJobs(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs)
     {
-        if (jobIds.Count == 0)
+        var pillCount = ClassPillCount(jobIds, jobPairs);
+        if (pillCount == 0)
             return;
 
-        PanelText.LabelCenteredOn(PanelLabels.YourJobs(jobIds.Count), RowHeight);
-        Jobs(jobIds);
+        PanelText.LabelCenteredOn(PanelLabels.YourJobs(pillCount), RowHeight);
+        Classes(jobIds, jobPairs);
+    }
+
+    public static int ClassPillCount(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
+        jobPairs.Count + UnpairedJobs(jobIds, jobPairs).Count();
+
+    public static void Classes(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs)
+    {
+        var top = ImGui.GetCursorPosY();
+        var isFirst = true;
+        foreach (var pair in jobPairs)
+        {
+            StayOnRow(ref isFirst, top);
+            JobPairPill(pair);
+        }
+
+        foreach (var jobId in UnpairedJobs(jobIds, jobPairs))
+        {
+            StayOnRow(ref isFirst, top);
+            Job(jobId);
+        }
+    }
+
+    private static IEnumerable<uint> UnpairedJobs(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
+        jobIds.Where(jobId => jobPairs.All(pair => pair.JobId != jobId));
+
+    private static void StayOnRow(ref bool isFirst, float top)
+    {
+        if (!isFirst)
+        {
+            ImGui.SameLine();
+            ImGui.SetCursorPosY(top);
+        }
+
+        isFirst = false;
+    }
+
+    private static void JobPairPill(JobPair pair)
+    {
+        var jobTag = VisibleTag(TagType.Job, pair.JobId);
+        var phantomTag = VisibleTag(TagType.PhantomJob, pair.PhantomJobId);
+        if (jobTag != null && phantomTag != null)
+            TagPill.DrawPair(jobTag, phantomTag);
+        else if (jobTag == null && phantomTag != null)
+            Draw(phantomTag, PhantomJobs.Code(pair.PhantomJobId));
+        else
+            Job(pair.JobId);
     }
 
     public static void Jobs(IReadOnlyList<uint> jobIds)
@@ -42,7 +89,7 @@ public static class DefaultTagLabel
         }
     }
 
-    public static void Duty(uint territoryId, string fallbackName) => Default(TagType.Duty, territoryId, fallbackName);
+    public static void Duty(uint territoryId, string fallbackName) => Draw(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
 
     public static bool HasVisibleMarkers(IReadOnlyList<uint> markerIds) => VisibleMarkers(markerIds).Any();
 
@@ -64,7 +111,7 @@ public static class DefaultTagLabel
 
     public static void Default(TagType type, uint gameId, string fallbackName) => Draw(VisibleTag(type, gameId), fallbackName);
 
-    public static void DutyHeading(uint territoryId, string fallbackName) => Heading(TagType.Duty, territoryId, fallbackName);
+    public static void DutyHeading(uint territoryId, string fallbackName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
 
     public static void Event(EncounterEvent encounterEvent, string fallbackName)
     {
@@ -83,20 +130,21 @@ public static class DefaultTagLabel
     public static bool ClickableDuty(string id, uint territoryId, string fallbackName, string prefix)
     {
         var tag = VisibleTag(TagType.Duty, territoryId);
-        return tag == null ? GlassControls.Button($"{prefix}{fallbackName}") : TagPill.DrawClickable(id, tag, $"{prefix}{tag.Name}");
+        return tag == null ? GlassControls.Button($"{prefix}{fallbackName}") : TagPill.DrawClickable(id, tag, $"{prefix}{DeepDungeonSets.RunName(territoryId) ?? tag.Name}");
     }
 
     public static void Heading(TagType type, uint gameId, string fallbackName) => CenteredHeading(VisibleTag(type, gameId), fallbackName);
 
-    private static void CenteredHeading(Tag? tag, string fallbackName)
+    private static void CenteredHeading(Tag? tag, string fallbackName, string? label = null)
     {
-        var width = tag == null ? PanelText.HeadingWidth(fallbackName) : TagPill.Width(tag, PillSize.Heading);
+        var heading = label ?? fallbackName;
+        var width = tag == null ? PanelText.HeadingWidth(heading) : TagPill.Width(tag, PillSize.Heading, label);
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ((ImGui.GetContentRegionAvail().X - width) / 2f));
 
         if (tag == null)
-            PanelText.Heading(fallbackName);
+            PanelText.Heading(heading);
         else
-            TagPill.DrawStatic(tag, PillSize.Heading);
+            TagPill.DrawStatic(tag, PillSize.Heading, label);
     }
 
     public static bool Row(string id, bool isSelected = false)
@@ -148,11 +196,11 @@ public static class DefaultTagLabel
     private static float Width(Tag? tag, string fallback) =>
         tag == null ? TextWidth(fallback) : TagPill.Width(tag);
 
-    private static void Draw(Tag? tag, string fallback)
+    private static void Draw(Tag? tag, string fallback, string? label = null)
     {
         if (tag == null)
-            Text(fallback);
+            Text(label ?? fallback);
         else
-            TagPill.DrawStatic(tag);
+            TagPill.DrawStatic(tag, PillSize.Normal, label);
     }
 }

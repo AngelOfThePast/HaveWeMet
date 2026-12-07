@@ -25,6 +25,7 @@ public static class EventDispatcher
         Task.Run(() => ProcessChannelAsync(EventChannel.Reader, Cts.Token));
         Plugin.PlayerLocationManager.OnLocationStarted += OnStartLocation;
         Plugin.PlayerLocationManager.OnLocationEnded += OnEndLocation;
+        Plugin.PlayerLocationManager.OnLoggedOut += OnLoggedOut;
         ContextMenuHandler.OnSelectPlayer += OnSelectPlayer;
         Plugin.ClientStateHandler.Login += OnLogin;
         Plugin.SocialListHandler.OnFriendListReceived += OnFriendListReceived;
@@ -47,6 +48,7 @@ public static class EventDispatcher
             Plugin.ClientStateHandler.Login -= OnLogin;
             Plugin.PlayerLocationManager.OnLocationStarted -= OnStartLocation;
             Plugin.PlayerLocationManager.OnLocationEnded -= OnEndLocation;
+            Plugin.PlayerLocationManager.OnLoggedOut -= OnLoggedOut;
             ContextMenuHandler.OnSelectPlayer -= OnSelectPlayer;
             Cts.Cancel();
             EventChannel.Writer.Complete();
@@ -77,6 +79,9 @@ public static class EventDispatcher
             Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {location.GetName()}");
             ServiceContext.EncounterService.LeaveCurrentEncounter();
         });
+
+    private static void OnLoggedOut() =>
+        EventChannel.Writer.TryWrite(() => ServiceContext.EncounterService.EndCurrentEncounter());
 
     private static void OnSelectPlayer(PlayerData toadPlayer, bool isCurrent, PlayerListFilter listFilter) =>
         EventChannel.Writer.TryWrite(() =>

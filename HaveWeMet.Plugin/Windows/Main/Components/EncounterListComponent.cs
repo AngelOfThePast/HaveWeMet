@@ -20,7 +20,10 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers);
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, uint FloorSetTerritoryId = 0, int FloorSetId = 0)
+    {
+        public bool IsFloorSet => FloorSetTerritoryId != 0;
+    }
 
     private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded);
 
@@ -69,10 +72,10 @@ public class EncounterListComponent : ViewComponent
     private void Reload()
     {
         LoadedAt = Environment.TickCount64;
-        AllItems = PlayerEncounterService.GetEncounterListRows()
+        AllItems = WithFloorSets(PlayerEncounterService.GetEncounterListRows()
             .Select(ToItem)
             .OfType<EncounterListItem>()
-            .ToList();
+            .ToList());
         AppliedQuery = null;
         ResetUnknownFilter();
     }
@@ -83,7 +86,7 @@ public class EncounterListComponent : ViewComponent
         if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
             return null;
 
-        var dutyName = location.GetName();
+        var dutyName = DeepDungeonSets.RunName(territoryId) ?? location.GetName();
         return new EncounterListItem(
             row.id,
             row.created,
@@ -92,8 +95,32 @@ public class EncounterListComponent : ViewComponent
             string.IsNullOrEmpty(dutyName) ? PanelLabels.UnknownDuty : dutyName,
             location.LocationType,
             row.cleared != 0,
-            row.has_players != 0);
+            row.has_players != 0,
+            row.id.ToString(CultureInfo.InvariantCulture));
     }
+
+    private static List<EncounterListItem> WithFloorSets(List<EncounterListItem> items)
+    {
+        var runIds = items.Where(IsRun).Select(item => item.Id);
+        var floorSets = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.DeepDungeonSet, runIds)
+            .ToLookup(floorSet => floorSet.EncounterId);
+        return items
+            .SelectMany(item => floorSets.Contains(item.Id) ? floorSets[item.Id].Select(floorSet => AsFloorSet(item, floorSet)) : IsRun(item) ? [] : [item])
+            .OrderByDescending(item => item.Created)
+            .ToList();
+    }
+
+    private static bool IsRun(EncounterListItem item) => DeepDungeonSets.IsSet(item.TerritoryId);
+
+    private static EncounterListItem AsFloorSet(EncounterListItem run, EncounterEvent floorSet) => run with
+    {
+        Created = floorSet.Started,
+        DutyName = Sheets.Locations.TryGetValue(floorSet.GameId, out var location) ? location.GetName() : FieldOpEvents.Name(floorSet),
+        IsCleared = floorSet.Cleared,
+        RowKey = $"{run.Id}_{floorSet.Id}",
+        FloorSetTerritoryId = floorSet.GameId,
+        FloorSetId = floorSet.Id,
+    };
 
     private void ResetUnknownFilter()
     {
@@ -269,7 +296,7 @@ public class EncounterListComponent : ViewComponent
 
         var isSelected = Presenter.SelectedEncounterId == item.Id;
         var rowMin = ImGui.GetCursorScreenPos();
-        if (ImGui.Selectable($"###EncounterListRow_{item.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
+        if (ImGui.Selectable($"###EncounterListRow_{item.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
             Presenter.OpenEncounter(item.Id);
 
         GlassMenu.OpenOnRightClick(MenuId(item));
@@ -279,14 +306,17 @@ public class EncounterListComponent : ViewComponent
             ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
-        DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
+        if (item.IsFloorSet)
+            DefaultTagLabel.Default(TagType.Duty, item.FloorSetTerritoryId, item.DutyName);
+        else
+            DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
         if (IsShownCleared(item))
             ClearedMark.DrawInPillRow(item.TerritoryId);
 
         ImGui.SetCursorScreenPos(nextRowStart);
     }
 
-    private static string MenuId(EncounterListItem item) => $"###EncounterListMenu_{item.Id}";
+    private static string MenuId(EncounterListItem item) => $"###EncounterListMenu_{item.RowKey}";
 
     private void DrawItemMenu(EncounterListItem item)
     {
@@ -299,9 +329,11 @@ public class EncounterListComponent : ViewComponent
 
         var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
         using var disabled = ImRaii.Disabled(isInProgress);
-        if (DutySettings.ShowsClears(item.TerritoryId))
+        if (!item.IsFloorSet && DutySettings.ShowsClears(item.TerritoryId))
             DrawClearedItem(item);
-        if (GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
+        if (item.IsFloorSet)
+            DrawDeleteFloorSetItem(item);
+        else if (GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
             DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => DeleteEncounter(item), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
     }
 
@@ -319,6 +351,26 @@ public class EncounterListComponent : ViewComponent
         Invalidate();
         if (Presenter.SelectedEncounterId == item.Id)
             Presenter.OpenEncounter(item.Id);
+    }
+
+    private void DrawDeleteFloorSetItem(EncounterListItem item)
+    {
+        if (GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
+            DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => DeleteFloorSet(item));
+    }
+
+    private void DeleteFloorSet(EncounterListItem item)
+    {
+        var runRemains = DeepDungeonRun.DeleteFloorSet(item.Id, item.FloorSetId);
+        if (Presenter.SelectedEncounterId == item.Id)
+        {
+            if (runRemains)
+                Presenter.OpenEncounter(item.Id);
+            else
+                Presenter.HidePanel();
+        }
+
+        Invalidate();
     }
 
     private void DeleteEncounter(EncounterListItem item)

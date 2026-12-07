@@ -34,6 +34,11 @@ public static class DefaultTagCatalog
     private static readonly Vector4 DutyColor = new(0.3f, 0.6f, 0.7f, 1f);
     private static readonly Vector4 LeftEarlyColor = new(0.9f, 0.55f, 0.2f, 1f);
     private static readonly Vector4 FirstToLeaveColor = new(0.85f, 0.25f, 0.25f, 1f);
+    private static readonly Vector4 FloorWipeColor = new(0.75f, 0.2f, 0.2f, 1f);
+    private static readonly Vector4 RunOngoingColor = new(0.3f, 0.6f, 0.95f, 1f);
+    private static readonly Vector4 RunClearedColor = new(0.3f, 0.8f, 0.4f, 1f);
+    private static readonly Vector4 PhantomJobColor = new(0.55f, 0.4f, 0.85f, 1f);
+    private static readonly Vector4 RunAbandonedColor = new(0.55f, 0.55f, 0.6f, 1f);
 
     public static IEnumerable<Tag> Jobs() =>
         Sheets.ClassJobs.Keys.Select(Job).OfType<Tag>();
@@ -77,6 +82,7 @@ public static class DefaultTagCatalog
         TagType.Marker => Marker((EncounterMarker)gameId),
         TagType.CriticalEngagement => CriticalEngagement(gameId),
         TagType.NotoriousMonster => NotoriousMonster(gameId),
+        TagType.PhantomJob => PhantomJob(gameId),
         _ => null,
     };
 
@@ -88,6 +94,24 @@ public static class DefaultTagCatalog
         var isRaid = engagement.EventType.RowId == FieldOpRaids.RaidEventType;
         var iconId = engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
         return FieldOpEventTag(TagType.CriticalEngagement, dynamicEventId, engagement.Name.ExtractText(), isRaid ? FieldOpRaidName : CriticalEngagementName, iconId);
+    }
+
+    public static Tag? PhantomJob(uint phantomJobId)
+    {
+        if (PhantomJobs.Get(phantomJobId) is not { } job)
+            return null;
+
+        return new Tag
+        {
+            Type = TagType.PhantomJob,
+            IsDefault = true,
+            GameId = phantomJobId,
+            Name = PhantomJobs.Code(phantomJobId),
+            Description = job.Name,
+            IconType = TagIconType.Game,
+            IconId = job.IconId,
+            Color = Sheets.FindClosestUiColor(PhantomJobColor).Id,
+        };
     }
 
     public static Tag? NotoriousMonster(uint fateId)
@@ -123,6 +147,10 @@ public static class DefaultTagCatalog
     {
         EncounterMarker.LeftEarly => MarkerTag(marker, "Left early", "Left before the duty was completed.", FontAwesomeIcon.DoorOpen, LeftEarlyColor),
         EncounterMarker.FirstToLeave => MarkerTag(marker, "First to leave", "First to leave a duty that was never completed.", FontAwesomeIcon.SignOutAlt, FirstToLeaveColor),
+        EncounterMarker.FloorWipe => MarkerTag(marker, "Floor wipe", "The party wiped on this floor set.", FontAwesomeIcon.Skull, FloorWipeColor),
+        EncounterMarker.RunOngoing => MarkerTag(marker, "Ongoing", "This deep dungeon run can still be continued.", FontAwesomeIcon.HourglassHalf, RunOngoingColor),
+        EncounterMarker.RunCleared => MarkerTag(marker, "Cleared", "This deep dungeon run reached the top.", FontAwesomeIcon.Check, RunClearedColor),
+        EncounterMarker.RunAbandoned => MarkerTag(marker, "Abandoned", "This deep dungeon run's save was deleted.", FontAwesomeIcon.Ban, RunAbandonedColor),
         _ => null,
     };
 

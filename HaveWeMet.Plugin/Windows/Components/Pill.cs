@@ -29,6 +29,7 @@ public static class Pill
     private const float PaddingX = 8f;
     private const float IconShareOfHeight = 0.7f;
     private const float LabelGapAfterIcon = 4f;
+    private const float PairedIconGap = 6f;
     private const float ExtraHeight = 10f;
     private const float HeadingScale = 2f;
 
@@ -39,11 +40,11 @@ public static class Pill
     private const float HoverCircleShare = 0.42f;
     private const float HoverCircleAlpha = 0.2f;
 
-    public static float Width(string label, bool hasAction, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal)
+    public static float Width(string label, bool hasAction, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal, TagIconChoice? pairedIcon = null)
     {
         var globalScale = ImGuiHelpers.GlobalScale;
         var trailingWidth = hasAction ? (IconGap * globalScale) + Height : PaddingX * globalScale;
-        return ((LeadingWidth(icon) + trailingWidth) * ScaleOf(pillSize)) + LabelSize(label, pillSize).X;
+        return ((LeadingWidth(icon, pairedIcon) + trailingWidth) * ScaleOf(pillSize)) + LabelSize(label, pillSize).X;
     }
 
     public static bool Draw(string id, string label, PillStyle style, PillAction? action, string labelTooltip, TagIconChoice? icon = null)
@@ -79,38 +80,48 @@ public static class Pill
         return clicked;
     }
 
-    public static void DrawStatic(string label, PillStyle style, string tooltip, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal)
+    public static void DrawStatic(string label, PillStyle style, string tooltip, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal, TagIconChoice? pairedIcon = null)
     {
         var min = ImGui.GetCursorScreenPos();
-        var size = new Vector2(Width(label, false, icon, pillSize), Height * ScaleOf(pillSize));
-        DrawBody(min, size, label, style, icon, pillSize);
+        var size = new Vector2(Width(label, false, icon, pillSize, pairedIcon), Height * ScaleOf(pillSize));
+        DrawBody(min, size, label, style, icon, pillSize, pairedIcon);
         ImGui.Dummy(size);
 
         if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
             ImGui.SetTooltip(tooltip);
     }
 
-    private static void DrawBody(Vector2 min, Vector2 size, string label, PillStyle style, TagIconChoice? icon, PillSize pillSize = PillSize.Normal)
+    private static void DrawBody(Vector2 min, Vector2 size, string label, PillStyle style, TagIconChoice? icon, PillSize pillSize = PillSize.Normal, TagIconChoice? pairedIcon = null)
     {
         var drawList = ImGui.GetWindowDrawList();
         var textColor = ImGui.GetColorU32(style.Text);
+        var scale = ScaleOf(pillSize);
         drawList.AddRectFilled(min, min + size, ImGui.GetColorU32(style.Background), size.Y * 0.5f);
         if (HasIcon(icon))
-            DrawLeadingIcon(icon!.Value, min, textColor, ScaleOf(pillSize));
+            DrawLeadingIcon(icon!.Value, min, textColor, scale);
+        if (HasPairedIcon(icon, pairedIcon))
+            DrawLeadingIcon(pairedIcon!.Value, min + new Vector2(PairedIconShift() * scale, 0), textColor, scale);
 
-        DrawLabel(drawList, label, new Vector2(min.X + (LeadingWidth(icon) * ScaleOf(pillSize)), min.Y), size.Y, textColor, pillSize);
+        DrawLabel(drawList, label, new Vector2(min.X + (LeadingWidth(icon, pairedIcon) * scale), min.Y), size.Y, textColor, pillSize);
     }
 
     private static bool HasIcon(TagIconChoice? icon) =>
         icon.HasValue && TagIcon.Has(icon.Value.Type);
 
-    private static float LeadingWidth(TagIconChoice? icon)
+    private static bool HasPairedIcon(TagIconChoice? icon, TagIconChoice? pairedIcon) =>
+        HasIcon(icon) && HasIcon(pairedIcon);
+
+    private static float PairedIconShift() =>
+        LeadingIconSize() + (PairedIconGap * ImGuiHelpers.GlobalScale);
+
+    private static float LeadingWidth(TagIconChoice? icon, TagIconChoice? pairedIcon = null)
     {
         var scale = ImGuiHelpers.GlobalScale;
         if (!HasIcon(icon))
             return PaddingX * scale;
 
-        return (Height / 2f) + (LeadingIconSize() / 2f) + (LabelGapAfterIcon * scale);
+        var pairedWidth = HasPairedIcon(icon, pairedIcon) ? PairedIconShift() : 0f;
+        return (Height / 2f) + (LeadingIconSize() / 2f) + pairedWidth + (LabelGapAfterIcon * scale);
     }
 
     private static float LeadingIconSize() =>

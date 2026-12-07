@@ -30,6 +30,8 @@ public class PlayerEncounterView
 
     public IReadOnlyList<uint> MarkerIds { get; init; } = [];
 
+    public int? FloorReached { get; init; }
+
     public EncounterEvent? Raid { get; init; }
 
     public uint RaidGameId => Raid?.GameId ?? 0;

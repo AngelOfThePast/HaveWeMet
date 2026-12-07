@@ -10,13 +10,15 @@ using HaveWeMet.Windows.Components;
 
 namespace HaveWeMet.Windows.Main.Components;
 
-public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, int? Deaths, IReadOnlyList<uint> MarkerIds)
+public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, IReadOnlyList<JobPair> JobPairs, int? Deaths, IReadOnlyList<uint> MarkerIds)
 {
-    public static Participant Create(int playerId, IReadOnlyList<uint> jobIds, int? deaths, IReadOnlyList<uint> markerIds)
+    public static Participant Create(int playerId, IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs, int? deaths, IReadOnlyList<uint> markerIds)
     {
         var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
-        return new Participant(playerId, player, player?.Name ?? $"Player {playerId}", jobIds, deaths, markerIds);
+        return new Participant(playerId, player, player?.Name ?? $"Player {playerId}", jobIds, jobPairs, deaths, markerIds);
     }
+
+    public int ClassWidthUnits => DefaultTagLabel.ClassPillCount(JobIds, JobPairs) + JobPairs.Count;
 
     public int RoleOrder =>
         JobRoleData.RoleOf(JobIds[0]) is { } role ? Array.IndexOf(JobRoleData.DisplayOrder, role) : int.MaxValue;
@@ -41,7 +43,7 @@ public static class ParticipantList
         var showsDeaths = allowDeaths && participants.Any(participant => participant.Deaths != null);
         var showsMarkers = participants.Any(participant => DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds));
         var classOffset = showsDeaths ? ClassAfterDeathsOffset : DeathsOffset;
-        var markersOffset = classOffset + MarkersAfterClassGap * participants.Select(participant => participant.JobIds.Count).DefaultIfEmpty(1).Max();
+        var markersOffset = classOffset + MarkersAfterClassGap * participants.Select(participant => participant.ClassWidthUnits).DefaultIfEmpty(1).Max();
 
         PanelText.Heading(PanelLabels.Players(participants.Count));
         if (showsDeaths)
@@ -74,7 +76,7 @@ public static class ParticipantList
             }
 
             ImGuiHelpers.ScaledRelativeSameLine(classOffset);
-            DefaultTagLabel.Jobs(participant.JobIds);
+            DefaultTagLabel.Classes(participant.JobIds, participant.JobPairs);
             if (DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds))
             {
                 ImGuiHelpers.ScaledRelativeSameLine(markersOffset);

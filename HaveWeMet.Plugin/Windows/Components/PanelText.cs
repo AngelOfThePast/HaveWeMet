@@ -8,8 +8,7 @@ namespace HaveWeMet.Windows.Components;
 public static class PanelText
 {
     private const float SectionSpacing = 2.8f;
-    private const float LabelValueOffset = 100f;
-
+    private const float LabelValueOffset = 125f;
 
     public static void SectionBreak() => ImGuiHelpers.ScaledDummy(SectionSpacing);
 
@@ -48,7 +47,9 @@ public static class PanelText
 
     public static void LabelValue(string label, string value, Vector4? color = null)
     {
+        var top = ImGui.GetCursorPosY();
         Label(label);
+        ImGui.SetCursorPosY(top + ((HeadingHeight() - ImGui.GetTextLineHeight()) / 2f));
         if (color is { } valueColor)
             Helper.TextColored(valueColor, value);
         else

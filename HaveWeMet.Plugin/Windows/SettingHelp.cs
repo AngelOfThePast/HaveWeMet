@@ -101,7 +101,7 @@ public static class SettingHelp
         if (label == ShowDeaths)
             return "Show how many times each player died in duties of this kind on the encounter page. Deaths are always counted, so turning this on also shows past deaths.";
         if (label == FieldOpTracking)
-            return "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds only players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";
+            return "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds your party and players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";
         if (label == TrackCriticalEngagements)
             return "Record critical engagements in field operations, including Castrum Lacus Litore and the Dalriada.";
         if (label == TrackNotoriousMonsters)
