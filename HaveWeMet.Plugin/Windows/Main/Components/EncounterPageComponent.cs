@@ -30,6 +30,7 @@ public class EncounterPageComponent
     private const string PartyHeaderText = "Update party's display";
     private const string EncounterTabLabel = "Encounter";
     private const string PlayerSettingsTabLabel = "Player Settings";
+    private const string EventsTabLabel = "Events";
     private const string ColorLabel = "Color";
     private const string IconLabel = "Icon";
     private const string PartyColorKey = "EncounterPartyColor";
@@ -47,11 +48,13 @@ public class EncounterPageComponent
 
     private readonly IMainPresenter Presenter;
     private readonly PillTabs Tabs = new("EncounterPageTabs");
+    private readonly EncounterEventsComponent Events;
     private readonly TagIconPicker PartyIconPicker = new("##PartyIconPicker");
     private Encounter? OpenedEncounter;
     private string Title = string.Empty;
     private string YourCharacterName = string.Empty;
     private bool IsHighEnd;
+    private bool IsFieldOpVisit;
     private List<Participant> Participants = [];
     private uint PartyColorId;
     private ListIconSlot[] PartySlots = [];
@@ -63,6 +66,7 @@ public class EncounterPageComponent
     public EncounterPageComponent(IMainPresenter presenter)
     {
         Presenter = presenter;
+        Events = new EncounterEventsComponent(OpenPlayer);
     }
 
     public void Open(int encounterId)
@@ -71,6 +75,8 @@ public class EncounterPageComponent
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
         YourCharacterName = CharacterName(OpenedEncounter?.YourContentId);
         Participants = LoadParticipants(encounterId);
+        IsFieldOpVisit = OpenedEncounter != null && DutyCategories.Of(OpenedEncounter.TerritoryTypeId) == DutyCategory.FieldOperation;
+        Events.Load(encounterId);
         LoadPartyStyle();
         ClearPartyAssignments();
     }
@@ -104,11 +110,19 @@ public class EncounterPageComponent
         var encounter = OpenedEncounter;
         DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
         PanelText.SectionBreak();
-        var encounterTab = new PillTab(EncounterTabLabel, () => DrawEncounterTab(encounter));
-        if (Participants.Count == 0)
-            Tabs.Draw([encounterTab], showSingleTab: true);
-        else
-            Tabs.Draw([encounterTab, new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab)]);
+        Tabs.Draw(BuildTabs(encounter), showSingleTab: true);
+    }
+
+    private List<PillTab> BuildTabs(Encounter encounter)
+    {
+        var tabs = new List<PillTab> { new(EncounterTabLabel, () => DrawEncounterTab(encounter)) };
+        if (IsFieldOpVisit)
+            tabs.Add(new PillTab(EventsTabLabel, Events.Draw));
+
+        if (Participants.Count > 0)
+            tabs.Add(new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab));
+
+        return tabs;
     }
 
     private void DrawEncounterTab(Encounter encounter)

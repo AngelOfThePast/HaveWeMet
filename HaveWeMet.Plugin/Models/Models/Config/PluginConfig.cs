@@ -128,6 +128,8 @@ public class PluginConfig : IPluginConfig
         AddEncounters = true,
     };
 
+    public FieldOpTrackingConfig FieldOps { get; set; } = new();
+
     public PlayerDataActionOptions PlayerDataActionOptions { get; set; } = new();
 
     public PlayerSettingsDataActionOptions PlayerSettingsDataActionOptions { get; set; } = new();

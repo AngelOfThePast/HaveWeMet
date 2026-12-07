@@ -91,7 +91,8 @@ public class PlayerProcessService
             var yourJobId = you?.ClassJob.RowId ?? 0;
             var areYouDead = you?.IsDead ?? false;
             var yourContentId = you == null ? 0 : Plugin.PlayerState.ContentId;
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead)));
+            var fieldOp = FieldOpReader.Read(you?.Position ?? default);
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead), fieldOp));
         }
         catch (Exception ex)
         {
@@ -100,7 +101,7 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp)
     {
         try
         {
@@ -110,7 +111,8 @@ public class PlayerProcessService
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             RecordDeaths(currentPlayers, objectPlayers);
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
-            AddNewPlayers(currentPlayers, objectPlayers);
+            AddNewPlayers(currentPlayers, FieldOpService.Admit(objectPlayers, fieldOp));
+            ServiceContext.FieldOpService.RecordEvent(objectPlayers, fieldOp);
         }
         catch (Exception ex)
         {

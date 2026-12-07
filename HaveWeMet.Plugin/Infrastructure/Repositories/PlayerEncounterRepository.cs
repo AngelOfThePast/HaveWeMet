@@ -139,6 +139,15 @@ public class PlayerEncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.DeleteById(): {id}");
         try
         {
+            const string eventPlayersSql = @"
+                DELETE FROM encounter_event_players
+                WHERE (event_id, player_id) IN (
+                    SELECT encounter_events.id, player_encounters.player_id
+                    FROM player_encounters
+                    JOIN encounter_events ON encounter_events.encounter_id = player_encounters.encounter_id
+                    WHERE player_encounters.id = @id)";
+            Connection.Execute(eventPlayersSql, new { id });
+
             const string sql = "DELETE FROM player_encounters WHERE id = @id";
             Connection.Execute(sql, new { id });
             return true;

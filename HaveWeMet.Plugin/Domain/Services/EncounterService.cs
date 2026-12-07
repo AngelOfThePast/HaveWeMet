@@ -95,8 +95,9 @@ public class EncounterService
         }
 
         CurrentEncounter.DefaultCategoryIds = CategoryService.GetDefaultCategoryIds(loc);
-        CurrentEncounter.SaveEncounter = ShouldSaveEncounter(loc);
-        CurrentEncounter.SavePlayers = ShouldSavePlayers(loc);
+        CurrentEncounter.IsFieldOp = DutyCategories.Of(location.TerritoryId) == DutyCategory.FieldOperation;
+        CurrentEncounter.SaveEncounter = CurrentEncounter.IsFieldOp ? TracksFieldOps() : ShouldSaveEncounter(loc);
+        CurrentEncounter.SavePlayers = CurrentEncounter.IsFieldOp ? TracksFieldOps() : ShouldSavePlayers(loc);
         CurrentEncounter.TrackDeaths = trackDeaths;
     }
 
@@ -137,7 +138,7 @@ public class EncounterService
 
     public void LeaveCurrentEncounter()
     {
-        if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter && LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
+        if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false, IsFieldOp: false } encounter && LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
             PlayerEncounterService.MarkFirstToLeave(encounter.Id);
 
         EndCurrentEncounter();
@@ -230,6 +231,9 @@ public class EncounterService
 
         RepositoryContext.RunMaintenanceChecks(true);
     }
+
+    private static bool TracksFieldOps() =>
+        ServiceContext.ConfigService.GetConfig().FieldOps.Tracking != FieldOpTracking.DontTrack;
 
     private static bool ShouldSaveEncounter(LocationData loc)
     {

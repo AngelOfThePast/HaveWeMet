@@ -300,6 +300,12 @@ public class EncounterRepository : BaseRepository
         using var transaction = Connection.BeginTransaction();
         try
         {
+            const string deleteEventPlayersSql = "DELETE FROM encounter_event_players WHERE event_id IN (SELECT id FROM encounter_events WHERE encounter_id IN @encounter_ids)";
+            Connection.Execute(deleteEventPlayersSql, new { encounter_ids = currentBatch }, transaction);
+
+            const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";
+            Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
+
             const string deletePlayerEncountersSql = "DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deletePlayerEncountersSql, new { encounter_ids = currentBatch }, transaction);
 
