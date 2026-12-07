@@ -54,6 +54,39 @@ public class EncounterRepository : BaseRepository
         }
     }
 
+    public List<CharacterEncounterRow> GetCharacterEncounterRows()
+    {
+        try
+        {
+            const string sql = @"SELECT your_content_id AS content_id, your_jobs AS your_jobs, territory_type_id AS territory_type_id,
+                                        COUNT(*) AS count, MAX(created) AS last_played
+                                 FROM encounters
+                                 WHERE your_content_id IS NOT NULL
+                                 GROUP BY your_content_id, your_jobs, territory_type_id";
+            return Connection.Query<CharacterEncounterRow>(sql).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to read encounters by character.");
+            return [];
+        }
+    }
+
+    public List<Encounter> GetEncountersForCharacter(ulong contentId)
+    {
+        try
+        {
+            const string sql = "SELECT * FROM encounters WHERE your_content_id = @content_id ORDER BY created DESC";
+            var encounterDTOs = Connection.Query<EncounterDTO>(sql, new { content_id = (long)contentId }).AsList();
+            return Mapper.Map<List<Encounter>>(encounterDTOs);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to get encounters for character {contentId}.");
+            return [];
+        }
+    }
+
     public List<Encounter>? GetAllOpenEncounters()
     {
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetAllOpenEncounters()");

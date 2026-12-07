@@ -26,6 +26,7 @@ public static class PanelLabels
     public const string MarkAsNotCleared = "Mark as not cleared";
     public const string DeleteForThisPlayer = "Delete (this player only)";
     public const string DeleteForEveryone = "Delete for everyone in this encounter";
+    public const string DeleteEncounter = "Delete encounter";
     public const string EncounterNotFound = "Encounter not found.";
     public const string NoEncounters = "No encounters";
     public const string SearchEncounters = "Search encounters";

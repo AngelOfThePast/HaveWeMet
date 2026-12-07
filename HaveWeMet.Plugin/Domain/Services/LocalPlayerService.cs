@@ -40,6 +40,21 @@ public class LocalPlayerService
                 Customize = localPlayer.Customize
             });
         }
+
+        EnsureCharacterPlayer(localPlayer.ContentId, localPlayer.Name, localPlayer.HomeWorld);
+    }
+
+    public static void EnsureYourCharacterPlayers()
+    {
+        foreach (var character in GetLocalPlayers())
+            EnsureCharacterPlayer(character.ContentId, character.Name, character.WorldId);
+    }
+
+    private static void EnsureCharacterPlayer(ulong contentId, string name, uint worldId)
+    {
+        ServiceContext.PlayerCacheService.MarkAsYourCharacter(contentId);
+        if (ServiceContext.PlayerDataService.GetPlayer(contentId) == null)
+            PlayerProcessService.CreateNewPlayer(name, worldId, contentId, false);
     }
 
     public static LocalPlayer? GetLocalPlayer(ulong contentId)

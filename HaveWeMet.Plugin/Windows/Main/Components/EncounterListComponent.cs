@@ -6,6 +6,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
+using HaveWeMet.Extensions;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
 using HaveWeMet.Infrastructure;
@@ -74,7 +75,7 @@ public class EncounterListComponent : ViewComponent
     private static EncounterListItem? ToItem(EncounterListRow row)
     {
         var territoryId = (uint)row.territory_type_id;
-        if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !IsDuty(location.LocationType))
+        if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
             return null;
 
         var dutyName = location.GetName();
@@ -97,8 +98,6 @@ public class EncounterListComponent : ViewComponent
         Config.EncounterFilter = EncounterFilter.AllEncounters;
         ServiceContext.ConfigService.SaveConfig(Config);
     }
-
-    private static bool IsDuty(LocationType type) => type is LocationType.Content or LocationType.HighEndContent;
 
     private void RefreshVisibleItems()
     {

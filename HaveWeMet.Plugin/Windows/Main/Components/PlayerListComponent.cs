@@ -20,6 +20,9 @@ public class PlayerListComponent : ViewComponent
     private const int DebounceTime = 1000;
     private readonly IMainPresenter Presenter;
     private const ImGuiWindowFlags StaticPanelFlags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
+    private const long CharacterReloadIntervalMs = 30000;
+    private List<Player> SortedCharacters = [];
+    private long CharactersLoadedAt;
 
     private readonly EncounterListComponent EncounterListComponent;
     private readonly GroupListComponent GroupListComponent = new();
@@ -58,6 +61,19 @@ public class PlayerListComponent : ViewComponent
             using var groupPanel = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, ImGuiWindowFlags.HorizontalScrollbar);
             if (groupPanel.Success)
                 GroupListComponent.Draw();
+
+            return;
+        }
+
+        if (Config.MainListMode == MainListMode.Characters)
+        {
+            using var characterPanel = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
+            if (!characterPanel.Success)
+                return;
+
+            using var characterList = ImRaii.Child("###CharacterList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
+            if (characterList.Success)
+                DrawYourCharacters();
 
             return;
         }
@@ -175,6 +191,7 @@ public class PlayerListComponent : ViewComponent
         Config.MainListMode = mode;
         ServiceContext.ConfigService.SaveConfig(Config);
         EncounterListComponent.Invalidate();
+        CharactersLoadedAt = 0;
         Presenter.ClearCache();
     }
 
@@ -316,6 +333,47 @@ public class PlayerListComponent : ViewComponent
         return true;
     }
 
+    private void DrawYourCharacters()
+    {
+        foreach (var character in YourCharactersByEncounters())
+        {
+            using var group = ImRaii.Group();
+            using var font = Plugin.Fonts.PlayerList.Push();
+            var isSelected = Presenter.GetSelectedPlayer()?.Id == character.Id;
+            if (ImGui.Selectable($"###CharacterSelectable{character.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
+                ToggleOpenPlayer(character, isSelected);
+
+            PlayerNameText.Draw(character);
+        }
+    }
+
+    private List<Player> YourCharactersByEncounters()
+    {
+        var isFresh = CharactersLoadedAt != 0 && Environment.TickCount64 - CharactersLoadedAt < CharacterReloadIntervalMs;
+        if (isFresh)
+            return SortedCharacters;
+
+        var encounterCounts = EncounterService.GetDutyCountsByCharacter();
+        SortedCharacters = ServiceContext.PlayerCacheService.GetYourCharacters()
+            .OrderByDescending(character => encounterCounts.GetValueOrDefault(character.ContentId))
+            .ToList();
+        CharactersLoadedAt = Environment.TickCount64;
+        return SortedCharacters;
+    }
+
+    private void ToggleOpenPlayer(Player player, bool isSelected)
+    {
+        if (isSelected && Config.PanelType == PanelType.Player)
+        {
+            Presenter.ClosePlayer();
+            Presenter.HidePanel();
+            return;
+        }
+
+        Presenter.SelectPlayer(player);
+        Presenter.ShowPanel(PanelType.Player);
+    }
+
     private void DrawPlayer(Player player)
     {
         bool isSelected;
@@ -324,20 +382,7 @@ public class PlayerListComponent : ViewComponent
             using var font = Plugin.Fonts.PlayerList.Push();
             isSelected = Presenter.GetSelectedPlayer()?.Id == player.Id;
             if (ImGui.Selectable($"###PlayerSelectable{player.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
-            {
-                if (isSelected && Config.PanelType == PanelType.Player)
-                {
-                    // hide right subWindow if clicking same user while already open
-                    Presenter.ClosePlayer();
-                    Presenter.HidePanel();
-                }
-                else
-                {
-                    // open selectedPlayer in right subWindow
-                    Presenter.SelectPlayer(player);
-                    Presenter.ShowPanel(PanelType.Player);
-                }
-            }
+                ToggleOpenPlayer(player, isSelected);
 
             PlayerNameText.Draw(player);
         }

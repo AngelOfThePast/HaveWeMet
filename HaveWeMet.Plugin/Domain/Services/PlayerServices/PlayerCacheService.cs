@@ -23,6 +23,8 @@ public class PlayerCacheService
     private readonly PlayerRecentCache PlayerRecentCache = new();
     private readonly PlayerCategoryCache PlayerCategoryCache = new();
     private readonly PlayerTagCache PlayerTagCache = new();
+    private Dictionary<int, Player> YourCharacters = [];
+    private HashSet<ulong> YourContentIds = [];
     private readonly Timer RecentPlayerTimer;
     private IComparer<Player> Comparer = null!;
     private List<Player> DbPlayers = null!;
@@ -112,7 +114,7 @@ public class PlayerCacheService
         SetLock.EnterWriteLock();
         try
         {
-            var player = PlayerCache.Get(playerIdToRemove);
+            var player = FindCachedPlayer(playerIdToRemove);
             if (player != null)
                 RemovePlayerFromAllCaches(player);
         }
@@ -128,7 +130,7 @@ public class PlayerCacheService
         SetLock.EnterWriteLock();
         try
         {
-            var existingPlayer = PlayerCache.Get(playerToUpdate.Id);
+            var existingPlayer = FindCachedPlayer(playerToUpdate.Id);
             if (existingPlayer != null)
             {
                 playerToUpdate.EncounterTallies = existingPlayer.EncounterTallies;
@@ -150,7 +152,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCache.Get(playerId);
+            return FindCachedPlayer(playerId);
         }
         finally
         {
@@ -163,7 +165,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCache.FindFirst(p => p.ContentId == contentId);
+            return PlayerCache.FindFirst(p => p.ContentId == contentId) ?? YourCharacters.Values.FirstOrDefault(p => p.ContentId == contentId);
         }
         finally
         {
@@ -196,6 +198,34 @@ public class PlayerCacheService
             SetLock.ExitReadLock();
         }
     }
+
+    public List<Player> GetYourCharacters()
+    {
+        SetLock.EnterReadLock();
+        try
+        {
+            return YourCharacters.Values.OrderBy(character => character.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        finally
+        {
+            SetLock.ExitReadLock();
+        }
+    }
+
+    public void MarkAsYourCharacter(ulong contentId)
+    {
+        SetLock.EnterWriteLock();
+        try
+        {
+            YourContentIds.Add(contentId);
+        }
+        finally
+        {
+            SetLock.ExitWriteLock();
+        }
+    }
+
+    private Player? FindCachedPlayer(int playerId) => PlayerCache.Get(playerId) ?? YourCharacters.GetValueOrDefault(playerId);
 
     public List<Player> GetPlayers()
     {
@@ -820,6 +850,7 @@ public class PlayerCacheService
 
     private void RemovePlayerFromAllCaches(Player playerToRemove)
     {
+        YourCharacters.Remove(playerToRemove.Id);
         PlayerCache.Remove(playerToRemove);
         PlayerCurrentCache.Remove(playerToRemove);
         PlayerRecentCache.Remove(playerToRemove);
@@ -842,6 +873,8 @@ public class PlayerCacheService
 
     private void Initialize()
     {
+        YourCharacters = [];
+        YourContentIds = LocalPlayerService.GetLocalPlayers().Select(character => character.ContentId).ToHashSet();
         InitializeComparer();
         InitializeUnsavedProperties();
         PlayerCache.Initialize(Comparer);
@@ -876,6 +909,13 @@ public class PlayerCacheService
 
     private void AddPlayerToCaches(Player player)
     {
+        player.IsYourCharacter = YourContentIds.Contains(player.ContentId);
+        if (player.IsYourCharacter)
+        {
+            YourCharacters[player.Id] = player;
+            return;
+        }
+
         PlayerCache.Add(player);
         PlayerCurrentCache.Add(player);
         PlayerRecentCache.Add(player);

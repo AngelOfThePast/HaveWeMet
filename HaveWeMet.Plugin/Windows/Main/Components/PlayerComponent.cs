@@ -19,6 +19,7 @@ public class PlayerComponent
     private const string RestoreLabel = "Restore Player Defaults";
     private const string RestoreTooltip = "Removes this player's custom settings so they use their group and default settings again.";
     private const int PlayersTabIndex = 0;
+    private const string CharacterTabLabel = "Character";
 
     private readonly IMainPresenter Presenter;
 
@@ -73,7 +74,7 @@ public class PlayerComponent
     private void DrawTabs(PlayerView player) =>
         PlayerTabs.Draw(
         [
-            new PillTab(Language.Players, PlayerSummaryComponent.Draw),
+            new PillTab(player.IsYourCharacter ? CharacterTabLabel : Language.Players, PlayerSummaryComponent.Draw),
             new PillTab("High End Duties", HighEndDutyComponent.Draw),
             new PillTab("Regular Duties", RegularDutyComponent.Draw),
             new PillTab(Language.Notes, PlayerNotesComponent.Draw),
@@ -106,11 +107,13 @@ public class PlayerComponent
 
         player.PlayerConfig.PlayerConfigType = PlayerConfigType.Player;
         var restoreRequested = false;
-        var drawnConfig = PlayerConfigComponent.DrawPlayerConfigTabs(
-            player,
-            SettingsTabs,
-            new PillTab(Language.Actions, PlayerActionComponent.Draw),
-            () => DrawSettingsFooter(ref restoreRequested));
+        var drawnConfig = player.IsYourCharacter
+            ? PlayerConfigComponent.DrawPlayerConfigTabs(player, SettingsTabs, displayOnly: true)
+            : PlayerConfigComponent.DrawPlayerConfigTabs(
+                player,
+                SettingsTabs,
+                new PillTab(Language.Actions, PlayerActionComponent.Draw),
+                () => DrawSettingsFooter(ref restoreRequested));
 
         if (restoreRequested)
         {

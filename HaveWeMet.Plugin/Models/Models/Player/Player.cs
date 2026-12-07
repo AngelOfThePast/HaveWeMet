@@ -55,6 +55,9 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public bool IsRecent { get; set; }
 
     [Write(false)]
+    public bool IsYourCharacter { get; set; }
+
+    [Write(false)]
     public int OpenPlayerEncounterId { get; set; }
 
     [Write(false)]

@@ -76,6 +76,12 @@ public class PlayerNotesComponent : ViewComponent
         if (!child.Success)
             return;
 
+        if (player.IsYourCharacter)
+        {
+            DrawNotes(player);
+            return;
+        }
+
         Tabs.Draw(
         [
             new PillTab(NotesTabLabel, () => DrawNotes(player)),
