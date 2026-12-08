@@ -21,7 +21,9 @@ public static class DefaultTagCatalog
     private const string OtherDutiesName = "Other Duties";
     private const uint UnknownDutyTypeOrder = uint.MaxValue;
     private const uint FieldOpEventUiColor = 543;
+    private const uint PvpDutyUiColor = 539;
     private const uint EurekaContentType = 26;
+    private const uint OccultCrescentContentType = 38;
     private const string CriticalEngagementName = "Critical engagement";
     private const string FieldOpRaidName = "Field op raid";
     private const string NotoriousMonsterName = "Notorious monster";
@@ -88,11 +90,14 @@ public static class DefaultTagCatalog
 
     public static Tag? CriticalEngagement(uint dynamicEventId)
     {
+        if (dynamicEventId == FieldOpRaids.BaldesionArsenalId)
+            return FieldOpEventTag(TagType.CriticalEngagement, dynamicEventId, FieldOpRaids.Name(dynamicEventId), FieldOpRaidName, DutyTypeIcon(EurekaContentType));
+
         if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.DynamicEvent>().GetRowOrDefault(dynamicEventId) is not { } engagement)
             return null;
 
         var isRaid = engagement.EventType.RowId == FieldOpRaids.RaidEventType;
-        var iconId = engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
+        var iconId = isRaid && FieldOpRaids.IsForkedTower(dynamicEventId) ? DutyTypeIcon(OccultCrescentContentType) : engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
         return FieldOpEventTag(TagType.CriticalEngagement, dynamicEventId, engagement.Name.ExtractText(), isRaid ? FieldOpRaidName : CriticalEngagementName, iconId);
     }
 
@@ -149,7 +154,7 @@ public static class DefaultTagCatalog
         EncounterMarker.FirstToLeave => MarkerTag(marker, "First to leave", "First to leave a duty that was never completed.", FontAwesomeIcon.SignOutAlt, FirstToLeaveColor),
         EncounterMarker.FloorWipe => MarkerTag(marker, "Floor wipe", "The party wiped on this floor set.", FontAwesomeIcon.Skull, FloorWipeColor),
         EncounterMarker.RunOngoing => MarkerTag(marker, "Ongoing", "This deep dungeon run can still be continued.", FontAwesomeIcon.HourglassHalf, RunOngoingColor),
-        EncounterMarker.RunCleared => MarkerTag(marker, "Cleared", "This deep dungeon run reached the top.", FontAwesomeIcon.Check, RunClearedColor),
+        EncounterMarker.RunCleared => MarkerTag(marker, "Completed", "This deep dungeon run reached the top.", FontAwesomeIcon.Check, RunClearedColor),
         EncounterMarker.RunAbandoned => MarkerTag(marker, "Abandoned", "This deep dungeon run's save was deleted.", FontAwesomeIcon.Ban, RunAbandonedColor),
         _ => null,
     };
@@ -201,9 +206,13 @@ public static class DefaultTagCatalog
             Description = DutyDescription(location, name),
             IconType = iconId == 0 ? TagIconType.None : TagIconType.Game,
             IconId = iconId,
-            Color = Sheets.FindClosestUiColor(location.LocationType == LocationType.HighEndContent ? HighEndDutyColor : DutyColor).Id,
+            Color = DutyUiColor(location),
         };
     }
+
+    private static uint DutyUiColor(LocationData location) =>
+        DutyCategories.Of(location.TerritoryId) == DutyCategory.PvP ? PvpDutyUiColor
+            : Sheets.FindClosestUiColor(location.LocationType == LocationType.HighEndContent ? HighEndDutyColor : DutyColor).Id;
 
     private static string DutyTagName(uint territoryId, string dutyName)
     {

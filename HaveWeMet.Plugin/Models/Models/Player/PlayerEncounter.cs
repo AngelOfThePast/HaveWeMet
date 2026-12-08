@@ -28,5 +28,19 @@ public class PlayerEncounter
 
     public List<JobPair> JobPairs { get; init; } = [];
 
+    public int? MiscInt1 { get; init; }
+
+    public int? MiscInt2 { get; init; }
+
+    public int? MiscInt3 { get; init; }
+
+    public int? MiscInt4 { get; init; }
+
+    public int? MiscInt5 { get; init; }
+
+    public int? MiscInt6 { get; init; }
+
+    public int? MiscInt7 { get; init; }
+
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }

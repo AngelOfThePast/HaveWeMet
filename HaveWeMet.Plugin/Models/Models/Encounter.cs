@@ -26,6 +26,16 @@ public class Encounter
 
     public int? MiscInt2 { get; set; }
 
+    public int? MiscInt3 { get; set; }
+
+    public int? MiscInt4 { get; set; }
+
+    public int? MiscInt5 { get; set; }
+
+    public int? MiscInt6 { get; set; }
+
+    public int? MiscInt7 { get; set; }
+
     public long Created { get; set; }
 
     public long Updated { get; set; }

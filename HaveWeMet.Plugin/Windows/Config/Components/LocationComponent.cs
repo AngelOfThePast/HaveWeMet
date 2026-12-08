@@ -15,6 +15,7 @@ namespace HaveWeMet.Windows.Config.Components;
 public class LocationComponent : ConfigViewComponent
 {
     private const string DutiesTabLabel = "Duties";
+    private const string PvpTabLabel = "PvP";
     private const string FieldOpsTabLabel = "Field Ops";
     private const string DefaultGroupsHelp = "The groups new players from this source are placed in.";
     private const string DefaultDutyHeading = "Default Duty Settings";
@@ -23,6 +24,7 @@ public class LocationComponent : ConfigViewComponent
     private readonly PillTabs Tabs = new("TrackingTabs");
     private readonly DefaultGroupsRow DefaultGroups = new();
     private readonly DutyLayerSections DutyLayers = new();
+    private readonly PvpSettingsSections PvpSections = new();
 
     public override void Draw()
     {
@@ -31,8 +33,9 @@ public class LocationComponent : ConfigViewComponent
         Tabs.Draw(
         [
             new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, LocationType.Overworld, groupOptions)),
+            new PillTab(PvpTabLabel, () => PvpSections.Draw(groupOptions)),
             new PillTab(DutiesTabLabel, () => DrawDutiesTab(groupOptions)),
-            new PillTab(FieldOpsTabLabel, () => DrawFieldOpsTab(Config.FieldOps)),
+            new PillTab(FieldOpsTabLabel, () => DrawFieldOpsTab(Config.FieldOps, groupOptions)),
         ]);
     }
 
@@ -69,27 +72,29 @@ public class LocationComponent : ConfigViewComponent
 
     private static readonly string[] FieldOpTrackingChoices = ["Never", "Party", "Events", "Instance"];
 
-    private void DrawFieldOpsTab(FieldOpTrackingConfig fieldOps)
+    private void DrawFieldOpsTab(FieldOpTrackingConfig fieldOps, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         ImGuiHelpers.ScaledDummy(1f);
         var tracking = fieldOps.Tracking;
-        if (Helper.DrawEnumPillRow(SettingHelp.FieldOpTracking, ref tracking, FieldOpTrackingChoices))
-            SaveFieldOps(() => fieldOps.Tracking = tracking);
+        if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, FieldOpTrackingChoices, SettingHelp.FieldOpTrackingHelp))
+            SaveConfig(() => fieldOps.Tracking = tracking);
 
         var trackCriticalEngagements = fieldOps.TrackCriticalEngagements;
         if (Helper.Checkbox(SettingHelp.TrackCriticalEngagements, ref trackCriticalEngagements))
-            SaveFieldOps(() => fieldOps.TrackCriticalEngagements = trackCriticalEngagements);
+            SaveConfig(() => fieldOps.TrackCriticalEngagements = trackCriticalEngagements);
 
         var trackNotoriousMonsters = fieldOps.TrackNotoriousMonsters;
         if (Helper.Checkbox(SettingHelp.TrackNotoriousMonsters, ref trackNotoriousMonsters))
-            SaveFieldOps(() => fieldOps.TrackNotoriousMonsters = trackNotoriousMonsters);
+            SaveConfig(() => fieldOps.TrackNotoriousMonsters = trackNotoriousMonsters);
 
         var showDeaths = fieldOps.ShowDeaths;
         if (Helper.Checkbox(SettingHelp.ShowDeaths, ref showDeaths))
-            SaveFieldOps(() => fieldOps.ShowDeaths = showDeaths);
+            SaveConfig(() => fieldOps.ShowDeaths = showDeaths);
+
+        DefaultGroups.Draw(groupOptions, fieldOps.DefaultGroupIds, GroupSource.FieldOpsDefault, DefaultGroupsHelp, SaveTracking);
     }
 
-    private void SaveFieldOps(System.Action change)
+    private void SaveConfig(System.Action change)
     {
         change();
         ServiceContext.ConfigService.SaveConfig(Config);

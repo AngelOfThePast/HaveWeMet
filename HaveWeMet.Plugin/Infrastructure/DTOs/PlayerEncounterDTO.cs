@@ -21,4 +21,18 @@ public class PlayerEncounterDTO : DTO
     public string job_ids { get; set; } = string.Empty;
 
     public string job_pairs { get; set; } = string.Empty;
+
+    public int? misc_int_1 { get; set; }
+
+    public int? misc_int_2 { get; set; }
+
+    public int? misc_int_3 { get; set; }
+
+    public int? misc_int_4 { get; set; }
+
+    public int? misc_int_5 { get; set; }
+
+    public int? misc_int_6 { get; set; }
+
+    public int? misc_int_7 { get; set; }
 }

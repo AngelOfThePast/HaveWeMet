@@ -50,6 +50,7 @@ public class Plugin : IDalamudPlugin
     public static PlayerLocationManager PlayerLocationManager { get; set; } = null!;
     public static PartyFinderWatcher PartyFinderWatcher { get; set; } = null!;
     public static DeepDungeonSaveMenuWatcher DeepDungeonSaveMenuWatcher { get; set; } = null!;
+    public static PvpResultsWatcher PvpResultsWatcher { get; set; } = null!;
 
     public Plugin(IDalamudPluginInterface pluginInterface)
     {
@@ -74,6 +75,7 @@ public class Plugin : IDalamudPlugin
         PlayerLocationManager = new PlayerLocationManager();
         PartyFinderWatcher = new PartyFinderWatcher();
         DeepDungeonSaveMenuWatcher = new DeepDungeonSaveMenuWatcher();
+        PvpResultsWatcher = new PvpResultsWatcher();
 
         RepositoryContext.Initialize(PluginInterface.GetPluginConfigDirectory());
         ServiceContext.Initialize();
@@ -103,6 +105,8 @@ public class Plugin : IDalamudPlugin
         DisposePart(KamiToolKitLibrary.Dispose, nameof(KamiToolKitLibrary));
         DisposePart(() => PartyFinderWatcher.Dispose(), nameof(PartyFinderWatcher));
         DisposePart(() => DeepDungeonSaveMenuWatcher.Dispose(), nameof(DeepDungeonSaveMenuWatcher));
+        DisposePart(() => PvpResultsWatcher.Dispose(), nameof(PvpResultsWatcher));
+        DisposePart(PvpProbe.Dispose, nameof(PvpProbe));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
         DisposePart(() => Fonts.Dispose(), nameof(Fonts));
@@ -167,6 +171,8 @@ public class Plugin : IDalamudPlugin
         PlayerLocationManager.Start();
         PartyFinderWatcher.Start();
         DeepDungeonSaveMenuWatcher.Start();
+        PvpResultsWatcher.Start();
+        PvpProbe.Start();
         SocialListHandler.Start();
         ServiceContext.PlayerProcessService.Start();
         HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());

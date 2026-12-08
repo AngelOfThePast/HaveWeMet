@@ -81,38 +81,46 @@ public static class SettingHelp
         if (label == EncounterSortLabel)
             return "The order encounters are listed in.";
         if (label == UseClearSettings)
-            return "Do things when you clear duties of this kind: add everyone in the duty to groups and tags, give them a name color and icons, and choose how cleared duties look. Unclearing a duty does not undo any of it.";
+            return "Do things when you complete duties of this kind: add everyone in the duty to groups and tags, give them a name color and icons, and choose how completed duties look. Unmarking a completion does not undo any of it.";
         if (label == ClearedGroups)
-            return "Groups everyone in the duty is added to when you clear it.";
+            return "Groups everyone in the duty is added to when you complete it.";
         if (label == ClearedTags)
-            return "Tags everyone in the duty is given when you clear it.";
+            return "Tags everyone in the duty is given when you complete it.";
         if (label == ClearedDutyColor)
-            return "The color cleared duties show in the encounter list and duty pages. This applies to past clears too.";
+            return "The color completed duties show in the encounter list and duty pages. This applies to past completions too.";
         if (label == ClearedDutyIcon)
-            return "The icon shown next to cleared duties. This applies to past clears too. Choose No Icon to hide it.";
+            return "The icon shown next to completed duties. This applies to past completions too. Choose No Icon to hide it.";
         if (label == ClearedPlayerColor)
-            return "The name color everyone in the duty is given once when you clear it. Changing this later does not change players who already have it.";
+            return "The name color everyone in the duty is given once when you complete it. Changing this later does not change players who already have it.";
         if (label == ClearedPlayerIcons)
-            return "Icons everyone in the duty is given once in their list icon slots when you clear it. Changing this later does not change players who already have them. Slots left on No Icon are not changed.";
+            return "Icons everyone in the duty is given once in their list icon slots when you complete it. Changing this later does not change players who already have them. Slots left on No Icon are not changed.";
         if (label == ExcludedDutyTypesLabel)
             return "Duty types that never appear in the encounter list.";
         if (label == ShowClears)
-            return "Show whether you cleared duties of this kind. Clears are always recorded, so turning this on also shows past clears. High end duties always show clears.";
+            return "Show whether you completed duties of this kind. Duty completions are always recorded, so turning this on also shows past completions. High end duties always show completions.";
         if (label == ShowDeaths)
             return "Show how many times each player died in duties of this kind on the encounter page. Deaths are always counted, so turning this on also shows past deaths.";
-        if (label == FieldOpTracking)
-            return "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds your party and players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";
         if (label == TrackCriticalEngagements)
             return "Record critical engagements in field operations, including Castrum Lacus Litore and the Dalriada.";
         if (label == TrackNotoriousMonsters)
             return "Record notorious monsters in Eureka.";
+        if (label == ShowKda)
+            return "Show each player's kills, deaths and assists on the match page, and their averages on their own page.";
+        if (label == ShowMatchResult)
+            return "Show whether each match was a win or a loss, as a tag at the end of its row, and the winner, placings and team scores on the match page.";
+        if (label == ShowMatchStatistics)
+            return "Show the other statistics from the results screen on the match page, such as damage dealt, damage taken, HP restored and each map's own objective.";
 
         return null;
     }
 
-    public const string ShowClears = "Show Clears";
+    public const string ShowClears = "Show Duty Completions";
     public const string ShowDeaths = "Show Deaths";
-    public const string FieldOpTracking = "Add Players";
+    public const string FieldOpTrackingHelp = "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds your party and players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";
+    public const string PvpTrackingHelp = "Which players to add in PvP matches. Never adds no one. Party adds only your party. Team adds everyone on your team. Match adds everyone in the match, enemies included.";
+    public const string ShowKda = "Show K/D/A";
+    public const string ShowMatchResult = "Show Match Result";
+    public const string ShowMatchStatistics = "Show Match Statistics";
     public const string TrackCriticalEngagements = "Track Critical Engagements";
     public const string TrackNotoriousMonsters = "Track Notorious Monsters";
     public const string PreserveWindowStateLabel = "Preserve Window State on Next Load";
@@ -124,12 +132,12 @@ public static class SettingHelp
     public const string EncounterTimeLabel = "Time Above Each Encounter";
     public const string EncounterSortLabel = "Sort Order";
     public const string ExcludedDutyTypesLabel = "Duty Types to Exclude";
-    public const string UseClearSettings = "Use Clear Settings";
-    public const string ClearedGroups = "Cleared Groups";
-    public const string ClearedTags = "Cleared Tags";
-    public const string ClearedDutyColor = "Cleared Duty Color";
-    public const string ClearedPlayerColor = "Cleared Player Color";
-    public const string ClearedDutyIcon = "Cleared Duty Icon";
-    public const string ClearedPlayerIcons = "Cleared Player Icons";
+    public const string UseClearSettings = "Use Duty Completion Settings";
+    public const string ClearedGroups = "Completion Groups";
+    public const string ClearedTags = "Completion Tags";
+    public const string ClearedDutyColor = "Completed Duty Color";
+    public const string ClearedPlayerColor = "Completion Player Color";
+    public const string ClearedDutyIcon = "Completed Duty Icon";
+    public const string ClearedPlayerIcons = "Completion Player Icons";
     public const string PartyFinderButtonLabel = "Add button to Party Finder";
 }

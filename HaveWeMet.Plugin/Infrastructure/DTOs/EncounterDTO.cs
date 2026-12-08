@@ -22,4 +22,14 @@ public class EncounterDTO : DTO
     public int? misc_int_1 { get; set; }
 
     public int? misc_int_2 { get; set; }
+
+    public int? misc_int_3 { get; set; }
+
+    public int? misc_int_4 { get; set; }
+
+    public int? misc_int_5 { get; set; }
+
+    public int? misc_int_6 { get; set; }
+
+    public int? misc_int_7 { get; set; }
 }

@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HaveWeMet.Extensions;
+using HaveWeMet.Infrastructure;
+using HaveWeMet.Models;
+
+namespace HaveWeMet.Domain;
+
+public static class PvpStats
+{
+    private const string OccupationsName = "Occupations";
+    private const uint OldBorderlandRuins = 376;
+    private const uint BorderlandRuins = 1273;
+
+    private static readonly Dictionary<uint, string> ObjectiveNames = new()
+    {
+        [OldBorderlandRuins] = OccupationsName,
+        [BorderlandRuins] = OccupationsName,
+    };
+
+    public static bool IsPvpMatch(this Encounter encounter) => DutyCategories.Of(encounter.TerritoryTypeId) == DutyCategory.PvP;
+
+    public static int? YourTeam(Encounter encounter) => encounter.IsPvpMatch() ? encounter.MiscInt1 : null;
+
+    public static int? WinningTeam(Encounter encounter) => encounter.IsPvpMatch() ? encounter.MiscInt2 : null;
+
+    public static PvpScore? YourScore(Encounter encounter) =>
+        encounter.IsPvpMatch() && encounter.MiscInt3 is { } kills ? new PvpScore(kills, encounter.YourDeaths ?? 0, encounter.MiscInt4 ?? 0) : null;
+
+    public static int? TeamScore(Encounter encounter, int team) => team switch
+    {
+        1 => encounter.MiscInt5,
+        2 => encounter.MiscInt6,
+        3 => encounter.MiscInt7,
+        _ => null,
+    };
+
+    public static int? Team(PlayerEncounter playerEncounter) => playerEncounter.MiscInt1;
+
+    public static PvpScore? Score(PlayerEncounter playerEncounter) =>
+        playerEncounter.MiscInt2 is { } kills ? new PvpScore(kills, playerEncounter.Deaths ?? 0, playerEncounter.MiscInt3 ?? 0) : null;
+
+    public static PvpStatistics? Statistics(PlayerEncounter playerEncounter) =>
+        playerEncounter.MiscInt4 is { } damageDealt
+            ? new PvpStatistics(damageDealt, playerEncounter.MiscInt5 ?? 0, playerEncounter.MiscInt6 ?? 0, playerEncounter.MiscInt7)
+            : null;
+
+    public static string? ObjectiveName(uint territoryId) => ObjectiveNames.GetValueOrDefault(territoryId);
+
+    public static void Record(Encounter encounter, PvpResult result)
+    {
+        var you = Plugin.ClientStateHandler.GetLocalPlayer();
+        var yourRow = you == null ? null : result.Rows.FirstOrDefault(row => IsRowOf(row, you.Name, you.HomeWorld));
+        if (yourRow != null)
+        {
+            encounter.MiscInt3 = yourRow.Kills;
+            encounter.MiscInt4 = yourRow.Assists;
+            encounter.YourDeaths = yourRow.Deaths;
+        }
+
+        encounter.MiscInt1 = yourRow?.Team ?? result.YourTeam;
+        encounter.MiscInt2 = result.WinningTeam;
+        encounter.MiscInt5 = result.TeamScores.GetValueOrDefault(1);
+        encounter.MiscInt6 = result.TeamScores.GetValueOrDefault(2);
+        encounter.MiscInt7 = result.TeamScores.GetValueOrDefault(3);
+        EncounterService.UpdateEncounter(encounter);
+
+        foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
+        {
+            if (RowOf(playerEncounter, result) is not { } row)
+            {
+                PlayerEncounterService.MarkLeftEarly(playerEncounter);
+                continue;
+            }
+
+            RepositoryContext.PlayerEncounterRepository.SetDeathsAndMisc(playerEncounter.Id, row.Deaths,
+                [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective]);
+        }
+    }
+
+    public static List<int> TeamOrder(Encounter encounter, IEnumerable<int> teams)
+    {
+        var winningTeam = WinningTeam(encounter);
+        var yourTeam = YourTeam(encounter);
+        return teams.Distinct()
+            .OrderBy(team => team == winningTeam ? 0 : 1)
+            .ThenByDescending(team => TeamScore(encounter, team) ?? 0)
+            .ThenBy(team => team == yourTeam ? 0 : 1)
+            .ThenBy(team => team)
+            .ToList();
+    }
+
+    private static PvpResultRow? RowOf(PlayerEncounter playerEncounter, PvpResult result) =>
+        ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId) is { } player
+            ? result.Rows.FirstOrDefault(row => IsRowOf(row, player.Name, player.WorldId))
+            : null;
+
+    private static bool IsRowOf(PvpResultRow row, string name, uint worldId) =>
+        row.WorldId == worldId && row.Name.Equals(name, StringComparison.OrdinalIgnoreCase);
+}

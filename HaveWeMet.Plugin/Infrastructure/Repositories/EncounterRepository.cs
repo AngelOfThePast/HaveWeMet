@@ -193,6 +193,11 @@ public class EncounterRepository : BaseRepository
                                     your_content_id = @your_content_id,
                                     misc_int_1 = @misc_int_1,
                                     misc_int_2 = @misc_int_2,
+                                    misc_int_3 = @misc_int_3,
+                                    misc_int_4 = @misc_int_4,
+                                    misc_int_5 = @misc_int_5,
+                                    misc_int_6 = @misc_int_6,
+                                    misc_int_7 = @misc_int_7,
                                     updated = @updated
                                 WHERE id = @id";
             Connection.Execute(sql, encounterDTO);
@@ -245,7 +250,12 @@ public class EncounterRepository : BaseRepository
             your_deaths,
             your_content_id,
             misc_int_1,
-            misc_int_2
+            misc_int_2,
+            misc_int_3,
+            misc_int_4,
+            misc_int_5,
+            misc_int_6,
+            misc_int_7
         )
         VALUES
         (
@@ -260,7 +270,12 @@ public class EncounterRepository : BaseRepository
             @your_deaths,
             @your_content_id,
             @misc_int_1,
-            @misc_int_2
+            @misc_int_2,
+            @misc_int_3,
+            @misc_int_4,
+            @misc_int_5,
+            @misc_int_6,
+            @misc_int_7
         ) RETURNING id";
             var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
@@ -292,7 +307,12 @@ public class EncounterRepository : BaseRepository
                     your_deaths,
                     your_content_id,
                     misc_int_1,
-                    misc_int_2
+                    misc_int_2,
+                    misc_int_3,
+                    misc_int_4,
+                    misc_int_5,
+                    misc_int_6,
+                    misc_int_7
                 )
                 VALUES
                 (
@@ -307,7 +327,12 @@ public class EncounterRepository : BaseRepository
                     @your_deaths,
                     @your_content_id,
                     @misc_int_1,
-                    @misc_int_2
+                    @misc_int_2,
+                    @misc_int_3,
+                    @misc_int_4,
+                    @misc_int_5,
+                    @misc_int_6,
+                    @misc_int_7
                 )";
 
             var encounterDTOs = encounters.Select(Mapper.Map<EncounterDTO>).ToList();

@@ -10,4 +10,7 @@ public enum GroupSourceType
     DutyDefault = 5,
     FieldOpRaidDefault = 6,
     ClearedDuty = 7,
+    FieldOpsDefault = 8,
+    PvpDefault = 9,
+    PvpModeDefault = 10,
 }
