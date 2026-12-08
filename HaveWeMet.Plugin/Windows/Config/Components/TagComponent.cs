@@ -29,16 +29,20 @@ public class TagComponent : ConfigViewComponent
     private const string SearchHint = "search tags";
     private const string NoMatchText = "No tags match your search.";
     private const int MaxSearchLength = 80;
+    private const string AllTypesLabel = "All Types";
+    private const int TypeFilterWidth = 140;
 
-    private readonly record struct TagSection(TagType[] Types, string Heading, string Caption);
+    private readonly record struct TagSection(Func<Tag, bool> Includes, string Heading, string Caption);
 
-    private static readonly TagSection CustomSection = new([TagType.Custom], "Your Tags", "Tags you made and add to players yourself.");
-    private static readonly TagSection JobSection = new([TagType.Job, TagType.PhantomJob], "Jobs", "Added when you see a player on a job or phantom job.");
-    private static readonly TagSection DutySection = new([TagType.Duty], "Duties", "Added when you are in a duty with a player.");
-    private static readonly TagSection FieldOpSection = new([TagType.CriticalEngagement, TagType.NotoriousMonster], "Field Ops", "Critical engagements, field op raids and notorious monsters you have been in.");
-    private static readonly TagSection MarkerSection = new([TagType.Marker], "Markers", "Shown on a player's encounter when something happens, like leaving early.");
+    private static readonly TagSection CustomSection = new(tag => tag.Type == TagType.Custom, "Your Tags", "Tags you made and add to players yourself.");
+    private static readonly TagSection JobSection = new(tag => tag.Type is TagType.Job or TagType.PhantomJob, "Jobs", "Added when you see a player on a job or phantom job.");
+    private static readonly TagSection DutySection = new(tag => tag.Type == TagType.Duty && !IsFieldOpDuty(tag), "Duties", "Added when you are in a duty with a player.");
+    private static readonly TagSection FieldOpSection = new(tag => tag.Type is TagType.CriticalEngagement or TagType.NotoriousMonster || IsFieldOpDuty(tag), "Field Ops", "Field op zones, field op raids, critical engagements and notorious monsters you have been in.");
+    private static readonly TagSection MarkerSection = new(tag => tag.Type == TagType.Marker, "Markers", "Shown on a player's encounter when something happens, like leaving early.");
     private static readonly TagSection[] DefaultSections = [JobSection, DutySection, FieldOpSection, MarkerSection];
     private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, FieldOpSection, MarkerSection];
+
+    private static bool IsFieldOpDuty(Tag tag) => tag.Type == TagType.Duty && DutyCategories.IsFieldOp(tag.GameId);
 
     private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, string.Empty, MaxNameLength);
     private readonly PillTabs Tabs = new("TagTabs");
@@ -46,6 +50,7 @@ public class TagComponent : ConfigViewComponent
     private readonly TagEditPanel EditPanel;
     private int ShownTabIndex;
     private string SearchText = string.Empty;
+    private int TypeFilterIndex;
 
     public TagComponent()
     {
@@ -57,7 +62,7 @@ public class TagComponent : ConfigViewComponent
         ClearSelectionOnTabChange();
         Tabs.Draw(
         [
-            new PillTab(DefaultTabLabel, () => DrawSearchAndColumns(() => DrawTagList(DefaultSections, false))),
+            new PillTab(DefaultTabLabel, DrawDefaultTab),
             new PillTab(CustomTabLabel, DrawCustomTab),
             new PillTab(HiddenTabLabel, () => DrawSearchAndColumns(DrawHiddenList)),
         ]);
@@ -71,6 +76,17 @@ public class TagComponent : ConfigViewComponent
         ShownTabIndex = Tabs.CurrentIndex;
         EditPanel.Select(0);
     }
+
+    private void DrawDefaultTab() => DrawSearchAndColumns(() => DrawTagList(FilteredDefaultSections(), false), DrawTypeFilter);
+
+    private void DrawTypeFilter()
+    {
+        ImGui.SameLine();
+        Helper.Combo("TagTypeFilter", ref TypeFilterIndex, DefaultSections.Select(section => section.Heading).Prepend(AllTypesLabel), TypeFilterWidth, false, false);
+    }
+
+    private IEnumerable<TagSection> FilteredDefaultSections() =>
+        TypeFilterIndex == 0 ? DefaultSections : [DefaultSections[TypeFilterIndex - 1]];
 
     private void DrawCustomTab()
     {
@@ -91,10 +107,11 @@ public class TagComponent : ConfigViewComponent
     private static float ColumnWidth() =>
         (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2f;
 
-    private void DrawSearchAndColumns(Action drawTagList)
+    private void DrawSearchAndColumns(Action drawTagList, Action? drawBesideSearch = null)
     {
         ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
         Helper.GlassSearch("TagSearch", SearchHint, ref SearchText, MaxSearchLength);
+        drawBesideSearch?.Invoke();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
         DrawColumns(drawTagList);
     }
@@ -150,18 +167,15 @@ public class TagComponent : ConfigViewComponent
 
     private bool DrawSections(IEnumerable<TagSection> sections, bool showHiddenTags)
     {
-        var tagsByType = ServiceContext.TagService.GetAllTags()
+        var shownTags = ServiceContext.TagService.GetAllTags()
             .Where(tag => tag.IsHidden == showHiddenTags && MatchesSearch(tag))
             .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
-            .ToLookup(tag => tag.Type);
+            .ToList();
 
         var anyDrawn = false;
         foreach (var section in sections)
         {
-            var tags = section.Types
-                .SelectMany(type => tagsByType[type])
-                .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            var tags = shownTags.Where(section.Includes).ToList();
             if ((showHiddenTags || IsSearching) && tags.Count == 0)
                 continue;
 
