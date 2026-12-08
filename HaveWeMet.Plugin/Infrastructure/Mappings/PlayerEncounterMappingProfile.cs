@@ -19,7 +19,14 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.deaths, opt => opt.MapFrom(src => src.Deaths))
             .ForMember(dest => dest.marker_ids, opt => opt.MapFrom(src => IdListFormat.Join(src.MarkerIds)))
             .ForMember(dest => dest.job_ids, opt => opt.MapFrom(src => IdListFormat.Join(src.JobIds)))
-            .ForMember(dest => dest.job_pairs, opt => opt.MapFrom(src => JobPairFormat.Join(src.JobPairs)));
+            .ForMember(dest => dest.job_pairs, opt => opt.MapFrom(src => JobPairFormat.Join(src.JobPairs)))
+            .ForMember(dest => dest.misc_int_1, opt => opt.MapFrom(src => src.MiscInt1))
+            .ForMember(dest => dest.misc_int_2, opt => opt.MapFrom(src => src.MiscInt2))
+            .ForMember(dest => dest.misc_int_3, opt => opt.MapFrom(src => src.MiscInt3))
+            .ForMember(dest => dest.misc_int_4, opt => opt.MapFrom(src => src.MiscInt4))
+            .ForMember(dest => dest.misc_int_5, opt => opt.MapFrom(src => src.MiscInt5))
+            .ForMember(dest => dest.misc_int_6, opt => opt.MapFrom(src => src.MiscInt6))
+            .ForMember(dest => dest.misc_int_7, opt => opt.MapFrom(src => src.MiscInt7));
 
         CreateMap<PlayerEncounterDTO, PlayerEncounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -33,6 +40,13 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.Deaths, opt => opt.MapFrom(src => src.deaths))
             .ForMember(dest => dest.MarkerIds, opt => opt.MapFrom(src => IdListFormat.Parse(src.marker_ids)))
             .ForMember(dest => dest.JobIds, opt => opt.MapFrom(src => IdListFormat.Parse(src.job_ids)))
-            .ForMember(dest => dest.JobPairs, opt => opt.MapFrom(src => JobPairFormat.Parse(src.job_pairs)));
+            .ForMember(dest => dest.JobPairs, opt => opt.MapFrom(src => JobPairFormat.Parse(src.job_pairs)))
+            .ForMember(dest => dest.MiscInt1, opt => opt.MapFrom(src => src.misc_int_1))
+            .ForMember(dest => dest.MiscInt2, opt => opt.MapFrom(src => src.misc_int_2))
+            .ForMember(dest => dest.MiscInt3, opt => opt.MapFrom(src => src.misc_int_3))
+            .ForMember(dest => dest.MiscInt4, opt => opt.MapFrom(src => src.misc_int_4))
+            .ForMember(dest => dest.MiscInt5, opt => opt.MapFrom(src => src.misc_int_5))
+            .ForMember(dest => dest.MiscInt6, opt => opt.MapFrom(src => src.misc_int_6))
+            .ForMember(dest => dest.MiscInt7, opt => opt.MapFrom(src => src.misc_int_7));
     }
 }

@@ -14,6 +14,12 @@ public readonly record struct GroupSource(GroupSourceType Type, int SourceId)
 
     public static GroupSource FieldOpRaidDefault(uint raidId) => new(GroupSourceType.FieldOpRaidDefault, (int)raidId);
 
+    public static readonly GroupSource FieldOpsDefault = new(GroupSourceType.FieldOpsDefault, 0);
+
+    public static readonly GroupSource PvpDefault = new(GroupSourceType.PvpDefault, 0);
+
+    public static GroupSource PvpModeDefault(PvpMode mode) => new(GroupSourceType.PvpModeDefault, (int)mode);
+
     public static GroupSource ClearedDuty(uint territoryId) => new(GroupSourceType.ClearedDuty, (int)territoryId);
 
     public static GroupSource SocialListDefault(int socialListId) => new(GroupSourceType.SocialListDefault, socialListId);

@@ -97,7 +97,6 @@ public class EncounterService
         var loc = Sheets.Locations[location.TerritoryId];
 
         var isFieldOp = DutyCategories.IsFieldOpVisit(location.TerritoryId);
-        var settings = DutySettings.For(loc);
         var recordsDeaths = loc.LocationType.IsDuty() && DutyCategories.HasDeaths(DutyCategories.Of(location.TerritoryId));
         CurrentEncounter = ResumeEncounter(loc) ?? CreateCurrentEncounter(location.TerritoryId, recordsDeaths);
         if (CurrentEncounter == null)
@@ -106,13 +105,37 @@ public class EncounterService
             return;
         }
 
-        CurrentEncounter.DefaultCategoryIds = settings.DefaultGroupIds.ToList();
-        CurrentEncounter.DefaultGroupSource = settings.DefaultGroupSource;
+        ApplyTracking(CurrentEncounter, loc);
         CurrentEncounter.IsFieldOp = isFieldOp;
         CurrentEncounter.IsDeepDungeon = DeepDungeonSets.IsSet(location.TerritoryId);
-        CurrentEncounter.SaveEncounter = isFieldOp ? TracksFieldOps() : settings.AddEncounters;
-        CurrentEncounter.SavePlayers = isFieldOp ? TracksFieldOps() : settings.AddPlayers;
         CurrentEncounter.RecordsDeaths = recordsDeaths;
+    }
+
+    private static void ApplyTracking(Encounter encounter, LocationData location)
+    {
+        if (DutyCategories.IsFieldOpVisit(location.TerritoryId))
+        {
+            ApplyTracking(encounter, TracksFieldOps(), TracksFieldOps(), FieldOpConfig.DefaultGroupIds, GroupSource.FieldOpsDefault);
+            return;
+        }
+
+        if (DutyCategories.Of(location.TerritoryId) == DutyCategory.PvP)
+        {
+            var pvp = PvpSettings.ForTerritory(location.TerritoryId);
+            ApplyTracking(encounter, pvp.SavesPlayers, pvp.SavesPlayers, pvp.DefaultGroupIds, pvp.DefaultGroupSource);
+            return;
+        }
+
+        var settings = DutySettings.For(location);
+        ApplyTracking(encounter, settings.AddEncounters, settings.AddPlayers, settings.DefaultGroupIds, settings.DefaultGroupSource);
+    }
+
+    private static void ApplyTracking(Encounter encounter, bool saveEncounter, bool savePlayers, IEnumerable<int> defaultGroupIds, GroupSource defaultGroupSource)
+    {
+        encounter.SaveEncounter = saveEncounter;
+        encounter.SavePlayers = savePlayers;
+        encounter.DefaultCategoryIds = defaultGroupIds.ToList();
+        encounter.DefaultGroupSource = defaultGroupSource;
     }
 
     private static Encounter? CreateCurrentEncounter(uint territoryId, bool recordsDeaths)

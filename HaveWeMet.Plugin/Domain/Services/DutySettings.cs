@@ -88,6 +88,8 @@ public static class DutySettings
     {
         if (DutyCategories.IsFieldOpVisit(territoryId))
             return Config.FieldOps.ShowDeaths;
+        if (DutyCategories.Of(territoryId) == DutyCategory.PvP)
+            return PvpSettings.ForTerritory(territoryId).ShowKda;
 
         return DutyCategories.HasDeaths(DutyCategories.Of(territoryId))
             && Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType.IsDuty() && For(location).ShowDeaths;
@@ -99,7 +101,7 @@ public static class DutySettings
         Defaults().With(TypeLayer(type), GroupSource.DutyTypeDefault(type));
 
     public static TrackingSettings ForDuty(uint territoryId) =>
-        ForType(DutyCategories.Of(territoryId)).With(DutyLayer(territoryId), GroupSource.DutyDefault(territoryId));
+        ForType(DutyCategories.Of(territoryId)).With(DutyLayer(territoryId), GroupSource.DutyDefault(DeepDungeonSets.DutyTerritory(territoryId)));
 
     public static ClearSettings ClearDefaults() => ClearSettings.BuiltIn.With(Config.DutyClearDefaults);
 
@@ -113,7 +115,7 @@ public static class DutySettings
 
     public static DutySettingsLayer? TypeLayer(DutyCategory type) => Config.DutyTypeSettings.GetValueOrDefault(type);
 
-    public static DutySettingsLayer? DutyLayer(uint territoryId) => Config.DutySettings.GetValueOrDefault(territoryId);
+    public static DutySettingsLayer? DutyLayer(uint territoryId) => Config.DutySettings.GetValueOrDefault(DeepDungeonSets.DutyTerritory(territoryId));
 
     public static DutySettingsLayer? RaidLayer(uint raidId) => Config.FieldOpRaidSettings.GetValueOrDefault(raidId);
 
@@ -124,6 +126,7 @@ public static class DutySettings
         Sheets.Locations.Values
             .Where(location => location.InContent() && DutyCategories.Of(location.TerritoryId) == type)
             .DistinctBy(location => location.ContentId)
+            .DistinctBy(location => DeepDungeonSets.DutyTerritory(location.TerritoryId))
             .OrderBy(location => DutyCategories.FinderOrder(location.TerritoryId));
 
     public static void Prune()

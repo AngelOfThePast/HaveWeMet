@@ -403,7 +403,9 @@ public class PlayerProcessService
 
     private void FillAppearancesOnceSeen(List<Player> currentPlayers, List<PlayerData> players)
     {
-        var loc = PlayerEncounterService.GetEncounterLocation();
+        if (PlayerEncounterService.FindEncounterLocation() is not { } loc)
+            return;
+
         foreach (var seen in players.Where(player => !player.IsOutOfSight && OutOfSightContentIds.Remove(player.ContentId)))
         {
             var player = currentPlayers.FirstOrDefault(current => current.ContentId == seen.ContentId);

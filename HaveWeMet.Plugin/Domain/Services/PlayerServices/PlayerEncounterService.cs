@@ -115,6 +115,8 @@ public class PlayerEncounterService
             AddMarker(playerEncounter, EncounterMarker.LeftEarly);
     }
 
+    public static void MarkLeftEarly(PlayerEncounter playerEncounter) => AddMarker(playerEncounter, EncounterMarker.LeftEarly);
+
     public static void MarkFirstToLeave(int encounterId)
     {
         var firstToLeave = GetPlayerEncountersByEncounter(encounterId)
@@ -194,6 +196,9 @@ public class PlayerEncounterService
         if (player.OpenPlayerEncounterId != 0)
             RepositoryContext.PlayerEncounterRepository.AddJob(player.OpenPlayerEncounterId, jobId);
     }
+
+    public static LocationData? FindEncounterLocation() =>
+        ServiceContext.EncounterService.CurrentEncounter is { } encounter ? Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId) : null;
 
     public static LocationData GetEncounterLocation()
     {

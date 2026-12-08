@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
@@ -20,6 +21,18 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterPageComponent
 {
+    private enum PlayerSort
+    {
+        Team,
+        Kills,
+        Deaths,
+        Assists,
+        DamageDealt,
+        DamageTaken,
+        HpRestored,
+        Objective,
+    }
+
     private const string PartyHeaderText = "Update party's display";
     private const string EncounterTabLabel = "Encounter";
     private const string PlayerSettingsTabLabel = "Player Settings";
@@ -32,6 +45,32 @@ public class EncounterPageComponent
     private const string LastPlayedLabel = "Last Played";
     private const string FloorReachedLabel = "Floor Reached";
     private const string StatusLabel = "Status";
+    private const string YourTeamLabel = "Your Team";
+    private const string YourScoreLabel = "Your K / D / A";
+    private const string WinnerLabel = "Winner";
+    private static readonly string[] PlaceLabels = ["2nd", "3rd"];
+    private const float PlaceLabelWidth = 40f;
+    private const float WinnerBannerHeight = 240f;
+    private const float StandingsCenterShare = 0.75f;
+    private const float FlagPoleShare = 0.26f;
+    private static readonly float[] PlaceOffsets = [-80f, 80f];
+    private const float PlaceRaise = 75f;
+    private const string MissingStat = "-";
+    private const float PlaceCrestSize = 48f;
+    private const string SortLabel = "Sort By";
+    private const string ParticipantListId = "EncounterPagePlayer";
+    private const int SortPickerWidth = 150;
+    private const float SortLabelGap = 10f;
+    private const int MissingScoreLast = 1;
+    private static readonly PlayerSort[] SortPriority = [PlayerSort.Kills, PlayerSort.Deaths, PlayerSort.Assists, PlayerSort.Team, PlayerSort.DamageDealt, PlayerSort.HpRestored, PlayerSort.DamageTaken, PlayerSort.Objective];
+    private static readonly PlayerSort[] ScoreSorts = [PlayerSort.Team, PlayerSort.Kills, PlayerSort.Deaths, PlayerSort.Assists];
+    private static readonly PlayerSort[] StatisticSorts = [PlayerSort.DamageDealt, PlayerSort.HpRestored, PlayerSort.DamageTaken];
+    private const string DamageDealtLabel = "Damage Dealt";
+    private const string DamageTakenLabel = "Damage Taken";
+    private const string HpRestoredLabel = "HP Restored";
+    private const string StatNumberFormat = "N0";
+    private static readonly Vector4 WinnerColor = new(0.95f, 0.78f, 0.25f, 1f);
+    private static readonly Vector4 PlaceColor = new(0.75f, 0.8f, 0.9f, 1f);
     private const string ReturnToPrefix = "Return to ";
     private const int EncounterTabIndex = 0;
     private const int EventsTabIndex = 1;
@@ -65,10 +104,19 @@ public class EncounterPageComponent
     private long RunDuration;
     private long RunLastPlayed;
     private List<Participant> Participants = [];
+    private PvpMode? MatchMode;
+    private int? YourTeam;
+    private int? WinningTeam;
+    private List<int> TeamOrder = [];
+    private PlayerSort SortBy;
+    private string? ObjectiveName;
+    private List<PlayerSort> VisibleSorts = [];
+    private List<StatColumn> StatColumns = [];
     private uint PartyColorId;
     private ListIconSlot[] PartySlots = [];
     private int PartySlotIndex;
     private int MenuPlayerId;
+    private readonly ScrollCanvas ContentCanvas = new("###EncounterPageContent");
     private readonly HashSet<int> PartyGroupIds = [];
     private readonly HashSet<int> PartyTagIds = [];
 
@@ -97,10 +145,64 @@ public class EncounterPageComponent
         HasEvents = IsRun || (OpenedEncounter != null && DutyCategories.IsFieldOpVisit(OpenedEncounter.TerritoryTypeId));
         RunDuration = IsRun ? DeepDungeonRun.TotalDuration(encounterId) : 0;
         RunLastPlayed = IsRun ? DeepDungeonRun.LastPlayed(encounterId) : 0;
+        LoadMatch(OpenedEncounter);
         Events.Load(encounterId, IsRun);
         LoadPartyStyle();
         ClearPartyAssignments();
     }
+
+    private void LoadMatch(Encounter? encounter)
+    {
+        MatchMode = encounter == null ? null : PvpModes.Of(encounter.TerritoryTypeId);
+        YourTeam = encounter == null ? null : PvpStats.YourTeam(encounter);
+        WinningTeam = encounter == null ? null : PvpStats.WinningTeam(encounter);
+        var teams = Participants.Select(participant => participant.Team).Append(YourTeam).OfType<int>();
+        TeamOrder = encounter == null || WinningTeam == null ? [] : PvpStats.TeamOrder(encounter, teams);
+        LoadStatistics(encounter);
+    }
+
+    private void LoadStatistics(Encounter? encounter)
+    {
+        var showsStatistics = encounter != null
+            && PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchStatistics
+            && Participants.Any(participant => participant.Statistics != null);
+        ObjectiveName = encounter == null ? null : PvpStats.ObjectiveName(encounter.TerritoryTypeId);
+        var showsObjective = showsStatistics && ObjectiveName != null && Participants.Any(participant => participant.Statistics?.Objective != null);
+        VisibleSorts = [.. ScoreSorts];
+        if (showsStatistics)
+            VisibleSorts.AddRange(StatisticSorts);
+
+        if (showsObjective)
+            VisibleSorts.Add(PlayerSort.Objective);
+
+        StatColumns = VisibleSorts.Where(IsStatisticSort)
+            .Select(sort => new StatColumn(SortName(sort), participant => StatText(StatValue(sort, participant))))
+            .ToList();
+        if (!VisibleSorts.Contains(SortBy))
+            SortBy = PlayerSort.Team;
+    }
+
+    private static bool IsStatisticSort(PlayerSort sort) => sort == PlayerSort.Objective || StatisticSorts.Contains(sort);
+
+    private string SortName(PlayerSort sort) => sort switch
+    {
+        PlayerSort.DamageDealt => DamageDealtLabel,
+        PlayerSort.DamageTaken => DamageTakenLabel,
+        PlayerSort.HpRestored => HpRestoredLabel,
+        PlayerSort.Objective => ObjectiveName ?? string.Empty,
+        _ => sort.ToString(),
+    };
+
+    private static int? StatValue(PlayerSort sort, Participant participant) => sort switch
+    {
+        PlayerSort.DamageDealt => participant.Statistics?.DamageDealt,
+        PlayerSort.DamageTaken => participant.Statistics?.DamageTaken,
+        PlayerSort.HpRestored => participant.Statistics?.HpRestored,
+        PlayerSort.Objective => participant.Statistics?.Objective,
+        _ => null,
+    };
+
+    private static string StatText(int? value) => value?.ToString(StatNumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
 
     public void Draw()
     {
@@ -110,11 +212,7 @@ public class EncounterPageComponent
 
         var hasFooter = Presenter.CanReturnToPlayer;
         var footerHeight = hasFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
-        using (var content = ImRaii.Child("###EncounterPageContent", new Vector2(-1, -footerHeight), false))
-        {
-            if (content.Success)
-                DrawContent();
-        }
+        ContentCanvas.Draw(new Vector2(-1, -footerHeight), DrawContent);
 
         if (hasFooter && Helper.FooterButtonLeft(PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip))
             Presenter.ReturnToPlayer();
@@ -190,20 +288,25 @@ public class EncounterPageComponent
 
     private void DrawEventTab(EncounterEvent openedEvent)
     {
-        PanelText.LabelValue(PanelLabels.Date, EncounterFormat.LocalTime(openedEvent.Started));
-        PanelText.LabelValue(PanelLabels.TimeAgo, openedEvent.Started.ToTimeSpan());
-        if (openedEvent.Ended > 0)
-            PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(openedEvent.Started, openedEvent.Ended));
-
-        DefaultTagLabel.YourJobs(openedEvent.YourJobIds, openedEvent.YourJobPairs);
-        if (ShowsDeaths && openedEvent.YourDeaths is { } yourDeaths)
-            PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
-
+        ScrollCanvas.Block(() => DrawEventSummary(openedEvent));
         if (Participants.Count == 0)
             return;
 
         PanelText.SectionBreak();
         DrawParticipants();
+    }
+
+    private void DrawEventSummary(EncounterEvent openedEvent)
+    {
+        LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(openedEvent.Started));
+        LabelRow(PanelLabels.TimeAgo, openedEvent.Started.ToTimeSpan());
+        if (openedEvent.Ended > 0)
+            LabelRow(Language.Duration, EncounterFormat.Duration(openedEvent.Started, openedEvent.Ended));
+
+        DrawYourCharacter();
+        DefaultTagLabel.YourJobs(openedEvent.YourJobIds, openedEvent.YourJobPairs);
+        if (ShowsDeaths && openedEvent.YourDeaths is { } yourDeaths)
+            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
     }
 
     private static List<Participant> LoadEventParticipants(int eventId) =>
@@ -220,12 +323,20 @@ public class EncounterPageComponent
 
     private void DrawEncounterTab(Encounter encounter)
     {
-        DrawSummary(encounter);
+        ScrollCanvas.Block(() => DrawSummary(encounter));
         if (Participants.Count == 0)
             return;
 
         PanelText.SectionBreak();
         DrawParticipants();
+    }
+
+    private static void LabelRow(string label, string value, Vector4? color = null) => PanelText.LabelValue(label, value, color, large: true);
+
+    private void DrawYourCharacter()
+    {
+        if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && YourCharacterName.Length > 0)
+            LabelRow(PanelLabels.Character, YourCharacterName);
     }
 
     private static string CharacterName(ulong? contentId) =>
@@ -241,7 +352,8 @@ public class EncounterPageComponent
 
     private static List<Participant> LoadParticipants(int encounterId) =>
         ParticipantList.Sort(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
-            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, playerEncounter.MarkerIds)));
+            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, playerEncounter.MarkerIds)
+                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter) }));
 
     private void DrawSummary(Encounter encounter)
     {
@@ -251,42 +363,145 @@ public class EncounterPageComponent
             return;
         }
 
-        PanelText.LabelValue(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
-        PanelText.LabelValue(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
-        PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
-        if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && YourCharacterName.Length > 0)
-            PanelText.LabelValue(PanelLabels.Character, YourCharacterName);
+        if (StandingsPiece(encounter) is { } standings)
+            CollisionRow.Draw(() => DrawDutySummary(encounter), standings);
+        else
+            DrawDutySummary(encounter);
+    }
+
+    private void DrawDutySummary(Encounter encounter)
+    {
+        LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
+        LabelRow(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
+        LabelRow(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
+        DrawYourCharacter();
+        DrawYourTeam();
 
         DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
-        if (ShowsDeaths && encounter.YourDeaths is { } yourDeaths)
-            PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
-
+        DrawYourDeaths(encounter);
         DrawResult(encounter);
 
         if (encounter.Wipes is { } wipes && (IsHighEnd || wipes > 0))
-            PanelText.LabelValue(PanelLabels.Wipes, wipes.ToString());
+            LabelRow(PanelLabels.Wipes, wipes.ToString());
     }
+
+    private void DrawYourTeam()
+    {
+        if (MatchMode is not { } mode || YourTeam is not { } team)
+            return;
+
+        PanelText.LabelCenteredOn(YourTeamLabel, DefaultTagLabel.RowHeight);
+        PvpTeamStyle.CrestAndName(mode, team);
+    }
+
+    private void DrawYourDeaths(Encounter encounter)
+    {
+        if (!ShowsDeaths)
+        {
+            if (encounter.IsPvpMatch())
+                PanelText.LargeRowSpace();
+
+            return;
+        }
+
+        if (encounter.IsPvpMatch())
+            LabelRow(YourScoreLabel, YourScoreText(encounter));
+        else if (encounter.YourDeaths is { } yourDeaths)
+            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
+    }
+
+    private static string YourScoreText(Encounter encounter) =>
+        PvpStats.YourScore(encounter)?.ToString() ?? $"{MissingStat} / {encounter.YourDeaths?.ToString() ?? MissingStat} / {MissingStat}";
+
+    private RightPiece? StandingsPiece(Encounter encounter)
+    {
+        if (MatchMode is not { } mode || WinningTeam is not { } winner || !PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult)
+            return null;
+
+        var scale = ImGuiHelpers.GlobalScale;
+        var bannerHeight = WinnerBannerHeight * scale;
+        var titleHalf = WinnerTitleWidth() / 2f;
+        var poleOffset = WinnerPoleOffset();
+        var bannerWidth = PvpTeamStyle.BannerWidth(mode, bannerHeight);
+        var placeHalf = PlaceWidth() / 2f;
+        var leftReach = Math.Max(titleHalf, Math.Max(poleOffset + (bannerWidth * FlagPoleShare), (-PlaceOffsets[0] * scale) + placeHalf));
+        var rightReach = Math.Max(titleHalf, Math.Max((bannerWidth * (1f - FlagPoleShare)) - poleOffset, (PlaceOffsets[^1] * scale) + placeHalf));
+        return new RightPiece(leftReach, rightReach, StandingsCenterShare, center => DrawStandings(center, mode, winner, bannerHeight));
+    }
+
+    private void DrawStandings(float center, PvpMode mode, int winner, float bannerHeight)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var poleX = DrawWinnerTitle(center);
+        ImGui.SetCursorPosX(poleX - (PvpTeamStyle.BannerWidth(mode, bannerHeight) * FlagPoleShare));
+        PvpTeamStyle.Banner(mode, winner, bannerHeight, bannerHeight - (PlaceRaise * scale), ShownScore(winner));
+        var rowTop = ImGui.GetCursorPosY();
+        var others = TeamOrder.Where(team => team != winner).Take(PlaceLabels.Length).ToList();
+        for (var index = 0; index < others.Count; index++)
+        {
+            var placeCenter = center + (PlaceOffsets[index] * scale);
+            ImGui.SetCursorPos(new Vector2(placeCenter - (PlaceWidth() / 2f), rowTop));
+            DrawPlace(PlaceLabels[index], mode, others[index], ShownScore(others[index]));
+        }
+    }
+
+    private static float WinnerTitleWidth()
+    {
+        using var font = Plugin.Fonts.Heading.Push();
+        return ImGui.CalcTextSize(WinnerLabel).X;
+    }
+
+    private static float WinnerPoleOffset()
+    {
+        using var font = Plugin.Fonts.Heading.Push();
+        return (ImGui.CalcTextSize(WinnerLabel).X - ImGui.CalcTextSize(WinnerLabel[..1]).X) / 2f;
+    }
+
+    private static float DrawWinnerTitle(float center)
+    {
+        ImGui.SetCursorPosX(center - (WinnerTitleWidth() / 2f));
+        using (Plugin.Fonts.Heading.Push())
+            Helper.TextColored(WinnerColor, WinnerLabel);
+
+        return center - WinnerPoleOffset();
+    }
+
+    private static float PlaceWidth() => (PlaceLabelWidth + PlaceCrestSize) * ImGuiHelpers.GlobalScale;
+
+    private static void DrawPlace(string label, PvpMode mode, int team, int? score)
+    {
+        var startX = ImGui.GetCursorPosX();
+        var crestSize = PlaceCrestSize * ImGuiHelpers.GlobalScale;
+        var top = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosY(top + ((crestSize - DefaultTagLabel.RowHeight) / 2f));
+        DefaultTagLabel.Text(label, PlaceColor);
+        ImGui.SameLine();
+        ImGui.SetCursorPos(new Vector2(startX + (PlaceLabelWidth * ImGuiHelpers.GlobalScale), top));
+        PvpTeamStyle.Crest(mode, team, crestSize, score);
+    }
+
+    private int? ShownScore(int team) =>
+        OpenedEncounter is { } encounter ? PvpStats.TeamScore(encounter, team) : null;
 
     private void DrawRunSummary(Encounter encounter)
     {
         var status = DeepDungeonRun.Status(encounter);
-        PanelText.LabelValue(StartedLabel, EncounterFormat.LocalTime(encounter.Created));
+        LabelRow(StartedLabel, EncounterFormat.LocalTime(encounter.Created));
         if (RunLastPlayed > 0)
-            PanelText.LabelValue(status == RunStatus.Cleared ? CompletedLabel : LastPlayedLabel, EncounterFormat.LocalTime(RunLastPlayed));
+            LabelRow(status == RunStatus.Cleared ? CompletedLabel : LastPlayedLabel, EncounterFormat.LocalTime(RunLastPlayed));
 
-        PanelText.LabelValue(Language.Duration, RunDuration.ToDuration());
+        LabelRow(Language.Duration, RunDuration.ToDuration());
         if (DeepDungeonRun.FloorReached(encounter) is { } floor)
-            PanelText.LabelValue(FloorReachedLabel, floor.ToString());
+            LabelRow(FloorReachedLabel, floor.ToString());
 
         if (status is { } runStatus)
             DrawRunStatus(runStatus);
 
-        if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && YourCharacterName.Length > 0)
-            PanelText.LabelValue(PanelLabels.Character, YourCharacterName);
+        DrawYourCharacter();
 
         DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
-        if (encounter.YourDeaths is { } yourDeaths)
-            PanelText.LabelValue(PanelLabels.YourDeaths, yourDeaths.ToString());
+        if (ShowsDeaths && encounter.YourDeaths is { } yourDeaths)
+            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
     }
 
     private static void DrawRunStatus(RunStatus status)
@@ -302,7 +517,7 @@ public class EncounterPageComponent
             return;
 
         var result = encounter.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared;
-        PanelText.LabelValue(PanelLabels.Result, result, encounter.Cleared ? ClearedMark.Color(encounter.TerritoryTypeId) : null);
+        LabelRow(PanelLabels.Result, result, encounter.Cleared ? ClearedMark.Color(encounter.TerritoryTypeId) : null);
     }
 
     private bool ShowsDeaths => OpenedEvent is { Type: EncounterEventType.FieldOpRaid } raid
@@ -311,9 +526,62 @@ public class EncounterPageComponent
 
     private void DrawParticipants()
     {
-        ParticipantList.Draw("EncounterPagePlayer", Participants, ShowsDeaths, OpenPlayer, OpenParticipantMenu);
+        if (MatchMode is { } mode && TeamOrder.Count > 0)
+            DrawMatchPlayers(mode);
+        else
+            ParticipantList.Draw(ParticipantListId, Participants, ShowsDeaths, OpenPlayer, OpenParticipantMenu);
+
         DrawParticipantMenu();
     }
+
+    private void DrawMatchPlayers(PvpMode mode)
+    {
+        ScrollCanvas.Block(DrawSortPicker);
+        ParticipantList.Draw(ParticipantListId, SortedMatchPlayers(), ShowsDeaths, OpenPlayer, OpenParticipantMenu, participant => DrawTeamCell(mode, participant), StatColumns);
+    }
+
+    private void DrawSortPicker()
+    {
+        var start = ImGui.GetCursorPos();
+        var sortIndex = VisibleSorts.IndexOf(SortBy);
+        ImGui.SetCursorPosX(start.X + PanelText.HeadingWidth(SortLabel) + (SortLabelGap * ImGuiHelpers.GlobalScale));
+        if (Helper.Combo(SortLabel, ref sortIndex, VisibleSorts.Select(SortName), SortPickerWidth, false, false))
+            SortBy = VisibleSorts[sortIndex];
+
+        var comboHeight = ImGui.GetItemRectSize().Y;
+        var below = ImGui.GetCursorPosY();
+        ImGui.SetCursorPos(new Vector2(start.X, start.Y + ((comboHeight - PanelText.HeadingHeight()) / 2f)));
+        PanelText.Heading(SortLabel);
+        ImGui.SetCursorPosY(below);
+    }
+
+    private static void DrawTeamCell(PvpMode mode, Participant participant)
+    {
+        if (participant.Team is { } team)
+            PvpTeamStyle.RowCrest(mode, team);
+    }
+
+    private List<Participant> SortedMatchPlayers()
+    {
+        var keys = SortPriority.Where(sort => sort != SortBy).Prepend(SortBy).ToList();
+        var ordered = Participants.OrderBy(participant => SortKey(keys[0], participant));
+        foreach (var key in keys.Skip(1))
+            ordered = ordered.ThenBy(participant => SortKey(key, participant));
+
+        return ordered.ToList();
+    }
+
+    private int SortKey(PlayerSort sort, Participant participant) => sort switch
+    {
+        PlayerSort.Kills => participant.Score is { } score ? -score.Kills : MissingScoreLast,
+        PlayerSort.Deaths => participant.Score is { } score ? score.Deaths : int.MaxValue,
+        PlayerSort.Assists => participant.Score is { } score ? -score.Assists : MissingScoreLast,
+        _ when IsStatisticSort(sort) => StatValue(sort, participant) is { } value ? -value : MissingScoreLast,
+        _ => TeamRank(participant),
+    };
+
+    private int TeamRank(Participant participant) =>
+        participant.Team is { } team && TeamOrder.Contains(team) ? TeamOrder.IndexOf(team) : TeamOrder.Count;
 
     private void OpenParticipantMenu(int playerId)
     {

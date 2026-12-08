@@ -10,15 +10,13 @@ using HaveWeMet.Windows.Components;
 
 namespace HaveWeMet.Windows.Main.Components;
 
-public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, IReadOnlyList<JobPair> JobPairs, int? Deaths, IReadOnlyList<uint> MarkerIds)
+public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, IReadOnlyList<JobPair> JobPairs, int? Deaths, IReadOnlyList<uint> MarkerIds, int? Team = null, PvpScore? Score = null, PvpStatistics? Statistics = null)
 {
     public static Participant Create(int playerId, IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs, int? deaths, IReadOnlyList<uint> markerIds)
     {
         var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
         return new Participant(playerId, player, player?.Name ?? $"Player {playerId}", jobIds, jobPairs, deaths, markerIds);
     }
-
-    public int ClassWidthUnits => Math.Min(DefaultTagLabel.ClassPillCount(JobIds, JobPairs), DefaultTagLabel.ClassPillsPerRow) + Math.Min(JobPairs.Count, DefaultTagLabel.ClassPillsPerRow);
 
     public float RowHeight => DefaultTagLabel.RowsHeight(DefaultTagLabel.ClassRowCount(JobIds, JobPairs));
 
@@ -28,11 +26,19 @@ public readonly record struct Participant(int PlayerId, Player? Player, string N
         JobRoleData.RoleOf(JobIds[0]) is { } role ? Array.IndexOf(JobRoleData.DisplayOrder, role) : int.MaxValue;
 }
 
+public readonly record struct StatColumn(string Heading, Func<Participant, string> Text);
+
 public static class ParticipantList
 {
     private const float DeathsOffset = 220f;
     private const float ClassAfterDeathsOffset = 300f;
-    private const float MarkersAfterClassGap = 80f;
+    private const float ClassAfterScoreOffset = 340f;
+    private const string ScoreHeading = "K / D / A";
+    private const string TeamHeading = "Team";
+    private const float TeamColumnWidth = 50f;
+    private const float StatColumnWidth = 130f;
+    private const float MarkerIndent = 24f;
+    private const float MarkerLabelGap = 24f;
     private const float NameOffset = 2f;
     private const string MarkersHeading = "Markers";
 
@@ -42,62 +48,127 @@ public static class ParticipantList
             .ThenBy(participant => participant.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    public static void Draw(string idPrefix, IReadOnlyList<Participant> participants, bool allowDeaths, Action<int> openPlayer, Action<int> openMenu)
+    public static void Draw(string idPrefix, IReadOnlyList<Participant> participants, bool allowDeaths, Action<int> openPlayer, Action<int> openMenu, Action<Participant>? drawTeam = null, IReadOnlyList<StatColumn>? statColumns = null)
     {
-        var showsDeaths = allowDeaths && participants.Any(participant => participant.Deaths != null);
-        var showsMarkers = participants.Any(participant => DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds));
-        var classOffset = showsDeaths ? ClassAfterDeathsOffset : DeathsOffset;
-        var markersOffset = classOffset + MarkersAfterClassGap * participants.Select(participant => participant.ClassWidthUnits).DefaultIfEmpty(1).Max();
+        var layout = ColumnLayout.For(participants, allowDeaths, drawTeam != null, statColumns ?? []);
+        DrawHeadings(layout, participants.Count);
+        DrawRows(idPrefix, participants, layout, openPlayer, openMenu, drawTeam);
+    }
 
-        PanelText.Heading(PanelLabels.Players(participants.Count));
-        if (showsDeaths)
+    private static void DrawHeadings(ColumnLayout layout, int playerCount)
+    {
+        if (layout.HasTeam)
         {
-            ImGuiHelpers.ScaledRelativeSameLine(DeathsOffset);
-            PanelText.Heading(PanelLabels.Deaths);
+            PanelText.Heading(TeamHeading);
+            LineLayout.SameLineAt(layout.Lead);
         }
 
-        ImGuiHelpers.ScaledRelativeSameLine(classOffset);
+        PanelText.Heading(PanelLabels.Players(playerCount));
+        if (layout.ShowsStat)
+        {
+            LineLayout.SameLineAt(layout.StatOffset);
+            PanelText.Heading(layout.ShowsScores ? ScoreHeading : PanelLabels.Deaths);
+        }
+
+        for (var column = 0; column < layout.Columns.Count; column++)
+        {
+            LineLayout.SameLineAt(layout.ColumnOffset(column));
+            PanelText.Heading(layout.Columns[column].Heading);
+        }
+
+        LineLayout.SameLineAt(layout.ClassOffset);
         PanelText.Heading(PanelLabels.Class);
-        if (showsMarkers)
-        {
-            ImGuiHelpers.ScaledRelativeSameLine(markersOffset);
-            PanelText.Heading(MarkersHeading);
-        }
+        ScrollCanvas.RequireLastItem();
+    }
 
+    private static void DrawRows(string idPrefix, IReadOnlyList<Participant> participants, ColumnLayout layout, Action<int> openPlayer, Action<int> openMenu, Action<Participant>? drawTeam)
+    {
         for (var index = 0; index < participants.Count; index++)
         {
             var participant = participants[index];
-            if (ImGui.Selectable($"###{idPrefix}_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, participant.RowHeight)))
+            var rowStart = ImGui.GetCursorPos();
+            var hasMarkers = DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds);
+            if (ImGui.Selectable($"###{idPrefix}_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, participant.RowHeight + (hasMarkers ? MarkerLineHeight() : 0f))))
                 openPlayer(participant.PlayerId);
 
             if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                 openMenu(participant.PlayerId);
 
-            DrawName(participant);
-            if (showsDeaths)
+            if (drawTeam != null)
+                DrawTeam(participant, drawTeam);
+
+            DrawName(participant, layout.Lead);
+            if (layout.ShowsStat)
             {
-                ImGuiHelpers.ScaledRelativeSameLine(DeathsOffset);
-                ImGui.SetCursorPosY(ImGui.GetCursorPosY() + participant.CenterShift);
-                DefaultTagLabel.Text(participant.Deaths?.ToString() ?? string.Empty);
+                MoveToCell(layout.StatOffset, participant);
+                DefaultTagLabel.Text(StatText(participant, layout.ShowsScores));
             }
 
-            if (DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds))
+            for (var column = 0; column < layout.Columns.Count; column++)
             {
-                ImGuiHelpers.ScaledRelativeSameLine(markersOffset);
-                ImGui.SetCursorPosY(ImGui.GetCursorPosY() + participant.CenterShift);
-                DefaultTagLabel.Markers(participant.MarkerIds);
+                MoveToCell(layout.ColumnOffset(column), participant);
+                DefaultTagLabel.Text(layout.Columns[column].Text(participant));
             }
 
-            ImGuiHelpers.ScaledRelativeSameLine(classOffset);
+            LineLayout.SameLineAt(layout.ClassOffset);
             DefaultTagLabel.Classes(participant.JobIds, participant.JobPairs);
+            ScrollCanvas.RequireLastItem();
+            if (hasMarkers)
+                DrawMarkerLine(participant, rowStart, layout.Lead);
         }
     }
 
-    private static void DrawName(Participant participant)
+    private readonly record struct ColumnLayout(bool HasTeam, bool ShowsScores, bool ShowsStat, IReadOnlyList<StatColumn> Columns, float Lead, float StatOffset, float ColumnsOffset)
     {
+        public float ClassOffset => ColumnsOffset + (Columns.Count * StatColumnWidth);
+
+        public float ColumnOffset(int column) => ColumnsOffset + (column * StatColumnWidth);
+
+        public static ColumnLayout For(IReadOnlyList<Participant> participants, bool allowDeaths, bool hasTeam, IReadOnlyList<StatColumn> columns)
+        {
+            var showsScores = allowDeaths && participants.Any(participant => participant.Score != null);
+            var showsDeaths = allowDeaths && !showsScores && participants.Any(participant => participant.Deaths != null);
+            var lead = hasTeam ? TeamColumnWidth : 0f;
+            var columnsOffset = lead + (showsScores ? ClassAfterScoreOffset : showsDeaths ? ClassAfterDeathsOffset : DeathsOffset);
+            return new ColumnLayout(hasTeam, showsScores, showsScores || showsDeaths, columns, lead, lead + DeathsOffset, columnsOffset);
+        }
+    }
+
+    private static float MarkerLineHeight() => DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
+
+    private static void DrawMarkerLine(Participant participant, Vector2 rowStart, float lead)
+    {
+        var top = rowStart.Y + participant.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
+        var labelTop = top + ((DefaultTagLabel.RowHeight - PanelText.HeadingHeight()) / 2f);
+        ImGui.SetCursorPos(new Vector2(rowStart.X + ((lead + MarkerIndent) * ImGuiHelpers.GlobalScale), labelTop));
+        PanelText.Heading(MarkersHeading);
+        ImGui.SameLine(0f, MarkerLabelGap * ImGuiHelpers.GlobalScale);
+        ImGui.SetCursorPosY(top);
+        DefaultTagLabel.Markers(participant.MarkerIds);
+        ScrollCanvas.RequireLastItem();
+    }
+
+    private static string StatText(Participant participant, bool showsScores) =>
+        (showsScores ? participant.Score?.ToString() : participant.Deaths?.ToString()) ?? string.Empty;
+
+    private static void DrawTeam(Participant participant, Action<Participant> drawTeam)
+    {
+        MoveToCell(0f, participant);
+        drawTeam(participant);
+    }
+
+    private static void MoveToCell(float offset, Participant participant)
+    {
+        LineLayout.SameLineAt(offset);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + participant.CenterShift);
+    }
+
+    private static void DrawName(Participant participant, float lead)
+    {
+        var offset = NameOffset + (lead * ImGuiHelpers.GlobalScale);
         if (participant.Player == null)
-            PlayerNameText.DrawUnknownInPillRow(participant.Name, NameOffset, participant.CenterShift);
+            PlayerNameText.DrawUnknownInPillRow(participant.Name, offset, participant.CenterShift);
         else
-            PlayerNameText.DrawInPillRow(participant.Player, NameOffset, participant.CenterShift);
+            PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
     }
 }
