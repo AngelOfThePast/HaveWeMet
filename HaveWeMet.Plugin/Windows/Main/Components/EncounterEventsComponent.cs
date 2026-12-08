@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Utility;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Components;
@@ -58,7 +57,7 @@ public class EncounterEventsComponent
         }
 
         PanelText.Heading(TimeHeading);
-        ImGuiHelpers.ScaledRelativeSameLine(NameOffset);
+        LineLayout.SameLineAt(NameOffset);
         PanelText.Heading(Heading(Rows.Count));
         if (!IsRun)
             DrawDetailHeadings();
@@ -72,17 +71,17 @@ public class EncounterEventsComponent
 
     private static void DrawDetailHeadings()
     {
-        ImGuiHelpers.ScaledRelativeSameLine(TypeOffset);
+        LineLayout.SameLineAt(TypeOffset);
         PanelText.Heading(TypeHeading);
-        ImGuiHelpers.ScaledRelativeSameLine(PlayersOffset);
+        LineLayout.SameLineAt(PlayersOffset);
         PanelText.Heading(PlayersHeading);
     }
 
     private static void DrawDetails(EventRow row)
     {
-        ImGuiHelpers.ScaledRelativeSameLine(TypeOffset);
+        LineLayout.SameLineAt(TypeOffset);
         DefaultTagLabel.Text(row.Type);
-        ImGuiHelpers.ScaledRelativeSameLine(PlayersOffset);
+        LineLayout.SameLineAt(PlayersOffset);
         DefaultTagLabel.Text(row.Event.PlayerCount.ToString());
     }
 
@@ -94,7 +93,7 @@ public class EncounterEventsComponent
             GlassMenu.OpenOnRightClick(MenuId(index));
 
         DefaultTagLabel.Text(EncounterFormat.LocalTime(row.Event.Started));
-        ImGuiHelpers.ScaledRelativeSameLine(NameOffset);
+        LineLayout.SameLineAt(NameOffset);
         DefaultTagLabel.Event(row.Event, row.Name);
         if (!IsRun)
             DrawDetails(row);
@@ -102,7 +101,7 @@ public class EncounterEventsComponent
         if (!row.Event.Wiped)
             return;
 
-        ImGuiHelpers.ScaledRelativeSameLine(IsRun ? TypeOffset : OutcomeOffset);
+        LineLayout.SameLineAt(IsRun ? TypeOffset : OutcomeOffset);
         DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, FloorWipeName);
     }
 

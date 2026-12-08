@@ -25,7 +25,7 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
 
         // Player Name History
         PanelText.Heading(Language.Time);
-        ImGuiHelpers.ScaledRelativeSameLine(SameLineOffset1);
+        LineLayout.SameLineAt(SameLineOffset1);
         PanelText.Heading(Language.NameWorld);
         if (player.PlayerNameWorldHistories.Count == 0)
         {
@@ -36,7 +36,7 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
             foreach (var ph in player.PlayerNameWorldHistories)
             {
                 ImGui.TextUnformatted(ph.Time);
-                ImGuiHelpers.ScaledRelativeSameLine(SameLineOffset1);
+                LineLayout.SameLineAt(SameLineOffset1);
                 ImGui.TextUnformatted(ph.NameWorld);
             }
         }
@@ -44,7 +44,7 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
         // Player Appearance History
         ImGuiHelpers.ScaledDummy(new Vector2(0, 10));
         PanelText.Heading(Language.Time);
-        ImGuiHelpers.ScaledRelativeSameLine(SameLineOffset1);
+        LineLayout.SameLineAt(SameLineOffset1);
         PanelText.Heading(Language.Appearance);
         if (player.PlayerCustomizeHistories.Count == 0)
         {
@@ -55,7 +55,7 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
             foreach (var ph in player.PlayerCustomizeHistories)
             {
                 ImGui.TextUnformatted(ph.Time);
-                ImGuiHelpers.ScaledRelativeSameLine(SameLineOffset1);
+                LineLayout.SameLineAt(SameLineOffset1);
                 ImGui.TextUnformatted(ph.Appearance);
             }
         }

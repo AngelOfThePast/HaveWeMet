@@ -1,0 +1,40 @@
+using System;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
+
+namespace HaveWeMet.Windows.Components;
+
+public readonly record struct RightPiece(float LeftReach, float RightReach, float AnchorShare, Action<float> DrawAt)
+{
+    public float Width => LeftReach + RightReach;
+}
+
+public static class CollisionRow
+{
+    private const float DefaultGap = 20f;
+
+    public static void Draw(Action drawLeft, RightPiece right, float gap = DefaultGap) =>
+        ScrollCanvas.Block(() => DrawInBlock(drawLeft, right, gap));
+
+    private static void DrawInBlock(Action drawLeft, RightPiece right, float gap)
+    {
+        using (ImRaii.Group())
+            drawLeft();
+
+        var minLeft = ScrollCanvas.LastItemRight() + (gap * ImGuiHelpers.GlobalScale);
+        var leftBottom = ImGui.GetCursorPosY();
+        ImGui.SameLine();
+        using (ImRaii.Group())
+            DrawRight(right, minLeft);
+
+        ImGui.SetCursorPosY(leftBottom);
+    }
+
+    private static void DrawRight(RightPiece right, float minLeft)
+    {
+        ScrollCanvas.Require(minLeft + right.Width);
+        var naturalLeft = Math.Max(minLeft, (ScrollCanvas.VisibleWidth() * right.AnchorShare) - right.LeftReach);
+        right.DrawAt(ScrollCanvas.StickyLeft(naturalLeft, right.Width) + right.LeftReach);
+    }
+}

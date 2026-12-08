@@ -68,7 +68,7 @@ public class PlayerPlayedWithComponent
 
         var shown = player.PlayedWith.Take(topCount).ToList();
         PanelText.Heading(PanelLabels.Players(shown.Count));
-        ImGuiHelpers.ScaledRelativeSameLine(EncountersOffset);
+        LineLayout.SameLineAt(EncountersOffset);
         PanelText.Heading(PanelLabels.Encounters);
 
         for (var index = 0; index < shown.Count; index++)
@@ -81,7 +81,7 @@ public class PlayerPlayedWithComponent
         if (ImGui.Selectable($"###PlayedWith_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, DefaultTagLabel.RowHeight)) && player != null)
             Presenter.OpenPlayerInList(player, PlayerListFilter.AllPlayers);
 
-        ImGuiHelpers.ScaledRelativeSameLine(EncountersOffset);
+        LineLayout.SameLineAt(EncountersOffset);
         DefaultTagLabel.TextCenteredUnder(PanelLabels.Encounters, encounters.ToString());
 
         if (player == null)

@@ -102,74 +102,74 @@ public class PlayerSummaryComponent : ViewComponent
     private void DrawInfoRow(string label, string value)
     {
         ImGui.TextUnformatted(label);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[0]);
+        LineLayout.SameLineAt(CurrentOffsets[0]);
         ImGui.TextUnformatted(value);
     }
 
     private void DrawAppearance(PlayerView player)
     {
         ImGui.TextUnformatted(Language.Appearance);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[0]);
+        LineLayout.SameLineAt(CurrentOffsets[0]);
         ImGui.TextUnformatted(player.Appearance);
     }
 
     private void DrawSeenCount(PlayerView player)
     {
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[1]);
+        LineLayout.SameLineAt(CurrentOffsets[1]);
         ImGui.TextUnformatted(Language.SeenCount);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[2]);
+        LineLayout.SameLineAt(CurrentOffsets[2]);
         ImGui.TextUnformatted(player.SeenCount);
     }
 
     private void DrawLastLocation(PlayerView player)
     {
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[1]);
+        LineLayout.SameLineAt(CurrentOffsets[1]);
         ImGui.TextUnformatted(Language.LastLocation);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[2]);
+        LineLayout.SameLineAt(CurrentOffsets[2]);
         ImGui.TextUnformatted(player.LastLocation);
     }
 
     private void DrawFreeCompany(PlayerView player)
     {
         ImGui.TextUnformatted(Language.FreeCompany);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[0]);
+        LineLayout.SameLineAt(CurrentOffsets[0]);
         ImGui.TextUnformatted(player.FreeCompany);
     }
 
     private void DrawLastSeen(PlayerView player)
     {
         ImGui.TextUnformatted(Language.LastSeen);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[2]);
+        LineLayout.SameLineAt(CurrentOffsets[2]);
         ImGui.TextUnformatted(player.LastSeen);
     }
 
     private void DrawHomeworld(PlayerView player)
     {
         ImGui.TextUnformatted(Language.Homeworld);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[0]);
+        LineLayout.SameLineAt(CurrentOffsets[0]);
         ImGui.TextUnformatted(player.HomeWorld);
         if (!string.IsNullOrEmpty(player.PreviousWorlds))
             Gw.Tooltip(string.Format(Language.PreviouslyOn, player.PreviousWorlds));
 
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[1]);
+        LineLayout.SameLineAt(CurrentOffsets[1]);
     }
 
     private void DrawFirstSeen(PlayerView player)
     {
         ImGui.TextUnformatted(Language.FirstSeen);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[2]);
+        LineLayout.SameLineAt(CurrentOffsets[2]);
         ImGui.TextUnformatted(player.FirstSeen);
     }
 
     private void DrawName(PlayerView player)
     {
         ImGui.TextUnformatted(Language.Name);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[0]);
+        LineLayout.SameLineAt(CurrentOffsets[0]);
         ImGui.TextUnformatted(player.Name);
         if (!string.IsNullOrEmpty(player.PreviousNames))
             Gw.Tooltip(string.Format(Language.PreviouslyKnownAs, player.PreviousNames));
 
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[1]);
+        LineLayout.SameLineAt(CurrentOffsets[1]);
     }
 
     private static void DrawClassBreakdown(PlayerView player)
@@ -183,7 +183,7 @@ public class PlayerSummaryComponent : ViewComponent
     private void DrawInfoStatHeadings()
     {
         PanelText.Heading(Language.PlayerInfo);
-        ImGuiHelpers.ScaledRelativeSameLine(CurrentOffsets[1]);
+        LineLayout.SameLineAt(CurrentOffsets[1]);
         PanelText.Heading(Language.PlayerStats);
     }
 

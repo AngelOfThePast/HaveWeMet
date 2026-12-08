@@ -46,7 +46,7 @@ public static class PlayerNameText
 
     private static void MoveOverSelectable(float offset, float centerShift = 0f)
     {
-        ImGuiHelpers.ScaledRelativeSameLine(offset / ImGuiHelpers.GlobalScale);
+        LineLayout.SameLineAt(offset / ImGuiHelpers.GlobalScale);
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + centerShift);
     }
 }
