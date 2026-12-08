@@ -22,9 +22,9 @@ public static class PvpMarkers
     public static readonly EncounterMarker[] Medals =
     [
         EncounterMarker.PvpGod,
-        EncounterMarker.PvpLegend, EncounterMarker.GuardianAngel,
+        EncounterMarker.PvpLegend, EncounterMarker.GuardianAngel, EncounterMarker.Immortal,
         EncounterMarker.MatchMvp, EncounterMarker.TopBattleMedic, EncounterMarker.Invincible, EncounterMarker.TopKiller, EncounterMarker.TopAssistant,
-        EncounterMarker.Mvp, EncounterMarker.BattleMedic, EncounterMarker.Sturdy, EncounterMarker.Unkillable, EncounterMarker.Killer, EncounterMarker.Assistant, EncounterMarker.ObjectiveLeader,
+        EncounterMarker.Mvp, EncounterMarker.BattleMedic, EncounterMarker.Sturdy, EncounterMarker.Killer, EncounterMarker.Assistant, EncounterMarker.ObjectiveLeader,
     ];
 
     private static readonly HashSet<uint> MedalIds = Medals.Select(marker => (uint)marker).ToHashSet();
@@ -43,8 +43,8 @@ public static class PvpMarkers
         foreach (var angel in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.TopBattleMedic)))
             Promote(markers[angel], EncounterMarker.TopBattleMedic, EncounterMarker.GuardianAngel);
 
-        foreach (var unkillable in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.Sturdy)))
-            Promote(markers[unkillable], EncounterMarker.Sturdy, EncounterMarker.Unkillable);
+        foreach (var immortal in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.Sturdy)))
+            Promote(markers[immortal], EncounterMarker.Sturdy, EncounterMarker.Immortal);
 
         foreach (var legend in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.MatchMvp)))
             Promote(markers[legend], EncounterMarker.MatchMvp, EncounterMarker.PvpLegend);

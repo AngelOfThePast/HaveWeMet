@@ -189,7 +189,7 @@ public static class DefaultTagCatalog
         EncounterMarker.GuardianAngel => MarkerTag(marker, "Guardian Angel", "Most HP restored in the match without dying.", FontAwesomeIcon.Dove, LegendColor),
         EncounterMarker.Sturdy => MarkerTag(marker, "Sturdy", "Most damage taken per death on their team.", FontAwesomeIcon.ShieldAlt, TeamAwardColor),
         EncounterMarker.Invincible => MarkerTag(marker, "Invincible", "Most damage taken per death in the match.", FontAwesomeIcon.Shield, MatchAwardColor),
-        EncounterMarker.Unkillable => MarkerTag(marker, "Unkillable", "Most damage taken on their team without dying.", FontAwesomeIcon.Dumbbell, TeamAwardColor),
+        EncounterMarker.Immortal => MarkerTag(marker, "Immortal", "Most damage taken on their team without dying.", FontAwesomeIcon.Cross, LegendColor),
         EncounterMarker.Killer => MarkerTag(marker, "Killer", "Most kills on their team.", FontAwesomeIcon.Crosshairs, TeamAwardColor),
         EncounterMarker.TopKiller => MarkerTag(marker, "Top Killer", "Most kills in the match.", FontAwesomeIcon.FistRaised, MatchAwardColor),
         EncounterMarker.Assistant => MarkerTag(marker, "Assistant", "Most assists on their team.", FontAwesomeIcon.HandsHelping, TeamAwardColor),
