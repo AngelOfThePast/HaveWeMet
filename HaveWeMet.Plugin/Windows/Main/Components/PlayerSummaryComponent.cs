@@ -1,8 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Dalamud.Interface;
-using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
@@ -17,43 +16,18 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerSummaryComponent : ViewComponent
 {
-    private const float SectionSpace = 2.8f;
+    private const float LabelGap = 30f;
+    private const float ColumnGap = 60f;
+
+    private readonly record struct InfoRow(string Label, string Value, string? Tooltip = null);
+
+    private readonly record struct Columns(float InfoValueX, float StatsLabelX, float StatsValueX);
 
     private readonly IMainPresenter Presenter;
-    private float[] CurrentOffsets = [];
-    private bool IsLanguageChanged = true;
 
     public PlayerSummaryComponent(IMainPresenter presenter)
     {
         Presenter = presenter;
-        Plugin.PluginInterface.LanguageChanged += _ => IsLanguageChanged = true;
-    }
-
-    public void CalcSize()
-    {
-        var offsets = new float[3];
-        const string maxLengthName = "WWWWW";
-
-        var maxNameWidth = Math.Max(ImGui.CalcTextSize(Language.Name).X, ImGui.CalcTextSize(maxLengthName).X);
-        var maxHomeWorldWidth = Math.Max(ImGui.CalcTextSize(Language.Homeworld).X, ImGui.CalcTextSize(maxLengthName).X);
-        var maxFreeCompanyWidth = Math.Max(ImGui.CalcTextSize(Language.FreeCompany).X, ImGui.CalcTextSize(maxLengthName).X);
-        var maxAppearanceWidth = Math.Max(ImGui.CalcTextSize(Language.Appearance).X, ImGui.CalcTextSize(maxLengthName).X);
-
-        var maxLastSeenWidth = Math.Max(ImGui.CalcTextSize(Language.LastSeen).X, ImGui.CalcTextSize(maxLengthName).X);
-        var maxSeenCountWidth = Math.Max(ImGui.CalcTextSize(Language.SeenCount).X, ImGui.CalcTextSize(maxLengthName).X);
-        var maxLastLocationWidth = Math.Max(ImGui.CalcTextSize(Language.LastLocation).X, ImGui.CalcTextSize(maxLengthName).X);
-
-        var maxFirstSeenWidth = Math.Max(ImGui.CalcTextSize(Language.FirstSeen).X, ImGui.CalcTextSize(maxLengthName).X);
-
-        var maxOffset0Width = Math.Max(maxNameWidth, Math.Max(maxHomeWorldWidth, Math.Max(maxFreeCompanyWidth, maxAppearanceWidth)));
-        var maxOffset1Width = Math.Max(maxLastSeenWidth, Math.Max(maxSeenCountWidth, maxLastLocationWidth));
-        var maxOffset2Width = maxFirstSeenWidth;
-
-        offsets[0] = maxOffset0Width + (30f * ImGuiHelpers.GlobalScale);
-        offsets[1] = offsets[0] + maxOffset1Width + (60f * ImGuiHelpers.GlobalScale);
-        offsets[2] = offsets[1] + maxOffset2Width + (60f * ImGuiHelpers.GlobalScale);
-
-        CurrentOffsets = offsets;
     }
 
     public override void Draw()
@@ -62,114 +36,98 @@ public class PlayerSummaryComponent : ViewComponent
         if (player == null)
             return;
 
-        if (IsLanguageChanged)
-        {
-            CalcSize();
-            IsLanguageChanged = false;
-        }
-
         using var child = ImRaii.Child("###PlayerSummaryPlayer", new Vector2(-1, 0), false);
         if (!child.Success)
             return;
 
         if (player.IsYourCharacter)
-        {
             DrawCharacterSummary(player);
-            return;
-        }
+        else
+            DrawPlayerSummary(player);
 
-        DrawInfoStatHeadings();
-        DrawName(player);
-        DrawFirstSeen(player);
-        DrawHomeworld(player);
-        DrawLastSeen(player);
-        DrawFreeCompany(player);
-        DrawLastLocation(player);
-        DrawAppearance(player);
-        DrawSeenCount(player);
         DrawClassBreakdown(player);
     }
 
-    private void DrawCharacterSummary(PlayerView player)
+    private static void DrawCharacterSummary(PlayerView player)
     {
+        List<InfoRow> info =
+        [
+            new(Language.Name, player.Name),
+            new(Language.Homeworld, player.HomeWorld),
+            new(Language.FreeCompany, player.FreeCompany),
+        ];
+        var columns = LayOut(info, []);
         PanelText.Heading(Language.PlayerInfo);
-        DrawInfoRow(Language.Name, player.Name);
-        DrawInfoRow(Language.Homeworld, player.HomeWorld);
-        DrawInfoRow(Language.FreeCompany, player.FreeCompany);
-        DrawClassBreakdown(player);
+        foreach (var row in info)
+            DrawLine(row, null, columns);
     }
 
-    private void DrawInfoRow(string label, string value)
+    private static void DrawPlayerSummary(PlayerView player)
     {
-        ImGui.TextUnformatted(label);
-        LineLayout.SameLineAt(CurrentOffsets[0]);
-        ImGui.TextUnformatted(value);
+        List<InfoRow> info =
+        [
+            new(Language.Name, player.Name, PreviousText(Language.PreviouslyKnownAs, player.PreviousNames)),
+            new(Language.Homeworld, player.HomeWorld, PreviousText(Language.PreviouslyOn, player.PreviousWorlds)),
+            new(Language.FreeCompany, player.FreeCompany),
+            new(Language.Appearance, player.Appearance),
+        ];
+        List<InfoRow> stats =
+        [
+            new(Language.FirstSeen, player.FirstSeen),
+            new(Language.LastSeen, player.LastSeen),
+            new(Language.LastLocation, player.LastLocation),
+            new(Language.SeenCount, player.SeenCount),
+        ];
+        var columns = LayOut(info, stats);
+        DrawHeadings(columns);
+        for (var index = 0; index < info.Count; index++)
+            DrawLine(info[index], stats[index], columns);
     }
 
-    private void DrawAppearance(PlayerView player)
+    private static string? PreviousText(string format, string? previous) =>
+        string.IsNullOrEmpty(previous) ? null : string.Format(format, previous);
+
+    private static Columns LayOut(List<InfoRow> info, List<InfoRow> stats)
     {
-        ImGui.TextUnformatted(Language.Appearance);
-        LineLayout.SameLineAt(CurrentOffsets[0]);
-        ImGui.TextUnformatted(player.Appearance);
+        var infoValueX = MaxWidth(info, row => PanelText.HeadingWidth(row.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
+        var statsLabelX = infoValueX + MaxWidth(info, row => DefaultTagLabel.TextWidth(row.Value)) + (ColumnGap * ImGuiHelpers.GlobalScale);
+        var statsValueX = statsLabelX + MaxWidth(stats, row => PanelText.HeadingWidth(row.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
+        return new Columns(infoValueX, statsLabelX, statsValueX);
     }
 
-    private void DrawSeenCount(PlayerView player)
+    private static float MaxWidth(List<InfoRow> rows, Func<InfoRow, float> width) => rows.Count == 0 ? 0f : rows.Max(width);
+
+    private static void DrawHeadings(Columns columns)
     {
-        LineLayout.SameLineAt(CurrentOffsets[1]);
-        ImGui.TextUnformatted(Language.SeenCount);
-        LineLayout.SameLineAt(CurrentOffsets[2]);
-        ImGui.TextUnformatted(player.SeenCount);
+        var left = ImGui.GetCursorPosX();
+        PanelText.Heading(Language.PlayerInfo);
+        ImGui.SameLine();
+        ImGui.SetCursorPosX(left + columns.StatsLabelX);
+        PanelText.Heading(Language.PlayerStats);
     }
 
-    private void DrawLastLocation(PlayerView player)
+    private static void DrawLine(InfoRow info, InfoRow? stats, Columns columns)
     {
-        LineLayout.SameLineAt(CurrentOffsets[1]);
-        ImGui.TextUnformatted(Language.LastLocation);
-        LineLayout.SameLineAt(CurrentOffsets[2]);
-        ImGui.TextUnformatted(player.LastLocation);
+        var left = ImGui.GetCursorPosX();
+        var top = ImGui.GetCursorPosY();
+        DrawCell(info, new Vector2(left, top), left + columns.InfoValueX);
+        if (stats is not { } statsRow)
+            return;
+
+        ImGui.SameLine();
+        DrawCell(statsRow, new Vector2(left + columns.StatsLabelX, top), left + columns.StatsValueX);
     }
 
-    private void DrawFreeCompany(PlayerView player)
+    private static void DrawCell(InfoRow row, Vector2 labelPos, float valueX)
     {
-        ImGui.TextUnformatted(Language.FreeCompany);
-        LineLayout.SameLineAt(CurrentOffsets[0]);
-        ImGui.TextUnformatted(player.FreeCompany);
-    }
-
-    private void DrawLastSeen(PlayerView player)
-    {
-        ImGui.TextUnformatted(Language.LastSeen);
-        LineLayout.SameLineAt(CurrentOffsets[2]);
-        ImGui.TextUnformatted(player.LastSeen);
-    }
-
-    private void DrawHomeworld(PlayerView player)
-    {
-        ImGui.TextUnformatted(Language.Homeworld);
-        LineLayout.SameLineAt(CurrentOffsets[0]);
-        ImGui.TextUnformatted(player.HomeWorld);
-        if (!string.IsNullOrEmpty(player.PreviousWorlds))
-            Gw.Tooltip(string.Format(Language.PreviouslyOn, player.PreviousWorlds));
-
-        LineLayout.SameLineAt(CurrentOffsets[1]);
-    }
-
-    private void DrawFirstSeen(PlayerView player)
-    {
-        ImGui.TextUnformatted(Language.FirstSeen);
-        LineLayout.SameLineAt(CurrentOffsets[2]);
-        ImGui.TextUnformatted(player.FirstSeen);
-    }
-
-    private void DrawName(PlayerView player)
-    {
-        ImGui.TextUnformatted(Language.Name);
-        LineLayout.SameLineAt(CurrentOffsets[0]);
-        ImGui.TextUnformatted(player.Name);
-        if (!string.IsNullOrEmpty(player.PreviousNames))
-            Gw.Tooltip(string.Format(Language.PreviouslyKnownAs, player.PreviousNames));
-
-        LineLayout.SameLineAt(CurrentOffsets[1]);
+        var rowHeight = PanelText.LargeRowHeight();
+        ImGui.SetCursorPos(labelPos with { Y = labelPos.Y + ((rowHeight - PanelText.HeadingHeight()) / 2f) });
+        PanelText.Heading(row.Label);
+        ImGui.SameLine();
+        ImGui.SetCursorPos(new Vector2(valueX, labelPos.Y));
+        DefaultTagLabel.Text(row.Value, null, rowHeight);
+        if (row.Tooltip is { } tooltip)
+            Gw.Tooltip(tooltip);
     }
 
     private static void DrawClassBreakdown(PlayerView player)
@@ -180,12 +138,4 @@ public class PlayerSummaryComponent : ViewComponent
             .SelectMany(encounter => encounter.AllJobIds)
             .Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));
     }
-
-    private void DrawInfoStatHeadings()
-    {
-        PanelText.Heading(Language.PlayerInfo);
-        LineLayout.SameLineAt(CurrentOffsets[1]);
-        PanelText.Heading(Language.PlayerStats);
-    }
-
 }

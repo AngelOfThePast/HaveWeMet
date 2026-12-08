@@ -343,7 +343,7 @@ public class EncounterPageComponent
         DrawParticipants();
     }
 
-    private static void LabelRow(string label, string value, Vector4? color = null) => PanelText.LabelValue(label, value, color, large: true);
+    private static void LabelRow(string label, string value, Vector4? color = null) => PanelText.LabelValue(label, value, color);
 
     private void DrawYourCharacter()
     {
