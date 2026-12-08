@@ -50,24 +50,11 @@ public static class PanelText
 
     public static void LargeRowSpace() => ImGui.Dummy(new Vector2(0f, LargeRowHeight()));
 
-    public static void LabelValue(string label, string value, Vector4? color = null, bool large = false)
+    public static void LabelValue(string label, string value, Vector4? color = null)
     {
-        if (large)
-        {
-            var rowHeight = LargeRowHeight();
-            LabelCenteredOn(label, rowHeight);
-            DefaultTagLabel.Text(value, color, rowHeight);
-            ScrollCanvas.RequireLastItem();
-            return;
-        }
-
-        var top = ImGui.GetCursorPosY();
-        Label(label);
-        ImGui.SetCursorPosY(top + ((HeadingHeight() - ImGui.GetTextLineHeight()) / 2f));
-        if (color is { } valueColor)
-            Helper.TextColored(valueColor, value);
-        else
-            ImGui.TextUnformatted(value);
+        var rowHeight = LargeRowHeight();
+        LabelCenteredOn(label, rowHeight);
+        DefaultTagLabel.Text(value, color, rowHeight);
         ScrollCanvas.RequireLastItem();
     }
 }
