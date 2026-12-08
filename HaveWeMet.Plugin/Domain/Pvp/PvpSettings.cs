@@ -4,7 +4,7 @@ using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
 
-public readonly record struct PvpTrackingSettings(PvpTracking Tracking, bool ShowKda, bool ShowMatchResult, bool ShowMatchStatistics, IReadOnlyList<int> DefaultGroupIds, GroupSource DefaultGroupSource)
+public readonly record struct PvpTrackingSettings(PvpTracking Tracking, bool ShowKda, bool ShowMatchResult, bool ShowMatchStatistics, bool ShowMedals, IReadOnlyList<int> DefaultGroupIds, GroupSource DefaultGroupSource)
 {
     public bool SavesPlayers => Tracking != PvpTracking.DontTrack;
 }
@@ -16,7 +16,7 @@ public static class PvpSettings
     public static bool SplitsModesByMap => Config.SplitModesByMap;
 
     public static PvpTrackingSettings Defaults() =>
-        new(Config.Tracking, Config.ShowKda, Config.ShowMatchResult, Config.ShowMatchStatistics, Config.DefaultGroupIds, GroupSource.PvpDefault);
+        new(Config.Tracking, Config.ShowKda, Config.ShowMatchResult, Config.ShowMatchStatistics, Config.ShowMedals, Config.DefaultGroupIds, GroupSource.PvpDefault);
 
     public static PvpTrackingSettings For(PvpMode? mode) => mode is { } pvpMode ? ForMode(pvpMode) : Defaults();
 
@@ -54,6 +54,7 @@ public static class PvpSettings
             layer.ShowKda ?? defaults.ShowKda,
             layer.ShowMatchResult ?? defaults.ShowMatchResult,
             layer.ShowMatchStatistics ?? defaults.ShowMatchStatistics,
+            layer.ShowMedals ?? defaults.ShowMedals,
             layer.DefaultGroupIds ?? defaults.DefaultGroupIds,
             layer.DefaultGroupIds != null ? GroupSource.PvpModeDefault(mode) : defaults.DefaultGroupSource);
     }
@@ -68,6 +69,8 @@ public static class PvpSettings
             layer.ShowMatchResult = null;
         if (layer.ShowMatchStatistics == inherited.ShowMatchStatistics)
             layer.ShowMatchStatistics = null;
+        if (layer.ShowMedals == inherited.ShowMedals)
+            layer.ShowMedals = null;
         if (layer.DefaultGroupIds != null && layer.DefaultGroupIds.Order().SequenceEqual(inherited.DefaultGroupIds.Order()))
             layer.DefaultGroupIds = null;
     }

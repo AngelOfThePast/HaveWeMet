@@ -79,6 +79,7 @@ public static class PvpStats
         encounter.MiscInt7 = result.TeamScores.GetValueOrDefault(3);
         EncounterService.UpdateEncounter(encounter);
 
+        var markers = PvpMarkers.For(result.Rows);
         foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
         {
             if (RowOf(playerEncounter, result) is not { } row)
@@ -89,6 +90,7 @@ public static class PvpStats
 
             RepositoryContext.PlayerEncounterRepository.SetDeathsAndMisc(playerEncounter.Id, row.Deaths,
                 [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective]);
+            PlayerEncounterService.AddMarkers(playerEncounter, markers[row]);
         }
     }
 

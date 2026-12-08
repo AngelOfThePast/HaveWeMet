@@ -19,6 +19,8 @@ public class PlayerComponent
     private const string RestoreLabel = "Restore Player Defaults";
     private const string RestoreTooltip = "Removes this player's custom settings so they use their group and default settings again.";
     private const int PlayersTabIndex = 0;
+    private const int HighEndTabIndex = 1;
+    private const int RegularTabIndex = 2;
     private const string CharacterTabLabel = "Character";
 
     private readonly IMainPresenter Presenter;
@@ -55,13 +57,14 @@ public class PlayerComponent
         if (player == null)
             return;
 
-        using var child = ImRaii.Child("###ConfigMenuOption_Player", new Vector2(-1, 0), false);
+        using var child = ImRaii.Child("###ConfigMenuOption_Player", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (!child.Success)
             return;
 
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
-        var hasPageFooter = Presenter.CanReturnToEncounter && !IsSettingsTabOpen(player);
+        var dutyFooter = OpenDutyComponent() is { HasFooter: true } duty ? duty : null;
+        var hasPageFooter = (Presenter.CanReturnToEncounter || dutyFooter != null) && !IsSettingsTabOpen(player);
         var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
         {
@@ -69,9 +72,19 @@ public class PlayerComponent
                 DrawTabs(player);
         }
 
-        if (hasPageFooter)
-            DrawReturnToEncounter();
+        if (!hasPageFooter)
+            return;
+
+        var hasReturn = DrawReturnToEncounter();
+        dutyFooter?.DrawFooter(hasReturn);
     }
+
+    private PlayerDutyComponent? OpenDutyComponent() => PlayerTabs.CurrentIndex switch
+    {
+        HighEndTabIndex => HighEndDutyComponent,
+        RegularTabIndex => RegularDutyComponent,
+        _ => null,
+    };
 
     private void DrawTabs(PlayerView player) => PlayerTabs.Draw(BuildTabs(player));
 

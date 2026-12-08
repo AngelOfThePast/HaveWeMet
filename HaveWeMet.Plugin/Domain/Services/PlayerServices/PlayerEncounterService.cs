@@ -163,6 +163,13 @@ public class PlayerEncounterService
             RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, playerEncounter.MarkerIds.Where(markerId => markerId != (uint)marker));
     }
 
+    public static void AddMarkers(PlayerEncounter playerEncounter, IEnumerable<EncounterMarker> markers)
+    {
+        var markerIds = playerEncounter.MarkerIds.Union(markers.Select(marker => (uint)marker)).ToList();
+        if (markerIds.Count != playerEncounter.MarkerIds.Count)
+            RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, markerIds);
+    }
+
     private static void AddMarker(PlayerEncounter playerEncounter, EncounterMarker marker)
     {
         if (!HasMarker(playerEncounter, marker))

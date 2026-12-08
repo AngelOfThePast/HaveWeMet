@@ -56,6 +56,10 @@ public static class DefaultTagCatalog
     private static readonly Vector4 FloorWipeColor = new(0.75f, 0.2f, 0.2f, 1f);
     private static readonly Vector4 RunOngoingColor = new(0.3f, 0.6f, 0.95f, 1f);
     private static readonly Vector4 RunClearedColor = new(0.3f, 0.8f, 0.4f, 1f);
+    private static readonly Vector4 TeamAwardColor = new(0.3f, 0.6f, 0.95f, 1f);
+    private static readonly Vector4 MatchAwardColor = new(0.95f, 0.75f, 0.2f, 1f);
+    private static readonly Vector4 LegendColor = new(0.85f, 0.35f, 0.9f, 1f);
+    private static readonly Vector4 GodColor = new(0.95f, 0.3f, 0.3f, 1f);
     private static readonly Vector4 PhantomJobColor = new(0.55f, 0.4f, 0.85f, 1f);
     private static readonly Vector4 RunAbandonedColor = new(0.55f, 0.55f, 0.6f, 1f);
 
@@ -176,6 +180,21 @@ public static class DefaultTagCatalog
         EncounterMarker.RunOngoing => MarkerTag(marker, "Ongoing", "This deep dungeon run can still be continued.", FontAwesomeIcon.HourglassHalf, RunOngoingColor),
         EncounterMarker.RunCleared => MarkerTag(marker, "Completed", "This deep dungeon run reached the top.", FontAwesomeIcon.Check, RunClearedColor),
         EncounterMarker.RunAbandoned => MarkerTag(marker, "Abandoned", "This deep dungeon run's save was deleted.", FontAwesomeIcon.Ban, RunAbandonedColor),
+        EncounterMarker.Mvp => MarkerTag(marker, "Team MVP", "Best (kills + assists) / deaths on their team.", FontAwesomeIcon.Star, TeamAwardColor),
+        EncounterMarker.MatchMvp => MarkerTag(marker, "Match MVP", "Best (kills + assists) / deaths in the match.", FontAwesomeIcon.Crown, MatchAwardColor),
+        EncounterMarker.PvpLegend => MarkerTag(marker, "PvP Legend", "Match MVP without dying.", FontAwesomeIcon.Trophy, LegendColor),
+        EncounterMarker.PvpGod => MarkerTag(marker, "PvP God", "Most kills + assists in the match without dying.", FontAwesomeIcon.Bolt, GodColor),
+        EncounterMarker.BattleMedic => MarkerTag(marker, "Battle Medic", "Most HP restored on their team.", FontAwesomeIcon.Medkit, TeamAwardColor),
+        EncounterMarker.TopBattleMedic => MarkerTag(marker, "Top Battle Medic", "Most HP restored in the match.", FontAwesomeIcon.Heartbeat, MatchAwardColor),
+        EncounterMarker.GuardianAngel => MarkerTag(marker, "Guardian Angel", "Most HP restored in the match without dying.", FontAwesomeIcon.Dove, LegendColor),
+        EncounterMarker.Sturdy => MarkerTag(marker, "Sturdy", "Most damage taken per death on their team.", FontAwesomeIcon.ShieldAlt, TeamAwardColor),
+        EncounterMarker.Invincible => MarkerTag(marker, "Invincible", "Most damage taken per death in the match.", FontAwesomeIcon.Shield, MatchAwardColor),
+        EncounterMarker.Unkillable => MarkerTag(marker, "Unkillable", "Most damage taken on their team without dying.", FontAwesomeIcon.Dumbbell, TeamAwardColor),
+        EncounterMarker.Killer => MarkerTag(marker, "Killer", "Most kills on their team.", FontAwesomeIcon.Crosshairs, TeamAwardColor),
+        EncounterMarker.TopKiller => MarkerTag(marker, "Top Killer", "Most kills in the match.", FontAwesomeIcon.FistRaised, MatchAwardColor),
+        EncounterMarker.Assistant => MarkerTag(marker, "Assistant", "Most assists on their team.", FontAwesomeIcon.HandsHelping, TeamAwardColor),
+        EncounterMarker.TopAssistant => MarkerTag(marker, "Top Assistant", "Most assists in the match.", FontAwesomeIcon.Handshake, MatchAwardColor),
+        EncounterMarker.ObjectiveLeader => MarkerTag(marker, "Objective Leader", "Best at the map's objective on their team, such as time on the crystal or occupations.", FontAwesomeIcon.Flag, TeamAwardColor),
         _ => null,
     };
 

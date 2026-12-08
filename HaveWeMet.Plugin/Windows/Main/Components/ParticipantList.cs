@@ -41,6 +41,7 @@ public static class ParticipantList
     private const float MarkerLabelGap = 24f;
     private const float NameOffset = 2f;
     private const string MarkersHeading = "Markers";
+    private const string MedalsHeading = "Medals";
 
     public static List<Participant> Sort(IEnumerable<Participant> participants) =>
         participants
@@ -141,7 +142,7 @@ public static class ParticipantList
         var top = rowStart.Y + participant.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
         var labelTop = top + ((DefaultTagLabel.RowHeight - PanelText.HeadingHeight()) / 2f);
         ImGui.SetCursorPos(new Vector2(rowStart.X + ((lead + MarkerIndent) * ImGuiHelpers.GlobalScale), labelTop));
-        PanelText.Heading(MarkersHeading);
+        PanelText.Heading(participant.Team.HasValue ? MedalsHeading : MarkersHeading);
         ImGui.SameLine(0f, MarkerLabelGap * ImGuiHelpers.GlobalScale);
         ImGui.SetCursorPosY(top);
         DefaultTagLabel.Markers(participant.MarkerIds);

@@ -8,7 +8,8 @@ public class PvpSettingsLayer
     public bool? ShowKda { get; set; }
     public bool? ShowMatchResult { get; set; }
     public bool? ShowMatchStatistics { get; set; }
+    public bool? ShowMedals { get; set; }
     public List<int>? DefaultGroupIds { get; set; }
 
-    public bool IsEmpty => Tracking == null && ShowKda == null && ShowMatchResult == null && ShowMatchStatistics == null && DefaultGroupIds == null;
+    public bool IsEmpty => Tracking == null && ShowKda == null && ShowMatchResult == null && ShowMatchStatistics == null && ShowMedals == null && DefaultGroupIds == null;
 }
