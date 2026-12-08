@@ -98,11 +98,15 @@ public static class DefaultTagLabel
 
     public static void Markers(IReadOnlyList<uint> markerIds)
     {
+        var top = ImGui.GetCursorPosY();
         var isFirst = true;
         foreach (var tag in VisibleMarkers(markerIds))
         {
             if (!isFirst)
+            {
                 ImGui.SameLine();
+                ImGui.SetCursorPosY(top);
+            }
 
             TagPill.DrawStatic(tag);
             isFirst = false;
@@ -142,7 +146,10 @@ public static class DefaultTagLabel
     {
         var heading = label ?? fallbackName;
         var width = tag == null ? PanelText.HeadingWidth(heading) : TagPill.Width(tag, PillSize.Heading, label);
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ((ImGui.GetContentRegionAvail().X - width) / 2f));
+        var left = ImGui.GetCursorPosX();
+        var centered = left + Math.Max(0f, (ScrollCanvas.VisibleWidth() - left - width) / 2f);
+        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(centered, width));
+        ScrollCanvas.RequireFrom(left, width);
 
         if (tag == null)
             PanelText.Heading(heading);
@@ -158,16 +165,18 @@ public static class DefaultTagLabel
         return clicked;
     }
 
-    public static void Text(string text, Vector4? color = null)
+    public static void Text(string text, Vector4? color = null) => Text(text, color, RowHeight);
+
+    public static void Text(string text, Vector4? color, float rowHeight)
     {
         using var font = Plugin.Fonts.RowText.Push();
-        DrawAt(text, color, TextCentering.TopForCentredCapitals(RowHeight));
+        DrawAt(text, color, TextCentering.TopForCentredCapitals(rowHeight), rowHeight);
     }
 
     public static void Icon(string iconText, Vector4 color)
     {
         using var font = ImRaii.PushFont(UiBuilder.IconFont);
-        DrawAt(iconText, color, (RowHeight - ImGui.CalcTextSize(iconText).Y) / 2f);
+        DrawAt(iconText, color, (RowHeight - ImGui.CalcTextSize(iconText).Y) / 2f, RowHeight);
     }
 
     public static void TextCenteredUnder(string heading, string text)
@@ -182,12 +191,12 @@ public static class DefaultTagLabel
         return ImGui.CalcTextSize(text).X;
     }
 
-    private static void DrawAt(string text, Vector4? color, float top)
+    private static void DrawAt(string text, Vector4? color, float top, float rowHeight)
     {
         var min = ImGui.GetCursorScreenPos();
         var textColor = color.HasValue ? ImGui.GetColorU32(color.Value) : ImGui.GetColorU32(ImGuiCol.Text);
         ImGui.GetWindowDrawList().AddText(min + new Vector2(0, top), textColor, text);
-        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(text).X, RowHeight));
+        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(text).X, rowHeight));
     }
 
     private static Tag? VisibleTag(TagType type, uint gameId)

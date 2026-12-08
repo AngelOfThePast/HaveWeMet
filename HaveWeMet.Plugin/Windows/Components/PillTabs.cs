@@ -12,6 +12,7 @@ public readonly record struct PillTab(string Label, Action Content);
 public class PillTabs(string id)
 {
     private const float SpacingBelow = 4f;
+    private const float SegmentPadding = 32f;
 
     private int SelectedIndex;
 
@@ -34,11 +35,19 @@ public class PillTabs(string id)
         tabs[SelectedIndex].Content();
     }
 
+    private static float MinWidth(IReadOnlyList<string> labels) =>
+        labels.Sum(label => ImGui.CalcTextSize(label).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
+
     private void DrawPills(IReadOnlyList<PillTab> tabs)
     {
         var labels = tabs.Select(tab => tab.Label).ToArray();
         ImGui.PushID(id);
-        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
+        var minWidth = MinWidth(labels);
+        var start = ImGui.GetCursorPosX();
+        var width = Math.Max(minWidth, ScrollCanvas.VisibleWidth() - start);
+        ScrollCanvas.RequireFrom(start, minWidth);
+        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(start, width));
+        ImGui.SetNextItemWidth(width);
         GlassControls.Segmented(ref SelectedIndex, labels);
 
         ImGui.PopID();

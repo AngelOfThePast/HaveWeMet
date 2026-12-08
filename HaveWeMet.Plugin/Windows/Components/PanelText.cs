@@ -8,7 +8,8 @@ namespace HaveWeMet.Windows.Components;
 public static class PanelText
 {
     private const float SectionSpacing = 2.8f;
-    private const float LabelValueOffset = 125f;
+    private const float LabelValueOffset = 145f;
+    private const float LargeRowShare = 1.2f;
 
     public static void SectionBreak() => ImGuiHelpers.ScaledDummy(SectionSpacing);
 
@@ -28,7 +29,7 @@ public static class PanelText
     public static void Label(string label)
     {
         Heading(label);
-        ImGuiHelpers.ScaledRelativeSameLine(LabelValueOffset);
+        LineLayout.SameLineAt(LabelValueOffset);
     }
 
     public static void LabelCenteredOn(string label, float rowHeight)
@@ -39,14 +40,27 @@ public static class PanelText
         ImGui.SetCursorPosY(top);
     }
 
-    private static float HeadingHeight()
+    public static float HeadingHeight()
     {
         using var font = Plugin.Fonts.RowText.Push();
         return ImGui.GetTextLineHeight();
     }
 
-    public static void LabelValue(string label, string value, Vector4? color = null)
+    public static float LargeRowHeight() => HeadingHeight() * LargeRowShare;
+
+    public static void LargeRowSpace() => ImGui.Dummy(new Vector2(0f, LargeRowHeight()));
+
+    public static void LabelValue(string label, string value, Vector4? color = null, bool large = false)
     {
+        if (large)
+        {
+            var rowHeight = LargeRowHeight();
+            LabelCenteredOn(label, rowHeight);
+            DefaultTagLabel.Text(value, color, rowHeight);
+            ScrollCanvas.RequireLastItem();
+            return;
+        }
+
         var top = ImGui.GetCursorPosY();
         Label(label);
         ImGui.SetCursorPosY(top + ((HeadingHeight() - ImGui.GetTextLineHeight()) / 2f));
@@ -54,5 +68,6 @@ public static class PanelText
             Helper.TextColored(valueColor, value);
         else
             ImGui.TextUnformatted(value);
+        ScrollCanvas.RequireLastItem();
     }
 }
