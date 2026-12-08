@@ -177,7 +177,8 @@ public class PlayerSummaryComponent : ViewComponent
         ClassBreakdown.Draw(player.Encounters
             .Where(encounter => !DutyCategories.IsFieldOpVisit(encounter.TerritoryTypeId))
             .Concat(player.FieldOpRaids)
-            .SelectMany(encounter => encounter.AllJobIds));
+            .SelectMany(encounter => encounter.AllJobIds)
+            .Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));
     }
 
     private void DrawInfoStatHeadings()

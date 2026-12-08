@@ -185,45 +185,47 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
-    public List<(int PlayerId, List<uint> JobIds, long Started)> GetPlayerJobsInEvents(EncounterEventType type)
+    public List<EventJobs<int>> GetPlayerJobsInEvents(IReadOnlyCollection<EncounterEventType> types, int? playerId = null)
     {
         const string sql = @"
-            SELECT encounter_event_players.player_id, encounter_event_players.job_id, encounter_event_players.job_ids, encounter_events.started
+            SELECT encounter_event_players.player_id, encounter_events.encounter_id, encounter_event_players.job_id, encounter_event_players.job_ids, encounter_events.started
             FROM encounter_event_players
             JOIN encounter_events ON encounter_events.id = encounter_event_players.event_id
-            WHERE encounter_events.event_type = @event_type";
+            WHERE encounter_events.event_type IN @event_types AND (@player_id IS NULL OR encounter_event_players.player_id = @player_id)";
         try
         {
-            return Connection.Query<(int PlayerId, uint JobId, string JobIds, long Started)>(sql, new { event_type = (int)type })
-                .Select(row => (row.PlayerId, new EncounterEventPlayer(row.PlayerId, row.JobId, null, IdListFormat.Parse(row.JobIds), []).AllJobIds.ToList(), row.Started))
+            return Connection.Query<(int PlayerId, int EncounterId, uint JobId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), player_id = playerId })
+                .Select(row => new EventJobs<int>(row.PlayerId, row.EncounterId, new EncounterEventPlayer(row.PlayerId, row.JobId, null, IdListFormat.Parse(row.JobIds), []).AllJobIds.ToList(), row.Started))
                 .ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get player jobs in {type} events.");
+            Plugin.PluginLog.Error(ex, $"Failed to get player jobs in {string.Join(", ", types)} events.");
             return [];
         }
     }
 
-    public List<(ulong ContentId, List<uint> JobIds, long Started)> GetYourJobsInEvents(EncounterEventType type)
+    public List<EventJobs<ulong>> GetYourJobsInEvents(IReadOnlyCollection<EncounterEventType> types, ulong? contentId = null)
     {
         const string sql = @"
-            SELECT encounters.your_content_id, encounter_events.your_job_ids, encounter_events.started
+            SELECT encounters.your_content_id, encounter_events.encounter_id, encounter_events.your_job_ids, encounter_events.started
             FROM encounter_events
             JOIN encounters ON encounters.id = encounter_events.encounter_id
-            WHERE encounter_events.event_type = @event_type AND encounters.your_content_id IS NOT NULL";
+            WHERE encounter_events.event_type IN @event_types AND encounters.your_content_id IS NOT NULL AND (@content_id IS NULL OR encounters.your_content_id = @content_id)";
         try
         {
-            return Connection.Query<(long ContentId, string JobIds, long Started)>(sql, new { event_type = (int)type })
-                .Select(row => ((ulong)row.ContentId, IdListFormat.Parse(row.JobIds), row.Started))
+            return Connection.Query<(long ContentId, int EncounterId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), content_id = (long?)contentId })
+                .Select(row => new EventJobs<ulong>((ulong)row.ContentId, row.EncounterId, IdListFormat.Parse(row.JobIds), row.Started))
                 .ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get your jobs in {type} events.");
+            Plugin.PluginLog.Error(ex, $"Failed to get your jobs in {string.Join(", ", types)} events.");
             return [];
         }
     }
+
+    private static List<int> EventTypeIds(IReadOnlyCollection<EncounterEventType> types) => types.Select(type => (int)type).ToList();
 
     public List<(EncounterEventType Type, uint GameId)> GetEventKeys()
     {

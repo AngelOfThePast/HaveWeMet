@@ -12,17 +12,21 @@ public static class EncounterTallyService
     {
         var rowsByPlayer = RepositoryContext.PlayerEncounterRepository.GetEncounterTallies().ToLookup(row => row.player_id);
         var rowsByCharacter = EncounterService.GetCharacterDutyRows().ToLookup(row => (ulong)row.content_id);
-        var raidsByPlayer = RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(EncounterEventType.FieldOpRaid).ToLookup(raid => raid.PlayerId);
-        var raidsByCharacter = RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(EncounterEventType.FieldOpRaid).ToLookup(raid => raid.ContentId);
+        var raidsByPlayer = RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.RaidTypes).ToLookup(raid => raid.Owner);
+        var raidsByCharacter = RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.RaidTypes).ToLookup(raid => raid.Owner);
+        var visitEventsByPlayer = RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes).ToLookup(visitEvent => visitEvent.Owner);
+        var visitEventsByCharacter = RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes).ToLookup(visitEvent => visitEvent.Owner);
         foreach (var player in players)
         {
             player.EncounterTallies = Build(rowsByPlayer[player.Id]);
-            AddRaids(player.EncounterTallies, raidsByPlayer[player.Id].Select(raid => (raid.JobIds, raid.Started)));
+            AddJobLists(player.EncounterTallies, FieldOpEvents.EachRaid(raidsByPlayer[player.Id]));
+            AddJobLists(player.EncounterTallies, FieldOpEvents.EachVisit(visitEventsByPlayer[player.Id]));
             if (player.ContentId == 0)
                 continue;
 
             AddCharacterRows(player.EncounterTallies, rowsByCharacter[player.ContentId]);
-            AddRaids(player.EncounterTallies, raidsByCharacter[player.ContentId].Select(raid => (raid.JobIds, raid.Started)));
+            AddJobLists(player.EncounterTallies, FieldOpEvents.EachRaid(raidsByCharacter[player.ContentId]));
+            AddJobLists(player.EncounterTallies, FieldOpEvents.EachVisit(visitEventsByCharacter[player.ContentId]));
         }
     }
 
@@ -32,9 +36,9 @@ public static class EncounterTallyService
     public static void RecordRaid(Player player, uint jobId, long seenAt) =>
         AddJobTo(player.EncounterTallies.Jobs, jobId, 1, seenAt);
 
-    private static void AddRaids(EncounterTallies tallies, IEnumerable<(List<uint> JobIds, long Started)> raids)
+    private static void AddJobLists(EncounterTallies tallies, IEnumerable<(List<uint> JobIds, long Started)> jobLists)
     {
-        foreach (var (jobIds, started) in raids)
+        foreach (var (jobIds, started) in jobLists)
             foreach (var jobId in jobIds)
                 AddJobTo(tallies.Jobs, jobId, 1, started);
     }
