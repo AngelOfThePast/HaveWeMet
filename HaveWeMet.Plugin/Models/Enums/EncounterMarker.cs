@@ -21,6 +21,6 @@ public enum EncounterMarker : uint
     TopAssistant = 17,
     ObjectiveLeader = 18,
     PvpGod = 19,
-    Unkillable = 20,
+    Immortal = 20,
     GuardianAngel = 21,
 }
