@@ -13,6 +13,7 @@ public sealed class ScrollCanvas(string id)
     private float RequiredWidth;
     private float PendingWidth;
     private bool HadVerticalScrollbar;
+    private float ViewCorrection;
     private float ScrollX;
     private float ViewWidth;
     private readonly List<float> BlockWidths = [];
@@ -91,7 +92,9 @@ public sealed class ScrollCanvas(string id)
 
     public void Draw(Vector2 size, Action content)
     {
-        var visibleWidth = (size.X > 0f ? size.X : ImGui.GetContentRegionAvail().X) - (HadVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0f);
+        var visibleWidth = (size.X > 0f ? size.X : ImGui.GetContentRegionAvail().X) - (HadVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0f) - ViewCorrection;
+        var fits = RequiredWidth <= visibleWidth;
+        var usedVerticalScrollbar = HadVerticalScrollbar;
         ImGui.SetNextWindowContentSize(new Vector2(Math.Max(visibleWidth, RequiredWidth), 0f));
         using var child = ImRaii.Child(id, size, false, ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
@@ -113,5 +116,7 @@ public sealed class ScrollCanvas(string id)
 
         RequiredWidth = PendingWidth;
         HadVerticalScrollbar = ImGui.GetScrollMaxY() > 0f;
+        if (fits && usedVerticalScrollbar == HadVerticalScrollbar)
+            ViewCorrection = Math.Min(ViewCorrection + ImGui.GetScrollMaxX(), ImGui.GetStyle().ScrollbarSize);
     }
 }

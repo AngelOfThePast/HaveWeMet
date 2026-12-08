@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using HaveWeMet.Models;
+
+namespace HaveWeMet.Domain;
+
+public static class PvpRecord
+{
+    public const string FrontlineAddon = "FrontlineRecord";
+    public const string CrystallineConflictAddon = "MKSRecord";
+    public static readonly string[] AddonNames = [FrontlineAddon, CrystallineConflictAddon];
+
+    private const int PlayerCountIndex = 23;
+    private const int FirstPlayerIndex = 24;
+    private const int ValuesPerPlayer = 20;
+    private const int MaxPlayers = 72;
+    private const int RowsEnd = FirstPlayerIndex + (MaxPlayers * ValuesPerPlayer);
+    private const int TeamOffset = 0;
+    private const int NameOffset = 1;
+    private const int JobIconOffset = 2;
+    private const int WorldOffset = 3;
+    private const int KillsOffset = 4;
+    private const int DeathsOffset = 5;
+    private const int DamageDealtOffset = 7;
+    private const int DamageTakenOffset = 8;
+    private const int HpRestoredOffset = 9;
+    private const int CrystalTimeOffset = 11;
+    private const int OccupationsOffset = 15;
+    private const int AssistsOffset = 16;
+    private const uint JobIconBase = 62100;
+    private const int FirstTeam = 1;
+    private const int FrontlineTeams = 3;
+    private const int CrystallineConflictTeams = 2;
+    private const int TeamResultsAfterRows = 77;
+    private const int FrontlineScoresAfterRows = 80;
+    private const int WinningPlace = 0;
+    private const char ScoreSeparator = '/';
+    private const char TimeSeparator = ':';
+    private const char PercentSign = '%';
+    private const int SecondsPerMinute = 60;
+    private const char FirstGlyph = (char)0xE000;
+    private const char LastGlyph = (char)0xF8FF;
+
+    public static PvpResult? Parse(string addonName, IReadOnlyList<AddonValue> values)
+    {
+        if (values.Count <= RowsEnd + FrontlineScoresAfterRows + FrontlineTeams || values[PlayerCountIndex].Number == 0)
+            return null;
+
+        return addonName switch
+        {
+            FrontlineAddon => ParseFrontline(values),
+            CrystallineConflictAddon => ParseCrystallineConflict(values),
+            _ => null,
+        };
+    }
+
+    private static PvpResult ParseFrontline(IReadOnlyList<AddonValue> values)
+    {
+        var rows = ReadRows(values, start => Number(values, start + OccupationsOffset));
+        var teams = Enumerable.Range(0, FrontlineTeams).ToList();
+        var winner = teams.First(team => values[RowsEnd + TeamResultsAfterRows + team].Number == WinningPlace) + FirstTeam;
+        var scores = teams.ToDictionary(team => team + FirstTeam, team => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + team].Text));
+        return new PvpResult(PvpMode.Frontline, winner, scores, rows);
+    }
+
+    private static PvpResult ParseCrystallineConflict(IReadOnlyList<AddonValue> values)
+    {
+        var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text));
+        var scores = Enumerable.Range(0, CrystallineConflictTeams)
+            .ToDictionary(team => team + FirstTeam, team => Progress(values[RowsEnd + TeamResultsAfterRows + team].Text));
+        var winner = scores.MaxBy(score => score.Value).Key;
+        return new PvpResult(PvpMode.CrystallineConflict, winner, scores, rows);
+    }
+
+    private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective) =>
+        Enumerable.Range(0, (int)values[PlayerCountIndex].Number)
+            .Select(row => ReadRow(values, FirstPlayerIndex + (row * ValuesPerPlayer), objective))
+            .ToList();
+
+    private static PvpResultRow ReadRow(IReadOnlyList<AddonValue> values, int start, Func<int, int> objective) =>
+        new(WithoutGlyphs(values[start + NameOffset].Text), Sheets.GetWorldIdByName(WithoutGlyphs(values[start + WorldOffset].Text)), values[start + JobIconOffset].Number - JobIconBase,
+            Number(values, start + TeamOffset) + FirstTeam, Number(values, start + KillsOffset), Number(values, start + DeathsOffset), Number(values, start + AssistsOffset),
+            Number(values, start + DamageDealtOffset), Number(values, start + DamageTakenOffset), Number(values, start + HpRestoredOffset), objective(start));
+
+    private static int Number(IReadOnlyList<AddonValue> values, int index) => (int)values[index].Number;
+
+    private static int FrontlineScore(string text) => int.TryParse(text.Split(ScoreSeparator)[0], out var score) ? score : 0;
+
+    private static int Progress(string text) =>
+        decimal.TryParse(text.TrimEnd(PercentSign), NumberStyles.Number, CultureInfo.InvariantCulture, out var percent) ? (int)(percent * PvpTeams.ProgressScale) : 0;
+
+    private static int Seconds(string text) =>
+        text.Split(TimeSeparator) is [var minutes, var seconds] && int.TryParse(minutes, out var wholeMinutes) && int.TryParse(seconds, out var wholeSeconds)
+            ? (wholeMinutes * SecondsPerMinute) + wholeSeconds
+            : 0;
+
+    private static string WithoutGlyphs(string text) => new(text.Where(character => character is < FirstGlyph or > LastGlyph).ToArray());
+}

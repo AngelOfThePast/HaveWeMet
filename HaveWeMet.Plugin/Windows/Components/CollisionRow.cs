@@ -34,7 +34,10 @@ public static class CollisionRow
     private static void DrawRight(RightPiece right, float minLeft)
     {
         ScrollCanvas.Require(minLeft + right.Width);
-        var naturalLeft = Math.Max(minLeft, (ScrollCanvas.VisibleWidth() * right.AnchorShare) - right.LeftReach);
+        var naturalLeft = Math.Max(minLeft, AnchoredLeft(right, ScrollCanvas.VisibleWidth()));
         right.DrawAt(ScrollCanvas.StickyLeft(naturalLeft, right.Width) + right.LeftReach);
     }
+
+    private static float AnchoredLeft(RightPiece right, float visibleWidth) =>
+        Math.Min((visibleWidth * right.AnchorShare) - right.LeftReach, visibleWidth - right.Width);
 }

@@ -3,7 +3,7 @@ using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
 
-public sealed record PvpResult(PvpMode Mode, int YourTeam, int WinningTeam, Dictionary<int, int> TeamScores, List<PvpResultRow> Rows);
+public sealed record PvpResult(PvpMode Mode, int WinningTeam, Dictionary<int, int> TeamScores, List<PvpResultRow> Rows);
 
 public sealed record PvpResultRow(string Name, uint WorldId, uint JobId, int Team, int Kills, int Deaths, int Assists, int DamageDealt, int DamageTaken, int HpRestored, int Objective);
 

@@ -6,7 +6,7 @@ namespace HaveWeMet.Windows.Components;
 
 public static class PlayerNameText
 {
-    public const float ListOffset = -10f;
+    public const float ListOffset = -2f;
     private const float PillRowIconShare = 0.7f;
 
     public static void Draw(Player player, float offset = ListOffset, string? displayName = null)

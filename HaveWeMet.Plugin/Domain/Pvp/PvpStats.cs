@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using HaveWeMet.Extensions;
 using HaveWeMet.Infrastructure;
@@ -10,6 +11,9 @@ namespace HaveWeMet.Domain;
 public static class PvpStats
 {
     private const string OccupationsName = "Occupations";
+    private const string CrystalTimeName = "Time on Crystal";
+    private const string CrystalTimeFormat = @"m\:ss";
+    private const string NumberFormat = "N0";
     private const uint OldBorderlandRuins = 376;
     private const uint BorderlandRuins = 1273;
 
@@ -46,7 +50,13 @@ public static class PvpStats
             ? new PvpStatistics(damageDealt, playerEncounter.MiscInt5 ?? 0, playerEncounter.MiscInt6 ?? 0, playerEncounter.MiscInt7)
             : null;
 
-    public static string? ObjectiveName(uint territoryId) => ObjectiveNames.GetValueOrDefault(territoryId);
+    public static string? ObjectiveName(uint territoryId) =>
+        PvpModes.Of(territoryId) == PvpMode.CrystallineConflict ? CrystalTimeName : ObjectiveNames.GetValueOrDefault(territoryId);
+
+    public static string ObjectiveText(uint territoryId, int value) =>
+        PvpModes.Of(territoryId) == PvpMode.CrystallineConflict
+            ? TimeSpan.FromSeconds(value).ToString(CrystalTimeFormat, CultureInfo.InvariantCulture)
+            : value.ToString(NumberFormat, CultureInfo.CurrentCulture);
 
     public static void Record(Encounter encounter, PvpResult result)
     {
@@ -59,7 +69,7 @@ public static class PvpStats
             encounter.YourDeaths = yourRow.Deaths;
         }
 
-        encounter.MiscInt1 = yourRow?.Team ?? result.YourTeam;
+        encounter.MiscInt1 = yourRow?.Team;
         encounter.MiscInt2 = result.WinningTeam;
         encounter.MiscInt5 = result.TeamScores.GetValueOrDefault(1);
         encounter.MiscInt6 = result.TeamScores.GetValueOrDefault(2);
