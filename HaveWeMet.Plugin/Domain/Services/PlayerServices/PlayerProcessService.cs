@@ -23,7 +23,7 @@ public class PlayerProcessService
     private readonly HashSet<(int PlayerEncounterId, JobPair Pair)> RecordedJobPairs = [];
     private bool WereYouDead;
 
-    private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead, uint? PhantomJobId);
+    private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead, uint? PhantomJobId, uint[] StatusIds);
     public event Action<Player, PlayerListFilter>? OnPlayerSelected;
     public event Action<Player>? OnCurrentPlayerAdded;
     public event Action<Player>? OnCurrentPlayerRemoved;
@@ -93,12 +93,13 @@ public class PlayerProcessService
             var objectPlayers = Plugin.ObjectCollection.GetPlayers().ToList();
             var yourJobId = you?.ClassJob.RowId ?? 0;
             var areYouDead = you?.IsDead ?? false;
-            var yourPhantomJobId = PhantomJobs.Of(you?.StatusList.Select(status => status.StatusId) ?? []);
+            var yourStatusIds = you?.StatusList.Select(status => status.StatusId).Where(statusId => statusId != 0).ToArray() ?? [];
+            var yourPhantomJobId = PhantomJobs.Of(yourStatusIds);
             var yourContentId = you == null ? 0 : Plugin.PlayerState.ContentId;
             objectPlayers.AddRange(PartyRoster.ReadOutOfSight(objectPlayers, yourContentId));
-            var fieldOp = FieldOpReader.Read(you?.Position ?? default);
+            var fieldOp = FieldOpReader.Read(you?.Position ?? default, yourStatusIds);
             var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId), fieldOp, deepDungeon));
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon));
         }
         catch (Exception ex)
         {
@@ -124,7 +125,7 @@ public class PlayerProcessService
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
             AddNewPlayers(currentPlayers, FieldOpService.Admit(objectPlayers, fieldOp));
             FillAppearancesOnceSeen(currentPlayers, objectPlayers);
-            ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId);
+            ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);
         }
         catch (Exception ex)

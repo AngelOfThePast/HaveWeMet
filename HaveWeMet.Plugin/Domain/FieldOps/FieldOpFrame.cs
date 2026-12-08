@@ -6,11 +6,11 @@ using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
 
-public readonly record struct FieldOpEvent(EncounterEventType Type, uint GameId, Vector3 Center, float Radius, uint? JoinedStatusId = null)
+public readonly record struct FieldOpEvent(EncounterEventType Type, uint GameId, Vector3 Center, float Radius, uint[]? JoinedStatusIds = null)
 {
     public bool IsPresent(PlayerData player) =>
-        JoinedStatusId is { } statusId
-            ? player.StatusIds.Contains(statusId)
+        JoinedStatusIds is { Length: > 0 } statusIds
+            ? player.StatusIds.Any(statusIds.Contains)
             : Vector3.Distance(player.Position, Center) <= Radius;
 }
 

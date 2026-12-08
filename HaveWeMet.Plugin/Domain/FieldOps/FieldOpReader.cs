@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
@@ -11,17 +12,23 @@ public static unsafe class FieldOpReader
     private const float CriticalEngagementRadius = 50f;
     private const uint BozjaContentType = 29;
     private const uint DutiesAsAssignedStatusId = 2415;
+    private const uint HoofingItStatusId = 1778;
+    private const uint EurekaResurrectionRestrictedStatusId = 1755;
+    private const uint HydatosTerritoryId = 827;
+    private static readonly uint[] BozjaJoinedStatusIds = [DutiesAsAssignedStatusId];
+    private static readonly uint[] InsideRaidStatusIds = [HoofingItStatusId];
+    private static readonly uint[] BaldesionArsenalStatusIds = [HoofingItStatusId, EurekaResurrectionRestrictedStatusId];
 
     private static uint LastTerritoryId;
     private static bool IsFieldOpTerritory;
     private static bool IsBozjaTerritory;
 
-    public static FieldOpFrame? Read(Vector3 yourPosition)
+    public static FieldOpFrame? Read(Vector3 yourPosition, uint[] yourStatusIds)
     {
         if (!IsInFieldOp())
             return null;
 
-        return new FieldOpFrame(ReadCriticalEngagement(yourPosition) ?? ReadNotoriousMonster(), PartyRoster.ReadCurrentContentIds());
+        return new FieldOpFrame(ReadCriticalEngagement(yourPosition) ?? ReadBaldesionArsenal(yourPosition, yourStatusIds) ?? ReadNotoriousMonster(), PartyRoster.ReadCurrentContentIds());
     }
 
     private static bool IsInFieldOp()
@@ -47,11 +54,17 @@ public static unsafe class FieldOpReader
             return null;
 
         return engagement->EventType == FieldOpRaids.RaidEventType
-            ? new FieldOpEvent(EncounterEventType.FieldOpRaid, engagement->DynamicEventId, yourPosition, float.MaxValue, JoinedStatusId())
-            : new FieldOpEvent(EncounterEventType.CriticalEngagement, engagement->DynamicEventId, yourPosition, CriticalEngagementRadius, JoinedStatusId());
+            ? new FieldOpEvent(EncounterEventType.FieldOpRaid, engagement->DynamicEventId, yourPosition, float.MaxValue, IsBozjaTerritory ? BozjaJoinedStatusIds : InsideRaidStatusIds)
+            : new FieldOpEvent(EncounterEventType.CriticalEngagement, engagement->DynamicEventId, yourPosition, CriticalEngagementRadius, IsBozjaTerritory ? BozjaJoinedStatusIds : null);
     }
 
-    private static uint? JoinedStatusId() => IsBozjaTerritory ? DutiesAsAssignedStatusId : null;
+    private static FieldOpEvent? ReadBaldesionArsenal(Vector3 yourPosition, uint[] yourStatusIds)
+    {
+        if (LastTerritoryId != HydatosTerritoryId || !yourStatusIds.Any(BaldesionArsenalStatusIds.Contains))
+            return null;
+
+        return new FieldOpEvent(EncounterEventType.FieldOpRaid, FieldOpRaids.BaldesionArsenalId, yourPosition, float.MaxValue, BaldesionArsenalStatusIds);
+    }
 
     private static FieldOpEvent? ReadNotoriousMonster()
     {
