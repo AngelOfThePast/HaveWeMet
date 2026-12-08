@@ -13,7 +13,7 @@ public static class ListIconStrip
 
     private const float IconGap = 2f;
 
-    public static bool Draw(IReadOnlyList<TagIconChoice> icons, Vector4 symbolColor, float rowHeight, float iconSize)
+    public static bool Draw(IReadOnlyList<ListIcon> icons, Vector4 symbolColor, float rowHeight, float iconSize)
     {
         if (icons.Count == 0)
             return false;
@@ -23,9 +23,19 @@ public static class ListIconStrip
         var top = min.Y + ((rowHeight - iconSize) / 2f);
         var color = ImGui.GetColorU32(symbolColor);
         for (var index = 0; index < icons.Count; index++)
-            TagIcon.Draw(icons[index].Type, icons[index].Id, new Vector2(min.X + (index * step), top), iconSize, color);
+        {
+            var iconMin = new Vector2(min.X + (index * step), top);
+            TagIcon.Draw(icons[index].Icon.Type, icons[index].Icon.Id, iconMin, iconSize, color);
+            ShowReasonOnHover(icons[index].Reason, iconMin, iconSize);
+        }
 
         ImGui.Dummy(new Vector2((icons.Count * step) - (IconGap * ImGuiHelpers.GlobalScale), rowHeight));
         return true;
+    }
+
+    private static void ShowReasonOnHover(string? reason, Vector2 iconMin, float iconSize)
+    {
+        if (reason != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(iconSize, iconSize)))
+            ImGui.SetTooltip(reason);
     }
 }

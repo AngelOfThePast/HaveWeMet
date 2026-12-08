@@ -74,6 +74,9 @@ public static class DefaultTagCatalog
         return order == UnknownDutyTypeOrder ? null : order;
     }
 
+    public static string DutyTypeName(uint dutyTypeId) =>
+        Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Name.ExtractText() ?? OtherDutiesName;
+
     public static uint DutyTypeIcon(uint dutyTypeId) =>
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Icon ?? 0;
 

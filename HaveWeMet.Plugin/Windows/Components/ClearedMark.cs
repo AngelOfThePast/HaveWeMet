@@ -2,6 +2,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Colors;
 using HaveWeMet.Domain;
+using HaveWeMet.Models;
 
 namespace HaveWeMet.Windows.Components;
 
@@ -22,7 +23,7 @@ public static class ClearedMark
 
         ImGui.SameLine();
         var rowHeight = DefaultTagLabel.RowHeight;
-        ListIconStrip.Draw([look.DutyIcon], ColorOf(look.DutyColorId), rowHeight, rowHeight * IconShare);
+        ListIconStrip.Draw([new ListIcon(look.DutyIcon)], ColorOf(look.DutyColorId), rowHeight, rowHeight * IconShare);
     }
 
     private static ClearSettings Look(uint territoryId)

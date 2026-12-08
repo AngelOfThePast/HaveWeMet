@@ -84,7 +84,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public Vector4 PlayerListNameColor { get; set; } = ImGuiColors.DalamudWhite;
 
     [Write(false)]
-    public List<TagIconChoice> ListIcons { get; set; } = [];
+    public List<ListIcon> ListIcons { get; set; } = [];
 
     [Write(false)]
     public EncounterTallies EncounterTallies { get; set; } = new();
