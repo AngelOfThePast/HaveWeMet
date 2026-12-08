@@ -63,7 +63,8 @@ public class PlayerDutyComponent : ViewComponent
 
     private uint OpenedTerritoryId => OpenedDuty?.TerritoryId ?? 0;
 
-    private static bool ShowsClears(DutySummary summary) => summary.RaidGameId == null && DutySettings.ShowsClears(summary.TerritoryId);
+    private static bool ShowsClears(DutySummary summary) =>
+        summary.RaidGameId is { } raidId ? DutySettings.ForRaid(raidId).ShowClears : DutySettings.ShowsClears(summary.TerritoryId);
 
     public override void Draw()
     {
@@ -351,13 +352,24 @@ public class PlayerDutyComponent : ViewComponent
 
     private void SetCleared(PlayerView player, PlayerEncounterView encounter, bool cleared)
     {
-        if (!PlayerEncounterService.SetEncounterCleared(encounter.EncounterId, cleared))
-            return;
-
-        foreach (var playerEncounter in player.Encounters.Where(e => e.EncounterId == encounter.EncounterId))
-            playerEncounter.Cleared = cleared;
+        if (encounter.Raid is { } raid)
+            SetRaidCleared(player, raid.Id, cleared);
+        else if (PlayerEncounterService.SetEncounterCleared(encounter.EncounterId, cleared))
+            SetRowsCleared(player.Encounters.Where(e => e.EncounterId == encounter.EncounterId), cleared);
 
         RebuildSummaries();
+    }
+
+    private static void SetRaidCleared(PlayerView player, int raidId, bool cleared)
+    {
+        FieldOpEvents.SetCleared(raidId, cleared);
+        SetRowsCleared(player.FieldOpRaids.Where(row => row.Raid?.Id == raidId), cleared);
+    }
+
+    private static void SetRowsCleared(IEnumerable<PlayerEncounterView> rows, bool cleared)
+    {
+        foreach (var row in rows)
+            row.Cleared = cleared;
     }
 
     private void AskToDeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter) =>
