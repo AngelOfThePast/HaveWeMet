@@ -126,6 +126,7 @@ public class EncounterPageComponent
     private readonly ScrollCanvas ContentCanvas = new("###EncounterPageContent");
     private readonly HashSet<int> PartyGroupIds = [];
     private readonly HashSet<int> PartyTagIds = [];
+    private bool MedalsHidden;
 
     public EncounterPageComponent(IMainPresenter presenter)
     {
@@ -143,6 +144,7 @@ public class EncounterPageComponent
 
     public void Open(int encounterId)
     {
+        MedalsHidden = false;
         OpenedEvent = null;
         OpenedEncounter = PlayerEncounterService.GetEncounter(encounterId);
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
@@ -218,16 +220,21 @@ public class EncounterPageComponent
 
     public void Draw()
     {
-        using var child = ImRaii.Child("###EncounterPage", new Vector2(-1, 0), false);
+        using var child = ImRaii.Child("###EncounterPage", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (!child.Success)
             return;
 
-        var hasFooter = Presenter.CanReturnToPlayer;
+        var canReturn = Presenter.CanReturnToPlayer;
+        var showsMedalToggle = OpenedEvent == null && OpenedEncounter is { } encounter && MedalToggle.IsAvailable(encounter.TerritoryTypeId);
+        var hasFooter = canReturn || showsMedalToggle;
         var footerHeight = hasFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         ContentCanvas.Draw(new Vector2(-1, -footerHeight), DrawContent);
 
-        if (hasFooter && Helper.FooterButtonLeft(PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip))
+        if (canReturn && Helper.FooterButtonLeft(PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip))
             Presenter.ReturnToPlayer();
+
+        if (showsMedalToggle && MedalToggle.DrawFooterButton(canReturn, MedalsHidden))
+            MedalsHidden = !MedalsHidden;
     }
 
     private void DrawContent()
@@ -609,7 +616,7 @@ public class EncounterPageComponent
     private void DrawMatchPlayers(PvpMode mode)
     {
         ScrollCanvas.Block(DrawSortPicker);
-        ParticipantList.Draw(ParticipantListId, SortedMatchPlayers(), ShowsDeaths, OpenPlayer, OpenParticipantMenu, participant => DrawTeamCell(mode, participant), StatColumns);
+        ParticipantList.Draw(ParticipantListId, WithVisibleMedals(SortedMatchPlayers()), ShowsDeaths, OpenPlayer, OpenParticipantMenu, participant => DrawTeamCell(mode, participant), StatColumns);
     }
 
     private void DrawSortPicker()
@@ -632,6 +639,11 @@ public class EncounterPageComponent
         if (participant.Team is { } team)
             PvpTeamStyle.RowCrest(mode, team);
     }
+
+    private List<Participant> WithVisibleMedals(List<Participant> participants) =>
+        OpenedEncounter is { } encounter
+            ? participants.Select(participant => participant with { MarkerIds = MedalToggle.Visible(participant.MarkerIds, encounter.TerritoryTypeId, MedalsHidden) }).ToList()
+            : participants;
 
     private List<Participant> SortedMatchPlayers()
     {

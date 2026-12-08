@@ -50,7 +50,7 @@ public static class PlayerViewMapper
         AddCategories(player, playerView);
         if (player.IsYourCharacter)
         {
-            AddCharacterEncounters(player.ContentId, playerView);
+            AddCharacterEncounters(player, playerView);
             AddCharacterRaids(playerView);
             playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes, player.ContentId));
             playerView.PlayedWith = EncounterService.GetMostPlayedWith(player.ContentId);
@@ -242,13 +242,19 @@ public static class PlayerViewMapper
         return (ended - playerEncounter.Created).ToDuration();
     }
 
-    private static void AddCharacterEncounters(ulong contentId, PlayerView playerView)
+    private static void AddCharacterEncounters(Player player, PlayerView playerView)
     {
-        playerView.Encounters = EncounterService.GetEncountersForCharacter(contentId)
+        var markersByEncounter = YourMarkersByEncounter(player.Id);
+        playerView.Encounters = EncounterService.GetEncountersForCharacter(player.ContentId)
             .Where(encounter => LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
-            .Select(ToCharacterEncounterView)
+            .Select(encounter => ToCharacterEncounterView(encounter, markersByEncounter.GetValueOrDefault(encounter.Id, [])))
             .ToList();
     }
+
+    private static Dictionary<int, IReadOnlyList<uint>> YourMarkersByEncounter(int playerId) =>
+        (PlayerEncounterService.GetPlayerEncountersByPlayer(playerId) ?? [])
+            .GroupBy(playerEncounter => playerEncounter.EncounterId)
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<uint>)group.SelectMany(playerEncounter => playerEncounter.MarkerIds).Distinct().ToList());
 
     private static void AddRaids(int playerId, PlayerView playerView) =>
         playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)
@@ -297,7 +303,7 @@ public static class PlayerViewMapper
     private static LocationType LocationTypeOf(uint territoryId) =>
         Sheets.Locations.TryGetValue(territoryId, out var locationData) ? locationData.LocationType : LocationType.None;
 
-    private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter)
+    private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter, IReadOnlyList<uint> markerIds)
     {
         var locationType = LocationTypeOf(encounter.TerritoryTypeId);
 
@@ -318,6 +324,7 @@ public static class PlayerViewMapper
             CreatedAt = encounter.Created,
             FloorReached = DeepDungeonRun.FloorReached(encounter),
             Pvp = PvpStats.YourMatchResult(encounter),
+            MarkerIds = markerIds,
         };
     }
 

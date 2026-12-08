@@ -31,7 +31,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private readonly record struct PlacedColumn<T>(RowColumn<T> Column, float X, float Width);
 
-    private readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX);
+    private readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX, float? MedalsX = null);
 
     private readonly record struct MapRow(uint TerritoryId, string Name, long LastPlayed, int Matches, string AverageKda);
 
@@ -49,6 +49,7 @@ public class PlayerDutyComponent : ViewComponent
     private const string KdaHeading = "K/D/A";
     private const string PlacementHeading = "Placement";
     private const string MapHeading = "Map";
+    private const string MedalsHeading = "Medals";
     private const string LastPlayedHeading = "Last Played";
     private const string DrawsLabel = "Draws";
     private const string PlacementSeparator = "   |   ";
@@ -280,19 +281,19 @@ public class PlayerDutyComponent : ViewComponent
         return clicked;
     }
 
-    private void DrawDutyDetails(PlayerView player)
-    {
-        using (var content = ImRaii.Child($"###DutyDetails_{IdPrefix}", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
-        {
-            if (content.Success)
-                DrawDutyDetailsContent(player);
-        }
+    public bool HasFooter => OpenedDuty != null;
 
-        if (Helper.FooterButtonLeft(PanelLabels.BackToDuties, PanelLabels.BackToDutiesTooltip))
+    public void DrawFooter(bool besideOtherButton)
+    {
+        var goBack = besideOtherButton
+            ? Helper.FooterButtonAfter(PanelLabels.BackToDuties, PanelLabels.BackToDutiesTooltip)
+            : Helper.FooterButtonLeft(PanelLabels.BackToDuties, PanelLabels.BackToDutiesTooltip);
+        if (goBack)
             GoBack();
+
     }
 
-    private void DrawDutyDetailsContent(PlayerView player)
+    private void DrawDutyDetails(PlayerView player)
     {
         if (OpenedDuty is not { } duty)
             return;
@@ -312,8 +313,20 @@ public class PlayerDutyComponent : ViewComponent
     private void DrawEncounters(PlayerView player, List<PlayerEncounterView> encounters)
     {
         var layout = LayOut(OpenedRowColumns(), encounters);
-        DrawHeadings(layout, Language.Job);
+        if (OpenedDuty is { Mode: not null } duty && MedalToggle.IsAvailable(duty.TerritoryId))
+            layout = layout with { MedalsX = MedalsX(layout, encounters) };
+
+        if (layout.MedalsX is { } medalsX)
+            DrawHeadings(layout, (layout.EndX, Language.Job), (medalsX, MedalsHeading));
+        else
+            DrawHeadings(layout, (layout.EndX, Language.Job));
         DrawEncounterRows(player, encounters, layout);
+    }
+
+    private static float MedalsX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters)
+    {
+        var jobsWidth = encounters.Select(encounter => DefaultTagLabel.JobsWidth(encounter.AllJobIds)).Append(PanelText.HeadingWidth(Language.Job)).Max();
+        return layout.EndX + jobsWidth + (RowColumnGap * ImGuiHelpers.GlobalScale);
     }
 
     private void DrawMapRows(List<PlayerEncounterView> encounters)
@@ -381,13 +394,28 @@ public class PlayerDutyComponent : ViewComponent
     {
         var settings = PvpSettings.For(mode);
         var results = encounters.Select(encounter => encounter.Pvp).OfType<PvpMatchResult>().ToList();
+        var start = ImGui.GetCursorPos();
+        var medals = MedalTotals(encounters).ToList();
+        var medalsBottom = medals.Count > 0 && MedalToggle.IsAvailable(encounters[0].TerritoryTypeId) ? MedalCounts.DrawRightAligned(medals) : start.Y;
+        ImGui.SetCursorPos(start);
         PanelText.LabelValue(MatchesPlayedLabel, encounters.Count.ToString());
         if (settings.ShowMatchResult)
             PanelText.LabelValue(PlacementsLabel, PlacementText(mode, results));
 
         if (settings.ShowKda)
             DrawAverageKda(results);
+
+        if (ImGui.GetCursorPosY() < medalsBottom)
+        {
+            ImGui.SetCursorPosY(medalsBottom);
+            ImGui.Dummy(Vector2.Zero);
+        }
     }
+
+    private static IEnumerable<(uint MarkerId, int Count)> MedalTotals(List<PlayerEncounterView> encounters) =>
+        PvpMarkers.Medals
+            .Select(medal => ((uint)medal, encounters.Count(encounter => encounter.MarkerIds.Contains((uint)medal))))
+            .Where(total => total.Item2 > 0);
 
     private static string PlacementText(PvpMode mode, List<PvpMatchResult> results)
     {
@@ -461,7 +489,7 @@ public class PlayerDutyComponent : ViewComponent
             ImGui.SameLine(left + x);
     }
 
-    private static void DrawHeadings<T>(RowLayout<T> layout, string? trailingHeading = null)
+    private static void DrawHeadings<T>(RowLayout<T> layout, params (float X, string Heading)[] trailing)
     {
         var left = ImGui.GetCursorPosX();
         foreach (var (column, x, width) in layout.Columns)
@@ -470,11 +498,11 @@ public class PlayerDutyComponent : ViewComponent
             PanelText.Heading(column.Heading);
         }
 
-        if (trailingHeading == null)
-            return;
-
-        MoveTo(left, layout.EndX, false);
-        PanelText.Heading(trailingHeading);
+        foreach (var (x, heading) in trailing)
+        {
+            MoveTo(left, x, false);
+            PanelText.Heading(heading);
+        }
     }
 
     private static void DrawCells<T>(RowLayout<T> layout, T item, float left)
@@ -521,11 +549,16 @@ public class PlayerDutyComponent : ViewComponent
         if (OpenedDutyShowsClears && encounter.Cleared)
             ClearedMark.DrawInPillRow(OpenedTerritoryId);
 
-        if (DefaultTagLabel.HasVisibleMarkers(encounter.MarkerIds))
-        {
+        var markerIds = MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
+        if (!DefaultTagLabel.HasVisibleMarkers(markerIds))
+            return;
+
+        if (layout.MedalsX is { } medalsX)
+            MoveTo(left, medalsX, false);
+        else
             ImGui.SameLine();
-            DefaultTagLabel.Markers(encounter.MarkerIds);
-        }
+
+        DefaultTagLabel.Markers(markerIds);
     }
 
     private void OpenRow(PlayerEncounterView encounter)

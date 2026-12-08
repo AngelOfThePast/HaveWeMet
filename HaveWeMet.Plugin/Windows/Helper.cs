@@ -120,6 +120,12 @@ public static partial class Helper
         return DrawFooterButton(label, tooltip, enabled);
     }
 
+    public static bool FooterButtonAfter(string label, string tooltip, bool enabled = true)
+    {
+        ImGui.SameLine();
+        return DrawFooterButton(label, tooltip, enabled);
+    }
+
     private static bool DrawFooterButton(string label, string tooltip, bool enabled)
     {
         bool clicked;

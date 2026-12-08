@@ -92,11 +92,18 @@ public static class DefaultTagLabel
         }
     }
 
+    public static float JobsWidth(IReadOnlyList<uint> jobIds) =>
+        jobIds.Sum(JobWidth) + (ImGui.GetStyle().ItemSpacing.X * Math.Max(jobIds.Count - 1, 0));
+
     public static float DutyWidth(uint territoryId, string fallbackName) => Width(VisibleTag(TagType.Duty, territoryId), fallbackName);
 
     public static void Duty(uint territoryId, string fallbackName) => Draw(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
 
     public static bool HasVisibleMarkers(IReadOnlyList<uint> markerIds) => VisibleMarkers(markerIds).Any();
+
+    public static float MarkerWidth(uint markerId) => Width(VisibleTag(TagType.Marker, markerId), string.Empty);
+
+    public static void Marker(uint markerId) => Draw(VisibleTag(TagType.Marker, markerId), string.Empty);
 
     public static void Markers(IReadOnlyList<uint> markerIds)
     {

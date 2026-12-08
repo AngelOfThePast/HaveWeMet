@@ -67,6 +67,10 @@ public class PvpSettingsSections
         if (Helper.Checkbox(SettingHelp.ShowMatchStatistics, ref showMatchStatistics))
             Change(() => config.ShowMatchStatistics = showMatchStatistics);
 
+        var showMedals = config.ShowMedals;
+        if (Helper.Checkbox(SettingHelp.ShowMedals, ref showMedals))
+            Change(() => config.ShowMedals = showMedals);
+
         var splitModesByMap = config.SplitModesByMap;
         if (Helper.Checkbox(SettingHelp.SplitModesByMap, ref splitModesByMap))
             Change(() => config.SplitModesByMap = splitModesByMap);
@@ -90,6 +94,7 @@ public class PvpSettingsSections
         DrawToggleRow(key, SettingHelp.ShowKda, layer?.ShowKda, inherited.ShowKda, value => PvpSettings.EditModeLayer(mode).ShowKda = value);
         DrawToggleRow(key, SettingHelp.ShowMatchResult, layer?.ShowMatchResult, inherited.ShowMatchResult, value => PvpSettings.EditModeLayer(mode).ShowMatchResult = value);
         DrawToggleRow(key, SettingHelp.ShowMatchStatistics, layer?.ShowMatchStatistics, inherited.ShowMatchStatistics, value => PvpSettings.EditModeLayer(mode).ShowMatchStatistics = value);
+        DrawToggleRow(key, SettingHelp.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
         DrawModeGroups(mode, key, layer?.DefaultGroupIds, inherited.DefaultGroupIds, groupOptions);
         if (GlassControls.Button($"{RestoreLabel}###{key}_Restore"))
             Change(() => Config.ModeSettings.Remove(mode));
