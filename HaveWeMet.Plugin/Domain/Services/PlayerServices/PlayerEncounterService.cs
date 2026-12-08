@@ -109,6 +109,10 @@ public class PlayerEncounterService
         return playerEncounterId;
     }
 
+    public static bool AlreadyMetThisEncounter(Player player) =>
+        ServiceContext.EncounterService.CurrentEncounter is { Id: > 0 } encounter
+        && RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, encounter.Id) != null;
+
     public static void MarkLeftEarly(int encounterId)
     {
         foreach (var playerEncounter in GetPlayerEncountersByEncounter(encounterId).Where(HasLeft))
