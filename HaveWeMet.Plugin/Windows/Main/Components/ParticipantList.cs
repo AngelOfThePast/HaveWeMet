@@ -18,7 +18,11 @@ public readonly record struct Participant(int PlayerId, Player? Player, string N
         return new Participant(playerId, player, player?.Name ?? $"Player {playerId}", jobIds, jobPairs, deaths, markerIds);
     }
 
-    public int ClassWidthUnits => DefaultTagLabel.ClassPillCount(JobIds, JobPairs) + JobPairs.Count;
+    public int ClassWidthUnits => Math.Min(DefaultTagLabel.ClassPillCount(JobIds, JobPairs), DefaultTagLabel.ClassPillsPerRow) + Math.Min(JobPairs.Count, DefaultTagLabel.ClassPillsPerRow);
+
+    public float RowHeight => DefaultTagLabel.RowsHeight(DefaultTagLabel.ClassRowCount(JobIds, JobPairs));
+
+    public float CenterShift => (RowHeight - DefaultTagLabel.RowHeight) / 2f;
 
     public int RoleOrder =>
         JobRoleData.RoleOf(JobIds[0]) is { } role ? Array.IndexOf(JobRoleData.DisplayOrder, role) : int.MaxValue;
@@ -63,35 +67,37 @@ public static class ParticipantList
         for (var index = 0; index < participants.Count; index++)
         {
             var participant = participants[index];
-            if (ImGui.Selectable($"###{idPrefix}_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, DefaultTagLabel.RowHeight)))
+            if (ImGui.Selectable($"###{idPrefix}_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, participant.RowHeight)))
                 openPlayer(participant.PlayerId);
 
             if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                 openMenu(participant.PlayerId);
 
+            DrawName(participant);
             if (showsDeaths)
             {
                 ImGuiHelpers.ScaledRelativeSameLine(DeathsOffset);
+                ImGui.SetCursorPosY(ImGui.GetCursorPosY() + participant.CenterShift);
                 DefaultTagLabel.Text(participant.Deaths?.ToString() ?? string.Empty);
+            }
+
+            if (DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds))
+            {
+                ImGuiHelpers.ScaledRelativeSameLine(markersOffset);
+                ImGui.SetCursorPosY(ImGui.GetCursorPosY() + participant.CenterShift);
+                DefaultTagLabel.Markers(participant.MarkerIds);
             }
 
             ImGuiHelpers.ScaledRelativeSameLine(classOffset);
             DefaultTagLabel.Classes(participant.JobIds, participant.JobPairs);
-            if (DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds))
-            {
-                ImGuiHelpers.ScaledRelativeSameLine(markersOffset);
-                DefaultTagLabel.Markers(participant.MarkerIds);
-            }
-
-            DrawName(participant);
         }
     }
 
     private static void DrawName(Participant participant)
     {
         if (participant.Player == null)
-            PlayerNameText.DrawUnknownInPillRow(participant.Name, NameOffset);
+            PlayerNameText.DrawUnknownInPillRow(participant.Name, NameOffset, participant.CenterShift);
         else
-            PlayerNameText.DrawInPillRow(participant.Player, NameOffset);
+            PlayerNameText.DrawInPillRow(participant.Player, NameOffset, participant.CenterShift);
     }
 }

@@ -17,12 +17,12 @@ One list of everything left to do, roughly in priority order. Code TODOs are lis
      - The pill applies at every level. Instance saves everyone in the instance and everyone at each event. Events saves only people present at a tracked event. Party saves only your party, for the visit and each event.
      - A visit is one entry (for example "South Horn") holding its players and its events (CEs, NMs and raids). Clicking an event shows who was present. Each CE (raids included) and NM gets its own default tag once you've been in it, shown as the event's pill and listed under Field Ops in the Tags tab.
      - Field op raids are Castrum Lacus Litore, the Dalriada, the Forked Tower: Blood, the Forked Tower: Magic and its Extreme version, all recognised as the game's raid events, plus Delubrum Reginae and its savage version, which are their own duties. Raids show in their visit's events and also as their own rows under Field Operation Raid in Duties.
-     - In game: Bozja CE attendance is exact from the Duties as Assigned status (2415). NM attendance is a guess (inside the FATE circle).
+     - In game: Bozja CE attendance is exact from the Duties as Assigned status (2415). NM attendance is a guess (inside the FATE circle). Occult CE attendance (within 50y) is confirmed correct.
    - Still to check in game (the game decides these, so the code can't settle them):
      - Whether Castrum Lacus Litore and the Dalriada give the Duties as Assigned status.
-     - Whether Occult CEs (counted within 50y) and Forked Tower (everyone visible counts) catch the right people.
-   - Known to fail, to fix: each raid run should count once. If detection drops for a moment mid-raid (a death, a wipe), one run is saved as two. The reopen used for resuming after a reload could cover this: reopen the raid's event if the same raid comes back within a short time.
-   - Detect the Baldesion Arsenal. It has no event or territory of its own in the game data, so it needs another signal (a status, its map area, or the portal in).
+     - Whether Forked Tower (everyone visible counts) catches the right people.
+   - To check on a first raid: each run should count once. A run is split in two if the game drops the raid event for a moment mid-raid (a death, a wipe). Never seen, since no raid has been recorded yet; resuming covers reloads and disconnects only. If it happens, reopen the raid's event when the same raid comes back within a short time.
+   - Built, to check on a first run: the Baldesion Arsenal is detected in Hydatos when you have Hoofing It (1778) or Eureka Resurrection Restricted (1755), and attendance is anyone with either. Forked Tower attendance is anyone with Hoofing It (seen on everyone inside FTM). The Resurrection Restricted ID in FT Blood and Magic (Extreme) is still to read from the temporary Raid Probe log, which should then be removed.
 2. **Grouping tab.**
 3. **Automatic tags.** Tags handed out by settings and thresholds (seen often, cleared together and so on), so the data is useful without anyone changing settings. Cleared Tags in the clear settings already hands out tags on a clear; what's left is threshold tags and ones that work without any setup.
 4. **Overworld tracking.** Make the overworld matter: maps and breakdowns. Undecided whether it stays part of encounters or splits off entirely.

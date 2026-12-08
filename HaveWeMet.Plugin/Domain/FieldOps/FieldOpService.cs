@@ -18,6 +18,7 @@ public class FieldOpService
     private int OpenEventEncounterId;
     private bool RecordsDeaths;
     private TrackingSettings? OpenRaidSettings;
+    private const long RaidRejoinWindowMilliseconds = 600000;
 
     private static FieldOpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().FieldOps;
 
@@ -60,13 +61,15 @@ public class FieldOpService
     public TrackingSettings? RaidSettingsFor(PlayerData player) =>
         OpenRaidSettings is { } settings && OpenEvent is { } openEvent && openEvent.IsPresent(player) ? settings : null;
 
-    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId)
+    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId, uint[] yourStatusIds)
     {
         if (OpenEventId == 0 || frame == null)
             return;
 
         RecordYourJob(yourJobId);
         RecordPresence(objectPlayers, frame);
+        if (OpenEvent?.Type == EncounterEventType.FieldOpRaid)
+            RaidStatusProbe.Log(objectPlayers, yourStatusIds, Now());
     }
 
     private static List<PlayerData> InParty(List<PlayerData> players, FieldOpFrame frame) =>
@@ -108,20 +111,25 @@ public class FieldOpService
 
     private int? ResumeEvent(Encounter encounter, FieldOpEvent fieldOpEvent)
     {
-        if (!encounter.WasResumed)
-            return null;
-
+        var wasResumed = encounter.WasResumed;
         encounter.WasResumed = false;
         var last = RepositoryContext.EncounterEventRepository.GetEvents(encounter.Id).MaxBy(encounterEvent => encounterEvent.Started);
         if (last == null || last.Type != fieldOpEvent.Type || last.GameId != fieldOpEvent.GameId)
             return null;
 
+        if (!wasResumed && !IsRaidRejoin(last))
+            return null;
+
         RepositoryContext.EncounterEventRepository.ReopenEvent(last.Id);
         YourJobIds.AddRange(last.YourJobIds);
         YourJobPairs.AddRange(last.YourJobPairs);
-        Plugin.PluginLog.Information($"[Tracking] Reopened event {last.Id} in resumed encounter {encounter.Id}.");
+        RecordedPlayerIds.UnionWith(FieldOpEvents.Players(last.Id).Select(player => player.PlayerId));
+        Plugin.PluginLog.Information($"[Tracking] Reopened event {last.Id} in encounter {encounter.Id}.");
         return last.Id;
     }
+
+    private static bool IsRaidRejoin(EncounterEvent last) =>
+        last.Type == EncounterEventType.FieldOpRaid && last.Ended != 0 && Now() - last.Ended <= RaidRejoinWindowMilliseconds;
 
     private void CloseEvent()
     {

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -28,39 +29,41 @@ public static class DefaultTagLabel
         Classes(jobIds, jobPairs);
     }
 
+    public const int ClassPillsPerRow = 4;
+
+    public static int ClassRowCount(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
+        Math.Max(1, (ClassPillCount(jobIds, jobPairs) + ClassPillsPerRow - 1) / ClassPillsPerRow);
+
+    public static float RowsHeight(int rowCount) =>
+        (RowHeight * rowCount) + (ImGui.GetStyle().ItemSpacing.Y * (rowCount - 1));
+
     public static int ClassPillCount(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
         jobPairs.Count + UnpairedJobs(jobIds, jobPairs).Count();
 
     public static void Classes(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs)
     {
-        var top = ImGui.GetCursorPosY();
-        var isFirst = true;
-        foreach (var pair in jobPairs)
+        var pills = jobPairs.Select(pair => (Action)(() => JobPairPill(pair)))
+            .Concat(UnpairedJobs(jobIds, jobPairs).Select(jobId => (Action)(() => Job(jobId))))
+            .ToList();
+        var startX = ImGui.GetCursorPosX();
+        var firstTop = ImGui.GetCursorPosY();
+        for (var index = 0; index < pills.Count; index++)
         {
-            StayOnRow(ref isFirst, top);
-            JobPairPill(pair);
-        }
+            var top = firstTop + (RowsHeight(index / ClassPillsPerRow + 1) - RowHeight);
+            if (index % ClassPillsPerRow == 0 && index > 0)
+                ImGui.SetCursorPos(new Vector2(startX, top));
+            else if (index > 0)
+            {
+                ImGui.SameLine();
+                ImGui.SetCursorPosY(top);
+            }
 
-        foreach (var jobId in UnpairedJobs(jobIds, jobPairs))
-        {
-            StayOnRow(ref isFirst, top);
-            Job(jobId);
+            pills[index]();
         }
     }
 
     private static IEnumerable<uint> UnpairedJobs(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
         jobIds.Where(jobId => jobPairs.All(pair => pair.JobId != jobId));
-
-    private static void StayOnRow(ref bool isFirst, float top)
-    {
-        if (!isFirst)
-        {
-            ImGui.SameLine();
-            ImGui.SetCursorPosY(top);
-        }
-
-        isFirst = false;
-    }
 
     private static void JobPairPill(JobPair pair)
     {

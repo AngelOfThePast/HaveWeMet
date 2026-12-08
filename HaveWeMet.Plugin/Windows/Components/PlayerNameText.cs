@@ -25,21 +25,28 @@ public static class PlayerNameText
         ImGui.TextUnformatted(name);
     }
 
-    public static void DrawInPillRow(Player player, float offset)
+    public static void DrawInPillRow(Player player, float offset, float centerShift = 0f)
     {
-        MoveOverSelectable(offset);
+        MoveOverSelectable(offset, centerShift);
         var rowHeight = DefaultTagLabel.RowHeight;
         if (ListIconStrip.Draw(player.ListIcons, player.PlayerListNameColor, rowHeight, rowHeight * PillRowIconShare))
+        {
             ImGui.SameLine();
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + centerShift);
+        }
 
         DefaultTagLabel.Text(player.Name, player.PlayerListNameColor);
     }
 
-    public static void DrawUnknownInPillRow(string name, float offset)
+    public static void DrawUnknownInPillRow(string name, float offset, float centerShift = 0f)
     {
-        MoveOverSelectable(offset);
+        MoveOverSelectable(offset, centerShift);
         DefaultTagLabel.Text(name);
     }
 
-    private static void MoveOverSelectable(float offset) => ImGuiHelpers.ScaledRelativeSameLine(offset / ImGuiHelpers.GlobalScale);
+    private static void MoveOverSelectable(float offset, float centerShift = 0f)
+    {
+        ImGuiHelpers.ScaledRelativeSameLine(offset / ImGuiHelpers.GlobalScale);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + centerShift);
+    }
 }
