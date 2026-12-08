@@ -33,7 +33,7 @@ public class DutyLayerSections
     private readonly ClearSettingsRows DutyClears = new("Duty");
     private readonly ConfirmPrompt RestoreAllPrompt = new("##RestoreAllDutySettings");
     private readonly DutyCategory[] DutyTypes = DutyCategories.All
-        .Where(type => type != DutyCategory.FieldOperation && DutySettings.DutiesOf(type).Any())
+        .Where(type => type is not (DutyCategory.FieldOperation or DutyCategory.PvP) && DutySettings.DutiesOf(type).Any())
         .ToArray();
 
     private int SelectedTypeIndex;
@@ -107,7 +107,7 @@ public class DutyLayerSections
         var type = DutyTypes[SelectedTypeIndex - 1];
         var duties = DutySettings.DutiesOf(type).ToList();
         SelectedTypeIsHighEndOnly = duties.All(duty => duty.LocationType == LocationType.HighEndContent);
-        var dutyChoices = duties.Select(duty => new DutyChoice(duty.GetName(), duty, 0)).ToList();
+        var dutyChoices = duties.Select(duty => new DutyChoice(DeepDungeonSets.RunName(duty.TerritoryId) ?? duty.GetName(), duty, 0)).ToList();
         SelectedTypeDuties = type == DutyCategory.FieldOperationRaid ? InReleaseOrder(dutyChoices) : dutyChoices;
     }
 

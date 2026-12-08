@@ -116,7 +116,7 @@ public class EncounterListComponent : ViewComponent
     {
         Created = floorSet.Started,
         DutyName = Sheets.Locations.TryGetValue(floorSet.GameId, out var location) ? location.GetName() : FieldOpEvents.Name(floorSet),
-        IsCleared = floorSet.Cleared,
+        IsCleared = floorSet.Cleared && DeepDungeonSets.IsFinalSet(floorSet.GameId),
         RowKey = $"{run.Id}_{floorSet.Id}",
         FloorSetTerritoryId = floorSet.GameId,
         FloorSetId = floorSet.Id,

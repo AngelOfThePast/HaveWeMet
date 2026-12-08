@@ -6,8 +6,6 @@ using Lumina.Excel.Sheets;
 
 namespace HaveWeMet.Domain;
 
-public readonly record struct SaveMenuValue(string Text, uint Number);
-
 public sealed record SaveSlot(int Index, int LastSet, HashSet<uint> JobIds)
 {
     public override string ToString() => $"slot {Index}: set {LastSet} with jobs {string.Join("/", JobIds)}";
@@ -49,7 +47,7 @@ public static partial class DeepDungeonSaveSlots
     public static uint? DeepDungeonAt(uint territoryId) =>
         DeepDungeonByEntrance.TryGetValue(territoryId, out var deepDungeonId) ? deepDungeonId : null;
 
-    public static List<SaveSlot>? Parse(IReadOnlyList<SaveMenuValue> values)
+    public static List<SaveSlot>? Parse(IReadOnlyList<AddonValue> values)
     {
         var slotStarts = Enumerable.Range(0, values.Count).Where(index => SlotNamePattern().IsMatch(values[index].Text)).ToList();
         if (slotStarts.Count == 0)
@@ -76,14 +74,14 @@ public static partial class DeepDungeonSaveSlots
         return slots;
     }
 
-    private static SaveSlot ToSlot(int index, List<SaveMenuValue> block, int nextFloor)
+    private static SaveSlot ToSlot(int index, List<AddonValue> block, int nextFloor)
     {
         var isCleared = block[ClearedFlagOffset].Number == ClearedFlag;
         var lastSet = ((nextFloor - 1) / FloorsPerSet) - (isCleared ? 0 : 1);
         return new SaveSlot(index, lastSet, JobsIn(block));
     }
 
-    private static HashSet<uint> JobsIn(IEnumerable<SaveMenuValue> block) =>
+    private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block) =>
         block.SelectMany(value => value.Text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
             .Select(text => JobIdsByName.Value.TryGetValue(text, out var jobId) ? jobId : 0)
             .Where(jobId => jobId != 0)
