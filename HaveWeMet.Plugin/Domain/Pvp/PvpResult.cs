@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
@@ -9,9 +11,32 @@ public sealed record PvpResultRow(string Name, uint WorldId, uint JobId, int Tea
 
 public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
 {
+    private const string AverageFormat = "0.0";
+
     public override string ToString() => $"{Kills} / {Deaths} / {Assists}";
+
+    public static string? AverageText(IReadOnlyCollection<PvpScore> scores)
+    {
+        if (scores.Count == 0)
+            return null;
+
+        var total = scores.Aggregate((left, right) => left + right);
+        return $"{Average(total.Kills, scores.Count)} / {Average(total.Deaths, scores.Count)} / {Average(total.Assists, scores.Count)}";
+    }
+
+    private static string Average(int total, int count) => ((double)total / count).ToString(AverageFormat, CultureInfo.CurrentCulture);
 
     public static PvpScore operator +(PvpScore left, PvpScore right) =>
         new(left.Kills + right.Kills, left.Deaths + right.Deaths, left.Assists + right.Assists);
 }
 public readonly record struct PvpStatistics(int DamageDealt, int DamageTaken, int HpRestored, int? Objective);
+
+public enum PvpPlacing
+{
+    First,
+    Second,
+    Third,
+    Draw,
+}
+
+public readonly record struct PvpMatchResult(PvpPlacing? Placing, PvpScore? Score, bool OnYourTeam);

@@ -67,6 +67,10 @@ public class PvpSettingsSections
         if (Helper.Checkbox(SettingHelp.ShowMatchStatistics, ref showMatchStatistics))
             Change(() => config.ShowMatchStatistics = showMatchStatistics);
 
+        var splitModesByMap = config.SplitModesByMap;
+        if (Helper.Checkbox(SettingHelp.SplitModesByMap, ref splitModesByMap))
+            Change(() => config.SplitModesByMap = splitModesByMap);
+
         DefaultGroups.Draw(groupOptions, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
     }
 

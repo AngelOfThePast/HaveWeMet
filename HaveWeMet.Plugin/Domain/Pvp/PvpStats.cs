@@ -16,6 +16,9 @@ public static class PvpStats
     private const string NumberFormat = "N0";
     private const uint OldBorderlandRuins = 376;
     private const uint BorderlandRuins = 1273;
+    private const int FirstTeam = 1;
+    private const int FrontlineTeams = 3;
+    private const int TwoTeams = 2;
 
     private static readonly Dictionary<uint, string> ObjectiveNames = new()
     {
@@ -88,6 +91,27 @@ public static class PvpStats
                 [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective]);
         }
     }
+
+    public static PvpMatchResult? MatchResult(Encounter encounter, int? team, PvpScore? score) =>
+        encounter.IsPvpMatch() ? new PvpMatchResult(team is { } playerTeam ? Placing(encounter, playerTeam) : null, score, team != null && team == YourTeam(encounter)) : null;
+
+    public static PvpMatchResult? YourMatchResult(Encounter encounter) => MatchResult(encounter, YourTeam(encounter), YourScore(encounter));
+
+    public static PvpMatchResult? MatchResult(Encounter encounter, PlayerEncounter playerEncounter) => MatchResult(encounter, Team(playerEncounter), Score(playerEncounter));
+
+    private static PvpPlacing? Placing(Encounter encounter, int team)
+    {
+        if (WinningTeam(encounter) == null || PvpModes.Of(encounter.TerritoryTypeId) is not { } mode)
+            return null;
+
+        var teams = Enumerable.Range(FirstTeam, TeamCount(mode)).ToList();
+        var score = TeamScore(encounter, team) ?? 0;
+        var place = teams.Count(other => other != team && (TeamScore(encounter, other) ?? 0) > score);
+        var isDraw = mode != PvpMode.Frontline && teams.Count(other => (TeamScore(encounter, other) ?? 0) == score) > 1;
+        return isDraw ? PvpPlacing.Draw : (PvpPlacing)place;
+    }
+
+    private static int TeamCount(PvpMode mode) => mode == PvpMode.Frontline ? FrontlineTeams : TwoTeams;
 
     public static List<int> TeamOrder(Encounter encounter, IEnumerable<int> teams)
     {

@@ -228,6 +228,7 @@ public static class PlayerViewMapper
                 CreatedAt = pEnc.Created,
                 MarkerIds = pEnc.MarkerIds,
                 FloorReached = DeepDungeonRun.FloorReached(enc),
+                Pvp = PvpStats.MatchResult(enc, pEnc),
             });
         }
     }
@@ -316,6 +317,7 @@ public static class PlayerViewMapper
             LocationType = locationType,
             CreatedAt = encounter.Created,
             FloorReached = DeepDungeonRun.FloorReached(encounter),
+            Pvp = PvpStats.YourMatchResult(encounter),
         };
     }
 

@@ -110,6 +110,8 @@ public static class SettingHelp
             return "Show whether each match was a win or a loss, as a tag at the end of its row, and the winner, placings and team scores on the match page.";
         if (label == ShowMatchStatistics)
             return "Show the other statistics from the results screen on the match page, such as damage dealt, damage taken, HP restored and each map's own objective.";
+        if (label == SplitModesByMap)
+            return "Show each mode's maps on a player's duty page. Opening a map lists the matches played on it. When off, opening a mode lists all its matches.";
 
         return null;
     }
@@ -121,6 +123,7 @@ public static class SettingHelp
     public const string ShowKda = "Show K/D/A";
     public const string ShowMatchResult = "Show Match Result";
     public const string ShowMatchStatistics = "Show Match Statistics";
+    public const string SplitModesByMap = "Split Game Modes by Map";
     public const string TrackCriticalEngagements = "Track Critical Engagements";
     public const string TrackNotoriousMonsters = "Track Notorious Monsters";
     public const string PreserveWindowStateLabel = "Preserve Window State on Next Load";
