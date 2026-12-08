@@ -20,18 +20,35 @@ public static class DefaultTagCatalog
     private const string GenericDutyTypeName = "Duty";
     private const string OtherDutiesName = "Other Duties";
     private const uint UnknownDutyTypeOrder = uint.MaxValue;
-    private const uint FieldOpEventUiColor = 543;
+    private const uint FieldOpUiColor = 546;
+    private const uint VariantCriterionUiColor = 538;
     private const uint PvpDutyUiColor = 539;
+    private const uint TankUiColor = 513;
+    private const uint HealerUiColor = 761;
+    private const uint DamageUiColor = 18;
+    private const uint CrafterGathererUiColor = 4;
     private const uint EurekaContentType = 26;
     private const uint OccultCrescentContentType = 38;
+    private const uint DungeonsContentType = 2;
+    private const uint TrialsContentType = 4;
+    private const uint RaidsContentType = 5;
+    private const uint GoldSaucerContentType = 19;
+    private const uint DeepDungeonsContentType = 21;
+    private const uint CrucibleContentType = 40;
     private const string CriticalEngagementName = "Critical engagement";
     private const string FieldOpRaidName = "Field op raid";
     private const string NotoriousMonsterName = "Notorious monster";
 
-    private static readonly Vector4 TankColor = new(0.25f, 0.45f, 0.95f, 1f);
-    private static readonly Vector4 HealerColor = new(0.3f, 0.75f, 0.35f, 1f);
-    private static readonly Vector4 DamageColor = new(0.8f, 0.25f, 0.25f, 1f);
-    private static readonly Vector4 CrafterGathererColor = new(0.8f, 0.65f, 0.3f, 1f);
+    private static readonly Dictionary<uint, uint> DutyTypeUiColors = new()
+    {
+        [GoldSaucerContentType] = 40,
+        [CrucibleContentType] = 59,
+        [DungeonsContentType] = 517,
+        [TrialsContentType] = 511,
+        [RaidsContentType] = 752,
+        [DeepDungeonsContentType] = 543,
+    };
+
     private static readonly Vector4 HighEndDutyColor = new(0.65f, 0.35f, 0.85f, 1f);
     private static readonly Vector4 DutyColor = new(0.3f, 0.6f, 0.7f, 1f);
     private static readonly Vector4 LeftEarlyColor = new(0.9f, 0.55f, 0.2f, 1f);
@@ -144,7 +161,7 @@ public static class DefaultTagCatalog
             Description = string.Format(DutyDescriptionFormat, typeName, name),
             IconType = iconId == 0 ? TagIconType.None : TagIconType.Game,
             IconId = iconId,
-            Color = FieldOpEventUiColor,
+            Color = FieldOpUiColor,
         };
     }
 
@@ -189,7 +206,7 @@ public static class DefaultTagCatalog
             Description = fullName,
             IconType = TagIconType.Game,
             IconId = JobIconBase + jobId,
-            Color = Sheets.FindClosestUiColor(RoleColor(jobId)).Id,
+            Color = RoleUiColor(jobId),
         };
     }
 
@@ -213,9 +230,16 @@ public static class DefaultTagCatalog
         };
     }
 
-    private static uint DutyUiColor(LocationData location) =>
-        DutyCategories.Of(location.TerritoryId) == DutyCategory.PvP ? PvpDutyUiColor
-            : Sheets.FindClosestUiColor(location.LocationType == LocationType.HighEndContent ? HighEndDutyColor : DutyColor).Id;
+    private static uint DutyUiColor(LocationData location) => DutyCategories.Of(location.TerritoryId) switch
+    {
+        DutyCategory.PvP => PvpDutyUiColor,
+        DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => FieldOpUiColor,
+        DutyCategory.VariantCriterion => VariantCriterionUiColor,
+        _ when location.LocationType == LocationType.HighEndContent => Sheets.FindClosestUiColor(HighEndDutyColor).Id,
+        _ => DutyTypeId(location.TerritoryId) is { } dutyTypeId && DutyTypeUiColors.TryGetValue(dutyTypeId, out var color)
+            ? color
+            : Sheets.FindClosestUiColor(DutyColor).Id,
+    };
 
     private static string DutyTagName(uint territoryId, string dutyName)
     {
@@ -235,15 +259,15 @@ public static class DefaultTagCatalog
     private static string Singular(string pluralName) =>
         pluralName.EndsWith('s') && !pluralName.EndsWith("ss") ? pluralName[..^1] : pluralName;
 
-    private static Vector4 RoleColor(uint jobId)
+    private static uint RoleUiColor(uint jobId)
     {
         var role = Sheets.ClassJobSheet.GetRowOrDefault(jobId)?.Role ?? 0;
         return role switch
         {
-            TankRole => TankColor,
-            HealerRole => HealerColor,
-            0 => CrafterGathererColor,
-            _ => DamageColor,
+            TankRole => TankUiColor,
+            HealerRole => HealerUiColor,
+            0 => CrafterGathererUiColor,
+            _ => DamageUiColor,
         };
     }
 
