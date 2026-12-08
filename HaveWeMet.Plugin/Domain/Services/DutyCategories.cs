@@ -95,6 +95,8 @@ public static class DutyCategories
 
     public static bool IsFieldOpVisit(uint territoryId) => Of(territoryId) == DutyCategory.FieldOperation;
 
+    public static bool IsFieldOp(uint territoryId) => Of(territoryId) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
+
     public static bool HasSpecificDuties(DutyCategory category) =>
         category is not (DutyCategory.Diadem or DutyCategory.OceanFishing or DutyCategory.Other);
 
