@@ -21,11 +21,12 @@ public class PlayerDutyComponent : ViewComponent
 {
     private const float CategorySpacing = 4f;
 
-    private readonly record struct DutySummary(uint TerritoryId, uint RaidGameId, string Name, DutyCategory Category, int Seen, int Clears);
+    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
     private const float CountColumnWidth = 55f;
+    private const float ColumnGap = 16f;
     private const float MinNameColumnWidth = 180f;
     private const string DeleteForThisPlayerQuestion = "Delete this encounter for {0}? Everyone else keeps it.";
     private const string DeleteForEveryoneQuestion = "Delete this Encounter? This will delete it for everyone who was in it.";
@@ -62,7 +63,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private uint OpenedTerritoryId => OpenedDuty?.TerritoryId ?? 0;
 
-    private static bool ShowsClears(DutySummary summary) => summary.RaidGameId == 0 && DutySettings.ShowsClears(summary.TerritoryId);
+    private static bool ShowsClears(DutySummary summary) => summary.RaidGameId == null && DutySettings.ShowsClears(summary.TerritoryId);
 
     public override void Draw()
     {
@@ -116,23 +117,23 @@ public class PlayerDutyComponent : ViewComponent
 
     private static IEnumerable<PlayerEncounterView> DutyRows(PlayerView player) => player.Encounters.Concat(player.FieldOpRaids);
 
-    private static DutyCategory CategoryOf(uint territoryId, uint raidGameId) =>
-        raidGameId != 0 ? DutyCategory.FieldOperationRaid : DutyCategories.Of(territoryId);
+    private static DutyCategory CategoryOf(uint territoryId, uint? raidGameId) =>
+        raidGameId.HasValue ? DutyCategory.FieldOperationRaid : DutyCategories.Of(territoryId);
 
     private static void DrawDutyPill(DutySummary summary)
     {
-        if (summary.RaidGameId == 0)
-            DefaultTagLabel.Duty(summary.TerritoryId, summary.Name);
+        if (summary.RaidGameId is { } raidGameId)
+            DefaultTagLabel.Default(RaidTagType, raidGameId, summary.Name);
         else
-            DefaultTagLabel.Default(RaidTagType, summary.RaidGameId, summary.Name);
+            DefaultTagLabel.Duty(summary.TerritoryId, summary.Name);
     }
 
     private static void DrawDutyHeading(DutySummary summary)
     {
-        if (summary.RaidGameId == 0)
-            DefaultTagLabel.DutyHeading(summary.TerritoryId, summary.Name);
+        if (summary.RaidGameId is { } raidGameId)
+            DefaultTagLabel.Heading(RaidTagType, raidGameId, summary.Name);
         else
-            DefaultTagLabel.Heading(RaidTagType, summary.RaidGameId, summary.Name);
+            DefaultTagLabel.DutyHeading(summary.TerritoryId, summary.Name);
     }
 
     private void DrawDutyList()
@@ -167,27 +168,31 @@ public class PlayerDutyComponent : ViewComponent
 
     private ListColumns CalculateListColumns()
     {
-        var countWidth = CountColumnWidth * ImGuiHelpers.GlobalScale;
+        var seenWidth = ColumnWidth(PanelLabels.TimesSeenInDuty);
+        var clearsWidth = ColumnWidth(PanelLabels.DutyCompletions);
         var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
-        var clearsX = rightEdge - countWidth;
-        var seenX = ListShowsClears ? clearsX - countWidth : clearsX;
+        var clearsX = rightEdge - clearsWidth;
+        var seenX = ListShowsClears ? clearsX - seenWidth : rightEdge - seenWidth;
 
         seenX = Math.Max(seenX, MinNameColumnWidth * ImGuiHelpers.GlobalScale);
-        clearsX = Math.Max(clearsX, seenX + countWidth);
+        clearsX = Math.Max(clearsX, seenX + seenWidth);
         return new ListColumns(seenX, clearsX);
     }
+
+    private static float ColumnWidth(string heading) =>
+        Math.Max(CountColumnWidth * ImGuiHelpers.GlobalScale, PanelText.HeadingWidth(heading) + (ColumnGap * ImGuiHelpers.GlobalScale));
 
     private void DrawListHeadings(ListColumns columns)
     {
         PanelText.Heading(Language.Location);
         ImGui.SameLine(columns.SeenX);
-        PanelText.Heading(PanelLabels.Seen);
+        PanelText.Heading(PanelLabels.TimesSeenInDuty);
 
         if (!ListShowsClears)
             return;
 
         ImGui.SameLine(columns.ClearsX);
-        PanelText.Heading(PanelLabels.Clears);
+        PanelText.Heading(PanelLabels.DutyCompletions);
     }
 
     private void DrawSummaryRow(int index, ListColumns columns)
@@ -198,13 +203,13 @@ public class PlayerDutyComponent : ViewComponent
 
         DrawDutyPill(summary);
         ImGui.SameLine(columns.SeenX);
-        DefaultTagLabel.TextCenteredUnder(PanelLabels.Seen, summary.Seen.ToString());
+        DefaultTagLabel.TextCenteredUnder(PanelLabels.TimesSeenInDuty, summary.Seen.ToString());
 
         if (!ShowsClears(summary))
             return;
 
         ImGui.SameLine(columns.ClearsX);
-        DefaultTagLabel.TextCenteredUnder(PanelLabels.Clears, summary.Clears.ToString());
+        DefaultTagLabel.TextCenteredUnder(PanelLabels.DutyCompletions, summary.Clears.ToString());
     }
 
     private void DrawDutyDetails(PlayerView player)
@@ -245,20 +250,20 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawTotals(List<PlayerEncounterView> encounters)
     {
-        PanelText.LabelValue(PanelLabels.TotalSeen, encounters.Count.ToString());
+        PanelText.LabelValue(PanelLabels.TimesSeenInDuty, encounters.Count.ToString());
 
         if (OpenedDutyShowsClears)
-            PanelText.LabelValue(PanelLabels.TotalClears, encounters.Count(encounter => encounter.Cleared).ToString());
+            PanelText.LabelValue(PanelLabels.DutyCompletions, encounters.Count(encounter => encounter.Cleared).ToString());
     }
 
     private static void DrawEncounterHeadings()
     {
         PanelText.Heading(PanelLabels.Date);
-        ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
+        LineLayout.SameLineAt(AgoOffset);
         PanelText.Heading(PanelLabels.TimeAgo);
-        ImGuiHelpers.ScaledRelativeSameLine(DurationOffset);
+        LineLayout.SameLineAt(DurationOffset);
         PanelText.Heading(Language.Duration);
-        ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
+        LineLayout.SameLineAt(JobOffset);
         PanelText.Heading(Language.Job);
     }
 
@@ -285,11 +290,11 @@ public class PlayerDutyComponent : ViewComponent
             GlassMenu.OpenOnRightClick(MenuId(encounter));
 
         DefaultTagLabel.Text(EncounterFormat.LocalTime(encounter.CreatedAt));
-        ImGuiHelpers.ScaledRelativeSameLine(AgoOffset);
+        LineLayout.SameLineAt(AgoOffset);
         DefaultTagLabel.Text(encounter.CreatedAt.ToTimeSpan());
-        ImGuiHelpers.ScaledRelativeSameLine(DurationOffset);
+        LineLayout.SameLineAt(DurationOffset);
         DefaultTagLabel.Text(encounter.Duration);
-        ImGuiHelpers.ScaledRelativeSameLine(JobOffset);
+        LineLayout.SameLineAt(JobOffset);
         DefaultTagLabel.Jobs(encounter.AllJobIds);
         if (encounter.FloorReached is { } floor)
         {

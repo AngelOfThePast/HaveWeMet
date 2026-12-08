@@ -9,6 +9,9 @@ public static class FieldOpRaids
     public const byte RaidEventType = 4;
     public const uint BaldesionArsenalId = 0;
     public const uint CastrumLacusLitoreId = 16;
+    private const uint ForkedTowerBloodId = 48;
+    private const uint ForkedTowerMagicId = 64;
+    private const uint ForkedTowerMagicExtremeId = 65;
     private const string BaldesionArsenalName = "The Baldesion Arsenal";
 
     public readonly record struct Raid(uint Id, string Name);
@@ -16,6 +19,8 @@ public static class FieldOpRaids
     private static List<Raid>? LoadedRaids;
 
     public static IReadOnlyList<Raid> All => LoadedRaids ??= LoadRaids();
+
+    public static bool IsForkedTower(uint raidId) => raidId is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
 
     public static string Name(uint raidId) =>
         All.FirstOrDefault(raid => raid.Id == raidId).Name ?? raidId.ToString();

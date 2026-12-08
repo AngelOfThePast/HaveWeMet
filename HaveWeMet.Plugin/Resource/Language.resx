@@ -772,7 +772,7 @@
         <value>Search Type</value>
     </data>
     <data name="SeenCount" xml:space="preserve">
-        <value>Seen Count</value>
+        <value>Total Times Seen</value>
     </data>
     <data name="SelectCategory" xml:space="preserve">
         <value>Select Group</value>

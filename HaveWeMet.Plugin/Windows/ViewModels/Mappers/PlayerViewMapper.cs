@@ -19,6 +19,8 @@ public static class PlayerViewMapper
     private static string Na = string.Empty;
     private const string InheritedFromPrefix = "From: ";
     private const string DutiesLabel = "Duties";
+    private const string FieldOpsDefaultName = "Field Ops default";
+    private const string PvpDefaultName = "PvP default";
     private const string UnknownSocialListName = "A social list";
 
     public static PlayerView MapPlayer(Player player)
@@ -159,7 +161,10 @@ public static class PlayerViewMapper
         GroupSourceType.DutyTypeDefault => $"{DutyCategories.Name((DutyCategory)source.SourceId)} default",
         GroupSourceType.DutyDefault => $"{DutyName((uint)source.SourceId)} default",
         GroupSourceType.FieldOpRaidDefault => $"{FieldOpRaids.Name((uint)source.SourceId)} default",
-        GroupSourceType.ClearedDuty => $"Cleared {DutyName((uint)source.SourceId)}",
+        GroupSourceType.ClearedDuty => $"Completed {DutyName((uint)source.SourceId)}",
+        GroupSourceType.FieldOpsDefault => FieldOpsDefaultName,
+        GroupSourceType.PvpDefault => PvpDefaultName,
+        GroupSourceType.PvpModeDefault => $"{PvpModes.Name((PvpMode)source.SourceId)} default",
         GroupSourceType.SocialListDefault => $"{SocialListName(source.SourceId)} default",
         GroupSourceType.SocialListSync => $"{SocialListName(source.SourceId)} sync",
         _ => string.Empty,
@@ -173,7 +178,7 @@ public static class PlayerViewMapper
     };
 
     private static string DutyName(uint territoryId) =>
-        Sheets.Locations.TryGetValue(territoryId, out var location) ? location.GetName() : territoryId.ToString();
+        DeepDungeonSets.RunName(territoryId) ?? (Sheets.Locations.TryGetValue(territoryId, out var location) ? location.GetName() : territoryId.ToString());
 
     private static string SocialListName(int socialListId)
     {
