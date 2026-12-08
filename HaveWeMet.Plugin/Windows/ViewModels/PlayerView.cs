@@ -85,6 +85,8 @@ public class PlayerView
 
     public List<PlayerEncounterView> FieldOpRaids { get; set; } = [];
 
+    public List<IReadOnlyList<uint>> FieldOpVisitJobs { get; set; } = [];
+
     public List<PlayerNameWorldHistoryView> PlayerNameWorldHistories { get; set; } = [];
 
     public List<PlayerCustomizeHistoryView> PlayerCustomizeHistories { get; set; } = [];

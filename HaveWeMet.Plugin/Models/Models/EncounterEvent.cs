@@ -33,3 +33,5 @@ public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int
 {
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }
+
+public readonly record struct EventJobs<TOwner>(TOwner Owner, int EncounterId, List<uint> JobIds, long Started);

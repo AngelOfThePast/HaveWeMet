@@ -2,12 +2,23 @@ using System.Collections.Generic;
 using System.Linq;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
+using HaveWeMet.Windows.Components;
 using Lumina.Excel.Sheets;
 
 namespace HaveWeMet.Domain;
 
 public static class FieldOpEvents
 {
+    public static readonly EncounterEventType[] RaidTypes = [EncounterEventType.FieldOpRaid];
+    public static readonly EncounterEventType[] VisitEventTypes = [EncounterEventType.Fate, EncounterEventType.NotoriousMonster, EncounterEventType.CriticalEngagement];
+
+    public static IEnumerable<(List<uint> JobIds, long Started)> EachRaid<TOwner>(IEnumerable<EventJobs<TOwner>> raids) =>
+        raids.Select(raid => (raid.JobIds, raid.Started));
+
+    public static IEnumerable<(List<uint> JobIds, long Started)> EachVisit<TOwner>(IEnumerable<EventJobs<TOwner>> events) => events
+        .GroupBy(visitEvent => visitEvent.EncounterId)
+        .Select(visit => (visit.SelectMany(visitEvent => visitEvent.JobIds).Select(JobRoleData.ResolveJob).Distinct().ToList(), visit.Max(visitEvent => visitEvent.Started)));
+
     public static List<EncounterEvent> ForEncounter(int encounterId) =>
         RepositoryContext.EncounterEventRepository.GetEvents(encounterId);
 

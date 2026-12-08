@@ -52,12 +52,14 @@ public static class PlayerViewMapper
         {
             AddCharacterEncounters(player.ContentId, playerView);
             AddCharacterRaids(playerView);
+            playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes, player.ContentId));
             playerView.PlayedWith = EncounterService.GetMostPlayedWith(player.ContentId);
         }
         else
         {
             AddEncounters(player.Id, playerView);
             AddRaids(player.Id, playerView);
+            playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes, player.Id));
         }
 
         AddPlayerHistory(player.Id, playerView);
@@ -258,6 +260,9 @@ public static class PlayerViewMapper
             .Select(raid => ToRaidView(raid, raid.YourJobIds))
             .OfType<PlayerEncounterView>()
             .ToList();
+
+    private static List<IReadOnlyList<uint>> VisitJobs<TOwner>(IEnumerable<EventJobs<TOwner>> visitEvents) =>
+        FieldOpEvents.EachVisit(visitEvents).Select(visit => (IReadOnlyList<uint>)visit.JobIds).ToList();
 
     private static IReadOnlyList<uint> JobsOf(int playerId, EncounterEvent raid) =>
         FieldOpEvents.Players(raid.Id).Where(eventPlayer => eventPlayer.PlayerId == playerId).Select(eventPlayer => eventPlayer.AllJobIds).FirstOrDefault() ?? [];
