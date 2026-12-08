@@ -91,7 +91,7 @@ public static class DutyCategories
     };
 
     public static bool AllowsMarkers(uint territoryId) =>
-        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.DeepDungeon or DutyCategory.PvP);
+        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);
 
     public static bool IsFieldOpVisit(uint territoryId) => Of(territoryId) == DutyCategory.FieldOperation;
 
