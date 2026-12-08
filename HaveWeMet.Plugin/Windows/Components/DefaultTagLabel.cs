@@ -92,6 +92,8 @@ public static class DefaultTagLabel
         }
     }
 
+    public static float DutyWidth(uint territoryId, string fallbackName) => Width(VisibleTag(TagType.Duty, territoryId), fallbackName);
+
     public static void Duty(uint territoryId, string fallbackName) => Draw(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
 
     public static bool HasVisibleMarkers(IReadOnlyList<uint> markerIds) => VisibleMarkers(markerIds).Any();
@@ -117,6 +119,10 @@ public static class DefaultTagLabel
         markerIds.Select(markerId => VisibleTag(TagType.Marker, markerId)).OfType<Tag>();
 
     public static void Default(TagType type, uint gameId, string fallbackName) => Draw(VisibleTag(type, gameId), fallbackName);
+
+    public static void PvpMode(uint territoryId, string modeName) => Draw(VisibleTag(TagType.Duty, territoryId), modeName, modeName);
+
+    public static void PvpModeHeading(uint territoryId, string modeName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), modeName, modeName);
 
     public static void DutyHeading(uint territoryId, string fallbackName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
 

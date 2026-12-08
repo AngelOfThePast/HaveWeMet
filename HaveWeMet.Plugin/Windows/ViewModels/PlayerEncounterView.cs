@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using HaveWeMet.Data;
+using HaveWeMet.Domain;
 using HaveWeMet.Models;
 
 namespace HaveWeMet.Windows.ViewModels;
@@ -33,6 +34,8 @@ public class PlayerEncounterView
     public int? FloorReached { get; init; }
 
     public EncounterEvent? Raid { get; init; }
+
+    public PvpMatchResult? Pvp { get; init; }
 
     public uint? RaidGameId => Raid?.GameId;
 }

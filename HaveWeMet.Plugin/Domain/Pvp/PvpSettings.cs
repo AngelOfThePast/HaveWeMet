@@ -13,6 +13,8 @@ public static class PvpSettings
 {
     private static PvpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().Pvp;
 
+    public static bool SplitsModesByMap => Config.SplitModesByMap;
+
     public static PvpTrackingSettings Defaults() =>
         new(Config.Tracking, Config.ShowKda, Config.ShowMatchResult, Config.ShowMatchStatistics, Config.DefaultGroupIds, GroupSource.PvpDefault);
 
