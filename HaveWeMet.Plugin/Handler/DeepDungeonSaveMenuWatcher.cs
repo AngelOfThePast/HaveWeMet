@@ -74,7 +74,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
             return;
         }
 
-        var values = ReadValues(addon);
+        var values = AddonValues.Read(addon);
         if (DeepDungeonSaveSlots.Parse(values) is not { } slots)
         {
             Plugin.PluginLog.Information("[Deep Dungeon] Couldn't read the save menu's slots, so no saves were changed.");
@@ -84,18 +84,5 @@ public unsafe class DeepDungeonSaveMenuWatcher
         Menu = new ShownMenu(contentId, deepDungeonId, slots, values.Any(value => value.Text == ResetPrompt.Value));
         Plugin.PluginLog.Information($"[Deep Dungeon] Save menu shows {string.Join(", ", slots)}.");
         ServiceContext.DeepDungeonService.ReconcileSaves(contentId, deepDungeonId, slots);
-    }
-
-    private static List<SaveMenuValue> ReadValues(AtkUnitBase* addon)
-    {
-        var values = new List<SaveMenuValue>(addon->AtkValuesCount);
-        for (var index = 0; index < addon->AtkValuesCount; index++)
-        {
-            var value = addon->AtkValues[index];
-            var number = value.Type == AtkValueType.UInt ? value.UInt : 0;
-            values.Add(new SaveMenuValue(value.GetValueAsString() ?? string.Empty, number));
-        }
-
-        return values;
     }
 }
