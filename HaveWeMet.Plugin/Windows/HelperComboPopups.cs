@@ -95,7 +95,7 @@ public static partial class Helper
     {
         if (TagIcon.Has(icon.Type))
         {
-            ListIconStrip.Draw([icon], ImGui.GetStyle().Colors[(int)ImGuiCol.Text], rowHeight, ImGui.GetFrameHeight() * OptionIconShare);
+            ListIconStrip.Draw([new ListIcon(icon)], ImGui.GetStyle().Colors[(int)ImGuiCol.Text], rowHeight, ImGui.GetFrameHeight() * OptionIconShare);
             ImGui.SameLine();
         }
 
