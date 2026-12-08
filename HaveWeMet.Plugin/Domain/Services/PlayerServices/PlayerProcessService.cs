@@ -437,7 +437,9 @@ public class PlayerProcessService
                 ApplyAppearance(player, toadPlayer, loc);
             player.EntityId = toadPlayer.EntityId;
             player.ContentId = toadPlayer.ContentId;
-            player.SeenCount += 1;
+            if (!PlayerEncounterService.AlreadyMetThisEncounter(player))
+                player.SeenCount += 1;
+
             player.LastTerritoryType = loc.TerritoryId;
             player.LastSeen = currentTime;
             player.IsCurrent = true;
