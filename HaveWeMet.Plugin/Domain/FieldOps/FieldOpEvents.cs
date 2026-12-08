@@ -22,6 +22,9 @@ public static class FieldOpEvents
         if (encounterEvent.Type == EncounterEventType.DeepDungeonSet)
             return DeepDungeonSets.Of(encounterEvent.GameId)?.FloorRange ?? TypeName(encounterEvent.Type);
 
+        if (encounterEvent.Type == EncounterEventType.FieldOpRaid)
+            return FieldOpRaids.Name(encounterEvent.GameId);
+
         var name = encounterEvent.Type is EncounterEventType.Fate or EncounterEventType.NotoriousMonster
             ? Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(encounterEvent.GameId)?.Name.ExtractText()
             : Plugin.DataManager.GetExcelSheet<DynamicEvent>().GetRowOrDefault(encounterEvent.GameId)?.Name.ExtractText();

@@ -42,7 +42,7 @@ public class PlayerListComponent : ViewComponent
     {
         Presenter = presenter;
         EncounterListComponent = new EncounterListComponent(presenter);
-        SideRail = new SideRailComponent(SelectMode, ToggleSettings);
+        SideRail = new SideRailComponent(SelectMode, OpenSettings);
     }
 
     public override void Draw()
@@ -181,7 +181,7 @@ public class PlayerListComponent : ViewComponent
         PendingScrollIndex = null;
     }
 
-    private void ToggleSettings() => Presenter.TogglePanel(PanelType.Settings);
+    private void OpenSettings() => Presenter.ShowPanel(PanelType.Settings);
 
     private void SelectMode(MainListMode mode)
     {
@@ -316,7 +316,7 @@ public class PlayerListComponent : ViewComponent
             Presenter.TogglePanel(PanelType.AddPlayer);
 
         if (ImGui.MenuItem(Language.OpenSettings))
-            ToggleSettings();
+            OpenSettings();
     }
 
 

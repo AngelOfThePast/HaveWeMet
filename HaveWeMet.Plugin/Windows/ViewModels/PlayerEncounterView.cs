@@ -34,5 +34,5 @@ public class PlayerEncounterView
 
     public EncounterEvent? Raid { get; init; }
 
-    public uint RaidGameId => Raid?.GameId ?? 0;
+    public uint? RaidGameId => Raid?.GameId;
 }

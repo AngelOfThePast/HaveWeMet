@@ -283,8 +283,7 @@ public class MainPresenter : IMainPresenter
     private void ShowEncounter(int encounterId)
     {
         SelectedEncounterId = encounterId;
-        if (SetListMode(MainListMode.Encounters))
-            SetEncounterFilterForType(encounterId);
+        SetListMode(MainListMode.Encounters);
         PlayerComponent.EncounterPage.Open(encounterId);
         ShowPanel(PanelType.Encounter);
     }
@@ -369,17 +368,6 @@ public class MainPresenter : IMainPresenter
     {
         ServiceContext.ConfigService.SaveConfig(Config);
         ClearCache();
-    }
-
-    private void SetEncounterFilterForType(int encounterId)
-    {
-        var record = PlayerEncounterService.GetEncounter(encounterId);
-        if (record == null || !Sheets.Locations.TryGetValue(record.TerritoryTypeId, out var location))
-            return;
-
-        Config.EncounterFilter = EncounterFilter.ByDutyType;
-        Config.EncounterDutyCategoryFilter = DutyCategories.Of(location.TerritoryId);
-        ServiceContext.ConfigService.SaveConfig(Config);
     }
 
     public void OpenConfig(ConfigMenuOption configMenuOption)

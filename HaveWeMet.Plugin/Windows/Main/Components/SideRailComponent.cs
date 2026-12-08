@@ -10,7 +10,7 @@ using HaveWeMet.Windows.Components;
 
 namespace HaveWeMet.Windows.Main.Components;
 
-public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSettingsToggled) : ViewComponent
+public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSettingsSelected) : ViewComponent
 {
     private const string PlayersTooltip = "Players";
     private const string EncountersTooltip = "Encounters";
@@ -50,7 +50,7 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
     {
         CenterInRail();
         if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
-            onSettingsToggled();
+            onSettingsSelected();
 
         ButtonWidth = ImGui.GetItemRectSize().X;
     }
