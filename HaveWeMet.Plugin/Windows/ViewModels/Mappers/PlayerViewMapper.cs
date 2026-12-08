@@ -289,6 +289,7 @@ public static class PlayerViewMapper
             LocationType = LocationTypeOf(visit.TerritoryTypeId),
             CreatedAt = raid.Started,
             Raid = raid,
+            Cleared = raid.Cleared,
         };
     }
 

@@ -25,6 +25,8 @@ public interface IMainPresenter
 
     void SelectPlayer(Player player);
     int SelectedEncounterId { get; }
+
+    int SelectedEventId { get; }
     void OpenPlayer(Player player);
     void OpenPlayerInList(Player player, PlayerListFilter listFilter);
     int? ConsumeScrollTargetIndex();
@@ -34,6 +36,7 @@ public interface IMainPresenter
     void OpenEncounter(int encounterId);
     void OpenEncounterFromPlayer(int encounterId);
     void OpenEventFromPlayer(EncounterEvent encounterEvent);
+    void OpenEvent(EncounterEvent encounterEvent);
     bool CanReturnToPlayer { get; }
     bool CanReturnToEncounter { get; }
     void ReturnToPlayer();

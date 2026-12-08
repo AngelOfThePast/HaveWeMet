@@ -261,6 +261,12 @@ public class MainPresenter : IMainPresenter
         IsEncounterFromPlayer = hasPlayer;
     }
 
+    public void OpenEvent(EncounterEvent encounterEvent)
+    {
+        OpenEncounter(encounterEvent.EncounterId);
+        PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
+    }
+
     public void OpenEventFromPlayer(EncounterEvent encounterEvent)
     {
         OpenEncounterFromPlayer(encounterEvent.EncounterId);
@@ -320,6 +326,8 @@ public class MainPresenter : IMainPresenter
     }
 
     public int SelectedEncounterId { get; private set; }
+
+    public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
 
     private int? ScrollTargetPlayerId;
     private int? ReturnEncounterId;

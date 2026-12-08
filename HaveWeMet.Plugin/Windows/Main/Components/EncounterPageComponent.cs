@@ -101,6 +101,7 @@ public class EncounterPageComponent
     private readonly TagIconPicker PartyIconPicker = new("##PartyIconPicker");
     private Encounter? OpenedEncounter;
     private EncounterEvent? OpenedEvent;
+    public int OpenedEventId => OpenedEvent?.Id ?? 0;
     private string OpenedEventName = string.Empty;
     private string Title = string.Empty;
     private string YourCharacterName = string.Empty;

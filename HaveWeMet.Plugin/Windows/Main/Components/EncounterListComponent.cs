@@ -20,9 +20,11 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, uint FloorSetTerritoryId = 0, int FloorSetId = 0)
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null)
     {
-        public bool IsFloorSet => FloorSetTerritoryId != 0;
+        public bool IsFloorSet => Event?.Type == EncounterEventType.DeepDungeonSet;
+
+        public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
     }
 
     private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded);
@@ -72,7 +74,7 @@ public class EncounterListComponent : ViewComponent
     private void Reload()
     {
         LoadedAt = Environment.TickCount64;
-        AllItems = WithFloorSets(PlayerEncounterService.GetEncounterListRows()
+        AllItems = WithEvents(PlayerEncounterService.GetEncounterListRows()
             .Select(ToItem)
             .OfType<EncounterListItem>()
             .ToList());
@@ -99,16 +101,20 @@ public class EncounterListComponent : ViewComponent
             row.id.ToString(CultureInfo.InvariantCulture));
     }
 
-    private static List<EncounterListItem> WithFloorSets(List<EncounterListItem> items)
+    private static List<EncounterListItem> WithEvents(List<EncounterListItem> items)
     {
-        var runIds = items.Where(IsRun).Select(item => item.Id);
-        var floorSets = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.DeepDungeonSet, runIds)
-            .ToLookup(floorSet => floorSet.EncounterId);
+        var floorSets = EventsIn(EncounterEventType.DeepDungeonSet, items.Where(IsRun));
+        var raids = EventsIn(EncounterEventType.FieldOpRaid, items.Where(item => item.Category == DutyCategory.FieldOperation));
         return items
-            .SelectMany(item => floorSets.Contains(item.Id) ? floorSets[item.Id].Select(floorSet => AsFloorSet(item, floorSet)) : IsRun(item) ? [] : [item])
+            .SelectMany(item => floorSets.Contains(item.Id)
+                ? floorSets[item.Id].Select(floorSet => AsFloorSet(item, floorSet))
+                : IsRun(item) ? [] : raids[item.Id].Select(raid => AsRaid(item, raid)).Prepend(item))
             .OrderByDescending(item => item.Created)
             .ToList();
     }
+
+    private static ILookup<int, EncounterEvent> EventsIn(EncounterEventType type, IEnumerable<EncounterListItem> items) =>
+        RepositoryContext.EncounterEventRepository.GetEventsInEncounters(type, items.Select(item => item.Id)).ToLookup(encounterEvent => encounterEvent.EncounterId);
 
     private static bool IsRun(EncounterListItem item) => DeepDungeonSets.IsSet(item.TerritoryId);
 
@@ -118,8 +124,17 @@ public class EncounterListComponent : ViewComponent
         DutyName = Sheets.Locations.TryGetValue(floorSet.GameId, out var location) ? location.GetName() : FieldOpEvents.Name(floorSet),
         IsCleared = floorSet.Cleared && DeepDungeonSets.IsFinalSet(floorSet.GameId),
         RowKey = $"{run.Id}_{floorSet.Id}",
-        FloorSetTerritoryId = floorSet.GameId,
-        FloorSetId = floorSet.Id,
+        Event = floorSet,
+    };
+
+    private static EncounterListItem AsRaid(EncounterListItem visit, EncounterEvent raid) => visit with
+    {
+        Created = raid.Started,
+        Category = DutyCategory.FieldOperationRaid,
+        DutyName = FieldOpEvents.Name(raid),
+        IsCleared = raid.Cleared,
+        RowKey = $"{visit.Id}_{raid.Id}",
+        Event = raid,
     };
 
     private void ResetUnknownFilter()
@@ -294,10 +309,10 @@ public class EncounterListComponent : ViewComponent
     {
         using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(item.TerritoryId), IsShownCleared(item));
 
-        var isSelected = Presenter.SelectedEncounterId == item.Id;
+        var isSelected = IsSelected(item);
         var rowMin = ImGui.GetCursorScreenPos();
         if (ImGui.Selectable($"###EncounterListRow_{item.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
-            Presenter.OpenEncounter(item.Id);
+            Open(item);
 
         GlassMenu.OpenOnRightClick(MenuId(item));
 
@@ -306,14 +321,28 @@ public class EncounterListComponent : ViewComponent
             ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
-        if (item.IsFloorSet)
-            DefaultTagLabel.Default(TagType.Duty, item.FloorSetTerritoryId, item.DutyName);
+        if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
+            DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
         else
             DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
         if (IsShownCleared(item))
             ClearedMark.DrawInPillRow(item.TerritoryId);
 
         ImGui.SetCursorScreenPos(nextRowStart);
+    }
+
+    private bool IsSelected(EncounterListItem item) => item.IsRaid
+        ? Presenter.SelectedEventId == item.Event!.Id
+        : Presenter.SelectedEncounterId == item.Id && !IsRaidOpen;
+
+    private bool IsRaidOpen => Presenter.SelectedEventId != 0 && AllItems.Any(item => item.IsRaid && item.Event!.Id == Presenter.SelectedEventId);
+
+    private void Open(EncounterListItem item)
+    {
+        if (item.IsRaid)
+            Presenter.OpenEvent(item.Event!);
+        else
+            Presenter.OpenEncounter(item.Id);
     }
 
     private static string MenuId(EncounterListItem item) => $"###EncounterListMenu_{item.RowKey}";
@@ -325,19 +354,22 @@ public class EncounterListComponent : ViewComponent
             return;
 
         if (GlassMenu.Item(OpenEncounterLabel, FontAwesomeIcon.FolderOpen))
-            Presenter.OpenEncounter(item.Id);
+            Open(item);
 
         var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
         using var disabled = ImRaii.Disabled(isInProgress);
-        if (!item.IsFloorSet && DutySettings.ShowsClears(item.TerritoryId))
+        if (!item.IsFloorSet && ShowsClears(item))
             DrawClearedItem(item);
         if (item.IsFloorSet)
             DrawDeleteFloorSetItem(item);
-        else if (GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
+        else if (!item.IsRaid && GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
             DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => DeleteEncounter(item), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
     }
 
-    private static bool IsShownCleared(EncounterListItem item) => item.IsCleared && DutySettings.ShowsClears(item.TerritoryId);
+    private static bool IsShownCleared(EncounterListItem item) => item.IsCleared && ShowsClears(item);
+
+    private static bool ShowsClears(EncounterListItem item) =>
+        item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
 
     private void DrawClearedItem(EncounterListItem item)
     {
@@ -345,12 +377,21 @@ public class EncounterListComponent : ViewComponent
         if (!GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
             return;
 
-        if (!PlayerEncounterService.SetEncounterCleared(item.Id, !item.IsCleared))
+        if (!SetCleared(item, !item.IsCleared))
             return;
 
         Invalidate();
-        if (Presenter.SelectedEncounterId == item.Id)
-            Presenter.OpenEncounter(item.Id);
+        if (IsSelected(item))
+            Open(item);
+    }
+
+    private static bool SetCleared(EncounterListItem item, bool cleared)
+    {
+        if (!item.IsRaid)
+            return PlayerEncounterService.SetEncounterCleared(item.Id, cleared);
+
+        FieldOpEvents.SetCleared(item.Event!.Id, cleared);
+        return true;
     }
 
     private void DrawDeleteFloorSetItem(EncounterListItem item)
@@ -361,7 +402,7 @@ public class EncounterListComponent : ViewComponent
 
     private void DeleteFloorSet(EncounterListItem item)
     {
-        var runRemains = DeepDungeonRun.DeleteFloorSet(item.Id, item.FloorSetId);
+        var runRemains = DeepDungeonRun.DeleteFloorSet(item.Id, item.Event!.Id);
         if (Presenter.SelectedEncounterId == item.Id)
         {
             if (runRemains)

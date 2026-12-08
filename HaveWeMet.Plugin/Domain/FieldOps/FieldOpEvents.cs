@@ -28,6 +28,9 @@ public static class FieldOpEvents
     public static void Delete(int eventId) =>
         RepositoryContext.EncounterEventRepository.DeleteEvent(eventId);
 
+    public static void SetCleared(int eventId, bool cleared) =>
+        RepositoryContext.EncounterEventRepository.SetCleared(eventId, cleared);
+
     public static string Name(EncounterEvent encounterEvent)
     {
         if (encounterEvent.Type == EncounterEventType.DeepDungeonSet)

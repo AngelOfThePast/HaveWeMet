@@ -96,8 +96,10 @@ public class EncounterEventRepository : BaseRepository
     public void DeleteEvent(int eventId) =>
         Run("DELETE FROM encounter_event_players WHERE event_id = @id; DELETE FROM encounter_events WHERE id = @id;", new { id = eventId }, $"delete event {eventId}");
 
-    public void MarkCleared(int eventId) =>
-        Run("UPDATE encounter_events SET cleared = 1 WHERE id = @id", new { id = eventId }, $"mark event {eventId} cleared");
+    public void MarkCleared(int eventId) => SetCleared(eventId, true);
+
+    public void SetCleared(int eventId, bool cleared) =>
+        Run("UPDATE encounter_events SET cleared = @cleared WHERE id = @id", new { id = eventId, cleared }, $"set event {eventId} cleared to {cleared}");
 
     public void MarkWiped(int eventId) =>
         Run("UPDATE encounter_events SET wiped = 1 WHERE id = @id", new { id = eventId }, $"mark event {eventId} wiped");
