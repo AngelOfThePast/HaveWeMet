@@ -96,7 +96,7 @@ public sealed class ScrollCanvas(string id)
         var fits = RequiredWidth <= visibleWidth;
         var usedVerticalScrollbar = HadVerticalScrollbar;
         ImGui.SetNextWindowContentSize(new Vector2(Math.Max(visibleWidth, RequiredWidth), 0f));
-        using var child = ImRaii.Child(id, size, false, ImGuiWindowFlags.HorizontalScrollbar);
+        using var child = ImRaii.Child(id, size, false, fits ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
             return;
 
