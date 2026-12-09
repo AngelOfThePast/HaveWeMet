@@ -10,6 +10,9 @@ namespace HaveWeMet.Handler;
 public static class ContextMenuHandler
 {
     private const char PrefixChar = 'P';
+    private const string NotMetFormat = "{0} (Not Yet)";
+    private const string MetOnceFormat = "{0} (once)";
+    private const string MetTimesFormat = "{0} ({1} times)";
     public delegate void SelectPlayerDelegate(PlayerData player, bool isCurrent, PlayerListFilter listFilter);
     public static event SelectPlayerDelegate? OnSelectPlayer;
 
@@ -39,10 +42,24 @@ public static class ContextMenuHandler
             menuOpenedArgs.AddMenuItem(new MenuItem
             {
                 PrefixChar = PrefixChar,
-                Name = Language.OpenHaveWeMet,
+                Name = MenuLabel(menuOpenedArgs),
                 OnClicked = OpenHaveWeMet
             });
         }
+    }
+
+    private static string MenuLabel(IMenuOpenedArgs menuOpenedArgs)
+    {
+        if (menuOpenedArgs.Target is not MenuTargetDefault target)
+            return Language.OpenHaveWeMet;
+
+        var player = ServiceContext.PlayerDataService.GetPlayer(target.TargetContentId, target.TargetName, target.TargetHomeWorld.RowId);
+        return player?.SeenCount switch
+        {
+            null or 0 => string.Format(NotMetFormat, Language.OpenHaveWeMet),
+            1 => string.Format(MetOnceFormat, Language.OpenHaveWeMet),
+            var times => string.Format(MetTimesFormat, Language.OpenHaveWeMet, times),
+        };
     }
 
     private static void OpenHaveWeMet(IMenuItemClickedArgs menuItemClickedArgs)
