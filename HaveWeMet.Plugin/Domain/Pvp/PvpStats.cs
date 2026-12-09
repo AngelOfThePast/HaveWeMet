@@ -85,6 +85,7 @@ public static class PvpStats
         encounter.MiscInt6 = ScoreOf(result, 2);
         encounter.MiscInt7 = ScoreOf(result, 3);
         EncounterService.UpdateEncounter(encounter);
+        AddYourCharacter(encounter, yourRow);
 
         var markers = PvpMarkers.For(result.Rows);
         foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
@@ -99,6 +100,23 @@ public static class PvpStats
                 [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective, row.DamageToOther]);
             PlayerEncounterService.AddMarkers(playerEncounter, markers[row]);
         }
+    }
+
+    private static void AddYourCharacter(Encounter encounter, PvpResultRow? yourRow)
+    {
+        if (yourRow == null || encounter.YourContentId is not { } contentId || ServiceContext.PlayerCacheService.GetPlayer(contentId) is not { IsYourCharacter: true } character)
+            return;
+
+        if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(character.Id, encounter.Id) != null)
+            return;
+
+        RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(new PlayerEncounter
+        {
+            PlayerId = character.Id,
+            EncounterId = encounter.Id,
+            JobId = yourRow.JobId,
+            JobLvl = Plugin.ObjectCollection.LocalPlayer?.Level ?? 0,
+        });
     }
 
     private static int? ScoreOf(PvpResult result, int team) => result.TeamScores.TryGetValue(team, out var score) ? score : null;

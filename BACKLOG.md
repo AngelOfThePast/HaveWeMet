@@ -4,9 +4,9 @@ Everything left to build, roughly in priority order. Items leave once they're do
 
 1. **PvP.**
    - **Frontlines:** works on the Borderland Ruins (Secure). Capture Seal Rock (Seize), the Fields of Glory (Shatter), Onsal Hakair (Danshig Naadam) and Worqor Chirteh (Triumph) to name their objectives.
-   - **Crystalline Conflict:** casual works; a live save is still to be seen (Needs Testing).
    - **Crystalline Conflict (ranked):** capture a match to read tiers, kept apart from casual.
-   - **Rival Wings:** capture Hidden Gorge; nothing is read yet.
+   - **Rival Wings:** Hidden Gorge results are read (ManeuversRecord: winner from the banner text, K/D/A, damage to PCs and to other, healing, ceruleum). Damage to PCs vs Other is assumed from the label order (offsets 17 and 18); confirm against an in-game results screen. A draw is saved as winner 0.
+   - **Your row in older matches:** the tracker skips your own character, so a match only had your row by chance. Results now add it, and 1721 was filled in by hand. Matches 1402, 1440, 1444 and 1452 still lack it; backfill them from `pvp-probe.log` where it still holds their results screen.
 2. **Field op raid clears.** The Forked Tower is now marked cleared when its final boss (Magitaur or the Index) is seen dying, or when a reward tomestone or obol is obtained or capped (log messages 3599 and 3539, which carry the item ID). Untested in a live run; the next FT run should show the raid as cleared in the encounter list. The Baldesion Arsenal and other raids still need a clear signal.
 3. **Grouping tab.**
 4. **Overworld tracking.** Make the overworld matter: maps and breakdowns. Undecided whether it stays part of encounters or splits off entirely.
@@ -30,13 +30,15 @@ Everything left to build, roughly in priority order. Items leave once they're do
 9. **Live field op job icons.** Jobs used in field op events (one per job per visit) feed the class breakdown right away, but the most-seen and last-seen job icons only pick them up after a plugin reload. Record them live when a player joins an event, once per job per visit.
 10. **Crucible duty descriptions.** The Board of the Unbroken and Master's Board duty tags describe themselves as "●XBM: ...", the game's internal name for that content type. Decide whether to call it "Crucible" instead.
 
+11. **Encounter location error.** `PlayerEncounterService.GetEncounterLocation` threw KeyNotFoundException (key 0) every frame on 2026-12-07 and filled dalamud.log to its 100 MB cap. Find the territory with no location entry and guard it.
+
 ## Stretch Goals
 
 - **Automatic tags.** Tags handed out by settings and thresholds (seen often, cleared together and so on), so the data is useful without anyone changing settings. Completion Tags already hands out tags on a completion; what's left is threshold tags and ones that work without any setup.
 
 ## Needs Testing
 
-- **PvP:** a Crystalline Conflict match saved live (log line "[PvP] Saved Crystalline Conflict results"), since the one so far was filled in by hand, then a Rival Wings match. Then remove the probe.
+- **PvP:** a Rival Wings match saved live (only match 1685 so far, backfilled from the probe log). Then remove the probe.
 - **Castrum Lacus Litore and the Dalriada:** do they give the Duties as Assigned status (2415)? Attendance uses it if so.
 - **Forked Tower: Blood and Magic (Extreme):** read the Resurrection Restricted ID from the temporary Raid Probe log, then remove `RaidStatusProbe.cs`.
 - **Pilgrim's Traverse save menu:** check its slot text can be read. If not, the menu is skipped rather than abandoning PT saves, and the log says so.
