@@ -20,6 +20,7 @@ public class PlayerView
     public string LastSeen { get; set; } = null!;
 
     public string LastLocation { get; set; } = null!;
+    public string? LastLocationNote { get; set; }
 
     public string SeenCount { get; set; } = null!;
 

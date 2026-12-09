@@ -43,7 +43,10 @@ public class PlayerSummaryComponent : ViewComponent
         if (player.IsYourCharacter)
             DrawCharacterSummary(player);
         else
+        {
+            NotMetNotice.Draw(player.Id);
             DrawPlayerSummary(player);
+        }
 
         DrawClassBreakdown(player);
     }
@@ -75,7 +78,7 @@ public class PlayerSummaryComponent : ViewComponent
         [
             new(Language.FirstSeen, player.FirstSeen),
             new(Language.LastSeen, player.LastSeen),
-            new(Language.LastLocation, player.LastLocation),
+            new(Language.LastLocation, player.LastLocation, player.LastLocationNote),
             new(Language.SeenCount, player.SeenCount),
         ];
         var columns = LayOut(info, stats);
