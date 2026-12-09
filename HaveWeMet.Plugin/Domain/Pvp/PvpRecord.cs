@@ -10,7 +10,8 @@ public static class PvpRecord
 {
     public const string FrontlineAddon = "FrontlineRecord";
     public const string CrystallineConflictAddon = "MKSRecord";
-    public static readonly string[] AddonNames = [FrontlineAddon, CrystallineConflictAddon];
+    public const string RivalWingsAddon = "ManeuversRecord";
+    public static readonly string[] AddonNames = [FrontlineAddon, CrystallineConflictAddon, RivalWingsAddon];
 
     private const int PlayerCountIndex = 23;
     private const int FirstPlayerIndex = 24;
@@ -29,12 +30,18 @@ public static class PvpRecord
     private const int CrystalTimeOffset = 11;
     private const int OccupationsOffset = 15;
     private const int AssistsOffset = 16;
+    private const int DamageToPcsOffset = 17;
+    private const int DamageToOtherOffset = 18;
+    private const int CeruleumOffset = 19;
+    private const int ResultHeaderIndex = 3;
     private const uint JobIconBase = 62100;
     private const int FirstTeam = 1;
     private const int FrontlineTeams = 3;
     private const int CrystallineConflictTeams = 2;
+    private const int RivalWingsTeams = 2;
     private const int TeamResultsAfterRows = 77;
     private const int FrontlineScoresAfterRows = 80;
+    private const int RivalWingsTeamNamesAfterRows = 65;
     private const int WinningPlace = 0;
     private const char ScoreSeparator = '/';
     private const char TimeSeparator = ':';
@@ -52,13 +59,14 @@ public static class PvpRecord
         {
             FrontlineAddon => ParseFrontline(values),
             CrystallineConflictAddon => ParseCrystallineConflict(values),
+            RivalWingsAddon => ParseRivalWings(values),
             _ => null,
         };
     }
 
     private static PvpResult ParseFrontline(IReadOnlyList<AddonValue> values)
     {
-        var rows = ReadRows(values, start => Number(values, start + OccupationsOffset));
+        var rows = ReadRows(values, start => Number(values, start + OccupationsOffset), splitsDamage: false);
         var teams = Enumerable.Range(0, FrontlineTeams).ToList();
         var winner = teams.First(team => values[RowsEnd + TeamResultsAfterRows + team].Number == WinningPlace) + FirstTeam;
         var scores = teams.ToDictionary(team => team + FirstTeam, team => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + team].Text));
@@ -67,22 +75,34 @@ public static class PvpRecord
 
     private static PvpResult ParseCrystallineConflict(IReadOnlyList<AddonValue> values)
     {
-        var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text));
+        var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text), splitsDamage: false);
         var scores = Enumerable.Range(0, CrystallineConflictTeams)
             .ToDictionary(team => team + FirstTeam, team => Progress(values[RowsEnd + TeamResultsAfterRows + team].Text));
         var winner = scores.MaxBy(score => score.Value).Key;
         return new PvpResult(PvpMode.CrystallineConflict, winner, scores, rows);
     }
 
-    private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective) =>
+    private static PvpResult ParseRivalWings(IReadOnlyList<AddonValue> values)
+    {
+        var header = values[ResultHeaderIndex].Text;
+        var winners = Enumerable.Range(0, RivalWingsTeams)
+            .Where(team => header.StartsWith(values[RowsEnd + RivalWingsTeamNamesAfterRows + team].Text, StringComparison.Ordinal))
+            .ToList();
+        var winner = winners is [var team] ? team + FirstTeam : PvpStats.NoWinner;
+        var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splitsDamage: true);
+        return new PvpResult(PvpMode.RivalWings, winner, [], rows);
+    }
+
+    private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective, bool splitsDamage) =>
         Enumerable.Range(0, (int)values[PlayerCountIndex].Number)
-            .Select(row => ReadRow(values, FirstPlayerIndex + (row * ValuesPerPlayer), objective))
+            .Select(row => ReadRow(values, FirstPlayerIndex + (row * ValuesPerPlayer), objective, splitsDamage))
             .ToList();
 
-    private static PvpResultRow ReadRow(IReadOnlyList<AddonValue> values, int start, Func<int, int> objective) =>
+    private static PvpResultRow ReadRow(IReadOnlyList<AddonValue> values, int start, Func<int, int> objective, bool splitsDamage) =>
         new(WithoutGlyphs(values[start + NameOffset].Text), Sheets.GetWorldIdByName(WithoutGlyphs(values[start + WorldOffset].Text)), values[start + JobIconOffset].Number - JobIconBase,
             Number(values, start + TeamOffset) + FirstTeam, Number(values, start + KillsOffset), Number(values, start + DeathsOffset), Number(values, start + AssistsOffset),
-            Number(values, start + DamageDealtOffset), Number(values, start + DamageTakenOffset), Number(values, start + HpRestoredOffset), objective(start));
+            Number(values, start + (splitsDamage ? DamageToPcsOffset : DamageDealtOffset)), Number(values, start + DamageTakenOffset), Number(values, start + HpRestoredOffset), objective(start),
+            splitsDamage ? Number(values, start + DamageToOtherOffset) : null);
 
     private static int Number(IReadOnlyList<AddonValue> values, int index) => (int)values[index].Number;
 

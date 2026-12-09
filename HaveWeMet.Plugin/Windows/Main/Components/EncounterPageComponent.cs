@@ -29,6 +29,7 @@ public class EncounterPageComponent
         Deaths,
         Assists,
         DamageDealt,
+        DamageToOther,
         DamageTaken,
         HpRestored,
         Objective,
@@ -51,6 +52,7 @@ public class EncounterPageComponent
     private const string WinnerLabel = "Winner";
     private const string WinnersLabel = "Winners";
     private const string DrawLabel = "Draw";
+    private const int DrawCutLetters = 2;
     private const string SecondLabel = "2nd";
     private const string ThirdLabel = "3rd";
     private const int MaxPlaces = 2;
@@ -78,10 +80,12 @@ public class EncounterPageComponent
     private const int SortPickerWidth = 150;
     private const float SortLabelGap = 10f;
     private const int MissingScoreLast = 1;
-    private static readonly PlayerSort[] SortPriority = [PlayerSort.Kills, PlayerSort.Deaths, PlayerSort.Assists, PlayerSort.Team, PlayerSort.DamageDealt, PlayerSort.HpRestored, PlayerSort.DamageTaken, PlayerSort.Objective];
+    private static readonly PlayerSort[] SortPriority = [PlayerSort.Kills, PlayerSort.Deaths, PlayerSort.Assists, PlayerSort.Team, PlayerSort.DamageDealt, PlayerSort.DamageToOther, PlayerSort.HpRestored, PlayerSort.DamageTaken, PlayerSort.Objective];
     private static readonly PlayerSort[] ScoreSorts = [PlayerSort.Team, PlayerSort.Kills, PlayerSort.Deaths, PlayerSort.Assists];
     private static readonly PlayerSort[] StatisticSorts = [PlayerSort.DamageDealt, PlayerSort.HpRestored, PlayerSort.DamageTaken];
     private const string DamageDealtLabel = "Damage Dealt";
+    private const string DamageToPcsLabel = "Damage to PCs";
+    private const string DamageToOtherLabel = "Damage to Other";
     private const string DamageTakenLabel = "Damage Taken";
     private const string HpRestoredLabel = "HP Restored";
     private const string StatNumberFormat = "N0";
@@ -89,6 +93,8 @@ public class EncounterPageComponent
     private static readonly Vector4 DrawLabelColor = new(1f, 1f, 1f, 1f);
     private static readonly Vector4 YourTeamColor = new(0.25f, 0.45f, 0.95f, 1f);
     private static readonly Vector4 EnemyTeamColor = new(0.85f, 0.2f, 0.2f, 1f);
+    private static readonly Vector4 YourTeamTint = new(0.6f, 0.75f, 1f, 1f);
+    private static readonly Vector4 EnemyTeamTint = new(1f, 0.6f, 0.6f, 1f);
     private static readonly Vector4 PlaceColor = new(0.75f, 0.8f, 0.9f, 1f);
     private const string ReturnToPrefix = "Return to ";
     private const int EncounterTabIndex = 0;
@@ -131,6 +137,7 @@ public class EncounterPageComponent
     private List<int> TeamOrder = [];
     private PlayerSort SortBy;
     private string? ObjectiveName;
+    private bool SplitsDamage;
     private List<PlayerSort> VisibleSorts = [];
     private List<StatColumn> StatColumns = [];
     private uint PartyColorId;
@@ -191,10 +198,14 @@ public class EncounterPageComponent
             && PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchStatistics
             && Participants.Any(participant => participant.Statistics != null);
         ObjectiveName = encounter == null ? null : PvpStats.ObjectiveName(encounter.TerritoryTypeId);
+        SplitsDamage = Participants.Any(participant => participant.Statistics?.DamageToOther != null);
         var showsObjective = showsStatistics && ObjectiveName != null && Participants.Any(participant => participant.Statistics?.Objective != null);
         VisibleSorts = [.. ScoreSorts];
         if (showsStatistics)
             VisibleSorts.AddRange(StatisticSorts);
+
+        if (showsStatistics && SplitsDamage)
+            VisibleSorts.Insert(VisibleSorts.IndexOf(PlayerSort.DamageDealt) + 1, PlayerSort.DamageToOther);
 
         if (showsObjective)
             VisibleSorts.Add(PlayerSort.Objective);
@@ -206,11 +217,12 @@ public class EncounterPageComponent
             SortBy = PlayerSort.Team;
     }
 
-    private static bool IsStatisticSort(PlayerSort sort) => sort == PlayerSort.Objective || StatisticSorts.Contains(sort);
+    private static bool IsStatisticSort(PlayerSort sort) => sort is PlayerSort.Objective or PlayerSort.DamageToOther || StatisticSorts.Contains(sort);
 
     private string SortName(PlayerSort sort) => sort switch
     {
-        PlayerSort.DamageDealt => DamageDealtLabel,
+        PlayerSort.DamageDealt => SplitsDamage ? DamageToPcsLabel : DamageDealtLabel,
+        PlayerSort.DamageToOther => DamageToOtherLabel,
         PlayerSort.DamageTaken => DamageTakenLabel,
         PlayerSort.HpRestored => HpRestoredLabel,
         PlayerSort.Objective => ObjectiveName ?? string.Empty,
@@ -220,6 +232,7 @@ public class EncounterPageComponent
     private static int? StatValue(PlayerSort sort, Participant participant) => sort switch
     {
         PlayerSort.DamageDealt => participant.Statistics?.DamageDealt,
+        PlayerSort.DamageToOther => participant.Statistics?.DamageToOther,
         PlayerSort.DamageTaken => participant.Statistics?.DamageTaken,
         PlayerSort.HpRestored => participant.Statistics?.HpRestored,
         PlayerSort.Objective => participant.Statistics?.Objective,
@@ -475,6 +488,10 @@ public class EncounterPageComponent
     {
         if (PvpTeamStyle.HasFlag(mode))
             DrawWinnerFlags(center, art);
+        else if (IsDraw && StacksDraw(mode))
+            DrawStackedDraw(center, mode, art);
+        else if (IsDraw)
+            DrawDrawBanner(center, mode, art);
         else
             DrawWinnerBanner(center, mode, Winners[0], art);
 
@@ -527,6 +544,9 @@ public class EncounterPageComponent
 
     private List<int> WinnersOf(Encounter encounter, int winner)
     {
+        if (winner == PvpStats.NoWinner || PvpStats.Placing(encounter, winner) == PvpPlacing.Draw)
+            return TeamOrder.Order().ToList();
+
         if (MatchMode is not { } mode || !PvpTeamStyle.HasFlag(mode))
             return [winner];
 
@@ -541,7 +561,7 @@ public class EncounterPageComponent
     {
         var top = ImGui.GetCursorPosY();
         ImGui.SetCursorPosX(center + art.Left);
-        PvpTeamStyle.Banner(winner, art.Width, ShownScore(mode, winner));
+        PvpTeamStyle.Banner(mode, winner, art.Width, ShownScore(mode, winner));
         var below = ImGui.GetCursorPosY();
         var titleHeight = TextHeight(Plugin.Fonts.BannerTitle);
         var rowTop = top + ((art.Height - titleHeight - TextHeight(Plugin.Fonts.Banner)) / 2f) + titleHeight;
@@ -552,6 +572,47 @@ public class EncounterPageComponent
             DrawCentered(BannerResultText(mode, winner), winner == YourTeam ? YourTeamColor : EnemyTeamColor, center, rowTop);
 
         ImGui.SetCursorPosY(below);
+    }
+
+    private static bool StacksDraw(PvpMode mode) => mode == PvpMode.CrystallineConflict;
+
+    private void DrawStackedDraw(float center, PvpMode mode, WinnerArt art)
+    {
+        var top = ImGui.GetCursorPosY();
+        for (var index = 0; index < Winners.Count; index++)
+        {
+            ImGui.SetCursorPos(new Vector2(center + art.Left, top + (index * art.Height)));
+            PvpTeamStyle.Banner(mode, Winners[index], art.Width, ShownScore(mode, Winners[index]), art.Height, Winners[index] == YourTeam ? YourTeamTint : EnemyTeamTint);
+        }
+
+        var below = top + art.LayoutHeight;
+        using (Plugin.Fonts.DrawBanner.Push())
+            DrawCentered(DrawLabel, DrawLabelColor, center, top + ((below - top - ImGui.GetTextLineHeight()) / 2f));
+
+        ImGui.SetCursorPosY(below);
+    }
+
+    private void DrawDrawBanner(float center, PvpMode mode, WinnerArt art)
+    {
+        var top = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosX(center + art.Left);
+        var bannerLeft = ImGui.GetCursorScreenPos();
+        var cut = bannerLeft.X - art.Left + DrawCutOffset();
+        var min = new Vector2(cut - (art.Width / 2f), bannerLeft.Y);
+        PvpTeamStyle.BannerSlice(mode, Winners[0], min, art.Width, min.X, cut);
+        PvpTeamStyle.BannerSlice(mode, Winners[^1], min, art.Width, cut, min.X + art.Width);
+        ImGui.Dummy(new Vector2(art.Width, art.Height));
+        var below = ImGui.GetCursorPosY();
+        using (Plugin.Fonts.DrawBanner.Push())
+            DrawCentered(DrawLabel, DrawLabelColor, center, top + ((art.Height - ImGui.GetTextLineHeight()) / 2f));
+
+        ImGui.SetCursorPosY(below);
+    }
+
+    private static float DrawCutOffset()
+    {
+        using var font = Plugin.Fonts.DrawBanner.Push();
+        return ImGui.CalcTextSize(DrawLabel[..DrawCutLetters]).X - (ImGui.CalcTextSize(DrawLabel).X / 2f);
     }
 
     private string BannerResultText(PvpMode mode, int winner) =>
@@ -577,6 +638,14 @@ public class EncounterPageComponent
             if (!PvpTeamStyle.HasFlag(mode))
             {
                 var bannerHeight = TeamBannerHeight * scale;
+                if (flagCount > 1 && StacksDraw(mode))
+                {
+                    var stackHeight = bannerHeight + (PlaceCrestSize * scale);
+                    var stripHeight = stackHeight / flagCount;
+                    var fullWidth = PvpTeamStyle.BannerWidth(bannerHeight);
+                    return new WinnerArt(-fullWidth / 2f, fullWidth, stripHeight, stackHeight);
+                }
+
                 var bannerWidth = PvpTeamStyle.BannerWidth(bannerHeight);
                 return new WinnerArt(-bannerWidth / 2f, bannerWidth, bannerHeight, bannerHeight);
             }

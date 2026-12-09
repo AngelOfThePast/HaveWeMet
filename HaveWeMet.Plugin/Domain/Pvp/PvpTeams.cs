@@ -12,12 +12,15 @@ public static class PvpTeams
     private const int FirstTeam = 1;
     private const string ProgressFormat = "0.0'%'";
     private const int CrystallineConflictTeams = 2;
+    private const int RivalWingsTeams = 2;
     private static readonly string[] CrystallineConflictNames = ["Astra", "Umbra"];
+    private static readonly string[] RivalWingsNames = ["Falcons", "Ravens"];
 
     public static string Name(PvpMode mode, int team) => mode switch
     {
         PvpMode.Frontline => GrandCompanyName(team),
         PvpMode.CrystallineConflict when team is >= FirstTeam and <= CrystallineConflictTeams => CrystallineConflictNames[team - FirstTeam],
+        PvpMode.RivalWings when team is >= FirstTeam and <= RivalWingsTeams => RivalWingsNames[team - FirstTeam],
         _ => $"Team {team}",
     };
 

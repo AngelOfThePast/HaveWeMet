@@ -239,13 +239,13 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public bool SetDeathsAndMisc(int id, int deaths, IReadOnlyList<int> misc)
+    public bool SetDeathsAndMisc(int id, int deaths, IReadOnlyList<int?> misc)
     {
         try
         {
             const string sql = @"UPDATE player_encounters SET deaths = @deaths, misc_int_1 = @misc_int_1, misc_int_2 = @misc_int_2, misc_int_3 = @misc_int_3,
-                misc_int_4 = @misc_int_4, misc_int_5 = @misc_int_5, misc_int_6 = @misc_int_6, misc_int_7 = @misc_int_7 WHERE id = @id";
-            Connection.Execute(sql, new { id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6) });
+                misc_int_4 = @misc_int_4, misc_int_5 = @misc_int_5, misc_int_6 = @misc_int_6, misc_int_7 = @misc_int_7, misc_int_8 = @misc_int_8 WHERE id = @id";
+            Connection.Execute(sql, new { id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6), misc_int_8 = MiscAt(misc, 7) });
             return true;
         }
         catch (Exception ex)
@@ -255,7 +255,7 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    private static int? MiscAt(IReadOnlyList<int> misc, int index) => index < misc.Count ? misc[index] : null;
+    private static int? MiscAt(IReadOnlyList<int?> misc, int index) => index < misc.Count ? misc[index] : null;
 
     public bool SetMarkers(int id, IEnumerable<uint> markerIds)
     {

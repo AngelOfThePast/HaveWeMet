@@ -10,8 +10,11 @@ namespace HaveWeMet.Domain;
 
 public static class PvpStats
 {
+    public const int NoWinner = 0;
+
     private const string OccupationsName = "Occupations";
     private const string CrystalTimeName = "Time on Crystal";
+    private const string CeruleumName = "Ceruleum";
     private const string CrystalTimeFormat = @"m\:ss";
     private const string NumberFormat = "N0";
     private const uint OldBorderlandRuins = 376;
@@ -50,11 +53,15 @@ public static class PvpStats
 
     public static PvpStatistics? Statistics(PlayerEncounter playerEncounter) =>
         playerEncounter.MiscInt4 is { } damageDealt
-            ? new PvpStatistics(damageDealt, playerEncounter.MiscInt5 ?? 0, playerEncounter.MiscInt6 ?? 0, playerEncounter.MiscInt7)
+            ? new PvpStatistics(damageDealt, playerEncounter.MiscInt5 ?? 0, playerEncounter.MiscInt6 ?? 0, playerEncounter.MiscInt7, playerEncounter.MiscInt8)
             : null;
 
-    public static string? ObjectiveName(uint territoryId) =>
-        PvpModes.Of(territoryId) == PvpMode.CrystallineConflict ? CrystalTimeName : ObjectiveNames.GetValueOrDefault(territoryId);
+    public static string? ObjectiveName(uint territoryId) => PvpModes.Of(territoryId) switch
+    {
+        PvpMode.CrystallineConflict => CrystalTimeName,
+        PvpMode.RivalWings => CeruleumName,
+        _ => ObjectiveNames.GetValueOrDefault(territoryId),
+    };
 
     public static string ObjectiveText(uint territoryId, int value) =>
         PvpModes.Of(territoryId) == PvpMode.CrystallineConflict
@@ -74,9 +81,9 @@ public static class PvpStats
 
         encounter.MiscInt1 = yourRow?.Team;
         encounter.MiscInt2 = result.WinningTeam;
-        encounter.MiscInt5 = result.TeamScores.GetValueOrDefault(1);
-        encounter.MiscInt6 = result.TeamScores.GetValueOrDefault(2);
-        encounter.MiscInt7 = result.TeamScores.GetValueOrDefault(3);
+        encounter.MiscInt5 = ScoreOf(result, 1);
+        encounter.MiscInt6 = ScoreOf(result, 2);
+        encounter.MiscInt7 = ScoreOf(result, 3);
         EncounterService.UpdateEncounter(encounter);
 
         var markers = PvpMarkers.For(result.Rows);
@@ -89,10 +96,12 @@ public static class PvpStats
             }
 
             RepositoryContext.PlayerEncounterRepository.SetDeathsAndMisc(playerEncounter.Id, row.Deaths,
-                [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective]);
+                [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective, row.DamageToOther]);
             PlayerEncounterService.AddMarkers(playerEncounter, markers[row]);
         }
     }
+
+    private static int? ScoreOf(PvpResult result, int team) => result.TeamScores.TryGetValue(team, out var score) ? score : null;
 
     public static PvpMatchResult? MatchResult(Encounter encounter, int? team, PvpScore? score) =>
         encounter.IsPvpMatch() ? new PvpMatchResult(team is { } playerTeam ? Placing(encounter, playerTeam) : null, score, team != null && team == YourTeam(encounter)) : null;
@@ -105,6 +114,14 @@ public static class PvpStats
     {
         if (WinningTeam(encounter) == null || PvpModes.Of(encounter.TerritoryTypeId) is not { } mode)
             return null;
+
+        if (mode == PvpMode.RivalWings)
+            return WinningTeam(encounter) switch
+            {
+                NoWinner => PvpPlacing.Draw,
+                var winner when winner == team => PvpPlacing.First,
+                _ => PvpPlacing.Second,
+            };
 
         var teams = Enumerable.Range(FirstTeam, TeamCount(mode)).ToList();
         var score = TeamScore(encounter, team) ?? 0;
