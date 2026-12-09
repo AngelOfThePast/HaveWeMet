@@ -7,7 +7,7 @@ Everything left to build, roughly in priority order. Items leave once they're do
    - **Crystalline Conflict:** casual works; a live save is still to be seen (Needs Testing).
    - **Crystalline Conflict (ranked):** capture a match to read tiers, kept apart from casual.
    - **Rival Wings:** capture Hidden Gorge; nothing is read yet.
-2. **Field op raid clears.** Field op raids (the Forked Tower, the Baldesion Arsenal and so on) are never marked cleared on their own, because the game's engagement data only gives its phase (inactive, register, warmup, battle), not whether it was won. For now a raid can be marked cleared by hand from the encounter list or the player's duties. Next FT run: add a temporary probe that logs chat messages, result windows and statuses as the raid ends, then detect clears from what it finds. The Forked Tower: Magic run (event 26) is still saved as not cleared.
+2. **Field op raid clears.** The Forked Tower is now marked cleared when its final boss (Magitaur or the Index) is seen dying, or when a reward tomestone or obol is obtained or capped (log messages 3599 and 3539, which carry the item ID). Untested in a live run; the next FT run should show the raid as cleared in the encounter list. The Baldesion Arsenal and other raids still need a clear signal.
 3. **Grouping tab.**
 4. **Overworld tracking.** Make the overworld matter: maps and breakdowns. Undecided whether it stays part of encounters or splits off entirely.
 5. **Played-with stats on character pages.** The Players tab is meant to be the stats page for who you play with most on each character. Only a first pass exists (`PlayerPlayedWithComponent.cs`): a top 5/10/25/50 list ranked by duty runs together, where clicking a name opens that player.

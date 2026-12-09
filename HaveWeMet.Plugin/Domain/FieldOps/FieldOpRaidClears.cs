@@ -1,0 +1,61 @@
+using System.Collections.Generic;
+using System.Linq;
+using Dalamud.Game.Chat;
+using Dalamud.Game.Text.SeStringHandling.Payloads;
+using Lumina.Excel.Sheets;
+
+namespace HaveWeMet.Domain;
+
+public static class FieldOpRaidClears
+{
+    private const uint EnlightenmentSilverObol = 51975;
+    private const uint EnlightenmentGoldObol = 51976;
+    private const uint ObtainedCurrencyMessage = 3599;
+    private const uint CurrencyCappedMessage = 3539;
+    private static readonly uint[] RewardMessages = [ObtainedCurrencyMessage, CurrencyCappedMessage];
+    private static readonly uint[] RaidOnlyRewards = [EnlightenmentSilverObol, EnlightenmentGoldObol];
+    private static HashSet<uint>? RewardItemIds;
+
+    public static void Start()
+    {
+        Plugin.ChatGuiHandler.ChatMessage += OnChat;
+        Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
+    }
+
+    public static void Dispose()
+    {
+        Plugin.ChatGuiHandler.ChatMessage -= OnChat;
+        Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+    }
+
+    private static void OnLogMessage(ILogMessage message) =>
+        SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
+
+    private static void CheckForClear(ILogMessage message)
+    {
+        if (RewardMessages.Contains(message.LogMessageId) && NumberParameters(message).Any(number => RewardItems().Contains((uint)number)))
+            ServiceContext.FieldOpService.MarkOpenRaidCleared();
+    }
+
+    private static IEnumerable<int> NumberParameters(ILogMessage message) =>
+        Enumerable.Range(0, message.ParameterCount)
+            .Select(index => message.TryGetIntParameter(index, out var number) ? number : 0)
+            .Where(number => number > 0);
+
+    private static void OnChat(IChatMessage message) =>
+        SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
+
+    private static void CheckForClear(IChatMessage message)
+    {
+        if (IsFromGame(message) && MentionsRaidReward(message))
+            ServiceContext.FieldOpService.MarkOpenRaidCleared();
+    }
+
+    private static bool IsFromGame(IChatMessage message) => message.Sender.TextValue.Length == 0;
+
+    private static bool MentionsRaidReward(IChatMessage message) =>
+        message.Message.Payloads.OfType<ItemPayload>().Any(item => RewardItems().Contains(item.ItemId));
+
+    private static HashSet<uint> RewardItems() =>
+        RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(row => row.Item.RowId).Where(itemId => itemId != 0).Concat(RaidOnlyRewards).ToHashSet();
+}
