@@ -54,7 +54,10 @@ public static class PvpTiers
         encounterId == SeenInEncounterId && Seen.Values.Any(tier => tier.Rank > 0);
 
     public static PvpTier? For(int encounterId, PvpResultRow row) =>
-        encounterId == SeenInEncounterId && Seen.TryGetValue(KeyOf(row.Name, row.WorldId), out var tier) ? tier : null;
+        For(encounterId, row.Name, row.WorldId);
+
+    public static PvpTier? For(int encounterId, string name, uint worldId) =>
+        encounterId == SeenInEncounterId && Seen.TryGetValue(KeyOf(name, worldId), out var tier) ? tier : null;
 
     private static (string Name, uint WorldId) KeyOf(string name, uint worldId) => (name.ToLowerInvariant(), worldId);
 }

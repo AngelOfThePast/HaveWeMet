@@ -47,6 +47,7 @@ public static class JobRoleData
         public const uint Sage = 40;
         public const uint Viper = 41;
         public const uint Pictomancer = 42;
+        public const uint Beastmaster = 43;
     }
 
     public static readonly JobRole[] DisplayOrder =
@@ -69,7 +70,7 @@ public static class JobRoleData
     {
         [JobRole.Tank] = [JobId.Paladin, JobId.Warrior, JobId.DarkKnight, JobId.Gunbreaker],
         [JobRole.Healer] = [JobId.WhiteMage, JobId.Scholar, JobId.Astrologian, JobId.Sage],
-        [JobRole.Melee] = [JobId.Monk, JobId.Dragoon, JobId.Ninja, JobId.Samurai, JobId.Reaper, JobId.Viper],
+        [JobRole.Melee] = [JobId.Monk, JobId.Dragoon, JobId.Ninja, JobId.Samurai, JobId.Reaper, JobId.Viper, JobId.Beastmaster],
         [JobRole.Caster] = [JobId.BlackMage, JobId.Summoner, JobId.RedMage, JobId.BlueMage, JobId.Pictomancer],
         [JobRole.PhysicalRanged] = [JobId.Bard, JobId.Machinist, JobId.Dancer],
     };

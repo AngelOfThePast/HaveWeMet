@@ -3,12 +3,15 @@ using System.Linq;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using HaveWeMet.Data;
 
 namespace HaveWeMet.Domain;
 
 public class PlayerEncounterService
 {
+    private static readonly ConcurrentDictionary<uint, byte> TerritoriesWithoutLocation = new();
+
     public static void UpdatePlayerId(int originalPlayerId, int newPlayerId)
     {
         RepositoryContext.PlayerEncounterRepository.UpdatePlayerId(originalPlayerId, newPlayerId);
@@ -102,9 +105,13 @@ public class PlayerEncounterService
             Deaths = encounter!.RecordsDeaths ? 0 : null,
         };
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
-        var location = GetEncounterLocation();
-        EncounterTallyService.Record(player, toadPlayer.ClassJob, location.TerritoryId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-        PlayerTagService.AssignEncounterTags(player.Id, toadPlayer.ClassJob, location);
+        PvpStats.SaveTier(encounter, player, playerEncounterId);
+        if (LocationOf(encounter) is { } location)
+        {
+            EncounterTallyService.Record(player, toadPlayer.ClassJob, location.TerritoryId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            PlayerTagService.AssignEncounterTags(player.Id, toadPlayer.ClassJob, location);
+        }
+
         ServiceContext.PlayerCacheService.UpdatePlayer(player);
         return playerEncounterId;
     }
@@ -209,13 +216,17 @@ public class PlayerEncounterService
     }
 
     public static LocationData? FindEncounterLocation() =>
-        ServiceContext.EncounterService.CurrentEncounter is { } encounter ? Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId) : null;
+        ServiceContext.EncounterService.CurrentEncounter is { } encounter ? LocationOf(encounter) : null;
 
-    public static LocationData GetEncounterLocation()
+    public static LocationData? LocationOf(Encounter encounter)
     {
-        Plugin.PluginLog.Verbose("Entering PlayerEncounterService.GetEncounterLocation()");
-        var lastLocId = ServiceContext.EncounterService.CurrentEncounter?.TerritoryTypeId ?? 0;
-        return Sheets.Locations[lastLocId];
+        if (Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var location))
+            return location;
+
+        if (TerritoriesWithoutLocation.TryAdd(encounter.TerritoryTypeId, 0))
+            Plugin.PluginLog.Warning($"Encounter {encounter.Id} is in territory {encounter.TerritoryTypeId}, which has no location entry, so players met there are not saved.");
+
+        return null;
     }
 
     public static void EndPlayerEncounters(int encounterId)

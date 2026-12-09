@@ -48,6 +48,8 @@ public class PluginConfig : IPluginConfig
     public bool ShowEncounterSearchBox { get; set; } = true;
     public bool ShowYourCharacterOnEncounters { get; set; }
 
+    public bool ShowTimesMetOnHover { get; set; } = true;
+
     public int CharacterTopPlayersCount { get; set; } = 10;
 
     public SearchType EncounterSearchType { get; set; } = SearchType.Contains;

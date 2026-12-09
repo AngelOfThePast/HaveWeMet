@@ -43,8 +43,11 @@ public static class PvpMarkers
         foreach (var angel in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.TopBattleMedic)))
             Promote(markers[angel], EncounterMarker.TopBattleMedic, EncounterMarker.GuardianAngel);
 
-        foreach (var immortal in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.Sturdy)))
+        foreach (var immortal in Immortals(rows, markers).ToList())
+        {
+            markers[immortal].Remove(EncounterMarker.Invincible);
             Promote(markers[immortal], EncounterMarker.Sturdy, EncounterMarker.Immortal);
+        }
 
         foreach (var legend in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.MatchMvp)))
             Promote(markers[legend], EncounterMarker.MatchMvp, EncounterMarker.PvpLegend);
@@ -73,6 +76,13 @@ public static class PvpMarkers
                 markers[row].Add(marker);
         }
     }
+
+    private static IEnumerable<PvpResultRow> Immortals(IReadOnlyList<PvpResultRow> rows, Dictionary<PvpResultRow, List<EncounterMarker>> markers) => rows
+        .GroupBy(row => row.Team)
+        .SelectMany(team => team.Where(row => row.Deaths == 0 && IsSturdy(markers[row]) && row.DamageTaken == team.Max(teammate => teammate.DamageTaken)));
+
+    private static bool IsSturdy(List<EncounterMarker> markers) =>
+        markers.Contains(EncounterMarker.Sturdy) || markers.Contains(EncounterMarker.Invincible);
 
     private static IEnumerable<PvpResultRow> Gods(IReadOnlyList<PvpResultRow> rows)
     {

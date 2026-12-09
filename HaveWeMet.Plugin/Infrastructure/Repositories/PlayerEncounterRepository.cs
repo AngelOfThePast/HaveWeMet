@@ -255,6 +255,21 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public bool SetTier(int id, int tier, int rank)
+    {
+        try
+        {
+            const string sql = "UPDATE player_encounters SET misc_int_9 = @tier, misc_int_10 = @rank WHERE id = @id";
+            Connection.Execute(sql, new { id, tier, rank });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to set the PvP tier on player encounter {id}.");
+            return false;
+        }
+    }
+
     private static int? MiscAt(IReadOnlyList<int?> misc, int index) => index < misc.Count ? misc[index] : null;
 
     public bool SetMarkers(int id, IEnumerable<uint> markerIds)

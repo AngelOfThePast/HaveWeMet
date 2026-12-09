@@ -9,11 +9,15 @@ public static class FieldOpRaids
     public const byte RaidEventType = 4;
     public const uint BaldesionArsenalId = 0;
     public const uint CastrumLacusLitoreId = 16;
+    private const uint DalriadaId = 32;
     private const uint ForkedTowerBloodId = 48;
     private const uint ForkedTowerMagicId = 64;
     private const uint ForkedTowerMagicExtremeId = 65;
     private const uint MagitaurNameId = 13947;
     private const uint IndexNameId = 14717;
+    private const uint DiabloArmamentNameId = 10007;
+    private const uint DawonNameId = 9452;
+    private const uint ProtoOzmaNameId = 7981;
     private const string BaldesionArsenalName = "The Baldesion Arsenal";
 
     public readonly record struct Raid(uint Id, string Name);
@@ -24,10 +28,17 @@ public static class FieldOpRaids
 
     public static bool IsForkedTower(uint raidId) => raidId is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
 
+    public static bool IsBozjaRaid(uint raidId) => raidId is CastrumLacusLitoreId or DalriadaId;
+
+    public static bool HasClearSignal(uint raidId) => FinalBossNameId(raidId) != null;
+
     public static uint? FinalBossNameId(uint raidId) => raidId switch
     {
         ForkedTowerBloodId => MagitaurNameId,
         ForkedTowerMagicId or ForkedTowerMagicExtremeId => IndexNameId,
+        DalriadaId => DiabloArmamentNameId,
+        CastrumLacusLitoreId => DawonNameId,
+        BaldesionArsenalId => ProtoOzmaNameId,
         _ => null,
     };
 

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using HaveWeMet.Data;
 
@@ -7,6 +9,7 @@ namespace HaveWeMet.Domain;
 public static class RaidStatusProbe
 {
     private const long IntervalMilliseconds = 30000;
+    private const string LogFileName = "raid-status-probe.log";
     private static long LastLogged;
 
     public static void Log(List<PlayerData> players, uint[] yourStatusIds, long now)
@@ -21,6 +24,7 @@ public static class RaidStatusProbe
             .OrderByDescending(group => group.Count())
             .Select(group => $"{group.Key}={group.Count()}");
         var outOfSight = players.Count(player => player.IsOutOfSight);
-        Plugin.PluginLog.Information($"[Raid Probe] You: {string.Join(",", yourStatusIds)} | {players.Count} players ({outOfSight} party out of sight): {string.Join(", ", counts)}");
+        var line = $"{DateTime.Now:HH:mm:ss.fff} territory {Plugin.ClientStateHandler.TerritoryType} | You: {string.Join(",", yourStatusIds)} | {players.Count} players ({outOfSight} party out of sight): {string.Join(", ", counts)}";
+        File.AppendAllText(Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), LogFileName), line + Environment.NewLine);
     }
 }
