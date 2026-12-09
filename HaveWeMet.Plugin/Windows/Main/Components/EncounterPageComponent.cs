@@ -49,8 +49,20 @@ public class EncounterPageComponent
     private const string YourTeamLabel = "Your Team";
     private const string YourScoreLabel = "Your K / D / A";
     private const string WinnerLabel = "Winner";
+    private const string WinnersLabel = "Winners";
+    private const string DrawLabel = "Draw";
+    private const string SecondLabel = "2nd";
+    private const string ThirdLabel = "3rd";
+    private const int MaxPlaces = 2;
+    private const float TwoFlagOverlap = 40f;
+    private const float ThreeFlagOverlap = 140f;
+    private const float SideFlagDrop = 90f;
+    private const float ThreeWayLift = 50f;
+    private const float ThreeWayBottomTrim = 40f;
+    private const int AllTeamsTied = 3;
+    private const float DrawLabelHeightShare = 0.4f;
+    private const float ThreeWayDrawLabelShare = 0.47f;
     private const string BannerScoreSpacing = "   ";
-    private static readonly string[] PlaceLabels = ["2nd", "3rd"];
     private const float PlaceLabelWidth = 40f;
     private const float WinnerBannerHeight = 240f;
     private const float StandingsCenterShare = 0.75f;
@@ -74,6 +86,7 @@ public class EncounterPageComponent
     private const string HpRestoredLabel = "HP Restored";
     private const string StatNumberFormat = "N0";
     private static readonly Vector4 WinnerColor = new(0.95f, 0.78f, 0.25f, 1f);
+    private static readonly Vector4 DrawLabelColor = new(1f, 1f, 1f, 1f);
     private static readonly Vector4 YourTeamColor = new(0.25f, 0.45f, 0.95f, 1f);
     private static readonly Vector4 EnemyTeamColor = new(0.85f, 0.2f, 0.2f, 1f);
     private static readonly Vector4 PlaceColor = new(0.75f, 0.8f, 0.9f, 1f);
@@ -114,6 +127,7 @@ public class EncounterPageComponent
     private PvpMode? MatchMode;
     private int? YourTeam;
     private int? WinningTeam;
+    private List<int> Winners = [];
     private List<int> TeamOrder = [];
     private PlayerSort SortBy;
     private string? ObjectiveName;
@@ -167,6 +181,7 @@ public class EncounterPageComponent
         WinningTeam = encounter == null ? null : PvpStats.WinningTeam(encounter);
         var teams = Participants.Select(participant => participant.Team).Append(YourTeam).OfType<int>();
         TeamOrder = encounter == null || WinningTeam == null ? [] : PvpStats.TeamOrder(encounter, teams);
+        Winners = encounter == null || WinningTeam is not { } winner ? [] : WinnersOf(encounter, winner);
         LoadStatistics(encounter);
     }
 
@@ -434,43 +449,93 @@ public class EncounterPageComponent
 
     private RightPiece? StandingsPiece(Encounter encounter)
     {
-        if (MatchMode is not { } mode || WinningTeam is not { } winner || !PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult)
+        if (MatchMode is not { } mode || Winners.Count == 0 || !PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult)
             return null;
 
-        var art = WinnerArt.For(mode);
-        var titleHalf = WinnerTitleWidth() / 2f;
-        var offsets = PlaceOffsetsFor(OtherTeams(winner).Count);
-        var placeHalf = PlaceWidth() / 2f;
-        var scale = ImGuiHelpers.GlobalScale;
-        var leftReach = Math.Max(titleHalf, Math.Max(-art.Left, (-offsets[0] * scale) + placeHalf));
-        var rightReach = Math.Max(titleHalf, Math.Max(art.Left + art.Width, (offsets[^1] * scale) + placeHalf));
-        return new RightPiece(leftReach, rightReach, StandingsCenterShare, center => DrawStandings(center, mode, winner, art));
+        var art = WinnerArt.For(mode, Winners.Count);
+        var titleHalf = WinnerTitleWidth(WinnerTitle()) / 2f;
+        var placeReach = PlaceReach(OtherTeams().Count);
+        var leftReach = Math.Max(titleHalf, Math.Max(-art.Left, placeReach.Left));
+        var rightReach = Math.Max(titleHalf, Math.Max(art.Left + art.Width, placeReach.Right));
+        return new RightPiece(leftReach, rightReach, StandingsCenterShare, center => DrawStandings(center, mode, art));
     }
 
-    private void DrawStandings(float center, PvpMode mode, int winner, WinnerArt art)
+    private static (float Left, float Right) PlaceReach(int count)
+    {
+        if (count == 0)
+            return (0f, 0f);
+
+        var offsets = PlaceOffsetsFor(count);
+        var placeHalf = PlaceWidth() / 2f;
+        var scale = ImGuiHelpers.GlobalScale;
+        return ((-offsets[0] * scale) + placeHalf, (offsets[^1] * scale) + placeHalf);
+    }
+
+    private void DrawStandings(float center, PvpMode mode, WinnerArt art)
     {
         if (PvpTeamStyle.HasFlag(mode))
-            DrawWinnerFlag(center, winner, art);
+            DrawWinnerFlags(center, art);
         else
-            DrawWinnerBanner(center, mode, winner, art);
+            DrawWinnerBanner(center, mode, Winners[0], art);
 
         var rowTop = ImGui.GetCursorPosY();
-        var others = OtherTeams(winner);
+        var others = OtherTeams();
         var offsets = PlaceOffsetsFor(others.Count);
         for (var index = 0; index < others.Count; index++)
         {
             var placeCenter = center + (offsets[index] * ImGuiHelpers.GlobalScale);
             ImGui.SetCursorPos(new Vector2(placeCenter - (PlaceWidth() / 2f), rowTop));
-            DrawPlace(PlaceLabels[index], mode, others[index], ShownScore(mode, others[index]));
+            DrawPlace(PlaceLabel(others[index]), mode, others[index], ShownScore(mode, others[index]));
         }
     }
 
-    private void DrawWinnerFlag(float center, int winner, WinnerArt art)
+    private void DrawWinnerFlags(float center, WinnerArt art)
     {
-        DrawWinnerTitle(center);
-        ImGui.SetCursorPosX(center + art.Left);
-        PvpTeamStyle.Flag(winner, art.Height, art.LayoutHeight, ShownScore(PvpMode.Frontline, winner));
+        DrawWinnerTitle(center, WinnerTitle());
+        var top = ImGui.GetCursorPosY();
+        var scale = ImGuiHelpers.GlobalScale;
+        var step = PvpTeamStyle.FlagWidth(art.Height) - (FlagOverlap(Winners.Count) * scale);
+        foreach (var index in Enumerable.Range(0, Winners.Count).OrderBy(index => FlagDrop(index, Winners.Count)).ThenBy(index => index))
+        {
+            var drop = (FlagDrop(index, Winners.Count) * scale) - art.Lift;
+            ImGui.SetCursorPos(new Vector2(center + art.Left + (index * step), top + drop));
+            PvpTeamStyle.Flag(Winners[index], art.Height, art.LayoutHeight - drop, ShownScore(PvpMode.Frontline, Winners[index]));
+        }
+
+        if (IsDraw)
+            DrawDrawLabel(center, top + DrawLabelOffset(art));
+
+        ImGui.SetCursorPosY(top + art.LayoutHeight);
     }
+
+    private float DrawLabelOffset(WinnerArt art) =>
+        Winners.Count >= AllTeamsTied ? ((art.Height + (SideFlagDrop * ImGuiHelpers.GlobalScale)) * ThreeWayDrawLabelShare) - art.Lift : art.Height * DrawLabelHeightShare;
+
+    private static float FlagOverlap(int count) => count >= AllTeamsTied ? ThreeFlagOverlap : TwoFlagOverlap;
+
+    private static float FlagDrop(int index, int count) => count >= AllTeamsTied && index != count / 2 ? SideFlagDrop : 0f;
+
+    private static void DrawDrawLabel(float center, float middle)
+    {
+        using (Plugin.Fonts.TieTitle.Push())
+            DrawCentered(DrawLabel, DrawLabelColor, center, middle - (ImGui.GetTextLineHeight() / 2f));
+    }
+
+    private bool IsDraw => Winners.Count > 1;
+
+    private string WinnerTitle() => IsDraw ? WinnersLabel : WinnerLabel;
+
+    private List<int> WinnersOf(Encounter encounter, int winner)
+    {
+        if (MatchMode is not { } mode || !PvpTeamStyle.HasFlag(mode))
+            return [winner];
+
+        var tied = TeamOrder.Where(team => PvpStats.Placing(encounter, team) == PvpPlacing.First).Order().ToList();
+        return tied.Count == 0 ? [winner] : tied;
+    }
+
+    private string PlaceLabel(int team) =>
+        OpenedEncounter is { } encounter && PvpStats.Placing(encounter, team) == PvpPlacing.Third ? ThirdLabel : SecondLabel;
 
     private void DrawWinnerBanner(float center, PvpMode mode, int winner, WinnerArt art)
     {
@@ -504,9 +569,9 @@ public class EncounterPageComponent
         OutlinedText.Draw(text, color);
     }
 
-    private readonly record struct WinnerArt(float Left, float Width, float Height, float LayoutHeight)
+    private readonly record struct WinnerArt(float Left, float Width, float Height, float LayoutHeight, float Lift = 0f)
     {
-        public static WinnerArt For(PvpMode mode)
+        public static WinnerArt For(PvpMode mode, int flagCount)
         {
             var scale = ImGuiHelpers.GlobalScale;
             if (!PvpTeamStyle.HasFlag(mode))
@@ -518,18 +583,27 @@ public class EncounterPageComponent
 
             var height = WinnerBannerHeight * scale;
             var width = PvpTeamStyle.FlagWidth(height);
+            if (flagCount > 1)
+            {
+                var groupWidth = (width * flagCount) - (FlagOverlap(flagCount) * scale * (flagCount - 1));
+                if (flagCount >= AllTeamsTied)
+                    return new WinnerArt(-groupWidth / 2f, groupWidth, height, height + ((SideFlagDrop - ThreeWayLift - ThreeWayBottomTrim) * scale), ThreeWayLift * scale);
+
+                return new WinnerArt(-groupWidth / 2f, groupWidth, height, height - (PlaceRaise * scale));
+            }
+
             return new WinnerArt(-WinnerPoleOffset() - (width * FlagPoleShare), width, height, height - (PlaceRaise * scale));
         }
     }
 
-    private List<int> OtherTeams(int winner) => TeamOrder.Where(team => team != winner).Take(PlaceLabels.Length).ToList();
+    private List<int> OtherTeams() => TeamOrder.Where(team => !Winners.Contains(team)).Take(MaxPlaces).ToList();
 
     private static float[] PlaceOffsetsFor(int count) => count == 1 ? SinglePlaceOffset : PlaceOffsets;
 
-    private static float WinnerTitleWidth()
+    private static float WinnerTitleWidth(string title)
     {
         using var font = Plugin.Fonts.Heading.Push();
-        return ImGui.CalcTextSize(WinnerLabel).X;
+        return ImGui.CalcTextSize(title).X;
     }
 
     private static float WinnerPoleOffset()
@@ -538,11 +612,11 @@ public class EncounterPageComponent
         return (ImGui.CalcTextSize(WinnerLabel).X - ImGui.CalcTextSize(WinnerLabel[..1]).X) / 2f;
     }
 
-    private static void DrawWinnerTitle(float center)
+    private static void DrawWinnerTitle(float center, string title)
     {
-        ImGui.SetCursorPosX(center - (WinnerTitleWidth() / 2f));
+        ImGui.SetCursorPosX(center - (WinnerTitleWidth(title) / 2f));
         using (Plugin.Fonts.Heading.Push())
-            Helper.TextColored(WinnerColor, WinnerLabel);
+            Helper.TextColored(WinnerColor, title);
     }
 
     private static float PlaceWidth() => (PlaceLabelWidth + PlaceCrestSize) * ImGuiHelpers.GlobalScale;

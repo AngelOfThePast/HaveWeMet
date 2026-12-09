@@ -101,7 +101,7 @@ public static class PvpStats
 
     public static PvpMatchResult? MatchResult(Encounter encounter, PlayerEncounter playerEncounter) => MatchResult(encounter, Team(playerEncounter), Score(playerEncounter));
 
-    private static PvpPlacing? Placing(Encounter encounter, int team)
+    public static PvpPlacing? Placing(Encounter encounter, int team)
     {
         if (WinningTeam(encounter) == null || PvpModes.Of(encounter.TerritoryTypeId) is not { } mode)
             return null;
