@@ -53,6 +53,8 @@ public class EncounterPageComponent
     private const string WinnerLabel = "Winner";
     private const string WinnersLabel = "Winners";
     private const string DrawLabel = "Draw";
+    private static readonly string[] LeftBeforeResultsLines = ["Left Before", "Results Screen"];
+    private const string MissingMatchDataText = "Could not collect match data";
     private const int DrawCutLetters = 2;
     private const string SecondLabel = "2nd";
     private const string ThirdLabel = "3rd";
@@ -94,6 +96,7 @@ public class EncounterPageComponent
     private static readonly Vector4 DrawLabelColor = new(1f, 1f, 1f, 1f);
     private static readonly Vector4 YourTeamColor = new(0.25f, 0.45f, 0.95f, 1f);
     private static readonly Vector4 EnemyTeamColor = new(0.85f, 0.2f, 0.2f, 1f);
+    private static readonly Vector4 LeftBeforeResultsColor = new(0.9f, 0.15f, 0.15f, 1f);
     private static readonly Vector4 YourTeamTint = new(0.6f, 0.75f, 1f, 1f);
     private static readonly Vector4 EnemyTeamTint = new(1f, 0.6f, 0.6f, 1f);
     private static readonly Vector4 PlaceColor = new(0.75f, 0.8f, 0.9f, 1f);
@@ -469,6 +472,9 @@ public class EncounterPageComponent
 
     private RightPiece? StandingsPiece(Encounter encounter)
     {
+        if (IsLeftBeforeResults(encounter))
+            return LeftBeforeResultsPiece();
+
         if (MatchMode is not { } mode || Winners.Count == 0 || !PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult)
             return null;
 
@@ -478,6 +484,39 @@ public class EncounterPageComponent
         var leftReach = Math.Max(titleHalf, Math.Max(-art.Left, placeReach.Left));
         var rightReach = Math.Max(titleHalf, Math.Max(art.Left + art.Width, placeReach.Right));
         return new RightPiece(leftReach, rightReach, StandingsCenterShare, center => DrawStandings(center, mode, art));
+    }
+
+    private bool IsLeftBeforeResults(Encounter encounter) =>
+        MatchMode != null && encounter.Ended > 0 && WinningTeam == null && PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult;
+
+    private static RightPiece LeftBeforeResultsPiece()
+    {
+        float bannerWidth;
+        using (Plugin.Fonts.Banner.Push())
+            bannerWidth = LeftBeforeResultsLines.Max(line => ImGui.CalcTextSize(line).X);
+
+        float noteWidth;
+        using (Plugin.Fonts.Heading.Push())
+            noteWidth = ImGui.CalcTextSize(MissingMatchDataText).X;
+
+        var halfWidth = Math.Max(bannerWidth, noteWidth) / 2f;
+        return new RightPiece(halfWidth, halfWidth, StandingsCenterShare, DrawLeftBeforeResults);
+    }
+
+    private static void DrawLeftBeforeResults(float center)
+    {
+        var top = ImGui.GetCursorPosY();
+        using (Plugin.Fonts.Banner.Push())
+        {
+            foreach (var line in LeftBeforeResultsLines)
+            {
+                DrawCentered(line, LeftBeforeResultsColor, center, top);
+                top += ImGui.GetTextLineHeight();
+            }
+        }
+
+        using (Plugin.Fonts.Heading.Push())
+            DrawCentered(MissingMatchDataText, LeftBeforeResultsColor, center, top);
     }
 
     private static (float Left, float Right) PlaceReach(int count)

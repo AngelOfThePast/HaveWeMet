@@ -12,6 +12,7 @@ public static class FieldOpRaidClears
     private const uint EnlightenmentGoldObol = 51976;
     private const uint ObtainedCurrencyMessage = 3599;
     private const uint CurrencyCappedMessage = 3539;
+    private const uint MettleGainedMessage = 9635;
     private static readonly uint[] RewardMessages = [ObtainedCurrencyMessage, CurrencyCappedMessage];
     private static readonly uint[] RaidOnlyRewards = [EnlightenmentSilverObol, EnlightenmentGoldObol];
     private static HashSet<uint>? RewardItemIds;
@@ -35,7 +36,12 @@ public static class FieldOpRaidClears
     {
         if (RewardMessages.Contains(message.LogMessageId) && NumberParameters(message).Any(number => RewardItems().Contains((uint)number)))
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
+        else if (IsRaidMettle(message))
+            ServiceContext.FieldOpService.MarkOpenRaidCleared();
     }
+
+    private static bool IsRaidMettle(ILogMessage message) =>
+        message.LogMessageId == MettleGainedMessage && ServiceContext.FieldOpService.IsInBozjaRaid;
 
     private static IEnumerable<int> NumberParameters(ILogMessage message) =>
         Enumerable.Range(0, message.ParameterCount)

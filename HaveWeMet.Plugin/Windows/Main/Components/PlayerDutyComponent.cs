@@ -35,6 +35,8 @@ public class PlayerDutyComponent : ViewComponent
 
     private readonly record struct MapRow(uint TerritoryId, string Name, long LastPlayed, int Matches, string AverageKda, bool IsRanked);
 
+    private readonly record struct ClassRow(uint JobId, int Matches, string AverageKda);
+
     private const float CountColumnWidth = 55f;
     private const float ColumnGap = 16f;
     private const float MinNameColumnWidth = 180f;
@@ -46,6 +48,10 @@ public class PlayerDutyComponent : ViewComponent
     private const string AverageKdaLabel = "Average K/D/A";
     private const string EnemyTeamLabel = "Enemy Team";
     private const string YourTeamLabel = "Your Team";
+    private const string YourTeamOnlyLabel = "Your Team Only";
+    private const string AllMatchesLabel = "All Matches";
+    private const string YourTeamOnlyTooltip = "Only show matches where they were on your team.";
+    private const string AllMatchesTooltip = "Show every match again, on either team.";
     private const string KdaHeading = "K/D/A";
     private const string PlacementHeading = "Placement";
     private const string MapHeading = "Map";
@@ -76,6 +82,7 @@ public class PlayerDutyComponent : ViewComponent
     private int LastPlayerId = -1;
     private DutySummary? OpenedDuty;
     private DutySummary? OpenedMap;
+    private bool ShowsOnlyYourTeam;
     private int SummarizedEncounterCount = -1;
     private List<DutySummary> Summaries = [];
 
@@ -99,6 +106,10 @@ public class PlayerDutyComponent : ViewComponent
     private bool ShowsMapColumn => OpenedDuty is { Mode: not null } && OpenedMap == null;
 
     private bool ShowsMapList => OpenedDuty is { Mode: not null } && OpenedMap == null && PvpSettings.SplitsModesByMap;
+
+    private bool CanFilterToYourTeam => OpenedDuty is { Mode: not null } && Presenter.GetSelectedPlayer() is { IsYourCharacter: false };
+
+    private bool FiltersToYourTeam => ShowsOnlyYourTeam && CanFilterToYourTeam;
 
     private static bool ShowsClears(DutySummary summary) =>
         summary.RaidGameId is { } raidId ? DutySettings.ForRaid(raidId).ShowClears : DutySettings.ShowsClears(summary.TerritoryId);
@@ -294,6 +305,12 @@ public class PlayerDutyComponent : ViewComponent
         if (goBack)
             GoBack();
 
+        if (!CanFilterToYourTeam)
+            return;
+
+        ImGui.SameLine();
+        if (Helper.FooterButton(ShowsOnlyYourTeam ? AllMatchesLabel : YourTeamOnlyLabel, ShowsOnlyYourTeam ? AllMatchesTooltip : YourTeamOnlyTooltip))
+            ShowsOnlyYourTeam = !ShowsOnlyYourTeam;
     }
 
     private void DrawDutyDetails(PlayerView player)
@@ -305,13 +322,58 @@ public class PlayerDutyComponent : ViewComponent
         var encounters = EncountersInOpenedDuty(player);
         PanelText.SectionBreak();
         DrawTotals(encounters);
-        ClassBreakdown.Draw(encounters.SelectMany(encounter => encounter.AllJobIds));
+        DrawClasses(encounters);
         PanelText.SectionBreak();
         if (ShowsMapList)
             DrawMapRows(encounters);
         else
             DrawEncounters(player, encounters);
     }
+
+    private void DrawClasses(List<PlayerEncounterView> encounters)
+    {
+        if (OpenedPvpSettings is not { ShowKda: true })
+        {
+            ClassBreakdown.Draw(encounters.SelectMany(encounter => encounter.AllJobIds));
+            return;
+        }
+
+        DrawClassRows(ClassRows(encounters));
+    }
+
+    private static void DrawClassRows(List<ClassRow> classes)
+    {
+        if (classes.Count == 0)
+            return;
+
+        PanelText.SectionBreak();
+        var layout = LayOut(ClassColumns(), classes);
+        DrawHeadings(layout);
+        foreach (var row in classes)
+        {
+            var left = ImGui.GetCursorPosX();
+            ImGui.Dummy(Vector2.Zero);
+            DrawCells(layout, row, left);
+        }
+    }
+
+    private static List<ClassRow> ClassRows(List<PlayerEncounterView> encounters) => encounters
+        .Where(StayedOnOneClass)
+        .GroupBy(encounter => JobRoleData.ResolveJob(encounter.AllJobIds[0]))
+        .Select(group => new ClassRow(group.Key, group.Count(), AverageText(group.Select(encounter => encounter.Pvp).OfType<PvpMatchResult>()) ?? string.Empty))
+        .OrderByDescending(row => row.Matches)
+        .ThenBy(row => row.JobId)
+        .ToList();
+
+    private static bool StayedOnOneClass(PlayerEncounterView encounter) =>
+        encounter.AllJobIds.Select(JobRoleData.ResolveJob).Distinct().Count() == 1;
+
+    private static List<RowColumn<ClassRow>> ClassColumns() =>
+    [
+        new(Language.Job, row => DefaultTagLabel.JobWidth(row.JobId), row => DefaultTagLabel.Job(row.JobId), HoldsPills: true),
+        TextColumn<ClassRow>(MatchesPlayedLabel, row => row.Matches.ToString()),
+        TextColumn<ClassRow>(AverageKdaLabel, row => row.AverageKda),
+    ];
 
     private void DrawEncounters(PlayerView player, List<PlayerEncounterView> encounters)
     {
@@ -368,9 +430,11 @@ public class PlayerDutyComponent : ViewComponent
     }
 
     private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player) => DutyRows(player)
-        .Where(encounter => encounter.LocationType == DutyType && IsInOpenedDuty(encounter) && encounter.RaidGameId == OpenedDuty?.RaidGameId)
+        .Where(encounter => encounter.LocationType == DutyType && IsInOpenedDuty(encounter) && encounter.RaidGameId == OpenedDuty?.RaidGameId && IsShownForTeamFilter(encounter))
         .OrderByDescending(encounter => encounter.CreatedAt)
         .ToList();
+
+    private bool IsShownForTeamFilter(PlayerEncounterView encounter) => !FiltersToYourTeam || encounter.Pvp is { OnYourTeam: true };
 
     private bool IsInOpenedDuty(PlayerEncounterView encounter) => OpenedDuty switch
     {

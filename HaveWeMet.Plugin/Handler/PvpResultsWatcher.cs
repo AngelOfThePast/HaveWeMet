@@ -24,8 +24,11 @@ public unsafe class PvpResultsWatcher
 
     private static void RememberTiers(AtkUnitBase* addon)
     {
-        if (addon != null && ServiceContext.EncounterService.CurrentEncounter is { } encounter && encounter.IsPvpMatch())
-            PvpTiers.Remember(encounter.Id, AddonValues.Read(addon));
+        if (addon == null || ServiceContext.EncounterService.CurrentEncounter is not { } encounter || !encounter.IsPvpMatch())
+            return;
+
+        PvpTiers.Remember(encounter.Id, AddonValues.Read(addon));
+        PvpStats.SaveRanks(encounter);
     }
 
     private static void OnResults(AddonEvent eventType, AddonArgs args) =>

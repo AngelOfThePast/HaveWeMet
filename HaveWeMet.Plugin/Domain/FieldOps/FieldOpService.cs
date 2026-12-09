@@ -166,9 +166,11 @@ public class FieldOpService
             MarkOpenRaidCleared();
     }
 
+    public bool IsInBozjaRaid => OpenEvent is { Type: EncounterEventType.FieldOpRaid } raid && FieldOpRaids.IsBozjaRaid(raid.GameId);
+
     public void MarkOpenRaidCleared()
     {
-        if (OpenRaidCleared || OpenEvent is not { Type: EncounterEventType.FieldOpRaid } raid || !FieldOpRaids.IsForkedTower(raid.GameId))
+        if (OpenRaidCleared || OpenEvent is not { Type: EncounterEventType.FieldOpRaid } raid || !FieldOpRaids.HasClearSignal(raid.GameId))
             return;
 
         OpenRaidCleared = true;

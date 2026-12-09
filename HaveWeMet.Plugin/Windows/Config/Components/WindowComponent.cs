@@ -35,6 +35,7 @@ public class WindowComponent : ConfigViewComponent
     private const string WindowHeading = "Window";
     private const string StyleHeading = "Style";
     private const string DatesHeading = "Dates and times";
+    private const string HoverHeading = "Hover text";
     private const string YearDisplayLabel = "Year";
     private const string DateOrderLabel = "Date format";
     private const string TimeDisplayLabel = "Time format";
@@ -102,6 +103,9 @@ public class WindowComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(DatesHeading))
             DrawDateRows();
+
+        using (SettingsSection.Begin(HoverHeading))
+            DrawSettingToggle(SettingHelp.ShowTimesMetLabel, Config.ShowTimesMetOnHover, value => Config.ShowTimesMetOnHover = value);
     }
 
     private void DrawWindowLockRows()

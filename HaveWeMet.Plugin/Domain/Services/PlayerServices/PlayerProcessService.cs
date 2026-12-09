@@ -296,7 +296,12 @@ public class PlayerProcessService
             return;
         }
 
-        var loc = PlayerEncounterService.GetEncounterLocation();
+        if (PlayerEncounterService.LocationOf(enc) is not { } loc)
+        {
+            HandleContentIdUpdateOnly(player, toadPlayer);
+            return;
+        }
+
         if (player == null)
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");

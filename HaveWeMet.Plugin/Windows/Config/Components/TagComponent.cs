@@ -31,19 +31,60 @@ public class TagComponent : ConfigViewComponent
     private const int MaxSearchLength = 80;
     private const string AllTypesLabel = "All Types";
     private const int TypeFilterWidth = 140;
+    private const string AllSubtypesLabel = "All";
+    private const int SubtypeFilterWidth = 180;
+    private const string PhantomJobsName = "Phantom Jobs";
+    private const string CraftersName = "Crafters";
+    private const string GatherersName = "Gatherers";
+    private const uint GathererCategory = 32;
+    private const string FieldOpZonesName = "Zones";
+    private const string FieldOpRaidsName = "Raids";
+    private const string CriticalEngagementsName = "Critical Engagements";
+    private const string NotoriousMonstersName = "Notorious Monsters";
 
-    private readonly record struct TagSection(Func<Tag, bool> Includes, string Heading, string Caption);
+    private readonly record struct TagSubtype(uint Order, string Name);
+
+    private readonly record struct TagSection(Func<Tag, bool> Includes, string Heading, string Caption, Func<Tag, TagSubtype>? SubtypeOf = null);
 
     private static readonly TagSection CustomSection = new(tag => tag.Type == TagType.Custom, "Your Tags", "Tags you made and add to players yourself.");
-    private static readonly TagSection JobSection = new(tag => tag.Type is TagType.Job or TagType.PhantomJob, "Jobs", "Added when you see a player on a job or phantom job.");
-    private static readonly TagSection DutySection = new(tag => tag.Type == TagType.Duty && !IsFieldOpDuty(tag), "Duties", "Added when you are in a duty with a player.");
-    private static readonly TagSection FieldOpSection = new(tag => tag.Type is TagType.CriticalEngagement or TagType.NotoriousMonster || IsFieldOpDuty(tag), "Field Ops", "Field op zones, field op raids, critical engagements and notorious monsters you have been in.");
+    private static readonly TagSection JobSection = new(tag => tag.Type is TagType.Job or TagType.PhantomJob, "Jobs", "Added when you see a player on a job or phantom job.", JobSubtype);
+    private static readonly TagSection DutySection = new(tag => tag.Type == TagType.Duty && !IsFieldOpDuty(tag), "Duties", "Added when you are in a duty with a player.", DutySubtype);
+    private static readonly TagSection FieldOpSection = new(tag => tag.Type is TagType.CriticalEngagement or TagType.NotoriousMonster || IsFieldOpDuty(tag), "Field Ops", "Field op zones, field op raids, critical engagements and notorious monsters you have been in.", FieldOpSubtype);
     private static readonly TagSection MarkerSection = new(tag => tag.Type == TagType.Marker && !PvpMarkers.IsMedal(tag.GameId), "Markers", "Shown on a player's encounter when something happens, like leaving early.");
     private static readonly TagSection MedalSection = new(tag => tag.Type == TagType.Marker && PvpMarkers.IsMedal(tag.GameId), "Medals", "Given to players in PvP matches for their results, like most kills on their team.");
     private static readonly TagSection[] DefaultSections = [JobSection, DutySection, FieldOpSection, MarkerSection, MedalSection];
     private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, FieldOpSection, MarkerSection, MedalSection];
 
     private static bool IsFieldOpDuty(Tag tag) => tag.Type == TagType.Duty && DutyCategories.IsFieldOp(tag.GameId);
+
+    private static TagSubtype JobSubtype(Tag tag)
+    {
+        if (tag.Type == TagType.PhantomJob)
+            return new TagSubtype((uint)JobRoleData.DisplayOrder.Length + 2, PhantomJobsName);
+
+        return JobRoleData.RoleOf(tag.GameId) is { } role
+            ? new TagSubtype((uint)Array.IndexOf(JobRoleData.DisplayOrder, role), JobRoleData.NameOf(role))
+            : CrafterOrGatherer(tag.GameId);
+    }
+
+    private static TagSubtype CrafterOrGatherer(uint jobId) =>
+        Sheets.ClassJobSheet.GetRowOrDefault(jobId)?.ClassJobCategory.RowId == GathererCategory
+            ? new TagSubtype((uint)JobRoleData.DisplayOrder.Length + 1, GatherersName)
+            : new TagSubtype((uint)JobRoleData.DisplayOrder.Length, CraftersName);
+
+    private static TagSubtype DutySubtype(Tag tag)
+    {
+        var (order, name) = DefaultTagCatalog.DutyType(tag.GameId);
+        return new TagSubtype(order, name);
+    }
+
+    private static TagSubtype FieldOpSubtype(Tag tag) => tag.Type switch
+    {
+        TagType.Duty => new TagSubtype(0, FieldOpZonesName),
+        TagType.CriticalEngagement when FieldOpRaids.All.Any(raid => raid.Id == tag.GameId) => new TagSubtype(1, FieldOpRaidsName),
+        TagType.CriticalEngagement => new TagSubtype(2, CriticalEngagementsName),
+        _ => new TagSubtype(3, NotoriousMonstersName),
+    };
 
     private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, string.Empty, MaxNameLength);
     private readonly PillTabs Tabs = new("TagTabs");
@@ -52,6 +93,7 @@ public class TagComponent : ConfigViewComponent
     private int ShownTabIndex;
     private string SearchText = string.Empty;
     private int TypeFilterIndex;
+    private int SubtypeFilterIndex;
 
     public TagComponent()
     {
@@ -83,11 +125,38 @@ public class TagComponent : ConfigViewComponent
     private void DrawTypeFilter()
     {
         ImGui.SameLine();
-        Helper.Combo("TagTypeFilter", ref TypeFilterIndex, DefaultSections.Select(section => section.Heading).Prepend(AllTypesLabel), TypeFilterWidth, false, false);
+        if (Helper.Combo("TagTypeFilter", ref TypeFilterIndex, DefaultSections.Select(section => section.Heading).Prepend(AllTypesLabel), TypeFilterWidth, false, false))
+            SubtypeFilterIndex = 0;
+
+        if (ChosenSection is not { SubtypeOf: not null } section)
+            return;
+
+        ImGui.SameLine();
+        Helper.Combo("TagSubtypeFilter", ref SubtypeFilterIndex, SubtypesOf(section).Select(subtype => subtype.Name).Prepend(AllSubtypesLabel), SubtypeFilterWidth, false, false);
     }
 
-    private IEnumerable<TagSection> FilteredDefaultSections() =>
-        TypeFilterIndex == 0 ? DefaultSections : [DefaultSections[TypeFilterIndex - 1]];
+    private TagSection? ChosenSection => TypeFilterIndex == 0 ? null : DefaultSections[TypeFilterIndex - 1];
+
+    private static List<TagSubtype> SubtypesOf(TagSection section) => ServiceContext.TagService.GetAllTags()
+        .Where(tag => !tag.IsHidden && section.Includes(tag))
+        .Select(section.SubtypeOf!)
+        .Distinct()
+        .OrderBy(subtype => subtype.Order)
+        .ThenBy(subtype => subtype.Name)
+        .ToList();
+
+    private IEnumerable<TagSection> FilteredDefaultSections()
+    {
+        if (ChosenSection is not { } section)
+            return DefaultSections;
+
+        var subtypes = section.SubtypeOf == null ? [] : SubtypesOf(section);
+        if (SubtypeFilterIndex == 0 || SubtypeFilterIndex > subtypes.Count)
+            return [section];
+
+        var subtype = subtypes[SubtypeFilterIndex - 1];
+        return [section with { Includes = tag => section.Includes(tag) && section.SubtypeOf!(tag) == subtype, Heading = subtype.Name }];
+    }
 
     private void DrawCustomTab()
     {

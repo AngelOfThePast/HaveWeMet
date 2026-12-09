@@ -42,6 +42,8 @@ public static class ParticipantList
     private const float NameOffset = 2f;
     private const string MarkersHeading = "Markers";
     private const string MedalsHeading = "Medals";
+    private const string MetOnceText = "You've met this player once";
+    private const string MetTimesFormat = "You've met this player {0} times";
 
     public static List<Participant> Sort(IEnumerable<Participant> participants) =>
         participants
@@ -171,5 +173,11 @@ public static class ParticipantList
             PlayerNameText.DrawUnknownInPillRow(participant.Name, offset, participant.CenterShift);
         else
             PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
+
+        if (participant.Player is { } player && ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover && ImGui.IsItemHovered())
+            ImGui.SetTooltip(MetText(player.SeenCount));
     }
+
+    private static string MetText(int timesMet) =>
+        timesMet == 1 ? MetOnceText : string.Format(MetTimesFormat, timesMet);
 }

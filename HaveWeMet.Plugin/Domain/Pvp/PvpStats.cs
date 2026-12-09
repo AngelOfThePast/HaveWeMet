@@ -84,7 +84,7 @@ public static class PvpStats
         encounter.MiscInt5 = ScoreOf(result, 1);
         encounter.MiscInt6 = ScoreOf(result, 2);
         encounter.MiscInt7 = ScoreOf(result, 3);
-        encounter.IsRanked = PvpTiers.ShowedRanks(encounter.Id);
+        encounter.IsRanked = encounter.IsRanked || PvpTiers.ShowedRanks(encounter.Id);
         EncounterService.UpdateEncounter(encounter);
         AddYourCharacter(encounter, yourRow);
 
@@ -98,7 +98,7 @@ public static class PvpStats
             }
 
             RepositoryContext.PlayerEncounterRepository.SetDeathsAndMisc(playerEncounter.Id, row.Deaths,
-                [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective, row.DamageToOther, .. TierValues(encounter, row)]);
+                [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective, row.DamageToOther, .. TierValues(encounter, row, playerEncounter)]);
             PlayerEncounterService.AddMarkers(playerEncounter, markers[row]);
         }
     }
@@ -120,8 +120,37 @@ public static class PvpStats
         });
     }
 
-    private static int?[] TierValues(Encounter encounter, PvpResultRow row) =>
-        encounter.IsRanked && PvpTiers.For(encounter.Id, row) is { } tier ? [tier.Tier, tier.Rank] : [null, null];
+    private static int?[] TierValues(Encounter encounter, PvpResultRow row, PlayerEncounter playerEncounter)
+    {
+        if (!encounter.IsRanked)
+            return [null, null];
+
+        return PvpTiers.For(encounter.Id, row) is { } tier ? [tier.Tier, tier.Rank] : [playerEncounter.MiscInt9, playerEncounter.MiscInt10];
+    }
+
+    public static void SaveRanks(Encounter encounter)
+    {
+        if (!PvpTiers.ShowedRanks(encounter.Id))
+            return;
+
+        if (!encounter.IsRanked)
+        {
+            encounter.IsRanked = true;
+            EncounterService.UpdateEncounter(encounter);
+        }
+
+        foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
+        {
+            if (ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId) is { } player)
+                SaveTier(encounter, player, playerEncounter.Id);
+        }
+    }
+
+    public static void SaveTier(Encounter encounter, Player player, int playerEncounterId)
+    {
+        if (encounter.IsRanked && PvpTiers.For(encounter.Id, player.Name, player.WorldId) is { } tier)
+            RepositoryContext.PlayerEncounterRepository.SetTier(playerEncounterId, tier.Tier, tier.Rank);
+    }
 
     public static PvpTier? Tier(PlayerEncounter playerEncounter) =>
         playerEncounter.MiscInt9 is { } tier ? new PvpTier(tier, playerEncounter.MiscInt10 ?? 0) : null;

@@ -38,6 +38,12 @@ public static class DefaultTagCatalog
     private const string CriticalEngagementName = "Critical engagement";
     private const string FieldOpRaidName = "Field op raid";
     private const string NotoriousMonsterName = "Notorious monster";
+    private const string CrucibleName = "Crucible of the Unbroken";
+
+    private static readonly Dictionary<uint, string> DutyTypeNames = new()
+    {
+        [CrucibleContentType] = CrucibleName,
+    };
 
     private static readonly Dictionary<uint, uint> DutyTypeUiColors = new()
     {
@@ -85,7 +91,7 @@ public static class DefaultTagCatalog
     public static (uint Order, string Name) DutyType(uint territoryId)
     {
         var contentType = ContentFinderCondition(territoryId)?.ContentType.ValueNullable;
-        var name = contentType?.Name.ExtractText() ?? string.Empty;
+        var name = contentType is { } type ? NameOf(type) : string.Empty;
         return string.IsNullOrWhiteSpace(name) ? (UnknownDutyTypeOrder, OtherDutiesName) : (contentType!.Value.RowId, name);
     }
 
@@ -96,7 +102,10 @@ public static class DefaultTagCatalog
     }
 
     public static string DutyTypeName(uint dutyTypeId) =>
-        Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Name.ExtractText() ?? OtherDutiesName;
+        Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId) is { } type ? NameOf(type) : OtherDutiesName;
+
+    private static string NameOf(Lumina.Excel.Sheets.ContentType type) =>
+        DutyTypeNames.GetValueOrDefault(type.RowId) ?? type.Name.ExtractText();
 
     public static uint DutyTypeIcon(uint dutyTypeId) =>
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Icon ?? 0;
