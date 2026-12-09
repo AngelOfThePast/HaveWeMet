@@ -17,6 +17,8 @@ public static class PlayerViewMapper
     private const char MaleSymbol = '\u2642';
     private const char FemaleSymbol = '\u2640';
     private static string Na = string.Empty;
+    private const string NotMetYetNote = "You haven't met this player yet. Their location is saved the first time you see them in a duty, field op or PvP match.";
+    private const string NoLocationNote = "No location was saved the last time you saw this player.";
     private const string InheritedFromPrefix = "From: ";
     private const string DutiesLabel = "Duties";
     private const string FieldOpsDefaultName = "Field Ops default";
@@ -39,6 +41,7 @@ public static class PlayerViewMapper
             FirstSeen = player.SeenCount != 0 && player.FirstSeen != 0 ? player.FirstSeen.ToTimeSpan() : Na,
             LastSeen = player.SeenCount != 0 && player.LastSeen != 0 ? player.LastSeen.ToTimeSpan() : Na,
             LastLocation = GetLastLocation(player.LastTerritoryType),
+            LastLocationNote = LastLocationNote(player),
             SeenCount = player.SeenCount != 0 ? $"{player.SeenCount}x" : Na,
             Notes = player.Notes,
             PreviousNames = PlayerChangeService.GetPreviousNames(player.Id, player.Name),
@@ -65,6 +68,14 @@ public static class PlayerViewMapper
         AddPlayerHistory(player.Id, playerView);
 
         return playerView;
+    }
+
+    private static string? LastLocationNote(Player player)
+    {
+        if (GetLastLocation(player.LastTerritoryType) != Na)
+            return null;
+
+        return player.SeenCount == 0 ? NotMetYetNote : NoLocationNote;
     }
 
     public static string GetLastLocation(uint lastTerritoryType)

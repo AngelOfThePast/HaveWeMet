@@ -368,6 +368,9 @@ public class EncounterRepository : BaseRepository
             const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
 
+            const string unseeDeletedEncountersSql = "UPDATE players SET seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT encounter_id) FROM player_encounters WHERE player_id = players.id AND encounter_id IN @encounter_ids)) WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
+            Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = currentBatch }, transaction);
+
             const string deletePlayerEncountersSql = "DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deletePlayerEncountersSql, new { encounter_ids = currentBatch }, transaction);
 

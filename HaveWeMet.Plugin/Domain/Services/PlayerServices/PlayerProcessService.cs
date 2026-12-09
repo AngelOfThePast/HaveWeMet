@@ -302,11 +302,12 @@ public class PlayerProcessService
             return;
         }
 
+        var isSighting = isCurrent && !isUserRequest;
         if (player == null)
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");
             var key = PlayerKeyBuilder.Build(toadPlayer.Name, toadPlayer.HomeWorld);
-            CreateNewPlayer(toadPlayer, key, isCurrent, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, loc);
+            CreateNewPlayer(toadPlayer, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, loc);
             player = ServiceContext.PlayerDataService.GetPlayer(toadPlayer.ContentId, toadPlayer.Name, toadPlayer.HomeWorld);
             if (player != null)
             {
@@ -319,7 +320,7 @@ public class PlayerProcessService
         else if (isUserRequest)
         {
             Plugin.PluginLog.Verbose("Force load player, used for player search.");
-            player = UpdateExistingPlayer(player, toadPlayer, isCurrent, loc);
+            player = UpdateExistingPlayer(player, toadPlayer, isSighting, loc);
             OnPlayerSelected?.Invoke(player, listFilter);
         }
         else if (!player.IsCurrent)
@@ -385,7 +386,7 @@ public class PlayerProcessService
             Customize = toadPlayer.Customize,
             LastTerritoryType = (ushort)(isCurrent ? loc.TerritoryId : 0),
             Created = currentTime,
-            FirstSeen = currentTime,
+            FirstSeen = isCurrent ? currentTime : 0,
             IsCurrent = isCurrent,
             IsRecent = isCurrent,
             LastSeen = isCurrent ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : 0,
