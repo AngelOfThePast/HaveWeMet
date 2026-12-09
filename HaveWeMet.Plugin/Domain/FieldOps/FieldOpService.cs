@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Dalamud.Game.ClientState.Objects.Types;
 using HaveWeMet.Data;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
@@ -18,6 +19,8 @@ public class FieldOpService
     private int OpenEventEncounterId;
     private bool RecordsDeaths;
     private TrackingSettings? OpenRaidSettings;
+    private bool SawFinalBossAlive;
+    private bool OpenRaidCleared;
     private const long RaidRejoinWindowMilliseconds = 600000;
 
     private static FieldOpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().FieldOps;
@@ -141,9 +144,36 @@ public class FieldOpService
         OpenEventEncounterId = 0;
         OpenRaidSettings = null;
         RecordedPlayerIds.Clear();
+        SawFinalBossAlive = false;
+        OpenRaidCleared = false;
         YourJobIds.Clear();
         YourJobPairs.Clear();
         RecordedJobPairs.Clear();
+    }
+
+    private void WatchFinalBoss()
+    {
+        if (OpenRaidCleared || OpenEvent is not { } raid || FieldOpRaids.FinalBossNameId(raid.GameId) is not { } bossNameId)
+            return;
+
+        var boss = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(npc => npc.NameId == bossNameId);
+        if (boss == null)
+            return;
+
+        if (boss.CurrentHp > 0)
+            SawFinalBossAlive = true;
+        else if (SawFinalBossAlive)
+            MarkOpenRaidCleared();
+    }
+
+    public void MarkOpenRaidCleared()
+    {
+        if (OpenRaidCleared || OpenEvent is not { Type: EncounterEventType.FieldOpRaid } raid || !FieldOpRaids.IsForkedTower(raid.GameId))
+            return;
+
+        OpenRaidCleared = true;
+        FieldOpEvents.SetCleared(OpenEventId, true);
+        Plugin.PluginLog.Information($"[Tracking] Marked raid event {OpenEventId} cleared.");
     }
 
     public void RecordYourJobPair(JobPair pair)

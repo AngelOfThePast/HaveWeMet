@@ -107,6 +107,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(() => DeepDungeonSaveMenuWatcher.Dispose(), nameof(DeepDungeonSaveMenuWatcher));
         DisposePart(() => PvpResultsWatcher.Dispose(), nameof(PvpResultsWatcher));
         DisposePart(PvpProbe.Dispose, nameof(PvpProbe));
+        DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
         DisposePart(() => Fonts.Dispose(), nameof(Fonts));
@@ -173,6 +174,7 @@ public class Plugin : IDalamudPlugin
         DeepDungeonSaveMenuWatcher.Start();
         PvpResultsWatcher.Start();
         PvpProbe.Start();
+        FieldOpRaidClears.Start();
         SocialListHandler.Start();
         ServiceContext.PlayerProcessService.Start();
         HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());
