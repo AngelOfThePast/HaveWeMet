@@ -22,6 +22,8 @@ public static class PvpModes
 
     public static string Name(PvpMode mode) => Names[mode];
 
+    public static string WithRanked(string name, bool isRanked) => isRanked ? $"{name} (Ranked)" : name;
+
     public static PvpMode? Of(uint territoryId) =>
         Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.TerritoryIntendedUse.RowId switch
         {

@@ -10,7 +10,7 @@ using HaveWeMet.Windows.Components;
 
 namespace HaveWeMet.Windows.Main.Components;
 
-public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, IReadOnlyList<JobPair> JobPairs, int? Deaths, IReadOnlyList<uint> MarkerIds, int? Team = null, PvpScore? Score = null, PvpStatistics? Statistics = null)
+public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, IReadOnlyList<JobPair> JobPairs, int? Deaths, IReadOnlyList<uint> MarkerIds, int? Team = null, PvpScore? Score = null, PvpStatistics? Statistics = null, PvpTier? Tier = null)
 {
     public static Participant Create(int playerId, IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs, int? deaths, IReadOnlyList<uint> markerIds)
     {

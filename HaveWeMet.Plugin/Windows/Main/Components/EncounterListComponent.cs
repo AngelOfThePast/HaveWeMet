@@ -20,8 +20,10 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null)
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false)
     {
+        public string DisplayName => PvpModes.WithRanked(DutyName, IsRanked);
+
         public bool IsFloorSet => Event?.Type == EncounterEventType.DeepDungeonSet;
 
         public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
@@ -98,7 +100,8 @@ public class EncounterListComponent : ViewComponent
             location.LocationType,
             row.cleared != 0,
             row.has_players != 0,
-            row.id.ToString(CultureInfo.InvariantCulture));
+            row.id.ToString(CultureInfo.InvariantCulture),
+            IsRanked: row.ranked != 0);
     }
 
     private static List<EncounterListItem> WithEvents(List<EncounterListItem> items)
@@ -204,7 +207,7 @@ public class EncounterListComponent : ViewComponent
         FilterCategories.Contains(Config.EncounterDutyCategoryFilter) ? Config.EncounterDutyCategoryFilter : FilterCategories.FirstOrDefault();
 
     private static bool MatchesSearch(EncounterListItem item, string search, SearchType searchType) =>
-        search.Length == 0 || PlayerSearchService.Match(item.DutyName, search, searchType);
+        search.Length == 0 || PlayerSearchService.Match(item.DisplayName, search, searchType);
 
     private void ShowSelectedEncounter()
     {
@@ -323,6 +326,8 @@ public class EncounterListComponent : ViewComponent
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
             DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
+        else if (item.IsRanked)
+            DefaultTagLabel.Map(item.TerritoryId, item.DutyName, item.IsRanked);
         else
             DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
         if (IsShownCleared(item))
