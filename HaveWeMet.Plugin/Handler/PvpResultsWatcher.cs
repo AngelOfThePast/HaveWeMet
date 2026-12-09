@@ -7,9 +7,26 @@ namespace HaveWeMet.Handler;
 
 public unsafe class PvpResultsWatcher
 {
-    public void Start() => Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, PvpRecord.AddonNames, OnResults);
+    public void Start()
+    {
+        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, PvpRecord.AddonNames, OnResults);
+        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, PvpTiers.IntroductionAddon, OnIntroduction);
+    }
 
-    public void Dispose() => Plugin.AddonLifecycle.UnregisterListener(OnResults);
+    public void Dispose()
+    {
+        Plugin.AddonLifecycle.UnregisterListener(OnResults);
+        Plugin.AddonLifecycle.UnregisterListener(OnIntroduction);
+    }
+
+    private static void OnIntroduction(AddonEvent eventType, AddonArgs args) =>
+        SafeAction.Run(() => RememberTiers((AtkUnitBase*)args.Addon.Address), "read PvP tiers");
+
+    private static void RememberTiers(AtkUnitBase* addon)
+    {
+        if (addon != null && ServiceContext.EncounterService.CurrentEncounter is { } encounter && encounter.IsPvpMatch())
+            PvpTiers.Remember(encounter.Id, AddonValues.Read(addon));
+    }
 
     private static void OnResults(AddonEvent eventType, AddonArgs args) =>
         SafeAction.Run(() => Record(args.AddonName, (AtkUnitBase*)args.Addon.Address), "record PvP results");

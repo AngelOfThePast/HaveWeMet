@@ -36,6 +36,8 @@ public class Encounter
 
     public int? MiscInt7 { get; set; }
 
+    public bool IsRanked { get; set; }
+
     public long Created { get; set; }
 
     public long Updated { get; set; }

@@ -21,19 +21,19 @@ public class PlayerDutyComponent : ViewComponent
 {
     private const float CategorySpacing = 4f;
 
-    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null);
+    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false);
 
-    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode);
+    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
-    private readonly record struct RowColumn<T>(string Heading, Func<T, float> Width, Action<T> Draw);
+    private readonly record struct RowColumn<T>(string Heading, Func<T, float> Width, Action<T> Draw, bool HoldsPills = false);
 
     private readonly record struct PlacedColumn<T>(RowColumn<T> Column, float X, float Width);
 
     private readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX, float? MedalsX = null);
 
-    private readonly record struct MapRow(uint TerritoryId, string Name, long LastPlayed, int Matches, string AverageKda);
+    private readonly record struct MapRow(uint TerritoryId, string Name, long LastPlayed, int Matches, string AverageKda, bool IsRanked);
 
     private const float CountColumnWidth = 55f;
     private const float ColumnGap = 16f;
@@ -149,21 +149,22 @@ public class PlayerDutyComponent : ViewComponent
             .Select(Summarize)
             .OrderBy(summary => summary.Category)
             .ThenBy(summary => summary.Mode)
+            .ThenBy(summary => summary.IsRanked)
             .ThenBy(summary => DutyCategories.FinderOrder(summary.TerritoryId))
             .ThenBy(summary => summary.RaidGameId)
             .ToList();
     }
 
     private static DutyKey KeyOf(PlayerEncounterView encounter) => PvpModes.Of(encounter.TerritoryTypeId) is { } mode
-        ? new DutyKey(0, null, mode)
-        : new DutyKey(DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId), encounter.RaidGameId, null);
+        ? new DutyKey(0, null, mode, encounter.IsRanked)
+        : new DutyKey(DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId), encounter.RaidGameId, null, false);
 
     private static DutySummary Summarize(IGrouping<DutyKey, PlayerEncounterView> group)
     {
         var first = group.First();
-        var name = group.Key.Mode is { } mode ? PvpModes.Name(mode) : first.LocationName;
+        var name = group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName;
         var category = group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
-        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, group.Count(), group.Count(encounter => encounter.Cleared), group.Key.Mode);
+        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, group.Count(), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked);
     }
 
     private void CloseDuty()
@@ -201,6 +202,8 @@ public class PlayerDutyComponent : ViewComponent
             DefaultTagLabel.Heading(RaidTagType, raidGameId, summary.Name);
         else if (summary.Mode.HasValue)
             DefaultTagLabel.PvpModeHeading(summary.TerritoryId, summary.Name);
+        else if (summary.IsRanked)
+            DefaultTagLabel.MapHeading(summary.TerritoryId, summary.Name, summary.IsRanked);
         else
             DefaultTagLabel.DutyHeading(summary.TerritoryId, summary.Name);
     }
@@ -338,15 +341,15 @@ public class PlayerDutyComponent : ViewComponent
         {
             var left = ImGui.GetCursorPosX();
             if (DefaultTagLabel.Row($"###MapRow_{IdPrefix}_{index}"))
-                OpenedMap = new DutySummary(maps[index].TerritoryId, null, maps[index].Name, DutyCategory.PvP, maps[index].Matches, 0);
+                OpenedMap = new DutySummary(maps[index].TerritoryId, null, maps[index].Name, DutyCategory.PvP, maps[index].Matches, 0, IsRanked: maps[index].IsRanked);
 
             DrawCells(layout, maps[index], left);
         }
     }
 
     private static List<MapRow> MapRows(List<PlayerEncounterView> encounters) => encounters
-        .GroupBy(encounter => encounter.TerritoryTypeId)
-        .Select(group => new MapRow(group.Key, group.First().LocationName, group.Max(encounter => encounter.CreatedAt), group.Count(), AverageText(group.Select(encounter => encounter.Pvp).OfType<PvpMatchResult>()) ?? string.Empty))
+        .GroupBy(encounter => (encounter.TerritoryTypeId, encounter.IsRanked))
+        .Select(group => new MapRow(group.Key.TerritoryTypeId, group.First().LocationName, group.Max(encounter => encounter.CreatedAt), group.Count(), AverageText(group.Select(encounter => encounter.Pvp).OfType<PvpMatchResult>()) ?? string.Empty, group.Key.IsRanked))
         .OrderByDescending(map => map.LastPlayed)
         .ToList();
 
@@ -354,7 +357,7 @@ public class PlayerDutyComponent : ViewComponent
     {
         var columns = new List<RowColumn<MapRow>>
         {
-            new(MapHeading, map => DefaultTagLabel.DutyWidth(map.TerritoryId, map.Name), map => DefaultTagLabel.Duty(map.TerritoryId, map.Name)),
+            new(MapHeading, map => DefaultTagLabel.MapWidth(map.TerritoryId, map.Name, map.IsRanked), map => DefaultTagLabel.Map(map.TerritoryId, map.Name, map.IsRanked), HoldsPills: true),
             TextColumn<MapRow>(LastPlayedHeading, map => EncounterFormat.LocalTime(map.LastPlayed)),
             TextColumn<MapRow>(MatchesPlayedLabel, map => map.Matches.ToString()),
         };
@@ -371,7 +374,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private bool IsInOpenedDuty(PlayerEncounterView encounter) => OpenedDuty switch
     {
-        { Mode: { } mode } => PvpModes.Of(encounter.TerritoryTypeId) == mode && (OpenedMap is not { } map || encounter.TerritoryTypeId == map.TerritoryId),
+        { Mode: { } mode } pvpDuty => PvpModes.Of(encounter.TerritoryTypeId) == mode && encounter.IsRanked == pvpDuty.IsRanked && (OpenedMap is not { } map || encounter.TerritoryTypeId == map.TerritoryId),
         { } duty => DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
         _ => false,
     };
@@ -446,7 +449,7 @@ public class PlayerDutyComponent : ViewComponent
         new(heading, item => DefaultTagLabel.TextWidth(text(item)), item => DefaultTagLabel.Text(text(item)));
 
     private static RowColumn<PlayerEncounterView> MapColumn() =>
-        new(MapHeading, encounter => DefaultTagLabel.DutyWidth(encounter.TerritoryTypeId, encounter.LocationName), encounter => DefaultTagLabel.Duty(encounter.TerritoryTypeId, encounter.LocationName));
+        new(MapHeading, encounter => DefaultTagLabel.MapWidth(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), encounter => DefaultTagLabel.Map(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), HoldsPills: true);
 
     private List<RowColumn<PlayerEncounterView>> OpenedRowColumns()
     {
@@ -489,12 +492,15 @@ public class PlayerDutyComponent : ViewComponent
             ImGui.SameLine(left + x);
     }
 
+    private static float AlignmentShift<T>(RowColumn<T> column, float columnWidth, float contentWidth) =>
+        column.HoldsPills ? 0f : (columnWidth - contentWidth) / 2f;
+
     private static void DrawHeadings<T>(RowLayout<T> layout, params (float X, string Heading)[] trailing)
     {
         var left = ImGui.GetCursorPosX();
         foreach (var (column, x, width) in layout.Columns)
         {
-            MoveTo(left, x + ((width - PanelText.HeadingWidth(column.Heading)) / 2f), x == 0f);
+            MoveTo(left, x + AlignmentShift(column, width, PanelText.HeadingWidth(column.Heading)), x == 0f);
             PanelText.Heading(column.Heading);
         }
 
@@ -509,7 +515,7 @@ public class PlayerDutyComponent : ViewComponent
     {
         foreach (var (column, x, width) in layout.Columns)
         {
-            MoveTo(left, x + ((width - column.Width(item)) / 2f), false);
+            MoveTo(left, x + AlignmentShift(column, width, column.Width(item)), false);
             column.Draw(item);
         }
     }

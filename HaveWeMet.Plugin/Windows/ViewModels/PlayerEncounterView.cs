@@ -37,5 +37,7 @@ public class PlayerEncounterView
 
     public PvpMatchResult? Pvp { get; init; }
 
+    public bool IsRanked { get; init; }
+
     public uint? RaidGameId => Raid?.GameId;
 }

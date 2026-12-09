@@ -49,6 +49,7 @@ public class EncounterPageComponent
     private const string StatusLabel = "Status";
     private const string YourTeamLabel = "Your Team";
     private const string YourScoreLabel = "Your K / D / A";
+    private const string TierHeading = "Tier";
     private const string WinnerLabel = "Winner";
     private const string WinnersLabel = "Winners";
     private const string DrawLabel = "Draw";
@@ -213,6 +214,9 @@ public class EncounterPageComponent
         StatColumns = VisibleSorts.Where(IsStatisticSort)
             .Select(sort => new StatColumn(SortName(sort), participant => StatText(sort, StatValue(sort, participant))))
             .ToList();
+        if (Participants.Any(participant => participant.Tier != null))
+            StatColumns.Insert(0, new StatColumn(TierHeading, participant => participant.Tier?.ToString() ?? string.Empty));
+
         if (!VisibleSorts.Contains(SortBy))
             SortBy = PlayerSort.Team;
     }
@@ -280,7 +284,10 @@ public class EncounterPageComponent
             return;
         }
 
-        DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
+        if (encounter.IsRanked)
+            DefaultTagLabel.MapHeading(encounter.TerritoryTypeId, Title, encounter.IsRanked);
+        else
+            DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
         PanelText.SectionBreak();
         Tabs.Draw(BuildTabs(IsRun ? RunTabLabel : EncounterTabLabel, () => DrawEncounterTab(encounter), HasEvents), showSingleTab: true);
     }
@@ -400,7 +407,7 @@ public class EncounterPageComponent
     private static List<Participant> LoadParticipants(int encounterId) =>
         ParticipantList.Sort(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
             .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, playerEncounter.MarkerIds)
-                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter) }));
+                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter) }));
 
     private void DrawSummary(Encounter encounter)
     {

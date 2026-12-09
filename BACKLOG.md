@@ -4,9 +4,8 @@ Everything left to build, roughly in priority order. Items leave once they're do
 
 1. **PvP.**
    - **Frontlines:** works on the Borderland Ruins (Secure). Capture Seal Rock (Seize), the Fields of Glory (Shatter), Onsal Hakair (Danshig Naadam) and Worqor Chirteh (Triumph) to name their objectives.
-   - **Crystalline Conflict (ranked):** capture a match to read tiers, kept apart from casual.
+   - **Crystalline Conflict (ranked):** ranked matches are flagged when the intro cards show ranks (casual cards are all 0/0, ranked ones are at least 0/1) and listed under Crystalline Conflict (Ranked); tiers come from the intro cards (tier 0 unranked, 1 Bronze, 2 Silver, 3 Gold, then assumed 4 Platinum, 5 Diamond, 6 Crystal). Confirm Platinum and up against a match with those players, and check what Crystal shows instead of a number.
    - **Rival Wings:** Hidden Gorge results are read (ManeuversRecord: winner from the banner text, K/D/A, damage to PCs and to other, healing, ceruleum). Damage to PCs vs Other is assumed from the label order (offsets 17 and 18); confirm against an in-game results screen. A draw is saved as winner 0.
-   - **Your row in older matches:** the tracker skips your own character, so a match only had your row by chance. Results now add it, and 1721 was filled in by hand. Matches 1402, 1440, 1444 and 1452 still lack it; backfill them from `pvp-probe.log` where it still holds their results screen.
 2. **Field op raid clears.** The Forked Tower is now marked cleared when its final boss (Magitaur or the Index) is seen dying, or when a reward tomestone or obol is obtained or capped (log messages 3599 and 3539, which carry the item ID). Untested in a live run; the next FT run should show the raid as cleared in the encounter list. The Baldesion Arsenal and other raids still need a clear signal.
 3. **Grouping tab.**
 4. **Overworld tracking.** Make the overworld matter: maps and breakdowns. Undecided whether it stays part of encounters or splits off entirely.

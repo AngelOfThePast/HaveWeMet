@@ -244,8 +244,8 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = @"UPDATE player_encounters SET deaths = @deaths, misc_int_1 = @misc_int_1, misc_int_2 = @misc_int_2, misc_int_3 = @misc_int_3,
-                misc_int_4 = @misc_int_4, misc_int_5 = @misc_int_5, misc_int_6 = @misc_int_6, misc_int_7 = @misc_int_7, misc_int_8 = @misc_int_8 WHERE id = @id";
-            Connection.Execute(sql, new { id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6), misc_int_8 = MiscAt(misc, 7) });
+                misc_int_4 = @misc_int_4, misc_int_5 = @misc_int_5, misc_int_6 = @misc_int_6, misc_int_7 = @misc_int_7, misc_int_8 = @misc_int_8, misc_int_9 = @misc_int_9, misc_int_10 = @misc_int_10 WHERE id = @id";
+            Connection.Execute(sql, new { id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6), misc_int_8 = MiscAt(misc, 7), misc_int_9 = MiscAt(misc, 8), misc_int_10 = MiscAt(misc, 9) });
             return true;
         }
         catch (Exception ex)

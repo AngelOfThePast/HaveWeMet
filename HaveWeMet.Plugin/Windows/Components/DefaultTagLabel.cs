@@ -127,6 +127,23 @@ public static class DefaultTagLabel
 
     public static void Default(TagType type, uint gameId, string fallbackName) => Draw(VisibleTag(type, gameId), fallbackName);
 
+    public static float MapWidth(uint territoryId, string mapName, bool isRanked) => LabelledWidth(VisibleTag(TagType.Duty, territoryId), MapLabel(territoryId, mapName, isRanked));
+
+    public static void Map(uint territoryId, string mapName, bool isRanked)
+    {
+        var label = MapLabel(territoryId, mapName, isRanked);
+        Draw(VisibleTag(TagType.Duty, territoryId), label, label);
+    }
+
+    public static void MapHeading(uint territoryId, string mapName, bool isRanked)
+    {
+        var label = MapLabel(territoryId, mapName, isRanked);
+        CenteredHeading(VisibleTag(TagType.Duty, territoryId), label, label);
+    }
+
+    private static string MapLabel(uint territoryId, string mapName, bool isRanked) =>
+        PvpModes.WithRanked(VisibleTag(TagType.Duty, territoryId)?.Name ?? mapName, isRanked);
+
     public static void PvpMode(uint territoryId, string modeName) => Draw(VisibleTag(TagType.Duty, territoryId), modeName, modeName);
 
     public static void PvpModeHeading(uint territoryId, string modeName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), modeName, modeName);
@@ -217,6 +234,9 @@ public static class DefaultTagLabel
         var tag = ServiceContext.TagService.GetDefaultTag(type, gameId);
         return tag is { IsHidden: false } ? tag : null;
     }
+
+    private static float LabelledWidth(Tag? tag, string label) =>
+        tag == null ? TextWidth(label) : TagPill.Width(tag, PillSize.Normal, label);
 
     private static float Width(Tag? tag, string fallback) =>
         tag == null ? TextWidth(fallback) : TagPill.Width(tag);

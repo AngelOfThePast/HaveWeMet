@@ -144,7 +144,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
         {
-            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared,
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked,
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";
@@ -198,6 +198,7 @@ public class EncounterRepository : BaseRepository
                                     misc_int_5 = @misc_int_5,
                                     misc_int_6 = @misc_int_6,
                                     misc_int_7 = @misc_int_7,
+                                    ranked = @ranked,
                                     updated = @updated
                                 WHERE id = @id";
             Connection.Execute(sql, encounterDTO);
@@ -255,7 +256,8 @@ public class EncounterRepository : BaseRepository
             misc_int_4,
             misc_int_5,
             misc_int_6,
-            misc_int_7
+            misc_int_7,
+            ranked
         )
         VALUES
         (
@@ -275,7 +277,8 @@ public class EncounterRepository : BaseRepository
             @misc_int_4,
             @misc_int_5,
             @misc_int_6,
-            @misc_int_7
+            @misc_int_7,
+            @ranked
         ) RETURNING id";
             var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
@@ -312,7 +315,8 @@ public class EncounterRepository : BaseRepository
                     misc_int_4,
                     misc_int_5,
                     misc_int_6,
-                    misc_int_7
+                    misc_int_7,
+                    ranked
                 )
                 VALUES
                 (
@@ -332,7 +336,8 @@ public class EncounterRepository : BaseRepository
                     @misc_int_4,
                     @misc_int_5,
                     @misc_int_6,
-                    @misc_int_7
+                    @misc_int_7,
+                    @ranked
                 )";
 
             var encounterDTOs = encounters.Select(Mapper.Map<EncounterDTO>).ToList();

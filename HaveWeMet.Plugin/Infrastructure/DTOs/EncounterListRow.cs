@@ -11,4 +11,6 @@ public class EncounterListRow
     public int cleared { get; set; }
 
     public int has_players { get; set; }
+
+    public int ranked { get; set; }
 }

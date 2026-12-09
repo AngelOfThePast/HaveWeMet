@@ -84,6 +84,7 @@ public static class PvpStats
         encounter.MiscInt5 = ScoreOf(result, 1);
         encounter.MiscInt6 = ScoreOf(result, 2);
         encounter.MiscInt7 = ScoreOf(result, 3);
+        encounter.IsRanked = PvpTiers.ShowedRanks(encounter.Id);
         EncounterService.UpdateEncounter(encounter);
         AddYourCharacter(encounter, yourRow);
 
@@ -97,7 +98,7 @@ public static class PvpStats
             }
 
             RepositoryContext.PlayerEncounterRepository.SetDeathsAndMisc(playerEncounter.Id, row.Deaths,
-                [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective, row.DamageToOther]);
+                [row.Team, row.Kills, row.Assists, row.DamageDealt, row.DamageTaken, row.HpRestored, row.Objective, row.DamageToOther, .. TierValues(encounter, row)]);
             PlayerEncounterService.AddMarkers(playerEncounter, markers[row]);
         }
     }
@@ -118,6 +119,12 @@ public static class PvpStats
             JobLvl = Plugin.ObjectCollection.LocalPlayer?.Level ?? 0,
         });
     }
+
+    private static int?[] TierValues(Encounter encounter, PvpResultRow row) =>
+        encounter.IsRanked && PvpTiers.For(encounter.Id, row) is { } tier ? [tier.Tier, tier.Rank] : [null, null];
+
+    public static PvpTier? Tier(PlayerEncounter playerEncounter) =>
+        playerEncounter.MiscInt9 is { } tier ? new PvpTier(tier, playerEncounter.MiscInt10 ?? 0) : null;
 
     private static int? ScoreOf(PvpResult result, int team) => result.TeamScores.TryGetValue(team, out var score) ? score : null;
 
