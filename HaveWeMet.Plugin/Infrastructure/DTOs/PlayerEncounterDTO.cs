@@ -35,4 +35,6 @@ public class PlayerEncounterDTO : DTO
     public int? misc_int_6 { get; set; }
 
     public int? misc_int_7 { get; set; }
+
+    public int? misc_int_8 { get; set; }
 }

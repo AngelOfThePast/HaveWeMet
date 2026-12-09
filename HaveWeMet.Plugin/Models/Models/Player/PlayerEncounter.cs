@@ -42,5 +42,7 @@ public class PlayerEncounter
 
     public int? MiscInt7 { get; init; }
 
+    public int? MiscInt8 { get; init; }
+
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }
