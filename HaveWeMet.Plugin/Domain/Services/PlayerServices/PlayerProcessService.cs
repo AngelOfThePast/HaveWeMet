@@ -102,7 +102,7 @@ public class PlayerProcessService
             var fieldOp = FieldOpReader.Read(you?.Position ?? default, yourStatusIds);
             var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
             var partyFinder = PartyFinderParty.ReadCurrent(yourContentId);
-            ServiceContext.FieldOpService.WatchRaidBosses();
+            ServiceContext.FieldOpService.WatchBosses();
             Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds));
         }
         catch (Exception ex)

@@ -9,6 +9,7 @@ using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork;
+using Glasswork.Backend;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
@@ -103,6 +104,8 @@ public class EncounterPageComponent
     private static readonly Vector4 EnemyTeamTint = new(1f, 0.6f, 0.6f, 1f);
     private static readonly Vector4 PlaceColor = new(0.75f, 0.8f, 0.9f, 1f);
     private const string ReturnToPrefix = "Return to ";
+    private const string ReturnToVisitTooltip = "Go back to the whole visit.";
+    private const string ReturnToRunTooltip = "Go back to the whole run.";
     private const string MergeVisitLabel = "Merge with Previous Visit";
     private const string MergeVisitTooltip = "Join this visit and the one before it into a single visit.";
     private const string MergeLabel = "Merge";
@@ -274,14 +277,18 @@ public class EncounterPageComponent
         if (!child.Success)
             return;
 
+        var canReturnToVisit = OpenedEvent != null;
         var canReturn = Presenter.CanReturnToPlayer;
         var showsMedalToggle = OpenedEvent == null && OpenedEncounter is { } encounter && MedalToggle.IsAvailable(encounter.TerritoryTypeId);
         var showsMerge = OpenedEvent == null && EarlierVisitId != null;
-        var hasFooter = canReturn || showsMedalToggle || showsMerge;
+        var hasFooter = canReturnToVisit || canReturn || showsMedalToggle || showsMerge;
         var footerHeight = hasFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         ContentCanvas.Draw(new Vector2(-1, -footerHeight), DrawContent);
 
-        if (canReturn && Helper.FooterButtonLeft(PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip))
+        if (canReturnToVisit)
+            DrawReturnToVisit();
+
+        if (canReturn && (canReturnToVisit ? Helper.FooterButtonAfter(PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip) : Helper.FooterButtonLeft(PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip)))
             Presenter.ReturnToPlayer();
 
         if (showsMedalToggle && MedalToggle.DrawFooterButton(canReturn, MedalsHidden))
@@ -329,7 +336,7 @@ public class EncounterPageComponent
         var encounter = OpenedEncounter;
         if (OpenedEvent is { } openedEvent)
         {
-            DrawEventContent(encounter, openedEvent);
+            DrawEventContent(openedEvent);
             return;
         }
 
@@ -341,9 +348,8 @@ public class EncounterPageComponent
         Tabs.Draw(BuildTabs(IsRun ? RunTabLabel : EncounterTabLabel, () => DrawEncounterTab(encounter), HasEvents), showSingleTab: true);
     }
 
-    private void DrawEventContent(Encounter encounter, EncounterEvent openedEvent)
+    private void DrawEventContent(EncounterEvent openedEvent)
     {
-        DrawReturnToVisit(encounter);
         DefaultTagLabel.EventHeading(openedEvent, OpenedEventName);
         PanelText.SectionBreak();
         Tabs.Draw(BuildTabs(IsRun ? FloorSetTabLabel : EncounterTabLabel, () => DrawEventTab(openedEvent), false), showSingleTab: true);
@@ -361,12 +367,6 @@ public class EncounterPageComponent
         return tabs;
     }
 
-    private void DrawReturnToVisit(Encounter encounter)
-    {
-        if (DefaultTagLabel.ClickableDuty("###ReturnToVisit", encounter.TerritoryTypeId, Title, ReturnToPrefix))
-            ReturnToVisit();
-    }
-
     public void OpenEvent(EncounterEvent encounterEvent)
     {
         OpenedEvent = encounterEvent;
@@ -376,6 +376,18 @@ public class EncounterPageComponent
         Tabs.Select(EncounterTabIndex);
         LoadPartyStyle();
         ClearPartyAssignments();
+    }
+
+    private void DrawReturnToVisit()
+    {
+        if (OpenedEncounter is not { } encounter)
+            return;
+
+        ImGui.SetCursorPosX(ImGui.GetWindowContentRegionMin().X);
+        var clicked = DefaultTagLabel.ClickableDuty("###ReturnToVisit", encounter.TerritoryTypeId, Title, ReturnToPrefix);
+        Gw.TooltipFor(ImGui.IsItemHovered(), IsRun ? ReturnToRunTooltip : ReturnToVisitTooltip);
+        if (clicked)
+            ReturnToVisit();
     }
 
     private void ReturnToVisit()

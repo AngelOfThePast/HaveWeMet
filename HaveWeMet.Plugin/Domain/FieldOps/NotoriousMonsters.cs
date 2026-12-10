@@ -26,6 +26,8 @@ public static class NotoriousMonsters
         [1423] = [8061], [1424] = [8060],
     };
 
+    public static uint[]? NameIds(uint fateId) => NameIdsByFate.GetValueOrDefault(fateId);
+
     public static string? Name(uint fateId) =>
         NameIdsByFate.TryGetValue(fateId, out var nameIds) ? string.Join(NameSeparator, nameIds.Select(MonsterName)) : FateName(fateId);
 

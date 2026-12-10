@@ -15,10 +15,12 @@ public static class PvpStats
     private const string OccupationsName = "Occupations";
     private const string CrystalTimeName = "Time on Crystal";
     private const string CeruleumName = "Ceruleum";
-    private const string CrystalTimeFormat = @"m\:ss";
+    private const string ClaimTimeName = "Claim Time";
+    private const string TimeFormat = @"m\:ss";
     private const string NumberFormat = "N0";
     private const uint OldBorderlandRuins = 376;
     private const uint BorderlandRuins = 1273;
+    private const uint WorqorChirteh = 1313;
     private const int FirstTeam = 1;
     private const int FrontlineTeams = 3;
     private const int TwoTeams = 2;
@@ -27,7 +29,10 @@ public static class PvpStats
     {
         [OldBorderlandRuins] = OccupationsName,
         [BorderlandRuins] = OccupationsName,
+        [WorqorChirteh] = ClaimTimeName,
     };
+
+    private static readonly HashSet<uint> TimedObjectiveTerritories = [WorqorChirteh];
 
     public static bool IsPvpMatch(this Encounter encounter) => DutyCategories.Of(encounter.TerritoryTypeId) == DutyCategory.PvP;
 
@@ -64,9 +69,12 @@ public static class PvpStats
     };
 
     public static string ObjectiveText(uint territoryId, int value) =>
-        PvpModes.Of(territoryId) == PvpMode.CrystallineConflict
-            ? TimeSpan.FromSeconds(value).ToString(CrystalTimeFormat, CultureInfo.InvariantCulture)
+        IsTimedObjective(territoryId)
+            ? TimeSpan.FromSeconds(value).ToString(TimeFormat, CultureInfo.InvariantCulture)
             : value.ToString(NumberFormat, CultureInfo.CurrentCulture);
+
+    private static bool IsTimedObjective(uint territoryId) =>
+        PvpModes.Of(territoryId) == PvpMode.CrystallineConflict || TimedObjectiveTerritories.Contains(territoryId);
 
     public static void Record(Encounter encounter, PvpResult result)
     {
