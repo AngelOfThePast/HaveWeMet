@@ -105,6 +105,16 @@ public static class DefaultTagLabel
 
     public static void Marker(uint markerId) => Draw(VisibleTag(TagType.Marker, markerId), string.Empty);
 
+    public static void YourMarkers(IReadOnlyList<uint> markerIds)
+    {
+        var markerCount = VisibleMarkers(markerIds).Count();
+        if (markerCount == 0)
+            return;
+
+        PanelText.LabelCenteredOn(PanelLabels.YourMarkers(markerCount), RowHeight);
+        Markers(markerIds);
+    }
+
     public static void Markers(IReadOnlyList<uint> markerIds)
     {
         var top = ImGui.GetCursorPosY();
@@ -149,6 +159,9 @@ public static class DefaultTagLabel
     public static void PvpModeHeading(uint territoryId, string modeName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), modeName, modeName);
 
     public static void DutyHeading(uint territoryId, string fallbackName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
+
+    public static float EventWidth(EncounterEvent encounterEvent, string fallbackName) =>
+        FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } tagType ? Width(VisibleTag(tagType, encounterEvent.GameId), fallbackName) : TextWidth(fallbackName);
 
     public static void Event(EncounterEvent encounterEvent, string fallbackName)
     {

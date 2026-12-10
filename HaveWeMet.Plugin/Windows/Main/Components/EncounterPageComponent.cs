@@ -410,8 +410,7 @@ public class EncounterPageComponent
         if (ShowsDeaths && openedEvent.YourDeaths is { } yourDeaths)
             LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
 
-        if (DefaultTagLabel.HasVisibleMarkers(YourEventMarkers))
-            DefaultTagLabel.Markers(YourEventMarkers);
+        DefaultTagLabel.YourMarkers(YourEventMarkers);
     }
 
     private IReadOnlyList<uint> YourMarkers(EncounterEvent encounterEvent) =>
