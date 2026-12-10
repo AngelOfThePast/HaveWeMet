@@ -21,7 +21,9 @@ public static class WindowHeader
     private const float DefaultButtonWidth = 34f;
     private const float ButtonGap = 8f;
     private const float TitleSpacing = 10f;
-    private const float IconSize = 30f;
+    private const float IconMargin = 4f;
+    private const float IconRounding = 7f;
+    private const string IconResource = "HaveWeMet.Resource.HeaderIcon.png";
     private const float BottomSpacing = 4f;
     private const float SeparatorAlpha = 0.6f;
     private const string MinimizeTooltip = "Minimize";
@@ -31,16 +33,17 @@ public static class WindowHeader
     private static float MeasuredTitleHeight;
     private static float MeasuredButtonHeight;
     private static float MeasuredButtonWidth;
+    private static float MeasuredRowBottom;
 
-    public static HeaderAction Draw(string title, FontAwesomeIcon icon, bool isMinimized, out float rowBottom)
+    public static HeaderAction Draw(string title, bool isMinimized, out float rowBottom)
     {
-        var iconSize = IconSize * ImGuiHelpers.GlobalScale;
         var rowTop = ImGui.GetCursorPosY();
-        var rowHeight = Math.Max(iconSize, Math.Max(MeasuredTitleHeight, MeasuredButtonHeight));
+        var rowHeight = Math.Max(MeasuredTitleHeight, MeasuredButtonHeight);
 
-        DrawTitle(title, icon, rowTop, rowHeight);
+        DrawTitle(title, rowTop, rowHeight);
         var action = DrawButtons(isMinimized, rowTop, rowHeight);
         rowBottom = ImGui.GetCursorPosY();
+        MeasuredRowBottom = rowBottom;
 
         if (!isMinimized)
             DrawSeparator();
@@ -48,24 +51,31 @@ public static class WindowHeader
         return action;
     }
 
-    private static void DrawTitle(string title, FontAwesomeIcon icon, float rowTop, float rowHeight)
+    private static void DrawTitle(string title, float rowTop, float rowHeight)
     {
-        var iconSize = IconSize * ImGuiHelpers.GlobalScale;
-        ImGui.SetCursorPosY(rowTop + ((rowHeight - iconSize) / 2f));
-        DrawIcon(icon, iconSize);
+        var scale = ImGuiHelpers.GlobalScale;
+        var margin = IconMargin * scale;
+        var iconSize = Math.Max(0f, MeasuredRowBottom - (margin * 2f));
+        DrawIcon(margin, iconSize);
 
-        ImGui.SameLine(0f, TitleSpacing * ImGuiHelpers.GlobalScale);
-        ImGui.SetCursorPosY(rowTop + ((rowHeight - MeasuredTitleHeight) / 2f));
+        var titleX = margin + iconSize + (TitleSpacing * scale);
+        ImGui.SetCursorPos(new Vector2(titleX, rowTop + ((rowHeight - MeasuredTitleHeight) / 2f)));
         Gw.Text(title, TextRole.LargeTitle);
         MeasuredTitleHeight = ImGui.GetItemRectSize().Y;
     }
 
-    private static void DrawIcon(FontAwesomeIcon icon, float size)
+    private static void DrawIcon(float margin, float size)
     {
-        var position = ImGui.GetCursorScreenPos();
-        ImGui.Dummy(new Vector2(size, size));
-        var color = Plugin.Glass.Look.Accent.ToAbgr();
-        ImGui.GetWindowDrawList().AddText(UiBuilder.IconFont, size, position, color, icon.ToIconString());
+        var windowMin = ImGui.GetWindowPos();
+        var min = windowMin + new Vector2(margin, margin);
+        var max = min + new Vector2(size, size);
+        var texture = Plugin.TextureProvider.GetFromManifestResource(typeof(WindowHeader).Assembly, IconResource).GetWrapOrEmpty();
+        var rounding = IconRounding * ImGuiHelpers.GlobalScale;
+        var drawList = ImGui.GetWindowDrawList();
+
+        drawList.PushClipRect(windowMin, windowMin + ImGui.GetWindowSize());
+        drawList.AddImageRounded(texture.Handle, min, max, Vector2.Zero, Vector2.One, uint.MaxValue, rounding);
+        drawList.PopClipRect();
     }
 
     private static HeaderAction DrawButtons(bool isMinimized, float rowTop, float rowHeight)
