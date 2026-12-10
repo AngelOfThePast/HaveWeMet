@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Numerics;
-using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
@@ -90,7 +89,7 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
     private bool DrawHeader()
     {
-        var action = WindowHeader.Draw(HeaderTitle, FontAwesomeIcon.UserFriends, IsMinimized, out var rowBottom);
+        var action = WindowHeader.Draw(HeaderTitle, IsMinimized, out var rowBottom);
         HeaderBlockHeight = rowBottom + WindowPaddingY;
         switch (action)
         {
