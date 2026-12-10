@@ -14,6 +14,7 @@ using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Helpers;
 using HaveWeMet.Windows.Main.Presenters;
 using HaveWeMet.Windows.ViewModels;
+using static HaveWeMet.Windows.Components.RowTable;
 
 namespace HaveWeMet.Windows.Main.Components;
 
@@ -26,12 +27,6 @@ public class PlayerDutyComponent : ViewComponent
     private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
-
-    private readonly record struct RowColumn<T>(string Heading, Func<T, float> Width, Action<T> Draw, bool HoldsPills = false);
-
-    private readonly record struct PlacedColumn<T>(RowColumn<T> Column, float X, float Width);
-
-    private readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX, float? MedalsX = null);
 
     private readonly record struct MapRow(uint TerritoryId, string Name, long LastPlayed, int Matches, string AverageKda, bool IsRanked);
 
@@ -59,7 +54,6 @@ public class PlayerDutyComponent : ViewComponent
     private const string LastPlayedHeading = "Last Played";
     private const string DrawsLabel = "Draws";
     private const string PlacementSeparator = "   |   ";
-    private const float RowColumnGap = 24f;
     private static readonly PvpPlacing[] FrontlinePlacings = [PvpPlacing.First, PvpPlacing.Second, PvpPlacing.Third];
     private static readonly PvpPlacing[] TwoTeamPlacings = [PvpPlacing.First, PvpPlacing.Second, PvpPlacing.Draw];
 
@@ -509,9 +503,6 @@ public class PlayerDutyComponent : ViewComponent
     private static string? AverageText(IEnumerable<PvpMatchResult> results) =>
         PvpScore.AverageText(results.Select(result => result.Score).OfType<PvpScore>().ToList());
 
-    private static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text) =>
-        new(heading, item => DefaultTagLabel.TextWidth(text(item)), item => DefaultTagLabel.Text(text(item)));
-
     private static RowColumn<PlayerEncounterView> MapColumn() =>
         new(MapHeading, encounter => DefaultTagLabel.MapWidth(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), encounter => DefaultTagLabel.Map(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), HoldsPills: true);
 
@@ -531,57 +522,6 @@ public class PlayerDutyComponent : ViewComponent
         columns.Add(TextColumn<PlayerEncounterView>(PanelLabels.TimeAgo, encounter => encounter.CreatedAt.ToTimeSpan()));
         columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, encounter => encounter.Duration));
         return columns;
-    }
-
-    private static RowLayout<T> LayOut<T>(List<RowColumn<T>> columns, List<T> items)
-    {
-        var gap = RowColumnGap * ImGuiHelpers.GlobalScale;
-        var placed = new List<PlacedColumn<T>>();
-        var x = 0f;
-        foreach (var column in columns)
-        {
-            var width = items.Select(column.Width).Append(PanelText.HeadingWidth(column.Heading)).Max();
-            placed.Add(new PlacedColumn<T>(column, x, width));
-            x += width + gap;
-        }
-
-        return new RowLayout<T>(placed, x);
-    }
-
-    private static void MoveTo(float left, float x, bool startsLine)
-    {
-        if (startsLine)
-            ImGui.SetCursorPosX(left + x);
-        else
-            ImGui.SameLine(left + x);
-    }
-
-    private static float AlignmentShift<T>(RowColumn<T> column, float columnWidth, float contentWidth) =>
-        column.HoldsPills ? 0f : (columnWidth - contentWidth) / 2f;
-
-    private static void DrawHeadings<T>(RowLayout<T> layout, params (float X, string Heading)[] trailing)
-    {
-        var left = ImGui.GetCursorPosX();
-        foreach (var (column, x, width) in layout.Columns)
-        {
-            MoveTo(left, x + AlignmentShift(column, width, PanelText.HeadingWidth(column.Heading)), x == 0f);
-            PanelText.Heading(column.Heading);
-        }
-
-        foreach (var (x, heading) in trailing)
-        {
-            MoveTo(left, x, false);
-            PanelText.Heading(heading);
-        }
-    }
-
-    private static void DrawCells<T>(RowLayout<T> layout, T item, float left)
-    {
-        foreach (var (column, x, width) in layout.Columns)
-        {
-            MoveTo(left, x + AlignmentShift(column, width, column.Width(item)), false);
-            column.Draw(item);
-        }
     }
 
     private void DrawEncounterRows(PlayerView player, List<PlayerEncounterView> encounters, RowLayout<PlayerEncounterView> layout)

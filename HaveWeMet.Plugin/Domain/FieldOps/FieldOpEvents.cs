@@ -39,9 +39,12 @@ public static class FieldOpEvents
         if (encounterEvent.Type == EncounterEventType.FieldOpRaid)
             return FieldOpRaids.Name(encounterEvent.GameId);
 
-        var name = encounterEvent.Type is EncounterEventType.Fate or EncounterEventType.NotoriousMonster
-            ? Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(encounterEvent.GameId)?.Name.ExtractText()
-            : Plugin.DataManager.GetExcelSheet<DynamicEvent>().GetRowOrDefault(encounterEvent.GameId)?.Name.ExtractText();
+        var name = encounterEvent.Type switch
+        {
+            EncounterEventType.NotoriousMonster => NotoriousMonsters.Name(encounterEvent.GameId),
+            EncounterEventType.Fate => NotoriousMonsters.FateName(encounterEvent.GameId),
+            _ => Plugin.DataManager.GetExcelSheet<DynamicEvent>().GetRowOrDefault(encounterEvent.GameId)?.Name.ExtractText(),
+        };
 
         return string.IsNullOrEmpty(name) ? $"{TypeName(encounterEvent.Type)} {encounterEvent.GameId}" : name;
     }

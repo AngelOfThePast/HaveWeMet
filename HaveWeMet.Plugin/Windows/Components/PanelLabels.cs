@@ -36,6 +36,8 @@ public static class PanelLabels
     public const string NoEncounters = "No encounters";
     public const string SearchEncounters = "Search encounters";
     public const string UnknownDuty = "Unknown";
+    public static string YourMarkers(int count) => count == 1 ? "Your Marker" : "Your Markers";
+
     public static string YourJobs(int count) => count == 1 ? "Your Job" : "Your Jobs";
 
     public static string Players(int count) => $"Players ({count})";

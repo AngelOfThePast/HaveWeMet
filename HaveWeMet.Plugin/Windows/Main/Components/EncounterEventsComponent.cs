@@ -7,6 +7,7 @@ using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Helpers;
+using static HaveWeMet.Windows.Components.RowTable;
 
 namespace HaveWeMet.Windows.Main.Components;
 
@@ -14,10 +15,6 @@ public class EncounterEventsComponent
 {
     private readonly record struct EventRow(EncounterEvent Event, string Name, string Type);
 
-    private const float NameOffset = 140f;
-    private const float TypeOffset = 400f;
-    private const float PlayersOffset = 560f;
-    private const float OutcomeOffset = 650f;
     private const string FloorWipeName = "Floor wipe";
     private const string TypeHeading = "Type";
     private const string TimeHeading = "Time";
@@ -56,53 +53,48 @@ public class EncounterEventsComponent
             return;
         }
 
-        PanelText.Heading(TimeHeading);
-        LineLayout.SameLineAt(NameOffset);
-        PanelText.Heading(Heading(Rows.Count));
-        if (!IsRun)
-            DrawDetailHeadings();
+        var layout = LayOut(Columns(), Rows);
+        DrawHeadings(layout);
+        ScrollCanvas.RequireLastItem();
 
         for (var index = 0; index < Rows.Count; index++)
         {
-            DrawEventRow(index, Rows[index]);
+            DrawEventRow(index, Rows[index], layout);
             DrawEventMenu(index, Rows[index].Event);
         }
     }
 
-    private static void DrawDetailHeadings()
+    private List<RowColumn<EventRow>> Columns()
     {
-        LineLayout.SameLineAt(TypeOffset);
-        PanelText.Heading(TypeHeading);
-        LineLayout.SameLineAt(PlayersOffset);
-        PanelText.Heading(PlayersHeading);
+        var columns = new List<RowColumn<EventRow>>
+        {
+            TextColumn<EventRow>(TimeHeading, row => EncounterFormat.LocalTime(row.Event.Started)),
+            new(Heading(Rows.Count), row => DefaultTagLabel.EventWidth(row.Event, row.Name), row => DefaultTagLabel.Event(row.Event, row.Name)),
+        };
+        if (IsRun)
+            return columns;
+
+        columns.Add(TextColumn<EventRow>(TypeHeading, row => row.Type));
+        columns.Add(TextColumn<EventRow>(PlayersHeading, row => row.Event.PlayerCount.ToString()));
+        return columns;
     }
 
-    private static void DrawDetails(EventRow row)
+    private void DrawEventRow(int index, EventRow row, RowLayout<EventRow> layout)
     {
-        LineLayout.SameLineAt(TypeOffset);
-        DefaultTagLabel.Text(row.Type);
-        LineLayout.SameLineAt(PlayersOffset);
-        DefaultTagLabel.Text(row.Event.PlayerCount.ToString());
-    }
-
-    private void DrawEventRow(int index, EventRow row)
-    {
+        var left = ImGui.GetCursorPosX();
         if (DefaultTagLabel.Row($"###EncounterEvent_{index}"))
             OpenEvent(row.Event);
         if (!IsInProgress(row.Event))
             GlassMenu.OpenOnRightClick(MenuId(index));
 
-        DefaultTagLabel.Text(EncounterFormat.LocalTime(row.Event.Started));
-        LineLayout.SameLineAt(NameOffset);
-        DefaultTagLabel.Event(row.Event, row.Name);
-        if (!IsRun)
-            DrawDetails(row);
-
+        DrawCells(layout, row, left);
+        ScrollCanvas.RequireLastItem();
         if (!row.Event.Wiped)
             return;
 
-        LineLayout.SameLineAt(IsRun ? TypeOffset : OutcomeOffset);
+        MoveTo(left, layout.EndX, false);
         DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, FloorWipeName);
+        ScrollCanvas.RequireLastItem();
     }
 
     private static string MenuId(int index) => $"###EventMenu_{index}";

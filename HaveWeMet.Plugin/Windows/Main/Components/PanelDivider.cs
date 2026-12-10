@@ -20,6 +20,10 @@ public static class PanelDivider
         var maxGrowth = (ImGui.GetContentRegionAvail().X - grabWidth - (PlayerListLayout.MinimumRightPanelWidth * scale)) / scale;
         var min = ImGui.GetCursorScreenPos();
         var size = new Vector2(grabWidth, ImGui.GetContentRegionAvail().Y);
+        var hasRoom = size.X > 0f && size.Y > 0f;
+        if (!hasRoom)
+            return;
+
         ImGui.InvisibleButton("###PanelDivider", size);
 
         var isActive = ImGui.IsItemActive();

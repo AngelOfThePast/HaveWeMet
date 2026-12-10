@@ -155,13 +155,14 @@ public static class DefaultTagCatalog
 
     public static Tag? NotoriousMonster(uint fateId)
     {
-        if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Fate>().GetRowOrDefault(fateId) is not { } fate)
-            return null;
+        var tag = FieldOpEventTag(TagType.NotoriousMonster, fateId, NotoriousMonsters.Name(fateId), NotoriousMonsterName, DutyTypeIcon(EurekaContentType));
+        if (tag != null)
+            tag.Description = string.Format(DutyDescriptionFormat, NotoriousMonsterName, NotoriousMonsters.FateName(fateId));
 
-        return FieldOpEventTag(TagType.NotoriousMonster, fateId, fate.Name.ExtractText(), NotoriousMonsterName, DutyTypeIcon(EurekaContentType));
+        return tag;
     }
 
-    private static Tag? FieldOpEventTag(TagType type, uint gameId, string name, string typeName, uint iconId)
+    private static Tag? FieldOpEventTag(TagType type, uint gameId, string? name, string typeName, uint iconId)
     {
         if (string.IsNullOrWhiteSpace(name))
             return null;
@@ -307,6 +308,6 @@ public static class DefaultTagCatalog
     private static string TitleCase(string text) =>
         CultureInfo.CurrentCulture.TextInfo.ToTitleCase(text);
 
-    private static string CapitalizeFirst(string text) =>
+    public static string CapitalizeFirst(string text) =>
         string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text[1..];
 }

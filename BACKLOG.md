@@ -54,6 +54,8 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
 
 - **Strip nameplates and alerts.** HWM is lazy player memory: nothing pushed at you in the moment. Drop their columns in a migration.
 - **Remove the probes** (PvP and raid status) and the dead "Entering X()" log lines.
+- **Work on non-English clients.** Duty types are recognized by English words in duty names ("(Extreme)", "(Savage)", "Delubrum Reginae"), so 97 or 98 duties get the wrong type in Japanese, French and German. Deep dungeon floor sets are read from names like "(Floors 1-10)", which fails for all 50 in Japanese, 30 in French and 15 in German. Not being worked on now, since other languages can't be tested here. Plain game IDs cover only part of it: Delubrum Reginae (territory use 52 and 53) and deep dungeon floor sets (place name plus content ID order) work, Savage raids need a list of `ContentUICategory` IDs that grows every expansion, and nothing marks older Extreme trials. Handle with care.
+- **Translations.** On hold for the same reason. `TRANSLATION.md` lists all player-facing text with its meaning and official FF14 match. Once the wording settles: move the hardcoded text into `Language.resx`, fix the glued-together sentences, then translate Japanese, French and German first and have a native player check each.
 - **Remove unused strings** and PlayerTrack's leftover XML docs.
 - **Leave PlayerTrack behind:** drop `LegacyDataImporter` and the other PlayerTrack items; HWM won't import PlayerTrack data.
 - **Squash every migration into one,** as the last step after all other schema changes. Mark it as applied in your own data.db first.
