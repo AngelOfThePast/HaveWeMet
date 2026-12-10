@@ -7,11 +7,12 @@ namespace HaveWeMet.Domain;
 public readonly record struct PvpTier(int Tier, int Rank)
 {
     private const string UnrankedName = "Unranked";
-    private static readonly string[] TierNames = [UnrankedName, "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Crystal"];
+    private static readonly string[] TierNames = [UnrankedName, "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Crystal", "Omega", "Ultima"];
 
     public override string ToString() => Tier switch
     {
         0 => UnrankedName,
+        > 0 when Tier < TierNames.Length && Rank == 0 => TierNames[Tier],
         > 0 when Tier < TierNames.Length => $"{TierNames[Tier]} {Rank}",
         _ => $"Tier {Tier} {Rank}",
     };

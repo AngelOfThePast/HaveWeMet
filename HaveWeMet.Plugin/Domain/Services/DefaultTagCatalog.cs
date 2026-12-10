@@ -57,6 +57,7 @@ public static class DefaultTagCatalog
 
     private static readonly Vector4 HighEndDutyColor = new(0.65f, 0.35f, 0.85f, 1f);
     private static readonly Vector4 DutyColor = new(0.3f, 0.6f, 0.7f, 1f);
+    private static readonly Vector4 SoupColor = new(0.9f, 0.5f, 0.15f, 1f);
     private static readonly Vector4 LeftEarlyColor = new(0.9f, 0.55f, 0.2f, 1f);
     private static readonly Vector4 FirstToLeaveColor = new(0.85f, 0.25f, 0.25f, 1f);
     private static readonly Vector4 FloorWipeColor = new(0.75f, 0.2f, 0.2f, 1f);
@@ -204,6 +205,7 @@ public static class DefaultTagCatalog
         EncounterMarker.Assistant => MarkerTag(marker, "Assistant", "Most assists on their team.", FontAwesomeIcon.HandsHelping, TeamAwardColor),
         EncounterMarker.TopAssistant => MarkerTag(marker, "Top Assistant", "Most assists in the match.", FontAwesomeIcon.Handshake, MatchAwardColor),
         EncounterMarker.ObjectiveLeader => MarkerTag(marker, "Objective Leader", "Best at the map's objective on their team, such as time on the crystal or occupations.", FontAwesomeIcon.Flag, TeamAwardColor),
+        EncounterMarker.Soup => MarkerTag(marker, "Soup", "Joined the Baldesion Arsenal by felling Tristitia, weakening Absolute Virtue.", FontAwesomeIcon.MugHot, SoupColor),
         _ => null,
     };
 

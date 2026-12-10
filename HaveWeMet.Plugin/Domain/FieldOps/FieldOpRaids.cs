@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
 namespace HaveWeMet.Domain;
@@ -27,6 +28,9 @@ public static class FieldOpRaids
     public static IReadOnlyList<Raid> All => LoadedRaids ??= LoadRaids();
 
     public static bool IsForkedTower(uint raidId) => raidId is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
+
+    public static bool IsBaldesionArsenal(EncounterEvent encounterEvent) =>
+        encounterEvent is { Type: EncounterEventType.FieldOpRaid, GameId: BaldesionArsenalId };
 
     public static bool IsBozjaRaid(uint raidId) => raidId is CastrumLacusLitoreId or DalriadaId;
 

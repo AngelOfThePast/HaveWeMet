@@ -13,4 +13,8 @@ public class EncounterListRow
     public int has_players { get; set; }
 
     public int ranked { get; set; }
+
+    public long ended { get; set; }
+
+    public long? your_content_id { get; set; }
 }

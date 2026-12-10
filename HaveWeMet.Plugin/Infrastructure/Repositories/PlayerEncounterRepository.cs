@@ -184,6 +184,7 @@ public class PlayerEncounterRepository : BaseRepository
                     WHEN (SELECT ended FROM player_encounters WHERE id = @from_id) = 0 THEN 0
                     ELSE MAX(ended, (SELECT ended FROM player_encounters WHERE id = @from_id)) END
             WHERE id = @into_id;
+            UPDATE players SET seen_count = MAX(0, seen_count - 1) WHERE id = (SELECT player_id FROM player_encounters WHERE id = @from_id);
             DELETE FROM player_encounters WHERE id = @from_id;";
         try
         {

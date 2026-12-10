@@ -168,10 +168,7 @@ public class EncounterService
 
         var replacedIds = EncounterFold.Move(current.Id, runEncounterId);
         run.Ended = 0;
-        run.YourContentId ??= current.YourContentId;
-        run.YourJobIds = run.YourJobIds.Union(current.YourJobIds).ToList();
-        run.YourDeaths = run.YourDeaths is null && current.YourDeaths is null ? null : (run.YourDeaths ?? 0) + (current.YourDeaths ?? 0);
-        run.Wipes = (run.Wipes ?? 0) + (current.Wipes ?? 0);
+        EncounterFold.AddYourDetails(current, run);
         UpdateEncounter(run);
         CopyRuntimeState(current, run);
         CurrentEncounter = run;

@@ -99,6 +99,7 @@ public class PlayerProcessService
             objectPlayers.AddRange(PartyRoster.ReadOutOfSight(objectPlayers, yourContentId));
             var fieldOp = FieldOpReader.Read(you?.Position ?? default, yourStatusIds);
             var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
+            ServiceContext.FieldOpService.WatchRaidBosses();
             Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon));
         }
         catch (Exception ex)
@@ -127,6 +128,7 @@ public class PlayerProcessService
             FillAppearancesOnceSeen(currentPlayers, objectPlayers);
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);
+            FieldOpVisits.MergeRequested();
         }
         catch (Exception ex)
         {

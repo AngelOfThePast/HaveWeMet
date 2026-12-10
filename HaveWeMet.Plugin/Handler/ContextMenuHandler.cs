@@ -9,7 +9,7 @@ namespace HaveWeMet.Handler;
 
 public static class ContextMenuHandler
 {
-    private const char PrefixChar = 'P';
+    private const char PrefixChar = 'H';
     private const string NotMetFormat = "{0} (Not Yet)";
     private const string MetOnceFormat = "{0} (once)";
     private const string MetTimesFormat = "{0} ({1} times)";

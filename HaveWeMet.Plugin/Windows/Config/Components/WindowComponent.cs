@@ -95,6 +95,9 @@ public class WindowComponent : ConfigViewComponent
         using (SettingsSection.Begin(WindowHeading))
             DrawWindowLockRows();
 
+        using (SettingsSection.Begin(HoverHeading))
+            DrawSettingToggle(SettingHelp.ShowTimesMetLabel, Config.ShowTimesMetOnHover, value => Config.ShowTimesMetOnHover = value);
+
         using (SettingsSection.Begin(StyleHeading))
         {
             DrawThemeRow();
@@ -103,9 +106,6 @@ public class WindowComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(DatesHeading))
             DrawDateRows();
-
-        using (SettingsSection.Begin(HoverHeading))
-            DrawSettingToggle(SettingHelp.ShowTimesMetLabel, Config.ShowTimesMetOnHover, value => Config.ShowTimesMetOnHover = value);
     }
 
     private void DrawWindowLockRows()
