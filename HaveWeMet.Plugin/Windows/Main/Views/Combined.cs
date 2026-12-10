@@ -38,8 +38,8 @@ public class Combined : HaveWeMetView, IViewWithPanel
         DrawGlassBackground();
         var sizeApplied = UpdateWindowSizes();
         var isAnimating = UpdateCollapseAnimation();
-        var headerToggled = DrawHeader();
-        if (headerToggled || (IsMinimized && !isAnimating))
+        var headerActed = DrawHeader();
+        if (headerActed || (IsMinimized && !isAnimating))
             return;
 
         if (!sizeApplied && !isAnimating)
@@ -102,7 +102,7 @@ public class Combined : HaveWeMetView, IViewWithPanel
                 break;
         }
 
-        return action == HeaderAction.ToggleMinimize;
+        return action is HeaderAction.ToggleMinimize or HeaderAction.Close;
     }
 
     private void CheckResize()

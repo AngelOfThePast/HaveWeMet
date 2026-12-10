@@ -44,6 +44,8 @@ public static class EncounterFold
         into.YourContentId ??= from.YourContentId;
         into.PartyFinderMessage ??= from.PartyFinderMessage;
         into.PartyFinderObjective ??= from.PartyFinderObjective;
+        into.PartyFinderTags ??= from.PartyFinderTags;
+        into.PartyFinderListingId ??= from.PartyFinderListingId;
         into.YourJobIds = into.YourJobIds.Union(from.YourJobIds).ToList();
         into.YourJobPairs = into.YourJobPairs.Union(from.YourJobPairs).ToList();
         into.YourDeaths = into.YourDeaths is null && from.YourDeaths is null ? null : (into.YourDeaths ?? 0) + (from.YourDeaths ?? 0);

@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet.Windows.Components;
 
-public readonly record struct RightPiece(float LeftReach, float RightReach, float AnchorShare, Action<float> DrawAt)
+public readonly record struct RightPiece(float LeftReach, float RightReach, float AnchorShare, Action<float> DrawAt, bool PushesRowsBelow = false)
 {
     public float Width => LeftReach + RightReach;
 }
@@ -28,7 +28,7 @@ public static class CollisionRow
         using (ImRaii.Group())
             DrawRight(right, minLeft);
 
-        ImGui.SetCursorPosY(leftBottom);
+        ImGui.SetCursorPosY(right.PushesRowsBelow ? Math.Max(leftBottom, ImGui.GetCursorPosY()) : leftBottom);
     }
 
     private static void DrawRight(RightPiece right, float minLeft)

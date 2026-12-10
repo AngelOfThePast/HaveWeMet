@@ -97,11 +97,11 @@ public class PlayerProcessService
             var yourStatusIds = you?.StatusList.Select(status => status.StatusId).Where(statusId => statusId != 0).ToArray() ?? [];
             var yourPhantomJobId = PhantomJobs.Of(yourStatusIds);
             var yourContentId = you == null ? 0 : Plugin.PlayerState.ContentId;
-            objectPlayers.AddRange(PartyRoster.ReadOutOfSight(objectPlayers, yourContentId));
+            objectPlayers.AddRange(PartyRoster.ReadOutOfSight(objectPlayers, Plugin.PlayerState.ContentId));
             var partyIds = PartyRoster.ReadMembers(objectPlayers);
             var fieldOp = FieldOpReader.Read(you?.Position ?? default, yourStatusIds);
             var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
-            var partyFinder = PartyFinderParty.ReadCurrent(yourContentId);
+            var partyFinder = PartyFinderParty.ReadCurrent(yourContentId, (uint)Plugin.ClientStateHandler.TerritoryType);
             ServiceContext.FieldOpService.WatchBosses();
             Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds));
         }

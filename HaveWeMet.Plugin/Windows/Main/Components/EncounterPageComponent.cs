@@ -39,6 +39,7 @@ public class EncounterPageComponent
     private const string PartyHeaderText = "Update party's display";
     private const string EncounterTabLabel = "Encounter";
     private const string PlayerSettingsTabLabel = "Player Settings";
+    private const string PartyFinderTabLabel = "Party Finder";
     private const string EventsTabLabel = "Events";
     private const string RunTabLabel = "Run";
     private const string FloorSetsTabLabel = "Floor Sets";
@@ -48,8 +49,6 @@ public class EncounterPageComponent
     private const string LastPlayedLabel = "Last Played";
     private const string FloorReachedLabel = "Floor Reached";
     private const string StatusLabel = "Status";
-    private const string PartyFinderObjectiveLabel = "PF Objective";
-    private const string PartyFinderMessageLabel = "PF Message";
     private const string YourTeamLabel = "Your Team";
     private const string YourScoreLabel = "Your K / D / A";
     private const string TierHeading = "Tier";
@@ -361,6 +360,9 @@ public class EncounterPageComponent
         if (showsEvents)
             tabs.Add(new PillTab(IsRun ? FloorSetsTabLabel : EventsTabLabel, Events.Draw));
 
+        if (PartyFinderListingWithoutRoom() is { } listing)
+            tabs.Add(new PillTab(PartyFinderTabLabel, () => DrawPartyFinderTab(listing)));
+
         if (Participants.Count > 0)
             tabs.Add(new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab));
 
@@ -475,36 +477,34 @@ public class EncounterPageComponent
 
     private List<Participant> LoadParticipants(int encounterId) =>
         WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
-            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, playerEncounter.MarkerIds)
+            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, PlayerEncounterService.VisitMarkers(playerEncounter.MarkerIds))
                 with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty }));
 
-    private void DrawSummary(Encounter encounter)
-    {
-        DrawDetails(encounter);
-        DrawPartyFinder(encounter);
-    }
+    private void DrawSummary(Encounter encounter) => DrawDetails(encounter);
 
-    private static void DrawPartyFinder(Encounter encounter)
-    {
-        if (PartyFinderObjectives.Name(encounter.PartyFinderObjective) is { } objective)
-            LabelRow(PartyFinderObjectiveLabel, objective);
+    private RightPiece? PartyFinderPiece(Encounter encounter) =>
+        PartyFinderListingView.For(encounter, PartyFinderLeader(), Title, IsHighEnd)?.Piece();
 
-        if (!string.IsNullOrEmpty(encounter.PartyFinderMessage))
-            PanelText.LabelWrappedValue(PartyFinderMessageLabel, encounter.PartyFinderMessage);
-    }
+    private PartyFinderListingView? PartyFinderListingWithoutRoom() =>
+        OpenedEvent == null && OpenedEncounter is { } encounter && !PartyFinderFitsTopRight(encounter)
+            ? PartyFinderListingView.For(encounter, PartyFinderLeader(), Title, IsHighEnd)
+            : null;
+
+    private bool PartyFinderFitsTopRight(Encounter encounter) => IsRun || StandingsPiece(encounter) == null;
+
+    private static void DrawPartyFinderTab(PartyFinderListingView listing) => ScrollCanvas.Block(listing.DrawPage);
+
+    private Player? PartyFinderLeader() =>
+        Participants.FirstOrDefault(participant => participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader)).Player;
 
     private void DrawDetails(Encounter encounter)
     {
-        if (IsRun)
-        {
-            DrawRunSummary(encounter);
-            return;
-        }
-
-        if (StandingsPiece(encounter) is { } standings)
-            CollisionRow.Draw(() => DrawDutySummary(encounter), standings);
+        Action drawLeft = IsRun ? () => DrawRunSummary(encounter) : () => DrawDutySummary(encounter);
+        var right = IsRun ? PartyFinderPiece(encounter) : StandingsPiece(encounter) ?? PartyFinderPiece(encounter);
+        if (right is { } piece)
+            CollisionRow.Draw(drawLeft, piece);
         else
-            DrawDutySummary(encounter);
+            drawLeft();
     }
 
     private void DrawDutySummary(Encounter encounter)

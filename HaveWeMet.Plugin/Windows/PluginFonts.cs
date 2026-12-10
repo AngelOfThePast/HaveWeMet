@@ -13,6 +13,7 @@ public sealed class PluginFonts : IDisposable
     private const float BannerTitleSizeMultiplier = 3f;
     private const float TieTitleSizeMultiplier = 6f;
     private const float DrawBannerSizeMultiplier = 1.5f;
+    public const float PartyFinderPageSizeMultiplier = 1.4f;
 
     public IFontHandle Heading { get; }
     public IFontHandle RowText { get; }
@@ -21,6 +22,8 @@ public sealed class PluginFonts : IDisposable
     public IFontHandle BannerTitle { get; }
     public IFontHandle TieTitle { get; }
     public IFontHandle DrawBanner { get; }
+    public PartyFinderFonts PartyFinderBox { get; }
+    public PartyFinderFonts PartyFinderPage { get; }
 
     public PluginFonts(IUiBuilder uiBuilder)
     {
@@ -31,6 +34,8 @@ public sealed class PluginFonts : IDisposable
         BannerTitle = DefaultFontAt(uiBuilder, BannerTitleSizeMultiplier);
         TieTitle = DefaultFontAt(uiBuilder, TieTitleSizeMultiplier);
         DrawBanner = uiBuilder.FontAtlas.NewGameFontHandle(ScaledGameFont(GameFontFamilyAndSize.TrumpGothic68, DrawBannerSizeMultiplier));
+        PartyFinderBox = PartyFinderFonts.Create(uiBuilder, 1f);
+        PartyFinderPage = PartyFinderFonts.Create(uiBuilder, PartyFinderPageSizeMultiplier);
     }
 
     private static IFontHandle DefaultFontAt(IUiBuilder uiBuilder, float multiplier) =>
@@ -46,6 +51,8 @@ public sealed class PluginFonts : IDisposable
         BannerTitle.Dispose();
         TieTitle.Dispose();
         DrawBanner.Dispose();
+        PartyFinderBox.Dispose();
+        PartyFinderPage.Dispose();
     }
 
     private static GameFontStyle ScaledGameFont(GameFontFamilyAndSize font, float multiplier)

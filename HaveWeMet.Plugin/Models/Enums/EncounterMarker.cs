@@ -24,4 +24,5 @@ public enum EncounterMarker : uint
     Immortal = 20,
     GuardianAngel = 21,
     Soup = 22,
+    PartyFinderLeader = 23,
 }

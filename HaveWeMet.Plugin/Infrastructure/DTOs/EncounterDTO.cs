@@ -38,4 +38,8 @@ public class EncounterDTO : DTO
     public string? party_finder_message { get; set; }
 
     public int? party_finder_objective { get; set; }
+
+    public int? party_finder_tags { get; set; }
+
+    public long? party_finder_listing_id { get; set; }
 }
