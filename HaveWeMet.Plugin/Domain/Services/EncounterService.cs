@@ -297,6 +297,18 @@ public class EncounterService
         PhantomJobs.EnsureTag(pair.PhantomJobId);
     }
 
+    public void RecordPartyFinder(PartyFinderListing? listing)
+    {
+        var encounter = CurrentEncounter;
+        if (listing == null || encounter is not { SaveEncounter: true, PartyFinderMessage: null } || !listing.IsFor(encounter.TerritoryTypeId))
+            return;
+
+        encounter.PartyFinderMessage = listing.Message;
+        encounter.PartyFinderObjective = listing.Objective;
+        UpdateEncounter(encounter);
+        Plugin.PluginLog.Information($"[PartyFinder] Saved listing {listing.ListingId} on encounter {encounter.Id}.");
+    }
+
     private bool IsMidRunFloorSet =>
         CurrentEncounter is { IsDeepDungeon: true } && !DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType);
 

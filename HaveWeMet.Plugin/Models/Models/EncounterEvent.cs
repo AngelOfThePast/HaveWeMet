@@ -29,7 +29,7 @@ public class EncounterEvent
     public bool Wiped { get; init; }
 }
 
-public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int? Deaths, List<uint> JobIds, List<JobPair> JobPairs)
+public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int? Deaths, List<uint> JobIds, List<JobPair> JobPairs, bool InParty = false)
 {
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }

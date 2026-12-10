@@ -177,6 +177,7 @@ public class PlayerEncounterRepository : BaseRepository
     {
         const string sql = @"
             UPDATE player_encounters SET
+                in_party = MAX(in_party, (SELECT in_party FROM player_encounters WHERE id = @from_id)),
                 deaths = CASE
                     WHEN deaths IS NULL AND (SELECT deaths FROM player_encounters WHERE id = @from_id) IS NULL THEN NULL
                     ELSE COALESCE(deaths, 0) + COALESCE((SELECT deaths FROM player_encounters WHERE id = @from_id), 0) END,
@@ -236,6 +237,20 @@ public class PlayerEncounterRepository : BaseRepository
         catch (Exception ex)
         {
             Plugin.PluginLog.Error(ex, $"Failed to add a death to player encounter {id}.");
+            return false;
+        }
+    }
+
+    public bool SetInParty(int id)
+    {
+        try
+        {
+            Connection.Execute("UPDATE player_encounters SET in_party = 1 WHERE id = @id", new { id });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to mark player encounter {id} as in your party.");
             return false;
         }
     }

@@ -47,6 +47,8 @@ public class EncounterPageComponent
     private const string LastPlayedLabel = "Last Played";
     private const string FloorReachedLabel = "Floor Reached";
     private const string StatusLabel = "Status";
+    private const string PartyFinderObjectiveLabel = "PF Objective";
+    private const string PartyFinderMessageLabel = "PF Message";
     private const string YourTeamLabel = "Your Team";
     private const string YourScoreLabel = "Your K / D / A";
     private const string TierHeading = "Tier";
@@ -418,9 +420,9 @@ public class EncounterPageComponent
             ? PlayerEncounterService.RaidMarkers(encounterEvent, you.Id)
             : [];
 
-    private static List<Participant> LoadEventParticipants(EncounterEvent encounterEvent) =>
-        ParticipantList.Sort(FieldOpEvents.Players(encounterEvent.Id)
-            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, PlayerEncounterService.RaidMarkers(encounterEvent, eventPlayer.PlayerId))));
+    private List<Participant> LoadEventParticipants(EncounterEvent encounterEvent) =>
+        WithYouInParty(FieldOpEvents.Players(encounterEvent.Id)
+            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, PlayerEncounterService.RaidMarkers(encounterEvent, eventPlayer.PlayerId)) with { InParty = eventPlayer.InParty }));
 
     private void ReloadParticipants()
     {
@@ -459,12 +461,27 @@ public class EncounterPageComponent
         return (DeepDungeonSets.RunName(encounter.TerritoryTypeId) ?? location.GetName(), location.LocationType == LocationType.HighEndContent);
     }
 
-    private static List<Participant> LoadParticipants(int encounterId) =>
-        ParticipantList.Sort(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
+    private List<Participant> LoadParticipants(int encounterId) =>
+        WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
             .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, playerEncounter.MarkerIds)
-                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter) }));
+                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty }));
 
     private void DrawSummary(Encounter encounter)
+    {
+        DrawDetails(encounter);
+        DrawPartyFinder(encounter);
+    }
+
+    private static void DrawPartyFinder(Encounter encounter)
+    {
+        if (PartyFinderObjectives.Name(encounter.PartyFinderObjective) is { } objective)
+            LabelRow(PartyFinderObjectiveLabel, objective);
+
+        if (!string.IsNullOrEmpty(encounter.PartyFinderMessage))
+            PanelText.LabelWrappedValue(PartyFinderMessageLabel, encounter.PartyFinderMessage);
+    }
+
+    private void DrawDetails(Encounter encounter)
     {
         if (IsRun)
         {
@@ -849,15 +866,35 @@ public class EncounterPageComponent
         if (MatchMode is { } mode && TeamOrder.Count > 0)
             DrawMatchPlayers(mode);
         else
-            ParticipantList.Draw(ParticipantListId, Participants, ShowsDeaths, OpenPlayer, OpenParticipantMenu);
+            DrawUnsortedPlayers();
 
         DrawParticipantMenu();
     }
 
+    private void DrawUnsortedPlayers()
+    {
+        var marksParty = MarksParty();
+        var players = marksParty ? PartyFirst(Participants) : Participants;
+        ParticipantList.Draw(ParticipantListId, players, ShowsDeaths, OpenPlayer, OpenParticipantMenu, marksParty: marksParty);
+    }
+
+    private static List<Participant> PartyFirst(IEnumerable<Participant> participants) =>
+        participants.OrderByDescending(participant => participant.InParty).ToList();
+
+    private bool MarksParty() =>
+        Participants.Any(participant => participant.InParty && !IsYou(participant)) && Participants.Any(participant => !participant.InParty && IsAlly(participant));
+
+    private bool IsAlly(Participant participant) => YourTeam == null || participant.Team == YourTeam;
+
+    private bool IsYou(Participant participant) => participant.Player?.ContentId is { } contentId && contentId == OpenedEncounter?.YourContentId;
+
+    private List<Participant> WithYouInParty(IEnumerable<Participant> participants) =>
+        ParticipantList.Sort(participants.Select(participant => IsYou(participant) ? participant with { InParty = true } : participant));
+
     private void DrawMatchPlayers(PvpMode mode)
     {
         ScrollCanvas.Block(DrawSortPicker);
-        ParticipantList.Draw(ParticipantListId, WithVisibleMedals(SortedMatchPlayers()), ShowsDeaths, OpenPlayer, OpenParticipantMenu, participant => DrawTeamCell(mode, participant), StatColumns);
+        ParticipantList.Draw(ParticipantListId, WithVisibleMedals(SortedMatchPlayers()), ShowsDeaths, OpenPlayer, OpenParticipantMenu, participant => DrawTeamCell(mode, participant), StatColumns, MarksParty());
     }
 
     private void DrawSortPicker()

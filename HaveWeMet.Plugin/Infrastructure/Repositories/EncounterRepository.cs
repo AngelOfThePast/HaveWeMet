@@ -199,6 +199,8 @@ public class EncounterRepository : BaseRepository
                                     misc_int_6 = @misc_int_6,
                                     misc_int_7 = @misc_int_7,
                                     ranked = @ranked,
+                                    party_finder_message = @party_finder_message,
+                                    party_finder_objective = @party_finder_objective,
                                     updated = @updated
                                 WHERE id = @id";
             Connection.Execute(sql, encounterDTO);

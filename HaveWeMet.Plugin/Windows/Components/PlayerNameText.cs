@@ -44,6 +44,13 @@ public static class PlayerNameText
         DefaultTagLabel.Text(name);
     }
 
+    public static float WidthInPillRow(Player player)
+    {
+        var iconsWidth = ListIconStrip.Width(player.ListIcons.Count, DefaultTagLabel.RowHeight * PillRowIconShare);
+        var iconsGap = iconsWidth > 0f ? ImGui.GetStyle().ItemSpacing.X : 0f;
+        return iconsWidth + iconsGap + DefaultTagLabel.TextWidth(player.Name);
+    }
+
     private static void MoveOverSelectable(float offset, float centerShift = 0f)
     {
         LineLayout.SameLineAt(offset / ImGuiHelpers.GlobalScale);

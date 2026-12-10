@@ -211,6 +211,8 @@ public static class PlayerViewMapper
         if (pEncs == null)
             return;
 
+        var partiedCount = pEncs.Count(pEnc => pEnc.InParty);
+        playerView.PartiedCount = partiedCount != 0 ? $"{partiedCount}x" : Na;
         if (pEncs.Count == 0)
             return;
 
