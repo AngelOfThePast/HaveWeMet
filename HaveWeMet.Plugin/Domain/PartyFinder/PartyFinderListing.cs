@@ -3,7 +3,7 @@ using Lumina.Excel.Sheets;
 
 namespace HaveWeMet.Domain;
 
-public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, AgentLookingForGroup.DutyCategory Category, uint DutyId, int Objective, string Message)
+public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, AgentLookingForGroup.DutyCategory Category, uint DutyId, int Objective, PartyFinderTag Tags, string Message)
 {
     private const AgentLookingForGroup.DutyCategory SingleDutyCategories =
         AgentLookingForGroup.DutyCategory.Dungeons |

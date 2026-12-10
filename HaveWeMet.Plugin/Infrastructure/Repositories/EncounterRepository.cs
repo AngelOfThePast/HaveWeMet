@@ -201,6 +201,8 @@ public class EncounterRepository : BaseRepository
                                     ranked = @ranked,
                                     party_finder_message = @party_finder_message,
                                     party_finder_objective = @party_finder_objective,
+                                    party_finder_tags = @party_finder_tags,
+                                    party_finder_listing_id = @party_finder_listing_id,
                                     updated = @updated
                                 WHERE id = @id";
             Connection.Execute(sql, encounterDTO);

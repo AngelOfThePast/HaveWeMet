@@ -14,6 +14,8 @@ public class EncounterService
     private const int MaxBatchSize = 500;
     private const long ResumeWindowMilliseconds = 3600000;
 
+    private int MarkedLeaderEncounterId;
+
     public Encounter? CurrentEncounter { get; private set;  }
     public Encounter? CurrentEncounterSnapshot { get; private set;  }
 
@@ -300,11 +302,25 @@ public class EncounterService
     public void RecordPartyFinder(PartyFinderListing? listing)
     {
         var encounter = CurrentEncounter;
-        if (listing == null || encounter is not { SaveEncounter: true, PartyFinderMessage: null } || !listing.IsFor(encounter.TerritoryTypeId))
+        if (listing == null || encounter is not { SaveEncounter: true } || !listing.IsFor(encounter.TerritoryTypeId))
             return;
 
+        if (encounter.PartyFinderMessage == null)
+            SavePartyFinderListing(encounter, listing);
+
+        if (MarkedLeaderEncounterId != encounter.Id && PlayerEncounterService.MarkPartyFinderLeader(encounter, listing.LeaderContentId))
+        {
+            MarkedLeaderEncounterId = encounter.Id;
+            Plugin.PluginLog.Information($"[PartyFinder] Marked the leader of listing {listing.ListingId} on encounter {encounter.Id}.");
+        }
+    }
+
+    private static void SavePartyFinderListing(Encounter encounter, PartyFinderListing listing)
+    {
         encounter.PartyFinderMessage = listing.Message;
         encounter.PartyFinderObjective = listing.Objective;
+        encounter.PartyFinderTags = (int)listing.Tags;
+        encounter.PartyFinderListingId = (long)listing.ListingId;
         UpdateEncounter(encounter);
         Plugin.PluginLog.Information($"[PartyFinder] Saved listing {listing.ListingId} on encounter {encounter.Id}.");
     }

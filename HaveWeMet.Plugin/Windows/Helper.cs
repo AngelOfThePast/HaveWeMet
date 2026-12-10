@@ -664,12 +664,13 @@ public static partial class Helper
         return chosen;
     }
 
-    public static void DrawGameIcon(uint iconId, Vector2 min, float sizePixels)
+    public static void DrawGameIcon(uint iconId, Vector2 min, float sizePixels, float cropShare = 0f)
     {
         var texture = Plugin.TextureProvider.GetFromGameIcon(new GameIconLookup(iconId)).GetWrapOrEmpty();
         var fitted = FitInSquare(texture.Size, sizePixels);
         var offset = (new Vector2(sizePixels, sizePixels) - fitted) / 2f;
-        ImGui.GetWindowDrawList().AddImage(texture.Handle, min + offset, min + offset + fitted);
+        var crop = new Vector2(cropShare, cropShare);
+        ImGui.GetWindowDrawList().AddImage(texture.Handle, min + offset, min + offset + fitted, crop, Vector2.One - crop);
     }
 
     private static Vector2 FitInSquare(Vector2 textureSize, float side)

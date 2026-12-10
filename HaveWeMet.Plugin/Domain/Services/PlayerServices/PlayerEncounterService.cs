@@ -134,6 +134,18 @@ public class PlayerEncounterService
             AddMarker(playerEncounter, EncounterMarker.Soup);
     }
 
+    public static bool MarkPartyFinderLeader(Encounter encounter, ulong leaderContentId)
+    {
+        var leaderId = leaderContentId == encounter.YourContentId
+            ? AddYourCharacter(encounter, encounter.YourJobIds.FirstOrDefault())
+            : ServiceContext.PlayerCacheService.GetPlayer(leaderContentId)?.Id;
+        if (leaderId is not { } playerId || RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, encounter.Id) is not { } playerEncounter)
+            return false;
+
+        AddMarker(playerEncounter, EncounterMarker.PartyFinderLeader);
+        return true;
+    }
+
     public static void MarkYourselfSoup(Encounter encounter, uint jobId)
     {
         if (AddYourCharacter(encounter, jobId) is { } yourId)
@@ -158,6 +170,11 @@ public class PlayerEncounterService
 
         return character.Id;
     }
+
+    private static readonly uint[] RaidOnlyMarkers = [(uint)EncounterMarker.Soup];
+
+    public static List<uint> VisitMarkers(IEnumerable<uint> markerIds) =>
+        markerIds.Where(markerId => !RaidOnlyMarkers.Contains(markerId)).ToList();
 
     public static IReadOnlyList<uint> RaidMarkers(EncounterEvent raid, int playerId) =>
         FieldOpRaids.IsBaldesionArsenal(raid) && RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, raid.EncounterId) is { } playerEncounter && HasMarker(playerEncounter, EncounterMarker.Soup)

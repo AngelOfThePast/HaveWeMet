@@ -237,7 +237,7 @@ public static class PlayerViewMapper
                 LocationName = GetLastLocation(enc.TerritoryTypeId),
                 LocationType = locationType,
                 CreatedAt = pEnc.Created,
-                MarkerIds = pEnc.MarkerIds,
+                MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds),
                 FloorReached = DeepDungeonRun.FloorReached(enc),
                 Pvp = PvpStats.MatchResult(enc, pEnc),
                 IsRanked = enc.IsRanked,
@@ -266,7 +266,7 @@ public static class PlayerViewMapper
     private static Dictionary<int, IReadOnlyList<uint>> YourMarkersByEncounter(int playerId) =>
         (PlayerEncounterService.GetPlayerEncountersByPlayer(playerId) ?? [])
             .GroupBy(playerEncounter => playerEncounter.EncounterId)
-            .ToDictionary(group => group.Key, group => (IReadOnlyList<uint>)group.SelectMany(playerEncounter => playerEncounter.MarkerIds).Distinct().ToList());
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(group.SelectMany(playerEncounter => playerEncounter.MarkerIds).Distinct()));
 
     private static void AddRaids(int playerId, PlayerView playerView) =>
         playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)

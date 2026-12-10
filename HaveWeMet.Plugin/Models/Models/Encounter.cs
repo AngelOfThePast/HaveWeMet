@@ -42,6 +42,10 @@ public class Encounter
 
     public int? PartyFinderObjective { get; set; }
 
+    public int? PartyFinderTags { get; set; }
+
+    public long? PartyFinderListingId { get; set; }
+
     public long Created { get; set; }
 
     public long Updated { get; set; }

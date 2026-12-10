@@ -36,6 +36,8 @@ public static class ParticipantList
     private const float ScoreColumnWidth = 120f;
     private const uint PartyMemberIconId = 61522;
     private const string InPartyText = "This player was a part of your party.";
+    private const string PartyFinderLeaderText = "This player put up the Party Finder listing.";
+    private const float PartyFinderIconShare = 0.8f;
     private const string ScoreHeading = "K / D / A";
     private const string TeamHeading = "Team";
     private const float TeamColumnWidth = 50f;
@@ -104,8 +106,7 @@ public static class ParticipantList
                 DrawTeam(participant, drawTeam);
 
             DrawName(participant, layout.Lead);
-            if (layout.MarksParty && participant.InParty)
-                DrawPartyIconAfterName();
+            DrawIconsAfterName(participant, layout.MarksParty);
 
             if (layout.ShowsStat)
             {
@@ -153,7 +154,7 @@ public static class ParticipantList
     private static float NameWidth(Participant participant, bool marksParty)
     {
         var nameWidth = participant.Player is { } player ? PlayerNameText.WidthInPillRow(player) : DefaultTagLabel.TextWidth(participant.Name);
-        return marksParty && participant.InParty ? nameWidth + DefaultTagLabel.RowHeight : nameWidth;
+        return nameWidth + (IconsAfterName(participant, marksParty) * DefaultTagLabel.RowHeight);
     }
 
     private static float MarkerLineHeight() => DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
@@ -197,13 +198,35 @@ public static class ParticipantList
             ImGui.SetTooltip(MetText(player.SeenCount));
     }
 
-    private static void DrawPartyIconAfterName()
+    private static bool IsPartyFinderLeader(Participant participant) =>
+        participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader);
+
+    private static int IconsAfterName(Participant participant, bool marksParty) =>
+        (marksParty && participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0);
+
+    private static void DrawIconsAfterName(Participant participant, bool marksParty)
     {
         var iconSize = DefaultTagLabel.RowHeight;
         var iconMin = new Vector2(ImGui.GetItemRectMax().X, ImGui.GetItemRectMin().Y);
-        Helper.DrawGameIcon(PartyMemberIconId, iconMin, iconSize);
+        if (marksParty && participant.InParty)
+        {
+            Helper.DrawGameIcon(PartyMemberIconId, iconMin, iconSize);
+            ShowOnHover(iconMin, iconSize, InPartyText);
+            iconMin.X += iconSize;
+        }
+
+        if (!IsPartyFinderLeader(participant))
+            return;
+
+        var inset = iconSize * (1f - PartyFinderIconShare) / 2f;
+        Helper.DrawGameIcon(PartyFinderListingView.RecruitingIconId, iconMin + new Vector2(inset, inset), iconSize * PartyFinderIconShare);
+        ShowOnHover(iconMin, iconSize, PartyFinderLeaderText);
+    }
+
+    private static void ShowOnHover(Vector2 iconMin, float iconSize, string text)
+    {
         if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(iconSize, iconSize)))
-            ImGui.SetTooltip(InPartyText);
+            ImGui.SetTooltip(text);
     }
 
     private static string MetText(int timesMet) =>
