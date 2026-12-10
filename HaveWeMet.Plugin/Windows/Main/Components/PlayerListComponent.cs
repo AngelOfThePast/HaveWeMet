@@ -185,12 +185,19 @@ public class PlayerListComponent : ViewComponent
 
     private void SelectMode(MainListMode mode)
     {
-        if (Config.PanelType == PanelType.Settings)
-            Presenter.HidePanel();
-
-        if (Config.MainListMode == mode)
+        var isSameMode = Config.MainListMode == mode;
+        if (isSameMode && Config.PanelType != PanelType.Settings)
             return;
 
+        Presenter.RememberOpenItem();
+        if (!isSameMode)
+            SwitchMode(mode);
+
+        Presenter.RestoreOpenItem(mode);
+    }
+
+    private void SwitchMode(MainListMode mode)
+    {
         Config.MainListMode = mode;
         ServiceContext.ConfigService.SaveConfig(Config);
         EncounterListComponent.Invalidate();

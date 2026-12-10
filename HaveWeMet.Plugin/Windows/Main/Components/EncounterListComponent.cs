@@ -315,7 +315,7 @@ public class EncounterListComponent : ViewComponent
         var isSelected = IsSelected(item);
         var rowMin = ImGui.GetCursorScreenPos();
         if (ImGui.Selectable($"###EncounterListRow_{item.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
-            Open(item);
+            ToggleOpen(item);
 
         GlassMenu.OpenOnRightClick(MenuId(item));
 
@@ -341,6 +341,17 @@ public class EncounterListComponent : ViewComponent
         : Presenter.SelectedEncounterId == item.Id && !IsRaidOpen;
 
     private bool IsRaidOpen => Presenter.SelectedEventId != 0 && AllItems.Any(item => item.IsRaid && item.Event!.Id == Presenter.SelectedEventId);
+
+    private void ToggleOpen(EncounterListItem item)
+    {
+        if (IsSelected(item) && Config.PanelType == PanelType.Encounter)
+        {
+            Presenter.CloseEncounter();
+            return;
+        }
+
+        Open(item);
+    }
 
     private void Open(EncounterListItem item)
     {
