@@ -101,6 +101,10 @@ public class EncounterPageComponent
     private static readonly Vector4 EnemyTeamTint = new(1f, 0.6f, 0.6f, 1f);
     private static readonly Vector4 PlaceColor = new(0.75f, 0.8f, 0.9f, 1f);
     private const string ReturnToPrefix = "Return to ";
+    private const string MergeVisitLabel = "Merge with Previous Visit";
+    private const string MergeVisitTooltip = "Join this visit and the one before it into a single visit.";
+    private const string MergeLabel = "Merge";
+    private const string MergeQuestionFormat = "Merge this visit to {0} with the one before it? This can't be undone.";
     private const int EncounterTabIndex = 0;
     private const int EventsTabIndex = 1;
     private const string ColorLabel = "Color";
@@ -111,6 +115,7 @@ public class EncounterPageComponent
     private const string AssignMarkerLabel = "Assign Marker";
     private const string MarkerMenuPopupId = "###AssignMarkerMenu";
     private static readonly EncounterMarker[] PlayerMarkers = [EncounterMarker.LeftEarly, EncounterMarker.FirstToLeave];
+    private static readonly EncounterMarker[] BaldesionArsenalMarkers = [EncounterMarker.Soup];
     private const string GroupsLabel = "Groups";
     private const string TagsLabel = "Tags";
     private const string SaveGroupsAndTagsLabel = "Save";
@@ -126,6 +131,7 @@ public class EncounterPageComponent
     private EncounterEvent? OpenedEvent;
     public int OpenedEventId => OpenedEvent?.Id ?? 0;
     private string OpenedEventName = string.Empty;
+    private IReadOnlyList<uint> YourEventMarkers = [];
     private string Title = string.Empty;
     private string YourCharacterName = string.Empty;
     private bool IsHighEnd;
@@ -152,6 +158,9 @@ public class EncounterPageComponent
     private readonly HashSet<int> PartyGroupIds = [];
     private readonly HashSet<int> PartyTagIds = [];
     private bool MedalsHidden;
+    private readonly ConfirmPrompt MergePrompt = new("##EncounterPageMergePrompt");
+    private int? EarlierVisitId;
+    private bool IsMerging;
 
     public EncounterPageComponent(IMainPresenter presenter)
     {
@@ -177,6 +186,8 @@ public class EncounterPageComponent
         Participants = LoadParticipants(encounterId);
         IsRun = OpenedEncounter != null && DeepDungeonSets.IsSet(OpenedEncounter.TerritoryTypeId);
         HasEvents = IsRun || (OpenedEncounter != null && DutyCategories.IsFieldOpVisit(OpenedEncounter.TerritoryTypeId));
+        EarlierVisitId = HasEvents && !IsRun ? FieldOpVisits.EarlierVisit(encounterId) : null;
+        IsMerging = false;
         RunDuration = IsRun ? DeepDungeonRun.TotalDuration(encounterId) : 0;
         RunLastPlayed = IsRun ? DeepDungeonRun.LastPlayed(encounterId) : 0;
         LoadMatch(OpenedEncounter);
@@ -255,13 +266,16 @@ public class EncounterPageComponent
 
     public void Draw()
     {
+        OpenMergedVisit();
+        MergePrompt.Draw();
         using var child = ImRaii.Child("###EncounterPage", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (!child.Success)
             return;
 
         var canReturn = Presenter.CanReturnToPlayer;
         var showsMedalToggle = OpenedEvent == null && OpenedEncounter is { } encounter && MedalToggle.IsAvailable(encounter.TerritoryTypeId);
-        var hasFooter = canReturn || showsMedalToggle;
+        var showsMerge = OpenedEvent == null && EarlierVisitId != null;
+        var hasFooter = canReturn || showsMedalToggle || showsMerge;
         var footerHeight = hasFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         ContentCanvas.Draw(new Vector2(-1, -footerHeight), DrawContent);
 
@@ -270,6 +284,36 @@ public class EncounterPageComponent
 
         if (showsMedalToggle && MedalToggle.DrawFooterButton(canReturn, MedalsHidden))
             MedalsHidden = !MedalsHidden;
+
+        if (showsMerge)
+            DrawMergeButton(canReturn);
+    }
+
+    private void DrawMergeButton(bool besideOtherButton)
+    {
+        if (besideOtherButton)
+            ImGui.SameLine();
+
+        if (Helper.FooterButton(MergeVisitLabel, MergeVisitTooltip, !IsMerging))
+            MergePrompt.AskToConfirm(string.Format(MergeQuestionFormat, Title), MergeLabel, MergeWithEarlierVisit);
+    }
+
+    private void MergeWithEarlierVisit()
+    {
+        if (OpenedEncounter is not { } visit || EarlierVisitId is not { } earlierId)
+            return;
+
+        FieldOpVisits.RequestMerge(visit.Id, earlierId);
+        IsMerging = true;
+    }
+
+    private void OpenMergedVisit()
+    {
+        if (!IsMerging || FieldOpVisits.IsMergePending || EarlierVisitId is not { } mergedId)
+            return;
+
+        IsMerging = false;
+        Presenter.OpenEncounter(mergedId);
     }
 
     private void DrawContent()
@@ -325,7 +369,8 @@ public class EncounterPageComponent
     {
         OpenedEvent = encounterEvent;
         OpenedEventName = FieldOpEvents.Name(encounterEvent);
-        Participants = LoadEventParticipants(encounterEvent.Id);
+        YourEventMarkers = YourMarkers(encounterEvent);
+        Participants = LoadEventParticipants(encounterEvent);
         Tabs.Select(EncounterTabIndex);
         LoadPartyStyle();
         ClearPartyAssignments();
@@ -364,16 +409,24 @@ public class EncounterPageComponent
         DefaultTagLabel.YourJobs(openedEvent.YourJobIds, openedEvent.YourJobPairs);
         if (ShowsDeaths && openedEvent.YourDeaths is { } yourDeaths)
             LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
+
+        if (DefaultTagLabel.HasVisibleMarkers(YourEventMarkers))
+            DefaultTagLabel.Markers(YourEventMarkers);
     }
 
-    private static List<Participant> LoadEventParticipants(int eventId) =>
-        ParticipantList.Sort(FieldOpEvents.Players(eventId)
-            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, [])));
+    private IReadOnlyList<uint> YourMarkers(EncounterEvent encounterEvent) =>
+        OpenedEncounter?.YourContentId is { } contentId && ServiceContext.PlayerCacheService.GetPlayer(contentId) is { } you
+            ? PlayerEncounterService.RaidMarkers(encounterEvent, you.Id)
+            : [];
+
+    private static List<Participant> LoadEventParticipants(EncounterEvent encounterEvent) =>
+        ParticipantList.Sort(FieldOpEvents.Players(encounterEvent.Id)
+            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, PlayerEncounterService.RaidMarkers(encounterEvent, eventPlayer.PlayerId))));
 
     private void ReloadParticipants()
     {
         if (OpenedEvent != null)
-            Participants = LoadEventParticipants(OpenedEvent.Id);
+            Participants = LoadEventParticipants(OpenedEvent);
         else if (OpenedEncounter != null)
             Participants = LoadParticipants(OpenedEncounter.Id);
     }
@@ -884,7 +937,8 @@ public class EncounterPageComponent
 
     private void DrawMarkerMenu()
     {
-        if (OpenedEncounter == null || !DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId))
+        var markers = AssignableMarkers();
+        if (OpenedEncounter == null || markers.Length == 0)
             return;
 
         GlassMenu.Submenu(AssignMarkerLabel, FontAwesomeIcon.Flag, MarkerMenuPopupId);
@@ -893,14 +947,22 @@ public class EncounterPageComponent
             return;
 
         var markerIds = Participants.FirstOrDefault(participant => participant.PlayerId == MenuPlayerId).MarkerIds ?? [];
-        foreach (var marker in PlayerMarkers)
+        foreach (var marker in markers)
         {
             if (!GlassMenu.CheckItem(MarkerName(marker), markerIds.Contains((uint)marker)))
                 continue;
 
             PlayerEncounterService.ToggleMarker(OpenedEncounter.Id, MenuPlayerId, marker);
-            Participants = LoadParticipants(OpenedEncounter.Id);
+            ReloadParticipants();
         }
+    }
+
+    private EncounterMarker[] AssignableMarkers()
+    {
+        if (OpenedEvent != null)
+            return FieldOpRaids.IsBaldesionArsenal(OpenedEvent) ? BaldesionArsenalMarkers : [];
+
+        return OpenedEncounter != null && DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId) ? PlayerMarkers : [];
     }
 
     private static string MarkerName(EncounterMarker marker) =>

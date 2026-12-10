@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using HaveWeMet.Infrastructure;
+using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
 
@@ -22,13 +23,28 @@ public static class EncounterFold
             foreach (var jobId in moving.AllJobIds)
                 players.AddJob(keep.Id, jobId);
 
+            foreach (var pair in moving.JobPairs)
+                players.AddJobPair(keep.Id, pair);
+
             players.SetMarkers(keep.Id, keep.MarkerIds.Union(moving.MarkerIds));
             players.MergeInto(moving.Id, keep.Id);
+            if (ServiceContext.PlayerCacheService.GetPlayer(moving.PlayerId) is { SeenCount: > 0 } player)
+                player.SeenCount -= 1;
+
             replacedIds[moving.Id] = keep.Id;
         }
 
         RepositoryContext.EncounterEventRepository.MoveToEncounter(fromEncounterId, intoEncounterId);
         RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([fromEncounterId]);
         return replacedIds;
+    }
+
+    public static void AddYourDetails(Encounter from, Encounter into)
+    {
+        into.YourContentId ??= from.YourContentId;
+        into.YourJobIds = into.YourJobIds.Union(from.YourJobIds).ToList();
+        into.YourJobPairs = into.YourJobPairs.Union(from.YourJobPairs).ToList();
+        into.YourDeaths = into.YourDeaths is null && from.YourDeaths is null ? null : (into.YourDeaths ?? 0) + (from.YourDeaths ?? 0);
+        into.Wipes = (into.Wipes ?? 0) + (from.Wipes ?? 0);
     }
 }

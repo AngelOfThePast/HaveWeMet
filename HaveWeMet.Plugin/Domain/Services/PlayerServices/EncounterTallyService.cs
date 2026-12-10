@@ -33,7 +33,7 @@ public static class EncounterTallyService
     public static void Record(Player player, uint jobId, uint territoryId, long seenAt) =>
         Add(player.EncounterTallies, jobId, territoryId, 1, seenAt);
 
-    public static void RecordRaid(Player player, uint jobId, long seenAt) =>
+    public static void RecordEventJob(Player player, uint jobId, long seenAt) =>
         AddJobTo(player.EncounterTallies.Jobs, jobId, 1, seenAt);
 
     private static void AddJobLists(EncounterTallies tallies, IEnumerable<(List<uint> JobIds, long Started)> jobLists)

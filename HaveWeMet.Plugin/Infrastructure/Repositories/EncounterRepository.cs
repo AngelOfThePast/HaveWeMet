@@ -39,7 +39,7 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters ORDER BY id DESC LIMIT 1");
+            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters ORDER BY MAX(ended, created) DESC, id DESC LIMIT 1");
             return encounterDTO == null ? null : Mapper.Map<Encounter>(encounterDTO);
         }
         catch (Exception ex)
@@ -144,7 +144,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
         {
-            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked,
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.ended AS ended, e.your_content_id AS your_content_id,
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";

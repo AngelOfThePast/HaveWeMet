@@ -23,4 +23,5 @@ public enum EncounterMarker : uint
     PvpGod = 19,
     Immortal = 20,
     GuardianAngel = 21,
+    Soup = 22,
 }

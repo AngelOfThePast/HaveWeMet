@@ -270,13 +270,13 @@ public static class PlayerViewMapper
 
     private static void AddRaids(int playerId, PlayerView playerView) =>
         playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)
-            .Select(raid => ToRaidView(raid, JobsOf(playerId, raid)))
+            .Select(raid => ToRaidView(raid, playerId, JobsOf(playerId, raid)))
             .OfType<PlayerEncounterView>()
             .ToList();
 
     private static void AddCharacterRaids(PlayerView playerView) =>
         playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, playerView.Encounters.Select(encounter => encounter.EncounterId))
-            .Select(raid => ToRaidView(raid, raid.YourJobIds))
+            .Select(raid => ToRaidView(raid, playerView.Id, raid.YourJobIds))
             .OfType<PlayerEncounterView>()
             .ToList();
 
@@ -286,7 +286,7 @@ public static class PlayerViewMapper
     private static IReadOnlyList<uint> JobsOf(int playerId, EncounterEvent raid) =>
         FieldOpEvents.Players(raid.Id).Where(eventPlayer => eventPlayer.PlayerId == playerId).Select(eventPlayer => eventPlayer.AllJobIds).FirstOrDefault() ?? [];
 
-    private static PlayerEncounterView? ToRaidView(EncounterEvent raid, IReadOnlyList<uint> jobIds)
+    private static PlayerEncounterView? ToRaidView(EncounterEvent raid, int playerId, IReadOnlyList<uint> jobIds)
     {
         var visit = EncounterService.GetEncounter(raid.EncounterId);
         if (visit == null)
@@ -308,6 +308,7 @@ public static class PlayerViewMapper
             LocationType = LocationTypeOf(visit.TerritoryTypeId),
             CreatedAt = raid.Started,
             Raid = raid,
+            MarkerIds = PlayerEncounterService.RaidMarkers(raid, playerId),
             Cleared = raid.Cleared,
         };
     }

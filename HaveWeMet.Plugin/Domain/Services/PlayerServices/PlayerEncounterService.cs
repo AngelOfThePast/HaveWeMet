@@ -128,6 +128,42 @@ public class PlayerEncounterService
 
     public static void MarkLeftEarly(PlayerEncounter playerEncounter) => AddMarker(playerEncounter, EncounterMarker.LeftEarly);
 
+    public static void MarkSoup(int encounterId, int playerId)
+    {
+        if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, encounterId) is { } playerEncounter)
+            AddMarker(playerEncounter, EncounterMarker.Soup);
+    }
+
+    public static void MarkYourselfSoup(Encounter encounter, uint jobId)
+    {
+        if (AddYourCharacter(encounter, jobId) is { } yourId)
+            MarkSoup(encounter.Id, yourId);
+    }
+
+    public static int? AddYourCharacter(Encounter encounter, uint jobId, byte level = 0)
+    {
+        if (encounter.YourContentId is not { } contentId || ServiceContext.PlayerCacheService.GetPlayer(contentId) is not { IsYourCharacter: true } character)
+            return null;
+
+        if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(character.Id, encounter.Id) == null)
+        {
+            RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(new PlayerEncounter
+            {
+                PlayerId = character.Id,
+                EncounterId = encounter.Id,
+                JobId = jobId,
+                JobLvl = level,
+            });
+        }
+
+        return character.Id;
+    }
+
+    public static IReadOnlyList<uint> RaidMarkers(EncounterEvent raid, int playerId) =>
+        FieldOpRaids.IsBaldesionArsenal(raid) && RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, raid.EncounterId) is { } playerEncounter && HasMarker(playerEncounter, EncounterMarker.Soup)
+            ? [(uint)EncounterMarker.Soup]
+            : [];
+
     public static void MarkFirstToLeave(int encounterId)
     {
         var firstToLeave = GetPlayerEncountersByEncounter(encounterId)
