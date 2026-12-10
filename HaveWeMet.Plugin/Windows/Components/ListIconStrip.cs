@@ -29,9 +29,12 @@ public static class ListIconStrip
             ShowReasonOnHover(icons[index].Reason, iconMin, iconSize);
         }
 
-        ImGui.Dummy(new Vector2((icons.Count * step) - (IconGap * ImGuiHelpers.GlobalScale), rowHeight));
+        ImGui.Dummy(new Vector2(Width(icons.Count, iconSize), rowHeight));
         return true;
     }
+
+    public static float Width(int iconCount, float iconSize) =>
+        iconCount == 0 ? 0f : (iconCount * (iconSize + (IconGap * ImGuiHelpers.GlobalScale))) - (IconGap * ImGuiHelpers.GlobalScale);
 
     private static void ShowReasonOnHover(string? reason, Vector2 iconMin, float iconSize)
     {

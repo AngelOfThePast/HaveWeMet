@@ -49,7 +49,7 @@ Just play! Everything you do gets recorded to a local database right on your des
 * right click a player and pick **Have We Met?**, opening the plugin directly to the character
 * And if Cloud has a PF up, you can just press **Have we met?** on a Party Finder listing to see who in that party you may already know!
 
-Right out of the box, Have We Met?'s default settings record what matters, so you don't have to set anything up. However, if you like to tinker, the settings are robust and as easy to use as any robust set of settings :sweat_smile: so you can choose what gets recorded, how players look in your list and how to group those people together.
+Right out of the box, Have We Met?'s default settings record what matters, so you don't have to set anything up. However, if you like to tinker, the settings are robust and easy to use! (Well.... as easy to use as any "robust" set of settings can be :sweat_smile:) So you can choose what gets recorded, how players look in your list and how to group those people together.
 
 ## Installing
 

@@ -21,6 +21,7 @@ public class PlayerProcessService
     private readonly HashSet<ulong> OutOfSightContentIds = [];
     private readonly Dictionary<ulong, uint> LastJobs = [];
     private readonly HashSet<(int PlayerEncounterId, JobPair Pair)> RecordedJobPairs = [];
+    private readonly HashSet<int> PartiedPlayerEncounterIds = [];
     private bool WereYouDead;
 
     private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead, uint? PhantomJobId, uint[] StatusIds);
@@ -97,10 +98,12 @@ public class PlayerProcessService
             var yourPhantomJobId = PhantomJobs.Of(yourStatusIds);
             var yourContentId = you == null ? 0 : Plugin.PlayerState.ContentId;
             objectPlayers.AddRange(PartyRoster.ReadOutOfSight(objectPlayers, yourContentId));
+            var partyIds = PartyRoster.ReadMembers(objectPlayers);
             var fieldOp = FieldOpReader.Read(you?.Position ?? default, yourStatusIds);
             var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
+            var partyFinder = PartyFinderParty.ReadCurrent(yourContentId);
             ServiceContext.FieldOpService.WatchRaidBosses();
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon));
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds));
         }
         catch (Exception ex)
         {
@@ -109,24 +112,26 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon, PartyFinderListing? partyFinder, HashSet<ulong> partyIds)
     {
         try
         {
             ServiceContext.EncounterService.RecordYourCharacter(you.ContentId);
             ServiceContext.EncounterService.RecordYourJob(you.JobId);
+            ServiceContext.EncounterService.RecordPartyFinder(partyFinder);
             RecordYourDeath(you.IsDead);
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             RecordDeaths(currentPlayers, objectPlayers);
             RecordJobChanges(currentPlayers, objectPlayers);
             RecordJobPairs(currentPlayers, objectPlayers);
             RecordYourJobPair(you);
+            RecordPartyMembers(currentPlayers, partyIds);
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             var eventFrame = fieldOp ?? deepDungeon?.FloorSet;
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
             AddNewPlayers(currentPlayers, FieldOpService.Admit(objectPlayers, fieldOp));
             FillAppearancesOnceSeen(currentPlayers, objectPlayers);
-            ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds);
+            ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds, partyIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);
             FieldOpVisits.MergeRequested();
         }
@@ -202,6 +207,15 @@ public class PlayerProcessService
             var pair = new JobPair(objectPlayer.ClassJob, phantomJobId);
             if (player is { OpenPlayerEncounterId: not 0 } && RecordedJobPairs.Add((player.OpenPlayerEncounterId, pair)))
                 SafeAction.Run(() => PlayerEncounterService.AddJobPair(player, pair), $"Failed to record a job pair for player {player.Id}.");
+        }
+    }
+
+    private void RecordPartyMembers(List<Player> currentPlayers, HashSet<ulong> partyIds)
+    {
+        foreach (var player in currentPlayers.Where(player => player.OpenPlayerEncounterId != 0 && partyIds.Contains(player.ContentId)))
+        {
+            if (PartiedPlayerEncounterIds.Add(player.OpenPlayerEncounterId))
+                PlayerEncounterService.SetInParty(player);
         }
     }
 

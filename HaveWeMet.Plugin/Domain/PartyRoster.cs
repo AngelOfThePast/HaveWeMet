@@ -17,6 +17,14 @@ public static class PartyRoster
         return contentIds;
     }
 
+    public static HashSet<ulong> ReadMembers(List<PlayerData> players)
+    {
+        var contentIds = ReadCurrentContentIds();
+        var entityIds = Plugin.PartyList.Select(member => member.EntityId).ToHashSet();
+        contentIds.UnionWith(players.Where(player => entityIds.Contains(player.EntityId)).Select(player => player.ContentId));
+        return contentIds;
+    }
+
     public static List<PlayerData> ReadOutOfSight(List<PlayerData> inSight, ulong yourContentId)
     {
         var inSightIds = inSight.Select(player => player.ContentId).ToHashSet();
@@ -48,7 +56,8 @@ public static class PartyRoster
     private static unsafe HashSet<ulong> ReadCrossWorldContentIds()
     {
         var contentIds = new HashSet<ulong>();
-        ref var group = ref InfoProxyCrossRealm.Instance()->CrossRealmGroups[0];
+        var crossRealm = InfoProxyCrossRealm.Instance();
+        ref var group = ref crossRealm->CrossRealmGroups[crossRealm->LocalPlayerGroupIndex];
         foreach (ref var member in group.GroupMembers[..group.GroupMemberCount])
             contentIds.Add(member.ContentId);
 

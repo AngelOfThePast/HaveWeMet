@@ -26,7 +26,9 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.misc_int_5, opt => opt.MapFrom(src => src.MiscInt5))
             .ForMember(dest => dest.misc_int_6, opt => opt.MapFrom(src => src.MiscInt6))
             .ForMember(dest => dest.misc_int_7, opt => opt.MapFrom(src => src.MiscInt7))
-            .ForMember(dest => dest.ranked, opt => opt.MapFrom(src => src.IsRanked ? 1 : 0));
+            .ForMember(dest => dest.ranked, opt => opt.MapFrom(src => src.IsRanked ? 1 : 0))
+            .ForMember(dest => dest.party_finder_message, opt => opt.MapFrom(src => src.PartyFinderMessage))
+            .ForMember(dest => dest.party_finder_objective, opt => opt.MapFrom(src => src.PartyFinderObjective));
 
         CreateMap<EncounterDTO, Encounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -47,6 +49,8 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.MiscInt5, opt => opt.MapFrom(src => src.misc_int_5))
             .ForMember(dest => dest.MiscInt6, opt => opt.MapFrom(src => src.misc_int_6))
             .ForMember(dest => dest.MiscInt7, opt => opt.MapFrom(src => src.misc_int_7))
-            .ForMember(dest => dest.IsRanked, opt => opt.MapFrom(src => src.ranked != 0));
+            .ForMember(dest => dest.IsRanked, opt => opt.MapFrom(src => src.ranked != 0))
+            .ForMember(dest => dest.PartyFinderMessage, opt => opt.MapFrom(src => src.party_finder_message))
+            .ForMember(dest => dest.PartyFinderObjective, opt => opt.MapFrom(src => src.party_finder_objective));
     }
 }

@@ -12,6 +12,7 @@ namespace HaveWeMet.Domain;
 public class FieldOpService
 {
     private readonly HashSet<int> RecordedPlayerIds = [];
+    private readonly HashSet<int> PartiedPlayerIds = [];
     private readonly List<uint> YourJobIds = [];
     private readonly List<JobPair> YourJobPairs = [];
     private readonly HashSet<(int PlayerId, JobPair Pair)> RecordedJobPairs = [];
@@ -67,13 +68,14 @@ public class FieldOpService
     public TrackingSettings? RaidSettingsFor(PlayerData player) =>
         OpenRaidSettings is { } settings && OpenEvent is { } openEvent && openEvent.IsPresent(player) ? settings : null;
 
-    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId, uint[] yourStatusIds)
+    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId, uint[] yourStatusIds, HashSet<ulong> partyIds)
     {
         if (OpenEventId == 0 || frame == null)
             return;
 
         RecordYourJob(yourJobId);
         RecordPresence(objectPlayers, frame);
+        RecordPartyMembers(partyIds);
         if (OpenEvent?.Type == EncounterEventType.FieldOpRaid)
             RaidStatusProbe.Log(objectPlayers, yourStatusIds, Now());
     }
@@ -151,6 +153,7 @@ public class FieldOpService
         OpenEventEncounterId = 0;
         OpenRaidSettings = null;
         RecordedPlayerIds.Clear();
+        PartiedPlayerIds.Clear();
         SawFinalBossAlive = false;
         OpenRaidCleared = false;
         YourJobIds.Clear();
@@ -260,6 +263,15 @@ public class FieldOpService
             Soup.MarkLateArrivals(newPlayers);
 
         RecordJobPairs(present, currentPlayers);
+    }
+
+    private void RecordPartyMembers(HashSet<ulong> partyIds)
+    {
+        foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(player => partyIds.Contains(player.ContentId) && RecordedPlayerIds.Contains(player.Id)))
+        {
+            if (PartiedPlayerIds.Add(player.Id))
+                RepositoryContext.EncounterEventRepository.SetInParty(OpenEventId, player.Id);
+        }
     }
 
     private void RecordJobPairs(List<PlayerData> present, List<Player> currentPlayers)

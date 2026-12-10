@@ -34,4 +34,8 @@ public class EncounterDTO : DTO
     public int? misc_int_7 { get; set; }
 
     public int ranked { get; set; }
+
+    public string? party_finder_message { get; set; }
+
+    public int? party_finder_objective { get; set; }
 }

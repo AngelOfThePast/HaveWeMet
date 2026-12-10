@@ -236,6 +236,9 @@ public class PlayerEncounterService
             RepositoryContext.PlayerEncounterRepository.AddDeath(player.OpenPlayerEncounterId);
     }
 
+    public static void SetInParty(Player player) =>
+        RepositoryContext.PlayerEncounterRepository.SetInParty(player.OpenPlayerEncounterId);
+
     public static void AddJobPair(Player player, JobPair pair)
     {
         if (player.OpenPlayerEncounterId == 0)

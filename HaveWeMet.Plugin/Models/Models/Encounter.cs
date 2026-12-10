@@ -38,6 +38,10 @@ public class Encounter
 
     public bool IsRanked { get; set; }
 
+    public string? PartyFinderMessage { get; set; }
+
+    public int? PartyFinderObjective { get; set; }
+
     public long Created { get; set; }
 
     public long Updated { get; set; }

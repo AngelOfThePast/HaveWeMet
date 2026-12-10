@@ -123,6 +123,9 @@ public class EncounterEventRepository : BaseRepository
     public void AddDeath(int eventId, int playerId) =>
         Run("UPDATE encounter_event_players SET deaths = COALESCE(deaths, 0) + 1 WHERE event_id = @event_id AND player_id = @player_id", new { event_id = eventId, player_id = playerId }, $"add a death to player {playerId} in event {eventId}");
 
+    public void SetInParty(int eventId, int playerId) =>
+        Run("UPDATE encounter_event_players SET in_party = 1 WHERE event_id = @event_id AND player_id = @player_id", new { event_id = eventId, player_id = playerId }, $"mark player {playerId} as in your party in event {eventId}");
+
     public void AddYourDeath(int eventId) =>
         Run("UPDATE encounter_events SET your_deaths = COALESCE(your_deaths, 0) + 1 WHERE id = @id", new { id = eventId }, $"add your death to event {eventId}");
 
@@ -246,8 +249,8 @@ public class EncounterEventRepository : BaseRepository
     {
         try
         {
-            return Connection.Query<(int, uint, int?, string, string)>("SELECT player_id, job_id, deaths, job_ids, job_pairs FROM encounter_event_players WHERE event_id = @event_id", new { event_id = eventId })
-                .Select(row => new EncounterEventPlayer(row.Item1, row.Item2, row.Item3, IdListFormat.Parse(row.Item4), JobPairFormat.Parse(row.Item5)))
+            return Connection.Query<(int, uint, int?, string, string, int)>("SELECT player_id, job_id, deaths, job_ids, job_pairs, in_party FROM encounter_event_players WHERE event_id = @event_id", new { event_id = eventId })
+                .Select(row => new EncounterEventPlayer(row.Item1, row.Item2, row.Item3, IdListFormat.Parse(row.Item4), JobPairFormat.Parse(row.Item5), row.Item6 != 0))
                 .ToList();
         }
         catch (Exception ex)
