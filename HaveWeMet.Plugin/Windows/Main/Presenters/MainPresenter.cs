@@ -58,7 +58,7 @@ public class MainPresenter : IMainPresenter
         SelectedPlayer = null;
         IsPlayerStillLoading = false;
         IsEncounterFromPlayer = false;
-        ReturnEncounterId = null;
+        IsPlayerFromEncounter = false;
         Config.PanelType = PanelType.None;
     }
 
@@ -66,7 +66,7 @@ public class MainPresenter : IMainPresenter
 
     public bool CanReturnToPlayer => IsEncounterFromPlayer && SelectedPlayer != null;
 
-    public bool CanReturnToEncounter => ReturnEncounterId != null;
+    public bool CanReturnToEncounter => IsPlayerFromEncounter;
 
     public int GetPlayersCount()
     {
@@ -242,15 +242,14 @@ public class MainPresenter : IMainPresenter
 
     public void OpenPlayerFromEncounter(Player player)
     {
-        var encounterId = SelectedEncounterId;
         OpenPlayer(player);
-        ReturnEncounterId = encounterId;
+        IsPlayerFromEncounter = true;
     }
 
     public void OpenEncounter(int encounterId)
     {
         IsEncounterFromPlayer = false;
-        ReturnEncounterId = null;
+        IsPlayerFromEncounter = false;
         ShowEncounter(encounterId);
     }
 
@@ -273,17 +272,33 @@ public class MainPresenter : IMainPresenter
         PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
     }
 
-    public void ReturnToPlayer()
+    public void CloseEncounter()
     {
         SelectedEncounterId = 0;
+        IsEncounterFromPlayer = false;
+        IsPlayerFromEncounter = false;
+        PlayerComponent.EncounterPage.Close();
+        HidePanel();
+    }
+
+    public void ReturnToPlayer()
+    {
         SetListMode(ListModeFor(SelectedPlayer?.IsYourCharacter == true));
+        SelectedEncounterId = 0;
+        IsPlayerFromEncounter = true;
         ShowPanel(PanelType.Player);
     }
 
     public void ReturnToEncounter()
     {
-        if (ReturnEncounterId is { } encounterId)
-            OpenEncounterFromPlayer(encounterId);
+        if (!IsPlayerFromEncounter)
+            return;
+
+        var hasPlayer = SelectedPlayer != null;
+        SetListMode(MainListMode.Encounters);
+        RestoreOpenItem(MainListMode.Encounters);
+        IsEncounterFromPlayer = hasPlayer;
+        IsPlayerFromEncounter = hasPlayer;
     }
 
     private void ShowEncounter(int encounterId)
@@ -329,8 +344,48 @@ public class MainPresenter : IMainPresenter
 
     public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
 
+    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event);
+
+    private readonly Dictionary<MainListMode, OpenItem> OpenItems = [];
+
+    public void RememberOpenItem()
+    {
+        if (Config.PanelType == PanelType.Settings)
+            return;
+
+        if (CurrentOpenItem() is { } item)
+            OpenItems[Config.MainListMode] = item;
+        else
+            OpenItems.Remove(Config.MainListMode);
+    }
+
+    private OpenItem? CurrentOpenItem() => Config.PanelType switch
+    {
+        PanelType.Player when SelectedPlayer != null => new OpenItem(SelectedPlayer.Id, 0, null),
+        PanelType.Encounter when SelectedEncounterId != 0 => new OpenItem(0, SelectedEncounterId, PlayerComponent.EncounterPage.CurrentEvent),
+        _ => null,
+    };
+
+    public void RestoreOpenItem(MainListMode mode)
+    {
+        if (!OpenItems.TryGetValue(mode, out var item))
+        {
+            HidePanel();
+            return;
+        }
+
+        if (item.Event is { } encounterEvent && PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
+            OpenEvent(encounterEvent);
+        else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
+            OpenEncounter(item.EncounterId);
+        else if (item.PlayerId != 0 && ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
+            OpenPlayer(player);
+        else
+            HidePanel();
+    }
+
     private int? ScrollTargetPlayerId;
-    private int? ReturnEncounterId;
+    private bool IsPlayerFromEncounter;
     private bool IsEncounterFromPlayer;
     private PlayerListFilter FilterBeforeListing = PlayerListFilter.AllPlayers;
 
@@ -338,9 +393,9 @@ public class MainPresenter : IMainPresenter
     {
         IsPlayerStillLoading = true;
 
-        ReturnEncounterId = null;
-        SelectedEncounterId = 0;
         SetListMode(ListModeFor(player.IsYourCharacter));
+        IsPlayerFromEncounter = false;
+        SelectedEncounterId = 0;
         PlayerComponent.RequestPlayersTab();
 
         Task.Run(() => LoadPlayer(player));
@@ -354,6 +409,7 @@ public class MainPresenter : IMainPresenter
         if (Config.MainListMode == mode)
             return false;
 
+        RememberOpenItem();
         Config.MainListMode = mode;
         if (mode == MainListMode.Players)
             ShowPlayerListFilter(PlayerListFilter.AllPlayers);

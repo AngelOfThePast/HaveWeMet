@@ -134,6 +134,7 @@ public class EncounterPageComponent
     private Encounter? OpenedEncounter;
     private EncounterEvent? OpenedEvent;
     public int OpenedEventId => OpenedEvent?.Id ?? 0;
+    public EncounterEvent? CurrentEvent => OpenedEvent;
     private string OpenedEventName = string.Empty;
     private IReadOnlyList<uint> YourEventMarkers = [];
     private string Title = string.Empty;
@@ -367,6 +368,12 @@ public class EncounterPageComponent
             tabs.Add(new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab));
 
         return tabs;
+    }
+
+    public void Close()
+    {
+        OpenedEvent = null;
+        OpenedEncounter = null;
     }
 
     public void OpenEvent(EncounterEvent encounterEvent)

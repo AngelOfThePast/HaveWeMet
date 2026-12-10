@@ -34,6 +34,9 @@ public interface IMainPresenter
     void RestoreListFilter();
     void OpenPlayerFromEncounter(Player player);
     void OpenEncounter(int encounterId);
+    void CloseEncounter();
+    void RememberOpenItem();
+    void RestoreOpenItem(MainListMode mode);
     void OpenEncounterFromPlayer(int encounterId);
     void OpenEventFromPlayer(EncounterEvent encounterEvent);
     void OpenEvent(EncounterEvent encounterEvent);
