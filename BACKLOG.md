@@ -59,7 +59,7 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
 - **Remove unused strings** and PlayerTrack's leftover XML docs.
 - **Leave PlayerTrack behind:** drop `LegacyDataImporter` and the other PlayerTrack items; HWM won't import PlayerTrack data.
 - **Squash every migration into one,** as the last step after all other schema changes. Mark it as applied in your own data.db first.
-- **Version number** (still 3.6.1.1 from PlayerTrack), **manifest and README text**, and the **AI disclosure** block (your own words).
+- **Version number** (still 3.6.1.1 from PlayerTrack), **README finishing touches** (screenshots with names hidden, install steps, anything tracked since the rewrite), and the **AI disclosure** block (your own words).
 
 ## Stretch Goals
 

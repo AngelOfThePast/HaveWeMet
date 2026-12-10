@@ -1,13 +1,15 @@
 name: Have We Met
 author: Joseph Jindrich
-punchline: Keep track of players you meet.
+punchline: Remember who you've played with.
 description: |-
-    Have We Met helps you keep a record of who you meet and the content you played together.
-    Organize players into categories, keep notes, and track them across name/world changes.
-    Customization options include colors, icons, nameplates, and alerts.
+    Have We Met? remembers the people you play with and what you did together.
+    See how many times you've met someone, which duties you've shared, what they played and how it went.
+    It also keeps your PvP results, field operation visits and deep dungeon runs.
+    Add your own notes, tags and groups to remember what people were like.
+    Everything stays on your own PC.
 tags:
     - player
     - notes
     - social
-repo_url: https://github.com/JosephJindrich/HaveWeMet
+repo_url: https://github.com/AngelOfThePast/HaveWeMet
 accepts_feedback: true
