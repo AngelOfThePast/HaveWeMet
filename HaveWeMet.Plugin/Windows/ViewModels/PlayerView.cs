@@ -24,8 +24,6 @@ public class PlayerView
 
     public string SeenCount { get; set; } = null!;
 
-    public string PartiedCount { get; set; } = string.Empty;
-
     public string Appearance { get; set; } = null!;
 
     public string PreviousNames { get; set; } = null!;

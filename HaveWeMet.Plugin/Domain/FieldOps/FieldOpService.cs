@@ -17,15 +17,18 @@ public class FieldOpService
     private readonly List<JobPair> YourJobPairs = [];
     private readonly HashSet<(int PlayerId, JobPair Pair)> RecordedJobPairs = [];
     private readonly HashSet<(int VisitId, int PlayerId, uint JobId)> VisitJobsTallied = [];
+    private readonly record struct ClosedEvent(int EventId, int EncounterId, long Ended);
+
     private FieldOpEvent? OpenEvent;
+    private ClosedEvent? LastClosed;
     private int OpenEventId;
     private int OpenEventEncounterId;
     private bool RecordsDeaths;
     private TrackingSettings? OpenRaidSettings;
-    private bool SawFinalBossAlive;
-    private bool OpenRaidCleared;
+    private readonly HashSet<uint> BossesSeenAlive = [];
+    private bool OpenEventCleared;
     private readonly SoupWatch Soup = new();
-    private const long RaidRejoinWindowMilliseconds = 600000;
+    private const long RejoinWindowMilliseconds = 900000;
 
     private static FieldOpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().FieldOps;
 
@@ -61,6 +64,7 @@ public class FieldOpService
 
     public void MoveOpenEvent(int encounterId)
     {
+        LastClosed = null;
         if (OpenEventId != 0)
             OpenEventEncounterId = encounterId;
     }
@@ -129,7 +133,7 @@ public class FieldOpService
         if (last == null || last.Type != fieldOpEvent.Type || last.GameId != fieldOpEvent.GameId)
             return null;
 
-        if (!wasResumed && !IsRaidRejoin(last))
+        if (!wasResumed && !IsRejoin(last, encounter))
             return null;
 
         RepositoryContext.EncounterEventRepository.ReopenEvent(last.Id);
@@ -140,13 +144,19 @@ public class FieldOpService
         return last.Id;
     }
 
-    private static bool IsRaidRejoin(EncounterEvent last) =>
-        last.Type == EncounterEventType.FieldOpRaid && last.Ended != 0 && Now() - last.Ended <= RaidRejoinWindowMilliseconds;
+    private bool IsRejoin(EncounterEvent last, Encounter encounter) =>
+        last.Type != EncounterEventType.DeepDungeonSet && !last.Cleared &&
+        LastClosed is { } closed && closed.EventId == last.Id && closed.EncounterId == encounter.Id &&
+        Now() - closed.Ended <= RejoinWindowMilliseconds;
 
     private void CloseEvent()
     {
         if (OpenEventId != 0)
-            RepositoryContext.EncounterEventRepository.EndEvent(OpenEventId, Now());
+        {
+            var ended = Now();
+            RepositoryContext.EncounterEventRepository.EndEvent(OpenEventId, ended);
+            LastClosed = new ClosedEvent(OpenEventId, OpenEventEncounterId, ended);
+        }
 
         OpenEvent = null;
         OpenEventId = 0;
@@ -154,8 +164,8 @@ public class FieldOpService
         OpenRaidSettings = null;
         RecordedPlayerIds.Clear();
         PartiedPlayerIds.Clear();
-        SawFinalBossAlive = false;
-        OpenRaidCleared = false;
+        BossesSeenAlive.Clear();
+        OpenEventCleared = false;
         YourJobIds.Clear();
         YourJobPairs.Clear();
         RecordedJobPairs.Clear();
@@ -163,42 +173,47 @@ public class FieldOpService
 
     private bool IsInBaldesionArsenal => OpenEvent is { Type: EncounterEventType.FieldOpRaid, GameId: FieldOpRaids.BaldesionArsenalId };
 
-    public void WatchRaidBosses()
+    public void WatchBosses()
     {
-        if (OpenEventId == 0 || OpenEvent?.Type != EncounterEventType.FieldOpRaid)
+        if (OpenEventId == 0 || OpenEvent?.Type is not (EncounterEventType.FieldOpRaid or EncounterEventType.NotoriousMonster))
             return;
 
         var npcs = Plugin.ObjectTable.OfType<IBattleNpc>().ToList();
-        WatchFinalBoss(npcs);
+        WatchBossDeaths(npcs);
         if (IsInBaldesionArsenal)
             Soup.Watch(npcs);
     }
 
-    private void WatchFinalBoss(List<IBattleNpc> npcs)
+    private void WatchBossDeaths(List<IBattleNpc> npcs)
     {
-        if (OpenRaidCleared || OpenEvent is not { } raid || FieldOpRaids.FinalBossNameId(raid.GameId) is not { } bossNameId)
+        if (OpenEventCleared || OpenEvent is not { } openEvent || BossNameIds(openEvent) is not { Length: > 0 } bossNameIds)
             return;
 
-        var boss = npcs.FirstOrDefault(npc => npc.NameId == bossNameId);
-        if (boss == null)
-            return;
-
-        if (boss.CurrentHp > 0)
-            SawFinalBossAlive = true;
-        else if (SawFinalBossAlive)
-            MarkOpenRaidCleared();
+        var bosses = npcs.Where(npc => bossNameIds.Contains(npc.NameId)).ToList();
+        BossesSeenAlive.UnionWith(bosses.Where(boss => boss.CurrentHp > 0).Select(boss => boss.NameId));
+        if (bosses.Count > 0 && BossesSeenAlive.Count == bossNameIds.Length && bosses.All(boss => boss.CurrentHp == 0))
+            MarkOpenEventCleared();
     }
+
+    private static uint[]? BossNameIds(FieldOpEvent fieldOpEvent) => fieldOpEvent.Type == EncounterEventType.NotoriousMonster
+        ? NotoriousMonsters.NameIds(fieldOpEvent.GameId)
+        : FieldOpRaids.FinalBossNameId(fieldOpEvent.GameId) is { } bossNameId ? [bossNameId] : null;
 
     public bool IsInBozjaRaid => OpenEvent is { Type: EncounterEventType.FieldOpRaid } raid && FieldOpRaids.IsBozjaRaid(raid.GameId);
 
     public void MarkOpenRaidCleared()
     {
-        if (OpenRaidCleared || OpenEvent is not { Type: EncounterEventType.FieldOpRaid } raid || !FieldOpRaids.HasClearSignal(raid.GameId))
+        if (OpenEventCleared || OpenEvent is not { Type: EncounterEventType.FieldOpRaid } raid || !FieldOpRaids.HasClearSignal(raid.GameId))
             return;
 
-        OpenRaidCleared = true;
+        MarkOpenEventCleared();
+    }
+
+    private void MarkOpenEventCleared()
+    {
+        OpenEventCleared = true;
         FieldOpEvents.SetCleared(OpenEventId, true);
-        Plugin.PluginLog.Information($"[Tracking] Marked raid event {OpenEventId} cleared.");
+        Plugin.PluginLog.Information($"[Tracking] Marked event {OpenEventId} cleared.");
     }
 
     public void RecordYourJobPair(JobPair pair)

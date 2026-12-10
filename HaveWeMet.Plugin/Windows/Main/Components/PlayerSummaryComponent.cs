@@ -18,8 +18,6 @@ public class PlayerSummaryComponent : ViewComponent
 {
     private const float LabelGap = 30f;
     private const float ColumnGap = 60f;
-    private const string TimesPartiedLabel = "Total Times Partied";
-    private const string TimesPartiedNote = "How many of those times they were in your party.";
 
     private readonly record struct InfoRow(string Label, string Value, string? Tooltip = null);
 
@@ -75,7 +73,6 @@ public class PlayerSummaryComponent : ViewComponent
             new(Language.Homeworld, player.HomeWorld, PreviousText(Language.PreviouslyOn, player.PreviousWorlds)),
             new(Language.FreeCompany, player.FreeCompany),
             new(Language.Appearance, player.Appearance),
-            new(string.Empty, string.Empty),
         ];
         List<InfoRow> stats =
         [
@@ -83,7 +80,6 @@ public class PlayerSummaryComponent : ViewComponent
             new(Language.LastSeen, player.LastSeen),
             new(Language.LastLocation, player.LastLocation, player.LastLocationNote),
             new(Language.SeenCount, player.SeenCount),
-            new(TimesPartiedLabel, player.PartiedCount, TimesPartiedNote),
         ];
         var columns = LayOut(info, stats);
         DrawHeadings(columns);
