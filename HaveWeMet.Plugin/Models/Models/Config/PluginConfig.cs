@@ -56,6 +56,16 @@ public class PluginConfig : IPluginConfig
 
     public EncounterTimeDisplay EncounterTimeDisplay { get; set; } = EncounterTimeDisplay.DateAndTime;
 
+    public SessionView SessionView { get; set; } = SessionView.Timeline;
+
+    public OverworldSeenMode OverworldSeenMode { get; set; } = OverworldSeenMode.None;
+
+    public int OverworldProximity { get; set; } = 1;
+
+    public OverworldEncounters OverworldEncounters { get; set; } = OverworldEncounters.KnownPlayers;
+
+    public bool OverworldCities { get; set; }
+
     public EncounterSortOrder EncounterSortOrder { get; set; } = EncounterSortOrder.NewestFirst;
 
     public List<DutyCategory> ExcludedDutyCategories { get; set; } = [];
@@ -112,8 +122,18 @@ public class PluginConfig : IPluginConfig
     public TrackingLocationConfig Overworld { get; set; } = new()
     {
         AddPlayers = true,
-        AddEncounters = false,
+        AddEncounters = true,
     };
+
+    public HuntTracking TrackHunts { get; set; } = HuntTracking.Both;
+
+    public bool TrackFates { get; set; }
+
+    public bool TrackPassersby { get; set; }
+
+    public bool HideOverworldWarning { get; set; }
+
+    public bool OverworldHousingOnly { get; set; }
 
     public TrackingLocationConfig Content { get; set; } = new()
     {

@@ -14,7 +14,17 @@ public class EncounterListRow
 
     public int ranked { get; set; }
 
+    public int hunt_train { get; set; }
+
+    public int zone_visit { get; set; }
+
+    public int? ward { get; set; }
+
+    public int? world_id { get; set; }
+
     public long ended { get; set; }
 
     public long? your_content_id { get; set; }
+
+    public long? session_started { get; set; }
 }

@@ -60,6 +60,8 @@ public static class DutyCategories
         [DutyCategory.OceanFishing] = "Ocean Fishing",
         [DutyCategory.Diadem] = "Diadem",
         [DutyCategory.Other] = "Other",
+        [DutyCategory.HuntTrain] = "Hunt Train",
+        [DutyCategory.ZoneVisit] = "Zone Visit",
     };
 
     public static IReadOnlyList<DutyCategory> All { get; } = Enum.GetValues<DutyCategory>();

@@ -30,6 +30,9 @@ public class PanelComponent : ViewComponent
             case PanelType.Encounter:
                 PlayerComponent.EncounterPage.Draw();
                 break;
+            case PanelType.Session:
+                PlayerComponent.SessionPage.Draw();
+                break;
             case PanelType.Settings:
                 SettingsComponent.DrawPage();
                 break;

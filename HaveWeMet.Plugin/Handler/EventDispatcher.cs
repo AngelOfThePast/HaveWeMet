@@ -81,7 +81,13 @@ public static class EventDispatcher
         });
 
     private static void OnLoggedOut() =>
-        EventChannel.Writer.TryWrite(() => ServiceContext.EncounterService.EndCurrentEncounter());
+        EventChannel.Writer.TryWrite(() =>
+        {
+            ServiceContext.HuntTrainService.LoggedOut();
+            ServiceContext.EncounterService.EndCurrentEncounter();
+            ServiceContext.EncounterService.ForgetVisit();
+            SessionClock.End();
+        });
 
     private static void OnSelectPlayer(PlayerData toadPlayer, bool isCurrent, PlayerListFilter listFilter) =>
         EventChannel.Writer.TryWrite(() =>

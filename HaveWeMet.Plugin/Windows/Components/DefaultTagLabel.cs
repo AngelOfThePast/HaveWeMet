@@ -97,6 +97,12 @@ public static class DefaultTagLabel
 
     public static float DutyWidth(uint territoryId, string fallbackName) => Width(VisibleTag(TagType.Duty, territoryId), fallbackName);
 
+    public static void Area(uint territoryId, string label) => Draw(VisibleTag(TagType.Area, territoryId), label, label);
+
+    public static float AreaWidth(uint territoryId, string label) => LabelledWidth(VisibleTag(TagType.Area, territoryId), label);
+
+    public static void AreaHeading(uint territoryId, string label) => CenteredHeading(VisibleTag(TagType.Area, territoryId), label, label);
+
     public static void Duty(uint territoryId, string fallbackName) => Draw(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
 
     public static bool HasVisibleMarkers(IReadOnlyList<uint> markerIds) => VisibleMarkers(markerIds).Any();
@@ -184,6 +190,8 @@ public static class DefaultTagLabel
     }
 
     public static void Heading(TagType type, uint gameId, string fallbackName) => CenteredHeading(VisibleTag(type, gameId), fallbackName);
+
+    public static void TagHeading(Tag tag) => CenteredHeading(tag, tag.Name);
 
     private static void CenteredHeading(Tag? tag, string fallbackName, string? label = null)
     {

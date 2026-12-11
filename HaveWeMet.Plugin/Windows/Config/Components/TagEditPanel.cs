@@ -40,6 +40,7 @@ public class TagEditPanel(Action onTagChanged)
     private const string CustomCaption = "A tag you made. Add it to players from their Tags tab.";
     private const string JobCaption = "A default tag. It is added when you see a player on this job.";
     private const string DutyCaption = "A default tag. It is added when you are in this duty with a player.";
+    private const string AreaCaption = "A default tag. It is shown on your visits to this area, not added to players.";
     private const string FieldOpEventCaption = "A default tag. It is shown on field op events you were in, not added to players.";
     private const string PhantomJobCaption = "A default tag. It is added when you see a player on this phantom job in Occult Crescent, and shows paired with their job.";
     private const string MarkerCaption ="A default tag. It is shown on a player's encounter when this happens, not added to the player.";
@@ -113,6 +114,7 @@ public class TagEditPanel(Action onTagChanged)
         TagType.Job => JobCaption,
         TagType.PhantomJob => PhantomJobCaption,
         TagType.Duty => DutyCaption,
+        TagType.Area => AreaCaption,
         TagType.Marker => MarkerCaption,
         TagType.CriticalEngagement or TagType.NotoriousMonster => FieldOpEventCaption,
         _ => CustomCaption,

@@ -22,4 +22,6 @@ public enum DutyCategory
     OceanFishing,
     Diadem,
     Other,
+    HuntTrain,
+    ZoneVisit,
 }

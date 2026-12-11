@@ -18,6 +18,12 @@ public static class TagIcon
             case TagIconType.Game:
                 Helper.DrawGameIcon(iconId, min, size);
                 break;
+            case TagIconType.Region:
+                UldIcon.DrawRegion(iconId, min, size);
+                break;
+            case TagIconType.Uld:
+                UldIcon.Draw(iconId, min, size);
+                break;
             case TagIconType.FontAwesome:
                 DrawSymbol((FontAwesomeIcon)iconId, min, size, symbolColor ?? ImGui.GetColorU32(ImGuiCol.Text));
                 break;

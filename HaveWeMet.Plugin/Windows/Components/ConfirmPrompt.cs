@@ -29,7 +29,7 @@ public class ConfirmPrompt(string popupId)
 
     public void Ask(string question, params PromptChoice[] choices) => AskWithNote(question, string.Empty, choices);
 
-    private void AskWithNote(string question, string note, params PromptChoice[] choices)
+    public void AskWithNote(string question, string note, params PromptChoice[] choices)
     {
         Question = question;
         Note = note;

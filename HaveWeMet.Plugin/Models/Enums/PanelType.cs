@@ -7,4 +7,5 @@ public enum PanelType
     AddPlayer,
     Encounter,
     Settings,
+    Session,
 }

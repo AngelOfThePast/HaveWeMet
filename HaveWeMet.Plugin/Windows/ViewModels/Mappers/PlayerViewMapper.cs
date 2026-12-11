@@ -8,6 +8,7 @@ using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Models.Structs;
 using HaveWeMet.Resource;
+using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Helpers;
 
 namespace HaveWeMet.Windows.ViewModels.Mappers;
@@ -38,11 +39,12 @@ public static class PlayerViewMapper
             HomeWorld = GetHomeWorld(player.WorldId),
             FreeCompany = GetFreeCompany(player.FreeCompany),
             Appearance = GetAppearance(player.Customize),
-            FirstSeen = player.SeenCount != 0 && player.FirstSeen != 0 ? player.FirstSeen.ToTimeSpan() : Na,
-            LastSeen = player.SeenCount != 0 && player.LastSeen != 0 ? player.LastSeen.ToTimeSpan() : Na,
+            FirstSeen = TimesSeen.HasMet(player) && player.FirstSeen != 0 ? player.FirstSeen.ToTimeSpan() : Na,
+            LastSeen = TimesSeen.HasMet(player) && player.LastSeen != 0 ? player.LastSeen.ToTimeSpan() : Na,
             LastLocation = GetLastLocation(player.LastTerritoryType),
             LastLocationNote = LastLocationNote(player),
-            SeenCount = player.SeenCount != 0 ? $"{player.SeenCount}x" : Na,
+            SeenCount = TimesSeen.Of(player) is var timesSeen and not 0 ? $"{timesSeen}x" : Na,
+            OverworldSeenCount = player.OverworldSeenCount != 0 ? $"{player.OverworldSeenCount}x" : Na,
             Notes = player.Notes,
             PreviousNames = PlayerChangeService.GetPreviousNames(player.Id, player.Name),
             PreviousWorlds = PlayerChangeService.GetPreviousWorlds(player.Id, GetHomeWorld(player.WorldId))
@@ -75,7 +77,7 @@ public static class PlayerViewMapper
         if (GetLastLocation(player.LastTerritoryType) != Na)
             return null;
 
-        return player.SeenCount == 0 ? NotMetYetNote : NoLocationNote;
+        return TimesSeen.HasMet(player) ? NoLocationNote : NotMetYetNote;
     }
 
     public static string GetLastLocation(uint lastTerritoryType)
@@ -183,6 +185,8 @@ public static class PlayerViewMapper
         _ => string.Empty,
     };
 
+    private const LocationType HuntTrainLocationType = LocationType.Overworld;
+
     private static string LocationName(LocationType locationType) => locationType switch
     {
         LocationType.Overworld => Language.Overworld,
@@ -220,7 +224,7 @@ public static class PlayerViewMapper
             if (enc == null)
                 continue;
 
-            var locationType = LocationTypeOf(enc.TerritoryTypeId);
+            var locationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId);
 
             playerView.Encounters.Add(new PlayerEncounterView
             {
@@ -234,9 +238,10 @@ public static class PlayerViewMapper
                 EncounterId = enc.Id,
                 Cleared = enc.Cleared,
                 TerritoryTypeId = enc.TerritoryTypeId,
-                LocationName = GetLastLocation(enc.TerritoryTypeId),
+                LocationName = enc.IsHuntTrain ? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
                 LocationType = locationType,
                 CreatedAt = pEnc.Created,
+                IsHuntTrain = enc.IsHuntTrain,
                 MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds),
                 FloorReached = DeepDungeonRun.FloorReached(enc),
                 Pvp = PvpStats.MatchResult(enc, pEnc),
@@ -318,7 +323,7 @@ public static class PlayerViewMapper
 
     private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter, IReadOnlyList<uint> markerIds)
     {
-        var locationType = LocationTypeOf(encounter.TerritoryTypeId);
+        var locationType = encounter.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(encounter.TerritoryTypeId);
 
         return new PlayerEncounterView
         {
@@ -332,9 +337,10 @@ public static class PlayerViewMapper
             EncounterId = encounter.Id,
             Cleared = encounter.Cleared,
             TerritoryTypeId = encounter.TerritoryTypeId,
-            LocationName = GetLastLocation(encounter.TerritoryTypeId),
+            LocationName = encounter.IsHuntTrain ? HuntTrainLabel.Name : GetLastLocation(encounter.TerritoryTypeId),
             LocationType = locationType,
             CreatedAt = encounter.Created,
+            IsHuntTrain = encounter.IsHuntTrain,
             FloorReached = DeepDungeonRun.FloorReached(encounter),
             Pvp = PvpStats.YourMatchResult(encounter),
             IsRanked = encounter.IsRanked,

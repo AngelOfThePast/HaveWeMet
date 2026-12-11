@@ -1,0 +1,358 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface;
+using Dalamud.Interface.Utility.Raii;
+using HaveWeMet.Data;
+using HaveWeMet.Domain;
+using HaveWeMet.Models;
+using HaveWeMet.Resource;
+using HaveWeMet.Windows.Components;
+using HaveWeMet.Windows.Helpers;
+using HaveWeMet.Windows.Main.Presenters;
+
+namespace HaveWeMet.Windows.Main.Components;
+
+public class SessionPageComponent
+{
+    private sealed record ZoneSummary(uint? WorldId, SessionEntry First, List<int> Ids, int People, int NewPeople);
+
+    private sealed record TableRow(int Key, uint? WorldBreak, long Time, Action DrawArea, float AreaWidth, string[] Numbers, Action? Open, List<int>? DeleteIds = null, string DeleteLabel = "");
+
+    private const string NotFoundLabel = "This session no longer exists.";
+    private const string OpenLabel = "Open";
+    private const string DeleteVisitLabel = "Delete this visit";
+    private const string DeleteZoneLabel = "Delete these visits";
+    private const string DeleteRowQuestion = "Delete this from the session? It is deleted for everyone who was in it.";
+    private const string DeleteZoneQuestion = "Delete every visit to this area in this session? They are deleted for everyone who was in them.";
+    private readonly ConfirmPrompt DeletePrompt = new("##SessionPageDeletePrompt");
+    private const string CurrentSessionDescription = "The session you are playing right now.";
+    private const string PastSessionDescription = "A past login session.";
+    private const string PeopleLabel = "People met";
+    private const string NewPeopleLabel = "New people";
+    private const string HuntTrainsLabel = "Hunt trains";
+    private const string DutiesLabel = "Duties";
+    private const string CharacterLabel = "Character";
+    private const string TimeHeading = "Time";
+    private const string AreaHeading = "Area";
+    private const string PeopleHeading = "People";
+    private const string NewPeopleHeading = "New people";
+    private const string VisitsHeading = "Visits";
+    private const string ServerFormat = "Server: {0}";
+    private const string ServerDescription = "The server you were on.";
+    private const string ViewComboKey = "SessionPageView";
+    private const string PeopleListId = "SessionPeople";
+    private const string AreasTabLabel = "Areas";
+    private const string PlayersTabLabel = "Players";
+    private const float ViewComboWidth = 160f;
+    private const float ColumnGap = 24f;
+    private static readonly string[] ViewLabels = ["Timeline", "By zone"];
+    private static readonly Vector4 CurrentSessionColor = new(0.45f, 0.75f, 0.2f, 1f);
+    private static readonly Vector4 PastSessionColor = new(0.7f, 0.22f, 0.2f, 1f);
+    private static readonly PillStyle ServerStyle = new(new Vector4(0.05f, 0.05f, 0.05f, 1f), new Vector4(1f, 1f, 1f, 1f));
+
+    private readonly IMainPresenter Presenter;
+    private readonly ScrollCanvas Canvas = new("###SessionPageContent");
+    private readonly PillTabs Tabs = new("SessionPageTabs");
+    private LoginSession? Session;
+    private Dictionary<int, HashSet<int>> PeopleByEntry = [];
+    private Dictionary<int, int> NewPeopleByEntry = [];
+    private List<Participant> People = [];
+    private List<ZoneSummary> Zones = [];
+    private int NewPeople;
+
+    public SessionPageComponent(IMainPresenter presenter) => Presenter = presenter;
+
+    public long OpenedSessionStarted => Session?.Started ?? 0;
+
+    public void Open(long started)
+    {
+        Session = LoginSessions.Load().FirstOrDefault(session => session.Started == started);
+        var meetings = Session?.Entries.ToDictionary(entry => entry.Id, entry => PlayerEncounterService.GetPlayerEncountersByEncounter(entry.Id)) ?? [];
+        PeopleByEntry = meetings.ToDictionary(pair => pair.Key, pair => pair.Value.Select(meeting => meeting.PlayerId).ToHashSet());
+        People = ParticipantList.Sort(meetings.Values.SelectMany(list => list).GroupBy(meeting => meeting.PlayerId).Select(ToParticipant));
+        NewPeopleByEntry = Session?.Entries.ToDictionary(entry => entry.Id, entry => FirstMetDuring(PeopleIn(entry), entry.Created, entry.Ended)) ?? [];
+        NewPeople = Session == null ? 0 : FirstMetDuring(People.Select(person => person.PlayerId), Session.Started, Session.Ended);
+        Zones = Session == null ? [] : SummarizeZones(Session);
+    }
+
+    public void Close() => Session = null;
+
+    public void Draw()
+    {
+        DeletePrompt.Draw();
+        using var child = ImRaii.Child("###SessionPage", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        if (child.Success)
+            Canvas.Draw(new Vector2(-1, 0), DrawContent);
+    }
+
+    private void DrawContent()
+    {
+        if (Session == null)
+        {
+            ImGui.TextUnformatted(NotFoundLabel);
+            return;
+        }
+
+        var session = Session;
+        DefaultTagLabel.TagHeading(SessionTag(session));
+        PanelText.SectionBreak();
+        Tabs.Draw([new PillTab(AreasTabLabel, () => DrawAreasTab(session)), new PillTab(PlayersTabLabel, DrawPlayersTab)]);
+    }
+
+    private static Tag SessionTag(LoginSession session)
+    {
+        var isCurrent = SessionFormat.IsCurrent(session);
+        return new Tag
+        {
+            Name = SessionFormat.Title(session),
+            Description = isCurrent ? CurrentSessionDescription : PastSessionDescription,
+            IconType = TagIconType.Uld,
+            IconId = isCurrent ? UldIcon.Footsteps : UldIcon.Travel,
+            Color = Sheets.FindClosestUiColor(isCurrent ? CurrentSessionColor : PastSessionColor).Id,
+        };
+    }
+
+    private void DrawAreasTab(LoginSession session)
+    {
+        ScrollCanvas.Block(() => DrawAreaStats(session));
+        PanelText.SectionBreak();
+        DrawViewCombo();
+        PanelText.SectionBreak();
+        if (View == SessionView.ByZone)
+            DrawTable([TimeHeading, AreaHeading, VisitsHeading, PeopleHeading, NewPeopleHeading], ZoneRows());
+        else
+            DrawTable([TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading], TimelineRows(session));
+    }
+
+    private static void DrawAreaStats(LoginSession session)
+    {
+        if (session.YourContentId is { } contentId)
+            PanelText.LabelValue(CharacterLabel, LocalPlayerService.CharacterDisplayName(contentId));
+        PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(session.Started, session.Ended));
+        DrawCountIfAny(HuntTrainsLabel, session.Entries.Count(entry => entry.IsHuntTrain));
+        DrawCountIfAny(DutiesLabel, session.Entries.Count(IsDuty));
+    }
+
+    private void DrawPlayersTab()
+    {
+        ScrollCanvas.Block(() =>
+        {
+            PanelText.LabelValue(PeopleLabel, People.Count.ToString());
+            PanelText.LabelValue(NewPeopleLabel, NewPeople.ToString());
+        });
+        if (People.Count == 0)
+            return;
+
+        PanelText.SectionBreak();
+        ParticipantList.Draw(PeopleListId, People, false, OpenPlayer, _ => { });
+    }
+
+    private static void DrawCountIfAny(string label, int count)
+    {
+        if (count > 0)
+            PanelText.LabelValue(label, count.ToString());
+    }
+
+    private static bool IsDuty(SessionEntry entry) => !entry.IsZoneVisit && !entry.IsHuntTrain;
+
+    private static SessionView View => ServiceContext.ConfigService.GetConfig().SessionView;
+
+    private static void DrawViewCombo()
+    {
+        var selected = (int)View;
+        if (!Helper.Combo(ViewComboKey, ref selected, ViewLabels, (int)ViewComboWidth, false, false))
+            return;
+
+        var config = ServiceContext.ConfigService.GetConfig();
+        config.SessionView = (SessionView)selected;
+        ServiceContext.ConfigService.SaveConfig(config);
+    }
+
+    private List<TableRow> TimelineRows(LoginSession session)
+    {
+        var rows = new List<TableRow>();
+        uint? shownWorld = null;
+        var worldNow = session.Entries.Select(entry => entry.WorldId).FirstOrDefault(worldId => worldId != null);
+        foreach (var entry in session.Entries)
+        {
+            worldNow = entry.WorldId ?? worldNow;
+            if (worldNow != null && worldNow != shownWorld)
+            {
+                rows.Add(WorldRow(worldNow.Value));
+                shownWorld = worldNow;
+            }
+
+            rows.Add(new TableRow(entry.Id, null, entry.Created, () => DrawArea(entry), AreaWidth(entry), [PeopleIn(entry).Count.ToString(), NewPeopleByEntry.GetValueOrDefault(entry.Id).ToString()], () => Presenter.OpenEncounterFromSession(entry.Id), [entry.Id], entry.IsZoneVisit ? DeleteVisitLabel : PanelLabels.DeleteEncounter));
+        }
+
+        return rows;
+    }
+
+    private List<TableRow> ZoneRows()
+    {
+        var rows = new List<TableRow>();
+        uint? shownWorld = null;
+        foreach (var zone in Zones)
+        {
+            if (zone.WorldId != null && zone.WorldId != shownWorld)
+            {
+                rows.Add(WorldRow(zone.WorldId.Value));
+                shownWorld = zone.WorldId;
+            }
+
+            var first = zone.First;
+            rows.Add(new TableRow(first.Id, null, first.Created, () => DrawArea(first), AreaWidth(first), [zone.Ids.Count.ToString(), zone.People.ToString(), zone.NewPeople.ToString()], () => Presenter.OpenEncounterFromSession(first.Id), zone.Ids, zone.Ids.Count == 1 ? DeleteVisitLabel : DeleteZoneLabel));
+        }
+
+        return rows;
+    }
+
+    private static TableRow WorldRow(uint worldId) => new(-(int)worldId, worldId, 0, () => { }, 0f, [], null);
+
+    private void DrawTable(string[] headings, List<TableRow> rows)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var gap = ColumnGap * scale;
+        var timeWidth = rows.Where(row => row.WorldBreak == null).Select(row => DefaultTagLabel.TextWidth(SessionFormat.Clock(row.Time))).Append(PanelText.HeadingWidth(headings[0])).Max();
+        var areaWidth = rows.Select(row => row.AreaWidth).Append(PanelText.HeadingWidth(headings[1])).Max();
+        var numberWidths = headings.Skip(2).Select((heading, index) => rows.Where(row => row.Numbers.Length > index).Select(row => DefaultTagLabel.TextWidth(row.Numbers[index])).Append(PanelText.HeadingWidth(heading)).Max()).ToList();
+        var columnLefts = new List<float> { 0f, timeWidth + gap };
+        foreach (var width in numberWidths.Prepend(areaWidth).SkipLast(1))
+            columnLefts.Add(columnLefts[^1] + width + gap);
+        var columnWidths = new List<float> { timeWidth, areaWidth }.Concat(numberWidths).ToList();
+
+        var left = ImGui.GetCursorPosX();
+        DrawHeadings(headings, columnLefts, columnWidths, left);
+        foreach (var row in rows)
+        {
+            if (row.WorldBreak is { } worldId)
+                DrawServerRow(worldId, columnLefts[^1] + columnWidths[^1]);
+            else
+                DrawEntryRow(row, columnLefts, columnWidths, left);
+        }
+
+        ScrollCanvas.RequireFrom(left, columnLefts[^1] + columnWidths[^1]);
+    }
+
+    private static void DrawHeadings(string[] headings, List<float> columnLefts, List<float> columnWidths, float left)
+    {
+        var top = ImGui.GetCursorPosY();
+        for (var index = 0; index < headings.Length; index++)
+        {
+            var shift = index >= 1 ? (columnWidths[index] - PanelText.HeadingWidth(headings[index])) / 2f : 0f;
+            ImGui.SetCursorPos(new Vector2(left + columnLefts[index] + shift, top));
+            PanelText.Heading(headings[index]);
+        }
+    }
+
+    private static void DrawServerRow(uint worldId, float width)
+    {
+        ImGuiHelpers.ScaledDummy(2f);
+        Pill.DrawStaticSpanning(width, string.Format(ServerFormat, Sheets.GetWorldNameById(worldId)), ServerStyle, ServerDescription);
+    }
+
+    private void DrawEntryRow(TableRow row, List<float> columnLefts, List<float> columnWidths, float left)
+    {
+        var height = DefaultTagLabel.RowHeight;
+        var top = ImGui.GetCursorPosY();
+        if (ImGui.Selectable($"###SessionRow_{row.Key}", false, ImGuiSelectableFlags.None, new Vector2(0, height)))
+            row.Open?.Invoke();
+        GlassMenu.OpenOnRightClick(RowMenuId(row));
+        DrawRowMenu(row);
+
+        var next = ImGui.GetCursorPos();
+        ImGui.SetCursorPos(new Vector2(left + columnLefts[0], top));
+        DefaultTagLabel.Text(SessionFormat.Clock(row.Time));
+        ImGui.SetCursorPos(new Vector2(left + columnLefts[1] + ((columnWidths[1] - row.AreaWidth) / 2f), top));
+        row.DrawArea();
+        for (var index = 0; index < row.Numbers.Length; index++)
+        {
+            var column = index + 2;
+            var shift = (columnWidths[column] - DefaultTagLabel.TextWidth(row.Numbers[index])) / 2f;
+            ImGui.SetCursorPos(new Vector2(left + columnLefts[column] + shift, top));
+            DefaultTagLabel.Text(row.Numbers[index]);
+        }
+
+        ImGui.SetCursorPos(next);
+    }
+
+    private static string RowMenuId(TableRow row) => $"###SessionRowMenu_{row.Key}";
+
+    private void DrawRowMenu(TableRow row)
+    {
+        using var popup = GlassMenu.Begin(RowMenuId(row));
+        if (!popup.Success)
+            return;
+
+        if (row.Open != null && GlassMenu.Item(OpenLabel, FontAwesomeIcon.FolderOpen))
+            row.Open();
+
+        if (row.DeleteIds is not { Count: > 0 } ids)
+            return;
+
+        using var disabled = ImRaii.Disabled(ids.Contains(ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0) && ids.Count == 1);
+        if (GlassMenu.Item(row.DeleteLabel, FontAwesomeIcon.Trash))
+            DeletePrompt.AskToDelete(ids.Count == 1 ? DeleteRowQuestion : DeleteZoneQuestion, () => DeleteRows(ids));
+    }
+
+    private void DeleteRows(List<int> ids)
+    {
+        if (Session is not { } session || !LoginSessions.Delete(ids))
+            return;
+
+        Presenter.OpenSession(session.Started);
+        if (Session == null)
+            Presenter.CloseSession();
+    }
+
+    private void OpenPlayer(int playerId)
+    {
+        if (ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player)
+            Presenter.OpenPlayerFromEncounter(player);
+    }
+
+    private static void DrawArea(SessionEntry entry)
+    {
+        if (entry.IsHuntTrain)
+            HuntTrainLabel.Pill();
+        else if (entry.IsZoneVisit)
+            DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
+        else
+            DefaultTagLabel.Duty(entry.TerritoryId, entry.Name);
+    }
+
+    private static float AreaWidth(SessionEntry entry)
+    {
+        if (entry.IsHuntTrain)
+            return HuntTrainLabel.Width();
+
+        return entry.IsZoneVisit ? DefaultTagLabel.AreaWidth(entry.TerritoryId, entry.Name) : DefaultTagLabel.DutyWidth(entry.TerritoryId, entry.Name);
+    }
+
+    private HashSet<int> PeopleIn(SessionEntry entry) => PeopleByEntry.TryGetValue(entry.Id, out var people) ? people : [];
+
+    private static int FirstMetDuring(IEnumerable<int> playerIds, long started, long ended) =>
+        playerIds.Count(playerId => ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player && player.FirstSeen >= started && player.FirstSeen <= ended);
+
+    private List<ZoneSummary> SummarizeZones(LoginSession session) =>
+        session.Entries.Where(entry => entry.IsZoneVisit)
+            .GroupBy(entry => (entry.WorldId, entry.Name))
+            .Select(group => new ZoneSummary(
+                group.Key.WorldId,
+                group.First(),
+                group.Select(entry => entry.Id).ToList(),
+                group.SelectMany(PeopleIn).Distinct().Count(),
+                group.Sum(entry => NewPeopleByEntry.GetValueOrDefault(entry.Id))))
+            .ToList();
+
+    private static Participant ToParticipant(IGrouping<int, PlayerEncounter> meetings)
+    {
+        var jobIds = meetings.SelectMany(meeting => meeting.AllJobIds).Distinct().ToList();
+        var jobPairs = meetings.SelectMany(meeting => meeting.JobPairs).Distinct().ToList();
+        return Participant.Create(meetings.Key, jobIds, jobPairs, null, []);
+    }
+}

@@ -49,6 +49,8 @@ public class PlayerEncounter
     public int? MiscInt10 { get; init; }
 
     public bool InParty { get; init; }
+    public float? X { get; init; }
+    public float? Z { get; init; }
 
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 }

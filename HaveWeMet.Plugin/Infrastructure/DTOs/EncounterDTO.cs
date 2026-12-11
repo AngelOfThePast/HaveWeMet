@@ -35,6 +35,16 @@ public class EncounterDTO : DTO
 
     public int ranked { get; set; }
 
+    public int hunt_train { get; set; }
+
+    public int zone_visit { get; set; }
+
+    public int? ward { get; set; }
+
+    public int? world_id { get; set; }
+
+    public long? session_started { get; set; }
+
     public string? party_finder_message { get; set; }
 
     public int? party_finder_objective { get; set; }

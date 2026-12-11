@@ -26,7 +26,7 @@ public static class NotMetNotice
 
     public static void Draw(int playerId)
     {
-        if (ServiceContext.PlayerDataService.GetPlayer(playerId) is not { SeenCount: 0 } player)
+        if (ServiceContext.PlayerDataService.GetPlayer(playerId) is not { } player || TimesSeen.HasMet(player))
             return;
 
         using (Plugin.Fonts.Banner.Push())

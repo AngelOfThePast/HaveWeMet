@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using HaveWeMet.Data;
 using HaveWeMet.Extensions;
 using HaveWeMet.Infrastructure;
@@ -15,6 +16,15 @@ public class EncounterService
     private const long ResumeWindowMilliseconds = 3600000;
 
     private int MarkedLeaderEncounterId;
+    private readonly object VisitLock = new();
+    private LocationData? PendingVisitLocation;
+    private VisitPlace? CurrentVisitPlace;
+    private VisitPlace? LastVisitPlace;
+    private int LastVisitId;
+
+    public VisitPlace? LastPlace => LastVisitPlace;
+
+    public Vector2? VisitDoor { get; private set; }
 
     public Encounter? CurrentEncounter { get; private set;  }
     public Encounter? CurrentEncounterSnapshot { get; private set;  }
@@ -97,6 +107,11 @@ public class EncounterService
     {
         Plugin.PluginLog.Verbose($"Entering EncounterService.StartCurrentEncounter(): {location.TerritoryId}");
         var loc = Sheets.Locations[location.TerritoryId];
+        if (loc.LocationType == LocationType.Overworld)
+        {
+            WaitForVisitPlace(loc);
+            return;
+        }
 
         var isFieldOp = DutyCategories.IsFieldOpVisit(location.TerritoryId);
         var recordsDeaths = loc.LocationType.IsDuty() && DutyCategories.HasDeaths(DutyCategories.Of(location.TerritoryId));
@@ -111,6 +126,124 @@ public class EncounterService
         CurrentEncounter.IsFieldOp = isFieldOp;
         CurrentEncounter.IsDeepDungeon = DeepDungeonSets.IsSet(location.TerritoryId);
         CurrentEncounter.RecordsDeaths = recordsDeaths;
+    }
+
+    private void WaitForVisitPlace(LocationData location)
+    {
+        lock (VisitLock)
+        {
+            PendingVisitLocation = location;
+            CurrentVisitPlace = null;
+            CurrentEncounter = null;
+        }
+    }
+
+    public void SyncVisit(VisitFrame? frame)
+    {
+        if (frame == null)
+            return;
+
+        lock (VisitLock)
+        {
+            if (PendingVisitLocation != null)
+            {
+                PendingVisitLocation = null;
+                StartVisit(frame.Place);
+            }
+            else if (CurrentVisitPlace is { } place && place != frame.Place && CurrentEncounter != null)
+            {
+                EndCurrentEncounter();
+                StartVisit(frame.Place);
+            }
+
+            if (!frame.IsInside && CurrentVisitPlace == frame.Place)
+                VisitDoor = new Vector2(frame.YourPosition.X, frame.YourPosition.Z);
+        }
+    }
+
+    public void RestartVisit()
+    {
+        lock (VisitLock)
+        {
+            if (CurrentEncounter is not { IsZoneVisit: true } visit || !Sheets.Locations.TryGetValue(visit.TerritoryTypeId, out var location))
+                return;
+
+            LastVisitPlace = null;
+            LastVisitId = 0;
+            VisitDoor = null;
+            WaitForVisitPlace(location);
+        }
+    }
+
+    public void ForgetVisit()
+    {
+        lock (VisitLock)
+        {
+            LastVisitPlace = null;
+            LastVisitId = 0;
+            VisitDoor = null;
+        }
+    }
+
+    private void StartVisit(VisitPlace place)
+    {
+        if (!Sheets.Locations.TryGetValue(place.TerritoryId, out var location))
+            return;
+
+        var continued = ContinueVisit(place);
+        CurrentEncounter = continued ?? CreateVisit(place, location);
+        if (CurrentEncounter == null)
+            return;
+
+        ApplyTracking(CurrentEncounter, location);
+        var saves = SavesVisit(place);
+        ApplyTracking(CurrentEncounter, saves, saves, CurrentEncounter.DefaultCategoryIds, CurrentEncounter.DefaultGroupSource);
+
+        if (continued == null)
+            VisitDoor = null;
+
+        CurrentVisitPlace = place;
+        LastVisitPlace = place;
+        LastVisitId = CurrentEncounter.Id;
+        Plugin.PluginLog.Information($"[Visits] {(continued == null ? "Started" : "Continued")} visit {CurrentEncounter.Id} to territory {place.TerritoryId}{(place.Ward is { } ward ? $" ward {ward}" : string.Empty)} on world {place.WorldId}.");
+    }
+
+    private Encounter? ContinueVisit(VisitPlace place)
+    {
+        var lastId = LastVisitPlace == place ? LastVisitId : 0;
+        var last = lastId != 0 ? GetEncounter(lastId) : RepositoryContext.EncounterRepository.GetLatestEncounter();
+        if (last == null || !IsSamePlace(last, place) || (lastId == 0 && !IsWithinResumeWindow(last)))
+            return null;
+
+        last.Ended = 0;
+        UpdateEncounter(last);
+        return last;
+    }
+
+    private static bool IsSamePlace(Encounter encounter, VisitPlace place) =>
+        encounter.IsZoneVisit && encounter.TerritoryTypeId == place.TerritoryId && encounter.Ward == place.Ward && encounter.WorldId == place.WorldId;
+
+    private static bool IsWithinResumeWindow(Encounter encounter) =>
+        encounter.Ended != 0 && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter.Ended <= ResumeWindowMilliseconds;
+
+    private static bool SavesVisit(VisitPlace place)
+    {
+        var config = ServiceContext.ConfigService.GetConfig();
+        if (!config.TrackPassersby || config.OverworldEncounters == OverworldEncounters.None)
+            return false;
+        if (config.OverworldHousingOnly && place.Ward == null)
+            return false;
+
+        return config.OverworldCities || !ZoneVisitPlaces.IsCity(place.TerritoryId);
+    }
+
+    private static Encounter? CreateVisit(VisitPlace place, LocationData location)
+    {
+        var isSaved = SavesVisit(place);
+        if (isSaved)
+            ServiceContext.TagService.GetOrCreateDefaultTag(TagType.Area, place.TerritoryId);
+        CreateEncounter(new Encounter { TerritoryTypeId = place.TerritoryId, Wipes = 0, IsZoneVisit = isSaved, Ward = place.Ward, WorldId = place.WorldId, SessionStarted = SessionClock.Current() });
+        return RepositoryContext.EncounterRepository.GetOpenEncounter();
     }
 
     private static void ApplyTracking(Encounter encounter, LocationData location)
@@ -142,7 +275,7 @@ public class EncounterService
 
     private static Encounter? CreateCurrentEncounter(uint territoryId, bool recordsDeaths)
     {
-        CreateEncounter(new Encounter { TerritoryTypeId = territoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null });
+        CreateEncounter(new Encounter { TerritoryTypeId = territoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null, SessionStarted = SessionClock.Current() });
         return RepositoryContext.EncounterRepository.GetOpenEncounter();
     }
 
@@ -344,10 +477,16 @@ public class EncounterService
             return;
         }
 
-        CurrentEncounter.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        UpdateEncounter(CurrentEncounter);
-        PlayerEncounterService.EndPlayerEncounters(CurrentEncounter.Id);
-        CurrentEncounter = null;
+        lock (VisitLock)
+        {
+            if (CurrentEncounter == null)
+                return;
+
+            CurrentEncounter.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            UpdateEncounter(CurrentEncounter);
+            PlayerEncounterService.EndPlayerEncounters(CurrentEncounter.Id);
+            CurrentEncounter = null;
+        }
     }
 
     public void DeleteEncounters()

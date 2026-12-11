@@ -56,10 +56,10 @@ public static class ParticipantList
             .ThenBy(participant => participant.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    public static void Draw(string idPrefix, IReadOnlyList<Participant> participants, bool allowDeaths, Action<int> openPlayer, Action<int> openMenu, Action<Participant>? drawTeam = null, IReadOnlyList<StatColumn>? statColumns = null, bool marksParty = false)
+    public static void Draw(string idPrefix, IReadOnlyList<Participant> participants, bool allowDeaths, Action<int> openPlayer, Action<int> openMenu, Action<Participant>? drawTeam = null, IReadOnlyList<StatColumn>? statColumns = null, bool marksParty = false, string? heading = null)
     {
         var layout = ColumnLayout.For(participants, allowDeaths, drawTeam != null, statColumns ?? [], marksParty);
-        DrawHeadings(layout, PanelLabels.Players(participants.Count));
+        DrawHeadings(layout, heading ?? PanelLabels.Players(participants.Count));
         DrawRows(idPrefix, participants, layout, openPlayer, openMenu, drawTeam);
     }
 
@@ -195,7 +195,7 @@ public static class ParticipantList
             PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
 
         if (participant.Player is { } player && ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover && ImGui.IsItemHovered())
-            ImGui.SetTooltip(MetText(player.SeenCount));
+            ImGui.SetTooltip(MetText(TimesSeen.Of(player)));
     }
 
     private static bool IsPartyFinderLeader(Participant participant) =>

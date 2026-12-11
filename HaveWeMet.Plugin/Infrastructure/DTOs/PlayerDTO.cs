@@ -16,6 +16,8 @@ public class PlayerDTO : DTO
 
     public int seen_count { get; set; }
 
+    public int overworld_seen_count { get; set; }
+
     public FreeCompanyState free_company_state { get; set; } = FreeCompanyState.Unknown;
 
     public string free_company_tag { get; set; } = string.Empty;

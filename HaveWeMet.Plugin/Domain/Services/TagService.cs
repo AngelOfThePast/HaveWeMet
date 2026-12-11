@@ -56,9 +56,12 @@ public class TagService : CacheService<Tag>
         try
         {
             var repository = RepositoryContext.TagRepository;
-            var dutyTags = repository.GetEncounterTerritoryIds().Select(DefaultTagCatalog.Duty).OfType<Tag>();
+            var territoryIds = repository.GetEncounterTerritoryIds().ToList();
+            var dutyTags = territoryIds.Select(DefaultTagCatalog.Duty).OfType<Tag>();
+            var areaTags = territoryIds.Select(DefaultTagCatalog.Area).OfType<Tag>();
             var missingTags = DefaultTagCatalog.Jobs()
                 .Concat(dutyTags)
+                .Concat(areaTags)
                 .Concat(DefaultTagCatalog.Markers())
                 .Concat(FieldOpEvents.TagsForRecordedEvents())
                 .Where(tag => GetDefaultTag(tag.Type, tag.GameId) == null);

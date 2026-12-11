@@ -54,9 +54,12 @@ public static class ContextMenuHandler
             return Language.OpenHaveWeMet;
 
         var player = ServiceContext.PlayerDataService.GetPlayer(target.TargetContentId, target.TargetName, target.TargetHomeWorld.RowId);
-        return player?.SeenCount switch
+        if (player == null || !TimesSeen.HasMet(player))
+            return string.Format(NotMetFormat, Language.OpenHaveWeMet);
+
+        return TimesSeen.Of(player) switch
         {
-            null or 0 => string.Format(NotMetFormat, Language.OpenHaveWeMet),
+            0 => Language.OpenHaveWeMet,
             1 => string.Format(MetOnceFormat, Language.OpenHaveWeMet),
             var times => string.Format(MetTimesFormat, Language.OpenHaveWeMet, times),
         };

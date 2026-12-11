@@ -338,9 +338,9 @@ public class PlayerEncounterRepository : BaseRepository
         SetCreateTimestamp(playerEncounterDTO);
         const string sql = @"
         INSERT INTO player_encounters
-        (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths, marker_ids)
+        (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths, marker_ids, x, z)
         VALUES
-        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids) RETURNING id";
+        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids, @x, @z) RETURNING id";
 
         var newId = Connection.ExecuteScalar<int>(sql, playerEncounterDTO);
         return newId;

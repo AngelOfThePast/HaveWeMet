@@ -249,6 +249,7 @@ public class MainPresenter : IMainPresenter
     public void OpenEncounter(int encounterId)
     {
         IsEncounterFromPlayer = false;
+        IsEncounterFromSession = false;
         IsPlayerFromEncounter = false;
         ShowEncounter(encounterId);
     }
@@ -258,6 +259,45 @@ public class MainPresenter : IMainPresenter
         var hasPlayer = SelectedPlayer != null;
         ShowEncounter(encounterId);
         IsEncounterFromPlayer = hasPlayer;
+        IsEncounterFromSession = false;
+    }
+
+    public long SelectedSessionStarted { get; private set; }
+
+    public bool CanReturnToSession => IsEncounterFromSession && SelectedSessionStarted != 0 && Config.PanelType == PanelType.Encounter;
+
+    public void OpenSession(long started)
+    {
+        SelectedSessionStarted = started;
+        SelectedEncounterId = 0;
+        IsEncounterFromSession = false;
+        IsEncounterFromPlayer = false;
+        IsPlayerFromEncounter = false;
+        LastEncounterMode = MainListMode.Overworld;
+        SetListMode(MainListMode.Overworld);
+        PlayerComponent.SessionPage.Open(started);
+        ShowPanel(PanelType.Session);
+    }
+
+    public void CloseSession()
+    {
+        SelectedSessionStarted = 0;
+        PlayerComponent.SessionPage.Close();
+        HidePanel();
+    }
+
+    public void OpenEncounterFromSession(int encounterId)
+    {
+        ShowEncounter(encounterId);
+        IsEncounterFromPlayer = false;
+        IsPlayerFromEncounter = false;
+        IsEncounterFromSession = true;
+    }
+
+    public void ReturnToSession()
+    {
+        if (CanReturnToSession)
+            OpenSession(SelectedSessionStarted);
     }
 
     public void OpenEvent(EncounterEvent encounterEvent)
@@ -295,8 +335,8 @@ public class MainPresenter : IMainPresenter
             return;
 
         var hasPlayer = SelectedPlayer != null;
-        SetListMode(MainListMode.Encounters);
-        RestoreOpenItem(MainListMode.Encounters);
+        SetListMode(LastEncounterMode);
+        RestoreOpenItem(LastEncounterMode);
         IsEncounterFromPlayer = hasPlayer;
         IsPlayerFromEncounter = hasPlayer;
     }
@@ -304,7 +344,8 @@ public class MainPresenter : IMainPresenter
     private void ShowEncounter(int encounterId)
     {
         SelectedEncounterId = encounterId;
-        SetListMode(MainListMode.Encounters);
+        LastEncounterMode = ListModeForEncounter(encounterId);
+        SetListMode(LastEncounterMode);
         PlayerComponent.EncounterPage.Open(encounterId);
         ShowPanel(PanelType.Encounter);
     }
@@ -344,7 +385,7 @@ public class MainPresenter : IMainPresenter
 
     public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
 
-    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event);
+    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted = 0);
 
     private readonly Dictionary<MainListMode, OpenItem> OpenItems = [];
 
@@ -363,6 +404,7 @@ public class MainPresenter : IMainPresenter
     {
         PanelType.Player when SelectedPlayer != null => new OpenItem(SelectedPlayer.Id, 0, null),
         PanelType.Encounter when SelectedEncounterId != 0 => new OpenItem(0, SelectedEncounterId, PlayerComponent.EncounterPage.CurrentEvent),
+        PanelType.Session when SelectedSessionStarted != 0 => new OpenItem(0, 0, null, SelectedSessionStarted),
         _ => null,
     };
 
@@ -374,7 +416,9 @@ public class MainPresenter : IMainPresenter
             return;
         }
 
-        if (item.Event is { } encounterEvent && PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
+        if (item.SessionStarted != 0)
+            OpenSession(item.SessionStarted);
+        else if (item.Event is { } encounterEvent && PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
             OpenEvent(encounterEvent);
         else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
             OpenEncounter(item.EncounterId);
@@ -387,6 +431,7 @@ public class MainPresenter : IMainPresenter
     private int? ScrollTargetPlayerId;
     private bool IsPlayerFromEncounter;
     private bool IsEncounterFromPlayer;
+    private bool IsEncounterFromSession;
     private PlayerListFilter FilterBeforeListing = PlayerListFilter.AllPlayers;
 
     public void SelectPlayer(Player player)
@@ -400,6 +445,13 @@ public class MainPresenter : IMainPresenter
 
         Task.Run(() => LoadPlayer(player));
     }
+
+    private MainListMode LastEncounterMode = MainListMode.Encounters;
+
+    private static MainListMode ListModeForEncounter(int encounterId) =>
+        PlayerEncounterService.GetEncounter(encounterId) is { } encounter && (encounter.IsZoneVisit || encounter.IsHuntTrain)
+            ? MainListMode.Overworld
+            : MainListMode.Encounters;
 
     private static MainListMode ListModeFor(bool isYourCharacter) =>
         isYourCharacter ? MainListMode.Characters : MainListMode.Players;

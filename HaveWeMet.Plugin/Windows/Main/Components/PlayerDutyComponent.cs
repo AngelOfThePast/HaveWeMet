@@ -22,9 +22,9 @@ public class PlayerDutyComponent : ViewComponent
 {
     private const float CategorySpacing = 4f;
 
-    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false);
+    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false, bool IsHuntTrain = false);
 
-    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked);
+    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked, bool IsHuntTrain = false);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
@@ -68,7 +68,6 @@ public class PlayerDutyComponent : ViewComponent
     private static readonly TagType RaidTagType = FieldOpEvents.TagTypeOf(EncounterEventType.FieldOpRaid)!.Value;
 
     private readonly IMainPresenter Presenter;
-    private readonly bool IsHighEnd;
     private readonly LocationType DutyType;
     private readonly string IdPrefix;
     private readonly ConfirmPrompt DeletePrompt;
@@ -80,12 +79,11 @@ public class PlayerDutyComponent : ViewComponent
     private int SummarizedEncounterCount = -1;
     private List<DutySummary> Summaries = [];
 
-    public PlayerDutyComponent(IMainPresenter presenter, bool highEnd)
+    public PlayerDutyComponent(IMainPresenter presenter, LocationType dutyType)
     {
         Presenter = presenter;
-        IsHighEnd = highEnd;
-        DutyType = highEnd ? LocationType.HighEndContent : LocationType.Content;
-        IdPrefix = highEnd ? "HighEnd" : "Regular";
+        DutyType = dutyType;
+        IdPrefix = dutyType.ToString();
         DeletePrompt = new ConfirmPrompt($"##DutyDeletePrompt_{IdPrefix}");
     }
 
@@ -106,7 +104,7 @@ public class PlayerDutyComponent : ViewComponent
     private bool FiltersToYourTeam => ShowsOnlyYourTeam && CanFilterToYourTeam;
 
     private static bool ShowsClears(DutySummary summary) =>
-        summary.RaidGameId is { } raidId ? DutySettings.ForRaid(raidId).ShowClears : DutySettings.ShowsClears(summary.TerritoryId);
+        !summary.IsHuntTrain && summary.RaidGameId is { } raidId ? DutySettings.ForRaid(raidId).ShowClears : DutySettings.ShowsClears(summary.TerritoryId);
 
     public override void Draw()
     {
@@ -160,7 +158,9 @@ public class PlayerDutyComponent : ViewComponent
             .ToList();
     }
 
-    private static DutyKey KeyOf(PlayerEncounterView encounter) => PvpModes.Of(encounter.TerritoryTypeId) is { } mode
+    private static DutyKey KeyOf(PlayerEncounterView encounter) => encounter.IsHuntTrain
+        ? new DutyKey(0, null, null, false, true)
+        : PvpModes.Of(encounter.TerritoryTypeId) is { } mode
         ? new DutyKey(0, null, mode, encounter.IsRanked)
         : new DutyKey(DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId), encounter.RaidGameId, null, false);
 
@@ -168,8 +168,8 @@ public class PlayerDutyComponent : ViewComponent
     {
         var first = group.First();
         var name = group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName;
-        var category = group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
-        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, group.Count(), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked);
+        var category = group.Key.IsHuntTrain ? DutyCategory.HuntTrain : first.LocationType == LocationType.Overworld ? DutyCategory.ZoneVisit : group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
+        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, group.Count(), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain);
     }
 
     private void CloseDuty()
@@ -193,7 +193,11 @@ public class PlayerDutyComponent : ViewComponent
 
     private static void DrawDutyPill(DutySummary summary)
     {
-        if (summary.RaidGameId is { } raidGameId)
+        if (summary.IsHuntTrain)
+            HuntTrainLabel.Pill();
+        else if (summary.Category == DutyCategory.ZoneVisit)
+            DefaultTagLabel.Area(summary.TerritoryId, summary.Name);
+        else if (summary.RaidGameId is { } raidGameId)
             DefaultTagLabel.Default(RaidTagType, raidGameId, summary.Name);
         else if (summary.Mode.HasValue)
             DefaultTagLabel.PvpMode(summary.TerritoryId, summary.Name);
@@ -203,7 +207,11 @@ public class PlayerDutyComponent : ViewComponent
 
     private static void DrawDutyHeading(DutySummary summary)
     {
-        if (summary.RaidGameId is { } raidGameId)
+        if (summary.IsHuntTrain)
+            HuntTrainLabel.Heading();
+        else if (summary.Category == DutyCategory.ZoneVisit)
+            DefaultTagLabel.AreaHeading(summary.TerritoryId, summary.Name);
+        else if (summary.RaidGameId is { } raidGameId)
             DefaultTagLabel.Heading(RaidTagType, raidGameId, summary.Name);
         else if (summary.Mode.HasValue)
             DefaultTagLabel.PvpModeHeading(summary.TerritoryId, summary.Name);
@@ -433,7 +441,8 @@ public class PlayerDutyComponent : ViewComponent
     private bool IsInOpenedDuty(PlayerEncounterView encounter) => OpenedDuty switch
     {
         { Mode: { } mode } pvpDuty => PvpModes.Of(encounter.TerritoryTypeId) == mode && encounter.IsRanked == pvpDuty.IsRanked && (OpenedMap is not { } map || encounter.TerritoryTypeId == map.TerritoryId),
-        { } duty => DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
+        { IsHuntTrain: true } => encounter.IsHuntTrain,
+        { } duty => !encounter.IsHuntTrain && DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
         _ => false,
     };
 
