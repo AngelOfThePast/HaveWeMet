@@ -13,7 +13,7 @@ namespace HaveWeMet.Windows.Components;
 
 public sealed record MapDot(int PlayerId, Player? Player, string Name, float X, float Z, long Seen, uint? MapId);
 
-public sealed record MapPin(float X, float Z, string Label, uint IconId);
+public sealed record MapPin(float X, float Z, string Label, uint IconId, string? Number = null);
 
 public sealed class ZoneVisitMap
 {
@@ -27,6 +27,9 @@ public sealed class ZoneVisitMap
     private const float ZoomStep = 1.25f;
     private const float ClickSlop = 4f;
     private const float PinSize = 28f;
+    private const float PinNumberOutline = 2f;
+    private static readonly Vector4 PinNumberColor = new(1f, 0.95f, 0.8f, 1f);
+    private static readonly Vector2[] OutlineDirections = [new(-1, -1), new(1, -1), new(-1, 1), new(1, 1), new(-1, 0), new(1, 0), new(0, -1), new(0, 1)];
     private static readonly Vector2 MapCenter = new(0.5f, 0.5f);
     private static readonly Vector4 DotColor = new(1f, 0.82f, 0.3f, 1f);
     private static readonly Vector4 DotOutline = new(0f, 0f, 0f, 0.8f);
@@ -54,7 +57,15 @@ public sealed class ZoneVisitMap
         Focus = MapCenter;
     }
 
-    public void Draw(string id, uint territoryId, IReadOnlyList<MapDot> dots, Action<int> openPlayer, IReadOnlyList<MapPin>? pins = null)
+    public static Vector2? MapShareOf(uint territoryId, float x, float z)
+    {
+        if (MapOf(territoryId) is not { } map || !IsOnMap(map, x, z))
+            return null;
+
+        return Pixel(map, x, z) / TexturePixels;
+    }
+
+    public void Draw(string id, uint territoryId, IReadOnlyList<MapDot> dots, Action<int> openPlayer, IReadOnlyList<MapPin>? pins = null, Action<Vector2, float>? drawStamps = null)
     {
         if (MapOf(territoryId) is not { } defaultMap)
             return;
@@ -80,6 +91,8 @@ public sealed class ZoneVisitMap
         var texture = Plugin.TextureProvider.GetFromGame(TexturePath(map)).GetWrapOrEmpty();
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddImage(texture.Handle, mapMin, mapMin + new Vector2(mapSize, mapSize));
+        if (map.RowId == defaultMap.RowId)
+            drawStamps?.Invoke(mapMin, mapSize);
 
         var positions = mapDots.Select(dot => (Dot: dot, Position: mapMin + Pixel(map, dot.X, dot.Z) * (mapSize / TexturePixels))).ToList();
         DrawDots(drawList, positions.Select(entry => entry.Position));
@@ -231,7 +244,25 @@ public sealed class ZoneVisitMap
     {
         var size = PinSize * ImGuiHelpers.GlobalScale;
         foreach (var (pin, position) in pins)
+        {
             Helper.DrawGameIcon(pin.IconId, position - new Vector2(size, size) / 2, size);
+            if (pin.Number != null)
+                DrawPinNumber(pin.Number, position - new Vector2(0f, size / 2));
+        }
+    }
+
+    private static void DrawPinNumber(string number, Vector2 bottomCenter)
+    {
+        using var handle = Plugin.Fonts.Heading.Push();
+        var drawList = ImGui.GetWindowDrawList();
+        var font = ImGui.GetFont();
+        var fontSize = ImGui.GetFontSize();
+        var textSize = ImGui.CalcTextSize(number);
+        var position = bottomCenter - new Vector2(textSize.X / 2, textSize.Y);
+        var outline = ImGui.GetColorU32(DotOutline);
+        foreach (var direction in OutlineDirections)
+            drawList.AddText(font, fontSize, position + (direction * PinNumberOutline * ImGuiHelpers.GlobalScale), outline, number);
+        drawList.AddText(font, fontSize, position, ImGui.GetColorU32(PinNumberColor), number);
     }
 
     private static void DrawTooltip(IReadOnlyList<MapDot> dots)

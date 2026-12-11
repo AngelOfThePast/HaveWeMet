@@ -37,6 +37,7 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
    - `player_tags` has no cascading foreign keys, so every delete path must clear its links explicitly.
 8. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back (the Valentione's Ceremony already has its own game category).
 9. **Player updates fail while the plugin unloads.** On a reload, the old plugin still writes current players after the database connection is closed (50 "Failed to update player" errors on 2026-12-10). Their last-seen updates at that moment are lost. Close out current players before the connection is disposed.
+10. **Hunt bill portraits.** The game only has bill art for B ranks, so the user plans to make a portrait for each of the 77 A ranks and 50 S and SS ranks with Gemini, in waves: a plain cut-out, then a basic drawn style, then character. The hunt bills need a portrait slot that shows a picture when one exists and keeps the text-only bill otherwise. Key art by BNpcName id, since one S rank has a NotoriousMonster row per instance. Match the game bills: transparent PNG, 420x420. Ship them inside the plugin. Mention AI-made art in the AI disclosure.
 
 ## Before Release
 

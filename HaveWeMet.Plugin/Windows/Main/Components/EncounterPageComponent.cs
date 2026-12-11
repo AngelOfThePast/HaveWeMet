@@ -83,10 +83,6 @@ public class EncounterPageComponent
     private const float PlaceCrestSize = 48f;
     private const string SortLabel = "Sort By";
     private const string ParticipantListId = "EncounterPagePlayer";
-    private const string ConductorListId = "EncounterPageConductor";
-    private const string ConductorHeading = "Conductor";
-    private const string ConductorsHeading = "Conductors";
-    private const string RouteHeading = "Route";
     private const string HuntMarksLabel = "Marks";
     private const string VisitMapId = "###EncounterPageVisitMap";
     private const string VisitHeadingSeparator = " · ";
@@ -95,12 +91,24 @@ public class EncounterPageComponent
     private string VisitHeading = string.Empty;
     private const string VisitPlayersTabLabel = "Players";
     private const string MapInfoTabLabel = "Map Info";
+    private const string TrainTabLabel = "Train";
+    private const string SRankTabLabel = "S Rank";
+    private const float ConductorNameGap = 20f;
+    private const float TrainBillScale = 0.9f;
+    private const string RouteDateHeading = "Date";
+    private const string RouteHuntHeading = "Hunt";
+    private const string RouteLocationHeading = "Location";
+    private const string RouteCoordinatesHeading = "Coordinates";
     private const string HuntMapId = "###EncounterPageHuntMap";
     private const string HuntZoneKey = "HuntMapZone";
     private const int HuntZonePickerWidth = 220;
+    private const string PreviousZoneLabel = "Previous hunt";
+    private const string NextZoneLabel = "Next hunt";
     private readonly ZoneVisitMap HuntMap = new();
     private List<uint> HuntZones = [];
     private int HuntZoneIndex;
+    private Dictionary<uint, List<HuntBills.MapBill>> MapBills = [];
+    private bool AllBillsOnMap;
     private const string BackToSessionLabel = "Back to session";
     private const string BackToSessionTooltip = "Go back to the session this came from.";
     private const int SortPickerWidth = 150;
@@ -217,6 +225,7 @@ public class EncounterPageComponent
         HuntZones = RouteMarks.Select(mark => mark.TerritoryId).Distinct().Where(ZoneVisitMap.CanDraw).ToList();
         HuntZoneIndex = 0;
         HuntMap.Reset();
+        PlaceBills();
         if (IsHuntTrain)
             Title = OpenedEncounter!.HuntLabel ?? HuntTrainLabel.Name;
 
@@ -418,7 +427,7 @@ public class EncounterPageComponent
         else
             DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
         PanelText.SectionBreak();
-        Tabs.Draw(BuildTabs(IsRun ? RunTabLabel : EncounterTabLabel, () => DrawEncounterTab(encounter), HasEvents), showSingleTab: true);
+        Tabs.Draw(BuildTabs(FirstTabLabel, () => DrawEncounterTab(encounter), HasEvents), showSingleTab: true);
     }
 
     private void DrawEventContent(EncounterEvent openedEvent)
@@ -434,9 +443,13 @@ public class EncounterPageComponent
         if (IsHuntTrain && OpenedEvent == null && HuntZones.Count > 0)
             tabs.Add(new PillTab(MapInfoTabLabel, DrawHuntMap));
 
-        tabs.Add(new PillTab(firstTabLabel, drawFirstTab));
+        if (!IsHuntTrain || IsTrainHunt || OpenedEvent != null || !AllBillsOnMap)
+            tabs.Add(new PillTab(firstTabLabel, drawFirstTab));
         if (IsZoneVisit && OpenedEvent == null && Participants.Count > 0)
             tabs.Add(new PillTab(VisitPlayersTabLabel, DrawParticipants));
+
+        if (IsHuntTrain && OpenedEvent == null && OpenedEncounter is { } hunt)
+            tabs.Add(new PillTab(VisitPlayersTabLabel, () => DrawHuntPlayersTab(hunt)));
 
         if (showsEvents)
             tabs.Add(new PillTab(IsRun ? FloorSetsTabLabel : EventsTabLabel, Events.Draw));
@@ -581,27 +594,88 @@ public class EncounterPageComponent
 
     private void DrawHuntMap()
     {
-        if (HuntZones.Count > 1 && Helper.Combo(HuntZoneKey, ref HuntZoneIndex, HuntZones.Select(ZoneName), HuntZonePickerWidth, false, false))
-            HuntMap.Reset();
+        if (HuntZones.Count > 1)
+            DrawHuntZoneStepper();
 
         var territoryId = HuntZones[Math.Clamp(HuntZoneIndex, 0, HuntZones.Count - 1)];
-        var pins = RouteMarks.Where(mark => mark.TerritoryId == territoryId).Select(mark => new MapPin(mark.X, mark.Z, HuntMarks.Name(mark.MarkId), HuntTrainLabel.HuntIconId)).ToList();
-        HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins);
+        var pins = NumberedMarks().Where(entry => entry.Mark.TerritoryId == territoryId)
+            .Select(entry => new MapPin(entry.Mark.X, entry.Mark.Z, HuntMarks.Name(entry.Mark.MarkId), HuntTrainLabel.HuntIconId, entry.Number)).ToList();
+        var bills = MapBills.GetValueOrDefault(territoryId) ?? [];
+        HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins, (mapMin, mapSize) => HuntBills.DrawOnMap(bills, mapMin, mapSize));
+    }
+
+    private void DrawHuntZoneStepper()
+    {
+        var start = ImGui.GetCursorPosX();
+        var available = ScrollCanvas.VisibleWidth() - start;
+        if (GlassControls.Button(PreviousZoneLabel))
+            StepHuntZone(-1);
+
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var previousEnd = start + ImGui.GetItemRectSize().X + spacing;
+        var buttonPadding = ImGui.GetItemRectSize().X - ImGui.CalcTextSize(PreviousZoneLabel).X;
+        var pickerWidth = HuntZonePickerWidth * ImGuiHelpers.GlobalScale;
+        var pickerStart = Math.Max(start + ((available - pickerWidth) / 2f), previousEnd);
+        ImGui.SameLine(pickerStart);
+        if (Helper.Combo(HuntZoneKey, ref HuntZoneIndex, HuntZones.Select(ZoneName), HuntZonePickerWidth, false, false))
+            HuntMap.Reset();
+
+        var nextWidth = ImGui.CalcTextSize(NextZoneLabel).X + buttonPadding;
+        ImGui.SameLine(Math.Max(start + available - nextWidth, pickerStart + pickerWidth + spacing));
+        if (GlassControls.Button(NextZoneLabel))
+            StepHuntZone(1);
+    }
+
+    private void StepHuntZone(int step)
+    {
+        HuntZoneIndex = (HuntZoneIndex + step + HuntZones.Count) % HuntZones.Count;
+        HuntMap.Reset();
+    }
+
+    private IEnumerable<(HuntTrainMark Mark, string? Number)> NumberedMarks()
+    {
+        var number = 0;
+        foreach (var mark in RouteMarks)
+            yield return (mark, HuntMarks.RankOf(mark.MarkId) == HuntRank.Minion ? null : (++number).ToString(CultureInfo.CurrentCulture));
+    }
+
+    private void PlaceBills()
+    {
+        MapBills = [];
+        var billCount = RouteMarks.Count(mark => HuntMarks.RankOf(mark.MarkId) != HuntRank.Minion);
+        foreach (var territoryId in HuntZones)
+        {
+            var zoneMarks = RouteMarks.Where(mark => mark.TerritoryId == territoryId).ToList();
+            var markers = zoneMarks.Select(mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z)).OfType<Vector2>().ToList();
+            var bills = zoneMarks.Where(mark => HuntMarks.RankOf(mark.MarkId) != HuntRank.Minion).ToList();
+            var (placed, _) = HuntBills.PlaceOnMap(bills, markers, mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z));
+            MapBills[territoryId] = placed;
+        }
+
+        AllBillsOnMap = MapBills.Values.Sum(placed => placed.Count) == billCount;
     }
 
     private static string ZoneName(uint territoryId) =>
         ZoneVisitNames.Name(territoryId, null);
 
+    private string FirstTabLabel => IsHuntTrain ? IsTrainHunt ? TrainTabLabel : SRankTabLabel : IsRun ? RunTabLabel : EncounterTabLabel;
+
     private void DrawHuntTrainTab(Encounter encounter)
     {
-        ScrollCanvas.Block(() => DrawHuntTrainSummary(encounter));
-        DrawConductors();
-        if (IsTrainHunt)
-        {
+        if (DrawConductors())
             PanelText.SectionBreak();
-            ScrollCanvas.Block(DrawHuntRoute);
-        }
 
+        HuntBills.Draw(RouteMarks.Where(mark => HuntMarks.RankOf(mark.MarkId) != HuntRank.Minion).ToList(), TrainBillScale);
+        if (!IsTrainHunt)
+            return;
+
+        PanelText.SectionBreak();
+        ScrollCanvas.Block(DrawHuntRoute);
+    }
+
+    private void DrawHuntPlayersTab(Encounter encounter)
+    {
+        ScrollCanvas.Block(() => DrawHuntTrainSummary(encounter));
         if (Participants.Count == 0)
             return;
 
@@ -622,28 +696,97 @@ public class EncounterPageComponent
 
     private bool IsTrainHunt => HuntNames.IsTrain(OpenedEncounter?.HuntLabel);
 
-    private void DrawConductors()
+    private bool DrawConductors()
     {
-        var conductors = Participants.Where(IsConductor).OrderBy(participant => participant.MarkerIds.Contains((uint)EncounterMarker.MainConductor) ? 0 : 1).ToList();
+        var conductors = Participants.Where(IsConductor).ToList();
         if (conductors.Count == 0)
+            return false;
+
+        var marker = conductors.Count == 1 ? EncounterMarker.Conductor : EncounterMarker.CoConductor;
+        var tag = ServiceContext.TagService.GetDefaultTag(TagType.Marker, (uint)marker);
+        var gap = ConductorNameGap * ImGuiHelpers.GlobalScale;
+        var start = ImGui.GetCursorPosX();
+        var pillWidth = tag == null ? 0f : TagPill.Width(tag, PillSize.Large);
+        float namesWidth;
+        using (Plugin.Fonts.Heading.Push())
+            namesWidth = conductors.Sum(conductor => gap + ConductorNameWidth(conductor));
+
+        ImGui.SetCursorPosX(start + Math.Max(0f, (ScrollCanvas.VisibleWidth() - start - pillWidth - namesWidth) / 2f));
+        var top = ImGui.GetCursorPosY();
+        var rowHeight = 0f;
+        if (tag != null)
+        {
+            TagPill.DrawStatic(tag, PillSize.Large);
+            rowHeight = ImGui.GetItemRectSize().Y;
+        }
+
+        using var font = Plugin.Fonts.Heading.Push();
+        rowHeight = Math.Max(rowHeight, ImGui.GetTextLineHeight());
+        foreach (var (conductor, index) in conductors.Select((conductor, index) => (conductor, index)))
+        {
+            if (tag != null || index > 0)
+                ImGui.SameLine(0f, gap);
+            ImGui.SetCursorPosY(top);
+            DrawConductorName(conductor, rowHeight);
+        }
+
+        return true;
+    }
+
+    private static float ConductorNameWidth(Participant conductor)
+    {
+        var lineHeight = ImGui.GetTextLineHeight();
+        var iconsWidth = conductor.Player is { } player ? ListIconStrip.Width(player.ListIcons.Count, lineHeight) : 0f;
+        var iconsGap = iconsWidth > 0f ? ImGui.GetStyle().ItemSpacing.X : 0f;
+        return iconsWidth + iconsGap + ImGui.CalcTextSize(conductor.Name).X;
+    }
+
+    private void DrawConductorName(Participant conductor, float rowHeight)
+    {
+        ImGui.BeginGroup();
+        var color = conductor.Player?.PlayerListNameColor ?? ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
+        if (conductor.Player is { } player && ListIconStrip.Draw(player.ListIcons, color, rowHeight, ImGui.GetTextLineHeight()))
+            ImGui.SameLine();
+
+        var min = ImGui.GetCursorScreenPos();
+        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, TextCentering.TopForCentredCapitals(rowHeight)), ImGui.GetColorU32(color), conductor.Name);
+        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(conductor.Name).X, rowHeight));
+        ImGui.EndGroup();
+        if (!ImGui.IsItemHovered())
             return;
 
-        PanelText.SectionBreak();
-        ParticipantList.Draw(ConductorListId, conductors, false, OpenPlayer, OpenParticipantMenu, heading: conductors.Count == 1 ? ConductorHeading : ConductorsHeading);
+        ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        if (ImGui.IsItemClicked())
+            OpenPlayer(conductor.PlayerId);
     }
 
     private static bool IsConductor(Participant participant) =>
-        participant.MarkerIds.Contains((uint)EncounterMarker.MainConductor) || participant.MarkerIds.Contains((uint)EncounterMarker.Conductor);
+        participant.MarkerIds.Contains((uint)EncounterMarker.CoConductor) || participant.MarkerIds.Contains((uint)EncounterMarker.Conductor);
 
     private void DrawHuntRoute()
     {
-        PanelText.Heading(RouteHeading);
-        foreach (var (mark, index) in RouteMarks.Select((mark, index) => (mark, index + 1)))
-            LabelRow($"{index}. {HuntMarkTitle(mark)}", $"{HuntTrainPlaces.Describe(mark)}  {EncounterFormat.LocalTime(mark.Ended)}");
+        var layout = RowTable.LayOut(RouteColumns(), RouteMarks);
+        var start = ImGui.GetCursorPosX();
+        var tableWidth = layout.EndX - (RowTable.RowColumnGap * ImGuiHelpers.GlobalScale);
+        var left = start + Math.Max(0f, (ScrollCanvas.VisibleWidth() - start - tableWidth) / 2f);
+        ImGui.SetCursorPosX(left);
+        RowTable.DrawHeadings(layout);
+        foreach (var mark in RouteMarks)
+        {
+            ImGui.SetCursorPosX(left);
+            ImGui.Dummy(Vector2.Zero);
+            ImGui.SameLine();
+            RowTable.DrawCells(layout, mark, left);
+        }
     }
 
-    private static string HuntMarkTitle(HuntTrainMark mark) =>
-        HuntMarks.RankOf(mark.MarkId) is { } rank ? $"{HuntMarks.Name(mark.MarkId)} ({rank})" : HuntMarks.Name(mark.MarkId);
+    private static List<RowTable.RowColumn<HuntTrainMark>> RouteColumns() =>
+    [
+        RowTable.TextColumn<HuntTrainMark>(RouteDateHeading, mark => EncounterFormat.LocalTime(mark.Ended)),
+        new(RouteHuntHeading, HuntTrainLabel.MarkWidth, HuntTrainLabel.MarkPill),
+        RowTable.TextColumn<HuntTrainMark>(RouteLocationHeading, HuntTrainPlaces.Zone),
+        RowTable.TextColumn<HuntTrainMark>(RouteCoordinatesHeading, HuntTrainPlaces.Coordinates),
+    ];
 
     private static void LabelRow(string label, string value, Vector4? color = null) => PanelText.LabelValue(label, value, color);
 

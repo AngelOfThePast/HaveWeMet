@@ -214,7 +214,7 @@ public static class DefaultTagCatalog
         EncounterMarker.TopAssistant => MarkerTag(marker, "Top Assistant", "Most assists in the match.", FontAwesomeIcon.Handshake, MatchAwardColor),
         EncounterMarker.ObjectiveLeader => MarkerTag(marker, "Objective Leader", "Best at the map's objective on their team, such as time on the crystal or occupations.", FontAwesomeIcon.Flag, TeamAwardColor),
         EncounterMarker.Soup => MarkerTag(marker, "Soup", "Joined the Baldesion Arsenal by felling Tristitia, weakening Absolute Virtue.", FontAwesomeIcon.MugHot, SoupColor),
-        EncounterMarker.MainConductor => MarkerTag(marker, "Main Conductor", "Shouted the most mark locations on this hunt train.", FontAwesomeIcon.Bullhorn, MatchAwardColor),
+        EncounterMarker.CoConductor => MarkerTag(marker, "Co-conductor", "Shared shouting mark locations with other conductors on this hunt train.", FontAwesomeIcon.Bullhorn, TeamAwardColor),
         EncounterMarker.Conductor => MarkerTag(marker, "Conductor", "Shouted mark locations on this hunt train.", FontAwesomeIcon.Bullhorn, TeamAwardColor),
         _ => null,
     };

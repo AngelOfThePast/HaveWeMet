@@ -40,7 +40,7 @@ public static class HuntTrainSaver
             return;
 
         var riders = Hunters(run, marks).Select(player => ToRider(player, run, location, ended)).ToList();
-        AddConductors(riders, shouters, location, ended);
+        AddConductors(riders, shouters, run, location, ended);
         var train = new HuntTrainRecord(
             territoryId,
             started,
@@ -111,13 +111,19 @@ public static class HuntTrainSaver
         return new RiderEntry(player, seen.ClassJob, seen.Level, [], run.WasInParty(seen.ContentId));
     }
 
-    private static void AddConductors(List<RiderEntry> riders, List<Shouter> shouters, LocationData location, long ended)
+    private static void AddConductors(List<RiderEntry> riders, List<Shouter> shouters, HuntTrainRun run, LocationData location, long ended)
     {
         var conductors = shouters.Where(shouter => shouter.Count >= ConductorShoutCount).ToList();
-        foreach (var (shouter, index) in conductors.Select((shouter, index) => (shouter, index)))
+        var marker = conductors.Count == 1 ? EncounterMarker.Conductor : EncounterMarker.CoConductor;
+        foreach (var shouter in conductors)
         {
-            var marker = index == 0 ? EncounterMarker.MainConductor : EncounterMarker.Conductor;
             var rider = riders.FirstOrDefault(entry => entry.Player.Name == shouter.Name && entry.Player.WorldId == shouter.WorldId);
+            if (rider == null && run.SeenRiders.Values.FirstOrDefault(seen => seen.Name == shouter.Name && seen.HomeWorld == shouter.WorldId) is { } seenConductor)
+            {
+                rider = ToRider(seenConductor, run, location, ended);
+                riders.Add(rider);
+            }
+
             if (rider == null)
             {
                 var player = ServiceContext.PlayerDataService.GetPlayer(shouter.Name, shouter.WorldId) is { } known

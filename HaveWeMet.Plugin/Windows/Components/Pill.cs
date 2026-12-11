@@ -22,6 +22,7 @@ public enum PillSize
 {
     Normal,
     Heading,
+    Large,
 }
 
 public static class Pill
@@ -32,6 +33,7 @@ public static class Pill
     private const float PairedIconGap = 6f;
     private const float ExtraHeight = 10f;
     private const float HeadingScale = 2f;
+    private const float LargeScale = 1.7f;
 
     public static float Height => ImGui.GetFrameHeight() + (ExtraHeight * ImGuiHelpers.GlobalScale);
     private const float IconGap = 2f;
@@ -164,11 +166,19 @@ public static class Pill
         return ImGui.CalcTextSize(label);
     }
 
-    private static IDisposable? PushLabelFont(PillSize pillSize) =>
-        pillSize == PillSize.Heading ? Plugin.Fonts.Heading.Push() : null;
+    private static IDisposable? PushLabelFont(PillSize pillSize) => pillSize switch
+    {
+        PillSize.Heading => Plugin.Fonts.Heading.Push(),
+        PillSize.Large => Plugin.Fonts.LargePill.Push(),
+        _ => null,
+    };
 
-    private static float ScaleOf(PillSize pillSize) =>
-        pillSize == PillSize.Heading ? HeadingScale : 1f;
+    private static float ScaleOf(PillSize pillSize) => pillSize switch
+    {
+        PillSize.Heading => HeadingScale,
+        PillSize.Large => LargeScale,
+        _ => 1f,
+    };
 
     private static void DrawActionIcon(ImDrawListPtr drawList, FontAwesomeIcon icon, Vector2 center, float height, Vector4 textColor, bool isHovered)
     {

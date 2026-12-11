@@ -26,5 +26,5 @@ public enum EncounterMarker : uint
     Soup = 22,
     PartyFinderLeader = 23,
     Conductor = 24,
-    MainConductor = 25,
+    CoConductor = 25,
 }

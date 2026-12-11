@@ -8,6 +8,7 @@ namespace HaveWeMet.Windows;
 public sealed class PluginFonts : IDisposable
 {
     private const float HeadingSizeMultiplier = 2f;
+    private const float LargePillSizeMultiplier = 1.7f;
     private const float RowTextSizeMultiplier = 1.2f;
     private const float PlayerListSizeMultiplier = 1.5f;
     private const float BannerTitleSizeMultiplier = 3f;
@@ -16,24 +17,28 @@ public sealed class PluginFonts : IDisposable
     public const float PartyFinderPageSizeMultiplier = 1.4f;
 
     public IFontHandle Heading { get; }
+    public IFontHandle LargePill { get; }
     public IFontHandle RowText { get; }
     public IFontHandle PlayerList { get; }
     public IFontHandle Banner { get; }
     public IFontHandle BannerTitle { get; }
     public IFontHandle TieTitle { get; }
     public IFontHandle DrawBanner { get; }
+    public IFontHandle BillText { get; }
     public PartyFinderFonts PartyFinderBox { get; }
     public PartyFinderFonts PartyFinderPage { get; }
 
     public PluginFonts(IUiBuilder uiBuilder)
     {
         Heading = DefaultFontAt(uiBuilder, HeadingSizeMultiplier);
+        LargePill = DefaultFontAt(uiBuilder, LargePillSizeMultiplier);
         RowText = DefaultFontAt(uiBuilder, RowTextSizeMultiplier);
         PlayerList = DefaultFontAt(uiBuilder, PlayerListSizeMultiplier);
         Banner = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.TrumpGothic68));
         BannerTitle = DefaultFontAt(uiBuilder, BannerTitleSizeMultiplier);
         TieTitle = DefaultFontAt(uiBuilder, TieTitleSizeMultiplier);
         DrawBanner = uiBuilder.FontAtlas.NewGameFontHandle(ScaledGameFont(GameFontFamilyAndSize.TrumpGothic68, DrawBannerSizeMultiplier));
+        BillText = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.Jupiter20));
         PartyFinderBox = PartyFinderFonts.Create(uiBuilder, 1f);
         PartyFinderPage = PartyFinderFonts.Create(uiBuilder, PartyFinderPageSizeMultiplier);
     }
@@ -45,12 +50,14 @@ public sealed class PluginFonts : IDisposable
     public void Dispose()
     {
         Heading.Dispose();
+        LargePill.Dispose();
         RowText.Dispose();
         PlayerList.Dispose();
         Banner.Dispose();
         BannerTitle.Dispose();
         TieTitle.Dispose();
         DrawBanner.Dispose();
+        BillText.Dispose();
         PartyFinderBox.Dispose();
         PartyFinderPage.Dispose();
     }
