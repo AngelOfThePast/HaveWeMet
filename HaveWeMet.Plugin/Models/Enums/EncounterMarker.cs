@@ -27,4 +27,10 @@ public enum EncounterMarker : uint
     PartyFinderLeader = 23,
     Conductor = 24,
     CoConductor = 25,
+    RaidLead = 26,
+    ShotCaller = 27,
+    TerribleShotCaller = 28,
+    PreviousRaidLead = 29,
+    PreviousShotCaller = 30,
+    PreviousTerribleShotCaller = 31,
 }

@@ -7,4 +7,5 @@ public enum EncounterFilter
     HighEndEncounters,
     ByDutyType,
     SoloEncounters,
+    HuntEncounters,
 }

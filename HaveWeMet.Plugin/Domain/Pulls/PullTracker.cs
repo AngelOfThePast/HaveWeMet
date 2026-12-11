@@ -1,0 +1,76 @@
+using System;
+using System.Linq;
+using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Types;
+using HaveWeMet.Data;
+using HaveWeMet.Infrastructure;
+using HaveWeMet.Models;
+
+namespace HaveWeMet.Domain;
+
+public static class PullTracker
+{
+    private const int TenthsPerWhole = 1000;
+    private const byte EnemySubKind = 5;
+
+    private static long PullStartedAt;
+    private static long LastInCombatAt;
+    private static uint BossNameId;
+    private static int BossHpTenths;
+
+    public static void Watch()
+    {
+        if (!IsHighEndDuty())
+        {
+            Forget();
+            return;
+        }
+
+        if (!Plugin.ConditionHandler[ConditionFlag.InCombat])
+            return;
+
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        if (PullStartedAt == 0)
+            PullStartedAt = now;
+
+        LastInCombatAt = now;
+        WatchBoss();
+    }
+
+    public static void EndPull(bool cleared)
+    {
+        if (PullStartedAt == 0 || LastInCombatAt <= PullStartedAt || ServiceContext.EncounterService.CurrentEncounter is not { } encounter)
+        {
+            Forget();
+            return;
+        }
+
+        var pull = new LongestPull((encounter.Wipes ?? 0) + 1, LastInCombatAt - PullStartedAt, BossNameId, cleared ? 0 : BossHpTenths);
+        Plugin.PluginLog.Information($"[Pulls] Pull {pull.Number} {(cleared ? "cleared" : "wiped")} after {TimeSpan.FromMilliseconds(pull.Milliseconds):m\\:ss} on boss {pull.BossNameId} at {pull.HpTenths / 10f:0.0}%.");
+        RepositoryContext.EncounterRepository.KeepLongestPull(encounter.Id, pull);
+        Forget();
+    }
+
+    private static void WatchBoss()
+    {
+        var boss = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(npc => npc.SubKind == EnemySubKind && npc.IsTargetable && npc.MaxHp > 0 && npc.CurrentHp > 0)
+            .MaxBy(npc => npc.MaxHp);
+        if (boss == null)
+            return;
+
+        BossNameId = boss.NameId;
+        BossHpTenths = (int)Math.Ceiling((double)boss.CurrentHp * TenthsPerWhole / boss.MaxHp);
+    }
+
+    private static bool IsHighEndDuty() =>
+        Sheets.Locations.TryGetValue((uint)Plugin.ClientStateHandler.TerritoryType, out var location) && location.LocationType == LocationType.HighEndContent;
+
+    private static void Forget()
+    {
+        PullStartedAt = 0;
+        LastInCombatAt = 0;
+        BossNameId = 0;
+        BossHpTenths = 0;
+    }
+}

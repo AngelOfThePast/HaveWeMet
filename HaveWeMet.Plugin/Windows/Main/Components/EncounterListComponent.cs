@@ -29,7 +29,7 @@ public class EncounterListComponent : ViewComponent
         public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
     }
 
-    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded);
+    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded, bool ShowsHunts);
 
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
@@ -187,7 +187,7 @@ public class EncounterListComponent : ViewComponent
             return;
 
         AppliedQuery = query;
-        FilterCategories = AllItems.Where(item => item.HasPlayers).Select(item => item.Category).Distinct().Order().ToList();
+        FilterCategories = ListedItems().Where(item => item.HasPlayers).Select(item => item.Category).Distinct().Order().ToList();
         var category = SelectedCategory();
         var matches = CandidateItems(query.Filter).Where(item => MatchesFilter(item, query.Filter, category) && MatchesSearch(item, query.Search, query.SearchType));
         VisibleItems = Sort(matches, query.SortOrder).ToList();
@@ -195,12 +195,17 @@ public class EncounterListComponent : ViewComponent
 
     private IEnumerable<EncounterListItem> CandidateItems(EncounterFilter filter)
     {
+        if (filter == EncounterFilter.HuntEncounters)
+            return AllItems.Where(item => item.IsHuntTrain);
         if (filter == EncounterFilter.ByDutyType)
-            return AllItems;
+            return ListedItems();
 
         var excluded = Config.ExcludedDutyCategories.ToHashSet();
-        return AllItems.Where(item => !excluded.Contains(item.Category));
+        return ListedItems().Where(item => !excluded.Contains(item.Category));
     }
+
+    private IEnumerable<EncounterListItem> ListedItems() =>
+        Config.ShowHuntsInEncounters ? AllItems : AllItems.Where(item => !item.IsHuntTrain);
 
     private ListQuery CurrentQuery() => new(
         ActiveFilter(),
@@ -208,7 +213,8 @@ public class EncounterListComponent : ViewComponent
         ActiveSearch(),
         Config.EncounterSearchType,
         Config.EncounterSortOrder,
-        string.Join(',', Config.ExcludedDutyCategories));
+        string.Join(',', Config.ExcludedDutyCategories),
+        Config.ShowHuntsInEncounters);
 
     private static IEnumerable<EncounterListItem> Sort(IEnumerable<EncounterListItem> items, EncounterSortOrder sortOrder) => sortOrder switch
     {

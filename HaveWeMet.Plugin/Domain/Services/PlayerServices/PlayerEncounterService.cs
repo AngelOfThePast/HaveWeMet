@@ -189,13 +189,21 @@ public class PlayerEncounterService
 
     private static readonly uint[] RaidOnlyMarkers = [(uint)EncounterMarker.Soup];
 
-    public static List<uint> VisitMarkers(IEnumerable<uint> markerIds) =>
-        markerIds.Where(markerId => !RaidOnlyMarkers.Contains(markerId)).ToList();
+    public static List<uint> VisitMarkers(IEnumerable<uint> markerIds, uint territoryId = 0) =>
+        markerIds.Where(markerId => !RaidOnlyMarkers.Contains(markerId) && !(markerId == (uint)EncounterMarker.RaidLead && DutyCategories.IsFieldOpVisit(territoryId))).ToList();
 
-    public static IReadOnlyList<uint> RaidMarkers(EncounterEvent raid, int playerId) =>
-        FieldOpRaids.IsBaldesionArsenal(raid) && RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, raid.EncounterId) is { } playerEncounter && HasMarker(playerEncounter, EncounterMarker.Soup)
-            ? [(uint)EncounterMarker.Soup]
-            : [];
+    public static IReadOnlyList<uint> RaidMarkers(EncounterEvent raid, int playerId)
+    {
+        if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, raid.EncounterId) is not { } playerEncounter)
+            return [];
+
+        var markers = new List<uint>();
+        if (FieldOpRaids.IsBaldesionArsenal(raid) && HasMarker(playerEncounter, EncounterMarker.Soup))
+            markers.Add((uint)EncounterMarker.Soup);
+        if (HasMarker(playerEncounter, EncounterMarker.RaidLead))
+            markers.Add((uint)EncounterMarker.RaidLead);
+        return markers;
+    }
 
     public static void MarkFirstToLeave(int encounterId)
     {
@@ -225,7 +233,8 @@ public class PlayerEncounterService
                 RemoveMarker(other, marker);
         }
 
-        AddMarker(target, marker);
+        var exclusive = LeadMarkers.ExclusiveWith(marker).Select(other => (uint)other).ToHashSet();
+        RepositoryContext.PlayerEncounterRepository.SetMarkers(target.Id, target.MarkerIds.Where(markerId => !exclusive.Contains(markerId)).Append((uint)marker));
     }
 
     private static bool IsOnePerEncounter(EncounterMarker marker) => marker == EncounterMarker.FirstToLeave;
