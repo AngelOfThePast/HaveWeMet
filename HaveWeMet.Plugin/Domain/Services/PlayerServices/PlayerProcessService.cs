@@ -106,6 +106,7 @@ public class PlayerProcessService
             var visit = ZoneVisitPlaces.Read(you?.Position ?? default, ServiceContext.EncounterService.LastPlace);
             var circle = visit == null ? null : SocialCircle.Read(you);
             ServiceContext.FieldOpService.WatchBosses();
+            PullTracker.Watch();
             Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, visit, circle));
         }
         catch (Exception ex)

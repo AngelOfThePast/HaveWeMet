@@ -138,6 +138,10 @@ public class PluginConfig : IPluginConfig
 
     public HuntTracking TrackHunts { get; set; } = HuntTracking.Both;
 
+    public bool ShowHuntsInEncounters { get; set; }
+
+    public bool ShowFatesInEncounters { get; set; }
+
 
     public bool TrackPassersby { get; set; }
 

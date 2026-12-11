@@ -220,6 +220,13 @@ public class LocationComponent : ConfigViewComponent
             SaveTracking();
         }
 
+        var showHunts = Config.ShowHuntsInEncounters;
+        if (Helper.Checkbox(SettingHelp.ShowInEncountersLabel, "Hunts", ref showHunts, true, SettingHelp.ShowHuntsInEncountersHelp))
+        {
+            Config.ShowHuntsInEncounters = showHunts;
+            SaveTracking();
+        }
+
         HuntGroups.Draw(groupOptions, Config.HuntDefaultGroupIds, GroupSource.HuntDefault, DefaultGroupsHelp, SaveTracking);
     }
 
@@ -229,6 +236,13 @@ public class LocationComponent : ConfigViewComponent
         if (Helper.DrawEnumPillRow(SettingHelp.HuntEncountersLabel, ref fateEncounters, ActivityEncounterChoices, SettingHelp.FateEncountersHelp))
         {
             Config.FateEncounters = fateEncounters;
+            SaveTracking();
+        }
+
+        var showFates = Config.ShowFatesInEncounters;
+        if (Helper.Checkbox(SettingHelp.ShowInEncountersLabel, "Fates", ref showFates, true, SettingHelp.ShowFatesInEncountersHelp))
+        {
+            Config.ShowFatesInEncounters = showFates;
             SaveTracking();
         }
 

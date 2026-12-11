@@ -216,6 +216,12 @@ public static class DefaultTagCatalog
         EncounterMarker.Soup => MarkerTag(marker, "Soup", "Joined the Baldesion Arsenal by felling Tristitia, weakening Absolute Virtue.", FontAwesomeIcon.MugHot, SoupColor),
         EncounterMarker.CoConductor => MarkerTag(marker, "Co-conductor", "Shared shouting mark locations with other conductors on this hunt train.", FontAwesomeIcon.Bullhorn, TeamAwardColor),
         EncounterMarker.Conductor => MarkerTag(marker, "Conductor", "Shouted mark locations on this hunt train.", FontAwesomeIcon.Bullhorn, TeamAwardColor),
+        EncounterMarker.RaidLead => MarkerTag(marker, "Raid Lead", "Led the raid, calling the strategies and keeping everyone together.", FontAwesomeIcon.Crown, MatchAwardColor),
+        EncounterMarker.ShotCaller => MarkerTag(marker, "Shot Caller", "Called the shots for the team in this match.", FontAwesomeIcon.Headset, TeamAwardColor),
+        EncounterMarker.TerribleShotCaller => MarkerTag(marker, "Terrible Shot Caller", "Called the shots for the team in this match, and called them badly.", FontAwesomeIcon.CommentSlash, FirstToLeaveColor),
+        EncounterMarker.PreviousRaidLead => MarkerTag(marker, "Previous Raid Lead", "Has been a Raid Lead for you in this content before.", FontAwesomeIcon.Crown, MatchAwardColor),
+        EncounterMarker.PreviousShotCaller => MarkerTag(marker, "Previous Shot Caller", "Has been a Shot Caller for you in this content before.", FontAwesomeIcon.Headset, TeamAwardColor),
+        EncounterMarker.PreviousTerribleShotCaller => MarkerTag(marker, "Previous Terrible Shot Caller", "Has been a Terrible Shot Caller for you in this content before.", FontAwesomeIcon.CommentSlash, FirstToLeaveColor),
         _ => null,
     };
 

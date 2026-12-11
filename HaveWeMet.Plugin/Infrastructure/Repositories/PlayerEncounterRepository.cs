@@ -289,6 +289,34 @@ public class PlayerEncounterRepository : BaseRepository
 
     private static int? MiscAt(IReadOnlyList<int?> misc, int index) => index < misc.Count ? misc[index] : null;
 
+    public List<(int PlayerId, List<uint> MarkerIds)> GetMarkersBefore(List<int> playerIds, uint territoryId, long before)
+    {
+        if (playerIds.Count == 0)
+            return [];
+
+        try
+        {
+            const string sql = @"SELECT player_encounters.player_id AS PlayerId, player_encounters.marker_ids AS MarkerIds
+                                 FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
+                                 WHERE player_encounters.player_id IN @player_ids AND encounters.territory_type_id = @territory_id AND encounters.created < @before AND player_encounters.marker_ids <> ''";
+            return Connection.Query<MarkerRow>(sql, new { player_ids = playerIds, territory_id = territoryId, before })
+                .Select(row => (row.PlayerId, IdListFormat.Parse(row.MarkerIds)))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get earlier markers.");
+            return [];
+        }
+    }
+
+    private sealed class MarkerRow
+    {
+        public int PlayerId { get; set; }
+
+        public string MarkerIds { get; set; } = string.Empty;
+    }
+
     public bool SetMarkers(int id, IEnumerable<uint> markerIds)
     {
         try

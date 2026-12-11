@@ -157,6 +157,45 @@ public class EncounterRepository : BaseRepository
         }
     }
 
+    public void KeepLongestPull(int id, LongestPull pull)
+    {
+        try
+        {
+            const string sql = @"UPDATE encounters SET longest_pull_number = @number, longest_pull_ms = @ms, longest_pull_boss = @boss, longest_pull_hp = @hp
+                                 WHERE id = @id AND (longest_pull_ms IS NULL OR longest_pull_ms < @ms)";
+            Connection.Execute(sql, new { id, number = pull.Number, ms = pull.Milliseconds, boss = (long)pull.BossNameId, hp = pull.HpTenths });
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to save the longest pull for encounter {id}.");
+        }
+    }
+
+    public LongestPull? GetLongestPull(int id)
+    {
+        try
+        {
+            const string sql = "SELECT longest_pull_number AS Number, longest_pull_ms AS Milliseconds, longest_pull_boss AS BossNameId, longest_pull_hp AS HpTenths FROM encounters WHERE id = @id AND longest_pull_ms IS NOT NULL";
+            return Connection.Query<PullRow>(sql, new { id }).Select(row => new LongestPull(row.Number, row.Milliseconds, (uint)row.BossNameId, row.HpTenths)).FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to get the longest pull for encounter {id}.");
+            return null;
+        }
+    }
+
+    private sealed class PullRow
+    {
+        public int? Number { get; set; }
+
+        public long Milliseconds { get; set; }
+
+        public long BossNameId { get; set; }
+
+        public int HpTenths { get; set; }
+    }
+
     public List<int> GetEmptyZoneVisitIds()
     {
         try

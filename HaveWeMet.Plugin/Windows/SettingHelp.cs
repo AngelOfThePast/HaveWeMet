@@ -157,6 +157,9 @@ public static class SettingHelp
     public const string PartyFinderButtonLabel = "Add button to Party Finder";
     public const string TrackHuntsLabel = "Track Hunts";
     public const string HuntEncountersLabel = "Encounters";
+    public const string ShowInEncountersLabel = "Show in Encounters";
+    public const string ShowHuntsInEncountersHelp = "List hunt trains and S ranks in the Encounters list. Pick Hunts in the list's filter to see them either way.";
+    public const string ShowFatesInEncountersHelp = "List FATEs in the Encounters list. FATEs aren't saved yet, this is coming later.";
     public const string FateEncountersHelp = "Who FATEs save. None: FATEs aren't tracked. Party: only people in your party. Known Players: your party and people you've met before. All: everyone at the FATE. FATEs aren't saved yet, this is coming later.";
     public const string OverworldZonesLabel = "Zones";
     public const string OverworldZonesHelp = "Where passersby are saved. All Zones: everywhere. All but Cities: everywhere except cities and their inns, where most people idle. Housing wards only: only housing wards and the houses in them, for people who mainly want RP events.";

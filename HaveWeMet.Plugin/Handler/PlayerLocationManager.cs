@@ -106,6 +106,7 @@ public class PlayerLocationManager
             return;
         }
 
+        SafeAction.Run(() => PullTracker.EndPull(true), "Failed to record the clearing pull.");
         ServiceContext.EncounterService.CompleteCurrentEncounter();
         ServiceContext.DeepDungeonService.CompleteSet();
     }
@@ -115,6 +116,7 @@ public class PlayerLocationManager
         if (IsReplayPlaying())
             return;
 
+        SafeAction.Run(() => PullTracker.EndPull(false), "Failed to record the wiped pull.");
         SafeAction.Run(ServiceContext.EncounterService.RecordWipe, "Failed to record duty wipe.");
         SafeAction.Run(ServiceContext.DeepDungeonService.RecordWipe, "Failed to record a floor set wipe.");
     }

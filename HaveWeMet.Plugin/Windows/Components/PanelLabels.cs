@@ -14,7 +14,7 @@ public static class PanelLabels
     public const string TimeAgo = "Ago";
     public const string Class = "Class";
     public const string Result = "Result";
-    public const string Wipes = "Wipes";
+    public const string Pulls = "Pulls";
     public const string Deaths = "Deaths";
     public const string YourDeaths = "Your Deaths";
     public const string Character = "Character";
@@ -41,4 +41,6 @@ public static class PanelLabels
     public static string YourJobs(int count) => count == 1 ? "Your Job" : "Your Jobs";
 
     public static string Players(int count) => $"Players ({count})";
+
+    public static string Hunters(int count) => $"Hunters ({count})";
 }

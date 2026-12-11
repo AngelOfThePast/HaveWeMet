@@ -92,6 +92,8 @@ public class EncounterPageComponent
     private const string VisitPlayersTabLabel = "Players";
     private const string MapInfoTabLabel = "Map Info";
     private const string TrainTabLabel = "Train";
+    private const string LongestPullLabel = "Longest Pull";
+    private const string HuntersTabLabel = "Hunters";
     private const string SRankTabLabel = "S Rank";
     private const float ConductorNameGap = 20f;
     private const float TrainBillScale = 0.9f;
@@ -109,6 +111,7 @@ public class EncounterPageComponent
     private int HuntZoneIndex;
     private Dictionary<uint, List<HuntBills.MapBill>> MapBills = [];
     private bool AllBillsOnMap;
+    private LongestPull? Pull;
     private const string BackToSessionLabel = "Back to session";
     private const string BackToSessionTooltip = "Go back to the session this came from.";
     private const int SortPickerWidth = 150;
@@ -220,6 +223,7 @@ public class EncounterPageComponent
         OpenedEvent = null;
         OpenedEncounter = PlayerEncounterService.GetEncounter(encounterId);
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
+        Pull = IsHighEnd ? RepositoryContext.EncounterRepository.GetLongestPull(encounterId) : null;
         IsHuntTrain = OpenedEncounter?.IsHuntTrain == true;
         RouteMarks = IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetMarks(encounterId) : [];
         HuntZones = RouteMarks.Select(mark => mark.TerritoryId).Distinct().Where(ZoneVisitMap.CanDraw).ToList();
@@ -449,7 +453,7 @@ public class EncounterPageComponent
             tabs.Add(new PillTab(VisitPlayersTabLabel, DrawParticipants));
 
         if (IsHuntTrain && OpenedEvent == null && OpenedEncounter is { } hunt)
-            tabs.Add(new PillTab(VisitPlayersTabLabel, () => DrawHuntPlayersTab(hunt)));
+            tabs.Add(new PillTab(HuntersTabLabel, () => DrawHuntPlayersTab(hunt)));
 
         if (showsEvents)
             tabs.Add(new PillTab(IsRun ? FloorSetsTabLabel : EventsTabLabel, Events.Draw));
@@ -535,8 +539,9 @@ public class EncounterPageComponent
             : [];
 
     private List<Participant> LoadEventParticipants(EncounterEvent encounterEvent) =>
-        WithYouInParty(FieldOpEvents.Players(encounterEvent.Id)
-            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, PlayerEncounterService.RaidMarkers(encounterEvent, eventPlayer.PlayerId)) with { InParty = eventPlayer.InParty }));
+        WithPreviousMarkers(WithYouInParty(FieldOpEvents.Players(encounterEvent.Id)
+            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, PlayerEncounterService.RaidMarkers(encounterEvent, eventPlayer.PlayerId)) with { InParty = eventPlayer.InParty })),
+            IsRaidEvent(encounterEvent) ? LeadMarkers.RaidMarkers : []);
 
     private void ReloadParticipants()
     {
@@ -808,9 +813,25 @@ public class EncounterPageComponent
     }
 
     private List<Participant> LoadParticipants(int encounterId) =>
-        WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
-            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, PlayerEncounterService.VisitMarkers(playerEncounter.MarkerIds))
-                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty }));
+        WithPreviousMarkers(WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
+            .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, PlayerEncounterService.VisitMarkers(playerEncounter.MarkerIds, OpenedEncounter?.TerritoryTypeId ?? 0))
+                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty })),
+            OpenedEncounter == null ? [] : LeadMarkers.For(OpenedEncounter.TerritoryTypeId));
+
+    private static bool IsRaidEvent(EncounterEvent encounterEvent) => encounterEvent.Type == EncounterEventType.FieldOpRaid;
+
+    private List<Participant> WithPreviousMarkers(List<Participant> participants, EncounterMarker[] shown)
+    {
+        if (OpenedEncounter == null)
+            return participants;
+
+        var previous = LeadMarkers.PreviousMarkers(shown, OpenedEncounter.TerritoryTypeId, OpenedEncounter.Created, participants.Select(participant => participant.PlayerId));
+        return participants
+            .Select(participant => previous.TryGetValue(participant.PlayerId, out var markerIds) && markerIds.Count > 0
+                ? participant with { MarkerIds = participant.MarkerIds.Concat(markerIds).ToList() }
+                : participant)
+            .ToList();
+    }
 
     private void DrawSummary(Encounter encounter) => DrawDetails(encounter);
 
@@ -852,7 +873,28 @@ public class EncounterPageComponent
         DrawResult(encounter);
 
         if (encounter.Wipes is { } wipes && (IsHighEnd || wipes > 0))
-            LabelRow(PanelLabels.Wipes, wipes.ToString());
+            LabelRow(PanelLabels.Pulls, (wipes + (encounter.Cleared ? 1 : 0)).ToString(CultureInfo.CurrentCulture));
+        if (Pull is { } pull)
+            LabelRow(LongestPullLabel, DescribePull(pull));
+    }
+
+    private static string DescribePull(LongestPull pull)
+    {
+        var details = PullDetails(pull);
+        return pull.Number is { } number ? $"Pull {number} ({details})" : details;
+    }
+
+    private static string PullDetails(LongestPull pull)
+    {
+        var length = TimeSpan.FromMilliseconds(pull.Milliseconds).ToString(@"m\:ss", CultureInfo.CurrentCulture);
+        if (pull.BossNameId == 0)
+            return length;
+
+        var boss = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.BNpcName>().GetRowOrDefault(pull.BossNameId) is { } name
+            ? DefaultTagCatalog.CapitalizeFirst(name.Singular.ExtractText())
+            : string.Empty;
+        var hp = (pull.HpTenths / 10f).ToString("0.#", CultureInfo.CurrentCulture);
+        return boss.Length == 0 ? $"{length} - {hp}%" : $"{length} - {boss} {hp}%";
     }
 
     private void DrawYourTeam()
@@ -1219,7 +1261,8 @@ public class EncounterPageComponent
     {
         var marksParty = MarksParty();
         var players = marksParty ? PartyFirst(Participants) : Participants;
-        ParticipantList.Draw(ParticipantListId, players, ShowsDeaths, OpenPlayer, OpenParticipantMenu, marksParty: marksParty);
+        var heading = IsHuntTrain ? PanelLabels.Hunters(players.Count) : null;
+        ParticipantList.Draw(ParticipantListId, players, ShowsDeaths, OpenPlayer, OpenParticipantMenu, marksParty: marksParty, heading: heading);
     }
 
     private static List<Participant> PartyFirst(IEnumerable<Participant> participants) =>
@@ -1329,7 +1372,9 @@ public class EncounterPageComponent
         var markerIds = Participants.FirstOrDefault(participant => participant.PlayerId == MenuPlayerId).MarkerIds ?? [];
         foreach (var marker in markers)
         {
-            if (!GlassMenu.CheckItem(MarkerName(marker), markerIds.Contains((uint)marker)))
+            var clicked = GlassMenu.CheckItem(MarkerName(marker), markerIds.Contains((uint)marker));
+            ShowMarkerDescription(marker);
+            if (!clicked)
                 continue;
 
             PlayerEncounterService.ToggleMarker(OpenedEncounter.Id, MenuPlayerId, marker);
@@ -1340,9 +1385,19 @@ public class EncounterPageComponent
     private EncounterMarker[] AssignableMarkers()
     {
         if (OpenedEvent != null)
-            return FieldOpRaids.IsBaldesionArsenal(OpenedEvent) ? BaldesionArsenalMarkers : [];
+            return FieldOpRaids.IsBaldesionArsenal(OpenedEvent) ? [.. BaldesionArsenalMarkers, .. LeadMarkers.RaidMarkers] : IsRaidEvent(OpenedEvent) ? LeadMarkers.RaidMarkers : [];
 
-        return OpenedEncounter != null && DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId) ? PlayerMarkers : [];
+        if (OpenedEncounter == null)
+            return [];
+
+        var leadMarkers = LeadMarkers.For(OpenedEncounter.TerritoryTypeId);
+        return DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId) ? [.. PlayerMarkers, .. leadMarkers] : leadMarkers;
+    }
+
+    private static void ShowMarkerDescription(EncounterMarker marker)
+    {
+        if (ImGui.IsItemHovered() && ServiceContext.TagService.GetDefaultTag(TagType.Marker, (uint)marker)?.Description is { Length: > 0 } description)
+            ImGui.SetTooltip(description);
     }
 
     private static string MarkerName(EncounterMarker marker) =>

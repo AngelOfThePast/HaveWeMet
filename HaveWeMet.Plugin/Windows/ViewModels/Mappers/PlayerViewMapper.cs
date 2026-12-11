@@ -246,7 +246,7 @@ public static class PlayerViewMapper
                 LocationType = locationType,
                 CreatedAt = pEnc.Created,
                 IsHuntTrain = enc.IsHuntTrain,
-                MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds),
+                MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds, enc.TerritoryTypeId),
                 FloorReached = DeepDungeonRun.FloorReached(enc),
                 Pvp = PvpStats.MatchResult(enc, pEnc),
                 IsRanked = enc.IsRanked,
