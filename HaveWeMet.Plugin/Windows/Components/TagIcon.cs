@@ -21,6 +21,9 @@ public static class TagIcon
             case TagIconType.Region:
                 UldIcon.DrawRegion(iconId, min, size);
                 break;
+            case TagIconType.Area:
+                UldIcon.DrawArea(iconId, min, size);
+                break;
             case TagIconType.Uld:
                 UldIcon.Draw(iconId, min, size);
                 break;

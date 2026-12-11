@@ -62,7 +62,7 @@ public static class LoginSessions
         var territoryId = (uint)row.territory_type_id;
         var ended = row.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : row.ended;
         if (row.hunt_train != 0)
-            return new SessionEntry(row.id, row.created, ended, territoryId, HuntTrainLabel.Name, false, true);
+            return new SessionEntry(row.id, row.created, ended, territoryId, row.hunt_label ?? HuntTrainLabel.Name, false, true);
         if (row.zone_visit != 0)
             return new SessionEntry(row.id, row.created, ended, territoryId, ZoneVisitNames.Name(territoryId, row.ward), true, false, (uint?)row.world_id);
         if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())

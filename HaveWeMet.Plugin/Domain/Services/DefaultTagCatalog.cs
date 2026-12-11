@@ -19,6 +19,8 @@ public static class DefaultTagCatalog
     private const string LevelledDutyNameFormat = "Lvl.{0} - {1}";
     private const string GenericDutyTypeName = "Duty";
     private const string OtherDutiesName = "Other Duties";
+    private const string HuntDutyTypeName = "The Hunt";
+    public const uint HuntDutyTypeId = 1000;
     private const uint UnknownDutyTypeOrder = uint.MaxValue;
     private const uint FieldOpUiColor = 546;
     private const uint VariantCriterionUiColor = 538;
@@ -105,12 +107,14 @@ public static class DefaultTagCatalog
     }
 
     public static string DutyTypeName(uint dutyTypeId) =>
+        dutyTypeId == HuntDutyTypeId ? HuntDutyTypeName :
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId) is { } type ? NameOf(type) : OtherDutiesName;
 
     private static string NameOf(Lumina.Excel.Sheets.ContentType type) =>
         DutyTypeNames.GetValueOrDefault(type.RowId) ?? type.Name.ExtractText();
 
     public static uint DutyTypeIcon(uint dutyTypeId) =>
+        dutyTypeId == HuntDutyTypeId ? Windows.Components.HuntTrainLabel.HuntIconId :
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Icon ?? 0;
 
     public static Tag? Create(TagType type, uint gameId) => type switch
@@ -257,7 +261,8 @@ public static class DefaultTagCatalog
 
         var regionId = territory.PlaceNameRegion.RowId;
         var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
-        var emblem = RegionEmblems.Of(regionId);
+        var areaEmblem = RegionEmblems.OfArea(territoryId);
+        var emblem = areaEmblem ?? RegionEmblems.Of(regionId);
         return new Tag
         {
             Type = TagType.Area,
@@ -265,8 +270,8 @@ public static class DefaultTagCatalog
             GameId = territoryId,
             Name = name,
             Description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name),
-            IconType = emblem == null ? TagIconType.None : TagIconType.Region,
-            IconId = regionId,
+            IconType = areaEmblem != null ? TagIconType.Area : emblem == null ? TagIconType.None : TagIconType.Region,
+            IconId = areaEmblem != null ? territoryId : regionId,
             Color = Sheets.FindClosestUiColor(emblem?.Color ?? AreaColor).Id,
         };
     }

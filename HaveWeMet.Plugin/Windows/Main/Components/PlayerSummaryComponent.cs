@@ -143,7 +143,7 @@ public class PlayerSummaryComponent : ViewComponent
     private static void DrawClassBreakdown(PlayerView player)
     {
         ClassBreakdown.Draw(player.Encounters
-            .Where(encounter => !DutyCategories.IsFieldOpVisit(encounter.TerritoryTypeId))
+            .Where(encounter => !encounter.IsHuntTrain && !DutyCategories.IsFieldOpVisit(encounter.TerritoryTypeId))
             .Concat(player.FieldOpRaids)
             .SelectMany(encounter => encounter.AllJobIds)
             .Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));

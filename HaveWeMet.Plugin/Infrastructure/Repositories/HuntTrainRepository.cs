@@ -94,8 +94,8 @@ public class HuntTrainRepository : BaseRepository
 
     private int InsertEncounter(HuntTrainRecord train, IDbTransaction transaction)
     {
-        const string sql = @"INSERT INTO encounters (created, updated, territory_type_id, ended, your_jobs, your_content_id, hunt_train, session_started)
-                             VALUES (@created, @updated, @territory_type_id, @ended, @your_jobs, @your_content_id, 1, @session_started) RETURNING id";
+        const string sql = @"INSERT INTO encounters (created, updated, territory_type_id, ended, your_jobs, your_content_id, hunt_train, session_started, hunt_label)
+                             VALUES (@created, @updated, @territory_type_id, @ended, @your_jobs, @your_content_id, 1, @session_started, @hunt_label) RETURNING id";
         return Connection.ExecuteScalar<int>(sql, new
         {
             created = train.Started,
@@ -105,6 +105,7 @@ public class HuntTrainRepository : BaseRepository
             your_jobs = IdListFormat.Join(train.YourJobIds),
             your_content_id = (long)train.YourContentId,
             session_started = train.SessionStarted,
+            hunt_label = train.Label,
         }, transaction);
     }
 

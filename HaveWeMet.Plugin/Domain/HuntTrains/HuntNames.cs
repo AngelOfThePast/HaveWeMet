@@ -1,0 +1,39 @@
+using System.Collections.Generic;
+using System.Linq;
+using Lumina.Excel.Sheets;
+
+namespace HaveWeMet.Domain;
+
+public static class HuntNames
+{
+    public const string SRank = "S Rank";
+    public const string Train = "Hunt Train";
+    public const string Trains = "Hunt Trains";
+    public const string SRanks = "S Ranks";
+    private const string ComboTrain = "Combo Train";
+    private const string TrainSuffix = "Train";
+    private const string MarkJoiner = " and ";
+    private const string TrainFormat = "{0} Train";
+    private static readonly string[] Expansions = ["ARR", "HW", "SB", "ShB", "EW", "DT"];
+
+    public static bool IsTrain(string? label) => string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix) || label == Trains;
+
+    public static string SRankOf(IEnumerable<(uint MarkId, HuntRank Rank)> marks)
+    {
+        var names = marks.Where(mark => mark.Rank is HuntRank.S or HuntRank.SS).Select(mark => HuntMarks.Name(mark.MarkId)).Distinct().ToList();
+        return names.Count == 0 ? SRank : string.Join(MarkJoiner, names);
+    }
+
+    public static string TrainOf(IEnumerable<uint> markTerritoryIds)
+    {
+        var expansions = markTerritoryIds.Select(ExpansionOf).Distinct().ToList();
+        if (expansions.Count != 1)
+            return expansions.Count == 0 ? Train : ComboTrain;
+
+        var expansion = expansions[0];
+        return expansion < Expansions.Length ? string.Format(TrainFormat, Expansions[expansion]) : Train;
+    }
+
+    private static int ExpansionOf(uint territoryId) =>
+        (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.ExVersion.RowId ?? 0);
+}

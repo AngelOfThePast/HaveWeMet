@@ -97,6 +97,7 @@ public class PlayerEncounterService
             return playerEncounter.Id;
         }
 
+        var visitSpot = VisitSpot(encounter!, toadPlayer);
         playerEncounter = new PlayerEncounter
         {
             PlayerId = player.Id,
@@ -104,8 +105,9 @@ public class PlayerEncounterService
             JobId = toadPlayer.ClassJob,
             JobLvl = toadPlayer.Level,
             Deaths = encounter!.RecordsDeaths ? 0 : null,
-            X = VisitPosition(encounter, toadPlayer)?.X,
-            Z = VisitPosition(encounter, toadPlayer)?.Y,
+            X = visitSpot?.Position.X,
+            Z = visitSpot?.Position.Y,
+            MapId = visitSpot?.MapId,
         };
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
         PvpStats.SaveTier(encounter, player, playerEncounterId);
@@ -119,14 +121,15 @@ public class PlayerEncounterService
         return playerEncounterId;
     }
 
-    private static Vector2? VisitPosition(Encounter encounter, PlayerData toadPlayer)
+    private static (Vector2 Position, uint MapId)? VisitSpot(Encounter encounter, PlayerData toadPlayer)
     {
         if (!encounter.IsZoneVisit || toadPlayer.IsOutOfSight)
             return null;
 
-        return Plugin.ClientStateHandler.TerritoryType == encounter.TerritoryTypeId
-            ? new Vector2(toadPlayer.Position.X, toadPlayer.Position.Z)
-            : ServiceContext.EncounterService.VisitDoor;
+        if (Plugin.ClientStateHandler.TerritoryType == encounter.TerritoryTypeId)
+            return (new Vector2(toadPlayer.Position.X, toadPlayer.Position.Z), Plugin.ClientStateHandler.MapId);
+
+        return ServiceContext.EncounterService.VisitDoor is { } door ? (door, ServiceContext.EncounterService.VisitDoorMap) : null;
     }
 
     public static bool AlreadyMetThisEncounter(Player player) =>

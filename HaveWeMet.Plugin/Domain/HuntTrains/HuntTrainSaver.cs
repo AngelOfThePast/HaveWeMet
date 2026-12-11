@@ -14,12 +14,24 @@ public static class HuntTrainSaver
 
     private sealed record RiderEntry(Player Player, uint JobId, byte Level, List<uint> MarkerIds, bool InParty);
 
-    public static void Save(HuntTrainRun run, List<Shouter> shouters)
+    public static void SaveTrain(HuntTrainRun run, List<Shouter> shouters)
     {
-        if (run.MarkCount == 0)
-            return;
+        var marks = run.FoughtMarks.ToList();
+        if (marks.Count > 0 && Tracking is HuntTracking.ATrains or HuntTracking.Both)
+            SaveHunt(run, marks, shouters, HuntNames.TrainOf(marks.Select(mark => mark.TerritoryId)));
+    }
 
-        var marks = run.FoughtMarks;
+    public static void SaveSRank(HuntTrainRun run)
+    {
+        var marks = run.FoughtMarks.ToList();
+        if (marks.Count > 0 && Tracking is HuntTracking.SRanks or HuntTracking.Both)
+            SaveHunt(run, marks, [], HuntNames.SRankOf(marks.Select(mark => (mark.Info.MarkId, mark.Info.Rank))));
+    }
+
+    private static HuntTracking Tracking => ServiceContext.ConfigService.GetConfig().TrackHunts;
+
+    private static void SaveHunt(HuntTrainRun run, List<HuntMarkFought> marks, List<Shouter> shouters, string label)
+    {
         var started = marks.Min(mark => mark.Started);
         var ended = marks.Max(mark => mark.Ended);
         var territoryId = marks[0].TerritoryId;
@@ -27,7 +39,7 @@ public static class HuntTrainSaver
         if (location == null)
             return;
 
-        var riders = Hunters(run).Select(player => ToRider(player, run, location, ended)).ToList();
+        var riders = Hunters(run, marks).Select(player => ToRider(player, run, location, ended)).ToList();
         AddConductors(riders, shouters, location, ended);
         var train = new HuntTrainRecord(
             territoryId,
@@ -37,12 +49,13 @@ public static class HuntTrainSaver
             run.YourJobIds,
             riders.Select(rider => new HuntTrainRider(rider.Player.Id, rider.JobId, rider.Level, started, ended, rider.MarkerIds, rider.InParty)).ToList(),
             marks.Select(mark => new HuntTrainMark(mark.Info.MarkId, mark.TerritoryId, mark.Position.X, mark.Position.Z, mark.Started, mark.Ended)).ToList(),
-            run.SessionStarted);
+            run.SessionStarted,
+            label);
 
         var encounterId = RepositoryContext.HuntTrainRepository.CreateTrain(train);
         if (encounterId != 0)
             ReplaceVisitMeetings(train);
-        Plugin.PluginLog.Information($"[HuntTrain] Saved hunt train {encounterId}: {marks.Count} marks, {riders.Count} riders, {riders.Count(rider => rider.MarkerIds.Count > 0)} conductors.");
+        Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {riders.Count} riders, {riders.Count(rider => rider.MarkerIds.Count > 0)} conductors.");
     }
 
     private static void ReplaceVisitMeetings(HuntTrainRecord train)
@@ -66,20 +79,34 @@ public static class HuntTrainSaver
         Plugin.PluginLog.Information($"[HuntTrain] Replaced {meetings.Count} zone visit meetings with the train.");
     }
 
-    private static IEnumerable<PlayerData> Hunters(HuntTrainRun run)
+    private static IEnumerable<PlayerData> Hunters(HuntTrainRun run, List<HuntMarkFought> marks)
     {
-        var needed = System.Math.Min(HunterMarkCount, run.MarkCount);
+        var needed = marks.All(mark => mark.Info.IsSRankFamily) ? 1 : System.Math.Min(HunterMarkCount, marks.Count);
+        var admitted = ServiceContext.ConfigService.GetConfig().HuntEncounters;
         return run.SeenRiders.Values.Where(player =>
             player.ContentId != run.YourContentId &&
-            run.FoughtMarks.Count(mark => mark.RiderIds.Contains(player.ContentId)) >= needed);
+            marks.Count(mark => mark.RiderIds.Contains(player.ContentId)) >= needed &&
+            IsAdmitted(player, run, admitted));
     }
+
+    private static bool IsAdmitted(PlayerData player, HuntTrainRun run, ActivityEncounters admitted) => admitted switch
+    {
+        ActivityEncounters.All => true,
+        ActivityEncounters.KnownPlayers => run.WasInParty(player.ContentId) || IsKnown(player),
+        ActivityEncounters.Party => run.WasInParty(player.ContentId),
+        _ => false,
+    };
+
+    private static bool IsKnown(PlayerData player) =>
+        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) is { } known && TimesSeen.HasMet(known);
 
     private static RiderEntry ToRider(PlayerData seen, HuntTrainRun run, LocationData location, long ended)
     {
         var player = ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld) is { } known
             ? SeeAgain(known, seen, location, ended)
             : Create(seen.Name, seen.HomeWorld, seen.ContentId, location, ended, seen);
-        EncounterTallyService.RecordEventJob(player, seen.ClassJob, ended);
+        EncounterTallyService.RecordHunt(player, seen.ClassJob, ended);
+        AddToHuntGroups(player);
         ServiceContext.PlayerDataService.UpdatePlayer(player);
         return new RiderEntry(player, seen.ClassJob, seen.Level, [], run.WasInParty(seen.ContentId));
     }
@@ -97,6 +124,7 @@ public static class HuntTrainSaver
                     ? SeeAgain(known, null, location, ended)
                     : Create(shouter.Name, shouter.WorldId, 0, location, ended, null);
                 ServiceContext.PlayerDataService.UpdatePlayer(player);
+                AddToHuntGroups(player);
                 rider = new RiderEntry(player, 0, 0, [], false);
                 riders.Add(rider);
             }
@@ -136,8 +164,13 @@ public static class HuntTrainSaver
         };
 
         ServiceContext.PlayerDataService.AddPlayer(player);
-        var settings = DutySettings.For(location);
-        PlayerCategoryService.AssignCategoriesToPlayer(player.Id, settings.DefaultGroupIds.ToList(), settings.DefaultGroupSource);
         return player;
+    }
+
+    private static void AddToHuntGroups(Player player)
+    {
+        var groupIds = ServiceContext.ConfigService.GetConfig().HuntDefaultGroupIds;
+        if (groupIds.Count > 0)
+            PlayerCategoryService.AssignCategoriesToPlayer(player.Id, groupIds.ToList(), GroupSource.HuntDefault);
     }
 }

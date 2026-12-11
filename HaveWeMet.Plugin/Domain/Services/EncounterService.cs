@@ -26,6 +26,8 @@ public class EncounterService
 
     public Vector2? VisitDoor { get; private set; }
 
+    public uint VisitDoorMap { get; private set; }
+
     public Encounter? CurrentEncounter { get; private set;  }
     public Encounter? CurrentEncounterSnapshot { get; private set;  }
 
@@ -157,7 +159,10 @@ public class EncounterService
             }
 
             if (!frame.IsInside && CurrentVisitPlace == frame.Place)
+            {
                 VisitDoor = new Vector2(frame.YourPosition.X, frame.YourPosition.Z);
+                VisitDoorMap = Plugin.ClientStateHandler.MapId;
+            }
         }
     }
 
@@ -231,10 +236,12 @@ public class EncounterService
         var config = ServiceContext.ConfigService.GetConfig();
         if (!config.TrackPassersby || config.OverworldEncounters == OverworldEncounters.None)
             return false;
-        if (config.OverworldHousingOnly && place.Ward == null)
-            return false;
-
-        return config.OverworldCities || !ZoneVisitPlaces.IsCity(place.TerritoryId);
+        return config.OverworldZones switch
+        {
+            OverworldZones.HousingWardsOnly => place.Ward != null,
+            OverworldZones.AllButCities => !ZoneVisitPlaces.IsCity(place.TerritoryId),
+            _ => true,
+        };
     }
 
     private static Encounter? CreateVisit(VisitPlace place, LocationData location)
@@ -485,8 +492,23 @@ public class EncounterService
             CurrentEncounter.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             UpdateEncounter(CurrentEncounter);
             PlayerEncounterService.EndPlayerEncounters(CurrentEncounter.Id);
+            var wasVisit = CurrentEncounter.IsZoneVisit;
             CurrentEncounter = null;
+            if (wasVisit)
+                DeleteEmptyVisits();
         }
+    }
+
+    public static void DeleteEmptyVisits()
+    {
+        if (ServiceContext.ConfigService.GetConfig().SaveEmptyZones)
+            return;
+
+        var emptyIds = RepositoryContext.EncounterRepository.GetEmptyZoneVisitIds();
+        if (emptyIds.Count == 0 || !RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(emptyIds))
+            return;
+
+        Plugin.PluginLog.Information($"[Visits] Deleted {emptyIds.Count} zone visits with no passersby.");
     }
 
     public void DeleteEncounters()

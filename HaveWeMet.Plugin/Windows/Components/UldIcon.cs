@@ -30,7 +30,13 @@ public static class UldIcon
     public static void DrawRegion(uint regionId, Vector2 min, float size)
     {
         if (RegionEmblems.Of(regionId) is { } emblem)
-            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, RegionEmblems.Size, min, size);
+            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, size);
+    }
+
+    public static void DrawArea(uint territoryId, Vector2 min, float size)
+    {
+        if (RegionEmblems.OfArea(territoryId) is { } emblem)
+            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, size);
     }
 
     private static void DrawPart(string texturePath, ushort u, ushort v, ushort partSize, Vector2 min, float size)

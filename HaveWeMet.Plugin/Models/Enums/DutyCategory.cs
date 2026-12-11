@@ -23,5 +23,6 @@ public enum DutyCategory
     Diadem,
     Other,
     HuntTrain,
+    Fate,
     ZoneVisit,
 }

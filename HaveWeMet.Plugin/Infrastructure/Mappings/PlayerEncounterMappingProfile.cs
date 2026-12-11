@@ -32,7 +32,8 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.misc_int_10, opt => opt.MapFrom(src => src.MiscInt10))
             .ForMember(dest => dest.in_party, opt => opt.MapFrom(src => src.InParty ? 1 : 0))
             .ForMember(dest => dest.x, opt => opt.MapFrom(src => src.X))
-            .ForMember(dest => dest.z, opt => opt.MapFrom(src => src.Z));
+            .ForMember(dest => dest.z, opt => opt.MapFrom(src => src.Z))
+            .ForMember(dest => dest.map_id, opt => opt.MapFrom(src => (int?)src.MapId));
 
         CreateMap<PlayerEncounterDTO, PlayerEncounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -59,6 +60,7 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.MiscInt10, opt => opt.MapFrom(src => src.misc_int_10))
             .ForMember(dest => dest.InParty, opt => opt.MapFrom(src => src.in_party != 0))
             .ForMember(dest => dest.X, opt => opt.MapFrom(src => src.x))
-            .ForMember(dest => dest.Z, opt => opt.MapFrom(src => src.z));
+            .ForMember(dest => dest.Z, opt => opt.MapFrom(src => src.z))
+            .ForMember(dest => dest.MapId, opt => opt.MapFrom(src => (uint?)src.map_id));
     }
 }

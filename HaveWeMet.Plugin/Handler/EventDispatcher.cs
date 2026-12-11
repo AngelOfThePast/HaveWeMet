@@ -83,7 +83,6 @@ public static class EventDispatcher
     private static void OnLoggedOut() =>
         EventChannel.Writer.TryWrite(() =>
         {
-            ServiceContext.HuntTrainService.LoggedOut();
             ServiceContext.EncounterService.EndCurrentEncounter();
             ServiceContext.EncounterService.ForgetVisit();
             SessionClock.End();

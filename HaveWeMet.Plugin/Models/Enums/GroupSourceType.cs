@@ -13,4 +13,6 @@ public enum GroupSourceType
     FieldOpsDefault = 8,
     PvpDefault = 9,
     PvpModeDefault = 10,
+    HuntDefault = 11,
+    FateDefault = 12,
 }

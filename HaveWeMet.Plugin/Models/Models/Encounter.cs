@@ -40,6 +40,8 @@ public class Encounter
 
     public bool IsHuntTrain { get; set; }
 
+    public string? HuntLabel { get; set; }
+
     public bool IsZoneVisit { get; set; }
 
     public int? Ward { get; set; }

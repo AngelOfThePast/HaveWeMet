@@ -6,4 +6,4 @@ public readonly record struct HuntTrainMark(uint MarkId, uint TerritoryId, float
 
 public readonly record struct HuntTrainRider(int PlayerId, uint JobId, byte Level, long Started, long Ended, IReadOnlyList<uint> MarkerIds, bool InParty);
 
-public sealed record HuntTrainRecord(uint TerritoryId, long Started, long Ended, ulong YourContentId, IReadOnlyList<uint> YourJobIds, IReadOnlyList<HuntTrainRider> Riders, IReadOnlyList<HuntTrainMark> Marks, long SessionStarted);
+public sealed record HuntTrainRecord(uint TerritoryId, long Started, long Ended, ulong YourContentId, IReadOnlyList<uint> YourJobIds, IReadOnlyList<HuntTrainRider> Riders, IReadOnlyList<HuntTrainMark> Marks, long SessionStarted, string Label);

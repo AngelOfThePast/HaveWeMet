@@ -45,4 +45,5 @@ public class PlayerEncounterDTO : DTO
     public int in_party { get; set; }
     public float? x { get; set; }
     public float? z { get; set; }
+    public int? map_id { get; set; }
 }
