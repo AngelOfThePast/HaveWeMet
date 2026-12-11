@@ -8,6 +8,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
+using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
@@ -34,6 +35,8 @@ public class SessionPageComponent
     private const string PeopleLabel = "People met";
     private const string NewPeopleLabel = "New people";
     private const string HuntTrainsLabel = "Hunt trains";
+    private const string SRanksLabel = "S ranks";
+    private const string SsRanksLabel = "SS ranks";
     private const string DutiesLabel = "Duties";
     private const string CharacterLabel = "Character";
     private const string TimeHeading = "Time";
@@ -47,9 +50,9 @@ public class SessionPageComponent
     private const string PeopleListId = "SessionPeople";
     private const string AreasTabLabel = "Areas";
     private const string PlayersTabLabel = "Players";
-    private const float ViewComboWidth = 160f;
+    private const float ViewComboWidth = 220f;
     private const float ColumnGap = 24f;
-    private static readonly string[] ViewLabels = ["Timeline", "By zone"];
+    private static readonly string[] ViewLabels = ["Timeline newest first", "Timeline oldest first", "By zone"];
     private static readonly Vector4 CurrentSessionColor = new(0.45f, 0.75f, 0.2f, 1f);
     private static readonly Vector4 PastSessionColor = new(0.7f, 0.22f, 0.2f, 1f);
     private static readonly PillStyle ServerStyle = new(new Vector4(0.05f, 0.05f, 0.05f, 1f), new Vector4(1f, 1f, 1f, 1f));
@@ -63,6 +66,9 @@ public class SessionPageComponent
     private List<Participant> People = [];
     private List<ZoneSummary> Zones = [];
     private int NewPeople;
+    private int HuntTrainCount;
+    private int SRankCount;
+    private int SsRankCount;
 
     public SessionPageComponent(IMainPresenter presenter) => Presenter = presenter;
 
@@ -77,6 +83,19 @@ public class SessionPageComponent
         NewPeopleByEntry = Session?.Entries.ToDictionary(entry => entry.Id, entry => FirstMetDuring(PeopleIn(entry), entry.Created, entry.Ended)) ?? [];
         NewPeople = Session == null ? 0 : FirstMetDuring(People.Select(person => person.PlayerId), Session.Started, Session.Ended);
         Zones = Session == null ? [] : SummarizeZones(Session);
+        CountHunts();
+    }
+
+    private void CountHunts()
+    {
+        var hunts = Session?.Entries.Where(entry => entry.IsHuntTrain).ToList() ?? [];
+        HuntTrainCount = hunts.Count(entry => HuntNames.IsTrain(entry.Name));
+        var sRankRanks = hunts.Where(entry => !HuntNames.IsTrain(entry.Name))
+            .SelectMany(entry => RepositoryContext.HuntTrainRepository.GetMarks(entry.Id))
+            .Select(mark => HuntMarks.RankOf(mark.MarkId))
+            .ToList();
+        SRankCount = sRankRanks.Count(rank => rank == HuntRank.S);
+        SsRankCount = sRankRanks.Count(rank => rank == HuntRank.SS);
     }
 
     public void Close() => Session = null;
@@ -128,12 +147,14 @@ public class SessionPageComponent
             DrawTable([TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading], TimelineRows(session));
     }
 
-    private static void DrawAreaStats(LoginSession session)
+    private void DrawAreaStats(LoginSession session)
     {
         if (session.YourContentId is { } contentId)
             PanelText.LabelValue(CharacterLabel, LocalPlayerService.CharacterDisplayName(contentId));
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(session.Started, session.Ended));
-        DrawCountIfAny(HuntTrainsLabel, session.Entries.Count(entry => entry.IsHuntTrain));
+        DrawCountIfAny(HuntTrainsLabel, HuntTrainCount);
+        DrawCountIfAny(SRanksLabel, SRankCount);
+        DrawCountIfAny(SsRanksLabel, SsRankCount);
         DrawCountIfAny(DutiesLabel, session.Entries.Count(IsDuty));
     }
 
@@ -172,14 +193,27 @@ public class SessionPageComponent
         ServiceContext.ConfigService.SaveConfig(config);
     }
 
+    private static IEnumerable<T> InSortOrder<T>(IEnumerable<T> oldestFirst) => View == SessionView.TimelineNewestFirst ? oldestFirst.Reverse() : oldestFirst;
+
+    private static List<(SessionEntry Entry, uint? World)> EntriesWithWorlds(LoginSession session)
+    {
+        var worldNow = session.Entries.Select(entry => entry.WorldId).FirstOrDefault(worldId => worldId != null);
+        var entries = new List<(SessionEntry, uint?)>();
+        foreach (var entry in session.Entries)
+        {
+            worldNow = entry.WorldId ?? worldNow;
+            entries.Add((entry, worldNow));
+        }
+
+        return entries;
+    }
+
     private List<TableRow> TimelineRows(LoginSession session)
     {
         var rows = new List<TableRow>();
         uint? shownWorld = null;
-        var worldNow = session.Entries.Select(entry => entry.WorldId).FirstOrDefault(worldId => worldId != null);
-        foreach (var entry in session.Entries)
+        foreach (var (entry, worldNow) in InSortOrder(EntriesWithWorlds(session)))
         {
-            worldNow = entry.WorldId ?? worldNow;
             if (worldNow != null && worldNow != shownWorld)
             {
                 rows.Add(WorldRow(worldNow.Value));
@@ -318,7 +352,7 @@ public class SessionPageComponent
     private static void DrawArea(SessionEntry entry)
     {
         if (entry.IsHuntTrain)
-            HuntTrainLabel.Pill();
+            HuntTrainLabel.Pill(entry.Name);
         else if (entry.IsZoneVisit)
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
         else
@@ -328,7 +362,7 @@ public class SessionPageComponent
     private static float AreaWidth(SessionEntry entry)
     {
         if (entry.IsHuntTrain)
-            return HuntTrainLabel.Width();
+            return HuntTrainLabel.Width(entry.Name);
 
         return entry.IsZoneVisit ? DefaultTagLabel.AreaWidth(entry.TerritoryId, entry.Name) : DefaultTagLabel.DutyWidth(entry.TerritoryId, entry.Name);
     }

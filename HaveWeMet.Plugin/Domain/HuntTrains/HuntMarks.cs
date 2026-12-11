@@ -6,15 +6,25 @@ namespace HaveWeMet.Domain;
 
 public enum HuntRank : byte
 {
+    Minion = 1,
     A = 2,
     S = 3,
+    SS = 4,
 }
 
-public readonly record struct HuntMarkInfo(uint MarkId, HuntRank Rank);
+public readonly record struct HuntMarkInfo(uint MarkId, HuntRank Rank)
+{
+    public bool IsSRankFamily => Rank is HuntRank.S or HuntRank.SS or HuntRank.Minion;
+}
 
 public static class HuntMarks
 {
+    private const byte SheetB = 1;
+    private const byte SheetA = 2;
+    private const byte SheetS = 3;
+
     private static Dictionary<uint, HuntMarkInfo>? MarksByBaseId;
+    private static Dictionary<uint, HuntRank>? RanksByMarkId;
 
     public static HuntMarkInfo? Of(uint baseId) =>
         Load().TryGetValue(baseId, out var mark) ? mark : null;
@@ -24,14 +34,50 @@ public static class HuntMarks
             ? DefaultTagCatalog.CapitalizeFirst(mark.BNpcName.Value.Singular.ExtractText())
             : $"Hunt Mark {markId}";
 
-    public static HuntRank? RankOf(uint markId) =>
-        Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(markId) is { } mark && IsTrainRank(mark.Rank) ? (HuntRank)mark.Rank : null;
+    public static HuntRank? RankOf(uint markId)
+    {
+        Load();
+        return RanksByMarkId!.TryGetValue(markId, out var rank) ? rank : null;
+    }
 
-    private static Dictionary<uint, HuntMarkInfo> Load() =>
-        MarksByBaseId ??= Plugin.DataManager.GetExcelSheet<NotoriousMonster>()
-            .Where(mark => mark.BNpcBase.RowId != 0 && IsTrainRank(mark.Rank))
+    private static Dictionary<uint, HuntMarkInfo> Load()
+    {
+        if (MarksByBaseId != null)
+            return MarksByBaseId;
+
+        var rows = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(mark => mark.RowId).ToList();
+        RanksByMarkId = Classify(rows);
+        MarksByBaseId = rows
+            .Where(mark => mark.BNpcBase.RowId != 0 && RanksByMarkId.ContainsKey(mark.RowId))
             .GroupBy(mark => mark.BNpcBase.RowId)
-            .ToDictionary(group => group.Key, group => new HuntMarkInfo(group.First().RowId, (HuntRank)group.First().Rank));
+            .ToDictionary(group => group.Key, group => new HuntMarkInfo(group.First().RowId, RanksByMarkId[group.First().RowId]));
+        return MarksByBaseId;
+    }
 
-    private static bool IsTrainRank(byte rank) => rank is (byte)HuntRank.A or (byte)HuntRank.S;
+    private static Dictionary<uint, HuntRank> Classify(List<NotoriousMonster> rows)
+    {
+        var ranks = new Dictionary<uint, HuntRank>();
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var rank = rows[index].Rank;
+            if (rank == SheetA)
+                ranks[rows[index].RowId] = HuntRank.A;
+            else if (rank == SheetS)
+                ranks[rows[index].RowId] = MarkMinionsBefore(rows, index, ranks) ? HuntRank.SS : HuntRank.S;
+        }
+
+        return ranks;
+    }
+
+    private static bool MarkMinionsBefore(List<NotoriousMonster> rows, int ssIndex, Dictionary<uint, HuntRank> ranks)
+    {
+        var hasMinions = false;
+        for (var index = ssIndex - 1; index >= 0 && rows[index].Rank == SheetB; index--)
+        {
+            ranks[rows[index].RowId] = HuntRank.Minion;
+            hasMinions = true;
+        }
+
+        return hasMinions;
+    }
 }

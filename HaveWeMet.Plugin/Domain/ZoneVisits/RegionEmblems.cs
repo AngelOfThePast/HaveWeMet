@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace HaveWeMet.Domain;
 
-public readonly record struct RegionEmblem(ushort U, ushort V, Vector4 Color);
+public readonly record struct RegionEmblem(ushort U, ushort V, Vector4 Color, ushort Size = RegionEmblems.Size);
 
 public static class RegionEmblems
 {
@@ -22,6 +22,23 @@ public static class RegionEmblems
     private static readonly RegionEmblem SeaOfStars = new(137, 75, new Vector4(0.55f, 0.57f, 0.62f, 1f));
     private static readonly RegionEmblem NorthernEmpty = new(171, 75, new Vector4(0.35f, 0.62f, 0.45f, 1f));
     private static readonly RegionEmblem XakTural = new(239, 75, new Vector4(0.77f, 0.6f, 0.35f, 1f));
+    private const ushort RowIconSize = 20;
+    private static readonly RegionEmblem Sharlayan = new(171, 75, new Vector4(0.35f, 0.62f, 0.45f, 1f));
+    private static readonly RegionEmblem Garlemald = new(239, 41, new Vector4(0.70f, 0.41f, 0.31f, 1f));
+    private static readonly RegionEmblem Crystarium = new(192, 20, new Vector4(0.3f, 0.75f, 0.9f, 1f), RowIconSize);
+    private static readonly RegionEmblem Eulmore = new(212, 0, new Vector4(0.85f, 0.25f, 0.6f, 1f), RowIconSize);
+    private static readonly RegionEmblem SolutionNine = new(137, 75, new Vector4(0.55f, 0.57f, 0.62f, 1f));
+
+    private static readonly Dictionary<uint, RegionEmblem> ByArea = new()
+    {
+        [819] = Crystarium,
+        [820] = Eulmore,
+        [956] = Sharlayan,
+        [958] = Garlemald,
+        [962] = Sharlayan,
+        [1186] = SolutionNine,
+        [1191] = SolutionNine,
+    };
 
     private static readonly Dictionary<uint, RegionEmblem> ByRegion = new()
     {
@@ -46,4 +63,6 @@ public static class RegionEmblems
     };
 
     public static RegionEmblem? Of(uint regionId) => ByRegion.TryGetValue(regionId, out var emblem) ? emblem : null;
+
+    public static RegionEmblem? OfArea(uint territoryId) => ByArea.TryGetValue(territoryId, out var emblem) ? emblem : null;
 }

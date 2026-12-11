@@ -15,6 +15,7 @@ public class EncounterListRow
     public int ranked { get; set; }
 
     public int hunt_train { get; set; }
+    public string? hunt_label { get; set; }
 
     public int zone_visit { get; set; }
 

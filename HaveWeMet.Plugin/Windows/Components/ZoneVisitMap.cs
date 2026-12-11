@@ -11,7 +11,9 @@ using Lumina.Excel.Sheets;
 
 namespace HaveWeMet.Windows.Components;
 
-public sealed record MapDot(int PlayerId, Player? Player, string Name, float X, float Z, long Seen);
+public sealed record MapDot(int PlayerId, Player? Player, string Name, float X, float Z, long Seen, uint? MapId);
+
+public sealed record MapPin(float X, float Z, string Label, uint IconId);
 
 public sealed class ZoneVisitMap
 {
@@ -24,11 +26,17 @@ public sealed class ZoneVisitMap
     private const float MaxZoom = 40f;
     private const float ZoomStep = 1.25f;
     private const float ClickSlop = 4f;
+    private const float PinSize = 28f;
     private static readonly Vector2 MapCenter = new(0.5f, 0.5f);
     private static readonly Vector4 DotColor = new(1f, 0.82f, 0.3f, 1f);
     private static readonly Vector4 DotOutline = new(0f, 0f, 0f, 0.8f);
 
+    public const float MapPickerWidth = 220f;
+    private const string MapPickerKey = "ZoneVisitMapPicker";
+    private static readonly Dictionary<uint, List<Map>> MapsByTerritory = [];
+
     private float Zoom = 1f;
+    private uint? SelectedMapId;
     private Vector2 Focus = MapCenter;
     private Vector2 PressedAt;
 
@@ -36,15 +44,23 @@ public sealed class ZoneVisitMap
 
     public void Reset()
     {
+        ResetView();
+        SelectedMapId = null;
+    }
+
+    private void ResetView()
+    {
         Zoom = 1f;
         Focus = MapCenter;
     }
 
-    public void Draw(string id, uint territoryId, IReadOnlyList<MapDot> dots, Action<int> openPlayer)
+    public void Draw(string id, uint territoryId, IReadOnlyList<MapDot> dots, Action<int> openPlayer, IReadOnlyList<MapPin>? pins = null)
     {
-        if (MapOf(territoryId) is not { } map)
+        if (MapOf(territoryId) is not { } defaultMap)
             return;
 
+        var map = SelectedMap(territoryId, defaultMap, dots);
+        var mapDots = dots.Where(dot => MapIdOf(dot, territoryId, defaultMap) == map.RowId).ToList();
         var holder = HolderSize();
         if (holder.X <= 0 || holder.Y <= 0)
             return;
@@ -65,12 +81,22 @@ public sealed class ZoneVisitMap
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddImage(texture.Handle, mapMin, mapMin + new Vector2(mapSize, mapSize));
 
-        var positions = dots.Select(dot => (Dot: dot, Position: mapMin + Pixel(map, dot) * (mapSize / TexturePixels))).ToList();
+        var positions = mapDots.Select(dot => (Dot: dot, Position: mapMin + Pixel(map, dot.X, dot.Z) * (mapSize / TexturePixels))).ToList();
         DrawDots(drawList, positions.Select(entry => entry.Position));
+        var pinPositions = (pins ?? []).Where(pin => IsOnMap(map, pin.X, pin.Z)).Select(pin => (Pin: pin, Position: mapMin + Pixel(map, pin.X, pin.Z) * (mapSize / TexturePixels))).ToList();
+        DrawPins(pinPositions);
         if (!isHovered)
             return;
 
         var mouse = ImGui.GetMousePos();
+        var pinRadius = PinSize * ImGuiHelpers.GlobalScale / 2;
+        var hoveredPins = pinPositions.Where(entry => Vector2.Distance(entry.Position, mouse) <= pinRadius).Select(entry => entry.Pin.Label).Distinct().ToList();
+        if (hoveredPins.Count > 0)
+        {
+            ImGui.SetTooltip(string.Join('\n', hoveredPins));
+            return;
+        }
+
         var hovered = positions.Where(entry => Vector2.Distance(entry.Position, mouse) <= HoverRadius * ImGuiHelpers.GlobalScale).Select(entry => entry.Dot).ToList();
         if (hovered.Count == 0)
             return;
@@ -78,6 +104,61 @@ public sealed class ZoneVisitMap
         DrawTooltip(hovered);
         if (WasClicked())
             openPlayer(hovered[0].PlayerId);
+    }
+
+    public static bool HasMapChoice(uint territoryId) => MapsOf(territoryId).Count > 1;
+
+    public void DrawMapPicker(uint territoryId, IReadOnlyList<MapDot> dots)
+    {
+        if (MapOf(territoryId) is not { } defaultMap)
+            return;
+
+        var maps = MapsOf(territoryId);
+        var current = SelectedMap(territoryId, defaultMap, dots);
+        var selected = Math.Max(0, maps.FindIndex(map => map.RowId == current.RowId));
+        if (!Helper.Combo(MapPickerKey, ref selected, maps.Select(MapName), (int)MapPickerWidth, false, false))
+            return;
+
+        SelectedMapId = maps[selected].RowId;
+        ResetView();
+    }
+
+    private Map SelectedMap(uint territoryId, Map defaultMap, IReadOnlyList<MapDot> dots)
+    {
+        SelectedMapId ??= dots.GroupBy(dot => MapIdOf(dot, territoryId, defaultMap)).OrderByDescending(group => group.Count()).Select(group => (uint?)group.Key).FirstOrDefault() ?? defaultMap.RowId;
+        return MapsOf(territoryId).FirstOrDefault(map => map.RowId == SelectedMapId, defaultMap);
+    }
+
+    private static uint MapIdOf(MapDot dot, uint territoryId, Map defaultMap)
+    {
+        if (dot.MapId is { } savedMapId)
+            return savedMapId;
+        if (IsOnMap(defaultMap, dot.X, dot.Z))
+            return defaultMap.RowId;
+
+        return MapsOf(territoryId).Where(map => IsOnMap(map, dot.X, dot.Z)).Select(map => map.RowId).DefaultIfEmpty(defaultMap.RowId).First();
+    }
+
+    private static bool IsOnMap(Map map, float x, float z)
+    {
+        var pixel = Pixel(map, x, z);
+        return pixel.X is >= 0 and <= TexturePixels && pixel.Y is >= 0 and <= TexturePixels;
+    }
+
+    private static List<Map> MapsOf(uint territoryId)
+    {
+        if (MapsByTerritory.TryGetValue(territoryId, out var maps))
+            return maps;
+
+        maps = Plugin.DataManager.GetExcelSheet<Map>().Where(map => map.TerritoryType.RowId == territoryId).OrderBy(map => map.RowId).ToList();
+        MapsByTerritory[territoryId] = maps;
+        return maps;
+    }
+
+    private static string MapName(Map map)
+    {
+        var sub = map.PlaceNameSub.ValueNullable?.Name.ExtractText();
+        return string.IsNullOrWhiteSpace(sub) ? map.PlaceName.ValueNullable?.Name.ExtractText() ?? map.RowId.ToString(CultureInfo.CurrentCulture) : sub;
     }
 
     private static Vector2 HolderSize()
@@ -146,6 +227,13 @@ public sealed class ZoneVisitMap
         }
     }
 
+    private static void DrawPins(IEnumerable<(MapPin Pin, Vector2 Position)> pins)
+    {
+        var size = PinSize * ImGuiHelpers.GlobalScale;
+        foreach (var (pin, position) in pins)
+            Helper.DrawGameIcon(pin.IconId, position - new Vector2(size, size) / 2, size);
+    }
+
     private static void DrawTooltip(IReadOnlyList<MapDot> dots)
     {
         using var tooltip = ImRaii.Tooltip();
@@ -169,10 +257,10 @@ public sealed class ZoneVisitMap
     private static string TimeOf(long unixMilliseconds) =>
         DateTimeOffset.FromUnixTimeMilliseconds(unixMilliseconds).ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
 
-    private static Vector2 Pixel(Map map, MapDot dot)
+    private static Vector2 Pixel(Map map, float x, float z)
     {
         var scale = map.SizeFactor / SizeFactorScale;
-        return new Vector2(((dot.X + map.OffsetX) * scale) + HalfTexturePixels, ((dot.Z + map.OffsetY) * scale) + HalfTexturePixels);
+        return new Vector2(((x + map.OffsetX) * scale) + HalfTexturePixels, ((z + map.OffsetY) * scale) + HalfTexturePixels);
     }
 
     private static string TexturePath(Map map)

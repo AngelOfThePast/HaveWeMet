@@ -34,11 +34,12 @@ public class PlayerEncounterRepository : BaseRepository
             SELECT player_encounters.player_id,
                    player_encounters.job_id,
                    encounters.territory_type_id,
+                   encounters.hunt_train,
                    COUNT(*) AS seen,
                    MAX(player_encounters.created) AS last_seen
             FROM player_encounters
             JOIN encounters ON encounters.id = player_encounters.encounter_id
-            GROUP BY player_encounters.player_id, player_encounters.job_id, encounters.territory_type_id";
+            GROUP BY player_encounters.player_id, player_encounters.job_id, encounters.territory_type_id, encounters.hunt_train";
 
         try
         {
@@ -338,9 +339,9 @@ public class PlayerEncounterRepository : BaseRepository
         SetCreateTimestamp(playerEncounterDTO);
         const string sql = @"
         INSERT INTO player_encounters
-        (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths, marker_ids, x, z)
+        (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths, marker_ids, x, z, map_id)
         VALUES
-        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids, @x, @z) RETURNING id";
+        (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids, @x, @z, @map_id) RETURNING id";
 
         var newId = Connection.ExecuteScalar<int>(sql, playerEncounterDTO);
         return newId;

@@ -91,8 +91,16 @@ public class EncounterPageComponent
     private const string VisitMapId = "###EncounterPageVisitMap";
     private const string VisitHeadingSeparator = " · ";
     private readonly ZoneVisitMap VisitMap = new();
+    private float MapPickerDrawnWidth;
     private string VisitHeading = string.Empty;
     private const string VisitPlayersTabLabel = "Players";
+    private const string MapInfoTabLabel = "Map Info";
+    private const string HuntMapId = "###EncounterPageHuntMap";
+    private const string HuntZoneKey = "HuntMapZone";
+    private const int HuntZonePickerWidth = 220;
+    private readonly ZoneVisitMap HuntMap = new();
+    private List<uint> HuntZones = [];
+    private int HuntZoneIndex;
     private const string BackToSessionLabel = "Back to session";
     private const string BackToSessionTooltip = "Go back to the session this came from.";
     private const int SortPickerWidth = 150;
@@ -206,8 +214,11 @@ public class EncounterPageComponent
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
         IsHuntTrain = OpenedEncounter?.IsHuntTrain == true;
         RouteMarks = IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetMarks(encounterId) : [];
+        HuntZones = RouteMarks.Select(mark => mark.TerritoryId).Distinct().Where(ZoneVisitMap.CanDraw).ToList();
+        HuntZoneIndex = 0;
+        HuntMap.Reset();
         if (IsHuntTrain)
-            Title = HuntTrainLabel.Name;
+            Title = OpenedEncounter!.HuntLabel ?? HuntTrainLabel.Name;
 
         IsZoneVisit = OpenedEncounter?.IsZoneVisit == true;
         VisitDots = IsZoneVisit ? LoadVisitDots(encounterId) : [];
@@ -311,7 +322,8 @@ public class EncounterPageComponent
         var canReturn = Presenter.CanReturnToPlayer || Presenter.CanReturnToSession;
         var showsMedalToggle = OpenedEvent == null && OpenedEncounter is { } encounter && MedalToggle.IsAvailable(encounter.TerritoryTypeId);
         var showsMerge = OpenedEvent == null && EarlierVisitId != null;
-        var hasFooter = canReturnToVisit || canReturn || showsMedalToggle || showsMerge;
+        var showsMapPicker = OpenedEvent == null && IsZoneVisit && OpenedEncounter is { } visit && ZoneVisitMap.HasMapChoice(visit.TerritoryTypeId);
+        var hasFooter = canReturnToVisit || canReturn || showsMedalToggle || showsMerge || showsMapPicker;
         var footerHeight = hasFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         ContentCanvas.Draw(new Vector2(-1, -footerHeight), DrawContent);
 
@@ -326,6 +338,19 @@ public class EncounterPageComponent
 
         if (showsMerge)
             DrawMergeButton(canReturn);
+
+        if (showsMapPicker)
+            DrawMapPicker(canReturnToVisit || canReturn);
+    }
+
+    private void DrawMapPicker(bool besideOtherButton)
+    {
+        if (besideOtherButton)
+            ImGui.SameLine();
+        var width = MapPickerDrawnWidth > 0 ? MapPickerDrawnWidth : ZoneVisitMap.MapPickerWidth * ImGuiHelpers.GlobalScale;
+        ImGui.SetCursorPosX(ImGui.GetContentRegionMax().X - width);
+        VisitMap.DrawMapPicker(OpenedEncounter!.TerritoryTypeId, VisitDots);
+        MapPickerDrawnWidth = ImGui.GetItemRectSize().X;
     }
 
     private bool DrawBackButton(bool afterOtherButton)
@@ -385,7 +410,7 @@ public class EncounterPageComponent
         }
 
         if (IsHuntTrain)
-            HuntTrainLabel.Heading();
+            HuntTrainLabel.Heading(Title);
         else if (IsZoneVisit)
             DefaultTagLabel.AreaHeading(encounter.TerritoryTypeId, VisitHeading);
         else if (encounter.IsRanked)
@@ -405,7 +430,11 @@ public class EncounterPageComponent
 
     private List<PillTab> BuildTabs(string firstTabLabel, Action drawFirstTab, bool showsEvents)
     {
-        var tabs = new List<PillTab> { new(firstTabLabel, drawFirstTab) };
+        var tabs = new List<PillTab>();
+        if (IsHuntTrain && OpenedEvent == null && HuntZones.Count > 0)
+            tabs.Add(new PillTab(MapInfoTabLabel, DrawHuntMap));
+
+        tabs.Add(new PillTab(firstTabLabel, drawFirstTab));
         if (IsZoneVisit && OpenedEvent == null && Participants.Count > 0)
             tabs.Add(new PillTab(VisitPlayersTabLabel, DrawParticipants));
 
@@ -534,11 +563,8 @@ public class EncounterPageComponent
 
     private static string BuildVisitHeading(Encounter encounter, string area)
     {
-        var parts = new List<string> { EncounterFormat.LocalTime(encounter.Created) };
-        if (encounter.WorldId is { } worldId)
-            parts.Add(Sheets.GetWorldNameById(worldId));
-        parts.Add(area);
-        return string.Join(VisitHeadingSeparator, parts);
+        var place = encounter.WorldId is { } worldId ? $"{area} [{Sheets.GetWorldNameById(worldId)}]" : area;
+        return string.Join(VisitHeadingSeparator, EncounterFormat.LocalTime(encounter.Created), place);
     }
 
     private static List<MapDot> LoadVisitDots(int encounterId) =>
@@ -550,15 +576,32 @@ public class EncounterPageComponent
     private static MapDot ToMapDot(PlayerEncounter playerEncounter)
     {
         var player = ServiceContext.PlayerDataService.GetPlayer(playerEncounter.PlayerId);
-        return new MapDot(playerEncounter.PlayerId, player, player?.Name ?? string.Empty, playerEncounter.X!.Value, playerEncounter.Z!.Value, playerEncounter.Created);
+        return new MapDot(playerEncounter.PlayerId, player, player?.Name ?? string.Empty, playerEncounter.X!.Value, playerEncounter.Z!.Value, playerEncounter.Created, playerEncounter.MapId);
     }
+
+    private void DrawHuntMap()
+    {
+        if (HuntZones.Count > 1 && Helper.Combo(HuntZoneKey, ref HuntZoneIndex, HuntZones.Select(ZoneName), HuntZonePickerWidth, false, false))
+            HuntMap.Reset();
+
+        var territoryId = HuntZones[Math.Clamp(HuntZoneIndex, 0, HuntZones.Count - 1)];
+        var pins = RouteMarks.Where(mark => mark.TerritoryId == territoryId).Select(mark => new MapPin(mark.X, mark.Z, HuntMarks.Name(mark.MarkId), HuntTrainLabel.HuntIconId)).ToList();
+        HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins);
+    }
+
+    private static string ZoneName(uint territoryId) =>
+        ZoneVisitNames.Name(territoryId, null);
 
     private void DrawHuntTrainTab(Encounter encounter)
     {
         ScrollCanvas.Block(() => DrawHuntTrainSummary(encounter));
         DrawConductors();
-        PanelText.SectionBreak();
-        ScrollCanvas.Block(DrawHuntRoute);
+        if (IsTrainHunt)
+        {
+            PanelText.SectionBreak();
+            ScrollCanvas.Block(DrawHuntRoute);
+        }
+
         if (Participants.Count == 0)
             return;
 
@@ -573,8 +616,11 @@ public class EncounterPageComponent
         LabelRow(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
         DrawYourCharacter();
         DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
-        LabelRow(HuntMarksLabel, RouteMarks.Count.ToString(CultureInfo.CurrentCulture));
+        if (IsTrainHunt)
+            LabelRow(HuntMarksLabel, RouteMarks.Count.ToString(CultureInfo.CurrentCulture));
     }
+
+    private bool IsTrainHunt => HuntNames.IsTrain(OpenedEncounter?.HuntLabel);
 
     private void DrawConductors()
     {

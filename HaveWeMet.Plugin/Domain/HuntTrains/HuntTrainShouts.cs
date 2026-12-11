@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Dalamud.Game.Chat;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
@@ -13,15 +14,36 @@ public static class HuntTrainShouts
 {
     private const string TyftWord = "tyft";
     private const long KeptMilliseconds = 10800000;
+    private const uint SsMinionsMessage = 9332;
+    private static long LastSsSpawnAt;
 
     private readonly record struct Shout(long At, string Name, uint WorldId, bool HasMapLink, bool SaysTyft);
 
     private static readonly List<Shout> Shouts = [];
     private static readonly object Lock = new();
 
-    public static void Start() => Plugin.ChatGuiHandler.ChatMessage += OnChat;
+    public static void Start()
+    {
+        Plugin.ChatGuiHandler.ChatMessage += OnChat;
+        Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
+    }
 
-    public static void Dispose() => Plugin.ChatGuiHandler.ChatMessage -= OnChat;
+    public static void Dispose()
+    {
+        Plugin.ChatGuiHandler.ChatMessage -= OnChat;
+        Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+    }
+
+    public static bool SsSpawnedSince(long since) => Interlocked.Read(ref LastSsSpawnAt) >= since;
+
+    private static void OnLogMessage(ILogMessage message)
+    {
+        if (message.LogMessageId != SsMinionsMessage)
+            return;
+
+        Interlocked.Exchange(ref LastSsSpawnAt, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        Plugin.PluginLog.Information("[HuntTrain] SS rank minions appeared.");
+    }
 
     public static int TyftsSince(long since)
     {

@@ -8,6 +8,8 @@ public class EncounterTallyRow
 
     public long territory_type_id { get; set; }
 
+    public long hunt_train { get; set; }
+
     public int seen { get; set; }
 
     public long last_seen { get; set; }

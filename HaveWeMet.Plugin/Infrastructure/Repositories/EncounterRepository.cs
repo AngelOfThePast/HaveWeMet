@@ -144,7 +144,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
         {
-            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.zone_visit AS zone_visit, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.hunt_label AS hunt_label, e.zone_visit AS zone_visit, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";
@@ -153,6 +153,19 @@ public class EncounterRepository : BaseRepository
         catch (Exception ex)
         {
             Plugin.PluginLog.Error(ex, "Failed to get encounter list rows.");
+            return [];
+        }
+    }
+
+    public List<int> GetEmptyZoneVisitIds()
+    {
+        try
+        {
+            return Connection.Query<int>("SELECT e.id FROM encounters e WHERE e.zone_visit = 1 AND e.ended <> 0 AND NOT EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id)").ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to list empty zone visits.");
             return [];
         }
     }

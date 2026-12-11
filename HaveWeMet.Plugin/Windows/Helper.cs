@@ -272,9 +272,10 @@ public static partial class Helper
     /// <param name="options">keys for options.</param>
     /// <param name="comboWidth">width (default to fill).</param>
     /// <returns>indicates if combo box value was changed.</returns>
-    public static bool Combo(string key, string suffix, ref int value, IEnumerable<string> options, int comboWidth = 100, string? help = null)
+    public static bool Combo(string key, string suffix, ref int value, IEnumerable<string> options, int comboWidth = 100, string? help = null, bool padding = true)
     {
-        ImGuiHelpers.ScaledDummy(1f);
+        if (padding)
+            ImGuiHelpers.ScaledDummy(1f);
         return GlassCombo($"{key}###{suffix}_Combo", ref value, options.Select(Utils.GetLoc).ToArray(), comboWidth, false, help);
     }
 

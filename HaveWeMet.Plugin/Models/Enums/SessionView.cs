@@ -2,6 +2,7 @@ namespace HaveWeMet.Models;
 
 public enum SessionView
 {
-    Timeline,
+    TimelineNewestFirst,
+    TimelineOldestFirst,
     ByZone,
 }

@@ -33,6 +33,15 @@ public static class EncounterTallyService
     public static void Record(Player player, uint jobId, uint territoryId, long seenAt) =>
         Add(player.EncounterTallies, jobId, territoryId, 1, seenAt);
 
+    public static void RecordHunt(Player player, uint jobId, long seenAt) =>
+        AddHunt(player.EncounterTallies, jobId, 1, seenAt);
+
+    private static void AddHunt(EncounterTallies tallies, uint jobId, int count, long lastSeen)
+    {
+        EncounterTallies.Add(tallies.DutyTypes, DefaultTagCatalog.HuntDutyTypeId, count, lastSeen);
+        AddJobTo(tallies.FieldOpJobs, jobId, count, lastSeen);
+    }
+
     public static void RecordEventJob(Player player, uint jobId, long seenAt) =>
         AddJobTo(player.EncounterTallies.Jobs, jobId, 1, seenAt);
 
@@ -47,7 +56,12 @@ public static class EncounterTallyService
     {
         var tallies = new EncounterTallies();
         foreach (var row in rows)
-            Add(tallies, (uint)row.job_id, (uint)row.territory_type_id, row.seen, row.last_seen);
+        {
+            if (row.hunt_train != 0)
+                AddHunt(tallies, (uint)row.job_id, row.seen, row.last_seen);
+            else
+                Add(tallies, (uint)row.job_id, (uint)row.territory_type_id, row.seen, row.last_seen);
+        }
 
         return tallies;
     }

@@ -18,6 +18,10 @@ public readonly record struct GroupSource(GroupSourceType Type, int SourceId)
 
     public static readonly GroupSource PvpDefault = new(GroupSourceType.PvpDefault, 0);
 
+    public static readonly GroupSource HuntDefault = new(GroupSourceType.HuntDefault, 0);
+
+    public static readonly GroupSource FateDefault = new(GroupSourceType.FateDefault, 0);
+
     public static GroupSource PvpModeDefault(PvpMode mode) => new(GroupSourceType.PvpModeDefault, (int)mode);
 
     public static GroupSource ClearedDuty(uint territoryId) => new(GroupSourceType.ClearedDuty, (int)territoryId);

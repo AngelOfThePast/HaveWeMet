@@ -24,6 +24,8 @@ public static class PlayerViewMapper
     private const string DutiesLabel = "Duties";
     private const string FieldOpsDefaultName = "Field Ops default";
     private const string PvpDefaultName = "PvP default";
+    private const string HuntDefaultName = "Hunts default";
+    private const string FateDefaultName = "FATEs default";
     private const string UnknownSocialListName = "A social list";
 
     public static PlayerView MapPlayer(Player player)
@@ -179,6 +181,8 @@ public static class PlayerViewMapper
         GroupSourceType.ClearedDuty => $"Completed {DutyName((uint)source.SourceId)}",
         GroupSourceType.FieldOpsDefault => FieldOpsDefaultName,
         GroupSourceType.PvpDefault => PvpDefaultName,
+        GroupSourceType.HuntDefault => HuntDefaultName,
+        GroupSourceType.FateDefault => FateDefaultName,
         GroupSourceType.PvpModeDefault => $"{PvpModes.Name((PvpMode)source.SourceId)} default",
         GroupSourceType.SocialListDefault => $"{SocialListName(source.SourceId)} default",
         GroupSourceType.SocialListSync => $"{SocialListName(source.SourceId)} sync",
@@ -238,7 +242,7 @@ public static class PlayerViewMapper
                 EncounterId = enc.Id,
                 Cleared = enc.Cleared,
                 TerritoryTypeId = enc.TerritoryTypeId,
-                LocationName = enc.IsHuntTrain ? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
+                LocationName = enc.IsHuntTrain ? enc.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
                 LocationType = locationType,
                 CreatedAt = pEnc.Created,
                 IsHuntTrain = enc.IsHuntTrain,
@@ -337,7 +341,7 @@ public static class PlayerViewMapper
             EncounterId = encounter.Id,
             Cleared = encounter.Cleared,
             TerritoryTypeId = encounter.TerritoryTypeId,
-            LocationName = encounter.IsHuntTrain ? HuntTrainLabel.Name : GetLastLocation(encounter.TerritoryTypeId),
+            LocationName = encounter.IsHuntTrain ? encounter.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(encounter.TerritoryTypeId),
             LocationType = locationType,
             CreatedAt = encounter.Created,
             IsHuntTrain = encounter.IsHuntTrain,

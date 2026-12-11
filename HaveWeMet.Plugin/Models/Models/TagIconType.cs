@@ -7,4 +7,5 @@ public enum TagIconType
     Game,
     Region,
     Uld,
+    Area,
 }

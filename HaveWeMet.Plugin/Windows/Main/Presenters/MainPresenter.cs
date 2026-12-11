@@ -449,7 +449,7 @@ public class MainPresenter : IMainPresenter
     private MainListMode LastEncounterMode = MainListMode.Encounters;
 
     private static MainListMode ListModeForEncounter(int encounterId) =>
-        PlayerEncounterService.GetEncounter(encounterId) is { } encounter && (encounter.IsZoneVisit || encounter.IsHuntTrain)
+        PlayerEncounterService.GetEncounter(encounterId) is { } encounter && encounter.IsZoneVisit
             ? MainListMode.Overworld
             : MainListMode.Encounters;
 

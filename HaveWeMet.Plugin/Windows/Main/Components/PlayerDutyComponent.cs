@@ -24,7 +24,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false, bool IsHuntTrain = false);
 
-    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked, bool IsHuntTrain = false);
+    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked, bool IsHuntTrain = false, string? HuntName = null);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
@@ -50,6 +50,7 @@ public class PlayerDutyComponent : ViewComponent
     private const string KdaHeading = "K/D/A";
     private const string PlacementHeading = "Placement";
     private const string MapHeading = "Map";
+    private const string HuntHeading = "Hunt";
     private const string MedalsHeading = "Medals";
     private const string LastPlayedHeading = "Last Played";
     private const string DrawsLabel = "Draws";
@@ -159,7 +160,7 @@ public class PlayerDutyComponent : ViewComponent
     }
 
     private static DutyKey KeyOf(PlayerEncounterView encounter) => encounter.IsHuntTrain
-        ? new DutyKey(0, null, null, false, true)
+        ? new DutyKey(0, null, null, false, true, HuntKind(encounter))
         : PvpModes.Of(encounter.TerritoryTypeId) is { } mode
         ? new DutyKey(0, null, mode, encounter.IsRanked)
         : new DutyKey(DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId), encounter.RaidGameId, null, false);
@@ -167,7 +168,7 @@ public class PlayerDutyComponent : ViewComponent
     private static DutySummary Summarize(IGrouping<DutyKey, PlayerEncounterView> group)
     {
         var first = group.First();
-        var name = group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName;
+        var name = group.Key.HuntName ?? (group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName);
         var category = group.Key.IsHuntTrain ? DutyCategory.HuntTrain : first.LocationType == LocationType.Overworld ? DutyCategory.ZoneVisit : group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
         return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, group.Count(), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain);
     }
@@ -194,7 +195,7 @@ public class PlayerDutyComponent : ViewComponent
     private static void DrawDutyPill(DutySummary summary)
     {
         if (summary.IsHuntTrain)
-            HuntTrainLabel.Pill();
+            HuntTrainLabel.Pill(summary.Name);
         else if (summary.Category == DutyCategory.ZoneVisit)
             DefaultTagLabel.Area(summary.TerritoryId, summary.Name);
         else if (summary.RaidGameId is { } raidGameId)
@@ -208,7 +209,7 @@ public class PlayerDutyComponent : ViewComponent
     private static void DrawDutyHeading(DutySummary summary)
     {
         if (summary.IsHuntTrain)
-            HuntTrainLabel.Heading();
+            HuntTrainLabel.Heading(summary.Name);
         else if (summary.Category == DutyCategory.ZoneVisit)
             DefaultTagLabel.AreaHeading(summary.TerritoryId, summary.Name);
         else if (summary.RaidGameId is { } raidGameId)
@@ -334,6 +335,9 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawClasses(List<PlayerEncounterView> encounters)
     {
+        if (OpenedDuty is { IsHuntTrain: true })
+            return;
+
         if (OpenedPvpSettings is not { ShowKda: true })
         {
             ClassBreakdown.Draw(encounters.SelectMany(encounter => encounter.AllJobIds));
@@ -441,7 +445,7 @@ public class PlayerDutyComponent : ViewComponent
     private bool IsInOpenedDuty(PlayerEncounterView encounter) => OpenedDuty switch
     {
         { Mode: { } mode } pvpDuty => PvpModes.Of(encounter.TerritoryTypeId) == mode && encounter.IsRanked == pvpDuty.IsRanked && (OpenedMap is not { } map || encounter.TerritoryTypeId == map.TerritoryId),
-        { IsHuntTrain: true } => encounter.IsHuntTrain,
+        { IsHuntTrain: true } duty => encounter.IsHuntTrain && HuntKind(encounter) == duty.Name,
         { } duty => !encounter.IsHuntTrain && DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
         _ => false,
     };
@@ -512,12 +516,20 @@ public class PlayerDutyComponent : ViewComponent
     private static string? AverageText(IEnumerable<PvpMatchResult> results) =>
         PvpScore.AverageText(results.Select(result => result.Score).OfType<PvpScore>().ToList());
 
+    private static string HuntKind(PlayerEncounterView encounter) =>
+        HuntNames.IsTrain(encounter.LocationName) ? HuntNames.Trains : HuntNames.SRanks;
+
+    private static RowColumn<PlayerEncounterView> HuntColumn() =>
+        new(HuntHeading, encounter => HuntTrainLabel.Width(encounter.LocationName), encounter => HuntTrainLabel.Pill(encounter.LocationName), HoldsPills: true);
+
     private static RowColumn<PlayerEncounterView> MapColumn() =>
         new(MapHeading, encounter => DefaultTagLabel.MapWidth(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), encounter => DefaultTagLabel.Map(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), HoldsPills: true);
 
     private List<RowColumn<PlayerEncounterView>> OpenedRowColumns()
     {
         var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(PanelLabels.Date, encounter => EncounterFormat.LocalTime(encounter.CreatedAt)) };
+        if (OpenedDuty is { IsHuntTrain: true })
+            columns.Add(HuntColumn());
         if (OpenedPvpSettings is { } settings)
         {
             if (settings.ShowKda)
@@ -529,7 +541,8 @@ public class PlayerDutyComponent : ViewComponent
         }
 
         columns.Add(TextColumn<PlayerEncounterView>(PanelLabels.TimeAgo, encounter => encounter.CreatedAt.ToTimeSpan()));
-        columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, encounter => encounter.Duration));
+        if (OpenedDuty is not { IsHuntTrain: true })
+            columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, encounter => encounter.Duration));
         return columns;
     }
 

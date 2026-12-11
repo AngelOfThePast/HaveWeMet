@@ -27,7 +27,7 @@ public static class HuntTrainReader
 
     public static HuntFrame? Read(uint yourJobId)
     {
-        if (ServiceContext.ConfigService.GetConfig().TrackHunts is not (HuntTracking.ATrains or HuntTracking.Both))
+        if (ServiceContext.ConfigService.GetConfig().TrackHunts == HuntTracking.None)
             return null;
 
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;

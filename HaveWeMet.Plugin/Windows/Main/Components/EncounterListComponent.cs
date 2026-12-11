@@ -110,14 +110,14 @@ public class EncounterListComponent : ViewComponent
             IsRanked: row.ranked != 0);
     }
 
-    private static bool IsOverworldItem(EncounterListItem item) => item.Category is DutyCategory.ZoneVisit or DutyCategory.HuntTrain;
+    private static bool IsOverworldItem(EncounterListItem item) => item.Category == DutyCategory.ZoneVisit;
 
     private static EncounterListItem HuntTrainItem(EncounterListRow row, uint territoryId) => new(
         row.id,
         row.created,
         territoryId,
         DutyCategory.HuntTrain,
-        HuntTrainLabel.Name,
+        row.hunt_label ?? HuntTrainLabel.Name,
         LocationType.Overworld,
         false,
         row.has_players != 0,
@@ -356,7 +356,7 @@ public class EncounterListComponent : ViewComponent
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         if (item.IsHuntTrain)
-            HuntTrainLabel.Pill();
+            HuntTrainLabel.Pill(item.DutyName);
         else if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
             DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
         else if (item.IsRanked)

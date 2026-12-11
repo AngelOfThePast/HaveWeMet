@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
@@ -24,15 +25,21 @@ public class LocationComponent : ConfigViewComponent
     private const int ProximityComboWidth = 120;
     private const int AllPlayersDelaySeconds = 10;
     private const float OverworldWarningSpacing = 6f;
+    private const float RowJoinSpacing = 1f;
     private const string OverworldWarningTitle = "WARNING!";
     private const string OverworldWarning = "Passersby can get VERY noisy by clicking just one or two of these settings. I STRONGLY advise leaving the passerby defaults ALONE. The only one I would switch is Encounters to Social Lists, or None.";
-    private const string HuntsAndFatesHeading = "Hunts and FATEs";
+    private const string HuntsHeading = "Hunts";
+    private const string FatesHeading = "FATEs";
     private const string PassersbyHeading = "Passersby";
     private static readonly string[] HuntTrackingChoices = ["None", "A Trains", "S Ranks", "Both"];
     private const string AllPlayersQuestion = "Save everyone you pass?";
     private const string AllPlayersWarning = "You probably pass by over a thousand new people a day in the overworld. There is almost no reason to record every one of them, because you have never really met them. I can't stop you from turning this on, but I advise against it. Make sure you understand what you're doing before clicking OK.";
     private const string AllPlayersConfirmLabel = "OK";
     private static readonly string[] OverworldEncounterChoices = ["None", "Social Lists", "Known Players", "All"];
+    private static readonly string[] ActivityEncounterChoices = ["None", "Party", "Known Players", "All"];
+    private static readonly string[] OverworldZoneChoices = ["All Zones", "All but Cities", "Housing wards only"];
+    private readonly DefaultGroupsRow HuntGroups = new("Hunts");
+    private readonly DefaultGroupsRow FateGroups = new("Fates");
     private readonly ConfirmPrompt AllPlayersPrompt = new("##OverworldAllPlayersPrompt");
     private static readonly string[] OverworldSeenChoices = ["None", "Separate", "Combined", "Both"];
     private readonly PillTabs Tabs = new("TrackingTabs");
@@ -177,8 +184,11 @@ public class LocationComponent : ConfigViewComponent
 
     private void DrawOverworldTab(TrackingLocationConfig trackingLocationConfig, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
-        using (SettingsSection.Begin(HuntsAndFatesHeading))
-            DrawHuntsAndFates();
+        using (SettingsSection.Begin(HuntsHeading))
+            DrawHunts(groupOptions);
+
+        using (SettingsSection.Begin(FatesHeading))
+            DrawFates(groupOptions);
 
         DrawOverworldWarning();
         using var section = SettingsSection.Begin(PassersbyHeading);
@@ -188,12 +198,13 @@ public class LocationComponent : ConfigViewComponent
         DrawOverworldEncounters();
         DrawMeetingDistance();
         DrawPlaceLimits();
+        DrawSaveEmptyZones();
         DrawSeenMode();
         DrawDefaultGroups(trackingLocationConfig, LocationType.Overworld, groupOptions);
         DrawHideWarning();
     }
 
-    private void DrawHuntsAndFates()
+    private void DrawHunts(IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         var hunts = Config.TrackHunts;
         if (Helper.DrawEnumPillRow(SettingHelp.TrackHuntsLabel, ref hunts, HuntTrackingChoices, SettingHelp.TrackHuntsHelp))
@@ -202,12 +213,26 @@ public class LocationComponent : ConfigViewComponent
             SaveTracking();
         }
 
-        var fates = Config.TrackFates;
-        if (Helper.Checkbox(SettingHelp.TrackFatesLabel, ref fates))
+        var huntEncounters = Config.HuntEncounters;
+        if (Helper.DrawEnumPillRow(SettingHelp.HuntEncountersLabel, ref huntEncounters, ActivityEncounterChoices, SettingHelp.HuntEncountersHelp))
         {
-            Config.TrackFates = fates;
+            Config.HuntEncounters = huntEncounters;
             SaveTracking();
         }
+
+        HuntGroups.Draw(groupOptions, Config.HuntDefaultGroupIds, GroupSource.HuntDefault, DefaultGroupsHelp, SaveTracking);
+    }
+
+    private void DrawFates(IReadOnlyList<Helper.CheckOption> groupOptions)
+    {
+        var fateEncounters = Config.FateEncounters;
+        if (Helper.DrawEnumPillRow(SettingHelp.HuntEncountersLabel, ref fateEncounters, ActivityEncounterChoices, SettingHelp.FateEncountersHelp))
+        {
+            Config.FateEncounters = fateEncounters;
+            SaveTracking();
+        }
+
+        FateGroups.Draw(groupOptions, Config.FateDefaultGroupIds, GroupSource.FateDefault, DefaultGroupsHelp, SaveTracking);
     }
 
     private void DrawOverworldWarning()
@@ -232,6 +257,18 @@ public class LocationComponent : ConfigViewComponent
         return Config.TrackPassersby;
     }
 
+    private void DrawSaveEmptyZones()
+    {
+        var saveEmpty = Config.SaveEmptyZones;
+        if (!Helper.Checkbox(SettingHelp.SaveEmptyZonesLabel, ref saveEmpty))
+            return;
+
+        Config.SaveEmptyZones = saveEmpty;
+        SaveTracking();
+        if (!saveEmpty)
+            Task.Run(EncounterService.DeleteEmptyVisits);
+    }
+
     private void DrawHideWarning()
     {
         var hideWarning = Config.HideOverworldWarning;
@@ -251,17 +288,11 @@ public class LocationComponent : ConfigViewComponent
 
     private void DrawPlaceLimits()
     {
-        var cities = Config.OverworldCities;
-        if (Helper.Checkbox(SettingHelp.OverworldCitiesLabel, ref cities))
+        ImGuiHelpers.ScaledDummy(RowJoinSpacing);
+        var zones = Config.OverworldZones;
+        if (Helper.DrawEnumPillRow(SettingHelp.OverworldZonesLabel, ref zones, OverworldZoneChoices, SettingHelp.OverworldZonesHelp))
         {
-            Config.OverworldCities = cities;
-            SaveTracking();
-        }
-
-        var housingOnly = Config.OverworldHousingOnly;
-        if (Helper.Checkbox(SettingHelp.HousingWardsOnlyLabel, ref housingOnly))
-        {
-            Config.OverworldHousingOnly = housingOnly;
+            Config.OverworldZones = zones;
             SaveTracking();
         }
     }
@@ -290,7 +321,7 @@ public class LocationComponent : ConfigViewComponent
     private void DrawMeetingDistance()
     {
         var proximity = Config.OverworldProximity;
-        if (Helper.Combo(SettingHelp.OverworldProximityLabel, "OverworldProximity", ref proximity, OverworldProximity.Labels, ProximityComboWidth, SettingHelp.OverworldProximityHelp))
+        if (Helper.Combo(SettingHelp.OverworldProximityLabel, "OverworldProximity", ref proximity, OverworldProximity.Labels, ProximityComboWidth, SettingHelp.OverworldProximityHelp, padding: false))
         {
             Config.OverworldProximity = proximity;
             SaveTracking();
