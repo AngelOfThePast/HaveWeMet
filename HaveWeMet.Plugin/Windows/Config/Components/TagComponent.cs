@@ -50,10 +50,11 @@ public class TagComponent : ConfigViewComponent
     private static readonly TagSection JobSection = new(tag => tag.Type is TagType.Job or TagType.PhantomJob, "Jobs", "Added when you see a player on a job or phantom job.", JobSubtype);
     private static readonly TagSection DutySection = new(tag => tag.Type == TagType.Duty && !IsFieldOpDuty(tag), "Duties", "Added when you are in a duty with a player.", DutySubtype);
     private static readonly TagSection FieldOpSection = new(tag => tag.Type is TagType.CriticalEngagement or TagType.NotoriousMonster || IsFieldOpDuty(tag), "Field Ops", "Field op zones, field op raids, critical engagements and notorious monsters you have been in.", FieldOpSubtype);
+    private static readonly TagSection AreaSection = new(tag => tag.Type == TagType.Area, "Areas", "Shown on the overworld areas you visit, with the emblem of their region.", AreaSubtype);
     private static readonly TagSection MarkerSection = new(tag => tag.Type == TagType.Marker && !PvpMarkers.IsMedal(tag.GameId), "Markers", "Shown on a player's encounter when something happens, like leaving early.");
     private static readonly TagSection MedalSection = new(tag => tag.Type == TagType.Marker && PvpMarkers.IsMedal(tag.GameId), "Medals", "Given to players in PvP matches for their results, like most kills on their team.");
-    private static readonly TagSection[] DefaultSections = [JobSection, DutySection, FieldOpSection, MarkerSection, MedalSection];
-    private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, FieldOpSection, MarkerSection, MedalSection];
+    private static readonly TagSection[] DefaultSections = [JobSection, DutySection, FieldOpSection, AreaSection, MarkerSection, MedalSection];
+    private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, FieldOpSection, AreaSection, MarkerSection, MedalSection];
 
     private static bool IsFieldOpDuty(Tag tag) => tag.Type == TagType.Duty && DutyCategories.IsFieldOp(tag.GameId);
 
@@ -71,6 +72,12 @@ public class TagComponent : ConfigViewComponent
         Sheets.ClassJobSheet.GetRowOrDefault(jobId)?.ClassJobCategory.RowId == GathererCategory
             ? new TagSubtype((uint)JobRoleData.DisplayOrder.Length + 1, GatherersName)
             : new TagSubtype((uint)JobRoleData.DisplayOrder.Length, CraftersName);
+
+    private static TagSubtype AreaSubtype(Tag tag)
+    {
+        var territory = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(tag.GameId);
+        return new TagSubtype(territory?.PlaceNameRegion.RowId ?? 0, territory?.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty);
+    }
 
     private static TagSubtype DutySubtype(Tag tag)
     {

@@ -31,6 +31,7 @@ public static class RepositoryContext
     public static SocialListMemberRepository SocialListMemberRepository { get; set; } = null!;
     public static EncounterEventRepository EncounterEventRepository { get; set; } = null!;
     public static DeepDungeonSaveRepository DeepDungeonSaveRepository { get; set; } = null!;
+    public static HuntTrainRepository HuntTrainRepository { get; set; } = null!;
     private static IDbConnection Database { get; set; } = null!;
     private static IMapper Mapper { get; set; } = null!;
 
@@ -56,6 +57,7 @@ public static class RepositoryContext
         SocialListMemberRepository = new SocialListMemberRepository(Database, Mapper);
         EncounterEventRepository = new EncounterEventRepository(Database, Mapper);
         DeepDungeonSaveRepository = new DeepDungeonSaveRepository(Database, Mapper);
+        HuntTrainRepository = new HuntTrainRepository(Database, Mapper);
         RunWinePragmas();
         RunMaintenanceChecks();
     }

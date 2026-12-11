@@ -39,5 +39,7 @@ public class PlayerEncounterView
 
     public bool IsRanked { get; init; }
 
+    public bool IsHuntTrain { get; init; }
+
     public uint? RaidGameId => Raid?.GameId;
 }

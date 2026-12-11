@@ -20,7 +20,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false)
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false, bool IsHuntTrain = false)
     {
         public string DisplayName => PvpModes.WithRanked(DutyName, IsRanked);
 
@@ -79,6 +79,7 @@ public class EncounterListComponent : ViewComponent
         AllItems = WithEvents(PlayerEncounterService.GetEncounterListRows()
             .Select(ToItem)
             .OfType<EncounterListItem>()
+            .Where(item => !IsOverworldItem(item))
             .ToList());
         AppliedQuery = null;
         ResetUnknownFilter();
@@ -87,6 +88,11 @@ public class EncounterListComponent : ViewComponent
     private static EncounterListItem? ToItem(EncounterListRow row)
     {
         var territoryId = (uint)row.territory_type_id;
+        if (row.hunt_train != 0)
+            return HuntTrainItem(row, territoryId);
+        if (row.zone_visit != 0)
+            return ZoneVisitItem(row, territoryId);
+
         if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
             return null;
 
@@ -103,6 +109,31 @@ public class EncounterListComponent : ViewComponent
             row.id.ToString(CultureInfo.InvariantCulture),
             IsRanked: row.ranked != 0);
     }
+
+    private static bool IsOverworldItem(EncounterListItem item) => item.Category is DutyCategory.ZoneVisit or DutyCategory.HuntTrain;
+
+    private static EncounterListItem HuntTrainItem(EncounterListRow row, uint territoryId) => new(
+        row.id,
+        row.created,
+        territoryId,
+        DutyCategory.HuntTrain,
+        HuntTrainLabel.Name,
+        LocationType.Overworld,
+        false,
+        row.has_players != 0,
+        row.id.ToString(CultureInfo.InvariantCulture),
+        IsHuntTrain: true);
+
+    private static EncounterListItem ZoneVisitItem(EncounterListRow row, uint territoryId) => new(
+        row.id,
+        row.created,
+        territoryId,
+        DutyCategory.ZoneVisit,
+        ZoneVisitNames.Name(territoryId, row.ward),
+        LocationType.Overworld,
+        false,
+        row.has_players != 0,
+        row.id.ToString(CultureInfo.InvariantCulture));
 
     private static List<EncounterListItem> WithEvents(List<EncounterListItem> items)
     {
@@ -324,7 +355,9 @@ public class EncounterListComponent : ViewComponent
             ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
-        if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
+        if (item.IsHuntTrain)
+            HuntTrainLabel.Pill();
+        else if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
             DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
         else if (item.IsRanked)
             DefaultTagLabel.Map(item.TerritoryId, item.DutyName, item.IsRanked);
@@ -385,7 +418,7 @@ public class EncounterListComponent : ViewComponent
     private static bool IsShownCleared(EncounterListItem item) => item.IsCleared && ShowsClears(item);
 
     private static bool ShowsClears(EncounterListItem item) =>
-        item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
+        !item.IsHuntTrain && item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
 
     private void DrawClearedItem(EncounterListItem item)
     {

@@ -9,4 +9,5 @@ public enum TagType
     CriticalEngagement,
     NotoriousMonster,
     PhantomJob,
+    Area,
 }

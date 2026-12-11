@@ -6,4 +6,5 @@ public enum MainListMode
     Encounters,
     Groups,
     Characters,
+    Overworld,
 }

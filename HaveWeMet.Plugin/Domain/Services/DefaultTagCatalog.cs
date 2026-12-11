@@ -69,6 +69,8 @@ public static class DefaultTagCatalog
     private static readonly Vector4 GodColor = new(0.95f, 0.3f, 0.3f, 1f);
     private static readonly Vector4 PhantomJobColor = new(0.55f, 0.4f, 0.85f, 1f);
     private static readonly Vector4 RunAbandonedColor = new(0.55f, 0.55f, 0.6f, 1f);
+    private static readonly Vector4 AreaColor = new(0.4f, 0.55f, 0.45f, 1f);
+    private static readonly HashSet<uint> AreaUses = [0, 1, 13];
 
     public static IEnumerable<Tag> Jobs() =>
         Sheets.ClassJobs.Keys.Select(Job).OfType<Tag>();
@@ -119,6 +121,7 @@ public static class DefaultTagCatalog
         TagType.CriticalEngagement => CriticalEngagement(gameId),
         TagType.NotoriousMonster => NotoriousMonster(gameId),
         TagType.PhantomJob => PhantomJob(gameId),
+        TagType.Area => Area(gameId),
         _ => null,
     };
 
@@ -207,6 +210,8 @@ public static class DefaultTagCatalog
         EncounterMarker.TopAssistant => MarkerTag(marker, "Top Assistant", "Most assists in the match.", FontAwesomeIcon.Handshake, MatchAwardColor),
         EncounterMarker.ObjectiveLeader => MarkerTag(marker, "Objective Leader", "Best at the map's objective on their team, such as time on the crystal or occupations.", FontAwesomeIcon.Flag, TeamAwardColor),
         EncounterMarker.Soup => MarkerTag(marker, "Soup", "Joined the Baldesion Arsenal by felling Tristitia, weakening Absolute Virtue.", FontAwesomeIcon.MugHot, SoupColor),
+        EncounterMarker.MainConductor => MarkerTag(marker, "Main Conductor", "Shouted the most mark locations on this hunt train.", FontAwesomeIcon.Bullhorn, MatchAwardColor),
+        EncounterMarker.Conductor => MarkerTag(marker, "Conductor", "Shouted mark locations on this hunt train.", FontAwesomeIcon.Bullhorn, TeamAwardColor),
         _ => null,
     };
 
@@ -238,6 +243,31 @@ public static class DefaultTagCatalog
             IconType = TagIconType.Game,
             IconId = JobIconBase + jobId,
             Color = RoleUiColor(jobId),
+        };
+    }
+
+    public static Tag? Area(uint territoryId)
+    {
+        if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(territoryId) is not { } territory || !AreaUses.Contains(territory.TerritoryIntendedUse.RowId))
+            return null;
+
+        var name = territory.PlaceName.ValueNullable?.Name.ExtractText() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name))
+            return null;
+
+        var regionId = territory.PlaceNameRegion.RowId;
+        var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
+        var emblem = RegionEmblems.Of(regionId);
+        return new Tag
+        {
+            Type = TagType.Area,
+            IsDefault = true,
+            GameId = territoryId,
+            Name = name,
+            Description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name),
+            IconType = emblem == null ? TagIconType.None : TagIconType.Region,
+            IconId = regionId,
+            Color = Sheets.FindClosestUiColor(emblem?.Color ?? AreaColor).Id,
         };
     }
 

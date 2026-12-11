@@ -144,7 +144,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
         {
-            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.ended AS ended, e.your_content_id AS your_content_id,
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.zone_visit AS zone_visit, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";
@@ -154,6 +154,35 @@ public class EncounterRepository : BaseRepository
         {
             Plugin.PluginLog.Error(ex, "Failed to get encounter list rows.");
             return [];
+        }
+    }
+
+    public List<int> GetZoneVisitIds()
+    {
+        try
+        {
+            return Connection.Query<int>("SELECT id FROM encounters WHERE zone_visit = 1").ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to list zone visits.");
+            return [];
+        }
+    }
+
+    public long? LatestSessionSince(long since)
+    {
+        try
+        {
+            const string sql = @"SELECT session_started FROM encounters
+                                 WHERE session_started IS NOT NULL AND (ended = 0 OR ended >= @since)
+                                 ORDER BY created DESC LIMIT 1";
+            return Connection.QueryFirstOrDefault<long?>(sql, new { since });
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to find the latest login session.");
+            return null;
         }
     }
 
@@ -199,6 +228,9 @@ public class EncounterRepository : BaseRepository
                                     misc_int_6 = @misc_int_6,
                                     misc_int_7 = @misc_int_7,
                                     ranked = @ranked,
+                                    zone_visit = @zone_visit,
+                                    ward = @ward,
+                                    world_id = @world_id,
                                     party_finder_message = @party_finder_message,
                                     party_finder_objective = @party_finder_objective,
                                     party_finder_tags = @party_finder_tags,
@@ -261,7 +293,11 @@ public class EncounterRepository : BaseRepository
             misc_int_5,
             misc_int_6,
             misc_int_7,
-            ranked
+            ranked,
+            zone_visit,
+            ward,
+            world_id,
+            session_started
         )
         VALUES
         (
@@ -282,7 +318,11 @@ public class EncounterRepository : BaseRepository
             @misc_int_5,
             @misc_int_6,
             @misc_int_7,
-            @ranked
+            @ranked,
+            @zone_visit,
+            @ward,
+            @world_id,
+            @session_started
         ) RETURNING id";
             var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
@@ -369,10 +409,16 @@ public class EncounterRepository : BaseRepository
             const string deleteEventPlayersSql = "DELETE FROM encounter_event_players WHERE event_id IN (SELECT id FROM encounter_events WHERE encounter_id IN @encounter_ids)";
             Connection.Execute(deleteEventPlayersSql, new { encounter_ids = currentBatch }, transaction);
 
+            const string deleteHuntTrainMarksSql = "DELETE FROM hunt_train_marks WHERE encounter_id IN @encounter_ids";
+            Connection.Execute(deleteHuntTrainMarksSql, new { encounter_ids = currentBatch }, transaction);
+
             const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
 
-            const string unseeDeletedEncountersSql = "UPDATE players SET seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT encounter_id) FROM player_encounters WHERE player_id = players.id AND encounter_id IN @encounter_ids)) WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
+            const string unseeDeletedEncountersSql = @"UPDATE players SET
+                    seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 0)),
+                    overworld_seen_count = MAX(0, overworld_seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 1))
+                WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
             Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = currentBatch }, transaction);
 
             const string deletePlayerEncountersSql = "DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids";

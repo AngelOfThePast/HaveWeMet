@@ -5,4 +5,6 @@ public enum TagIconType
     None,
     FontAwesome,
     Game,
+    Region,
+    Uld,
 }

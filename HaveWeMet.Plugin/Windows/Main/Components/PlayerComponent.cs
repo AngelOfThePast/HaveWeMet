@@ -5,6 +5,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
+using HaveWeMet.Data;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Main.Presenters;
@@ -21,6 +22,7 @@ public class PlayerComponent
     private const int PlayersTabIndex = 0;
     private const int HighEndTabIndex = 1;
     private const int RegularTabIndex = 2;
+    private const int OverworldTabIndex = 3;
     private const string CharacterTabLabel = "Character";
 
     private readonly IMainPresenter Presenter;
@@ -29,9 +31,11 @@ public class PlayerComponent
     private readonly PlayerNotesComponent PlayerNotesComponent;
     private readonly PlayerDutyComponent HighEndDutyComponent;
     private readonly PlayerDutyComponent RegularDutyComponent;
+    private readonly PlayerDutyComponent OverworldComponent;
     private readonly PlayerActionComponent PlayerActionComponent;
     private readonly PlayerPlayedWithComponent PlayedWithComponent;
     public EncounterPageComponent EncounterPage { get; }
+    public SessionPageComponent SessionPage { get; }
     private readonly PillTabs PlayerTabs = new("PlayerPanelTabs");
     private readonly PillTabs SettingsTabs = new("PlayerSettingsTabs");
 
@@ -42,8 +46,10 @@ public class PlayerComponent
         PlayerSummaryComponent = new PlayerSummaryComponent(presenter);
         PlayerNotesComponent = new PlayerNotesComponent(presenter);
         EncounterPage = new EncounterPageComponent(presenter);
-        HighEndDutyComponent = new PlayerDutyComponent(presenter, true);
-        RegularDutyComponent = new PlayerDutyComponent(presenter, false);
+        SessionPage = new SessionPageComponent(presenter);
+        HighEndDutyComponent = new PlayerDutyComponent(presenter, LocationType.HighEndContent);
+        RegularDutyComponent = new PlayerDutyComponent(presenter, LocationType.Content);
+        OverworldComponent = new PlayerDutyComponent(presenter, LocationType.Overworld);
         PlayerActionComponent = new PlayerActionComponent(presenter);
         PlayedWithComponent = new PlayerPlayedWithComponent(presenter);
     }
@@ -63,7 +69,7 @@ public class PlayerComponent
 
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
-        var dutyFooter = OpenDutyComponent() is { HasFooter: true } duty ? duty : null;
+        var dutyFooter = OpenDutyComponent(player) is { HasFooter: true } duty ? duty : null;
         var hasPageFooter = (Presenter.CanReturnToEncounter || dutyFooter != null) && !IsSettingsTabOpen(player);
         var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
@@ -79,10 +85,11 @@ public class PlayerComponent
         dutyFooter?.DrawFooter(hasReturn);
     }
 
-    private PlayerDutyComponent? OpenDutyComponent() => PlayerTabs.CurrentIndex switch
+    private PlayerDutyComponent? OpenDutyComponent(PlayerView player) => PlayerTabs.CurrentIndex switch
     {
         HighEndTabIndex => HighEndDutyComponent,
         RegularTabIndex => RegularDutyComponent,
+        OverworldTabIndex when !player.IsYourCharacter => OverworldComponent,
         _ => null,
     };
 
@@ -101,6 +108,8 @@ public class PlayerComponent
 
         if (player.IsYourCharacter)
             tabs.Add(new PillTab(Language.Players, PlayedWithComponent.Draw));
+        else
+            tabs.Add(new PillTab(Language.Overworld, OverworldComponent.Draw));
 
         tabs.Add(new PillTab(Language.Notes, PlayerNotesComponent.Draw));
         tabs.Add(new PillTab(Language.Settings, () => DrawSettings(player)));

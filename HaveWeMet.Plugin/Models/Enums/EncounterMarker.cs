@@ -25,4 +25,6 @@ public enum EncounterMarker : uint
     GuardianAngel = 21,
     Soup = 22,
     PartyFinderLeader = 23,
+    Conductor = 24,
+    MainConductor = 25,
 }

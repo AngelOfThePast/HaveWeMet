@@ -31,6 +31,7 @@ public class PlayerListComponent : ViewComponent
     private long CharactersLoadedAt;
 
     private readonly EncounterListComponent EncounterListComponent;
+    private readonly SessionListComponent SessionListComponent;
     private readonly GroupListComponent GroupListComponent = new();
     private readonly SideRailComponent SideRail;
     private int? PendingScrollIndex;
@@ -42,6 +43,7 @@ public class PlayerListComponent : ViewComponent
     {
         Presenter = presenter;
         EncounterListComponent = new EncounterListComponent(presenter);
+        SessionListComponent = new SessionListComponent(presenter);
         SideRail = new SideRailComponent(SelectMode, OpenSettings);
     }
 
@@ -83,13 +85,16 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        if (Config.MainListMode == MainListMode.Encounters)
+        if (Config.MainListMode is MainListMode.Encounters or MainListMode.Overworld)
         {
             using var encounterPanel = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
             if (!encounterPanel.Success)
                 return;
 
-            EncounterListComponent.Draw();
+            if (Config.MainListMode == MainListMode.Overworld)
+                SessionListComponent.Draw();
+            else
+                EncounterListComponent.Draw();
             return;
         }
 
@@ -201,6 +206,7 @@ public class PlayerListComponent : ViewComponent
         Config.MainListMode = mode;
         ServiceContext.ConfigService.SaveConfig(Config);
         EncounterListComponent.Invalidate();
+        SessionListComponent.Invalidate();
         CharactersLoadedAt = 0;
         Presenter.ClearCache();
     }

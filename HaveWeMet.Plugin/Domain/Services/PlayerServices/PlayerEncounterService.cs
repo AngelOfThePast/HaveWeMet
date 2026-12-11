@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Numerics;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using System.Collections.Generic;
@@ -103,6 +104,8 @@ public class PlayerEncounterService
             JobId = toadPlayer.ClassJob,
             JobLvl = toadPlayer.Level,
             Deaths = encounter!.RecordsDeaths ? 0 : null,
+            X = VisitPosition(encounter, toadPlayer)?.X,
+            Z = VisitPosition(encounter, toadPlayer)?.Y,
         };
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
         PvpStats.SaveTier(encounter, player, playerEncounterId);
@@ -114,6 +117,16 @@ public class PlayerEncounterService
 
         ServiceContext.PlayerCacheService.UpdatePlayer(player);
         return playerEncounterId;
+    }
+
+    private static Vector2? VisitPosition(Encounter encounter, PlayerData toadPlayer)
+    {
+        if (!encounter.IsZoneVisit || toadPlayer.IsOutOfSight)
+            return null;
+
+        return Plugin.ClientStateHandler.TerritoryType == encounter.TerritoryTypeId
+            ? new Vector2(toadPlayer.Position.X, toadPlayer.Position.Z)
+            : ServiceContext.EncounterService.VisitDoor;
     }
 
     public static bool AlreadyMetThisEncounter(Player player) =>

@@ -43,6 +43,8 @@ public class DataComponent : ConfigViewComponent
     private const int ActionPickerWidth = 180;
     private readonly List<int> SelectedGroupIds = [];
     private readonly PillTabs Tabs = new("DataTabs");
+    private readonly PasserbyDeleteButton DeletePassersby = new("Data", Plugin.Fonts.BannerTitle, NukeButtonSize);
+    private const float NukeButtonSize = 3f;
     private const int DeleteTabIndex = 0;
 
     public Action? DrawBackupsTab { get; set; }
@@ -266,12 +268,19 @@ public class DataComponent : ConfigViewComponent
                 break;
             case DataActionType.DeleteEncounters:
                 DrawKeepOptions(Language.KeepEncounters, Config.EncounterDataActionOptions, null);
+                DrawPasserbyDelete();
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
         }
 
         ImGui.Spacing();
+    }
+
+    private void DrawPasserbyDelete()
+    {
+        ImGui.Spacing();
+        DeletePassersby.Draw();
     }
 
     private void DrawKeepOptions(string heading, object options, string? groupKeepOption)

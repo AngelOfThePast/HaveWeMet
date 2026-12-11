@@ -44,6 +44,12 @@ public interface IMainPresenter
     bool CanReturnToEncounter { get; }
     void ReturnToPlayer();
     void ReturnToEncounter();
+    long SelectedSessionStarted { get; }
+    void OpenSession(long started);
+    void CloseSession();
+    void OpenEncounterFromSession(int encounterId);
+    bool CanReturnToSession { get; }
+    void ReturnToSession();
 
     void ShowPanel(PanelType panelType);
 

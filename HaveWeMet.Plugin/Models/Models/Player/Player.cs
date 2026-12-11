@@ -29,6 +29,8 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     public int SeenCount { get; set; }
 
+    public int OverworldSeenCount { get; set; }
+
     public KeyValuePair<FreeCompanyState, string> FreeCompany { get; set; } = new(FreeCompanyState.Unknown, string.Empty);
 
     public string Key { get; set; } = string.Empty;

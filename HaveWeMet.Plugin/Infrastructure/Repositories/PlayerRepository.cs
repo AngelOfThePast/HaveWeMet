@@ -123,6 +123,7 @@ public class PlayerRepository : BaseRepository
             last_seen = @last_seen,
             customize = @customize,
             seen_count = @seen_count,
+            overworld_seen_count = @overworld_seen_count,
             free_company_state = @free_company_state,
             free_company_tag = @free_company_tag,
             name = @name,
@@ -156,6 +157,39 @@ public class PlayerRepository : BaseRepository
         {
             Plugin.PluginLog.Error(ex, $"Failed to delete player with PlayerID {playerId}.");
             return false;
+        }
+    }
+
+    public List<int> GetPasserbyOnlyPlayerIds()
+    {
+        try
+        {
+            const string sql = @"SELECT p.id FROM players p
+                WHERE (p.overworld_seen_count > 0 OR EXISTS (SELECT 1 FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = p.id AND e.zone_visit = 1))
+                  AND NOT EXISTS (SELECT 1 FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = p.id AND e.zone_visit = 0)
+                  AND p.seen_count = 0
+                  AND COALESCE(p.notes, '') = ''
+                  AND NOT EXISTS (SELECT 1 FROM player_tags t JOIN tags tg ON tg.id = t.tag_id WHERE t.player_id = p.id AND tg.type <> @job_tag)
+                  AND NOT EXISTS (SELECT 1 FROM player_config c WHERE c.player_id = p.id)
+                  AND NOT EXISTS (SELECT 1 FROM player_group_sources g WHERE g.player_id = p.id AND g.source_type <> @location_default)";
+            return Connection.Query<int>(sql, new { job_tag = (int)TagType.Job, location_default = (int)GroupSourceType.LocationDefault }).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to list passersby.");
+            return [];
+        }
+    }
+
+    public void ClearOverworldSeenCounts()
+    {
+        try
+        {
+            Connection.Execute("UPDATE players SET overworld_seen_count = 0 WHERE overworld_seen_count <> 0");
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to clear overworld seen counts.");
         }
     }
 
@@ -215,6 +249,7 @@ public class PlayerRepository : BaseRepository
             last_seen,
             customize,
             seen_count,
+            overworld_seen_count,
             lodestone_status,
             lodestone_verified_on,
             free_company_state,
@@ -235,6 +270,7 @@ public class PlayerRepository : BaseRepository
             @last_seen,
             @customize,
             @seen_count,
+            @overworld_seen_count,
             0,
             0,
             @free_company_state,
@@ -281,6 +317,7 @@ public class PlayerRepository : BaseRepository
                 last_seen,
                 customize,
                 seen_count,
+                overworld_seen_count,
                 lodestone_status,
                 lodestone_verified_on,
                 free_company_state,
@@ -302,6 +339,7 @@ public class PlayerRepository : BaseRepository
                 @last_seen,
                 @customize,
                 @seen_count,
+                @overworld_seen_count,
                 0,
                 0,
                 @free_company_state,

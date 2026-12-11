@@ -102,8 +102,11 @@ public class PlayerProcessService
             var fieldOp = FieldOpReader.Read(you?.Position ?? default, yourStatusIds);
             var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
             var partyFinder = PartyFinderParty.ReadCurrent(yourContentId, (uint)Plugin.ClientStateHandler.TerritoryType);
+            var huntTrain = HuntTrainReader.Read(yourJobId);
+            var visit = ZoneVisitPlaces.Read(you?.Position ?? default, ServiceContext.EncounterService.LastPlace);
+            var circle = visit == null ? null : SocialCircle.Read(you);
             ServiceContext.FieldOpService.WatchBosses();
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds));
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, visit, circle));
         }
         catch (Exception ex)
         {
@@ -112,10 +115,11 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon, PartyFinderListing? partyFinder, HashSet<ulong> partyIds)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon, PartyFinderListing? partyFinder, HashSet<ulong> partyIds, HuntFrame? huntTrain, VisitFrame? visit, SocialCircle? circle)
     {
         try
         {
+            ServiceContext.EncounterService.SyncVisit(visit);
             ServiceContext.EncounterService.RecordYourCharacter(you.ContentId);
             ServiceContext.EncounterService.RecordYourJob(you.JobId);
             ServiceContext.EncounterService.RecordPartyFinder(partyFinder);
@@ -129,10 +133,11 @@ public class PlayerProcessService
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             var eventFrame = fieldOp ?? deepDungeon?.FloorSet;
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
-            AddNewPlayers(currentPlayers, FieldOpService.Admit(objectPlayers, fieldOp));
+            AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle));
             FillAppearancesOnceSeen(currentPlayers, objectPlayers);
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds, partyIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);
+            ServiceContext.HuntTrainService.Update(huntTrain, objectPlayers, partyIds, you.ContentId);
             FieldOpVisits.MergeRequested();
         }
         catch (Exception ex)
@@ -388,6 +393,16 @@ public class PlayerProcessService
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
 
+    private static bool IsZoneVisit() => ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
+
+    private static void CountSighting(Player player)
+    {
+        if (IsZoneVisit())
+            player.OverworldSeenCount += 1;
+        else
+            player.SeenCount += 1;
+    }
+
     private void CreateNewPlayer(PlayerData toadPlayer, string key, bool isCurrent, IReadOnlyCollection<int> defaultCategoryIds, GroupSource defaultGroupSource, LocationData loc)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -406,7 +421,8 @@ public class PlayerProcessService
             IsCurrent = isCurrent,
             IsRecent = isCurrent,
             LastSeen = isCurrent ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : 0,
-            SeenCount = isCurrent ? 1 : 0,
+            SeenCount = isCurrent && !IsZoneVisit() ? 1 : 0,
+            OverworldSeenCount = isCurrent && IsZoneVisit() ? 1 : 0,
         };
 
         ServiceContext.PlayerDataService.AddPlayer(player);
@@ -460,7 +476,7 @@ public class PlayerProcessService
             player.EntityId = toadPlayer.EntityId;
             player.ContentId = toadPlayer.ContentId;
             if (!PlayerEncounterService.AlreadyMetThisEncounter(player))
-                player.SeenCount += 1;
+                CountSighting(player);
 
             player.LastTerritoryType = loc.TerritoryId;
             player.LastSeen = currentTime;

@@ -1,0 +1,44 @@
+using System;
+using HaveWeMet.Infrastructure;
+
+namespace HaveWeMet.Domain;
+
+public static class SessionClock
+{
+    private const long ResumeGapMilliseconds = 15 * 60 * 1000;
+    private static readonly object Lock = new();
+    private static long? Started;
+    private static bool StartsFresh;
+
+    public static long? Active
+    {
+        get
+        {
+            lock (Lock)
+                return Started;
+        }
+    }
+
+    public static long Current()
+    {
+        lock (Lock)
+        {
+            Started ??= StartsFresh ? Now() : ResumedSession() ?? Now();
+            StartsFresh = false;
+            return Started.Value;
+        }
+    }
+
+    public static void End()
+    {
+        lock (Lock)
+        {
+            Started = null;
+            StartsFresh = true;
+        }
+    }
+
+    private static long? ResumedSession() => RepositoryContext.EncounterRepository.LatestSessionSince(Now() - ResumeGapMilliseconds);
+
+    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+}

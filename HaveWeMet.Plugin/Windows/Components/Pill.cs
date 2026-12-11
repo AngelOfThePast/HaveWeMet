@@ -80,10 +80,27 @@ public static class Pill
         return clicked;
     }
 
-    public static void DrawStatic(string label, PillStyle style, string tooltip, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal, TagIconChoice? pairedIcon = null)
+    public static void DrawStatic(string label, PillStyle style, string tooltip, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal, TagIconChoice? pairedIcon = null) =>
+        DrawStaticAt(Width(label, false, icon, pillSize, pairedIcon), label, style, tooltip, icon, pillSize, pairedIcon);
+
+    public static void DrawStaticSpanning(float width, string label, PillStyle style, string tooltip)
     {
         var min = ImGui.GetCursorScreenPos();
-        var size = new Vector2(Width(label, false, icon, pillSize, pairedIcon), Height * ScaleOf(pillSize));
+        var size = new Vector2(Math.Max(width, Width(label, false)), Height);
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(min, min + size, ImGui.GetColorU32(style.Background), size.Y * 0.5f);
+        var labelLeft = min.X + ((size.X - LabelSize(label, PillSize.Normal).X) / 2f);
+        DrawLabel(drawList, label, new Vector2(labelLeft, min.Y), size.Y, ImGui.GetColorU32(style.Text), PillSize.Normal);
+        ImGui.Dummy(size);
+
+        if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+            ImGui.SetTooltip(tooltip);
+    }
+
+    private static void DrawStaticAt(float width, string label, PillStyle style, string tooltip, TagIconChoice? icon, PillSize pillSize, TagIconChoice? pairedIcon)
+    {
+        var min = ImGui.GetCursorScreenPos();
+        var size = new Vector2(width, Height * ScaleOf(pillSize));
         DrawBody(min, size, label, style, icon, pillSize, pairedIcon);
         ImGui.Dummy(size);
 

@@ -38,6 +38,16 @@ public class Encounter
 
     public bool IsRanked { get; set; }
 
+    public bool IsHuntTrain { get; set; }
+
+    public bool IsZoneVisit { get; set; }
+
+    public int? Ward { get; set; }
+
+    public uint? WorldId { get; set; }
+
+    public long? SessionStarted { get; set; }
+
     public string? PartyFinderMessage { get; set; }
 
     public int? PartyFinderObjective { get; set; }

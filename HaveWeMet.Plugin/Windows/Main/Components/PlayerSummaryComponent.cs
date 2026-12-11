@@ -1,4 +1,5 @@
 ﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -20,6 +21,9 @@ public class PlayerSummaryComponent : ViewComponent
     private const float ColumnGap = 60f;
 
     private readonly record struct InfoRow(string Label, string Value, string? Tooltip = null);
+
+    private const string OverworldSeenLabel = "Seen in the overworld";
+    private static readonly InfoRow EmptyRow = new(string.Empty, string.Empty);
 
     private readonly record struct Columns(float InfoValueX, float StatsLabelX, float StatsValueX);
 
@@ -81,10 +85,13 @@ public class PlayerSummaryComponent : ViewComponent
             new(Language.LastLocation, player.LastLocation, player.LastLocationNote),
             new(Language.SeenCount, player.SeenCount),
         ];
+        if (TimesSeen.ShowsOverworldSeparately)
+            stats.Add(new InfoRow(OverworldSeenLabel, player.OverworldSeenCount));
+
         var columns = LayOut(info, stats);
         DrawHeadings(columns);
-        for (var index = 0; index < info.Count; index++)
-            DrawLine(info[index], stats[index], columns);
+        for (var index = 0; index < Math.Max(info.Count, stats.Count); index++)
+            DrawLine(index < info.Count ? info[index] : EmptyRow, index < stats.Count ? stats[index] : null, columns);
     }
 
     private static string? PreviousText(string format, string? previous) =>

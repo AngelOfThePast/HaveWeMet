@@ -1,0 +1,143 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using Dalamud.Interface.Utility.Raii;
+using HaveWeMet.Models;
+using HaveWeMet.Windows.Components;
+using HaveWeMet.Windows.Main.Presenters;
+
+namespace HaveWeMet.Windows.Main.Components;
+
+public class SessionListComponent : ViewComponent
+{
+    private const long ReloadIntervalMs = 30000;
+    private const int MaxSearchLength = 200;
+    private const string SearchPlacesHint = "Search places";
+    private const string NoSessionsLabel = "No overworld sessions yet.";
+    private const string OpenSessionLabel = "Open session";
+    private const string DeleteSessionLabel = "Delete session";
+    private const string DeleteSessionQuestion = "Delete this session? Its area visits and hunt trains are deleted for everyone in them. Duties stay in Encounters.";
+    private readonly ConfirmPrompt DeletePrompt = new("##SessionListDeletePrompt");
+    private int LoadedVersion = -1;
+
+    private readonly IMainPresenter Presenter;
+    private List<LoginSession> AllSessions = [];
+    private long LoadedAt;
+    private string SearchText = string.Empty;
+
+    public SessionListComponent(IMainPresenter presenter) => Presenter = presenter;
+
+    public void Invalidate() => LoadedAt = 0;
+
+    public override void Draw()
+    {
+        DeletePrompt.Draw();
+        ReloadWhenStale();
+        DrawSearchBox();
+        DrawSessions(VisibleSessions());
+    }
+
+    private void ReloadWhenStale()
+    {
+        if (LoadedAt != 0 && LoadedVersion == LoginSessions.Version && Environment.TickCount64 - LoadedAt < ReloadIntervalMs)
+            return;
+
+        LoadedAt = Environment.TickCount64;
+        LoadedVersion = LoginSessions.Version;
+        AllSessions = LoginSessions.Load();
+    }
+
+    private List<LoginSession> VisibleSessions()
+    {
+        var search = SearchText.Trim();
+        return search.Length == 0 ? AllSessions : AllSessions.Where(session => session.Mentions(search)).ToList();
+    }
+
+    private void DrawSearchBox()
+    {
+        if (!Config.ShowEncounterSearchBox)
+            return;
+
+        ImGui.SetNextItemWidth(-1);
+        Helper.GlassSearch("###SessionList_Search", SearchPlacesHint, ref SearchText, MaxSearchLength);
+    }
+
+    private void DrawSessions(List<LoginSession> sessions)
+    {
+        using var listChild = ImRaii.Child("###SessionList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
+        if (!listChild.Success)
+            return;
+
+        if (sessions.Count == 0)
+        {
+            ImGui.TextUnformatted(NoSessionsLabel);
+            return;
+        }
+
+        using var clipper = new ListClipper(sessions.Count);
+        while (clipper.Step())
+        {
+            for (var index = clipper.DisplayStart; index < clipper.DisplayEnd && index < sessions.Count; index++)
+                DrawSession(sessions[index]);
+        }
+    }
+
+    private void DrawSession(LoginSession session)
+    {
+        var lineHeight = ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y;
+        var rowMin = ImGui.GetCursorScreenPos();
+        var isSelected = IsSelected(session);
+        var isCurrent = SessionFormat.IsCurrent(session);
+        var lineCount = isCurrent ? 1 : 2;
+        if (ImGui.Selectable($"###SessionListRow_{session.Started}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), lineHeight * lineCount)))
+            ToggleOpen(session, isSelected);
+        GlassMenu.OpenOnRightClick(MenuId(session));
+
+        var nextRowStart = ImGui.GetCursorScreenPos();
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), SessionFormat.Title(session));
+        if (!isCurrent)
+            drawList.AddText(rowMin + new Vector2(0, lineHeight), ImGui.GetColorU32(ImGuiCol.TextDisabled), SessionFormat.Length(session));
+        ImGui.SetCursorScreenPos(nextRowStart);
+        DrawSessionMenu(session);
+    }
+
+    private static string MenuId(LoginSession session) => $"###SessionListMenu_{session.Started}";
+
+    private void DrawSessionMenu(LoginSession session)
+    {
+        using var popup = GlassMenu.Begin(MenuId(session));
+        if (!popup.Success)
+            return;
+
+        if (GlassMenu.Item(OpenSessionLabel, FontAwesomeIcon.FolderOpen))
+            Presenter.OpenSession(session.Started);
+
+        using var disabled = ImRaii.Disabled(SessionFormat.IsCurrent(session));
+        if (GlassMenu.Item(DeleteSessionLabel, FontAwesomeIcon.Trash))
+            DeletePrompt.AskToDelete(DeleteSessionQuestion, () => DeleteSession(session));
+    }
+
+    private void DeleteSession(LoginSession session)
+    {
+        if (!LoginSessions.Delete(LoginSessions.OverworldIds(session)))
+            return;
+
+        if (Presenter.SelectedSessionStarted == session.Started)
+            Presenter.CloseSession();
+    }
+
+    private bool IsSelected(LoginSession session) =>
+        Config.PanelType == PanelType.Session && Presenter.SelectedSessionStarted == session.Started;
+
+    private void ToggleOpen(LoginSession session, bool isSelected)
+    {
+        if (isSelected)
+            Presenter.CloseSession();
+        else
+            Presenter.OpenSession(session.Started);
+    }
+}
