@@ -13,6 +13,7 @@ public static class HuntTrainLabel
     private const string SRankDescription = "An S rank you fought, with everyone around it.";
     private static readonly Vector4 HuntColor = new(0.78f, 0.2f, 0.18f, 1f);
     private static readonly Dictionary<string, Tag> Tags = [];
+    private static readonly Dictionary<string, Tag> MarkTags = [];
 
     public static void Pill(string? label = null) => TagPill.DrawStatic(TagFor(label));
 
@@ -20,23 +21,39 @@ public static class HuntTrainLabel
 
     public static void Heading(string? label = null) => DefaultTagLabel.TagHeading(TagFor(label));
 
+    public static void MarkPill(HuntTrainMark mark) => TagPill.DrawStatic(MarkTagFor(mark));
+
+    public static float MarkWidth(HuntTrainMark mark) => TagPill.Width(MarkTagFor(mark));
+
+    private static Tag MarkTagFor(HuntTrainMark mark)
+    {
+        var key = $"{mark.MarkId}_{mark.TerritoryId}";
+        if (MarkTags.TryGetValue(key, out var tag))
+            return tag;
+
+        tag = HuntTag(HuntMarks.Name(mark.MarkId), HuntDescriptions.Of(mark));
+        MarkTags[key] = tag;
+        return tag;
+    }
+
     private static Tag TagFor(string? label)
     {
         var name = string.IsNullOrEmpty(label) ? Name : label;
         if (Tags.TryGetValue(name, out var tag))
             return tag;
 
-        var isTrain = HuntNames.IsTrain(name);
-        tag = new Tag
-        {
-            Type = TagType.Marker,
-            Name = name,
-            Description = isTrain ? TrainDescription : SRankDescription,
-            IconType = TagIconType.Game,
-            IconId = HuntIconId,
-            Color = Sheets.FindClosestUiColor(HuntColor).Id,
-        };
+        tag = HuntTag(name, HuntNames.IsTrain(name) ? TrainDescription : SRankDescription);
         Tags[name] = tag;
         return tag;
     }
+
+    private static Tag HuntTag(string name, string description) => new()
+    {
+        Type = TagType.Marker,
+        Name = name,
+        Description = description,
+        IconType = TagIconType.Game,
+        IconId = HuntIconId,
+        Color = Sheets.FindClosestUiColor(HuntColor).Id,
+    };
 }

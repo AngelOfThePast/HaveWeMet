@@ -8,13 +8,15 @@ namespace HaveWeMet.Domain;
 
 public static class HuntTrainPlaces
 {
-    public static string Describe(HuntTrainMark mark)
+    public static string Zone(HuntTrainMark mark) =>
+        Sheets.Locations.TryGetValue(mark.TerritoryId, out var location) ? location.GetName() : string.Empty;
+
+    public static string Coordinates(HuntTrainMark mark)
     {
-        var zone = Sheets.Locations.TryGetValue(mark.TerritoryId, out var location) ? location.GetName() : string.Empty;
         if (Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(mark.TerritoryId)?.Map.ValueNullable is not { } map)
-            return zone;
+            return string.Empty;
 
         var coordinates = MapUtil.WorldToMap(new Vector2(mark.X, mark.Z), map);
-        return string.Format(CultureInfo.CurrentCulture, "{0} ({1:0.0}, {2:0.0})", zone, coordinates.X, coordinates.Y);
+        return string.Format(CultureInfo.CurrentCulture, "({0:0.0}, {1:0.0})", coordinates.X, coordinates.Y);
     }
 }

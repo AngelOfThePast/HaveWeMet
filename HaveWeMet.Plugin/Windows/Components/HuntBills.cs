@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
+using HaveWeMet.Domain;
+using HaveWeMet.Models;
+using Lumina.Excel.Sheets;
+
+namespace HaveWeMet.Windows.Components;
+
+public static class HuntBills
+{
+    private const float BillHeight = 300f;
+    private const float BillGap = 14f;
+    private const float MapBillWidth = 0.22f;
+    private const float MapBillMaxHeight = 0.3f;
+    private const float MapBillGap = 0.012f;
+    private const float MapEdgeGap = 0.02f;
+    private const float MarkerClearance = 0.02f;
+    private const float HighResolutionScale = 2f;
+    private const float SealWidthShare = 0.3f;
+    private const float SealMaxHeightShare = 0.42f;
+    private const float LongNameScale = 0.85f;
+    private const float MaxNameWidthShare = 0.85f;
+    private const string RankSuffix = " Rank";
+    private const string WidestRank = "SS Rank";
+    private static readonly Vector4 InkColor = new(0.2f, 0.12f, 0.05f, 1f);
+    private static readonly Vector4 RankColor = new(0.55f, 0.07f, 0.05f, 1f);
+
+    private readonly record struct Region(float U, float V, float W, float H);
+
+    private enum Turn
+    {
+        None,
+        Clockwise,
+        CounterClockwise,
+    }
+
+    private readonly record struct Poster(string TexturePath, Region Bill, Region Seal, float RankMiddle, float NameMiddle, float RankWidth, float SealRight = 0.06f, Turn BillTurn = Turn.None, Turn SealTurn = Turn.None, float NameWidth = 0.8f, string FullWidthName = "Agrippa the Mighty", float SealBottom = 0.05f, float SealScale = 1f, float NameShift = 0f)
+    {
+        public float Aspect => BillTurn == Turn.None ? Bill.W / Bill.H : Bill.H / Bill.W;
+
+        public float SealAspect => SealTurn == Turn.None ? Seal.W / Seal.H : Seal.H / Seal.W;
+    }
+
+    private static readonly Poster[] Posters =
+    [
+        new("ui/uld/Mobhunt_hr1.tex", new Region(0, 0, 308, 352), new Region(616, 0, 32, 120), 0.217f, 0.383f, 0.37f, SealRight: 0.14f),
+        new("ui/uld/Mobhunt2_hr1.tex", new Region(308, 0, 308, 416), new Region(616, 0, 56, 120), 0.3f, 0.49f, 0.29f, BillTurn: Turn.Clockwise, SealTurn: Turn.CounterClockwise, NameWidth: 0.51f, FullWidthName: "The Pale Rider", SealBottom: 0.12f),
+        new("ui/uld/Mobhunt3_hr1.tex", new Region(308, 0, 308, 416), new Region(616, 0, 56, 120), 0.225f, 0.38f, 0.42f, SealRight: 0.325f, SealTurn: Turn.CounterClockwise, NameWidth: 0.76f, FullWidthName: "Salt and Light", NameShift: -0.025f, SealBottom: 0.12f, SealScale: 1.5f),
+        new("ui/uld/MobHunt4_hr1.tex", new Region(310, 0, 310, 310), new Region(112, 310, 72, 72), 0.275f, 0.48f, 0.375f),
+        new("ui/uld/MobHunt5_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 34, 120), 0.24f, 0.42f, 0.37f),
+        new("ui/uld/MobHunt6_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 72, 72), 0.2f, 0.4f, 0.42f),
+    ];
+
+    public sealed record MapBill(HuntTrainMark Mark, Vector2 Min, Vector2 Size);
+
+    public static (List<MapBill> Placed, List<HuntTrainMark> Unplaced) PlaceOnMap(IReadOnlyList<HuntTrainMark> marks, IReadOnlyList<Vector2> markers, Func<HuntTrainMark, Vector2?> spotOf)
+    {
+        var placed = new List<MapBill>();
+        var unplaced = new List<HuntTrainMark>();
+        var taken = new HashSet<int>();
+        foreach (var mark in marks)
+        {
+            if (spotOf(mark) is not { } spot)
+            {
+                unplaced.Add(mark);
+                continue;
+            }
+
+            var size = MapBillSize(PosterOf(mark.TerritoryId));
+            var slots = MapSlots(size);
+            var best = Enumerable.Range(0, slots.Count)
+                .Where(index => !taken.Contains(index) && !markers.Any(marker => Covers(slots[index], size, marker)))
+                .OrderBy(index => Vector2.Distance(slots[index] + (size / 2f), spot))
+                .Select(index => (int?)index)
+                .FirstOrDefault();
+            if (best is not { } slot)
+            {
+                unplaced.Add(mark);
+                continue;
+            }
+
+            taken.Add(slot);
+            placed.Add(new MapBill(mark, slots[slot], size));
+        }
+
+        return (placed, unplaced);
+    }
+
+    public static void DrawOnMap(IReadOnlyList<MapBill> bills, Vector2 mapMin, float mapSize)
+    {
+        foreach (var bill in bills)
+            DrawBill(PosterOf(bill.Mark.TerritoryId), bill.Mark, mapMin + (bill.Min * mapSize), bill.Size * mapSize);
+    }
+
+    private static Vector2 MapBillSize(Poster poster)
+    {
+        var width = Math.Min(MapBillWidth, MapBillMaxHeight * poster.Aspect);
+        return new Vector2(width, width / poster.Aspect);
+    }
+
+    private static List<Vector2> MapSlots(Vector2 size)
+    {
+        var left = MapEdgeGap;
+        var right = 1f - MapEdgeGap - size.X;
+        var top = MapEdgeGap;
+        var bottom = 1f - MapEdgeGap - size.Y;
+        var step = size.X + MapBillGap;
+        return
+        [
+            new(left, top), new(left + step, top), new(right, top), new(right - step, top),
+            new(left, bottom), new(left + step, bottom), new(right, bottom), new(right - step, bottom),
+        ];
+    }
+
+    private static bool Covers(Vector2 min, Vector2 size, Vector2 marker) =>
+        marker.X >= min.X - MarkerClearance && marker.X <= min.X + size.X + MarkerClearance &&
+        marker.Y >= min.Y - MarkerClearance && marker.Y <= min.Y + size.Y + MarkerClearance;
+
+    public static void Draw(IReadOnlyList<HuntTrainMark> marks, float scale = 1f)
+    {
+        if (marks.Count == 0)
+            return;
+
+        var height = BillHeight * scale * ImGuiHelpers.GlobalScale;
+        var gap = BillGap * ImGuiHelpers.GlobalScale;
+        var bills = marks.Select(mark => (Mark: mark, Poster: PosterOf(mark.TerritoryId))).ToList();
+        var available = Math.Max(ImGui.GetContentRegionAvail().X, height);
+        var origin = ImGui.GetCursorScreenPos();
+        var top = origin.Y;
+        foreach (var row in Rows(bills, height, gap, available))
+        {
+            var rowWidth = row.Sum(bill => WidthOf(bill.Poster, height)) + (gap * (row.Count - 1));
+            var left = origin.X + ((available - rowWidth) / 2f);
+            foreach (var bill in row)
+            {
+                var width = WidthOf(bill.Poster, height);
+                DrawBill(bill.Poster, bill.Mark, new Vector2(left, top), new Vector2(width, height));
+                left += width + gap;
+            }
+
+            top += height + gap;
+        }
+
+        ImGui.Dummy(new Vector2(available, top - origin.Y - gap));
+    }
+
+    private static List<List<(HuntTrainMark Mark, Poster Poster)>> Rows(List<(HuntTrainMark Mark, Poster Poster)> bills, float height, float gap, float available)
+    {
+        var rows = new List<List<(HuntTrainMark Mark, Poster Poster)>>();
+        var row = new List<(HuntTrainMark Mark, Poster Poster)>();
+        var rowWidth = 0f;
+        foreach (var bill in bills)
+        {
+            var width = WidthOf(bill.Poster, height);
+            if (row.Count > 0 && rowWidth + gap + width > available)
+            {
+                rows.Add(row);
+                row = [];
+                rowWidth = 0f;
+            }
+
+            rowWidth += (row.Count > 0 ? gap : 0f) + width;
+            row.Add(bill);
+        }
+
+        rows.Add(row);
+        return rows;
+    }
+
+    private static float WidthOf(Poster poster, float height) => height * poster.Aspect;
+
+    private static Poster PosterOf(uint territoryId)
+    {
+        var expansion = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.ExVersion.RowId ?? 0;
+        return Posters[Math.Min((int)expansion, Posters.Length - 1)];
+    }
+
+    private static void DrawBill(Poster poster, HuntTrainMark mark, Vector2 min, Vector2 size)
+    {
+        DrawBill(poster, HuntMarks.Name(mark.MarkId), HuntMarks.RankOf(mark.MarkId), min, size);
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+            ImGui.SetTooltip(HuntDescriptions.Of(mark));
+    }
+
+    private static void DrawBill(Poster poster, string name, HuntRank? rank, Vector2 min, Vector2 size)
+    {
+        var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
+        if (texture.Size.X <= 0 || texture.Size.Y <= 0)
+            return;
+
+        var drawList = ImGui.GetWindowDrawList();
+        DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
+        DrawRank(drawList, rank, min, size, poster);
+        DrawName(drawList, name, min, size, poster);
+        var sealHeight = Math.Min(size.X * SealWidthShare / poster.SealAspect, size.Y * SealMaxHeightShare) * poster.SealScale;
+        var sealSize = new Vector2(sealHeight * poster.SealAspect, sealHeight);
+        var sealMin = min + size - sealSize - new Vector2(size.X * poster.SealRight, size.Y * poster.SealBottom);
+        DrawRegion(drawList, texture, poster.Seal, sealMin, sealSize, poster.SealTurn);
+    }
+
+    private static void DrawRegion(ImDrawListPtr drawList, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap texture, Region region, Vector2 min, Vector2 size, Turn turn)
+    {
+        var uvMin = new Vector2(region.U, region.V) * HighResolutionScale / texture.Size;
+        var uvMax = (new Vector2(region.U, region.V) + new Vector2(region.W, region.H)) * HighResolutionScale / texture.Size;
+        var max = min + size;
+        var topRight = new Vector2(max.X, min.Y);
+        var bottomLeft = new Vector2(min.X, max.Y);
+        if (turn == Turn.Clockwise)
+            drawList.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMin.X, uvMax.Y), uvMin, new Vector2(uvMax.X, uvMin.Y), uvMax);
+        else if (turn == Turn.CounterClockwise)
+            drawList.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMax.X, uvMin.Y), uvMax, new Vector2(uvMin.X, uvMax.Y), uvMin);
+        else
+            drawList.AddImage(texture.Handle, min, max, uvMin, uvMax);
+    }
+
+    private static void DrawRank(ImDrawListPtr drawList, HuntRank? shownRank, Vector2 min, Vector2 size, Poster poster)
+    {
+        if (shownRank is not { } rank || rank == HuntRank.Minion)
+            return;
+
+        using var handle = Plugin.Fonts.BillText.Push();
+        var font = ImGui.GetFont();
+        var fontSize = ImGui.GetFontSize() * size.X * poster.RankWidth / ImGui.CalcTextSize(WidestRank).X;
+        var text = $"{rank}{RankSuffix}";
+        var textSize = ImGui.CalcTextSize(text) * (fontSize / ImGui.GetFontSize());
+        var position = new Vector2(min.X + ((size.X - textSize.X) / 2f), min.Y + (size.Y * poster.RankMiddle) - (textSize.Y / 2f));
+        drawList.AddText(font, fontSize, position, ImGui.GetColorU32(RankColor), text);
+    }
+
+    private static void DrawName(ImDrawListPtr drawList, string name, Vector2 min, Vector2 size, Poster poster)
+    {
+        using var handle = Plugin.Fonts.Banner.Push();
+        var font = ImGui.GetFont();
+        var nameWidth = ImGui.CalcTextSize(name).X;
+        var referenceWidth = ImGui.CalcTextSize(poster.FullWidthName).X;
+        var scale = size.X * poster.NameWidth / referenceWidth;
+        if (nameWidth > referenceWidth)
+            scale *= LongNameScale;
+        scale = Math.Min(scale, size.X * MaxNameWidthShare / nameWidth);
+        var textSize = ImGui.CalcTextSize(name) * scale;
+        var position = new Vector2(min.X + ((size.X - textSize.X) / 2f) + (size.X * poster.NameShift), min.Y + (size.Y * poster.NameMiddle) - (textSize.Y / 2f));
+        drawList.AddText(font, ImGui.GetFontSize() * scale, position, ImGui.GetColorU32(InkColor), name);
+    }
+}
