@@ -38,7 +38,7 @@ public static class HuntBills
         CounterClockwise,
     }
 
-    private readonly record struct Poster(string TexturePath, Region Bill, Region Seal, float RankMiddle, float NameMiddle, float RankWidth, float SealRight = 0.06f, Turn BillTurn = Turn.None, Turn SealTurn = Turn.None, float NameWidth = 0.8f, string FullWidthName = "Agrippa the Mighty", float SealBottom = 0.05f, float SealScale = 1f, float NameShift = 0f)
+    private readonly record struct Poster(string TexturePath, Region Bill, Region Seal, float RankMiddle, float NameMiddle, float RankWidth, float SealRight = 0.06f, Turn BillTurn = Turn.None, Turn SealTurn = Turn.None, float NameWidth = 0.8f, string FullWidthName = "Agrippa the Mighty", float SealBottom = 0.05f, float SealScale = 1f, float NameShift = 0f, Region? Portrait = null)
     {
         public float Aspect => BillTurn == Turn.None ? Bill.W / Bill.H : Bill.H / Bill.W;
 
@@ -52,7 +52,7 @@ public static class HuntBills
         new("ui/uld/Mobhunt3_hr1.tex", new Region(308, 0, 308, 416), new Region(616, 0, 56, 120), 0.225f, 0.38f, 0.42f, SealRight: 0.325f, SealTurn: Turn.CounterClockwise, NameWidth: 0.76f, FullWidthName: "Salt and Light", NameShift: -0.025f, SealBottom: 0.12f, SealScale: 1.5f),
         new("ui/uld/MobHunt4_hr1.tex", new Region(310, 0, 310, 310), new Region(112, 310, 72, 72), 0.275f, 0.48f, 0.375f),
         new("ui/uld/MobHunt5_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 34, 120), 0.24f, 0.42f, 0.37f),
-        new("ui/uld/MobHunt6_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 72, 72), 0.2f, 0.4f, 0.42f),
+        new("ui/uld/MobHunt6_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 72, 72), 0.2f, 0.4f, 0.42f, Portrait: new Region(0.13f, 0.128f, 0.74f, 0.55f)),
     ];
 
     public sealed record MapBill(HuntTrainMark Mark, Vector2 Min, Vector2 Size);
@@ -181,12 +181,12 @@ public static class HuntBills
 
     private static void DrawBill(Poster poster, HuntTrainMark mark, Vector2 min, Vector2 size)
     {
-        DrawBill(poster, HuntMarks.Name(mark.MarkId), HuntMarks.RankOf(mark.MarkId), min, size);
+        DrawBill(poster, HuntMarks.Name(mark.MarkId), HuntMarks.RankOf(mark.MarkId), HuntMarks.NameId(mark.MarkId), min, size);
         if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
             ImGui.SetTooltip(HuntDescriptions.Of(mark));
     }
 
-    private static void DrawBill(Poster poster, string name, HuntRank? rank, Vector2 min, Vector2 size)
+    private static void DrawBill(Poster poster, string name, HuntRank? rank, uint nameId, Vector2 min, Vector2 size)
     {
         var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
         if (texture.Size.X <= 0 || texture.Size.Y <= 0)
@@ -194,8 +194,9 @@ public static class HuntBills
 
         var drawList = ImGui.GetWindowDrawList();
         DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
+        if (!DrawPortrait(drawList, nameId, min, size, poster))
+            DrawName(drawList, name, min, size, poster);
         DrawRank(drawList, rank, min, size, poster);
-        DrawName(drawList, name, min, size, poster);
         var sealHeight = Math.Min(size.X * SealWidthShare / poster.SealAspect, size.Y * SealMaxHeightShare) * poster.SealScale;
         var sealSize = new Vector2(sealHeight * poster.SealAspect, sealHeight);
         var sealMin = min + size - sealSize - new Vector2(size.X * poster.SealRight, size.Y * poster.SealBottom);
@@ -215,6 +216,20 @@ public static class HuntBills
             drawList.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMax.X, uvMin.Y), uvMax, new Vector2(uvMin.X, uvMax.Y), uvMin);
         else
             drawList.AddImage(texture.Handle, min, max, uvMin, uvMax);
+    }
+
+    private static bool DrawPortrait(ImDrawListPtr drawList, uint nameId, Vector2 min, Vector2 size, Poster poster)
+    {
+        if (poster.Portrait is not { } box || HuntPortraits.Of(nameId) is not { } portrait)
+            return false;
+
+        var boxMin = min + new Vector2(box.U, box.V) * size;
+        var boxSize = new Vector2(box.W, box.H) * size;
+        var scale = Math.Min(boxSize.X / portrait.Size.X, boxSize.Y / portrait.Size.Y);
+        var portraitSize = portrait.Size * scale;
+        var portraitMin = boxMin + ((boxSize - portraitSize) / 2f);
+        drawList.AddImage(portrait.Handle, portraitMin, portraitMin + portraitSize);
+        return true;
     }
 
     private static void DrawRank(ImDrawListPtr drawList, HuntRank? shownRank, Vector2 min, Vector2 size, Poster poster)
