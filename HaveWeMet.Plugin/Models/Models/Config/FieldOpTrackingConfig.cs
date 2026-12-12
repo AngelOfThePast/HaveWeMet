@@ -4,7 +4,7 @@ namespace HaveWeMet.Models;
 
 public class FieldOpTrackingConfig
 {
-    public FieldOpTracking Tracking = FieldOpTracking.Instance;
+    public FieldOpTracking Tracking = FieldOpTracking.Events;
     public bool TrackCriticalEngagements = true;
     public bool TrackNotoriousMonsters = true;
     public bool ShowDeaths;
