@@ -150,7 +150,7 @@ public class EncounterPageComponent
     private const string ParticipantMenuPopupId = "###EncounterPagePlayerMenu";
     private const string AssignMarkerLabel = "Assign Marker";
     private const string MarkerMenuPopupId = "###AssignMarkerMenu";
-    private static readonly EncounterMarker[] PlayerMarkers = [EncounterMarker.LeftEarly, EncounterMarker.FirstToLeave];
+    private static readonly EncounterMarker[] PlayerMarkers = [EncounterMarker.FirstTimeClear, EncounterMarker.LeftEarly, EncounterMarker.FirstToLeave];
     private static readonly EncounterMarker[] BaldesionArsenalMarkers = [EncounterMarker.Soup];
     private const string GroupsLabel = "Groups";
     private const string TagsLabel = "Tags";
@@ -870,12 +870,14 @@ public class EncounterPageComponent
 
         DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
         DrawYourDeaths(encounter);
-        DrawResult(encounter);
+        var showsPull = Pull != null && !encounter.Cleared;
+        if (!showsPull)
+            DrawResult(encounter);
 
         if (encounter.Wipes is { } wipes && (IsHighEnd || wipes > 0))
             LabelRow(PanelLabels.Pulls, (wipes + (encounter.Cleared ? 1 : 0)).ToString(CultureInfo.CurrentCulture));
-        if (Pull is { } pull)
-            LabelRow(LongestPullLabel, DescribePull(pull));
+        if (showsPull)
+            LabelRow(LongestPullLabel, DescribePull(Pull!));
     }
 
     private static string DescribePull(LongestPull pull)

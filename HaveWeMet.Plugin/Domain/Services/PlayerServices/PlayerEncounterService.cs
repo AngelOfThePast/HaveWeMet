@@ -255,6 +255,12 @@ public class PlayerEncounterService
             RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, markerIds);
     }
 
+    public static void AddMarker(int encounterId, int playerId, EncounterMarker marker)
+    {
+        if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, encounterId) is { } playerEncounter)
+            AddMarker(playerEncounter, marker);
+    }
+
     private static void AddMarker(PlayerEncounter playerEncounter, EncounterMarker marker)
     {
         if (!HasMarker(playerEncounter, marker))

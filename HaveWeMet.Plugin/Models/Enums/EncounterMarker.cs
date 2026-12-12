@@ -33,4 +33,5 @@ public enum EncounterMarker : uint
     PreviousRaidLead = 29,
     PreviousShotCaller = 30,
     PreviousTerribleShotCaller = 31,
+    FirstTimeClear = 32,
 }
