@@ -6,7 +6,7 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
 
 1. **Treasure dungeons.** No completions for now. They have their own things worth tracking, but not their own tab; what exactly is still to be decided.
 2. **PvP.**
-   - **Frontlines:** the Borderland Ruins, Onsal Hakair and Worqor Chirteh (Triumph, objective Claim Time) work. Play Seal Rock (Seize) and the Fields of Glory (Shatter) once each to name their objectives.
+   - **Frontlines:** the Borderland Ruins, Seal Rock (Seize, objective Occupations), Onsal Hakair and Worqor Chirteh (Triumph, objective Claim Time) work. Play the Fields of Glory (Shatter) once to name its objective.
    - **Crystalline Conflict (ranked):** ranked matches and tiers (Bronze to Ultima) are saved from the intro cards. Only open question: what number, if any, the card gives for Crystal and up; check it if such a player ever shows up.
    - **Rival Wings:** Hidden Gorge results are read. Damage to PCs vs Other is assumed from the label order; confirm against a results screen. A draw is saved as winner 0 (untested unless one happens).
 3. **Grouping tab.**

@@ -20,6 +20,7 @@ public static class PvpStats
     private const string NumberFormat = "N0";
     private const uint OldBorderlandRuins = 376;
     private const uint BorderlandRuins = 1273;
+    private const uint SealRock = 431;
     private const uint WorqorChirteh = 1313;
     private const int FirstTeam = 1;
     private const int FrontlineTeams = 3;
@@ -29,6 +30,7 @@ public static class PvpStats
     {
         [OldBorderlandRuins] = OccupationsName,
         [BorderlandRuins] = OccupationsName,
+        [SealRock] = OccupationsName,
         [WorqorChirteh] = ClaimTimeName,
     };
 
