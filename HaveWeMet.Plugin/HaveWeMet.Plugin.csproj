@@ -1,7 +1,7 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 	<PropertyGroup>
 		<Title>HaveWeMet.Plugin</Title>
-		<Authors>Joseph Jindrich</Authors>
+		<Authors>AngelOfThePast</Authors>
 		<Version>0.1.0.0</Version>
 		<AssemblyName>HaveWeMet</AssemblyName>
 		<RootNamespace>HaveWeMet</RootNamespace>
