@@ -109,6 +109,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(PvpProbe.Dispose, nameof(PvpProbe));
         DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
         DisposePart(HuntTrainShouts.Dispose, nameof(HuntTrainShouts));
+        DisposePart(FirstClears.Dispose, nameof(FirstClears));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
         DisposePart(() => Fonts.Dispose(), nameof(Fonts));
@@ -177,6 +178,7 @@ public class Plugin : IDalamudPlugin
         PvpProbe.Start();
         FieldOpRaidClears.Start();
         HuntTrainShouts.Start();
+        FirstClears.Start();
         SocialListHandler.Start();
         ServiceContext.PlayerProcessService.Start();
         HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());

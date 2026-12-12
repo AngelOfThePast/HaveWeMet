@@ -193,6 +193,7 @@ public static class DefaultTagCatalog
     public static Tag? Marker(EncounterMarker marker) => marker switch
     {
         EncounterMarker.LeftEarly => MarkerTag(marker, "Left early", "Left before the duty was completed.", FontAwesomeIcon.DoorOpen, LeftEarlyColor),
+        EncounterMarker.FirstTimeClear => MarkerTag(marker, "First Time Clear", "Cleared this duty for the first time in this run.", FontAwesomeIcon.Trophy, RunClearedColor),
         EncounterMarker.FirstToLeave => MarkerTag(marker, "First to leave", "First to leave a duty that was never completed.", FontAwesomeIcon.SignOutAlt, FirstToLeaveColor),
         EncounterMarker.FloorWipe => MarkerTag(marker, "Floor wipe", "The party wiped on this floor set.", FontAwesomeIcon.Skull, FloorWipeColor),
         EncounterMarker.RunOngoing => MarkerTag(marker, "Ongoing", "This deep dungeon run can still be continued.", FontAwesomeIcon.HourglassHalf, RunOngoingColor),
