@@ -34,6 +34,9 @@ public static class HuntMarks
             ? DefaultTagCatalog.CapitalizeFirst(mark.BNpcName.Value.Singular.ExtractText())
             : $"Hunt Mark {markId}";
 
+    public static uint NameId(uint markId) =>
+        Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(markId)?.BNpcName.RowId ?? 0;
+
     public static HuntRank? RankOf(uint markId)
     {
         Load();
