@@ -9,7 +9,7 @@ public class PvpTrackingConfig
     public bool ShowMatchResult = true;
     public bool ShowMatchStatistics = true;
     public bool ShowMedals = true;
-    public bool SplitModesByMap;
+    public bool SplitModesByMap = true;
     public List<int> DefaultGroupIds = [];
     public Dictionary<PvpMode, PvpSettingsLayer> ModeSettings = [];
 }

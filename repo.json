@@ -1,0 +1,21 @@
+[
+  {
+    "Author": "Joseph Jindrich",
+    "Name": "Have We Met",
+    "InternalName": "HaveWeMet",
+    "AssemblyVersion": "0.1.0.0",
+    "TestingAssemblyVersion": "0.1.0.0",
+    "Description": "Have We Met? remembers the people you play with and what you did together.\nSee how many times you've met someone, which duties you've shared, what they played and how it went.\nIt also keeps your PvP results, field operation visits and deep dungeon runs.\nAdd your own notes, tags and groups to remember what people were like.\nEverything stays on your own PC.",
+    "Punchline": "Remember who you've played with.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/AngelOfThePast/HaveWeMet",
+    "Tags": ["player", "notes", "social"],
+    "DalamudApiLevel": 15,
+    "AcceptsFeedback": true,
+    "IconUrl": "https://raw.githubusercontent.com/AngelOfThePast/HaveWeMet/master/images/icon.png",
+    "DownloadLinkInstall": "https://github.com/AngelOfThePast/HaveWeMet/releases/download/v0.1.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/AngelOfThePast/HaveWeMet/releases/download/v0.1.0.0/latest.zip",
+    "DownloadLinkTesting": "https://github.com/AngelOfThePast/HaveWeMet/releases/download/v0.1.0.0/latest.zip",
+    "LastUpdate": 1797053503
+  }
+]

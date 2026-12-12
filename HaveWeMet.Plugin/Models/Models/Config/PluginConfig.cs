@@ -43,7 +43,7 @@ public class PluginConfig : IPluginConfig
 
     public bool ShowEncounterFilter { get; set; } = true;
 
-    public bool ShowEncounterCountInFilter { get; set; } = true;
+    public bool ShowEncounterCountInFilter { get; set; }
 
     public bool ShowEncounterSearchBox { get; set; } = true;
     public bool ShowYourCharacterOnEncounters { get; set; }
@@ -60,7 +60,7 @@ public class PluginConfig : IPluginConfig
 
     public OverworldSeenMode OverworldSeenMode { get; set; } = OverworldSeenMode.None;
 
-    public int OverworldProximity { get; set; } = 1;
+    public int OverworldProximity { get; set; }
 
     public OverworldEncounters OverworldEncounters { get; set; } = OverworldEncounters.KnownPlayers;
 
@@ -68,11 +68,11 @@ public class PluginConfig : IPluginConfig
 
     public List<int> HuntDefaultGroupIds { get; set; } = [];
 
-    public ActivityEncounters FateEncounters { get; set; } = ActivityEncounters.None;
+    public ActivityEncounters FateEncounters { get; set; } = ActivityEncounters.KnownPlayers;
 
     public List<int> FateDefaultGroupIds { get; set; } = [];
 
-    public OverworldZones OverworldZones { get; set; } = OverworldZones.AllButCities;
+    public OverworldZones OverworldZones { get; set; } = OverworldZones.AllZones;
 
     public bool SaveEmptyZones { get; set; }
 
@@ -104,15 +104,15 @@ public class PluginConfig : IPluginConfig
 
     public bool ShowPlayerFilter { get; set; } = true;
 
-    public bool ShowPlayerCountInFilter { get; set; } = true;
+    public bool ShowPlayerCountInFilter { get; set; }
 
     public bool ShowSearchBox { get; set; } = true;
 
-    public bool ShowCategorySeparator { get; set; } = true;
+    public bool ShowCategorySeparator { get; set; }
 
     public long MaintenanceLastRunOn { get; set; } = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-    public int RecentPlayersLimit { get; set; } = 24;
+    public int RecentPlayersLimit { get; set; } = 50;
 
     public bool UseCtrlNewLine { get; set; } = false;
 
@@ -152,6 +152,8 @@ public class PluginConfig : IPluginConfig
     {
         AddPlayers = true,
         AddEncounters = true,
+        ShowClears = true,
+        ShowDeaths = true,
     };
 
     public Dictionary<DutyCategory, DutySettingsLayer> DutyTypeSettings { get; set; } = [];
@@ -188,7 +190,7 @@ public class PluginConfig : IPluginConfig
 
     public bool OnlyShowWindowWhenLoggedIn { get; set; }
 
-    public NoCategoryPlacement NoCategoryPlacement { get; set; } = NoCategoryPlacement.Bottom;
+    public NoCategoryPlacement NoCategoryPlacement { get; set; } = NoCategoryPlacement.Top;
 
     public void ClearCategoryIds(int categoryId)
     {
