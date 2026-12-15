@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using Dalamud.Interface.Textures.TextureWraps;
 
 namespace HaveWeMet.Windows.Components;
@@ -8,28 +10,62 @@ public static class HuntPortraits
 {
     private const string FolderName = "HuntPortraits";
     private const string Extension = ".png";
-    private static readonly Dictionary<uint, string?> PathByNameId = [];
+    private const long RecheckMs = 2000;
+
+    private sealed class Portrait
+    {
+        public DateTime WrittenAt;
+        public long CheckedAt;
+        public Task<IDalamudTextureWrap>? Texture;
+    }
+
+    private static readonly Dictionary<uint, Portrait> ByNameId = [];
 
     public static IDalamudTextureWrap? Of(uint nameId)
     {
-        if (PathOf(nameId) is not { } path)
-            return null;
-
-        var texture = Plugin.TextureProvider.GetFromFile(path).GetWrapOrEmpty();
-        return texture.Size.X > 0 && texture.Size.Y > 0 ? texture : null;
+        var portrait = Refresh(nameId);
+        return portrait.Texture is { IsCompletedSuccessfully: true } loaded ? loaded.Result : null;
     }
 
-    public static bool Exists(uint nameId) => PathOf(nameId) != null;
-
-    private static string? PathOf(uint nameId)
+    public static void Dispose()
     {
-        if (PathByNameId.TryGetValue(nameId, out var known))
-            return known;
+        foreach (var portrait in ByNameId.Values)
+            Release(portrait);
 
-        var folder = Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty;
-        var path = Path.Combine(folder, FolderName, nameId + Extension);
-        var found = File.Exists(path) ? path : null;
-        PathByNameId[nameId] = found;
-        return found;
+        ByNameId.Clear();
     }
+
+    private static Portrait Refresh(uint nameId)
+    {
+        if (!ByNameId.TryGetValue(nameId, out var portrait))
+            ByNameId[nameId] = portrait = new Portrait();
+
+        var now = Environment.TickCount64;
+        if (portrait.CheckedAt != 0 && now - portrait.CheckedAt < RecheckMs)
+            return portrait;
+
+        portrait.CheckedAt = now;
+        var file = new FileInfo(PathOf(nameId));
+        var writtenAt = file.Exists ? file.LastWriteTimeUtc : DateTime.MinValue;
+        if (writtenAt == portrait.WrittenAt)
+            return portrait;
+
+        Release(portrait);
+        portrait.WrittenAt = writtenAt;
+        if (file.Exists)
+            portrait.Texture = Plugin.TextureProvider.CreateFromImageAsync(File.ReadAllBytes(file.FullName));
+
+        return portrait;
+    }
+
+    private static void Release(Portrait portrait)
+    {
+        if (portrait.Texture is { IsCompletedSuccessfully: true } loaded)
+            loaded.Result.Dispose();
+
+        portrait.Texture = null;
+    }
+
+    private static string PathOf(uint nameId) =>
+        Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, FolderName, nameId + Extension);
 }

@@ -28,6 +28,9 @@ public static class PvpRecord
     private const int DamageTakenOffset = 8;
     private const int HpRestoredOffset = 9;
     private const int CrystalTimeOffset = 11;
+    private const int ShatterDamageToPcsOffset = 12;
+    private const int ShatterDamageToOtherOffset = 13;
+    private const uint FieldsOfGlory = 554;
     private const int OccupationsOffset = 15;
     private const int AssistsOffset = 16;
     private const int DamageToPcsOffset = 17;
@@ -66,7 +69,9 @@ public static class PvpRecord
 
     private static PvpResult ParseFrontline(IReadOnlyList<AddonValue> values)
     {
-        var rows = ReadRows(values, start => Number(values, start + OccupationsOffset), splitsDamage: false);
+        var rows = IsShatter()
+            ? ReadShatterRows(values)
+            : ReadRows(values, start => Number(values, start + OccupationsOffset), splitsDamage: false);
         var teams = Enumerable.Range(0, FrontlineTeams).ToList();
         var winner = teams.First(team => values[RowsEnd + TeamResultsAfterRows + team].Number == WinningPlace) + FirstTeam;
         var scores = teams.ToDictionary(team => team + FirstTeam, team => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + team].Text));
@@ -92,6 +97,17 @@ public static class PvpRecord
         var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splitsDamage: true);
         return new PvpResult(PvpMode.RivalWings, winner, [], rows);
     }
+
+    private static bool IsShatter() => (uint)Plugin.ClientStateHandler.TerritoryType == FieldsOfGlory;
+
+    private static List<PvpResultRow> ReadShatterRows(IReadOnlyList<AddonValue> values) =>
+        ReadRows(values, _ => 0, splitsDamage: false)
+            .Select((row, index) => row with
+            {
+                DamageDealt = Number(values, FirstPlayerIndex + (index * ValuesPerPlayer) + ShatterDamageToPcsOffset),
+                DamageToOther = Number(values, FirstPlayerIndex + (index * ValuesPerPlayer) + ShatterDamageToOtherOffset),
+            })
+            .ToList();
 
     private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective, bool splitsDamage) =>
         Enumerable.Range(0, (int)values[PlayerCountIndex].Number)

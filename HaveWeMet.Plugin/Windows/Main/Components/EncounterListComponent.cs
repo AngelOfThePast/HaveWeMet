@@ -29,7 +29,7 @@ public class EncounterListComponent : ViewComponent
         public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
     }
 
-    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded, bool ShowsHunts);
+    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded, int RatingsVersion);
 
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
@@ -41,6 +41,7 @@ public class EncounterListComponent : ViewComponent
     private List<EncounterListItem> AllItems = [];
     private List<EncounterListItem> VisibleItems = [];
     private List<DutyCategory> FilterCategories = [];
+    private static readonly EncounterFilter[] FilterOrder = [EncounterFilter.AllEncounters, EncounterFilter.ByDutyType, EncounterFilter.ClearedEncounters, EncounterFilter.SoloEncounters];
     private long LoadedAt;
     private string SearchText = string.Empty;
     private ListQuery? AppliedQuery;
@@ -195,8 +196,6 @@ public class EncounterListComponent : ViewComponent
 
     private IEnumerable<EncounterListItem> CandidateItems(EncounterFilter filter)
     {
-        if (filter == EncounterFilter.HuntEncounters)
-            return AllItems.Where(item => item.IsHuntTrain);
         if (filter == EncounterFilter.ByDutyType)
             return ListedItems();
 
@@ -205,7 +204,7 @@ public class EncounterListComponent : ViewComponent
     }
 
     private IEnumerable<EncounterListItem> ListedItems() =>
-        Config.ShowHuntsInEncounters ? AllItems : AllItems.Where(item => !item.IsHuntTrain);
+        AllItems.Where(item => !item.IsHuntTrain);
 
     private ListQuery CurrentQuery() => new(
         ActiveFilter(),
@@ -214,12 +213,14 @@ public class EncounterListComponent : ViewComponent
         Config.EncounterSearchType,
         Config.EncounterSortOrder,
         string.Join(',', Config.ExcludedDutyCategories),
-        Config.ShowHuntsInEncounters);
+        EncounterRatings.Version);
 
     private static IEnumerable<EncounterListItem> Sort(IEnumerable<EncounterListItem> items, EncounterSortOrder sortOrder) => sortOrder switch
     {
         EncounterSortOrder.OldestFirst => items.OrderBy(item => item.Created),
         EncounterSortOrder.Alphabetical => items.OrderBy(item => item.DutyName, StringComparer.OrdinalIgnoreCase).ThenByDescending(item => item.Created),
+        EncounterSortOrder.FavoritesFirst => items.OrderByDescending(item => RatingOf(item) == EncounterRating.Favorite).ThenByDescending(item => item.Created),
+        EncounterSortOrder.HatedFirst => items.OrderByDescending(item => RatingOf(item) == EncounterRating.Hated).ThenByDescending(item => item.Created),
         _ => items.OrderByDescending(item => item.Created),
     };
 
@@ -235,7 +236,6 @@ public class EncounterListComponent : ViewComponent
     private static bool MatchesChosenFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) => filter switch
     {
         EncounterFilter.ClearedEncounters => IsShownCleared(item),
-        EncounterFilter.HighEndEncounters => item.Type == LocationType.HighEndContent,
         EncounterFilter.ByDutyType => item.Category == category,
         _ => true,
     };
@@ -292,11 +292,16 @@ public class EncounterListComponent : ViewComponent
 
     private bool DrawFilterChoices(ref EncounterFilter filter)
     {
-        if (!Config.ShowEncounterCountInFilter)
-            return Helper.Combo("###EncounterList_Filter", ref filter, -1, false);
+        var labels = FilterOrder.Select(choice => Utils.GetLoc(choice.ToString())).ToArray();
+        var selected = Math.Max(Array.IndexOf(FilterOrder, filter), 0);
+        if (Config.ShowEncounterCountInFilter)
+            labels[selected] = $"{labels[selected]} ({VisibleItems.Count.ToString("N0", CultureInfo.CurrentCulture)})";
 
-        var countText = $"({VisibleItems.Count.ToString("N0", CultureInfo.CurrentCulture)})";
-        return Helper.Combo("###EncounterList_Filter", ref filter, countText);
+        if (!Helper.Combo("###EncounterList_Filter", ref selected, labels, -1, false))
+            return false;
+
+        filter = FilterOrder[selected];
+        return true;
     }
 
     private void DrawSearchBox()
@@ -361,6 +366,8 @@ public class EncounterListComponent : ViewComponent
             ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
+        RatingMark.DrawBefore(RatingOf(item));
+
         if (item.IsHuntTrain)
             HuntTrainLabel.Pill(item.DutyName);
         else if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
@@ -374,6 +381,8 @@ public class EncounterListComponent : ViewComponent
 
         ImGui.SetCursorScreenPos(nextRowStart);
     }
+
+    private static EncounterRating RatingOf(EncounterListItem item) => item.IsRaid ? EncounterRating.None : EncounterRatings.Of(item.Id);
 
     private bool IsSelected(EncounterListItem item) => item.IsRaid
         ? Presenter.SelectedEventId == item.Event!.Id

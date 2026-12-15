@@ -17,6 +17,16 @@ public class PluginConfig : IPluginConfig
 
     public int FilterTagId { get; set; }
 
+    public DutyCategory FilterDutyCategory { get; set; }
+
+    public uint FilterDutyTerritoryId { get; set; }
+
+    public SocialListType FilterSocialListType { get; set; }
+
+    public bool StarterTagsSeeded { get; set; }
+
+    public OverworldFilter OverworldFilter { get; set; }
+
     public bool IsConfigOpen { get; set; } = true;
 
     public bool PreserveConfigState { get; set; }
@@ -114,6 +124,8 @@ public class PluginConfig : IPluginConfig
 
     public int RecentPlayersLimit { get; set; } = 50;
 
+    public int PlayerListPageSize { get; set; } = 200;
+
     public bool UseCtrlNewLine { get; set; } = false;
 
     public List<FontAwesomeIcon> Icons { get; set; } =
@@ -137,8 +149,6 @@ public class PluginConfig : IPluginConfig
     };
 
     public HuntTracking TrackHunts { get; set; } = HuntTracking.Both;
-
-    public bool ShowHuntsInEncounters { get; set; }
 
     public bool ShowFatesInEncounters { get; set; }
 

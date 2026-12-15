@@ -34,4 +34,5 @@ public enum EncounterMarker : uint
     PreviousShotCaller = 30,
     PreviousTerribleShotCaller = 31,
     FirstTimeClear = 32,
+    Toxic = 33,
 }

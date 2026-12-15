@@ -15,7 +15,9 @@ namespace HaveWeMet.Domain;
 
 public class PlayerProcessService
 {
+    private const int UnloadWaitMs = 3000;
     private volatile bool IsProcessing;
+    private volatile bool IsStopping;
     private readonly ReaderWriterLockSlim Locker = new ();
     private readonly HashSet<ulong> DeadContentIds = [];
     private readonly HashSet<ulong> OutOfSightContentIds = [];
@@ -34,6 +36,8 @@ public class PlayerProcessService
     public void Dispose()
     {
         Plugin.GameFramework.Update -= ProcessCurrentPlayers;
+        IsStopping = true;
+        SpinWait.SpinUntil(() => !IsProcessing, UnloadWaitMs);
         Locker.Dispose();
     }
 
@@ -52,6 +56,9 @@ public class PlayerProcessService
 
     private bool TryBeginProcessing()
     {
+        if (IsStopping)
+            return false;
+
         Locker.EnterWriteLock();
         try
         {
@@ -85,6 +92,12 @@ public class PlayerProcessService
         try
         {
             if (Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback))
+            {
+                EndProcessing();
+                return;
+            }
+
+            if (IsStopping)
             {
                 EndProcessing();
                 return;
@@ -420,7 +433,6 @@ public class PlayerProcessService
             Created = currentTime,
             FirstSeen = isCurrent ? currentTime : 0,
             IsCurrent = isCurrent,
-            IsRecent = isCurrent,
             LastSeen = isCurrent ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : 0,
             SeenCount = isCurrent && !IsZoneVisit() ? 1 : 0,
             OverworldSeenCount = isCurrent && IsZoneVisit() ? 1 : 0,
@@ -482,7 +494,6 @@ public class PlayerProcessService
             player.LastTerritoryType = loc.TerritoryId;
             player.LastSeen = currentTime;
             player.IsCurrent = true;
-            player.IsRecent = true;
             if (player.FirstSeen == 0)
                 player.FirstSeen = currentTime;
 

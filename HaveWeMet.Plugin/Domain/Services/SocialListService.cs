@@ -268,16 +268,17 @@ public class SocialListService
             PlayerCategoryService.AssignCategoriesToPlayers(players, assignments);
     }
 
-    public static HashSet<ulong> ReadFriendContentIds()
-    {
-        var friendList = RepositoryContext.SocialListRepository.GetSocialList(Plugin.PlayerState.ContentId, SocialListType.FriendList);
-        if (friendList == null)
-            return [];
+    public static Dictionary<SocialListType, HashSet<ulong>> ReadSocialListContentIds() =>
+        GetSocialLists(Plugin.PlayerState.ContentId)
+            .GroupBy(list => list.ListType)
+            .Select(lists => (lists.Key, ContentIds: MemberContentIds(lists)))
+            .Where(entry => entry.ContentIds.Count > 0)
+            .ToDictionary(entry => entry.Key, entry => entry.ContentIds);
 
-        return RepositoryContext.SocialListMemberRepository.GetSocialListMembers(friendList.Id)
+    private static HashSet<ulong> MemberContentIds(IEnumerable<SocialList> lists) =>
+        lists.SelectMany(list => RepositoryContext.SocialListMemberRepository.GetSocialListMembers(list.Id))
             .Select(member => member.ContentId)
             .ToHashSet();
-    }
 
     public static List<SocialList> GetSocialLists(ulong contentId)
     {

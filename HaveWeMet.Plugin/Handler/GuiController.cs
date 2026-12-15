@@ -53,6 +53,7 @@ public static class GuiController
             Plugin.PluginInterface.UiBuilder.OpenMainUi -= OnPlayerWindowToggled;
             Plugin.PluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
             CommandHandler.OnPlayerWindowToggled -= OnPlayerWindowToggled;
+            CommandHandler.OnCurrentPartyRequested -= ShowCurrentParty;
             ServiceContext.PlayerProcessService.OnPlayerSelected -= OnPlayerSelected;
             Presenter.Settings.OnWindowConfigChanged -= WindowConfigChanged;
             Presenter.Settings.OnPlayerConfigChanged -= Presenter.ReloadPlayer;
@@ -132,6 +133,7 @@ public static class GuiController
         ServiceContext.PlayerCacheService.OnCacheUpdated += Presenter.ClearCache;
         ServiceContext.PlayerProcessService.OnPlayerSelected += OnPlayerSelected;
         CommandHandler.OnPlayerWindowToggled += OnPlayerWindowToggled;
+        CommandHandler.OnCurrentPartyRequested += ShowCurrentParty;
     }
 
     private static void OnPlayerSelected(Player player, PlayerListFilter listFilter)
@@ -150,6 +152,12 @@ public static class GuiController
     public static void ShowPartyFinderPlayers()
     {
         Presenter.ShowListingPlayers();
+        OpenPlayerWindow();
+    }
+
+    private static void ShowCurrentParty()
+    {
+        Presenter.ShowCurrentParty();
         OpenPlayerWindow();
     }
 

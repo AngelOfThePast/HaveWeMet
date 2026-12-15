@@ -5,7 +5,11 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
+using HaveWeMet.Domain;
+using HaveWeMet.Extensions;
 using HaveWeMet.Models;
+using HaveWeMet.Infrastructure;
+using HaveWeMet.Windows.Helpers;
 using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Main.Presenters;
 
@@ -17,6 +21,15 @@ public class SessionListComponent : ViewComponent
     private const int MaxSearchLength = 200;
     private const string SearchPlacesHint = "Search places";
     private const string NoSessionsLabel = "No overworld sessions yet.";
+    private const string NoEntriesLabel = "Nothing here yet.";
+    private static readonly Dictionary<OverworldFilter, string> FilterLabels = new()
+    {
+        [OverworldFilter.All] = "All",
+        [OverworldFilter.Sessions] = "Sessions",
+        [OverworldFilter.SRanks] = "S Ranks",
+        [OverworldFilter.ATrains] = "A Trains",
+        [OverworldFilter.Locations] = "Locations",
+    };
     private const string OpenSessionLabel = "Open session";
     private const string DeleteSessionLabel = "Delete session";
     private const string DeleteSessionQuestion = "Delete this session? Its area visits and hunt trains are deleted for everyone in them. Duties stay in Encounters.";
@@ -27,6 +40,8 @@ public class SessionListComponent : ViewComponent
     private List<LoginSession> AllSessions = [];
     private long LoadedAt;
     private string SearchText = string.Empty;
+    private List<SessionEntry> Entries = [];
+    private string EntriesKey = string.Empty;
 
     public SessionListComponent(IMainPresenter presenter) => Presenter = presenter;
 
@@ -36,8 +51,12 @@ public class SessionListComponent : ViewComponent
     {
         DeletePrompt.Draw();
         ReloadWhenStale();
+        DrawFilterCombo();
         DrawSearchBox();
-        DrawSessions(VisibleSessions());
+        if (Config.OverworldFilter == OverworldFilter.Sessions)
+            DrawSessions(VisibleSessions());
+        else
+            DrawEntries(VisibleEntries());
     }
 
     private void ReloadWhenStale()
@@ -64,6 +83,97 @@ public class SessionListComponent : ViewComponent
         ImGui.SetNextItemWidth(-1);
         Helper.GlassSearch("###SessionList_Search", SearchPlacesHint, ref SearchText, MaxSearchLength);
     }
+
+    private void DrawFilterCombo()
+    {
+        var labels = FilterLabels.Values.ToArray();
+        var filters = FilterLabels.Keys.ToList();
+        var selected = Math.Max(filters.IndexOf(Config.OverworldFilter), 0);
+        if (!Helper.PlainCombo("###OverworldList_Filter", ref selected, labels))
+            return;
+
+        Config.OverworldFilter = filters[selected];
+        ServiceContext.ConfigService.SaveConfig(Config);
+    }
+
+    private List<SessionEntry> VisibleEntries()
+    {
+        var search = SearchText.Trim();
+        var key = $"{Config.OverworldFilter}|{search}|{LoadedAt}";
+        if (key == EntriesKey)
+            return Entries;
+
+        EntriesKey = key;
+        Entries = AllSessions.SelectMany(session => session.Entries)
+            .Where(entry => IsShown(entry, Config.OverworldFilter))
+            .Where(entry => search.Length == 0 || entry.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(entry => entry.Created)
+            .ToList();
+        return Entries;
+    }
+
+    private static bool IsShown(SessionEntry entry, OverworldFilter filter) => filter switch
+    {
+        OverworldFilter.Locations => entry.IsZoneVisit,
+        OverworldFilter.ATrains => entry.IsHuntTrain && HuntNames.IsTrain(entry.Name),
+        OverworldFilter.SRanks => entry.IsHuntTrain && !HuntNames.IsTrain(entry.Name),
+        _ => entry.IsZoneVisit || entry.IsHuntTrain,
+    };
+
+    private void DrawEntries(List<SessionEntry> entries)
+    {
+        using var listChild = ImRaii.Child("###OverworldEntryList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
+        if (!listChild.Success)
+            return;
+
+        if (entries.Count == 0)
+        {
+            ImGui.TextUnformatted(NoEntriesLabel);
+            return;
+        }
+
+        using var clipper = new ListClipper(entries.Count);
+        while (clipper.Step())
+        {
+            for (var index = clipper.DisplayStart; index < clipper.DisplayEnd && index < entries.Count; index++)
+                DrawEntry(entries[index]);
+        }
+    }
+
+    private void DrawEntry(SessionEntry entry)
+    {
+        var isSelected = Config.PanelType == PanelType.Encounter && Presenter.SelectedEncounterId == entry.Id;
+        var rowMin = ImGui.GetCursorScreenPos();
+        if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), DateLineHeight + DefaultTagLabel.RowHeight)))
+            ToggleOpen(entry, isSelected);
+
+        var nextRowStart = ImGui.GetCursorScreenPos();
+        if (ShowsTimeLine)
+            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(entry.Created));
+
+        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
+        if (entry.IsHuntTrain)
+            HuntTrainLabel.Pill(entry.Name);
+        else
+            DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
+
+        ImGui.SetCursorScreenPos(nextRowStart);
+    }
+
+    private void ToggleOpen(SessionEntry entry, bool isSelected)
+    {
+        if (isSelected)
+            Presenter.CloseEncounter();
+        else
+            Presenter.OpenEncounter(entry.Id);
+    }
+
+    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
+
+    private string TimeLine(long created) =>
+        Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+
+    private float DateLineHeight => ShowsTimeLine ? ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
 
     private void DrawSessions(List<LoginSession> sessions)
     {

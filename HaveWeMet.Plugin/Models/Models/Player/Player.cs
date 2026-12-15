@@ -54,9 +54,6 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public bool IsCurrent { get; set; }
 
     [Write(false)]
-    public bool IsRecent { get; set; }
-
-    [Write(false)]
     public bool IsYourCharacter { get; set; }
 
     [Write(false)]

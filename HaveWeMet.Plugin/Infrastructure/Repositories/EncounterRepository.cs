@@ -157,6 +157,87 @@ public class EncounterRepository : BaseRepository
         }
     }
 
+    public void SetRating(int id, EncounterRating rating) =>
+        Run($"save the rating of encounter {id}", () => Connection.Execute("UPDATE encounters SET rating = @rating WHERE id = @id", new { id, rating = rating == EncounterRating.None ? (int?)null : (int)rating }));
+
+    public void SetNotes(int id, string notes) =>
+        Run($"save the notes of encounter {id}", () => Connection.Execute("UPDATE encounters SET notes = @notes WHERE id = @id", new { id, notes = notes.Length == 0 ? null : notes }));
+
+    public (EncounterRating Rating, string Notes) GetMemory(int id)
+    {
+        try
+        {
+            var row = Connection.QueryFirstOrDefault<MemoryRow>("SELECT rating AS Rating, notes AS Notes FROM encounters WHERE id = @id", new { id });
+            return ((EncounterRating)(row?.Rating ?? 0), row?.Notes ?? string.Empty);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to load the notes of encounter {id}.");
+            return (EncounterRating.None, string.Empty);
+        }
+    }
+
+    public Dictionary<int, EncounterRating> GetRatings()
+    {
+        try
+        {
+            return Connection.Query<(int Id, int Rating)>("SELECT id, rating FROM encounters WHERE rating IS NOT NULL")
+                .ToDictionary(row => row.Id, row => (EncounterRating)row.Rating);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to load encounter ratings.");
+            return [];
+        }
+    }
+
+    public bool SetPinnedRun(int playerId, int? encounterId)
+    {
+        try
+        {
+            Connection.Execute("UPDATE players SET pinned_encounter_id = @encounterId WHERE id = @playerId", new { playerId, encounterId });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to pin encounter {encounterId} for player {playerId}.");
+            return false;
+        }
+    }
+
+    public Dictionary<int, int> GetPinnedRuns()
+    {
+        try
+        {
+            return Connection.Query<(int PlayerId, int EncounterId)>("SELECT id, pinned_encounter_id FROM players WHERE pinned_encounter_id IS NOT NULL")
+                .ToDictionary(row => row.PlayerId, row => row.EncounterId);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to load pinned runs.");
+            return [];
+        }
+    }
+
+    private static void Run(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to {what}.");
+        }
+    }
+
+    private sealed class MemoryRow
+    {
+        public int? Rating { get; set; }
+
+        public string? Notes { get; set; }
+    }
+
     public void KeepLongestPull(int id, LongestPull pull)
     {
         try

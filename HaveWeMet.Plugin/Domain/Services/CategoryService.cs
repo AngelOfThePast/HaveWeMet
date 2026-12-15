@@ -12,6 +12,7 @@ namespace HaveWeMet.Domain;
 
 public class CategoryService : CacheService<Category>
 {
+    private const string AllGroupsLabel = "All groups";
     private PlayerFilter PlayerCategoryFilter = new();
     private List<string> CategoryNames = [];
     private List<string> CategoryNamesWithBlank = [string.Empty];
@@ -194,7 +195,7 @@ public class CategoryService : CacheService<Category>
         var totalCategories = categoriesByRank.Count;
 
         var categoryFilterIds = categoriesByRank.Select(category => category.Id).Prepend(0).ToList();
-        var categoryFilterNames = categoriesByRank.Select(category => category.Name).Prepend(string.Empty).ToList();
+        var categoryFilterNames = categoriesByRank.Select(category => category.Name).Prepend(AllGroupsLabel).ToList();
 
         PlayerCategoryFilter = new PlayerFilter
         {
