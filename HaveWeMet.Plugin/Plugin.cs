@@ -94,6 +94,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(() => SocialListHandler.Dispose(), nameof(SocialListHandler));
         DisposePart(() => HaveWeMetProvider?.Dispose(), nameof(HaveWeMetProvider));
         DisposePart(() => CommandHandler.Dispose(), nameof(CommandHandler));
+        DisposePart(Windows.Components.HuntPortraits.Dispose, "HuntPortraits");
         DisposePart(() => NameplateHandler.Dispose(), nameof(NameplateHandler));
         DisposePart(() => EventDispatcher.Dispose(), nameof(EventDispatcher));
         DisposePart(() => ContextMenuHandler.Dispose(), nameof(ContextMenuHandler));

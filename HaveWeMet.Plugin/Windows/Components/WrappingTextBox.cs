@@ -1,0 +1,56 @@
+using System;
+using System.Text;
+using Dalamud.Bindings.ImGui;
+using System.Numerics;
+using Dalamud.Interface.Utility.Raii;
+
+namespace HaveWeMet.Windows.Components;
+
+public static class WrappingTextBox
+{
+    public const int MaxLength = 65535;
+    private const char Space = ' ';
+    private const byte NewLine = (byte)'\n';
+    private const float WrapMarginLines = 1.5f;
+    private static float WrapWidth;
+
+    public static bool Draw(ref string text, string hint, int minLines)
+    {
+        var style = ImGui.GetStyle();
+        WrapWidth = ImGui.GetContentRegionAvail().X - (style.FramePadding.X * 2) - style.ScrollbarSize - (ImGui.GetTextLineHeight() * WrapMarginLines);
+        var lines = Math.Max((int)((ImGui.GetContentRegionAvail().Y - (style.FramePadding.Y * 2)) / ImGui.GetTextLineHeight()), minLines);
+        var look = Plugin.Glass.Look;
+        var size = new Vector2(ImGui.GetContentRegionAvail().X, (lines * ImGui.GetTextLineHeight()) + (style.FramePadding.Y * 2));
+        var min = ImGui.GetCursorScreenPos();
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(min, min + size, look.Fill.ToAbgr(), look.RadiusMedium);
+        bool changed;
+        using (ImRaii.PushColor(ImGuiCol.FrameBg, 0u).Push(ImGuiCol.FrameBgHovered, 0u).Push(ImGuiCol.FrameBgActive, 0u))
+            changed = ImGui.InputTextMultiline("###WrappingText", ref text, MaxLength, size, ImGuiInputTextFlags.CallbackEdit, Wrap);
+
+        var border = ImGui.IsItemActive() ? look.Accent : look.Separator;
+        drawList.AddRect(min, min + size, border.ToAbgr(), look.RadiusMedium);
+        if (text.Length == 0 && !ImGui.IsItemActive())
+            drawList.AddText(min + style.FramePadding, ImGui.GetColorU32(ImGuiCol.TextDisabled), hint);
+
+        return changed;
+    }
+
+    private static unsafe int Wrap(scoped ref ImGuiInputTextCallbackData data)
+    {
+        var bytes = new ReadOnlySpan<byte>(data.Buf, data.BufTextLen);
+        var cursor = data.CursorPos;
+        var lineStart = bytes[..cursor].LastIndexOf(NewLine) + 1;
+        var line = Encoding.UTF8.GetString(bytes[lineStart..cursor]);
+        if (ImGui.CalcTextSize(line).X <= WrapWidth)
+            return 0;
+
+        var lastSpace = line.LastIndexOf(Space);
+        if (lastSpace <= 0)
+            return 0;
+
+        data.Buf[lineStart + Encoding.UTF8.GetByteCount(line.AsSpan(0, lastSpace))] = NewLine;
+        data.BufDirty = 1;
+        return 0;
+    }
+}

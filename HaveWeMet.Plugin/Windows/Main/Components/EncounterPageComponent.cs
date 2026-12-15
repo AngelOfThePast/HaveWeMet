@@ -151,6 +151,14 @@ public class EncounterPageComponent
     private const string AssignMarkerLabel = "Assign Marker";
     private const string MarkerMenuPopupId = "###AssignMarkerMenu";
     private static readonly EncounterMarker[] PlayerMarkers = [EncounterMarker.FirstTimeClear, EncounterMarker.LeftEarly, EncounterMarker.FirstToLeave];
+    private static readonly EncounterMarker[] MemoryMarkers = [EncounterMarker.Toxic];
+    private const string PinRunLabel = "Pin this run";
+    private const string NotesTabLabel = "Notes";
+    private const string EncounterNotesHint = "What made this run memorable";
+    private const int MinEncounterNotesLines = 4;
+    private int MemoryEncounterId;
+    private EncounterRating Rating;
+    private string Notes = string.Empty;
     private static readonly EncounterMarker[] BaldesionArsenalMarkers = [EncounterMarker.Soup];
     private const string GroupsLabel = "Groups";
     private const string TagsLabel = "Tags";
@@ -464,7 +472,41 @@ public class EncounterPageComponent
         if (Participants.Count > 0)
             tabs.Add(new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab));
 
+        if (OpenedEvent == null && OpenedEncounter is { } remembered)
+            tabs.Add(new PillTab(NotesTabLabel, () => DrawNotesTab(remembered)));
+
         return tabs;
+    }
+
+    private void DrawNotesTab(Encounter encounter)
+    {
+        LoadMemory(encounter.Id);
+        var rating = Rating;
+        if (RatingMark.DrawCycleRow(ref rating))
+        {
+            Rating = rating;
+            RepositoryContext.EncounterRepository.SetRating(encounter.Id, Rating);
+            EncounterRatings.Forget();
+        }
+
+        var notes = Notes;
+        ImGui.PushID("EncounterNotesText");
+        var changed = WrappingTextBox.Draw(ref notes, EncounterNotesHint, MinEncounterNotesLines);
+        ImGui.PopID();
+        if (changed)
+        {
+            Notes = notes;
+            RepositoryContext.EncounterRepository.SetNotes(encounter.Id, notes);
+        }
+    }
+
+    private void LoadMemory(int encounterId)
+    {
+        if (MemoryEncounterId == encounterId)
+            return;
+
+        MemoryEncounterId = encounterId;
+        (Rating, Notes) = RepositoryContext.EncounterRepository.GetMemory(encounterId);
     }
 
     public void Close()
@@ -1357,7 +1399,17 @@ public class EncounterPageComponent
             Presenter.OpenPlayerFromEncounter(player);
 
         PlayerAssignMenus.Draw(player);
+        DrawPinItem(player.Id);
         DrawMarkerMenu();
+    }
+
+    private void DrawPinItem(int playerId)
+    {
+        if (OpenedEncounter == null || OpenedEvent != null)
+            return;
+
+        if (GlassMenu.CheckItem(PinRunLabel, PinnedRuns.IsPinned(playerId, OpenedEncounter.Id)))
+            PinnedRuns.Toggle(playerId, OpenedEncounter.Id);
     }
 
     private void DrawMarkerMenu()
@@ -1393,7 +1445,7 @@ public class EncounterPageComponent
             return [];
 
         var leadMarkers = LeadMarkers.For(OpenedEncounter.TerritoryTypeId);
-        return DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId) ? [.. PlayerMarkers, .. leadMarkers] : leadMarkers;
+        return DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId) ? [.. PlayerMarkers, .. leadMarkers, .. MemoryMarkers] : [.. leadMarkers, .. MemoryMarkers];
     }
 
     private static void ShowMarkerDescription(EncounterMarker marker)

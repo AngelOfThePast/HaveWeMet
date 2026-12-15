@@ -15,7 +15,6 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
     private const string PlayersTooltip = "Players";
     private const string EncountersTooltip = "Encounters";
     private const string OverworldTooltip = "Overworld";
-    private const string GroupsTooltip = "Groups";
     private const string CharactersTooltip = "My Characters";
     private const string SettingsTooltip = "Settings";
     private const float DefaultButtonWidth = 34f;
@@ -29,7 +28,6 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
             return;
 
         DrawModeButton(MainListMode.Players, FontAwesomeIcon.Users, PlayersTooltip);
-        DrawModeButton(MainListMode.Groups, FontAwesomeIcon.LayerGroup, GroupsTooltip);
         DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, EncountersTooltip);
         DrawModeButton(MainListMode.Overworld, FontAwesomeIcon.Map, OverworldTooltip);
         DrawModeButton(MainListMode.Characters, FontAwesomeIcon.IdBadge, CharactersTooltip);

@@ -220,13 +220,6 @@ public class LocationComponent : ConfigViewComponent
             SaveTracking();
         }
 
-        var showHunts = Config.ShowHuntsInEncounters;
-        if (Helper.Checkbox(SettingHelp.ShowInEncountersLabel, "Hunts", ref showHunts, true, SettingHelp.ShowHuntsInEncountersHelp))
-        {
-            Config.ShowHuntsInEncounters = showHunts;
-            SaveTracking();
-        }
-
         HuntGroups.Draw(groupOptions, Config.HuntDefaultGroupIds, GroupSource.HuntDefault, DefaultGroupsHelp, SaveTracking);
     }
 

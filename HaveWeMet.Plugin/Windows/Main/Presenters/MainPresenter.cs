@@ -89,13 +89,11 @@ public class MainPresenter : IMainPresenter
             {
                 PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(),
                 PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(),
-                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(string.Empty, Config.SearchType),
                 PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId),
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId),
-                PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.HighEnd),
-                PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Regular),
-                PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Cleared),
-                PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayersCount(),
+                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(Config.FilterSocialListType, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(),
                 _ => 0,
             };
@@ -109,10 +107,8 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.HighEnd, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Regular, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayersCount(DutyPlayerGroup.Cleared, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayersCount(Config.SearchInput, Config.SearchType),
+                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(Config.FilterSocialListType, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(Config.SearchInput, Config.SearchType),
                 _ => 0,
             };
@@ -130,13 +126,11 @@ public class MainPresenter : IMainPresenter
             {
                 PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count),
                 PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count),
-                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, string.Empty, Config.SearchType),
                 PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count),
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count),
-                PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.HighEnd, start, count),
-                PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Regular, start, count),
-                PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Cleared, start, count),
-                PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayers(start, count),
+                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(Config.FilterSocialListType, start, count, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count),
                 _ => [],
             };
@@ -149,10 +143,8 @@ public class MainPresenter : IMainPresenter
             PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.HighEndPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.HighEnd, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.RegularPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Regular, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.ClearedPlayers => ServiceContext.PlayerCacheService.GetDutyPlayers(DutyPlayerGroup.Cleared, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.FriendsList => ServiceContext.PlayerCacheService.GetFriendPlayers(start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(Config.FilterSocialListType, start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count, Config.SearchInput, Config.SearchType),
             _ => [],
         };
@@ -207,6 +199,12 @@ public class MainPresenter : IMainPresenter
             FilterBeforeListing = Config.PlayerListFilter;
 
         ShowPlayerListFilter(PlayerListFilter.SelectedPartyFinder);
+    }
+
+    public void ShowCurrentParty()
+    {
+        SetListMode(MainListMode.Players);
+        ShowPlayerListFilter(PlayerListFilter.CurrentParty);
     }
 
     public void RestoreListFilter()
@@ -374,7 +372,11 @@ public class MainPresenter : IMainPresenter
 
         LastCacheClear = Environment.TickCount64 + OneSecond;
         LastDelayedCacheClear = Environment.TickCount64 + OneSecond;
+        ClearCacheNow();
+    }
 
+    private void ClearCacheNow()
+    {
         IsPlayerCountCacheStale = true;
         IsPlayerCacheStale = true;
         PlayerCache.Clear();
@@ -449,7 +451,7 @@ public class MainPresenter : IMainPresenter
     private MainListMode LastEncounterMode = MainListMode.Encounters;
 
     private static MainListMode ListModeForEncounter(int encounterId) =>
-        PlayerEncounterService.GetEncounter(encounterId) is { } encounter && encounter.IsZoneVisit
+        PlayerEncounterService.GetEncounter(encounterId) is { } encounter && (encounter.IsZoneVisit || encounter.IsHuntTrain)
             ? MainListMode.Overworld
             : MainListMode.Encounters;
 
@@ -527,7 +529,7 @@ public class MainPresenter : IMainPresenter
     {
         if (LastSearchInput != Config.SearchInput)
         {
-            ClearCache();
+            ClearCacheNow();
             LastSearchInput = Config.SearchInput;
         }
     }

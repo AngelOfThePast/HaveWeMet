@@ -85,7 +85,7 @@ public static class ContextMenuHandler
     private static PlayerListFilter ListFilterFor(string? addonName) => addonName switch
     {
         "_PartyList" or "PartyMemberList" => PlayerListFilter.CurrentParty,
-        "FriendList" => PlayerListFilter.FriendsList,
+        "FriendList" => PlayerListFilter.PlayersBySocialList,
         "LookingForGroupDetail" => PlayerListFilter.SelectedPartyFinder,
         _ => PlayerListFilter.AllPlayers,
     };

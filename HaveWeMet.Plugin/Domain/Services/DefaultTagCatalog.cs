@@ -61,6 +61,7 @@ public static class DefaultTagCatalog
     private static readonly Vector4 DutyColor = new(0.3f, 0.6f, 0.7f, 1f);
     private static readonly Vector4 SoupColor = new(0.9f, 0.5f, 0.15f, 1f);
     private static readonly Vector4 LeftEarlyColor = new(0.9f, 0.55f, 0.2f, 1f);
+    private static readonly Vector4 ToxicColor = new(0.25f, 0f, 0.5f, 1f);
     private static readonly Vector4 FirstToLeaveColor = new(0.85f, 0.25f, 0.25f, 1f);
     private static readonly Vector4 FloorWipeColor = new(0.75f, 0.2f, 0.2f, 1f);
     private static readonly Vector4 RunOngoingColor = new(0.3f, 0.6f, 0.95f, 1f);
@@ -194,6 +195,7 @@ public static class DefaultTagCatalog
     {
         EncounterMarker.LeftEarly => MarkerTag(marker, "Left early", "Left before the duty was completed.", FontAwesomeIcon.DoorOpen, LeftEarlyColor),
         EncounterMarker.FirstTimeClear => MarkerTag(marker, "First Time Clear", "Cleared this duty for the first time in this run.", FontAwesomeIcon.Trophy, RunClearedColor),
+        EncounterMarker.Toxic => MarkerTag(marker, "Toxic", "Was toxic in this run.", FontAwesomeIcon.Biohazard, ToxicColor),
         EncounterMarker.FirstToLeave => MarkerTag(marker, "First to leave", "First to leave a duty that was never completed.", FontAwesomeIcon.SignOutAlt, FirstToLeaveColor),
         EncounterMarker.FloorWipe => MarkerTag(marker, "Floor wipe", "The party wiped on this floor set.", FontAwesomeIcon.Skull, FloorWipeColor),
         EncounterMarker.RunOngoing => MarkerTag(marker, "Ongoing", "This deep dungeon run can still be continued.", FontAwesomeIcon.HourglassHalf, RunOngoingColor),

@@ -50,6 +50,7 @@ public class PlayerSummaryComponent : ViewComponent
         {
             NotMetNotice.Draw(player.Id);
             DrawPlayerSummary(player);
+            DrawPinnedRun(player);
         }
 
         DrawClassBreakdown(player);
@@ -138,6 +139,39 @@ public class PlayerSummaryComponent : ViewComponent
         DefaultTagLabel.Text(row.Value, null, rowHeight);
         if (row.Tooltip is { } tooltip)
             Gw.Tooltip(tooltip);
+    }
+
+    private const string PinnedRunLabel = "Pinned Run";
+
+    private void DrawPinnedRun(PlayerView player)
+    {
+        var pinnedId = PinnedRuns.Of(player.Id);
+        if (pinnedId == null || player.Encounters.FirstOrDefault(encounter => encounter.EncounterId == pinnedId) is not { } run)
+            return;
+
+        var rowHeight = PanelText.LargeRowHeight();
+        var top = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosY(top + ((rowHeight - PanelText.HeadingHeight()) / 2f));
+        PanelText.Heading(PinnedRunLabel);
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(top);
+        using (ImRaii.Group())
+        {
+            RatingMark.DrawBefore(EncounterRatings.Of(run.EncounterId));
+
+            DefaultTagLabel.Duty(run.TerritoryTypeId, $"{run.LocationName}  ({run.Time})");
+            if (DefaultTagLabel.HasVisibleMarkers(run.MarkerIds))
+            {
+                ImGui.SameLine();
+                DefaultTagLabel.Markers(run.MarkerIds);
+            }
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+
+        if (ImGui.IsItemClicked())
+            Presenter.OpenEncounterFromPlayer(run.EncounterId);
     }
 
     private static void DrawClassBreakdown(PlayerView player)

@@ -21,9 +21,7 @@ public class PlayerNotesComponent : ViewComponent
 {
     private const string NotesTabLabel = "Notes";
     private const string NotesHint = "Personal notes about this player";
-    private const int NotesMaxLength = 2000;
     private const int MinNotesLines = 4;
-    private const int NotesBottomMarginLines = 1;
     private const string GroupsTabLabel = "Groups";
     private const string TagsTabLabel = "Tags";
     private const string GroupsHelp = "Groups are sets of players. Inherited groups come from defaults and list syncs and can't be removed here.";
@@ -93,9 +91,8 @@ public class PlayerNotesComponent : ViewComponent
     private void DrawNotes(PlayerView player)
     {
         var notes = player.Notes;
-        var lines = Math.Max((int)(ImGui.GetContentRegionAvail().Y / ImGui.GetTextLineHeightWithSpacing()) - NotesBottomMarginLines, MinNotesLines);
         ImGui.PushID("PlayerNotesText");
-        var changed = Gw.TextArea(ref notes, NotesHint, NotesMaxLength, lines);
+        var changed = WrappingTextBox.Draw(ref notes, NotesHint, MinNotesLines);
         ImGui.PopID();
         if (changed)
         {

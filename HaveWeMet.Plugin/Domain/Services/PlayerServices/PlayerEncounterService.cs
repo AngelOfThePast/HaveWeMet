@@ -42,9 +42,6 @@ public class PlayerEncounterService
     public static List<PlayerEncounter> GetPlayerEncountersByEncounter(int encounterId) =>
         RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounterId) ?? [];
 
-    public static IEnumerable<PlayerTerritoryRow> GetClearedPlayerTerritories() =>
-        RepositoryContext.PlayerEncounterRepository.GetClearedPlayerTerritories();
-
     public static List<EncounterListRow> GetEncounterListRows() =>
         RepositoryContext.EncounterRepository.GetEncounterListRows();
 

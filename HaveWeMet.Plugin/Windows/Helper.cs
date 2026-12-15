@@ -384,6 +384,9 @@ public static partial class Helper
         return true;
     }
 
+    public static bool PlainCombo(string id, ref int value, IEnumerable<string> labels) =>
+        GlassCombo(id, ref value, labels.ToArray(), -1);
+
     private static bool GlassCombo(string label, ref int selected, string[] labels, int comboWidth, bool inline = false, string? help = null)
     {
         var visibleText = VisibleText(label);

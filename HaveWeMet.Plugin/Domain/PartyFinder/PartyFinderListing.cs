@@ -26,9 +26,7 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
         return (Category & SingleDutyCategories) != 0 && DutyTerritory() == territoryId;
     }
 
-    private bool IsForDeepDungeon(uint territoryId) =>
-        DeepDungeonSets.Of(territoryId) is { } set
-        && (set.DeepDungeonId == DutyId || DeepDungeonSets.Of(DutyTerritory())?.DeepDungeonId == set.DeepDungeonId);
+    private static bool IsForDeepDungeon(uint territoryId) => DeepDungeonSets.Of(territoryId) != null;
 
     private uint DutyTerritory() =>
         Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(DutyId)?.TerritoryType.RowId ?? 0;

@@ -2,10 +2,8 @@ namespace HaveWeMet.Models;
 
 public enum EncounterFilter
 {
-    AllEncounters,
-    ClearedEncounters,
-    HighEndEncounters,
-    ByDutyType,
-    SoloEncounters,
-    HuntEncounters,
+    AllEncounters = 0,
+    ClearedEncounters = 1,
+    ByDutyType = 3,
+    SoloEncounters = 4,
 }

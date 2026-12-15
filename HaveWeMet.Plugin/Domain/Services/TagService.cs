@@ -1,4 +1,5 @@
-﻿using System.Collections.Concurrent;
+﻿using Dalamud.Interface;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using HaveWeMet.Domain.Common;
@@ -9,6 +10,10 @@ namespace HaveWeMet.Domain;
 
 public class TagService : CacheService<Tag>
 {
+    private const string AllTagsLabel = "All tags";
+    private const string BlacklistedMeName = "Has me blacklisted";
+    private const string BlacklistedMeDescription = "This player has you on their blacklist.";
+    private const uint BlackUiColor = 505;
     private PlayerFilter PlayerTagFilter = new();
     private List<string> TagNames = [];
     private List<string> TagNamesWithBlank = [string.Empty];
@@ -18,6 +23,7 @@ public class TagService : CacheService<Tag>
         ReloadTagCache();
         SyncDefaultTags();
         ReloadTagCache();
+        SeedStarterTags();
     }
 
     public Tag? GetDefaultTag(TagType type, uint gameId) =>
@@ -76,6 +82,28 @@ public class TagService : CacheService<Tag>
             Plugin.PluginLog.Error(ex, "Failed to sync default tags.");
         }
     }
+
+    private void SeedStarterTags()
+    {
+        var config = ServiceContext.ConfigService.GetConfig();
+        if (config.StarterTagsSeeded)
+            return;
+
+        if (GetTagByName(BlacklistedMeName) == null)
+            AddTagToCacheAndRepository(BlacklistedMeTag());
+
+        config.StarterTagsSeeded = true;
+        ServiceContext.ConfigService.SaveConfig(config);
+    }
+
+    private static Tag BlacklistedMeTag() => new()
+    {
+        Name = BlacklistedMeName,
+        Description = BlacklistedMeDescription,
+        IconType = TagIconType.FontAwesome,
+        IconId = (uint)FontAwesomeIcon.Ban,
+        Color = BlackUiColor,
+    };
 
     public void CreateTag(string name)
     {
@@ -174,11 +202,11 @@ public class TagService : CacheService<Tag>
     private void BuildTagFilters()
     {
         Plugin.PluginLog.Verbose("Entering TagService.BuildTagFilters()");
-        var tagsByRank = GetAllTags();
+        var tagsByRank = GetAllTags().Where(tag => !tag.IsDefault).ToList();
         var totalCategories = tagsByRank.Count;
 
         var tagFilterIds = tagsByRank.Select(tag => tag.Id).Prepend(0).ToList();
-        var tagFilterNames = tagsByRank.Select(tag => tag.Name).Prepend(string.Empty).ToList();
+        var tagFilterNames = tagsByRank.Select(tag => tag.Name).Prepend(AllTagsLabel).ToList();
 
         PlayerTagFilter = new PlayerFilter
         {

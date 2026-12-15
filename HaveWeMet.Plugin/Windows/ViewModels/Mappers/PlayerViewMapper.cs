@@ -198,7 +198,7 @@ public static class PlayerViewMapper
         _ => locationType.ToString(),
     };
 
-    private static string DutyName(uint territoryId) =>
+    public static string DutyName(uint territoryId) =>
         DeepDungeonSets.RunName(territoryId) ?? (Sheets.Locations.TryGetValue(territoryId, out var location) ? location.GetName() : territoryId.ToString());
 
     private static string SocialListName(int socialListId)

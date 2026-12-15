@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using System.Timers;
 using Dalamud.Interface;
 using HaveWeMet.Data;
 using HaveWeMet.Domain.Caches;
@@ -11,7 +10,6 @@ using HaveWeMet.Extensions;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Models.Comparers;
-using Timer = System.Timers.Timer;
 
 namespace HaveWeMet.Domain;
 
@@ -20,12 +18,10 @@ public class PlayerCacheService
     private readonly ReaderWriterLockSlim SetLock = new(LockRecursionPolicy.NoRecursion);
     private readonly PlayerCache PlayerCache = new();
     private readonly PlayerCurrentCache PlayerCurrentCache = new();
-    private readonly PlayerRecentCache PlayerRecentCache = new();
     private readonly PlayerCategoryCache PlayerCategoryCache = new();
     private readonly PlayerTagCache PlayerTagCache = new();
     private Dictionary<int, Player> YourCharacters = [];
     private HashSet<ulong> YourContentIds = [];
-    private readonly Timer RecentPlayerTimer;
     private IComparer<Player> Comparer = null!;
     private List<Player> DbPlayers = null!;
     private Dictionary<int, int> DbCategoryRanks = null!;
@@ -35,37 +31,9 @@ public class PlayerCacheService
 
     public PlayerCacheService()
     {
-        RecentPlayerTimer = new Timer(30000);
-        RecentPlayerTimer.Elapsed += OnRecentPlayerTimerOnElapsed;
-        RecentPlayerTimer.AutoReset = true;
-        RecentPlayerTimer.Start();
-    }
-
-    public void Dispose()
-    {
-        RecentPlayerTimer.Elapsed -= OnRecentPlayerTimerOnElapsed;
-        RecentPlayerTimer.Stop();
-    }
-
-    private void OnRecentPlayerTimerOnElapsed(object? sender, ElapsedEventArgs e) => TrimRecentPlayers();
-
-    public void TrimRecentPlayers()
-    {
-        var limit = Math.Max(ServiceContext.ConfigService.GetConfig().RecentPlayersLimit, 0);
-        var playersBeyondLimit = PlayerRecentCache.GetExpiry().OrderByDescending(entry => entry.Value).Skip(limit);
-
-        foreach (var entry in playersBeyondLimit)
-        {
-            if (!PlayerRecentCache.RemoveExpiry(entry.Key))
-                continue;
-
-            var player = PlayerCache.Get(entry.Key);
-            if (player == null)
-                continue;
-
-            player.IsRecent = false;
-            ServiceContext.PlayerDataService.UpdatePlayer(player);
-        }
+        RecentPlayerIds = new ExpiringValue<HashSet<int>>(ReadRecentPlayerIds, RecentPlayersTtlMs);
+        GroupedPlayersExist = new ExpiringValue<bool>(() => CountFilteredPlayers(player => player.AssignedCategories.Count > 0) > 0, PlayerSetsTtlMs);
+        TaggedPlayersExist = new ExpiringValue<bool>(() => CountFilteredPlayers(player => HasYourTag(player)) > 0, PlayerSetsTtlMs);
     }
 
     public void LoadPlayers()
@@ -74,16 +42,13 @@ public class PlayerCacheService
         try
         {
             var currentIds = PlayerCurrentCache.GetIds();
-            var recentIds = PlayerRecentCache.GetIds();
             Initialize();
             CopyUnsavedProperties();
             FetchDataFromDatabase();
             PlayerCurrentCache.SetIds(currentIds);
-            PlayerRecentCache.SetIds(recentIds);
             foreach (var player in DbPlayers)
             {
                 player.IsCurrent = currentIds.Contains(player.Id);
-                player.IsRecent = recentIds.Contains(player.Id);
                 PopulateDerivedFields(player);
                 AddPlayerToCaches(player);
             }
@@ -334,32 +299,153 @@ public class PlayerCacheService
         }
     }
 
-    private readonly object DutyPlayerSetsLock = new();
-    private HashSet<int> HighEndPlayerIds = [];
-    private HashSet<int> RegularOnlyPlayerIds = [];
-    private HashSet<int> ClearedPlayerIds = [];
-    private long DutyPlayerSetsUpdated;
-    private const long DutyPlayerSetsTtlMs = 30000;
-
-    private readonly ExpiringValue<HashSet<ulong>> FriendContentIds = new(SocialListService.ReadFriendContentIds, DutyPlayerSetsTtlMs);
+    private const long PlayerSetsTtlMs = 30000;
+    private const int AllFilterId = 0;
+    private const long RecentPlayersTtlMs = 2000;
+    private readonly object ContentPlayerSetsLock = new();
+    private Dictionary<uint, HashSet<int>> TerritoryPlayerIds = [];
+    private Dictionary<DutyCategory, HashSet<int>> CategoryPlayerIds = [];
+    private Dictionary<DutyCategory, List<uint>> CategoryDuties = [];
+    private long ContentPlayerSetsUpdated;
+    private readonly ExpiringValue<Dictionary<SocialListType, HashSet<ulong>>> SocialListContentIds = new(SocialListService.ReadSocialListContentIds, PlayerSetsTtlMs);
+    private readonly ExpiringValue<HashSet<int>> RecentPlayerIds;
+    private readonly ExpiringValue<bool> GroupedPlayersExist;
+    private readonly ExpiringValue<bool> TaggedPlayersExist;
 
     public void InvalidatePlayerGroups()
     {
-        DutyPlayerSetsUpdated = 0;
-        FriendContentIds.Invalidate();
+        ContentPlayerSetsUpdated = 0;
+        SocialListContentIds.Invalidate();
+        RecentPlayerIds.Invalidate();
+        GroupedPlayersExist.Invalidate();
+        TaggedPlayersExist.Invalidate();
     }
 
-    public List<Player> GetDutyPlayers(DutyPlayerGroup group, int start, int count) =>
-        GetFilteredPlayers(IsInGroup(group), start, count);
+    public bool HasGroupedPlayers() => GroupedPlayersExist.Get();
 
-    public List<Player> GetDutyPlayers(DutyPlayerGroup group, int start, int count, string name, SearchType searchType) =>
-        GetFilteredPlayers(IsInGroupAndMatchesSearch(group, name, searchType), start, count);
+    public bool HasTaggedPlayers() => TaggedPlayersExist.Get();
 
-    public int GetDutyPlayersCount(DutyPlayerGroup group) =>
-        CountFilteredPlayers(IsInGroup(group));
+    public List<Player> GetRecentPlayers(int start, int count, string name, SearchType searchType) =>
+        GetPlayers(AndMatchesSearch(IsRecent(), name, searchType))
+            .OrderByDescending(player => player.IsCurrent)
+            .ThenByDescending(player => player.LastSeen)
+            .Skip(start)
+            .Take(count)
+            .ToList();
 
-    public int GetDutyPlayersCount(DutyPlayerGroup group, string name, SearchType searchType) =>
-        CountFilteredPlayers(IsInGroupAndMatchesSearch(group, name, searchType));
+    public int GetRecentPlayersCount(string name, SearchType searchType) =>
+        CountFilteredPlayers(AndMatchesSearch(IsRecent(), name, searchType));
+
+    public List<Player> GetContentPlayers(DutyCategory category, uint territoryId, int start, int count, string name, SearchType searchType) =>
+        GetFilteredPlayers(AndMatchesSearch(IsInContent(category, territoryId), name, searchType), start, count);
+
+    public int GetContentPlayersCount(DutyCategory category, uint territoryId, string name, SearchType searchType) =>
+        CountFilteredPlayers(AndMatchesSearch(IsInContent(category, territoryId), name, searchType));
+
+    public List<Player> GetSocialListPlayers(SocialListType listType, int start, int count, string name, SearchType searchType) =>
+        GetFilteredPlayers(AndMatchesSearch(IsInSocialList(listType), name, searchType), start, count);
+
+    public int GetSocialListPlayersCount(SocialListType listType, string name, SearchType searchType) =>
+        CountFilteredPlayers(AndMatchesSearch(IsInSocialList(listType), name, searchType));
+
+    public List<DutyCategory> GetContentCategories()
+    {
+        lock (ContentPlayerSetsLock)
+        {
+            RefreshContentPlayerSetsIfStale();
+            return CategoryDuties.Keys.Order().ToList();
+        }
+    }
+
+    public List<uint> GetContentDuties(DutyCategory category)
+    {
+        lock (ContentPlayerSetsLock)
+        {
+            RefreshContentPlayerSetsIfStale();
+            return CategoryDuties.GetValueOrDefault(category) ?? [];
+        }
+    }
+
+    public List<SocialListType> GetSocialListTypes() =>
+        SocialListContentIds.Get().Keys.Order().ToList();
+
+    private static bool HasAnyGroup(Player player) => player.AssignedCategories.Count > 0;
+
+    private static bool HasYourTag(Player player) => player.AssignedTags.Any(tag => !tag.IsDefault);
+
+    private static Func<Player, bool> AndMatchesSearch(Func<Player, bool> filter, string name, SearchType searchType)
+    {
+        var matchesSearch = PlayerSearchService.GetSearchFilter(name, searchType);
+        return player => filter(player) && matchesSearch(player);
+    }
+
+    private Func<Player, bool> IsRecent()
+    {
+        var recentIds = RecentPlayerIds.Get();
+        return player => recentIds.Contains(player.Id);
+    }
+
+    private HashSet<int> ReadRecentPlayerIds()
+    {
+        var limit = Math.Max(ServiceContext.ConfigService.GetConfig().RecentPlayersLimit, 0);
+        var players = GetPlayers();
+        var nearby = players.Where(player => player.IsCurrent).Select(player => player.Id);
+        var lastSeen = players.Where(player => !player.IsCurrent && player.LastSeen > 0)
+            .OrderByDescending(player => player.LastSeen)
+            .Take(limit)
+            .Select(player => player.Id);
+        return nearby.Concat(lastSeen).ToHashSet();
+    }
+
+    private Func<Player, bool> IsInContent(DutyCategory category, uint territoryId)
+    {
+        var playerIds = ContentPlayerIds(category, territoryId);
+        return player => playerIds.Contains(player.Id);
+    }
+
+    private HashSet<int> ContentPlayerIds(DutyCategory category, uint territoryId)
+    {
+        lock (ContentPlayerSetsLock)
+        {
+            RefreshContentPlayerSetsIfStale();
+            var playerIds = territoryId == 0 ? CategoryPlayerIds.GetValueOrDefault(category) : TerritoryPlayerIds.GetValueOrDefault(territoryId);
+            return playerIds ?? [];
+        }
+    }
+
+    private void RefreshContentPlayerSetsIfStale()
+    {
+        if (ContentPlayerSetsUpdated != 0 && Environment.TickCount64 - ContentPlayerSetsUpdated < PlayerSetsTtlMs)
+            return;
+
+        var territoryPlayerIds = new Dictionary<uint, HashSet<int>>();
+        foreach (var row in PlayerEncounterService.GetPlayerTerritories())
+        {
+            var territoryId = (uint)row.territory_type_id;
+            if (!territoryPlayerIds.TryGetValue(territoryId, out var playerIds))
+                territoryPlayerIds[territoryId] = playerIds = [];
+
+            playerIds.Add(row.player_id);
+        }
+
+        var dutiesByCategory = territoryPlayerIds.Keys
+            .GroupBy(DutyCategories.Of)
+            .Where(group => group.Key != DutyCategory.Other)
+            .ToList();
+        TerritoryPlayerIds = territoryPlayerIds;
+        CategoryDuties = dutiesByCategory.ToDictionary(group => group.Key, group => group.OrderBy(DutyCategories.FinderOrder).ToList());
+        CategoryPlayerIds = dutiesByCategory.ToDictionary(group => group.Key, group => group.SelectMany(territoryId => territoryPlayerIds[territoryId]).ToHashSet());
+        ContentPlayerSetsUpdated = Environment.TickCount64;
+    }
+
+    private Func<Player, bool> IsInSocialList(SocialListType listType)
+    {
+        var lists = SocialListContentIds.Get();
+        var contentIds = listType == SocialListType.None
+            ? lists.Values.SelectMany(ids => ids).ToHashSet()
+            : lists.GetValueOrDefault(listType) ?? [];
+        return player => contentIds.Contains(player.ContentId);
+    }
 
     public List<Player> GetPartyPlayers(int start, int count) =>
         GetFilteredPlayers(IsInParty(), start, count);
@@ -372,31 +458,6 @@ public class PlayerCacheService
 
     public int GetPartyPlayersCount(string name, SearchType searchType) =>
         CountFilteredPlayers(IsInPartyAndMatchesSearch(name, searchType));
-
-    public List<Player> GetFriendPlayers(int start, int count) =>
-        GetFilteredPlayers(IsFriend(), start, count);
-
-    public List<Player> GetFriendPlayers(int start, int count, string name, SearchType searchType) =>
-        GetFilteredPlayers(IsFriendAndMatchesSearch(name, searchType), start, count);
-
-    public int GetFriendPlayersCount() =>
-        CountFilteredPlayers(IsFriend());
-
-    public int GetFriendPlayersCount(string name, SearchType searchType) =>
-        CountFilteredPlayers(IsFriendAndMatchesSearch(name, searchType));
-
-    private Func<Player, bool> IsFriend()
-    {
-        var friendContentIds = FriendContentIds.Get();
-        return player => friendContentIds.Contains(player.ContentId);
-    }
-
-    private Func<Player, bool> IsFriendAndMatchesSearch(string name, SearchType searchType)
-    {
-        var isFriend = IsFriend();
-        var matchesSearch = PlayerSearchService.GetSearchFilter(name, searchType);
-        return player => isFriend(player) && matchesSearch(player);
-    }
 
     public List<Player> GetViewedListingPlayers(int start, int count) =>
         GetFilteredPlayers(IsInViewedListing(), start, count);
@@ -436,19 +497,6 @@ public class PlayerCacheService
         return player => isInParty(player) && matchesSearch(player);
     }
 
-    private Func<Player, bool> IsInGroup(DutyPlayerGroup group)
-    {
-        var playerIds = GetDutyPlayerIds(group);
-        return player => playerIds.Contains(player.Id);
-    }
-
-    private Func<Player, bool> IsInGroupAndMatchesSearch(DutyPlayerGroup group, string name, SearchType searchType)
-    {
-        var isInGroup = IsInGroup(group);
-        var matchesSearch = PlayerSearchService.GetSearchFilter(name, searchType);
-        return player => isInGroup(player) && matchesSearch(player);
-    }
-
     private List<Player> GetFilteredPlayers(Func<Player, bool> filter, int start, int count)
     {
         SetLock.EnterReadLock();
@@ -473,50 +521,6 @@ public class PlayerCacheService
         {
             SetLock.ExitReadLock();
         }
-    }
-
-    private HashSet<int> GetDutyPlayerIds(DutyPlayerGroup group)
-    {
-        lock (DutyPlayerSetsLock)
-        {
-            if (DutyPlayerSetsAreStale())
-                RefreshDutyPlayerSets();
-
-            return group switch
-            {
-                DutyPlayerGroup.HighEnd => HighEndPlayerIds,
-                DutyPlayerGroup.Regular => RegularOnlyPlayerIds,
-                _ => ClearedPlayerIds,
-            };
-        }
-    }
-
-    private bool DutyPlayerSetsAreStale() =>
-        DutyPlayerSetsUpdated == 0 || Environment.TickCount64 - DutyPlayerSetsUpdated >= DutyPlayerSetsTtlMs;
-
-    private void RefreshDutyPlayerSets()
-    {
-        var highEndIds = new HashSet<int>();
-        var regularIds = new HashSet<int>();
-        foreach (var row in PlayerEncounterService.GetPlayerTerritories())
-        {
-            if (!Sheets.Locations.TryGetValue((uint)row.territory_type_id, out var location))
-                continue;
-
-            if (location.LocationType == LocationType.HighEndContent)
-                highEndIds.Add(row.player_id);
-            else if (location.LocationType == LocationType.Content)
-                regularIds.Add(row.player_id);
-        }
-
-        HighEndPlayerIds = highEndIds;
-        RegularOnlyPlayerIds = regularIds.Except(highEndIds).ToHashSet();
-        ClearedPlayerIds = PlayerEncounterService.GetClearedPlayerTerritories()
-            .GroupBy(row => (uint)row.territory_type_id)
-            .Where(group => DutySettings.ShowsClears(group.Key))
-            .SelectMany(group => group.Select(row => row.player_id))
-            .ToHashSet();
-        DutyPlayerSetsUpdated = Environment.TickCount64;
     }
 
     public List<Player> GetAllPlayers(int start, int count)
@@ -645,58 +649,6 @@ public class PlayerCacheService
         }
     }
 
-    public List<Player> GetRecentPlayers(int start, int count)
-    {
-        SetLock.EnterReadLock();
-        try
-        {
-            return PlayerRecentCache.Get(start, count);
-        }
-        finally
-        {
-            SetLock.ExitReadLock();
-        }
-    }
-
-    public List<Player> GetRecentPlayers(int start, int count, string name, SearchType searchType)
-    {
-        SetLock.EnterReadLock();
-        try
-        {
-            return PlayerRecentCache.Get(PlayerSearchService.GetSearchFilter(name, searchType), start, count);
-        }
-        finally
-        {
-            SetLock.ExitReadLock();
-        }
-    }
-
-    public int GetRecentPlayersCount()
-    {
-        SetLock.EnterReadLock();
-        try
-        {
-            return PlayerRecentCache.Count();
-        }
-        finally
-        {
-            SetLock.ExitReadLock();
-        }
-    }
-
-    public int GetRecentPlayersCount(string name, SearchType searchType)
-    {
-        SetLock.EnterReadLock();
-        try
-        {
-            return PlayerRecentCache.Count(PlayerSearchService.GetSearchFilter(name, searchType));
-        }
-        finally
-        {
-            SetLock.ExitReadLock();
-        }
-    }
-
     public List<Player> GetCategoryPlayers(int categoryId)
     {
         SetLock.EnterReadLock();
@@ -712,6 +664,9 @@ public class PlayerCacheService
 
     public List<Player> GetCategoryPlayers(int categoryId, int start, int count)
     {
+        if (categoryId == AllFilterId)
+            return GetFilteredPlayers(HasAnyGroup, start, count);
+
         SetLock.EnterReadLock();
         try
         {
@@ -725,6 +680,9 @@ public class PlayerCacheService
 
     public List<Player> GetCategoryPlayers(int categoryId, int start, int count, string name, SearchType searchType)
     {
+        if (categoryId == AllFilterId)
+            return GetFilteredPlayers(AndMatchesSearch(HasAnyGroup, name, searchType), start, count);
+
         SetLock.EnterReadLock();
         try
         {
@@ -738,6 +696,9 @@ public class PlayerCacheService
 
     public int GetCategoryPlayersCount(int categoryId)
     {
+        if (categoryId == AllFilterId)
+            return CountFilteredPlayers(HasAnyGroup);
+
         SetLock.EnterReadLock();
         try
         {
@@ -751,6 +712,9 @@ public class PlayerCacheService
 
     public int GetCategoryPlayersCount(int categoryId, string name, SearchType searchType)
     {
+        if (categoryId == AllFilterId)
+            return CountFilteredPlayers(AndMatchesSearch(HasAnyGroup, name, searchType));
+
         SetLock.EnterReadLock();
         try
         {
@@ -764,6 +728,9 @@ public class PlayerCacheService
 
     public List<Player> GetTagPlayers(int tagId, int start, int count)
     {
+        if (tagId == AllFilterId)
+            return GetFilteredPlayers(HasYourTag, start, count);
+
         SetLock.EnterReadLock();
         try
         {
@@ -777,6 +744,9 @@ public class PlayerCacheService
 
     public List<Player> GetTagPlayers(int tagId, int start, int count, string name, SearchType searchType)
     {
+        if (tagId == AllFilterId)
+            return GetFilteredPlayers(AndMatchesSearch(HasYourTag, name, searchType), start, count);
+
         SetLock.EnterReadLock();
         try
         {
@@ -790,6 +760,9 @@ public class PlayerCacheService
 
     public int GetTagPlayersCount(int tagId)
     {
+        if (tagId == AllFilterId)
+            return CountFilteredPlayers(HasYourTag);
+
         SetLock.EnterReadLock();
         try
         {
@@ -803,6 +776,9 @@ public class PlayerCacheService
 
     public int GetTagPlayersCount(int tagId, string name, SearchType searchType)
     {
+        if (tagId == AllFilterId)
+            return CountFilteredPlayers(AndMatchesSearch(HasYourTag, name, searchType));
+
         SetLock.EnterReadLock();
         try
         {
@@ -837,16 +813,12 @@ public class PlayerCacheService
         var filter = ServiceContext.ConfigService.GetConfig().PlayerListFilter;
         switch (filter)
         {
-            case PlayerListFilter.RecentPlayers:
-                PlayerRecentCache.Resort(Comparer);
-                break;
             case PlayerListFilter.SelectedPartyFinder:
-            case PlayerListFilter.FriendsList:
+            case PlayerListFilter.RecentPlayers:
+            case PlayerListFilter.PlayersByContentType:
+            case PlayerListFilter.PlayersBySocialList:
             case PlayerListFilter.CurrentParty:
             case PlayerListFilter.AllPlayers:
-            case PlayerListFilter.HighEndPlayers:
-            case PlayerListFilter.RegularPlayers:
-            case PlayerListFilter.ClearedPlayers:
                 PlayerCache.Resort(Comparer);
                 break;
             case PlayerListFilter.PlayersByCategory:
@@ -866,7 +838,6 @@ public class PlayerCacheService
         YourCharacters.Remove(playerToRemove.Id);
         PlayerCache.Remove(playerToRemove);
         PlayerCurrentCache.Remove(playerToRemove);
-        PlayerRecentCache.Remove(playerToRemove);
         PlayerCategoryCache.Remove(playerToRemove);
         PlayerTagCache.Remove(playerToRemove);
     }
@@ -874,7 +845,6 @@ public class PlayerCacheService
     private void CopyUnsavedProperties()
     {
         PlayerCurrentCache.SaveIds();
-        PlayerRecentCache.SaveIds();
     }
 
     private void FetchDataFromDatabase()
@@ -892,7 +862,6 @@ public class PlayerCacheService
         InitializeUnsavedProperties();
         PlayerCache.Initialize(Comparer);
         PlayerCurrentCache.Initialize(Comparer);
-        PlayerRecentCache.Initialize(Comparer);
         PlayerCategoryCache.Initialize(Comparer);
         PlayerTagCache.Initialize(Comparer);
     }
@@ -900,7 +869,6 @@ public class PlayerCacheService
     private void InitializeUnsavedProperties()
     {
         PlayerCurrentCache.ClearIds();
-        PlayerRecentCache.ClearIds();
     }
 
     private void InitializeComparer()
@@ -931,7 +899,6 @@ public class PlayerCacheService
 
         PlayerCache.Add(player);
         PlayerCurrentCache.Add(player);
-        PlayerRecentCache.Add(player);
         PlayerCategoryCache.Add(player);
         PlayerTagCache.Add(player);
     }

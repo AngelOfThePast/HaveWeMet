@@ -14,6 +14,10 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class WindowComponent : ConfigViewComponent
 {
+    private const string PageSizeLabel = "Players per Page";
+    private const string PageSizeHelp = "Splits the player list into pages of this many players, with page buttons under the list. All shows one long list.";
+    private static readonly int[] PageSizes = [100, 200, 300, 500, 1000, 0];
+    private static readonly string[] PageSizeChoices = ["100", "200", "300", "500", "1000", "All"];
     private const string ThemeLabel = "Theme";
     private const string AppearanceLabel = "Appearance";
     private const string ThemeRowId = "##theme";
@@ -46,7 +50,7 @@ public class WindowComponent : ConfigViewComponent
     private bool IsEditingRecentLimit;
 
     private static readonly string[] AppearanceChoices = ["Dark", "Light"];
-    private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical"];
+    private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical", "Favorites first", "Hated first"];
     private static readonly string[] EncounterTimeLabels = ["Hidden", "Date and time", "Time ago"];
 
     public delegate void WindowConfigComponent_WindowConfigChangedDelegate();
@@ -185,6 +189,7 @@ public class WindowComponent : ConfigViewComponent
             DrawSettingToggle(Language.ShowCategorySeparator, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
             DrawNoGroupPlacement();
             DrawRecentPlayersLimit();
+            DrawPageSize();
         }
     }
 
@@ -260,6 +265,13 @@ public class WindowComponent : ConfigViewComponent
             SaveSetting(() => Config.EncounterSearchType = searchType);
     }
 
+    private void DrawPageSize()
+    {
+        var selected = Math.Max(Array.IndexOf(PageSizes, Config.PlayerListPageSize), 0);
+        if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
+            SaveSetting(() => Config.PlayerListPageSize = PageSizes[selected]);
+    }
+
     private void DrawRecentPlayersLimit()
     {
         using var row = Helper.BeginSettingRow(Language.RecentPlayersThreshold, "###RecentPlayersLimitRow");
@@ -281,6 +293,6 @@ public class WindowComponent : ConfigViewComponent
 
         Config.RecentPlayersLimit = limit;
         ServiceContext.ConfigService.SaveConfig(Config);
-        ServiceContext.PlayerCacheService.TrimRecentPlayers();
+        ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
     }
 }

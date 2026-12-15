@@ -26,6 +26,8 @@ public enum EncounterSortOrder
     NewestFirst,
     OldestFirst,
     Alphabetical,
+    FavoritesFirst,
+    HatedFirst,
 }
 
 public enum EncounterTimeDisplay

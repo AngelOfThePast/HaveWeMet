@@ -55,7 +55,6 @@ public static class ServiceContext
         Plugin.PluginLog.Verbose("Entering ServiceContext.Dispose()");
         try
         {
-            PlayerCacheService.Dispose();
             PlayerProcessService.Dispose();
             FieldOpService.Dispose();
             HuntTrainService.Dispose();

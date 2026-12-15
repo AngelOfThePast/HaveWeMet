@@ -117,24 +117,6 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public IEnumerable<PlayerTerritoryRow> GetClearedPlayerTerritories()
-    {
-        Plugin.PluginLog.Verbose("Entering PlayerEncounterRepository.GetClearedPlayerTerritories()");
-        try
-        {
-            const string sql = @"SELECT DISTINCT pe.player_id AS player_id, e.territory_type_id AS territory_type_id
-                                 FROM player_encounters pe
-                                 JOIN encounters e ON e.id = pe.encounter_id
-                                 WHERE e.cleared = 1";
-            return Connection.Query<PlayerTerritoryRow>(sql).ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to get cleared player territories.");
-            return [];
-        }
-    }
-
     public bool DeleteById(int id)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.DeleteById(): {id}");

@@ -42,6 +42,9 @@ public class DeepDungeonService
                 FloorSetId = floorSetId;
 
             LogPomChange(frame);
+            if (IsNextSet(frame))
+                IsCompleted = false;
+
             LastFrame = frame;
             EnteredPoms ??= frame.Poms;
             if (!HasLooked && IsReadyToLook(frame))
@@ -132,6 +135,8 @@ public class DeepDungeonService
         EnteredPoms = null;
         LastFrame = null;
     }
+
+    private bool IsNextSet(DeepDungeonFrame frame) => LastFrame is { } last && frame.Set.Index != last.Set.Index;
 
     private bool IsReadyToLook(DeepDungeonFrame frame) =>
         frame.IsPartyLoaded || Now() - EnteredAt >= PartyWaitMilliseconds;
