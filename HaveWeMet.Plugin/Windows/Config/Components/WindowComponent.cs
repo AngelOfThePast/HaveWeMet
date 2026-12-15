@@ -14,6 +14,23 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class WindowComponent : ConfigViewComponent
 {
+    private const string PlayerSortLabel = "Sort Players";
+    private const string PlayerSortHelp = "How the player list is ordered within each group. The Recently Seen and Most Seen lists keep their own order.";
+    private static readonly string[] PlayerSortChoices = ["A to Z", "Recently seen", "Most seen"];
+    private const string OverrideSeenIconsLabel = "Match Icons to Seen Lists";
+    private const string OverrideSeenIconsHelp = "In Recently Seen, job and duty type icons show what each player did last. In Most Seen, they show what each player does most. Other lists keep your icon settings.";
+    private const string HideSeenOnlyLabel = "Hide Players Seen Only In";
+    private const string HideSeenOnlyHelp = "Hides players you have only ever met in the checked content. Anyone you also met somewhere unchecked stays. The filter button beside the player list dropdown shows everyone again.";
+    private const string HuntsName = "Hunts";
+    private const string PassersbyName = "Passersby";
+    private const uint EmoteIconId = 9;
+    private const uint FateIconId = 61809;
+    private static readonly DutyCategory[] OverworldHideCategories = [DutyCategory.HuntTrain, DutyCategory.Fate, DutyCategory.Interaction, DutyCategory.ZoneVisit];
+    private const string HideSeenFewerLabel = "Hide Players Seen Fewer Than";
+    private const string HideSeenFewerHelp = "Hides players you have seen fewer times than this. The filter button beside the player list dropdown shows everyone again.";
+    private static readonly DutyCategory[] NotHideableCategories = [DutyCategory.Other];
+    private static readonly int[] SeenMinimums = [1, 2, 3, 5, 10, 25];
+    private static readonly string[] SeenMinimumChoices = ["Off", "2", "3", "5", "10", "25"];
     private const string PageSizeLabel = "Players per Page";
     private const string PageSizeHelp = "Splits the player list into pages of this many players, with page buttons under the list. All shows one long list.";
     private static readonly int[] PageSizes = [100, 200, 300, 500, 1000, 0];
@@ -31,10 +48,6 @@ public class WindowComponent : ConfigViewComponent
     private const string ListHeading = "List";
     private const string RowsHeading = "Rows";
     private const string EncounterPageHeading = "Encounter page";
-    private const int MinRecentLimit = 1;
-    private const int MaxRecentLimit = 500;
-    private const int LimitDigits = 3;
-    private const float LimitFieldWidth = 72f;
 
     private const string WindowHeading = "Window";
     private const string StyleHeading = "Style";
@@ -46,8 +59,6 @@ public class WindowComponent : ConfigViewComponent
     private const int DateChoiceWidth = 200;
 
     private readonly PillTabs Tabs = new("WindowTabs");
-    private string RecentLimitText = string.Empty;
-    private bool IsEditingRecentLimit;
 
     private static readonly string[] AppearanceChoices = ["Dark", "Light"];
     private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical", "Favorites first", "Hated first"];
@@ -172,10 +183,13 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawPlayerListTab()
     {
-        using (SettingsSection.Begin(FilterHeading))
+        using (SettingsSection.Begin(ListHeading))
         {
-            DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
-            DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
+            DrawSettingToggle(Language.ShowCategorySeparator, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
+            DrawNoGroupPlacement();
+            DrawPlayerSortOrder();
+            DrawOverrideSeenIcons();
+            DrawPageSize();
         }
 
         using (SettingsSection.Begin(SearchHeading))
@@ -184,12 +198,12 @@ public class WindowComponent : ConfigViewComponent
             DrawPlayerSearchType();
         }
 
-        using (SettingsSection.Begin(ListHeading))
+        using (SettingsSection.Begin(FilterHeading))
         {
-            DrawSettingToggle(Language.ShowCategorySeparator, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
-            DrawNoGroupPlacement();
-            DrawRecentPlayersLimit();
-            DrawPageSize();
+            DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
+            DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
+            DrawHiddenSeenOnlyCategories();
+            DrawHideSeenFewerThan();
         }
     }
 
@@ -238,7 +252,7 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawExcludedDutyTypes()
     {
-        var options = DutyCategories.All.Select(category => new Helper.CheckOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
+        var options = DutyCategories.All.Where(category => category != DutyCategory.Interaction).Select(category => new Helper.CheckOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
         var excludedIds = Config.ExcludedDutyCategories.Select(category => (int)category).ToList();
         if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
             SaveSetting(() => Config.ExcludedDutyCategories = excludedIds.Select(id => (DutyCategory)id).ToList());
@@ -265,34 +279,71 @@ public class WindowComponent : ConfigViewComponent
             SaveSetting(() => Config.EncounterSearchType = searchType);
     }
 
+    private void DrawPlayerSortOrder()
+    {
+        var sortOrder = Config.PlayerSortOrder;
+        if (!Helper.DrawEnumPillRow(PlayerSortLabel, ref sortOrder, PlayerSortChoices, PlayerSortHelp))
+            return;
+
+        SaveSetting(() => Config.PlayerSortOrder = sortOrder);
+        ServiceContext.PlayerCacheService.Resort();
+    }
+
+    private void DrawOverrideSeenIcons()
+    {
+        var value = Config.OverrideSeenListIcons;
+        if (!Helper.Checkbox(OverrideSeenIconsLabel, "OverrideSeenIcons", ref value, true, OverrideSeenIconsHelp))
+            return;
+
+        SaveSetting(() => Config.OverrideSeenListIcons = value);
+        ServiceContext.PlayerCacheService.Resort();
+    }
+
+    private void DrawHiddenSeenOnlyCategories()
+    {
+        var options = DutyCategories.All
+            .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
+            .Concat(OverworldHideCategories)
+            .Select(category => new Helper.CheckOption((int)category, HideCategoryName(category), HideCategoryIcon(category)))
+            .ToList();
+        var hiddenIds = Config.HiddenSeenOnlyCategories.Select(category => (int)category).ToList();
+        if (Helper.CheckCombo(HideSeenOnlyLabel, options, hiddenIds, HideSeenOnlyHelp))
+        {
+            SaveSetting(() => Config.HiddenSeenOnlyCategories = hiddenIds.Select(id => (DutyCategory)id).ToList());
+            ServiceContext.PlayerCacheService.Resort();
+        }
+    }
+
+    private static string HideCategoryName(DutyCategory category) => category switch
+    {
+        DutyCategory.HuntTrain => HuntsName,
+        DutyCategory.ZoneVisit => PassersbyName,
+        _ => DutyCategories.Name(category),
+    };
+
+    private static TagIconChoice HideCategoryIcon(DutyCategory category) => category switch
+    {
+        DutyCategory.HuntTrain => new TagIconChoice(TagIconType.Game, HuntTrainLabel.HuntIconId),
+        DutyCategory.Fate => new TagIconChoice(TagIconType.Game, FateIconId),
+        DutyCategory.Interaction => new TagIconChoice(TagIconType.Game, EmoteIconId),
+        DutyCategory.ZoneVisit => new TagIconChoice(TagIconType.Uld, UldIcon.Travel),
+        _ => DutyCategories.Icon(category),
+    };
+
+    private void DrawHideSeenFewerThan()
+    {
+        var selected = Math.Max(Array.IndexOf(SeenMinimums, Config.HideSeenFewerThan), 0);
+        if (Helper.DrawPillRow(HideSeenFewerLabel, ref selected, SeenMinimumChoices, HideSeenFewerHelp))
+        {
+            SaveSetting(() => Config.HideSeenFewerThan = SeenMinimums[selected]);
+            ServiceContext.PlayerCacheService.Resort();
+        }
+    }
+
     private void DrawPageSize()
     {
         var selected = Math.Max(Array.IndexOf(PageSizes, Config.PlayerListPageSize), 0);
         if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
             SaveSetting(() => Config.PlayerListPageSize = PageSizes[selected]);
-    }
-
-    private void DrawRecentPlayersLimit()
-    {
-        using var row = Helper.BeginSettingRow(Language.RecentPlayersThreshold, "###RecentPlayersLimitRow");
-        if (!IsEditingRecentLimit)
-            RecentLimitText = Config.RecentPlayersLimit.ToString();
-
-        ImGui.SetNextItemWidth(LimitFieldWidth * ImGuiHelpers.GlobalScale);
-        if (Helper.GlassSearch("###RecentLimitField", string.Empty, ref RecentLimitText, LimitDigits) && int.TryParse(RecentLimitText, out var typed))
-            SetRecentLimit(typed);
-
-        IsEditingRecentLimit = ImGui.IsItemActive();
-    }
-
-    private void SetRecentLimit(int value)
-    {
-        var limit = Math.Clamp(value, MinRecentLimit, MaxRecentLimit);
-        if (limit == Config.RecentPlayersLimit)
-            return;
-
-        Config.RecentPlayersLimit = limit;
-        ServiceContext.ConfigService.SaveConfig(Config);
-        ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
     }
 }

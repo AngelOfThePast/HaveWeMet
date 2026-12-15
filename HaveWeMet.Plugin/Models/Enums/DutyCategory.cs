@@ -25,4 +25,5 @@ public enum DutyCategory
     HuntTrain,
     Fate,
     ZoneVisit,
+    Interaction,
 }

@@ -10,4 +10,5 @@ public enum PlayerListFilter
     PlayersByContentType = 5,
     PlayersBySocialList = 8,
     SelectedPartyFinder = 9,
+    MostSeenPlayers = 10,
 }

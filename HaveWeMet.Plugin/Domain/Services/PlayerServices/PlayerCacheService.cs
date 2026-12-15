@@ -31,7 +31,6 @@ public class PlayerCacheService
 
     public PlayerCacheService()
     {
-        RecentPlayerIds = new ExpiringValue<HashSet<int>>(ReadRecentPlayerIds, RecentPlayersTtlMs);
         GroupedPlayersExist = new ExpiringValue<bool>(() => CountFilteredPlayers(player => player.AssignedCategories.Count > 0) > 0, PlayerSetsTtlMs);
         TaggedPlayersExist = new ExpiringValue<bool>(() => CountFilteredPlayers(player => HasYourTag(player)) > 0, PlayerSetsTtlMs);
     }
@@ -301,14 +300,13 @@ public class PlayerCacheService
 
     private const long PlayerSetsTtlMs = 30000;
     private const int AllFilterId = 0;
-    private const long RecentPlayersTtlMs = 2000;
     private readonly object ContentPlayerSetsLock = new();
     private Dictionary<uint, HashSet<int>> TerritoryPlayerIds = [];
     private Dictionary<DutyCategory, HashSet<int>> CategoryPlayerIds = [];
     private Dictionary<DutyCategory, List<uint>> CategoryDuties = [];
+    private Dictionary<int, HashSet<DutyCategory>> PlayerContentCategories = [];
     private long ContentPlayerSetsUpdated;
     private readonly ExpiringValue<Dictionary<SocialListType, HashSet<ulong>>> SocialListContentIds = new(SocialListService.ReadSocialListContentIds, PlayerSetsTtlMs);
-    private readonly ExpiringValue<HashSet<int>> RecentPlayerIds;
     private readonly ExpiringValue<bool> GroupedPlayersExist;
     private readonly ExpiringValue<bool> TaggedPlayersExist;
 
@@ -316,7 +314,6 @@ public class PlayerCacheService
     {
         ContentPlayerSetsUpdated = 0;
         SocialListContentIds.Invalidate();
-        RecentPlayerIds.Invalidate();
         GroupedPlayersExist.Invalidate();
         TaggedPlayersExist.Invalidate();
     }
@@ -326,7 +323,7 @@ public class PlayerCacheService
     public bool HasTaggedPlayers() => TaggedPlayersExist.Get();
 
     public List<Player> GetRecentPlayers(int start, int count, string name, SearchType searchType) =>
-        GetPlayers(AndMatchesSearch(IsRecent(), name, searchType))
+        GetPlayers(MatchesListSearch(name, searchType))
             .OrderByDescending(player => player.IsCurrent)
             .ThenByDescending(player => player.LastSeen)
             .Skip(start)
@@ -334,7 +331,15 @@ public class PlayerCacheService
             .ToList();
 
     public int GetRecentPlayersCount(string name, SearchType searchType) =>
-        CountFilteredPlayers(AndMatchesSearch(IsRecent(), name, searchType));
+        CountFilteredPlayers(MatchesListSearch(name, searchType));
+
+    public List<Player> GetMostSeenPlayers(int start, int count, string name, SearchType searchType) =>
+        GetPlayers(MatchesListSearch(name, searchType))
+            .OrderByDescending(player => player.SeenCount)
+            .ThenByDescending(player => player.LastSeen)
+            .Skip(start)
+            .Take(count)
+            .ToList();
 
     public List<Player> GetContentPlayers(DutyCategory category, uint territoryId, int start, int count, string name, SearchType searchType) =>
         GetFilteredPlayers(AndMatchesSearch(IsInContent(category, territoryId), name, searchType), start, count);
@@ -373,28 +378,26 @@ public class PlayerCacheService
 
     private static bool HasYourTag(Player player) => player.AssignedTags.Any(tag => !tag.IsDefault);
 
-    private static Func<Player, bool> AndMatchesSearch(Func<Player, bool> filter, string name, SearchType searchType)
+    private static Func<Player, bool> MatchesListSearch(string name, SearchType searchType)
     {
         var matchesSearch = PlayerSearchService.GetSearchFilter(name, searchType);
+        var isKept = PlayerListHiding.Keeps();
+        return player => matchesSearch(player) && isKept(player);
+    }
+
+    public Dictionary<int, HashSet<DutyCategory>> GetPlayerContentCategories()
+    {
+        lock (ContentPlayerSetsLock)
+        {
+            RefreshContentPlayerSetsIfStale();
+            return PlayerContentCategories;
+        }
+    }
+
+    private static Func<Player, bool> AndMatchesSearch(Func<Player, bool> filter, string name, SearchType searchType)
+    {
+        var matchesSearch = MatchesListSearch(name, searchType);
         return player => filter(player) && matchesSearch(player);
-    }
-
-    private Func<Player, bool> IsRecent()
-    {
-        var recentIds = RecentPlayerIds.Get();
-        return player => recentIds.Contains(player.Id);
-    }
-
-    private HashSet<int> ReadRecentPlayerIds()
-    {
-        var limit = Math.Max(ServiceContext.ConfigService.GetConfig().RecentPlayersLimit, 0);
-        var players = GetPlayers();
-        var nearby = players.Where(player => player.IsCurrent).Select(player => player.Id);
-        var lastSeen = players.Where(player => !player.IsCurrent && player.LastSeen > 0)
-            .OrderByDescending(player => player.LastSeen)
-            .Take(limit)
-            .Select(player => player.Id);
-        return nearby.Concat(lastSeen).ToHashSet();
     }
 
     private Func<Player, bool> IsInContent(DutyCategory category, uint territoryId)
@@ -435,7 +438,29 @@ public class PlayerCacheService
         TerritoryPlayerIds = territoryPlayerIds;
         CategoryDuties = dutiesByCategory.ToDictionary(group => group.Key, group => group.OrderBy(DutyCategories.FinderOrder).ToList());
         CategoryPlayerIds = dutiesByCategory.ToDictionary(group => group.Key, group => group.SelectMany(territoryId => territoryPlayerIds[territoryId]).ToHashSet());
+        PlayerContentCategories = ReadPlayerContentCategories(dutiesByCategory, territoryPlayerIds);
         ContentPlayerSetsUpdated = Environment.TickCount64;
+    }
+
+    private static Dictionary<int, HashSet<DutyCategory>> ReadPlayerContentCategories(List<IGrouping<DutyCategory, uint>> dutiesByCategory, Dictionary<uint, HashSet<int>> territoryPlayerIds)
+    {
+        var playerCategories = new Dictionary<int, HashSet<DutyCategory>>();
+        foreach (var group in dutiesByCategory)
+        foreach (var playerId in group.SelectMany(territoryId => territoryPlayerIds[territoryId]))
+            AddPlayerCategory(playerCategories, playerId, group.Key);
+
+        foreach (var playerId in PlayerEncounterService.GetHuntPlayerIds())
+            AddPlayerCategory(playerCategories, playerId, DutyCategory.HuntTrain);
+
+        return playerCategories;
+    }
+
+    private static void AddPlayerCategory(Dictionary<int, HashSet<DutyCategory>> playerCategories, int playerId, DutyCategory category)
+    {
+        if (!playerCategories.TryGetValue(playerId, out var categories))
+            playerCategories[playerId] = categories = [];
+
+        categories.Add(category);
     }
 
     private Func<Player, bool> IsInSocialList(SocialListType listType)
@@ -541,7 +566,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCache.Get(PlayerSearchService.GetSearchFilter(name, searchType), start, count);
+            return PlayerCache.Get(MatchesListSearch(name, searchType), start, count);
         }
         finally
         {
@@ -567,7 +592,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCache.Count(PlayerSearchService.GetSearchFilter(name, searchType));
+            return PlayerCache.Count(MatchesListSearch(name, searchType));
         }
         finally
         {
@@ -615,7 +640,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCurrentCache.Get(PlayerSearchService.GetSearchFilter(name, searchType), start, count);
+            return PlayerCurrentCache.Get(MatchesListSearch(name, searchType), start, count);
         }
         finally
         {
@@ -641,7 +666,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCurrentCache.Count(PlayerSearchService.GetSearchFilter(name, searchType));
+            return PlayerCurrentCache.Count(MatchesListSearch(name, searchType));
         }
         finally
         {
@@ -686,7 +711,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCategoryCache.Get(categoryId, PlayerSearchService.GetSearchFilter(name, searchType), start, count);
+            return PlayerCategoryCache.Get(categoryId, MatchesListSearch(name, searchType), start, count);
         }
         finally
         {
@@ -718,7 +743,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerCategoryCache.Count(categoryId, PlayerSearchService.GetSearchFilter(name, searchType));
+            return PlayerCategoryCache.Count(categoryId, MatchesListSearch(name, searchType));
         }
         finally
         {
@@ -750,7 +775,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerTagCache.Get(tagId, PlayerSearchService.GetSearchFilter(name, searchType), start, count);
+            return PlayerTagCache.Get(tagId, MatchesListSearch(name, searchType), start, count);
         }
         finally
         {
@@ -782,7 +807,7 @@ public class PlayerCacheService
         SetLock.EnterReadLock();
         try
         {
-            return PlayerTagCache.Count(tagId, PlayerSearchService.GetSearchFilter(name, searchType));
+            return PlayerTagCache.Count(tagId, MatchesListSearch(name, searchType));
         }
         finally
         {
@@ -815,6 +840,7 @@ public class PlayerCacheService
         {
             case PlayerListFilter.SelectedPartyFinder:
             case PlayerListFilter.RecentPlayers:
+            case PlayerListFilter.MostSeenPlayers:
             case PlayerListFilter.PlayersByContentType:
             case PlayerListFilter.PlayersBySocialList:
             case PlayerListFilter.CurrentParty:
@@ -885,7 +911,7 @@ public class PlayerCacheService
                 _ => 0
             };
         }
-        Comparer = new PlayerComparer(ServiceContext.CategoryService.GetCategoryRanks(), noCategoryRank);
+        Comparer = new PlayerComparer(ServiceContext.CategoryService.GetCategoryRanks(), noCategoryRank, ServiceContext.ConfigService.GetConfig().PlayerSortOrder);
     }
 
     private void AddPlayerToCaches(Player player)

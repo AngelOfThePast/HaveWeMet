@@ -7,9 +7,11 @@ public class PlayerComparer : IComparer<Player>
 {
     public readonly Dictionary<int, int> CategoryRanks;
     public readonly int DefaultRank;
+    private readonly PlayerSortOrder SortOrder;
 
-    public PlayerComparer(Dictionary<int, int> categoryRanks, int defaultRank)
+    public PlayerComparer(Dictionary<int, int> categoryRanks, int defaultRank, PlayerSortOrder sortOrder)
     {
+        SortOrder = sortOrder;
         CategoryRanks = categoryRanks;
         CategoryRanks.Add(0, defaultRank);
         DefaultRank = defaultRank;
@@ -35,6 +37,10 @@ public class PlayerComparer : IComparer<Player>
             if (categoryComparison != 0)
                 return categoryComparison;
 
+            var orderComparison = CompareBySortOrder(x, y);
+            if (orderComparison != 0)
+                return orderComparison;
+
             var nameComparison = string.Compare(x.Name, y.Name, StringComparison.OrdinalIgnoreCase);
             if (nameComparison != 0)
                 return nameComparison;
@@ -53,4 +59,10 @@ public class PlayerComparer : IComparer<Player>
         }
     }
 
+    private int CompareBySortOrder(Player x, Player y) => SortOrder switch
+    {
+        PlayerSortOrder.Recent => y.LastSeen.CompareTo(x.LastSeen),
+        PlayerSortOrder.MostSeen => y.SeenCount.CompareTo(x.SeenCount),
+        _ => 0,
+    };
 }

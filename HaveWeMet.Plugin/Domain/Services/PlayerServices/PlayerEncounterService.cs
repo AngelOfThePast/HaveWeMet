@@ -22,6 +22,9 @@ public class PlayerEncounterService
     public static List<PlayerEncounter>? GetPlayerEncountersByPlayer(int playerId) =>
         RepositoryContext.PlayerEncounterRepository.GetAllByPlayerId(playerId);
 
+    public static HashSet<int> GetHuntPlayerIds() =>
+        RepositoryContext.PlayerEncounterRepository.GetHuntPlayerIds();
+
     public static IEnumerable<PlayerTerritoryRow> GetPlayerTerritories() =>
         RepositoryContext.PlayerEncounterRepository.GetPlayerTerritories();
 

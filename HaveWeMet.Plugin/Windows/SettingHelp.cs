@@ -16,8 +16,6 @@ public static class SettingHelp
             return "Hides the passerby warning at the top of this tab.";
         if (label == PartyFinderButtonLabel)
             return "Shows a \"Have we met?\" button on Party Finder listings that lists the players in that party.";
-        if (label == Language.RecentPlayersThreshold)
-            return "How many players who have left your area stay in the Recent Players list. Players near you always show.";
         if (label == Language.AddPlayers)
             return "Automatically start tracking players found here.";
         if (label == Language.AddEncounters)

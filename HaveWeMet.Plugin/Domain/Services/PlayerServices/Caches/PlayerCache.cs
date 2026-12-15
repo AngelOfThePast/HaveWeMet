@@ -47,7 +47,7 @@ public class PlayerCache : IBasicPlayerCache
         try
         {
             PlayersDict.Remove(playerToRemove.Id, out _);
-            PlayersSortedSet.Remove(playerToRemove);
+            PlayersSortedSet.RemovePlayer(playerToRemove);
         }
         finally
         {
