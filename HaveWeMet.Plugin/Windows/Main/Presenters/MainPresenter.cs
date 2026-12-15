@@ -75,21 +75,22 @@ public class MainPresenter : IMainPresenter
         InvalidateCacheIfSearchChanged();
 
         var filter = Config.PlayerListFilter;
-        var cacheKey = string.IsNullOrEmpty(Config.SearchInput) ?
+        var cacheKey = IsPlainList ?
             filter.ToString() :
-            $"{filter}_{Config.SearchInput}_{Config.SearchType}";
+            $"{filter}_{Config.SearchInput}_{Config.SearchType}_{PlayerListHiding.Key}";
 
         if (PlayerCountCache.TryGetValue(cacheKey, out var cachedCount))
             return cachedCount;
 
         int count;
-        if (string.IsNullOrEmpty(Config.SearchInput))
+        if (IsPlainList)
         {
             count = Config.PlayerListFilter switch
             {
                 PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(),
                 PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(),
                 PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(string.Empty, Config.SearchType),
+                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(string.Empty, Config.SearchType),
                 PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId),
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
@@ -105,6 +106,7 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(Config.SearchInput, Config.SearchType),
                 PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(Config.SearchInput, Config.SearchType),
                 PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(Config.SearchInput, Config.SearchType),
+                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
@@ -118,15 +120,18 @@ public class MainPresenter : IMainPresenter
         return count;
     }
 
+    private bool IsPlainList => string.IsNullOrEmpty(Config.SearchInput) && !PlayerListHiding.IsActive;
+
     public List<Player> GetPlayersList(int start, int count)
     {
-        if (string.IsNullOrEmpty(Config.SearchInput))
+        if (IsPlainList)
         {
             return Config.PlayerListFilter switch
             {
                 PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count),
                 PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count),
                 PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, string.Empty, Config.SearchType),
+                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetMostSeenPlayers(start, count, string.Empty, Config.SearchType),
                 PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count),
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),
@@ -141,6 +146,7 @@ public class MainPresenter : IMainPresenter
             PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetMostSeenPlayers(start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),

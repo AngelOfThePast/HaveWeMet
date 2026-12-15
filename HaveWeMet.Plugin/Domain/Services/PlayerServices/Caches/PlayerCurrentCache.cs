@@ -53,7 +53,7 @@ public class PlayerCurrentCache: IBasicPlayerCache
         try
         {
             if (CurrentDict.Remove(playerToRemove.Id, out _))
-                CurrentSortedSet.Remove(playerToRemove);
+                CurrentSortedSet.RemovePlayer(playerToRemove);
         }
         finally
         {

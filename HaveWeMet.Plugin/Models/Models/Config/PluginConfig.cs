@@ -122,9 +122,15 @@ public class PluginConfig : IPluginConfig
 
     public long MaintenanceLastRunOn { get; set; } = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-    public int RecentPlayersLimit { get; set; } = 50;
-
     public int PlayerListPageSize { get; set; } = 200;
+
+    public PlayerSortOrder PlayerSortOrder { get; set; }
+
+    public bool OverrideSeenListIcons { get; set; }
+
+    public List<DutyCategory> HiddenSeenOnlyCategories { get; set; } = [];
+
+    public int HideSeenFewerThan { get; set; } = 1;
 
     public bool UseCtrlNewLine { get; set; } = false;
 

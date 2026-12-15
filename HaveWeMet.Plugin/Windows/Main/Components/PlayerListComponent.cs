@@ -35,6 +35,8 @@ public class PlayerListComponent : ViewComponent
     private const string LastPageTooltip = "Last page";
     private const string PageListId = "###PlayerListPageList";
     private const float MaxPageListHeight = 300f;
+    private const string HidingTooltip = "Hiding players by your list filters in Settings. Click to show everyone.";
+    private const string ShowingEveryoneTooltip = "Showing everyone. Click to hide players by your list filters again.";
     private const float PagerHeightGuess = 1.5f;
     private const string ListingFilterLabel = "Party Finder listing";
     private const string ListingFilterHelp = "Showing the players in the Party Finder listing you opened. Click to go back to your list.";
@@ -46,6 +48,7 @@ public class PlayerListComponent : ViewComponent
         PlayerListFilter.AllPlayers,
         PlayerListFilter.CurrentParty,
         PlayerListFilter.RecentPlayers,
+        PlayerListFilter.MostSeenPlayers,
         PlayerListFilter.PlayersByContentType,
         PlayerListFilter.PlayersBySocialList,
         PlayerListFilter.PlayersByCategory,
@@ -55,7 +58,8 @@ public class PlayerListComponent : ViewComponent
     {
         [PlayerListFilter.AllPlayers] = "All Players",
         [PlayerListFilter.CurrentParty] = "Current Party",
-        [PlayerListFilter.RecentPlayers] = "Recent Players",
+        [PlayerListFilter.RecentPlayers] = "Recently Seen",
+        [PlayerListFilter.MostSeenPlayers] = "Most Seen",
         [PlayerListFilter.PlayersByCategory] = "Players by Group",
         [PlayerListFilter.PlayersByTag] = "Players by Tag",
         [PlayerListFilter.PlayersByContentType] = "Players by Content Type",
@@ -72,6 +76,7 @@ public class PlayerListComponent : ViewComponent
     private int PageIndex;
     private float MeasuredPagerHeight;
     private bool IsPageListOpening;
+    private float MeasuredHideToggleWidth = 30f;
     private float MeasuredPageRowHeight;
     private bool PendingFilterUpdate;
     private long LastInputTime;
@@ -392,12 +397,50 @@ public class PlayerListComponent : ViewComponent
         if (Config.ShowPlayerCountInFilter)
             labels[selected] = $"{labels[selected]} ({playersCount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
 
-        if (Helper.PlainCombo("###PlayerList_Filter", ref selected, labels))
+        if (DrawFilterCombo(ref selected, labels))
             OnPlayerFilterSelect(filters[selected]);
+    }
+
+    private bool DrawFilterCombo(ref int selected, string[] labels)
+    {
+        if (!ShowsHideToggle || Config.ShowSearchBox)
+            return Helper.PlainCombo("###PlayerList_Filter", ref selected, labels);
+
+        ImGui.SetNextItemWidth(-HideToggleReserve);
+        bool changed;
+        using (ImRaii.PushId("###PlayerList_Filter"))
+            changed = GlassControls.ComboBox(ref selected, labels);
+
+        ImGui.SameLine();
+        DrawHideToggle();
+        return changed;
+    }
+
+    private static bool ShowsHideToggle => PlayerListHiding.IsConfigured;
+
+    private float HideToggleReserve => MeasuredHideToggleWidth + ImGui.GetStyle().ItemSpacing.X;
+
+    private void DrawHideToggle()
+    {
+        var isHiding = !PlayerListHiding.IsSuspended;
+        var style = isHiding ? ButtonStyle.Prominent : ButtonStyle.Default;
+        var tooltip = isHiding ? HidingTooltip : ShowingEveryoneTooltip;
+        bool clicked;
+        using (ImRaii.PushId("###PlayerList_HideToggle"))
+            clicked = GlassControls.IconButton(FontAwesomeIcon.Filter, style, ButtonSize.Regular, tooltip);
+
+        MeasuredHideToggleWidth = ImGui.GetItemRectSize().X;
+        if (!clicked)
+            return;
+
+        PlayerListHiding.IsSuspended = isHiding;
+        PendingFilterUpdate = true;
     }
 
     private static bool IsFilterAvailable(PlayerListFilter filter) => filter switch
     {
+        PlayerListFilter.RecentPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.Recent,
+        PlayerListFilter.MostSeenPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.MostSeen,
         PlayerListFilter.CurrentParty => PartyRoster.ReadCurrentContentIds().Count > 1,
         PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.HasGroupedPlayers(),
         PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.HasTaggedPlayers(),
@@ -524,8 +567,15 @@ public class PlayerListComponent : ViewComponent
             {
                 var searchInput = Config.SearchInput;
 
-                ImGui.SetNextItemWidth(-1);
-                if (Helper.GlassSearch("###PlayerList_Search", Language.SearchPlayersHint, ref searchInput, 1000))
+                ImGui.SetNextItemWidth(ShowsHideToggle ? -HideToggleReserve : -1);
+                var searchChanged = Helper.GlassSearch("###PlayerList_Search", Language.SearchPlayersHint, ref searchInput, 1000);
+                if (ShowsHideToggle)
+                {
+                    ImGui.SameLine();
+                    DrawHideToggle();
+                }
+
+                if (searchChanged)
                 {
                     // Reset logic for empty input
                     if (string.IsNullOrWhiteSpace(searchInput))

@@ -100,6 +100,23 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public HashSet<int> GetHuntPlayerIds()
+    {
+        try
+        {
+            const string sql = @"SELECT DISTINCT pe.player_id
+                                 FROM player_encounters pe
+                                 JOIN encounters e ON e.id = pe.encounter_id
+                                 WHERE e.hunt_train != 0";
+            return Connection.Query<int>(sql).ToHashSet();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get hunt players.");
+            return [];
+        }
+    }
+
     public IEnumerable<PlayerTerritoryRow> GetPlayerTerritories()
     {
         Plugin.PluginLog.Verbose("Entering PlayerEncounterRepository.GetPlayerTerritories()");

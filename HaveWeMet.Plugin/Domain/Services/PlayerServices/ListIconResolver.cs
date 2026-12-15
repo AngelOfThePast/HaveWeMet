@@ -18,7 +18,7 @@ public static class ListIconResolver
             .OfType<ListIcon>()
             .ToList();
 
-    private static ListIcon? Resolve(ListIconSlot slot, EncounterTallies tallies) => slot.Source switch
+    private static ListIcon? Resolve(ListIconSlot slot, EncounterTallies tallies) => ListedSource(slot.Source) switch
     {
         ListIconSource.Custom when slot.CustomIcon.Type != TagIconType.None => new ListIcon(slot.CustomIcon, CustomReason),
         ListIconSource.MostSeenJob => FirstVisibleJobIcon(EncounterTallies.ByMostSeen(tallies.JobsForIcons), MostSeenJobReason),
@@ -27,6 +27,30 @@ public static class ListIconResolver
         ListIconSource.RecentDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostRecent(tallies.DutyTypes), RecentDutyTypeReason),
         _ => null,
     };
+
+    private static ListIconSource ListedSource(ListIconSource source)
+    {
+        var config = ServiceContext.ConfigService.GetConfig();
+        if (!config.OverrideSeenListIcons)
+            return source;
+
+        return config.PlayerListFilter switch
+        {
+            PlayerListFilter.RecentPlayers => source switch
+            {
+                ListIconSource.MostSeenJob => ListIconSource.RecentJob,
+                ListIconSource.MostSeenDutyType => ListIconSource.RecentDutyType,
+                _ => source,
+            },
+            PlayerListFilter.MostSeenPlayers => source switch
+            {
+                ListIconSource.RecentJob => ListIconSource.MostSeenJob,
+                ListIconSource.RecentDutyType => ListIconSource.MostSeenDutyType,
+                _ => source,
+            },
+            _ => source,
+        };
+    }
 
     private static ListIcon? FirstVisibleJobIcon(IEnumerable<uint> jobIds, string reason) => jobIds
         .Select(jobId => ServiceContext.TagService.GetDefaultTag(TagType.Job, jobId))

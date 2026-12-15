@@ -70,7 +70,7 @@ public class PlayerCategoryCache: IGroupedPlayerCache
             {
                 if (category.Value.ContainsKey(playerToRemove.Id))
                     if (CategoryPlayersDict[category.Key].Remove(playerToRemove.Id, out _))
-                        CategoryPlayersSortedSet[category.Key].Remove(playerToRemove);
+                        CategoryPlayersSortedSet[category.Key].RemovePlayer(playerToRemove);
             }
         }
         finally

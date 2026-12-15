@@ -63,6 +63,7 @@ public static class DutyCategories
         [DutyCategory.HuntTrain] = "The Hunt",
         [DutyCategory.Fate] = "Fates",
         [DutyCategory.ZoneVisit] = "In Passing",
+        [DutyCategory.Interaction] = "Interactions",
     };
 
     public static IReadOnlyList<DutyCategory> All { get; } = Enum.GetValues<DutyCategory>();
