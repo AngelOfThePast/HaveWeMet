@@ -428,7 +428,7 @@
     <data name="Location" xml:space="preserve">
         <value>場所</value>
     </data>
-    <data name="Locations" xml:space="preserve">
+    <data name="WhatCountsAsMeeting" xml:space="preserve">
         <value>場所</value>
     </data>
     <data name="LockWindowPosition" xml:space="preserve">

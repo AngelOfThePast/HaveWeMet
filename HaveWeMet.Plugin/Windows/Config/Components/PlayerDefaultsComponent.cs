@@ -7,7 +7,7 @@ namespace HaveWeMet.Windows.Config.Components;
 public class PlayerDefaultsComponent : ConfigViewComponent
 {
     private const string SaveLabel = "Save";
-    private const string SaveTooltip = "Saving player defaults updates every player who uses the default. Players with a custom setting that now matches the default go back to using it.";
+    private const string SaveTooltip = "Saving player settings defaults updates every player who uses the default. Players with a custom setting that now matches the default go back to using it.";
 
     private readonly PillTabs Tabs = new("PlayerDefaultsTabs");
     private PlayerConfig? WorkingConfig;

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Dalamud.Interface;
 using HaveWeMet.Models;
+using HaveWeMet.Windows.Components;
 using Lumina.Excel.Sheets;
 
 namespace HaveWeMet.Domain;
@@ -26,6 +29,8 @@ public static class DutyCategories
     private const uint OccultCrescentType = 38;
     private const uint OceanFishingUse = 46;
     private const uint DiademUse = 47;
+    private const uint EmoteIconId = 9;
+    private const uint FateIconId = 61809;
     private const int AlliancePartyCount = 3;
     private const string ExtremeTag = "(Extreme)";
     private const string UnrealTag = "(Unreal)";
@@ -66,11 +71,24 @@ public static class DutyCategories
         [DutyCategory.Interaction] = "Interactions",
     };
 
-    public static IReadOnlyList<DutyCategory> All { get; } = Enum.GetValues<DutyCategory>();
+    public static IReadOnlyList<DutyCategory> All { get; } = OtherLast(Enum.GetValues<DutyCategory>(), category => category).ToList();
+
+    public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> categoryOf) =>
+        items.OrderBy(item => categoryOf(item) == DutyCategory.Other).ThenBy(categoryOf);
 
     public static string Name(DutyCategory category) => Names[category];
 
-    public static TagIconChoice Icon(DutyCategory category)
+    public static TagIconChoice Icon(DutyCategory category) => category switch
+    {
+        DutyCategory.HuntTrain => new TagIconChoice(TagIconType.Game, HuntTrainLabel.HuntIconId),
+        DutyCategory.Fate => new TagIconChoice(TagIconType.Game, FateIconId),
+        DutyCategory.Interaction => new TagIconChoice(TagIconType.Game, EmoteIconId),
+        DutyCategory.ZoneVisit => new TagIconChoice(TagIconType.Uld, UldIcon.Travel),
+        DutyCategory.Other => new TagIconChoice(TagIconType.FontAwesome, (uint)FontAwesomeIcon.EllipsisH),
+        _ => DutyTypeIcon(category),
+    };
+
+    private static TagIconChoice DutyTypeIcon(DutyCategory category)
     {
         var iconId = IconContentType(category) is { } contentType ? DefaultTagCatalog.DutyTypeIcon(contentType) : 0;
         return iconId == 0 ? default : new TagIconChoice(TagIconType.Game, iconId);

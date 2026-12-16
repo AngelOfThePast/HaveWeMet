@@ -13,7 +13,7 @@ using HaveWeMet.Windows.Components;
 
 namespace HaveWeMet.Windows.Config.Components;
 
-public class LocationComponent : ConfigViewComponent
+public class WhatCountsAsMeetingComponent : ConfigViewComponent
 {
     private const string DutiesTabLabel = "Duties";
     private const string PvpTabLabel = "PvP";

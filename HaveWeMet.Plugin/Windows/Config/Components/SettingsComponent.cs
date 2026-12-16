@@ -3,6 +3,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
+using Glasswork.Backend;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Components;
@@ -22,7 +23,7 @@ public class SettingsComponent : IDisposable
         ConfigMenuOption.ContextMenu,
         ConfigMenuOption.PlayerIdentifiers,
         ConfigMenuOption.PlayerDefaults,
-        ConfigMenuOption.Locations,
+        ConfigMenuOption.WhatCountsAsMeeting,
         ConfigMenuOption.SocialLists,
         ConfigMenuOption.Data,
     ];
@@ -36,7 +37,7 @@ public class SettingsComponent : IDisposable
     private readonly TagComponent TagComponent = new();
     private readonly PlayerDefaultsComponent PlayerDefaultsComponent = new();
     private readonly CategoryComponent CategoryComponent = new();
-    private readonly LocationComponent LocationComponent = new();
+    private readonly WhatCountsAsMeetingComponent WhatCountsAsMeetingComponent = new();
     private readonly SocialListComponent SocialListComponent = new();
     private readonly BackupComponent BackupComponent = new();
     private readonly DataComponent DataComponent = new();
@@ -51,7 +52,7 @@ public class SettingsComponent : IDisposable
         IconComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
         PlayerDefaultsComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
         TagComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
-        LocationComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
+        WhatCountsAsMeetingComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
         SocialListComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
         WindowComponent.WindowConfigComponent_WindowConfigChanged += () => OnWindowConfigChanged?.Invoke();
         WindowComponent.OnPlayerConfigChanged += () => OnPlayerConfigChanged?.Invoke();
@@ -81,7 +82,7 @@ public class SettingsComponent : IDisposable
 
     public void DrawNavigation()
     {
-        using var child = ImRaii.Child("###Settings_Navigation", new Vector2(PlayerListLayout.PanelWidth, 0), true);
+        using var child = ImRaii.Child("###Settings_Navigation", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
             return;
 
@@ -89,6 +90,8 @@ public class SettingsComponent : IDisposable
         {
             if (ImGui.Selectable(Utils.GetLoc(option.ToString()), SelectedOption == option))
                 Select(option);
+
+            Gw.TooltipFor(ImGui.IsItemHovered(), SettingHelp.ForPage(option));
         }
     }
 
@@ -114,8 +117,8 @@ public class SettingsComponent : IDisposable
             case ConfigMenuOption.PlayerDefaults:
                 PlayerDefaultsComponent.Draw();
                 break;
-            case ConfigMenuOption.Locations:
-                LocationComponent.Draw();
+            case ConfigMenuOption.WhatCountsAsMeeting:
+                WhatCountsAsMeetingComponent.Draw();
                 break;
             case ConfigMenuOption.SocialLists:
                 SocialListComponent.Draw();
@@ -132,7 +135,7 @@ public class SettingsComponent : IDisposable
         CategoryComponent.Dispose();
         PlayerDefaultsComponent.Dispose();
         TagComponent.Dispose();
-        LocationComponent.Dispose();
+        WhatCountsAsMeetingComponent.Dispose();
         SocialListComponent.Dispose();
         BackupComponent.Dispose();
         GC.SuppressFinalize(this);

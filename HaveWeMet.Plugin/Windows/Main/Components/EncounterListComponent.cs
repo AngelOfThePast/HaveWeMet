@@ -192,7 +192,7 @@ public class EncounterListComponent : ViewComponent
             return;
 
         AppliedQuery = query;
-        FilterCategories = ListedItems().Where(item => item.HasPlayers).Select(item => item.Category).Distinct().Order().ToList();
+        FilterCategories = DutyCategories.OtherLast(ListedItems().Where(item => item.HasPlayers).Select(item => item.Category).Distinct(), category => category).ToList();
         var category = SelectedCategory();
         var matches = CandidateItems(query.Filter).Where(item => MatchesFilter(item, query.Filter, category) && MatchesSearch(item, query.Search, query.SearchType));
         VisibleItems = Sort(matches, query.SortOrder).ToList();

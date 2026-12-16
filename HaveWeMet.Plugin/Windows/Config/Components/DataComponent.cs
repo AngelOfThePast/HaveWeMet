@@ -128,7 +128,7 @@ public class DataComponent : ConfigViewComponent
 
     private void DrawSelectAction()
     {
-        var actions = Enum.GetNames<DataActionType>();
+        var actions = Enum.GetNames<DataActionType>().Select(Utils.GetLoc);
         if (Helper.Combo(SelectDeleteLabel, ref SelectedActionIndex, actions, ActionPickerWidth))
             MarkOptionsChanged();
 

@@ -413,8 +413,8 @@
   <data name="Location" xml:space="preserve">
         <value>Lieu</value>
     </data>
-  <data name="Locations" xml:space="preserve">
-        <value>Encounter Settings</value>
+  <data name="WhatCountsAsMeeting" xml:space="preserve">
+        <value>What Counts as Meeting People</value>
     </data>
   <data name="LockWindowPosition" xml:space="preserve">
         <value>Verrouiller la position de la fenêtre</value>

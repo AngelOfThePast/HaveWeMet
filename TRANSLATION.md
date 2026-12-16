@@ -204,11 +204,11 @@ The nameplate and alert settings are planned to be removed before release, so le
 | English | What it means | In FF14? | Japanese | French | German |
 |---|---|---|---|---|---|
 | You haven't officially met this person yet! | Friendly notice on a player HWM has never recorded meeting. | No |  |  |  |
-| They're nearby, but your Encounter Settings don't add players here. Turn on Add Players in Settings > Encounter Settings > {0} to start meeting people like this. | A setting stops HWM from saving them. {0} is a settings tab. The setting names must match the real ones. | No |  |  |  |
+| They're nearby, but your settings don't add players here. Turn on Add Players in Settings > What Counts as Meeting People > {0} to start meeting people like this. | A setting stops HWM from saving them. {0} is a settings tab. The setting names must match the real ones. | No |  |  |  |
 | They're nearby, so they'll count as met as soon as Have We Met? sees them here. | They will be saved any moment. | No |  |  |  |
-| You added them to Have We Met? in a situation where your Encounter Settings don't add players. If you think you should have met them, check Settings > Encounter Settings and make sure Add Players is set correctly! | You opened them by hand where players aren't saved. | No |  |  |  |
-| They're nearby, but your Field Ops setting only adds party members. Party up, or change Add Players in Settings > Encounter Settings > Field Ops to meet people like this. | Same idea, when only party members are saved. | No |  |  |  |
-| They're nearby, but your Field Ops setting only adds players who join a CE, FATE or NM with you. Join one together, or set Add Players to Instance in Settings > Encounter Settings > Field Ops to meet everyone in the zone. | Same idea, when only players at events are saved. CE is critical engagement, NM is notorious monster. | No |  |  |  |
+| You added them to Have We Met? in a situation where your settings don't add players. If you think you should have met them, check Settings > What Counts as Meeting People and make sure Add Players is set correctly! | You opened them by hand where players aren't saved. | No |  |  |  |
+| They're nearby, but your Field Ops setting only adds party members. Party up, or change Add Players in Settings > What Counts as Meeting People > Field Ops to meet people like this. | Same idea, when only party members are saved. | No |  |  |  |
+| They're nearby, but your Field Ops setting only adds players who join a CE, FATE or NM with you. Join one together, or set Add Players to Instance in Settings > What Counts as Meeting People > Field Ops to meet everyone in the zone. | Same idea, when only players at events are saved. CE is critical engagement, NM is notorious monster. | No |  |  |  |
 | You've met this player once | Hover text on a name. | No |  |  |  |
 | You've met this player {0} times | Hover text on a name. | No |  |  |  |
 
@@ -486,13 +486,13 @@ The nameplate and alert settings are planned to be removed before release, so le
 | Window | Settings page for HWM's window. | No |  |  |  |
 | Integrations | Settings page for what HWM adds to the game's own menus. | No |  |  |  |
 | Player Identifiers | Settings page for icons, tags and groups: the things that help you recognize a player. | No |  |  |  |
-| Player Defaults | Settings page: how every player looks unless changed. | No |  |  |  |
-| Encounter Settings | Settings page: what gets saved, and where. | No |  |  |  |
+| Player Settings Defaults | Settings page: how every player looks unless changed. | No |  |  |  |
+| What Counts as Meeting People | Settings page: what gets saved, and where. | No |  |  |  |
 | Social List Settings | Settings page for friend list, free company and so on. | No |  |  |  |
 | Data | Settings page for backups and deleting records. | No |  |  |  |
 | Open Settings | Opens the settings. | No |  |  |  |
 | Player List | Heading and tab for the list of players. | No |  |  |  |
-| Encounter List | Tab for settings of the encounter list. | No |  |  |  |
+| Encounter/Overworld List | Tab for settings of the encounter and Overworld lists. | No |  |  |  |
 | Encounter page | Heading: settings for the page of one encounter. | No |  |  |  |
 | Filter | Heading for filter settings. A thing, not the action. | No |  |  |  |
 | List | Heading for list settings. | Yes | 一覧 | Liste | Liste |
@@ -519,6 +519,19 @@ The nameplate and alert settings are planned to be removed before release, so le
 | Show the player list and details in one window instead of two. | Help for Combine Windows. | No |  |  |  |
 | Lock Window Position | Setting. | No |  |  |  |
 | Stops the window from being moved. | Help for Lock Window Position. | No |  |  |  |
+| How Have We Met? looks and behaves: the window, theme and date formats, and what the player and encounter lists show, sort and hide. | Help for the Window settings page. | No |  |  |  |
+| Where Have We Met? shows up in the game itself: the right-click menu on players and the Party Finder. | Help for the Integrations settings page. | No |  |  |  |
+| The things that help you recognize someone at a glance: make and edit your groups, tags and icons. | Help for the Player Identifiers settings page. | No |  |  |  |
+| The starting settings for every player, such as their name color and list icons. Groups and individual players can override them. | Help for the Player Settings Defaults page. | No |  |  |  |
+| Who gets saved, and where: the overworld, PvP, duties and field operations. If someone is missing, or too many people are being saved, look here. | Help for the What Counts as Meeting People page. | No |  |  |  |
+| Save people from your friend list, blacklist, free company and linkshells, even if you haven't met them, and turn those lists into groups. | Help for the Social List Settings page. | No |  |  |  |
+| Look after what's been saved: delete records you don't want, and make or clean up backups. | Help for the Data settings page. | No |  |  |  |
+| The color theme Have We Met? uses for its windows, buttons and headings. | Help for Theme. | No |  |  |  |
+| Whether the windows are dark or light. | Help for Appearance. | No |  |  |  |
+| How the year is shown in dates. | Help for Year. | No |  |  |  |
+| The order dates are written in. | Help for Date format. | No |  |  |  |
+| How times of day are written. | Help for Time format. | No |  |  |  |
+| The color of this player's name in the player list and on encounter pages. | Help for Name Color. | No |  |  |  |
 | Lock Window Size | Setting. | No |  |  |  |
 | Stops the window from being resized. | Help for Lock Window Size. | No |  |  |  |
 | Only Show Logged In | Setting. | No |  |  |  |
@@ -610,7 +623,7 @@ The nameplate and alert settings are planned to be removed before release, so le
 | Proximity Alert | Setting. "Proximity" means being near. | No |  |  |  |
 | Alert you when this player comes near you. | Help for Proximity Alert. | No |  |  |  |
 | is nearby. | Chat alert: goes after a player's name. Word order problem. | No |  |  |  |
-| Saving player defaults updates every player who uses the default. Players with a custom setting that now matches the default go back to using it. | Help for Save on the defaults page. | No |  |  |  |
+| Saving player settings defaults updates every player who uses the default. Players with a custom setting that now matches the default go back to using it. | Help for Save on the defaults page. | No |  |  |  |
 
 ## Settings: groups and tags
 
