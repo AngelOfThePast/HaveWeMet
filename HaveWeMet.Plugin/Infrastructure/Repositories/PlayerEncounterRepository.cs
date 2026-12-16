@@ -100,15 +100,16 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public HashSet<int> GetHuntPlayerIds()
+    public Dictionary<int, int> GetHuntPlayerCounts()
     {
         try
         {
-            const string sql = @"SELECT DISTINCT pe.player_id
+            const string sql = @"SELECT pe.player_id AS player_id, COUNT(DISTINCT pe.encounter_id) AS encounter_count
                                  FROM player_encounters pe
                                  JOIN encounters e ON e.id = pe.encounter_id
-                                 WHERE e.hunt_train != 0";
-            return Connection.Query<int>(sql).ToHashSet();
+                                 WHERE e.hunt_train != 0
+                                 GROUP BY pe.player_id";
+            return Connection.Query<PlayerTerritoryRow>(sql).ToDictionary(row => row.player_id, row => (int)row.encounter_count);
         }
         catch (Exception ex)
         {
@@ -122,9 +123,10 @@ public class PlayerEncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering PlayerEncounterRepository.GetPlayerTerritories()");
         try
         {
-            const string sql = @"SELECT DISTINCT pe.player_id AS player_id, e.territory_type_id AS territory_type_id
+            const string sql = @"SELECT pe.player_id AS player_id, e.territory_type_id AS territory_type_id, COUNT(DISTINCT pe.encounter_id) AS encounter_count
                                  FROM player_encounters pe
-                                 JOIN encounters e ON e.id = pe.encounter_id";
+                                 JOIN encounters e ON e.id = pe.encounter_id
+                                 GROUP BY pe.player_id, e.territory_type_id";
             return Connection.Query<PlayerTerritoryRow>(sql).ToList();
         }
         catch (Exception ex)

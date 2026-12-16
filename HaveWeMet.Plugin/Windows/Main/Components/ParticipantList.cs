@@ -37,7 +37,7 @@ public static class ParticipantList
     private const uint PartyMemberIconId = 61522;
     private const string InPartyText = "This player was a part of your party.";
     private const string PartyFinderLeaderText = "This player put up the Party Finder listing.";
-    private const float PartyFinderIconShare = 0.8f;
+    private const float InsetIconShare = 0.8f;
     private const string ScoreHeading = "K / D / A";
     private const string TeamHeading = "Team";
     private const float TeamColumnWidth = 50f;
@@ -201,8 +201,11 @@ public static class ParticipantList
     private static bool IsPartyFinderLeader(Participant participant) =>
         participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader);
 
+    private static bool QueuedTogether(Participant participant) =>
+        participant.MarkerIds.Contains((uint)EncounterMarker.QueuedTogether);
+
     private static int IconsAfterName(Participant participant, bool marksParty) =>
-        (marksParty && participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0);
+        (marksParty && participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0) + (QueuedTogether(participant) ? 1 : 0);
 
     private static void DrawIconsAfterName(Participant participant, bool marksParty)
     {
@@ -215,12 +218,21 @@ public static class ParticipantList
             iconMin.X += iconSize;
         }
 
-        if (!IsPartyFinderLeader(participant))
-            return;
+        if (QueuedTogether(participant))
+        {
+            DrawInsetIcon(RouletteLabel.IconId, iconMin, iconSize, RouletteLabel.QueuedTogetherText);
+            iconMin.X += iconSize;
+        }
 
-        var inset = iconSize * (1f - PartyFinderIconShare) / 2f;
-        Helper.DrawGameIcon(PartyFinderListingView.RecruitingIconId, iconMin + new Vector2(inset, inset), iconSize * PartyFinderIconShare);
-        ShowOnHover(iconMin, iconSize, PartyFinderLeaderText);
+        if (IsPartyFinderLeader(participant))
+            DrawInsetIcon(PartyFinderListingView.RecruitingIconId, iconMin, iconSize, PartyFinderLeaderText);
+    }
+
+    private static void DrawInsetIcon(uint iconId, Vector2 iconMin, float iconSize, string hoverText)
+    {
+        var inset = iconSize * (1f - InsetIconShare) / 2f;
+        Helper.DrawGameIcon(iconId, iconMin + new Vector2(inset, inset), iconSize * InsetIconShare);
+        ShowOnHover(iconMin, iconSize, hoverText);
     }
 
     private static void ShowOnHover(Vector2 iconMin, float iconSize, string text)

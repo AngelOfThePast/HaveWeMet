@@ -120,6 +120,7 @@ public class PlayerProcessService
             var circle = visit == null ? null : SocialCircle.Read(you);
             ServiceContext.FieldOpService.WatchBosses();
             PullTracker.Watch();
+            RouletteQueue.Watch();
             Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, visit, circle));
         }
         catch (Exception ex)

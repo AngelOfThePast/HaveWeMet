@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
@@ -14,20 +15,33 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class WindowComponent : ConfigViewComponent
 {
+    private int SelectedContentTypeId = NoContentTypeId;
+    private readonly ConfirmPrompt ResetContentFiltersPrompt = new("##ResetContentFilters");
+
     private const string PlayerSortLabel = "Sort Players";
     private const string PlayerSortHelp = "How the player list is ordered within each group. The Recently Seen and Most Seen lists keep their own order.";
     private static readonly string[] PlayerSortChoices = ["A to Z", "Recently seen", "Most seen"];
     private const string OverrideSeenIconsLabel = "Match Icons to Seen Lists";
     private const string OverrideSeenIconsHelp = "In Recently Seen, job and duty type icons show what each player did last. In Most Seen, they show what each player does most. Other lists keep your icon settings.";
-    private const string HideSeenOnlyLabel = "Hide Players Seen Only In";
-    private const string HideSeenOnlyHelp = "Hides players you have only ever met in the checked content. Anyone you also met somewhere unchecked stays. The filter button beside the player list dropdown shows everyone again.";
+    private const int NoContentTypeId = -1;
+    private const int ContentTypePickerWidth = 250;
+    private const string ContentTypeLabel = "Content Type";
+    private const string ChooseContentType = "Choose a content type";
+    private const string ContentTypeHelp = "Pick a content type to choose how it filters the player list. Players by Content Type ignores these filters.";
+    private const string ResetContentFiltersLabel = "Reset All to Default";
+    private const string ResetContentFiltersQuestion = "Reset the filters of every content type? They all go back to the default Hide Players Seen Fewer Than, with Hide Players Seen Only Here off.";
+    private const string ResetContentFiltersConfirm = "Reset";
+    private const string ContentFilterHeading = "Content Type Filters";
+    private const string HideSeenOnlyHereLabel = "Hide Players Seen Only Here";
+    private const string HideSeenOnlyHereHelp = "Players you have only seen in content with this checked will be filtered out.";
+    private const string SeenMinimumOverrideHelp = "Uses the default from Filter until you pick a number here. Then this content is counted on its own, and players you have seen here at least this many times always stay.";
     private const string HuntsName = "Hunts";
     private const string PassersbyName = "Passersby";
     private const uint EmoteIconId = 9;
     private const uint FateIconId = 61809;
     private static readonly DutyCategory[] OverworldHideCategories = [DutyCategory.HuntTrain, DutyCategory.Fate, DutyCategory.Interaction, DutyCategory.ZoneVisit];
     private const string HideSeenFewerLabel = "Hide Players Seen Fewer Than";
-    private const string HideSeenFewerHelp = "Hides players you have seen fewer times than this. The filter button beside the player list dropdown shows everyone again.";
+    private const string HideSeenFewerHelp = "The default for every content type. Hides players you have seen fewer times than this. Pick a content type below to give it its own number. The filter button beside the search box shows everyone again.";
     private static readonly DutyCategory[] NotHideableCategories = [DutyCategory.Other];
     private static readonly int[] SeenMinimums = [1, 2, 3, 5, 10, 25];
     private static readonly string[] SeenMinimumChoices = ["Off", "2", "3", "5", "10", "25"];
@@ -202,9 +216,10 @@ public class WindowComponent : ConfigViewComponent
         {
             DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
             DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
-            DrawHiddenSeenOnlyCategories();
             DrawHideSeenFewerThan();
         }
+
+        DrawContentFilter();
     }
 
     private void DrawPlayerSearchType()
@@ -291,28 +306,103 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawOverrideSeenIcons()
     {
-        var value = Config.OverrideSeenListIcons;
+        var value = Config.MatchIconsToSeenLists;
         if (!Helper.Checkbox(OverrideSeenIconsLabel, "OverrideSeenIcons", ref value, true, OverrideSeenIconsHelp))
             return;
 
-        SaveSetting(() => Config.OverrideSeenListIcons = value);
+        SaveSetting(() => Config.MatchIconsToSeenLists = value);
         ServiceContext.PlayerCacheService.Resort();
     }
 
-    private void DrawHiddenSeenOnlyCategories()
+    private void DrawContentFilter()
     {
-        var options = DutyCategories.All
-            .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
-            .Concat(OverworldHideCategories)
-            .Select(category => new Helper.CheckOption((int)category, HideCategoryName(category), HideCategoryIcon(category)))
-            .ToList();
-        var hiddenIds = Config.HiddenSeenOnlyCategories.Select(category => (int)category).ToList();
-        if (Helper.CheckCombo(HideSeenOnlyLabel, options, hiddenIds, HideSeenOnlyHelp))
-        {
-            SaveSetting(() => Config.HiddenSeenOnlyCategories = hiddenIds.Select(id => (DutyCategory)id).ToList());
-            ServiceContext.PlayerCacheService.Resort();
-        }
+        if (!DrawContentTypePicker(out var category))
+            return;
+
+        using (SettingsSection.Begin(ContentFilterHeading))
+            DrawContentFilterRows(category);
     }
+
+    private bool DrawContentTypePicker(out DutyCategory category)
+    {
+        var options = FilterableCategories()
+            .Select(type => new Helper.IconOption((int)type, HideCategoryName(type), HideCategoryIcon(type)))
+            .Prepend(new Helper.IconOption(NoContentTypeId, ChooseContentType, default))
+            .ToList();
+        Helper.IconComboRow(ContentTypeLabel, options, ref SelectedContentTypeId, ContentTypePickerWidth, ContentTypeHelp, DrawResetContentFilters);
+        ResetContentFiltersPrompt.Draw();
+
+        category = (DutyCategory)SelectedContentTypeId;
+        return SelectedContentTypeId != NoContentTypeId;
+    }
+
+    private void DrawResetContentFilters()
+    {
+        using (ImRaii.Disabled(Config.ContentListFilters.Count == 0))
+        {
+            if (GlassControls.Button(ResetContentFiltersLabel))
+                ResetContentFiltersPrompt.AskToConfirm(ResetContentFiltersQuestion, ResetContentFiltersConfirm, ResetContentFilters);
+        }
+
+        ImGui.SameLine();
+    }
+
+    private void ResetContentFilters()
+    {
+        SaveSetting(() => Config.ContentListFilters = []);
+        ServiceContext.PlayerCacheService.Resort();
+    }
+
+    private void DrawContentFilterRows(DutyCategory category)
+    {
+        var filter = Config.ContentListFilters.GetValueOrDefault(category) ?? new ContentListFilter();
+        var hideOnlyHere = filter.HideSeenOnlyHere;
+        if (Helper.Checkbox(HideSeenOnlyHereLabel, category.ToString(), ref hideOnlyHere, true, HideSeenOnlyHereHelp))
+        {
+            filter.HideSeenOnlyHere = hideOnlyHere;
+            SaveContentFilter(category, filter);
+        }
+
+        DrawSeenMinimumOverride(category, filter);
+    }
+
+    private void DrawSeenMinimumOverride(DutyCategory category, ContentListFilter filter)
+    {
+        var selected = SeenMinimumIndex(filter.SeenMinimum ?? Config.HideSeenFewerThan);
+        bool resetClicked;
+        bool changed;
+        using (Helper.BeginSettingRow(HideSeenFewerLabel, $"###{category}_SeenMinimumRow", SeenMinimumOverrideHelp))
+        using (ImRaii.PushId($"{category}_SeenMinimum"))
+        using (InheritChoice.Begin($"{category}_SeenMinimum", filter.SeenMinimum == null, InheritChoice.SourceLabel(null), out resetClicked))
+        {
+            ImGui.SetNextItemWidth(Helper.PillWidth(SeenMinimumChoices));
+            changed = GlassControls.Segmented(ref selected, SeenMinimumChoices);
+        }
+
+        if (!resetClicked && !changed)
+            return;
+
+        filter.SeenMinimum = resetClicked ? null : SeenMinimums[selected];
+        SaveContentFilter(category, filter);
+    }
+
+    private static int SeenMinimumIndex(int minimum) => Math.Max(Array.IndexOf(SeenMinimums, minimum), 0);
+
+    private void SaveContentFilter(DutyCategory category, ContentListFilter filter)
+    {
+        SaveSetting(() =>
+        {
+            if (filter.HasSettings)
+                Config.ContentListFilters[category] = filter;
+            else
+                Config.ContentListFilters.Remove(category);
+        });
+        ServiceContext.PlayerCacheService.Resort();
+    }
+
+    private static IEnumerable<DutyCategory> FilterableCategories() => DutyCategories.All
+        .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
+        .Concat(OverworldHideCategories);
 
     private static string HideCategoryName(DutyCategory category) => category switch
     {
@@ -332,7 +422,7 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawHideSeenFewerThan()
     {
-        var selected = Math.Max(Array.IndexOf(SeenMinimums, Config.HideSeenFewerThan), 0);
+        var selected = SeenMinimumIndex(Config.HideSeenFewerThan);
         if (Helper.DrawPillRow(HideSeenFewerLabel, ref selected, SeenMinimumChoices, HideSeenFewerHelp))
         {
             SaveSetting(() => Config.HideSeenFewerThan = SeenMinimums[selected]);

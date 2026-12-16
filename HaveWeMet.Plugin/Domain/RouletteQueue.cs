@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Dalamud.Game.ClientState.Conditions;
+using FFXIVClientStructs.FFXIV.Client.Enums;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+
+namespace HaveWeMet.Domain;
+
+public sealed record QueuedRoulette(uint RouletteId, HashSet<ulong> PartyContentIds);
+
+public static class RouletteQueue
+{
+    private const long EntryWindowMilliseconds = 60000;
+
+    private static volatile QueuedRoulette? Queued;
+    private static long LastQueuedAt;
+
+    public static QueuedRoulette? ReadForDuty() =>
+        Environment.TickCount64 - LastQueuedAt <= EntryWindowMilliseconds ? Queued : null;
+
+    public static unsafe void Watch()
+    {
+        var finder = ContentsFinder.Instance();
+        if (finder == null || finder->QueueInfo.QueueState == ContentsFinderQueueState.None)
+            return;
+
+        LastQueuedAt = Environment.TickCount64;
+        var rouletteId = RouletteIdOf(ref finder->QueueInfo);
+        if (!Roulettes.IsTracked(rouletteId))
+        {
+            if (finder->QueueInfo.QueueState <= ContentsFinderQueueState.Queued)
+                Queued = null;
+
+            return;
+        }
+
+        var partyIds = IsWaiting(finder->QueueInfo.QueueState) ? PartyRoster.ReadCurrentContentIds() : Queued?.PartyContentIds ?? [];
+        if (Queued is { } queued && queued.RouletteId == rouletteId && queued.PartyContentIds.SetEquals(partyIds))
+            return;
+
+        Queued = new QueuedRoulette(rouletteId, partyIds);
+        Plugin.PluginLog.Information($"[Roulette] {finder->QueueInfo.QueueState} for roulette {rouletteId} with a party of {Math.Max(partyIds.Count, 1)}.");
+    }
+
+    private static uint RouletteIdOf(ref ContentsFinderQueueInfo queue) =>
+        queue.PoppedQueueEntry.ContentType == ContentsType.Roulette && queue.QueueState >= ContentsFinderQueueState.Ready
+            ? queue.PoppedQueueEntry.Id
+            : queue.QueuedContentRouletteId;
+
+    private static bool IsWaiting(ContentsFinderQueueState state) =>
+        state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready
+        && !Plugin.ConditionHandler.Any(ConditionFlag.BoundByDuty, ConditionFlag.BoundByDuty56, ConditionFlag.BoundByDuty95, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
+}

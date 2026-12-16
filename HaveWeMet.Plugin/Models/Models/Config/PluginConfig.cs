@@ -126,9 +126,9 @@ public class PluginConfig : IPluginConfig
 
     public PlayerSortOrder PlayerSortOrder { get; set; }
 
-    public bool OverrideSeenListIcons { get; set; }
+    public bool MatchIconsToSeenLists { get; set; } = true;
 
-    public List<DutyCategory> HiddenSeenOnlyCategories { get; set; } = [];
+    public Dictionary<DutyCategory, ContentListFilter> ContentListFilters { get; set; } = [];
 
     public int HideSeenFewerThan { get; set; } = 1;
 

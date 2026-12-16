@@ -304,7 +304,7 @@ public class PlayerCacheService
     private Dictionary<uint, HashSet<int>> TerritoryPlayerIds = [];
     private Dictionary<DutyCategory, HashSet<int>> CategoryPlayerIds = [];
     private Dictionary<DutyCategory, List<uint>> CategoryDuties = [];
-    private Dictionary<int, HashSet<DutyCategory>> PlayerContentCategories = [];
+    private Dictionary<int, Dictionary<DutyCategory, int>> PlayerContentCounts = [];
     private long ContentPlayerSetsUpdated;
     private readonly ExpiringValue<Dictionary<SocialListType, HashSet<ulong>>> SocialListContentIds = new(SocialListService.ReadSocialListContentIds, PlayerSetsTtlMs);
     private readonly ExpiringValue<bool> GroupedPlayersExist;
@@ -385,12 +385,12 @@ public class PlayerCacheService
         return player => matchesSearch(player) && isKept(player);
     }
 
-    public Dictionary<int, HashSet<DutyCategory>> GetPlayerContentCategories()
+    public Dictionary<int, Dictionary<DutyCategory, int>> GetPlayerContentCounts()
     {
         lock (ContentPlayerSetsLock)
         {
             RefreshContentPlayerSetsIfStale();
-            return PlayerContentCategories;
+            return PlayerContentCounts;
         }
     }
 
@@ -422,7 +422,8 @@ public class PlayerCacheService
             return;
 
         var territoryPlayerIds = new Dictionary<uint, HashSet<int>>();
-        foreach (var row in PlayerEncounterService.GetPlayerTerritories())
+        var territoryRows = PlayerEncounterService.GetPlayerTerritories().ToList();
+        foreach (var row in territoryRows)
         {
             var territoryId = (uint)row.territory_type_id;
             if (!territoryPlayerIds.TryGetValue(territoryId, out var playerIds))
@@ -438,29 +439,32 @@ public class PlayerCacheService
         TerritoryPlayerIds = territoryPlayerIds;
         CategoryDuties = dutiesByCategory.ToDictionary(group => group.Key, group => group.OrderBy(DutyCategories.FinderOrder).ToList());
         CategoryPlayerIds = dutiesByCategory.ToDictionary(group => group.Key, group => group.SelectMany(territoryId => territoryPlayerIds[territoryId]).ToHashSet());
-        PlayerContentCategories = ReadPlayerContentCategories(dutiesByCategory, territoryPlayerIds);
+        PlayerContentCounts = ReadPlayerContentCounts(territoryRows);
         ContentPlayerSetsUpdated = Environment.TickCount64;
     }
 
-    private static Dictionary<int, HashSet<DutyCategory>> ReadPlayerContentCategories(List<IGrouping<DutyCategory, uint>> dutiesByCategory, Dictionary<uint, HashSet<int>> territoryPlayerIds)
+    private static Dictionary<int, Dictionary<DutyCategory, int>> ReadPlayerContentCounts(List<PlayerTerritoryRow> territoryRows)
     {
-        var playerCategories = new Dictionary<int, HashSet<DutyCategory>>();
-        foreach (var group in dutiesByCategory)
-        foreach (var playerId in group.SelectMany(territoryId => territoryPlayerIds[territoryId]))
-            AddPlayerCategory(playerCategories, playerId, group.Key);
+        var playerCounts = new Dictionary<int, Dictionary<DutyCategory, int>>();
+        foreach (var row in territoryRows)
+        {
+            var category = DutyCategories.Of((uint)row.territory_type_id);
+            if (category != DutyCategory.Other)
+                AddPlayerCount(playerCounts, row.player_id, category, (int)row.encounter_count);
+        }
 
-        foreach (var playerId in PlayerEncounterService.GetHuntPlayerIds())
-            AddPlayerCategory(playerCategories, playerId, DutyCategory.HuntTrain);
+        foreach (var (playerId, count) in PlayerEncounterService.GetHuntPlayerCounts())
+            AddPlayerCount(playerCounts, playerId, DutyCategory.HuntTrain, count);
 
-        return playerCategories;
+        return playerCounts;
     }
 
-    private static void AddPlayerCategory(Dictionary<int, HashSet<DutyCategory>> playerCategories, int playerId, DutyCategory category)
+    private static void AddPlayerCount(Dictionary<int, Dictionary<DutyCategory, int>> playerCounts, int playerId, DutyCategory category, int count)
     {
-        if (!playerCategories.TryGetValue(playerId, out var categories))
-            playerCategories[playerId] = categories = [];
+        if (!playerCounts.TryGetValue(playerId, out var counts))
+            playerCounts[playerId] = counts = [];
 
-        categories.Add(category);
+        counts[category] = counts.GetValueOrDefault(category) + count;
     }
 
     private Func<Player, bool> IsInSocialList(SocialListType listType)

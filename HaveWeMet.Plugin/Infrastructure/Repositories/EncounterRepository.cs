@@ -430,7 +430,8 @@ public class EncounterRepository : BaseRepository
             zone_visit,
             ward,
             world_id,
-            session_started
+            session_started,
+            roulette_id
         )
         VALUES
         (
@@ -455,7 +456,8 @@ public class EncounterRepository : BaseRepository
             @zone_visit,
             @ward,
             @world_id,
-            @session_started
+            @session_started,
+            @roulette_id
         ) RETURNING id";
             var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
