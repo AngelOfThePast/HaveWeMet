@@ -58,6 +58,8 @@ public class Encounter
 
     public long? PartyFinderListingId { get; set; }
 
+    public uint? RouletteId { get; set; }
+
     public long Created { get; set; }
 
     public long Updated { get; set; }
@@ -71,6 +73,8 @@ public class Encounter
     [Write(false)] public bool IsCompleted { get; set; }
 
     [Write(false)] public bool WasResumed { get; set; }
+
+    [Write(false)] public HashSet<ulong> QueuedWithContentIds { get; set; } = [];
 
     [Write(false)] public bool IsFieldOp { get; set; }
 

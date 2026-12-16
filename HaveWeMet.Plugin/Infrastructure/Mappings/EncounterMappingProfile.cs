@@ -36,7 +36,8 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.party_finder_message, opt => opt.MapFrom(src => src.PartyFinderMessage))
             .ForMember(dest => dest.party_finder_objective, opt => opt.MapFrom(src => src.PartyFinderObjective))
             .ForMember(dest => dest.party_finder_tags, opt => opt.MapFrom(src => src.PartyFinderTags))
-            .ForMember(dest => dest.party_finder_listing_id, opt => opt.MapFrom(src => src.PartyFinderListingId));
+            .ForMember(dest => dest.party_finder_listing_id, opt => opt.MapFrom(src => src.PartyFinderListingId))
+            .ForMember(dest => dest.roulette_id, opt => opt.MapFrom(src => (int?)src.RouletteId));
 
         CreateMap<EncounterDTO, Encounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -67,6 +68,7 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.PartyFinderMessage, opt => opt.MapFrom(src => src.party_finder_message))
             .ForMember(dest => dest.PartyFinderObjective, opt => opt.MapFrom(src => src.party_finder_objective))
             .ForMember(dest => dest.PartyFinderTags, opt => opt.MapFrom(src => src.party_finder_tags))
-            .ForMember(dest => dest.PartyFinderListingId, opt => opt.MapFrom(src => src.party_finder_listing_id));
+            .ForMember(dest => dest.PartyFinderListingId, opt => opt.MapFrom(src => src.party_finder_listing_id))
+            .ForMember(dest => dest.RouletteId, opt => opt.MapFrom(src => (uint?)src.roulette_id));
     }
 }

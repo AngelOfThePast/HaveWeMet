@@ -31,7 +31,7 @@ public static class ListIconResolver
     private static ListIconSource ListedSource(ListIconSource source)
     {
         var config = ServiceContext.ConfigService.GetConfig();
-        if (!config.OverrideSeenListIcons)
+        if (!config.MatchIconsToSeenLists)
             return source;
 
         return config.PlayerListFilter switch

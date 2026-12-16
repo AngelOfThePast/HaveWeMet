@@ -53,4 +53,6 @@ public class EncounterDTO : DTO
     public int? party_finder_tags { get; set; }
 
     public long? party_finder_listing_id { get; set; }
+
+    public int? roulette_id { get; set; }
 }

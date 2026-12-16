@@ -22,8 +22,8 @@ public class PlayerEncounterService
     public static List<PlayerEncounter>? GetPlayerEncountersByPlayer(int playerId) =>
         RepositoryContext.PlayerEncounterRepository.GetAllByPlayerId(playerId);
 
-    public static HashSet<int> GetHuntPlayerIds() =>
-        RepositoryContext.PlayerEncounterRepository.GetHuntPlayerIds();
+    public static Dictionary<int, int> GetHuntPlayerCounts() =>
+        RepositoryContext.PlayerEncounterRepository.GetHuntPlayerCounts();
 
     public static IEnumerable<PlayerTerritoryRow> GetPlayerTerritories() =>
         RepositoryContext.PlayerEncounterRepository.GetPlayerTerritories();
@@ -111,6 +111,9 @@ public class PlayerEncounterService
         };
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
         PvpStats.SaveTier(encounter, player, playerEncounterId);
+        if (encounter.QueuedWithContentIds.Contains(toadPlayer.ContentId))
+            AddMarker(encounter.Id, player.Id, EncounterMarker.QueuedTogether);
+
         if (LocationOf(encounter) is { } location)
         {
             EncounterTallyService.Record(player, toadPlayer.ClassJob, location.TerritoryId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());

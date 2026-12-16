@@ -117,7 +117,7 @@ public class EncounterService
 
         var isFieldOp = DutyCategories.IsFieldOpVisit(location.TerritoryId);
         var recordsDeaths = loc.LocationType.IsDuty() && DutyCategories.HasDeaths(DutyCategories.Of(location.TerritoryId));
-        CurrentEncounter = ResumeEncounter(loc) ?? CreateCurrentEncounter(location.TerritoryId, recordsDeaths);
+        CurrentEncounter = ResumeEncounter(loc) ?? CreateCurrentEncounter(location.TerritoryId, recordsDeaths, loc.LocationType.IsDuty() ? RouletteQueue.ReadForDuty() : null);
         if (CurrentEncounter == null)
         {
             Plugin.PluginLog.Warning("Failed to start encounter.");
@@ -280,10 +280,14 @@ public class EncounterService
         encounter.DefaultGroupSource = defaultGroupSource;
     }
 
-    private static Encounter? CreateCurrentEncounter(uint territoryId, bool recordsDeaths)
+    private static Encounter? CreateCurrentEncounter(uint territoryId, bool recordsDeaths, QueuedRoulette? roulette)
     {
-        CreateEncounter(new Encounter { TerritoryTypeId = territoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null, SessionStarted = SessionClock.Current() });
-        return RepositoryContext.EncounterRepository.GetOpenEncounter();
+        CreateEncounter(new Encounter { TerritoryTypeId = territoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null, SessionStarted = SessionClock.Current(), RouletteId = roulette?.RouletteId });
+        var encounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
+        if (encounter != null && roulette != null)
+            encounter.QueuedWithContentIds = roulette.PartyContentIds;
+
+        return encounter;
     }
 
     private static Encounter? ResumeEncounter(LocationData location)
@@ -322,6 +326,7 @@ public class EncounterService
         to.SaveEncounter = from.SaveEncounter;
         to.SavePlayers = from.SavePlayers;
         to.RecordsDeaths = from.RecordsDeaths;
+        to.QueuedWithContentIds = from.QueuedWithContentIds;
         to.IsFieldOp = from.IsFieldOp;
         to.IsDeepDungeon = from.IsDeepDungeon;
         to.DefaultCategoryIds = from.DefaultCategoryIds;

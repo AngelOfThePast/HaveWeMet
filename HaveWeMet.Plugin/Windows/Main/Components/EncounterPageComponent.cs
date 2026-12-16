@@ -438,6 +438,8 @@ public class EncounterPageComponent
             DefaultTagLabel.MapHeading(encounter.TerritoryTypeId, Title, encounter.IsRanked);
         else
             DefaultTagLabel.DutyHeading(encounter.TerritoryTypeId, Title);
+
+        RouletteLabel.UnderHeading(encounter.RouletteId);
         PanelText.SectionBreak();
         Tabs.Draw(BuildTabs(FirstTabLabel, () => DrawEncounterTab(encounter), HasEvents), showSingleTab: true);
     }
