@@ -13,7 +13,7 @@ namespace HaveWeMet.Infrastructure;
 public class InteractionRepository : BaseRepository
 {
     private const string SelectInteractions = @"SELECT i.id AS Id, i.created AS Created, i.encounter_id AS EncounterId, i.player_id AS PlayerId, i.kind AS Kind, i.emote_id AS EmoteId,
-                                                       i.from_you AS FromYou, i.is_message_hidden AS MessageHidden, e.territory_type_id AS TerritoryId, e.ward AS Ward
+                                                       i.from_you AS FromYou, i.is_message_hidden AS MessageHidden, i.is_untargeted AS Untargeted, i.target_player_id AS TargetPlayerId, e.territory_type_id AS TerritoryId, e.ward AS Ward
                                                 FROM interactions i JOIN encounters e ON e.id = i.encounter_id";
 
     private sealed class InteractionRow
@@ -26,11 +26,13 @@ public class InteractionRepository : BaseRepository
         public long? EmoteId { get; init; }
         public long FromYou { get; init; }
         public long MessageHidden { get; init; }
+        public long Untargeted { get; init; }
+        public long? TargetPlayerId { get; init; }
         public long TerritoryId { get; init; }
         public long? Ward { get; init; }
 
         public Interaction ToInteraction() =>
-            new((int)Id, Created, (int)EncounterId, (int)PlayerId, (InteractionKind)Kind, (uint)(EmoteId ?? 0), FromYou != 0, MessageHidden != 0, (uint)TerritoryId, (int?)Ward);
+            new((int)Id, Created, (int)EncounterId, (int)PlayerId, (InteractionKind)Kind, (uint)(EmoteId ?? 0), FromYou != 0, MessageHidden != 0, Untargeted != 0, (int?)TargetPlayerId, (uint)TerritoryId, (int?)Ward);
     }
 
     public InteractionRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
@@ -49,7 +51,7 @@ public class InteractionRepository : BaseRepository
     {
         var encounterId = FindOpen(visit, openSince, playerId, transaction);
         if (encounterId != null)
-            Connection.Execute("UPDATE encounters SET ended = @at, updated = @at WHERE id = @id", new { at, id = encounterId }, transaction);
+            Connection.Execute("UPDATE encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE id = @id", new { at, id = encounterId }, transaction);
 
         return encounterId;
     }
@@ -88,7 +90,7 @@ public class InteractionRepository : BaseRepository
 
     private void SaveParticipant(int encounterId, int playerId, SeenEmote emote, IDbTransaction transaction)
     {
-        if (Connection.Execute("UPDATE player_encounters SET ended = @at, updated = @at WHERE encounter_id = @encounter_id AND player_id = @player_id", new { at = emote.At, encounter_id = encounterId, player_id = playerId }, transaction) > 0)
+        if (Connection.Execute("UPDATE player_encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE encounter_id = @encounter_id AND player_id = @player_id", new { at = emote.At, encounter_id = encounterId, player_id = playerId }, transaction) > 0)
             return;
 
         const string sql = @"INSERT INTO player_encounters (created, updated, ended, job_id, job_lvl, player_id, encounter_id, x, z, map_id)
@@ -98,8 +100,8 @@ public class InteractionRepository : BaseRepository
 
     private void CreateEmote(int encounterId, int playerId, SeenEmote emote, IDbTransaction transaction)
     {
-        const string sql = @"INSERT INTO interactions (created, encounter_id, player_id, kind, emote_id, from_you, is_message_hidden, x, z, map_id)
-                             VALUES (@created, @encounter_id, @player_id, @kind, @emote_id, @from_you, @is_message_hidden, @x, @z, @map_id)";
+        const string sql = @"INSERT INTO interactions (created, encounter_id, player_id, kind, emote_id, from_you, is_message_hidden, is_untargeted, target_player_id, x, z, map_id)
+                             VALUES (@created, @encounter_id, @player_id, @kind, @emote_id, @from_you, @is_message_hidden, @is_untargeted, @target_player_id, @x, @z, @map_id)";
         Connection.Execute(sql, new
         {
             created = emote.At,
@@ -109,6 +111,8 @@ public class InteractionRepository : BaseRepository
             emote_id = (int)emote.EmoteId,
             from_you = emote.IsFromYou,
             is_message_hidden = emote.IsMessageHidden,
+            is_untargeted = emote.IsUntargeted,
+            target_player_id = emote.TargetPlayerId,
             x = emote.Position.X,
             z = emote.Position.Y,
             map_id = (int)emote.MapId,

@@ -25,6 +25,7 @@ public static class HuntBills
     private const float LongNameScale = 0.85f;
     private const float MaxNameWidthShare = 0.85f;
     private const string RankSuffix = " Rank";
+    private const string MinionRank = "B Rank";
     private const string WidestRank = "SS Rank";
     private static readonly Vector4 InkColor = new(0.2f, 0.12f, 0.05f, 1f);
     private static readonly Vector4 RankColor = new(0.55f, 0.07f, 0.05f, 1f);
@@ -239,13 +240,13 @@ public static class HuntBills
 
     private static void DrawRank(ImDrawListPtr drawList, HuntRank? shownRank, Vector2 min, Vector2 size, Poster poster)
     {
-        if (shownRank is not { } rank || rank == HuntRank.Minion)
+        if (shownRank is not { } rank)
             return;
 
         using var handle = Plugin.Fonts.BillText.Push();
         var font = ImGui.GetFont();
         var fontSize = ImGui.GetFontSize() * size.X * poster.RankWidth / ImGui.CalcTextSize(WidestRank).X;
-        var text = $"{rank}{RankSuffix}";
+        var text = rank == HuntRank.Minion ? MinionRank : $"{rank}{RankSuffix}";
         var textSize = ImGui.CalcTextSize(text) * (fontSize / ImGui.GetFontSize());
         var position = new Vector2(min.X + ((size.X - textSize.X) / 2f), min.Y + (size.Y * poster.RankMiddle) - (textSize.Y / 2f));
         drawList.AddText(font, fontSize, position, ImGui.GetColorU32(RankColor), text);

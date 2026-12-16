@@ -484,6 +484,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             Connection.Execute("UPDATE interactions SET player_id = @newPlayerId WHERE player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
+            Connection.Execute("UPDATE interactions SET target_player_id = @newPlayerId WHERE target_player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
             const string updateSql = "UPDATE player_encounters SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
 
             var numberOfUpdatedRecords = Connection.Execute(updateSql, new { newPlayerId, originalPlayerId });

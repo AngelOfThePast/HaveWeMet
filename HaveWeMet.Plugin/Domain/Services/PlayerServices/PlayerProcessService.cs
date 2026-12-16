@@ -107,7 +107,7 @@ public class PlayerProcessService
             var objectPlayers = Plugin.ObjectCollection.GetPlayers().ToList();
             var yourJobId = you?.ClassJob.RowId ?? 0;
             var areYouDead = you?.IsDead ?? false;
-            var yourStatusIds = you?.StatusList.Select(status => status.StatusId).Where(statusId => statusId != 0).ToArray() ?? [];
+            var yourStatusIds = you?.GetStatusIds() ?? [];
             var yourPhantomJobId = PhantomJobs.Of(yourStatusIds);
             var yourContentId = you == null ? 0 : Plugin.PlayerState.ContentId;
             objectPlayers.AddRange(PartyRoster.ReadOutOfSight(objectPlayers, Plugin.PlayerState.ContentId));
@@ -150,7 +150,7 @@ public class PlayerProcessService
             var eventFrame = fieldOp ?? deepDungeon?.FloorSet;
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
             AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle));
-            Interactions.Save(emotes, you.ContentId);
+            Interactions.Save(emotes, you.ContentId, objectPlayers);
             FillAppearancesOnceSeen(currentPlayers, objectPlayers);
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds, partyIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);

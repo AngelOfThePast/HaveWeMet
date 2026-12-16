@@ -16,60 +16,100 @@ public static partial class EmoteSentence
     private const int ParameterCount = 20;
     private const string FromYouFormat = "You use {0} on {1}.";
     private const string ToYouFormat = "{1} uses {0} on you.";
-    private static readonly Dictionary<(uint EmoteId, bool IsFromYou, string Name), string> Sentences = [];
+    private const string BetweenOthersFormat = "{1} uses {0} on {2}.";
+    private const string YouUntargetedFormat = "You use {0}.";
+    private const string OtherUntargetedFormat = "{1} uses {0}.";
+    private static readonly Dictionary<EmoteUse, string> Sentences = [];
 
-    private static string Of(uint emoteId, bool isFromYou, string playerName)
+    private readonly record struct EmoteUse(uint EmoteId, bool IsFromYou, bool IsUntargeted, string PlayerName, string? TargetName);
+
+    private readonly record struct SentencePart(string Text, Player? Player);
+
+    public static float Width(Interaction row, Player player, Player? target) =>
+        PartsOf(row, player, target).Sum(part => DefaultTagLabel.TextWidth(part.Text));
+
+    public static void Draw(Interaction row, Player player, Player? target)
     {
-        var key = (emoteId, isFromYou, playerName);
-        if (!Sentences.TryGetValue(key, out var sentence))
-            Sentences[key] = sentence = GameSentence(emoteId, isFromYou, playerName) ?? string.Format(isFromYou ? FromYouFormat : ToYouFormat, EmoteLabel.Name(emoteId), playerName);
-
-        return sentence;
-    }
-
-    public static float Width(uint emoteId, bool isFromYou, Player player)
-    {
-        var (before, after) = AroundName(emoteId, isFromYou, player.Name);
-        return DefaultTagLabel.TextWidth(before) + DefaultTagLabel.TextWidth(player.Name) + DefaultTagLabel.TextWidth(after);
-    }
-
-    public static void Draw(uint emoteId, bool isFromYou, Player player)
-    {
-        var (before, after) = AroundName(emoteId, isFromYou, player.Name);
-        if (before.Length > 0)
+        var isFirst = true;
+        foreach (var part in PartsOf(row, player, target))
         {
-            DefaultTagLabel.Text(before);
-            ImGui.SameLine(0f, 0f);
+            if (!isFirst)
+                ImGui.SameLine(0f, 0f);
+
+            isFirst = false;
+            if (part.Player is { } named)
+                DefaultTagLabel.Text(part.Text, named.PlayerListNameColor);
+            else
+                DefaultTagLabel.Text(part.Text);
+        }
+    }
+
+    private static List<SentencePart> PartsOf(Interaction row, Player player, Player? target)
+    {
+        var use = new EmoteUse(row.EmoteId, row.IsFromYou, row.IsUntargeted, player.Name, target?.Name);
+        var named = NamedPlayers(row, player, target);
+        if (!Sentences.TryGetValue(use, out var sentence))
+            Sentences[use] = sentence = GameSentence(use, named) ?? string.Format(FallbackFormat(use), EmoteLabel.Name(use.EmoteId), use.PlayerName, use.TargetName);
+
+        return SplitAtNames(sentence, named);
+    }
+
+    private static List<Player> NamedPlayers(Interaction row, Player player, Player? target)
+    {
+        if (target != null)
+            return [player, target];
+
+        return row is { IsFromYou: true, IsUntargeted: true } ? [] : [player];
+    }
+
+    private static List<SentencePart> SplitAtNames(string sentence, List<Player> named)
+    {
+        var parts = new List<SentencePart>();
+        var remaining = named.ToList();
+        var position = 0;
+        while (remaining.Where(player => sentence.IndexOf(player.Name, position, StringComparison.Ordinal) >= 0).MinBy(player => sentence.IndexOf(player.Name, position, StringComparison.Ordinal)) is { } next)
+        {
+            var nameStart = sentence.IndexOf(next.Name, position, StringComparison.Ordinal);
+            if (nameStart > position)
+                parts.Add(new SentencePart(sentence[position..nameStart], null));
+
+            parts.Add(new SentencePart(next.Name, next));
+            position = nameStart + next.Name.Length;
+            remaining.Remove(next);
         }
 
-        DefaultTagLabel.Text(player.Name, player.PlayerListNameColor);
-        ImGui.SameLine(0f, 0f);
-        DefaultTagLabel.Text(after);
+        if (position < sentence.Length)
+            parts.Add(new SentencePart(sentence[position..], null));
+
+        return parts;
     }
 
-    private static (string Before, string After) AroundName(uint emoteId, bool isFromYou, string playerName)
+    private static string FallbackFormat(EmoteUse use) => (use.IsFromYou, use.IsUntargeted) switch
     {
-        var sentence = Of(emoteId, isFromYou, playerName);
-        var nameStart = sentence.IndexOf(playerName, StringComparison.Ordinal);
-        return nameStart < 0 ? (sentence, string.Empty) : (sentence[..nameStart], sentence[(nameStart + playerName.Length)..]);
-    }
+        _ when use.TargetName != null => BetweenOthersFormat,
+        (true, true) => YouUntargetedFormat,
+        (false, true) => OtherUntargetedFormat,
+        (true, false) => FromYouFormat,
+        (false, false) => ToYouFormat,
+    };
 
-    private static string? GameSentence(uint emoteId, bool isFromYou, string playerName)
+    private static string? GameSentence(EmoteUse use, List<Player> named)
     {
-        var message = Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emoteId)?.LogMessageTargeted.ValueNullable;
+        var emote = Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(use.EmoteId);
+        var message = use.IsUntargeted ? emote?.LogMessageUntargeted.ValueNullable : emote?.LogMessageTargeted.ValueNullable;
         if (message == null)
             return null;
 
         try
         {
-            var (source, target) = isFromYou ? (YouMarker, playerName) : (playerName, YouMarker);
+            var (source, target) = use.IsFromYou ? (YouMarker, use.PlayerName) : (use.PlayerName, use.TargetName ?? YouMarker);
             SeStringParameter[] parameters = [YouMarker, source, target, .. Enumerable.Repeat<SeStringParameter>(0u, ParameterCount - NamesCount)];
             var text = Plugin.SeStringEvaluator.EvaluateMacroString(WithLocalParameters(message.Value.Text.ToMacroString()), parameters).ExtractText();
-            return text.Contains(playerName) ? text : null;
+            return text.Length > 0 && named.All(player => text.Contains(player.Name)) ? text : null;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Warning(ex, $"Failed to read the message of emote {emoteId}.");
+            Plugin.PluginLog.Warning(ex, $"Failed to read the message of emote {use.EmoteId}.");
             return null;
         }
     }

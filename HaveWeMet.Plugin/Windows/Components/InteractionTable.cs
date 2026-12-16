@@ -137,13 +137,16 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         EncounterFormat.LocalTimeRange(rows.Min(row => row.Created), rows.Max(row => row.Created));
 
     private static float MessageWidth(Interaction row) =>
-        PlayerOf(row) is { } player ? EmoteSentence.Width(row.EmoteId, row.IsFromYou, player) : 0f;
+        PlayerOf(row) is { } player ? EmoteSentence.Width(row, player, TargetOf(row)) : 0f;
 
     private static void DrawMessage(Interaction row)
     {
         if (PlayerOf(row) is { } player)
-            EmoteSentence.Draw(row.EmoteId, row.IsFromYou, player);
+            EmoteSentence.Draw(row, player, TargetOf(row));
     }
+
+    private static Player? TargetOf(Interaction row) =>
+        row.TargetPlayerId is { } targetId ? ServiceContext.PlayerCacheService.GetPlayer(targetId) : null;
 
     private static Player? PlayerOf(Interaction row) => ServiceContext.PlayerCacheService.GetPlayer(row.PlayerId);
 }
