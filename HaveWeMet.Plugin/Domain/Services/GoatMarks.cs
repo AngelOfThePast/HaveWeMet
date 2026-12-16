@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using System.Linq;
+using HaveWeMet.Infrastructure;
+using HaveWeMet.Models;
+
+namespace HaveWeMet.Domain;
+
+public static class GoatMarks
+{
+    public const uint MarkerId = (uint)EncounterMarker.Goat;
+
+    public readonly record struct DutyGroup(PvpMode? Mode, uint TerritoryId, bool IsHuntTrain);
+
+    public static DutyGroup GroupOf(uint territoryId, bool isHuntTrain)
+    {
+        if (isHuntTrain)
+            return new DutyGroup(null, 0, true);
+
+        return PvpModes.Of(territoryId) is { } mode
+            ? new DutyGroup(mode, 0, false)
+            : new DutyGroup(null, DeepDungeonSets.DutyTerritory(territoryId), false);
+    }
+
+    public static HashSet<int> PlayerIdsIn(Encounter encounter, IEnumerable<int> playerIds)
+    {
+        var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain);
+        return RepositoryContext.PlayerEncounterRepository.GetRuns(playerIds.ToList())
+            .Where(run => run.MarkerIds.Contains(MarkerId) && GroupOf(run.TerritoryId, run.IsHuntTrain) == group)
+            .Select(run => run.PlayerId)
+            .ToHashSet();
+    }
+
+    public static List<uint> With(IReadOnlyList<uint> markerIds) => markerIds.Append(MarkerId).Distinct().ToList();
+
+    public static void Toggle(Encounter encounter, int playerId)
+    {
+        var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain);
+        var runs = RepositoryContext.PlayerEncounterRepository.GetRuns([playerId])
+            .Where(run => GroupOf(run.TerritoryId, run.IsHuntTrain) == group)
+            .ToList();
+        var isGoat = runs.Any(run => run.MarkerIds.Contains(MarkerId));
+        var newMarkersById = runs
+            .Where(run => run.MarkerIds.Contains(MarkerId) == isGoat)
+            .ToDictionary(run => run.Id, run => isGoat ? run.MarkerIds.Where(markerId => markerId != MarkerId).ToList() : With(run.MarkerIds));
+        RepositoryContext.PlayerEncounterRepository.SetMarkers(newMarkersById);
+    }
+}

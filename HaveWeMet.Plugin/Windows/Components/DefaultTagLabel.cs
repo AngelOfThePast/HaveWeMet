@@ -13,6 +13,8 @@ namespace HaveWeMet.Windows.Components;
 
 public static class DefaultTagLabel
 {
+    private const string GivenWhileRoleFormat = "{0} Given to them while they were a {1}.";
+
     public static float RowHeight => Pill.Height;
 
     public static float JobWidth(uint jobId) => Width(VisibleTag(TagType.Job, jobId), JobRoleData.CodeOf(jobId));
@@ -117,7 +119,7 @@ public static class DefaultTagLabel
 
     public static float MarkerWidth(uint markerId) => Width(VisibleTag(TagType.Marker, markerId), string.Empty);
 
-    public static void Marker(uint markerId) => Draw(VisibleTag(TagType.Marker, markerId), string.Empty);
+    public static void Marker(uint markerId, uint jobId = 0) => Draw(InClassColor(VisibleTag(TagType.Marker, markerId), jobId), string.Empty);
 
     public static void YourMarkers(IReadOnlyList<uint> markerIds)
     {
@@ -129,8 +131,9 @@ public static class DefaultTagLabel
         Markers(markerIds);
     }
 
-    public static void Markers(IReadOnlyList<uint> markerIds)
+    public static void Markers(IReadOnlyList<uint> markerIds, IReadOnlyList<uint>? jobIds = null)
     {
+        var jobId = jobIds?.LastOrDefault() ?? 0;
         var top = ImGui.GetCursorPosY();
         var isFirst = true;
         foreach (var tag in VisibleMarkers(markerIds))
@@ -141,9 +144,22 @@ public static class DefaultTagLabel
                 ImGui.SetCursorPosY(top);
             }
 
-            TagPill.DrawStatic(tag);
+            TagPill.DrawStatic(InClassColor(tag, jobId)!);
             isFirst = false;
         }
+    }
+
+    private static Tag? InClassColor(Tag? tag, uint jobId)
+    {
+        if (tag is not { GameId: (uint)EncounterMarker.StarPlayer } || ServiceContext.TagService.GetDefaultTag(TagType.Job, jobId) is not { } jobTag)
+            return tag;
+
+        var colored = tag.Clone();
+        colored.Color = jobTag.Color;
+        if (JobRoleData.RoleOf(jobId) is { } role)
+            colored.Description = string.Format(GivenWhileRoleFormat, tag.Description, JobRoleData.NameOf(role)).Trim();
+
+        return colored;
     }
 
     private static IEnumerable<Tag> VisibleMarkers(IReadOnlyList<uint> markerIds) =>

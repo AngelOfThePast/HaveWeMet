@@ -345,6 +345,56 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public List<(int Id, int PlayerId, uint TerritoryId, bool IsHuntTrain, List<uint> MarkerIds)> GetRuns(List<int> playerIds)
+    {
+        if (playerIds.Count == 0)
+            return [];
+
+        try
+        {
+            const string sql = @"SELECT player_encounters.id AS Id, player_encounters.player_id AS PlayerId, encounters.territory_type_id AS TerritoryId, encounters.hunt_train AS HuntTrain, player_encounters.marker_ids AS MarkerIds
+                                 FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
+                                 WHERE player_encounters.player_id IN @player_ids";
+            return Connection.Query<RunRow>(sql, new { player_ids = playerIds })
+                .Select(row => (row.Id, row.PlayerId, (uint)row.TerritoryId, row.HuntTrain != 0, IdListFormat.Parse(row.MarkerIds)))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get the runs of players.");
+            return [];
+        }
+    }
+
+    public void SetMarkers(IReadOnlyDictionary<int, List<uint>> markerIdsById)
+    {
+        using var transaction = Connection.BeginTransaction();
+        try
+        {
+            const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
+            Connection.Execute(sql, markerIdsById.Select(entry => new { id = entry.Key, marker_ids = IdListFormat.Join(entry.Value) }), transaction);
+            transaction.Commit();
+        }
+        catch (Exception ex)
+        {
+            transaction.Rollback();
+            Plugin.PluginLog.Error(ex, "Failed to set markers on several player encounters.");
+        }
+    }
+
+    private sealed class RunRow
+    {
+        public int Id { get; set; }
+
+        public int PlayerId { get; set; }
+
+        public long TerritoryId { get; set; }
+
+        public int HuntTrain { get; set; }
+
+        public string MarkerIds { get; set; } = string.Empty;
+    }
+
     private sealed class MarkerRow
     {
         public int PlayerId { get; set; }

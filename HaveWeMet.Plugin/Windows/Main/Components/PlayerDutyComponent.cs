@@ -53,6 +53,9 @@ public class PlayerDutyComponent : ViewComponent
     private const string MapHeading = "Map";
     private const string HuntHeading = "Hunt";
     private const string MedalsHeading = "Medals";
+    private const string MarkersHeading = "Markers";
+    private const string TotalMedalsHeading = "Total Medals";
+    private const string TotalMarkersHeading = "Total Markers";
     private const string LastPlayedHeading = "Last Played";
     private const string DrawsLabel = "Draws";
     private const string PlacementSeparator = "   |   ";
@@ -433,20 +436,30 @@ public class PlayerDutyComponent : ViewComponent
     private void DrawEncounters(PlayerView player, List<PlayerEncounterView> encounters)
     {
         var layout = LayOut(OpenedRowColumns(), encounters);
-        if (OpenedDuty is { Mode: not null } duty && MedalToggle.IsAvailable(duty.TerritoryId))
-            layout = layout with { MedalsX = MedalsX(layout, encounters) };
+        if (ShowsMedals || encounters.Any(HasVisibleMarkers))
+            layout = layout with { MarkersX = MarkersX(layout, encounters) };
 
-        if (layout.MedalsX is { } medalsX)
-            DrawHeadings(layout, (layout.EndX, Language.Job), (medalsX, MedalsHeading));
+        if (layout.MarkersX is { } markersX)
+            DrawHeadings(layout, (layout.EndX, Language.Job), (markersX, ShowsMedals ? MedalsHeading : MarkersHeading));
         else
             DrawHeadings(layout, (layout.EndX, Language.Job));
         DrawEncounterRows(player, encounters, layout);
     }
 
-    private static float MedalsX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters)
+    private bool ShowsMedals => OpenedDuty is { Mode: not null } duty && MedalToggle.IsAvailable(duty.TerritoryId);
+
+    private static IReadOnlyList<uint> VisibleMarkerIds(PlayerEncounterView encounter) => MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
+
+    private static bool HasVisibleMarkers(PlayerEncounterView encounter) => DefaultTagLabel.HasVisibleMarkers(VisibleMarkerIds(encounter));
+
+    private float MarkersX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters) =>
+        layout.EndX + encounters.Select(JobCellWidth).Append(PanelText.HeadingWidth(Language.Job)).Max() + (RowColumnGap * ImGuiHelpers.GlobalScale);
+
+    private float JobCellWidth(PlayerEncounterView encounter)
     {
-        var jobsWidth = encounters.Select(encounter => DefaultTagLabel.JobsWidth(encounter.AllJobIds)).Append(PanelText.HeadingWidth(Language.Job)).Max();
-        return layout.EndX + jobsWidth + (RowColumnGap * ImGuiHelpers.GlobalScale);
+        var floorWidth = encounter.FloorReached is { } floor ? ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(string.Format(FloorFormat, floor)) : 0f;
+        var clearedWidth = OpenedDutyShowsClears && encounter.Cleared ? ClearedMark.WidthInPillRow(OpenedTerritoryId) : 0f;
+        return DefaultTagLabel.JobsWidth(encounter.AllJobIds) + floorWidth + clearedWidth;
     }
 
     private void DrawMapRows(List<PlayerEncounterView> encounters)
@@ -501,6 +514,33 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawTotals(List<PlayerEncounterView> encounters)
     {
+        var start = ImGui.GetCursorPos();
+        var markersBottom = DrawMarkerTotals(encounters);
+        ImGui.SetCursorPos(start);
+        DrawCounts(encounters);
+        if (ImGui.GetCursorPosY() >= markersBottom)
+            return;
+
+        ImGui.SetCursorPosY(markersBottom);
+        ImGui.Dummy(Vector2.Zero);
+    }
+
+    private float DrawMarkerTotals(List<PlayerEncounterView> encounters)
+    {
+        var start = ImGui.GetCursorPos();
+        var bottom = start.Y;
+        if (ShowsMedals && MedalTotals(encounters) is { Count: > 0 } medals)
+            bottom = MarkerCounts.DrawRightAligned(TotalMedalsHeading, medals);
+
+        if (MarkerTotals(encounters) is not { Count: > 0 } markers)
+            return bottom;
+
+        ImGui.SetCursorPos(start with { Y = bottom });
+        return MarkerCounts.DrawRightAligned(TotalMarkersHeading, markers);
+    }
+
+    private void DrawCounts(List<PlayerEncounterView> encounters)
+    {
         if (OpenedDuty?.Mode is { } mode)
         {
             DrawPvpTotals(mode, encounters);
@@ -517,28 +557,36 @@ public class PlayerDutyComponent : ViewComponent
     {
         var settings = PvpSettings.For(mode);
         var results = encounters.Select(encounter => encounter.Pvp).OfType<PvpMatchResult>().ToList();
-        var start = ImGui.GetCursorPos();
-        var medals = MedalTotals(encounters).ToList();
-        var medalsBottom = medals.Count > 0 && MedalToggle.IsAvailable(encounters[0].TerritoryTypeId) ? MedalCounts.DrawRightAligned(medals) : start.Y;
-        ImGui.SetCursorPos(start);
         PanelText.LabelValue(MatchesPlayedLabel, encounters.Count.ToString());
         if (settings.ShowMatchResult)
             PanelText.LabelValue(PlacementsLabel, PlacementText(mode, results));
 
         if (settings.ShowKda)
             DrawAverageKda(results);
-
-        if (ImGui.GetCursorPosY() < medalsBottom)
-        {
-            ImGui.SetCursorPosY(medalsBottom);
-            ImGui.Dummy(Vector2.Zero);
-        }
     }
 
-    private static IEnumerable<(uint MarkerId, int Count)> MedalTotals(List<PlayerEncounterView> encounters) =>
+    private static List<MarkerCount> MedalTotals(List<PlayerEncounterView> encounters) =>
         PvpMarkers.Medals
-            .Select(medal => ((uint)medal, encounters.Count(encounter => encounter.MarkerIds.Contains((uint)medal))))
-            .Where(total => total.Item2 > 0);
+            .Select(medal => new MarkerCount((uint)medal, encounters.Count(encounter => encounter.MarkerIds.Contains((uint)medal))))
+            .Where(total => total.Count > 0 && IsShown(total.MarkerId))
+            .ToList();
+
+    private static List<MarkerCount> MarkerTotals(List<PlayerEncounterView> encounters) =>
+        encounters
+            .SelectMany(encounter => encounter.MarkerIds.Distinct().Select(markerId => (MarkerId: markerId, JobId: StarJob(encounter, markerId))))
+            .Where(given => !PvpMarkers.IsMedal(given.MarkerId) && IsShown(given.MarkerId))
+            .GroupBy(given => (given.MarkerId, Role: JobRoleData.RoleOf(given.JobId)))
+            .OrderByDescending(group => group.Key.MarkerId == GoatMarks.MarkerId)
+            .ThenByDescending(group => group.Count())
+            .ThenBy(group => group.Key.MarkerId)
+            .ThenBy(group => group.Key.Role)
+            .Select(group => new MarkerCount(group.Key.MarkerId, group.Key.MarkerId == GoatMarks.MarkerId ? null : group.Count(), group.First().JobId))
+            .ToList();
+
+    private static bool IsShown(uint markerId) => DefaultTagLabel.HasVisibleMarkers([markerId]);
+
+    private static uint StarJob(PlayerEncounterView encounter, uint markerId) =>
+        markerId == (uint)EncounterMarker.StarPlayer ? encounter.AllJobIds[^1] : 0;
 
     private static string PlacementText(PvpMode mode, List<PvpMatchResult> results)
     {
@@ -630,16 +678,16 @@ public class PlayerDutyComponent : ViewComponent
         if (OpenedDutyShowsClears && encounter.Cleared)
             ClearedMark.DrawInPillRow(OpenedTerritoryId);
 
-        var markerIds = MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
+        var markerIds = VisibleMarkerIds(encounter);
         if (!DefaultTagLabel.HasVisibleMarkers(markerIds))
             return;
 
-        if (layout.MedalsX is { } medalsX)
-            MoveTo(left, medalsX, false);
+        if (layout.MarkersX is { } markersX)
+            MoveTo(left, markersX, false);
         else
             ImGui.SameLine();
 
-        DefaultTagLabel.Markers(markerIds);
+        DefaultTagLabel.Markers(markerIds, encounter.AllJobIds);
     }
 
     private void OpenRow(PlayerEncounterView encounter)

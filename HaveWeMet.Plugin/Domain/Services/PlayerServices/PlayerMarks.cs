@@ -14,6 +14,10 @@ public static class PlayerMarks
     private const long LifetimeMs = 30000;
     private static readonly uint[] MarkersSetByHand =
     [
+        (uint)EncounterMarker.Goat,
+        (uint)EncounterMarker.StarPlayer,
+        (uint)EncounterMarker.CalloutKing,
+        (uint)EncounterMarker.CalloutQueen,
         (uint)EncounterMarker.FirstTimeClear,
         (uint)EncounterMarker.Toxic,
         (uint)EncounterMarker.RaidLead,

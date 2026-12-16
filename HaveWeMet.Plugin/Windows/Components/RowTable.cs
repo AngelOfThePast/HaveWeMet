@@ -12,7 +12,7 @@ public static class RowTable
 
     public readonly record struct PlacedColumn<T>(RowColumn<T> Column, float X, float Width);
 
-    public readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX, float? MedalsX = null);
+    public readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX, float? MarkersX = null);
 
     public const float RowColumnGap = 24f;
 

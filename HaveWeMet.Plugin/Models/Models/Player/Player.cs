@@ -148,6 +148,8 @@ public class Player : IComparable<Player>, IEquatable<Player>
         return string.Empty;
     }
 
+    public bool IsFemale => Customize is { Length: > (int)CustomizeIndex.Gender } customize && customize[(int)CustomizeIndex.Gender] == 1;
+
     public string GenderName()
     {
         var customizeArr = Customize;

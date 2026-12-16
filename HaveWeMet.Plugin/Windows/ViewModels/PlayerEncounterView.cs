@@ -29,7 +29,7 @@ public class PlayerEncounterView
 
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 
-    public IReadOnlyList<uint> MarkerIds { get; init; } = [];
+    public IReadOnlyList<uint> MarkerIds { get; set; } = [];
 
     public int? FloorReached { get; init; }
 

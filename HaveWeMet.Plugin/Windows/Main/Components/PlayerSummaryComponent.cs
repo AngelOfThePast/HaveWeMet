@@ -163,7 +163,7 @@ public class PlayerSummaryComponent : ViewComponent
             if (DefaultTagLabel.HasVisibleMarkers(run.MarkerIds))
             {
                 ImGui.SameLine();
-                DefaultTagLabel.Markers(run.MarkerIds);
+                DefaultTagLabel.Markers(run.MarkerIds, run.AllJobIds);
             }
         }
 

@@ -167,7 +167,7 @@ public static class ParticipantList
         PanelText.Heading(participant.Team.HasValue ? MedalsHeading : MarkersHeading);
         ImGui.SameLine(0f, MarkerLabelGap * ImGuiHelpers.GlobalScale);
         ImGui.SetCursorPosY(top);
-        DefaultTagLabel.Markers(participant.MarkerIds);
+        DefaultTagLabel.Markers(participant.MarkerIds, participant.JobIds);
         ScrollCanvas.RequireLastItem();
     }
 

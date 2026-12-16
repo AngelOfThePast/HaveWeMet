@@ -547,6 +547,12 @@ public class MainPresenter : IMainPresenter
         LoadPlayer(player);
     }
 
+    public void RefreshSelectedPlayer(int playerId)
+    {
+        if (SelectedPlayerId == playerId && ServiceContext.PlayerDataService.GetPlayer(playerId) is { } player)
+            Task.Run(() => LoadPlayer(player));
+    }
+
     private static void InvalidateCacheIfStale(IDictionary cache, ref long lastUpdated, ref bool isStale)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

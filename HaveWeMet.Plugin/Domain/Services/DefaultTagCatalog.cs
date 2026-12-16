@@ -41,6 +41,7 @@ public static class DefaultTagCatalog
     private const string FieldOpRaidName = "Field op raid";
     private const string NotoriousMonsterName = "Notorious monster";
     private const string CrucibleName = "Crucible of the Unbroken";
+    private const string CalloutDescription = "This person calls people out on mechanics, whether justified or not.";
 
     private static readonly Dictionary<uint, string> DutyTypeNames = new()
     {
@@ -196,6 +197,10 @@ public static class DefaultTagCatalog
         EncounterMarker.LeftEarly => MarkerTag(marker, "Left early", "Left before the duty was completed.", FontAwesomeIcon.DoorOpen, LeftEarlyColor),
         EncounterMarker.FirstTimeClear => MarkerTag(marker, "First Time Clear", "Cleared this duty for the first time in this run.", FontAwesomeIcon.Trophy, RunClearedColor),
         EncounterMarker.Toxic => MarkerTag(marker, "Toxic", "Was toxic in this run.", FontAwesomeIcon.Biohazard, ToxicColor),
+        EncounterMarker.StarPlayer => MarkerTag(marker, "Star Player", "Stood out in this run.", FontAwesomeIcon.Star, MatchAwardColor),
+        EncounterMarker.CalloutKing => MarkerTag(marker, "Callout King", CalloutDescription, FontAwesomeIcon.ChessKing, LegendColor),
+        EncounterMarker.CalloutQueen => MarkerTag(marker, "Callout Queen", CalloutDescription, FontAwesomeIcon.ChessQueen, LegendColor),
+        EncounterMarker.Goat => MarkerTag(marker, "The G.O.A.T.", "Awarded to a person who you think is one of The Greatest of All Time in this duty.", FontAwesomeIcon.Medal, MatchAwardColor),
         EncounterMarker.FirstToLeave => MarkerTag(marker, "First to leave", "First to leave a duty that was never completed.", FontAwesomeIcon.SignOutAlt, FirstToLeaveColor),
         EncounterMarker.FloorWipe => MarkerTag(marker, "Floor wipe", "The party wiped on this floor set.", FontAwesomeIcon.Skull, FloorWipeColor),
         EncounterMarker.RunOngoing => MarkerTag(marker, "Ongoing", "This deep dungeon run can still be continued.", FontAwesomeIcon.HourglassHalf, RunOngoingColor),
