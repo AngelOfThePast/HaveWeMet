@@ -60,7 +60,6 @@ public static class PlayerViewMapper
             AddCharacterEncounters(player, playerView);
             AddCharacterRaids(playerView);
             playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes, player.ContentId));
-            playerView.PlayedWith = EncounterService.GetMostPlayedWith(player.ContentId);
         }
         else
         {

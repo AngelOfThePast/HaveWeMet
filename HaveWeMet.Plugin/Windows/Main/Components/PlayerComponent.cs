@@ -19,7 +19,7 @@ public class PlayerComponent
     private const float SettingsSpacing = 3f;
     private const string RestoreLabel = "Restore Player Defaults";
     private const string RestoreTooltip = "Removes this player's custom settings so they use their group and default settings again.";
-    private const int PlayersTabIndex = 0;
+    private const int FirstTabIndex = 0;
     private const int HighEndTabIndex = 1;
     private const int RegularTabIndex = 2;
     private const int OverworldTabIndex = 3;
@@ -33,7 +33,6 @@ public class PlayerComponent
     private readonly PlayerDutyComponent RegularDutyComponent;
     private readonly PlayerDutyComponent OverworldComponent;
     private readonly PlayerActionComponent PlayerActionComponent;
-    private readonly PlayerPlayedWithComponent PlayedWithComponent;
     public EncounterPageComponent EncounterPage { get; }
     public SessionPageComponent SessionPage { get; }
     public PillTabs PlayerTabs { get; } = new("PlayerPanelTabs");
@@ -51,10 +50,9 @@ public class PlayerComponent
         RegularDutyComponent = new PlayerDutyComponent(presenter, LocationType.Content);
         OverworldComponent = new PlayerDutyComponent(presenter, LocationType.Overworld);
         PlayerActionComponent = new PlayerActionComponent(presenter);
-        PlayedWithComponent = new PlayerPlayedWithComponent(presenter);
     }
 
-    public void RequestPlayersTab() => PlayerTabs.Select(PlayersTabIndex);
+    public void ShowFirstTab() => PlayerTabs.Select(FirstTabIndex);
 
     public void Draw()
     {
@@ -106,9 +104,7 @@ public class PlayerComponent
             new("Regular Duties", RegularDutyComponent.Draw),
         ];
 
-        if (player.IsYourCharacter)
-            tabs.Add(new PillTab(Language.Players, PlayedWithComponent.Draw));
-        else
+        if (!player.IsYourCharacter)
             tabs.Add(new PillTab(Language.Overworld, OverworldComponent.Draw));
 
         tabs.Add(new PillTab(Language.Notes, PlayerNotesComponent.Draw));

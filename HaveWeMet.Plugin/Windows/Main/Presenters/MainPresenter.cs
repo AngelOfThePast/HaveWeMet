@@ -24,6 +24,7 @@ public class MainPresenter : IMainPresenter
     private readonly Dictionary<int, List<Player>> PlayerCache = new();
     private readonly Dictionary<string, int> PlayerCountCache = new();
     private PlayerView? SelectedPlayer;
+    private int SelectedPlayerId;
     private bool IsPlayerStillLoading;
     private PlayerComponent PlayerComponent = null!;
     private AddPlayerComponent AddPlayerComponent = null!;
@@ -57,6 +58,7 @@ public class MainPresenter : IMainPresenter
     public void ClosePlayer()
     {
         SelectedPlayer = null;
+        SelectedPlayerId = 0;
         IsPlayerStillLoading = false;
         IsEncounterFromPlayer = false;
         IsPlayerFromEncounter = false;
@@ -352,9 +354,9 @@ public class MainPresenter : IMainPresenter
 
     private void ShowEncounter(int encounterId)
     {
-        SelectedEncounterId = encounterId;
         LastEncounterMode = ListModeForEncounter(encounterId);
         SetListMode(LastEncounterMode);
+        SelectedEncounterId = encounterId;
         PlayerComponent.EncounterPage.Open(encounterId);
         ShowPanel(PanelType.Encounter);
     }
@@ -407,15 +409,26 @@ public class MainPresenter : IMainPresenter
         if (Config.PanelType == PanelType.Settings)
             return;
 
-        if (CurrentOpenItem() is { } item)
-            OpenItems[Config.MainListMode] = item;
-        else
+        if (CurrentOpenItem() is not { } item)
             OpenItems.Remove(Config.MainListMode);
+        else if (BelongsTo(item, Config.MainListMode))
+            OpenItems[Config.MainListMode] = item;
+    }
+
+    private static bool BelongsTo(OpenItem item, MainListMode mode)
+    {
+        if (item.SessionStarted != 0)
+            return mode == MainListMode.Overworld;
+
+        if (item.EncounterId != 0)
+            return ListModeForEncounter(item.EncounterId) == mode;
+
+        return ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player && ListModeFor(player.IsYourCharacter) == mode;
     }
 
     private OpenItem? CurrentOpenItem() => Config.PanelType switch
     {
-        PanelType.Player when SelectedPlayer != null => ItemOn(PlayerComponent.PlayerTabs, playerId: SelectedPlayer.Id),
+        PanelType.Player when SelectedPlayerId != 0 => ItemOn(PlayerComponent.PlayerTabs, playerId: SelectedPlayerId),
         PanelType.Encounter when SelectedEncounterId != 0 => ItemOn(PlayerComponent.EncounterPage.Tabs, encounterId: SelectedEncounterId, openEvent: PlayerComponent.EncounterPage.CurrentEvent),
         PanelType.Session when SelectedSessionStarted != 0 => ItemOn(PlayerComponent.SessionPage.Tabs, sessionStarted: SelectedSessionStarted),
         _ => null,
@@ -426,7 +439,7 @@ public class MainPresenter : IMainPresenter
 
     public void RestoreOpenItem(MainListMode mode)
     {
-        if (!OpenItems.TryGetValue(mode, out var item))
+        if (!OpenItems.TryGetValue(mode, out var item) || !BelongsTo(item, mode))
         {
             HidePanel();
             return;
@@ -461,8 +474,9 @@ public class MainPresenter : IMainPresenter
 
         SetListMode(ListModeFor(player.IsYourCharacter));
         IsPlayerFromEncounter = false;
+        SelectedPlayerId = player.Id;
         SelectedEncounterId = 0;
-        PlayerComponent.RequestPlayersTab();
+        PlayerComponent.ShowFirstTab();
 
         Task.Run(() => LoadPlayer(player));
     }
@@ -557,7 +571,11 @@ public class MainPresenter : IMainPresenter
 
     private void LoadPlayer(Player player)
     {
-        SelectedPlayer = PlayerViewMapper.MapPlayer(player);
+        var loadedPlayer = PlayerViewMapper.MapPlayer(player);
+        if (player.Id != SelectedPlayerId)
+            return;
+
+        SelectedPlayer = loadedPlayer;
         IsPlayerStillLoading = false;
     }
 

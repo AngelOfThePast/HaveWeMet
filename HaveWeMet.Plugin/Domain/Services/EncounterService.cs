@@ -72,19 +72,6 @@ public class EncounterService
             .ToDictionary(group => group.Key, group => group.Sum(row => row.Count));
     }
 
-    public static List<(int PlayerId, int Encounters)> GetMostPlayedWith(ulong contentId)
-    {
-        var raidCounts = RepositoryContext.EncounterEventRepository.GetEventCountsByPlayer(EncounterEventType.FieldOpRaid, contentId);
-        return RepositoryContext.EncounterRepository.GetCharacterPartnerRows(contentId)
-            .Where(row => LocationTypeExtension.IsDutyTerritory((uint)row.territory_type_id))
-            .Select(row => (PlayerId: row.player_id, Count: row.count))
-            .Concat(raidCounts.Select(raid => (PlayerId: raid.Key, Count: raid.Value)))
-            .GroupBy(row => row.PlayerId)
-            .Select(group => (PlayerId: group.Key, Encounters: group.Sum(row => row.Count)))
-            .OrderByDescending(partner => partner.Encounters)
-            .ToList();
-    }
-
     public static List<Encounter> GetEncountersForCharacter(ulong contentId) =>
         RepositoryContext.EncounterRepository.GetEncountersForCharacter(contentId);
 

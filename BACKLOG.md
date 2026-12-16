@@ -2,7 +2,7 @@
 
 Everything left to build, roughly in priority order. Items leave once they're done. Things that are built and only need checking in game are under Needs Testing at the bottom.
 
-Release comes once treasure dungeons (and, if it's ready in time, overworld tracking) are tracked: tracking has to be in place before launch, while display features (like played-with stats) can follow.
+Release comes once treasure dungeons (and, if it's ready in time, overworld tracking) are tracked: tracking has to be in place before launch, while display features can follow.
 
 1. **Treasure dungeons.** No completions for now. They have their own things worth tracking, but not their own tab; what exactly is still to be decided.
 2. **Rival Wings checks.** Damage to PCs vs Other is assumed from the label order; confirm it against a results screen. A draw is saved as winner 0; check it if one happens.
@@ -26,23 +26,15 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
      - **/say and tells:** a setting if added. Tells only count when the sender is in your zone and within range. Leaning towards saving that you talked, never the text.
      - **Targeting:** not sold yet. If added, a setting that only counts people you examine.
      - **The "know" setting:** whether to narrow it (lists, notes, tags).
-4. **Played-with stats on character pages.** Grow the Players tab's top list into the stats page for who you play with most on each character.
-   - Columns worth having: runs together, completions together, high-end runs, time spent together, last run together, and the jobs they played with you. Sort by any of them.
-   - Filters: High End or Regular, duty type, a single duty, and a time range.
-   - Opening a row shows the duties you ran together on this character, without leaving the page, plus a way through to the player.
-   - An all-characters view next to the per-character one.
-   - Hide or label deleted players instead of showing "Player 123".
-   - Refresh while the page is open, not only when it reloads.
-   - Decide whether "Show top" stays a picker, becomes a number input, or turns into a scrolling list of everyone.
-5. **Faster, leaner player loading.** A refactor once the features are done. The player cache holds more than it needs, and anything stale is fixed by reloading every player (`PlayerDataService.RefreshAllPlayers`).
+4. **Faster, leaner player loading.** A refactor once the features are done. The player cache holds more than it needs, and anything stale is fixed by reloading every player (`PlayerDataService.RefreshAllPlayers`).
    - Keep only what lists, filters and nameplates need in the cache: id, name, world, last seen, group, tag ids.
    - Players hold tag ids, not full `Tag` copies, so renaming, recolouring or hiding a tag needs no player reload.
    - Deleting a tag removes its id from cached players.
    - Everything else (encounters, history, notes) loads when a player is opened.
    - Remove the full reloads from tag, group and player-default saves once nothing depends on them.
    - `player_tags` has no cascading foreign keys, so every delete path must clear its links explicitly.
-6. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back.
-7. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks go with their S ranks); see HUNT_PORTRAITS.md. Mention AI-made art in the AI disclosure. Left:
+5. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back.
+6. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks go with their S ranks); see HUNT_PORTRAITS.md. Mention AI-made art in the AI disclosure. Left:
    - ARR A ranks, ARR S ranks
    - HW A ranks, HW S ranks
    - SB A ranks, SB S ranks

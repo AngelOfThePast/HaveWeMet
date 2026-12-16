@@ -170,26 +170,6 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
-    public Dictionary<int, int> GetEventCountsByPlayer(EncounterEventType type, ulong contentId)
-    {
-        const string sql = @"
-            SELECT encounter_event_players.player_id, COUNT(*)
-            FROM encounter_event_players
-            JOIN encounter_events ON encounter_events.id = encounter_event_players.event_id
-            JOIN encounters ON encounters.id = encounter_events.encounter_id
-            WHERE encounter_events.event_type = @event_type AND encounters.your_content_id = @content_id
-            GROUP BY encounter_event_players.player_id";
-        try
-        {
-            return Connection.Query<(int PlayerId, int Count)>(sql, new { event_type = (int)type, content_id = (long)contentId }).ToDictionary(row => row.PlayerId, row => row.Count);
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to count {type} events by player for character {contentId}.");
-            return [];
-        }
-    }
-
     public List<EventJobs<int>> GetPlayerJobsInEvents(IReadOnlyCollection<EncounterEventType> types, int? playerId = null)
     {
         const string sql = @"
