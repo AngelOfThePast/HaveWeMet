@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using HaveWeMet.Data;
 using HaveWeMet.Domain.Common;
 using HaveWeMet.Extensions;
+using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
@@ -25,6 +26,7 @@ public class PlayerProcessService
     private readonly HashSet<(int PlayerEncounterId, JobPair Pair)> RecordedJobPairs = [];
     private readonly HashSet<int> PartiedPlayerEncounterIds = [];
     private bool WereYouDead;
+    private int LastEncounterId;
 
     private readonly record struct YouThisFrame(ulong ContentId, uint JobId, bool IsDead, uint? PhantomJobId, uint[] StatusIds);
     public event Action<Player, PlayerListFilter>? OnPlayerSelected;
@@ -140,6 +142,7 @@ public class PlayerProcessService
             ServiceContext.EncounterService.RecordYourJob(you.JobId);
             ServiceContext.EncounterService.RecordPartyFinder(partyFinder);
             RecordYourDeath(you.IsDead);
+            RemovePlayersFromLastEncounter();
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             RecordDeaths(currentPlayers, objectPlayers);
             RecordJobChanges(currentPlayers, objectPlayers);
@@ -250,6 +253,19 @@ public class PlayerProcessService
         ServiceContext.EncounterService.RecordYourJobPair(pair);
         ServiceContext.FieldOpService.RecordYourJobPair(pair);
     }
+
+    private void RemovePlayersFromLastEncounter()
+    {
+        if (ServiceContext.EncounterService.GetCurrentEncounter() is not { } encounter || encounter.Id == LastEncounterId)
+            return;
+
+        LastEncounterId = encounter.Id;
+        foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(player => !IsOpenIn(player, encounter.Id)).ToList())
+            SafeAction.Run(() => RemoveCurrentPlayer(player), $"Failed to remove player {player.Id} from the last encounter.");
+    }
+
+    private static bool IsOpenIn(Player player, int encounterId) =>
+        RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, encounterId) is { } playerEncounter && playerEncounter.Id == player.OpenPlayerEncounterId;
 
     private void RemovePlayersWhoLeft(List<Player> currentPlayers, List<PlayerData> objectPlayers)
     {
