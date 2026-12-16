@@ -10,22 +10,18 @@ public static class OverworldAdmission
     public static List<PlayerData> Admit(List<PlayerData> players, VisitFrame? visit, SocialCircle? circle)
     {
         if (visit == null)
-            return players;
+            return IsLeavingZone ? [] : players;
 
         var config = ServiceContext.ConfigService.GetConfig();
         if (!config.TrackPassersby)
             return [];
 
-        var mode = config.OverworldEncounters;
-        var admitted = mode switch
-        {
-            OverworldEncounters.All => players,
-            OverworldEncounters.KnownPlayers => players.Where(player => IsInCircle(player, circle) || IsKnown(player)).ToList(),
-            OverworldEncounters.SocialLists => players.Where(player => IsInCircle(player, circle)).ToList(),
-            _ => [],
-        };
+        var savesKnownPlayers = config.OverworldEncounters == OverworldEncounters.KnownPlayers;
+        var admitted = players.Where(player => IsInCircle(player, circle) || (savesKnownPlayers && IsKnown(player))).ToList();
         return OverworldProximity.Near(admitted, visit);
     }
+
+    private static bool IsLeavingZone => ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
 
     private static bool IsInCircle(PlayerData player, SocialCircle? circle) => circle?.Includes(player) == true;
 

@@ -72,7 +72,7 @@ public class PluginConfig : IPluginConfig
 
     public OverworldSeenMode OverworldSeenMode { get; set; } = OverworldSeenMode.None;
 
-    public int OverworldProximity { get; set; }
+    public int OverworldProximity { get; set; } = 1;
 
     public OverworldEncounters OverworldEncounters { get; set; } = OverworldEncounters.KnownPlayers;
 
@@ -84,7 +84,7 @@ public class PluginConfig : IPluginConfig
 
     public List<int> FateDefaultGroupIds { get; set; } = [];
 
-    public OverworldZones OverworldZones { get; set; } = OverworldZones.AllZones;
+    public OverworldAreas OverworldAreas { get; set; } = OverworldAreas.All;
 
     public bool SaveEmptyZones { get; set; }
 
@@ -168,8 +168,6 @@ public class PluginConfig : IPluginConfig
 
 
     public bool TrackPassersby { get; set; }
-
-    public bool HideOverworldWarning { get; set; }
 
 
     public TrackingLocationConfig Content { get; set; } = new()
