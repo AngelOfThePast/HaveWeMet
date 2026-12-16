@@ -152,7 +152,7 @@ public class EncounterService
                 PendingVisitLocation = null;
                 StartVisit(frame.Place);
             }
-            else if (CurrentVisitPlace is { } place && place != frame.Place && CurrentEncounter != null)
+            else if (CurrentVisitPlace is { } place && CurrentEncounter is { } visit && (place != frame.Place || HasTrackingChanged(visit, place)))
             {
                 EndCurrentEncounter();
                 StartVisit(frame.Place);
@@ -231,15 +231,17 @@ public class EncounterService
     private static bool IsWithinResumeWindow(Encounter encounter) =>
         encounter.Ended != 0 && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter.Ended <= ResumeWindowMilliseconds;
 
+    private static bool HasTrackingChanged(Encounter visit, VisitPlace place) => visit.SaveEncounter != SavesVisit(place);
+
     private static bool SavesVisit(VisitPlace place)
     {
         var config = ServiceContext.ConfigService.GetConfig();
-        if (!config.TrackPassersby || config.OverworldEncounters == OverworldEncounters.None)
+        if (!config.TrackPassersby)
             return false;
-        return config.OverworldZones switch
+        return config.OverworldAreas switch
         {
-            OverworldZones.HousingWardsOnly => place.Ward != null,
-            OverworldZones.AllButCities => !ZoneVisitPlaces.IsCity(place.TerritoryId),
+            OverworldAreas.Residences => place.Ward != null,
+            OverworldAreas.Cities => place.Ward != null || ZoneVisitPlaces.IsCity(place.TerritoryId),
             _ => true,
         };
     }

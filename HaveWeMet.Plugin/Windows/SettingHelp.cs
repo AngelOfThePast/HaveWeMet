@@ -12,8 +12,6 @@ public static class SettingHelp
             return "Saves the people you pass in the overworld outside hunts and FATEs, and the zone visits they were met in. Off by default, because it gets noisy fast.";
         if (label == SaveEmptyZonesLabel)
             return "Keeps zone visits where nobody was saved. Off by default, so a visit with no passersby is deleted when you leave it.";
-        if (label == HideOverworldWarningLabel)
-            return "Hides the passerby warning at the top of this tab.";
         if (label == PartyFinderButtonLabel)
             return "Shows a \"Have we met?\" button on Party Finder listings that lists the players in that party.";
         if (label == Language.AddPlayers)
@@ -157,19 +155,16 @@ public static class SettingHelp
     public const string ShowInEncountersLabel = "Show in Encounters";
     public const string ShowFatesInEncountersHelp = "List FATEs in the Encounters list. FATEs aren't saved yet, this is coming later.";
     public const string FateEncountersHelp = "Who FATEs save. None: FATEs aren't tracked. Party: only people in your party. Known Players: your party and people you've met before. All: everyone at the FATE. FATEs aren't saved yet, this is coming later.";
-    public const string OverworldZonesLabel = "Zones";
-    public const string OverworldZonesHelp = "Where passersby are saved. All Zones: everywhere. All but Cities: everywhere except cities and their inns, where most people idle. Housing wards only: only housing wards and the houses in them, for people who mainly want RP events.";
+    public const string OverworldAreasLabel = "Areas";
+    public const string OverworldAreasHelp = "Where passersby are saved. Residences: housing wards and the houses in them. Cities: residences, plus cities and their inns. All: everywhere.";
     public const string HuntEncountersHelp = "Who hunts save. None: only the hunt itself. Party: only people in your party. Known Players: your party and people you've met before. All: everyone at the hunt. Conductors are always saved on trains.";
     public const string TrackHuntsHelp = "A Trains: saves each hunt train you ride as an encounter, with its conductors, its route and everyone at four or more of its marks. S Ranks: saves each S rank you fight as its own event with everyone around it, even during a train. Hunts are saved even when passersby aren't.";
     public const string TrackPassersbyLabel = "Track Passersby";
-    public const string HideOverworldWarningLabel = "Hide overworld warning";
     public const string SaveEmptyZonesLabel = "Save empty zones";
     public const string OverworldEncountersLabel = "Encounters";
-    public const string OverworldEncountersHelp = "Who gets saved when you meet them in the overworld. Social Lists: your friends and free company mates. Known Players: those, plus anyone you have already met. All: everyone who comes close enough.";
-    public const string OverworldCitiesLabel = "Save cities";
-    public const string OverworldCitiesHelp = "Saves visits and players in cities and their inns. Cities are where most people idle, so this is off by default.";
+    public const string OverworldEncountersHelp = "Who gets saved when you meet them in the overworld. Social Lists: your friends and free company mates. Known Players: those, plus anyone you have already met.";
     public const string OverworldProximityLabel = "Meeting distance";
-    public const string OverworldProximityHelp = "How close someone has to come to you in the overworld before they count as met. Unbounded counts everyone the game shows you.";
+    public const string OverworldProximityHelp = "How close someone has to come to you in the overworld before they count as met.";
     public const string OverworldSeenModeLabel = "Counts towards Times Seen";
     public const string OverworldSeenModeHelp = "None: overworld meetings don't change Times Seen. Separate: they get their own Seen in the overworld count. Combined: they are added to Times Seen. Both: added to Times Seen and also shown on their own.";
 }
