@@ -28,7 +28,7 @@ public static class Passersby
         foreach (var batch in Batches(playerIds))
             RepositoryContext.PlayerRepository.DeletePlayersWithRelations(batch);
 
-        RepositoryContext.PlayerRepository.ClearOverworldSeenCounts();
+        RepositoryContext.PlayerRepository.ResetOverworldSeenCounts();
         RepositoryContext.RunMaintenanceChecks(true);
         ServiceContext.PlayerDataService.RefreshAllPlayers();
         Plugin.PluginLog.Information($"[Visits] Deleted {visitIds.Count} zone visits and {playerIds.Count} passersby.");

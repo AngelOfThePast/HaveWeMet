@@ -13,7 +13,7 @@ public static class SettingHelp
         if (label == GroupInteractionsLabel)
             return "When you share emotes with two people and they also share one with each other, their interactions are merged into one. Off: everyone gets their own interaction.";
         if (label == SaveEmotesLabel)
-            return "Saves emotes other players aim at you, and the ones you aim at them. Anyone you share an emote with is saved, even a stranger or someone out of meeting distance, as long as the area is saved.";
+            return "Saves emotes other players aim at you, and the ones you aim at them. Anyone you share an emote with is saved, even a stranger. Works anywhere in the overworld, with or without Track Passersby.";
         if (label == SaveEmptyZonesLabel)
             return "Keeps zone visits where nobody was saved. Off by default, so a visit with no passersby is deleted when you leave it.";
         if (label == PartyFinderButtonLabel)

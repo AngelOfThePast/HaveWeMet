@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HaveWeMet.Data;
+using HaveWeMet.Domain.Common;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Main.Components;
@@ -23,13 +25,13 @@ public static class Interactions
         }
     }
 
-    public static void Save(EmoteFrame emotes)
+    public static void Save(EmoteFrame emotes, ulong yourContentId)
     {
-        if (ServiceContext.EncounterService.GetCurrentEncounter() is not { IsZoneVisit: true, SaveEncounter: true } visit)
+        if (CurrentVisit() is not { } visit)
             return;
 
         foreach (var emote in emotes.WithYou)
-            SafeAction.Run(() => Save(emote, visit), "Failed to save an emote.");
+            SafeAction.Run(() => Save(emote, visit, yourContentId), "Failed to save an emote.");
 
         if (!ServiceContext.ConfigService.GetConfig().GroupInteractions)
             return;
@@ -44,12 +46,23 @@ public static class Interactions
     public static Dictionary<int, string> NamesByEncounter() =>
         RepositoryContext.InteractionRepository.GetPlayerIdsByEncounter().ToDictionary(pair => pair.Key, pair => JoinNames(pair.Value));
 
-    private static void Save(SeenEmote emote, Encounter visit)
-    {
-        if (ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) is not { } player)
-            return;
+    public static bool IsOpenWith(Player player) => CurrentVisit() is { } visit && IsOpenWith(player, visit);
 
-        var encounterId = RepositoryContext.InteractionRepository.SaveEmote(visit, OpenSince(visit), player.Id, emote);
+    private static bool IsOpenWith(Player player, Encounter visit) =>
+        RepositoryContext.InteractionRepository.FindOpen(visit, OpenSince(visit), player.Id) != null;
+
+    private static Encounter? CurrentVisit() =>
+        ServiceContext.EncounterService.GetCurrentEncounter() is { } encounter && Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld
+            ? encounter
+            : null;
+
+    private static void Save(SeenEmote emote, Encounter visit, ulong yourContentId)
+    {
+        var player = ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) ?? Create(emote);
+        if (!IsOpenWith(player, visit) && !WasMetAsPasserby(player, visit))
+            CountMeeting(player, emote, visit);
+
+        var encounterId = RepositoryContext.InteractionRepository.SaveEmote(visit, yourContentId, OpenSince(visit), player.Id, emote);
         LoginSessions.Changed();
         Plugin.PluginLog.Information($"[Interactions] Saved emote {emote.EmoteId} {(emote.IsFromYou ? "to" : "from")} player {player.Id} in interaction {encounterId}.");
     }
@@ -94,7 +107,41 @@ public static class Interactions
             ? RepositoryContext.InteractionRepository.FindOpen(visit, OpenSince(visit), player.Id)
             : null;
 
-    private static string JoinNames(List<int> playerIds)
+    private static bool WasMetAsPasserby(Player player, Encounter visit) =>
+        visit.IsZoneVisit && RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, visit.Id) != null;
+
+    private static void CountMeeting(Player player, SeenEmote emote, Encounter visit)
+    {
+        player.OverworldSeenCount += 1;
+        player.LastSeen = emote.At;
+        player.LastTerritoryType = visit.TerritoryTypeId;
+        if (player.FirstSeen == 0)
+            player.FirstSeen = emote.At;
+
+        ServiceContext.PlayerDataService.UpdatePlayer(player);
+    }
+
+    private static Player Create(SeenEmote emote)
+    {
+        var player = new Player
+        {
+            Key = PlayerKeyBuilder.Build(emote.Player.Name, emote.Player.HomeWorld),
+            EntityId = emote.Player.EntityId,
+            ContentId = emote.Player.ContentId,
+            Name = emote.Player.Name,
+            WorldId = emote.Player.HomeWorld,
+            Customize = emote.Player.Customize,
+            FreeCompany = PlayerFCHelper.CheckFreeCompany(emote.Player.CompanyTag, false),
+            Created = emote.At,
+            FirstSeen = emote.At,
+            LastSeen = emote.At,
+        };
+
+        ServiceContext.PlayerDataService.AddPlayer(player);
+        return player;
+    }
+
+    public static string JoinNames(IEnumerable<int> playerIds)
     {
         var names = playerIds.Select(id => ServiceContext.PlayerCacheService.GetPlayer(id)?.Name).OfType<string>().ToList();
         var shown = string.Join(", ", names.Take(NamesShown));

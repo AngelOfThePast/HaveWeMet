@@ -67,7 +67,9 @@ public class HuntTrainRepository : BaseRepository
         {
             const string sql = @"SELECT pe.id AS Id, pe.player_id AS PlayerId FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id
                                  WHERE e.zone_visit = 1 AND e.territory_type_id IN @territory_ids AND pe.player_id IN @player_ids
-                                   AND pe.created >= @started AND pe.created <= @ended AND pe.ended != 0";
+                                   AND pe.created >= @started AND pe.created <= @ended AND pe.ended != 0
+                                   AND NOT EXISTS (SELECT 1 FROM player_encounters shared JOIN encounters met ON met.id = shared.encounter_id
+                                                   WHERE shared.player_id = pe.player_id AND met.interaction = 1 AND met.territory_type_id = e.territory_type_id AND met.created >= e.created AND (e.ended = 0 OR met.created <= e.ended))";
             return playerIds.Chunk(MaxIdsPerQuery)
                 .SelectMany(chunk => Connection.Query<(int Id, int PlayerId)>(sql, new { territory_ids = territoryIds.Select(id => (int)id), player_ids = chunk, started, ended }))
                 .ToList();

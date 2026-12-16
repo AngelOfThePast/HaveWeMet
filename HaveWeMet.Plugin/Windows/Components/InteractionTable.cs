@@ -12,10 +12,13 @@ namespace HaveWeMet.Windows.Components;
 public class InteractionTable(Func<int, List<Interaction>> load)
 {
     private const long ReloadIntervalMs = 1000;
+    private const string SessionTooltip = "Open the session this happened in.";
+    private const string VisitTooltip = "Open the zone visit this happened in.";
     private const string SortComboKey = "###Interaction_Sort";
     private const int SortComboWidth = 160;
     private static readonly string[] SortLabels = ["Oldest first", "Newest first"];
     private const string TimeLabel = "Time";
+    private const string AreaPillId = "###Interaction_Area";
     private const string AreaLabel = "Area";
     private const string ServerLabel = "Server";
     private const string EmoteHeading = "Emote";
@@ -32,6 +35,8 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     public int PlayerCount => Rows.Select(row => row.PlayerId).Distinct().Count();
 
+    public int EncounterCount => Rows.Select(row => row.EncounterId).Distinct().Count();
+
     public bool HasRows(int id)
     {
         if (id != LoadedId || Environment.TickCount64 - LoadedAt >= ReloadIntervalMs)
@@ -44,10 +49,10 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         return Rows.Count > 0;
     }
 
-    public void DrawEncounter(uint? worldId, Action<int> openPlayer)
+    public void DrawEncounter(uint? worldId, Action<int> openPlayer, Action? openSession, Action? openVisit)
     {
-        PanelText.LabelValue(TimeLabel, TimeRange(Rows));
-        PanelText.LabelValue(AreaLabel, ZoneVisitNames.Name(Rows[0].TerritoryId, Rows[0].Ward));
+        DrawTime(openSession);
+        DrawArea(Rows[0], openVisit);
         if (worldId is { } id)
             PanelText.LabelValue(ServerLabel, Sheets.GetWorldNameById(id));
 
@@ -59,20 +64,11 @@ public class InteractionTable(Func<int, List<Interaction>> load)
             openPlayer(clicked.PlayerId);
     }
 
-    public void DrawByEncounter(Action<int> openEncounter)
+    public void DrawEncounterList(bool showsArea, Action<int> openEncounter)
     {
-        Interaction? clicked = null;
         DrawSortCombo();
-        var layout = LayOut(Columns, Rows);
-        foreach (var encounter in InSortOrder(Rows).GroupBy(row => row.EncounterId).Select(group => group.ToList()))
-        {
-            PanelText.SectionBreak();
-            DrawPlace(encounter);
-            clicked = DrawRows(encounter, layout) ?? clicked;
-        }
-
-        if (clicked != null)
-            openEncounter(clicked.EncounterId);
+        PanelText.SectionBreak();
+        InteractionList.Draw(InSortOrder(Rows), showsArea, openEncounter);
     }
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
@@ -90,11 +86,22 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
-    private static void DrawPlace(List<Interaction> encounter)
+    private void DrawTime(Action? openSession)
     {
-        DefaultTagLabel.Area(encounter[0].TerritoryId, ZoneVisitNames.Name(encounter[0].TerritoryId, encounter[0].Ward));
-        ImGui.SameLine();
-        DefaultTagLabel.Text(TimeRange(encounter));
+        if (openSession == null)
+            PanelText.LabelValue(TimeLabel, TimeRange(Rows));
+        else if (PanelText.LinkValue(TimeLabel, TimeRange(Rows), SessionTooltip))
+            openSession();
+    }
+
+    private static void DrawArea(Interaction row, Action? openVisit)
+    {
+        var area = ZoneVisitNames.Name(row.TerritoryId, row.Ward);
+        PanelText.LabelCenteredOn(AreaLabel, DefaultTagLabel.RowHeight);
+        if (openVisit == null)
+            DefaultTagLabel.Area(row.TerritoryId, area);
+        else if (DefaultTagLabel.ClickableArea(AreaPillId, row.TerritoryId, area, VisitTooltip))
+            openVisit();
     }
 
     private static Interaction? DrawRows(List<Interaction> rows, RowLayout<Interaction> layout)

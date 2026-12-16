@@ -181,14 +181,8 @@ public class LocationComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(PassersbyHeading))
         {
-            if (!DrawTrackPassersby())
-                return;
-
-            DrawOverworldEncounters();
-            DrawMeetingDistance();
-            DrawPlaceLimits();
-            DrawSaveEmptyZones();
-            DrawDefaultGroups(trackingLocationConfig, LocationType.Overworld, groupOptions);
+            if (DrawTrackPassersby())
+                DrawPassersbyOptions(trackingLocationConfig, groupOptions);
         }
 
         using (SettingsSection.Begin(InteractionsHeading))
@@ -243,6 +237,15 @@ public class LocationComponent : ConfigViewComponent
         }
 
         return Config.TrackPassersby;
+    }
+
+    private void DrawPassersbyOptions(TrackingLocationConfig trackingLocationConfig, IReadOnlyList<Helper.CheckOption> groupOptions)
+    {
+        DrawOverworldEncounters();
+        DrawMeetingDistance();
+        DrawPlaceLimits();
+        DrawSaveEmptyZones();
+        DrawDefaultGroups(trackingLocationConfig, LocationType.Overworld, groupOptions);
     }
 
     private void DrawInteractions()

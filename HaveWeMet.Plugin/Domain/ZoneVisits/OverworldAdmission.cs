@@ -7,7 +7,7 @@ namespace HaveWeMet.Domain;
 
 public static class OverworldAdmission
 {
-    public static List<PlayerData> Admit(List<PlayerData> players, VisitFrame? visit, SocialCircle? circle, List<SeenEmote> emotes)
+    public static List<PlayerData> Admit(List<PlayerData> players, VisitFrame? visit, SocialCircle? circle)
     {
         if (visit == null)
             return IsLeavingZone ? [] : players;
@@ -18,8 +18,7 @@ public static class OverworldAdmission
 
         var savesKnownPlayers = config.OverworldEncounters == OverworldEncounters.KnownPlayers;
         var admitted = players.Where(player => IsInCircle(player, circle) || (savesKnownPlayers && IsKnown(player))).ToList();
-        var emotedIds = emotes.Select(emote => emote.Player.ContentId).ToHashSet();
-        return OverworldProximity.Near(admitted, visit).UnionBy(players.Where(player => emotedIds.Contains(player.ContentId)), player => player.ContentId).ToList();
+        return OverworldProximity.Near(admitted, visit);
     }
 
     private static bool IsLeavingZone => ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;

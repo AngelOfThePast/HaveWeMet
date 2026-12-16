@@ -181,11 +181,12 @@ public class PlayerRepository : BaseRepository
         }
     }
 
-    public void ClearOverworldSeenCounts()
+    public void ResetOverworldSeenCounts()
     {
         try
         {
-            Connection.Execute("UPDATE players SET overworld_seen_count = 0 WHERE overworld_seen_count <> 0");
+            Connection.Execute(@"UPDATE players SET overworld_seen_count = (SELECT COUNT(*) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND e.interaction = 1)
+                                 WHERE overworld_seen_count <> 0");
         }
         catch (Exception ex)
         {

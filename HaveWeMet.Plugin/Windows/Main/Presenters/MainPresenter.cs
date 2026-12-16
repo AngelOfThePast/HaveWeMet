@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
 using HaveWeMet.Models;
+using HaveWeMet.Windows.Components;
 using HaveWeMet.Windows.Config.Components;
 using HaveWeMet.Windows.Main.Components;
 using HaveWeMet.Windows.Main.Views;
@@ -397,7 +398,7 @@ public class MainPresenter : IMainPresenter
 
     public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
 
-    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted = 0);
+    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted, PillTabs Tabs, int TabIndex);
 
     private readonly Dictionary<MainListMode, OpenItem> OpenItems = [];
 
@@ -414,11 +415,14 @@ public class MainPresenter : IMainPresenter
 
     private OpenItem? CurrentOpenItem() => Config.PanelType switch
     {
-        PanelType.Player when SelectedPlayer != null => new OpenItem(SelectedPlayer.Id, 0, null),
-        PanelType.Encounter when SelectedEncounterId != 0 => new OpenItem(0, SelectedEncounterId, PlayerComponent.EncounterPage.CurrentEvent),
-        PanelType.Session when SelectedSessionStarted != 0 => new OpenItem(0, 0, null, SelectedSessionStarted),
+        PanelType.Player when SelectedPlayer != null => ItemOn(PlayerComponent.PlayerTabs, playerId: SelectedPlayer.Id),
+        PanelType.Encounter when SelectedEncounterId != 0 => ItemOn(PlayerComponent.EncounterPage.Tabs, encounterId: SelectedEncounterId, openEvent: PlayerComponent.EncounterPage.CurrentEvent),
+        PanelType.Session when SelectedSessionStarted != 0 => ItemOn(PlayerComponent.SessionPage.Tabs, sessionStarted: SelectedSessionStarted),
         _ => null,
     };
+
+    private static OpenItem ItemOn(PillTabs tabs, int playerId = 0, int encounterId = 0, EncounterEvent? openEvent = null, long sessionStarted = 0) =>
+        new(playerId, encounterId, openEvent, sessionStarted, tabs, tabs.CurrentIndex);
 
     public void RestoreOpenItem(MainListMode mode)
     {
@@ -437,7 +441,12 @@ public class MainPresenter : IMainPresenter
         else if (item.PlayerId != 0 && ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
             OpenPlayer(player);
         else
+        {
             HidePanel();
+            return;
+        }
+
+        item.Tabs.Select(item.TabIndex);
     }
 
     private int? ScrollTargetPlayerId;
