@@ -74,7 +74,13 @@ public static class DefaultTagCatalog
     private static readonly Vector4 PhantomJobColor = new(0.55f, 0.4f, 0.85f, 1f);
     private static readonly Vector4 RunAbandonedColor = new(0.55f, 0.55f, 0.6f, 1f);
     private static readonly Vector4 AreaColor = new(0.4f, 0.55f, 0.45f, 1f);
-    private static readonly HashSet<uint> AreaUses = [0, 1, 13];
+    private const uint TownUse = 0;
+    private const uint FieldUse = 1;
+    private const uint HousingWardUse = 13;
+    private const uint FirmamentUse = 21;
+    private const uint GoldSaucerUse = 23;
+    private const uint CosmicExplorationUse = 60;
+    private static readonly HashSet<uint> AreaUses = [TownUse, FieldUse, HousingWardUse, FirmamentUse, GoldSaucerUse, CosmicExplorationUse];
 
     public static IEnumerable<Tag> Jobs() =>
         Sheets.ClassJobs.Keys.Select(Job).OfType<Tag>();
@@ -275,6 +281,10 @@ public static class DefaultTagCatalog
 
         var regionId = territory.PlaceNameRegion.RowId;
         var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
+        var description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name);
+        if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse)
+            return GoldSaucerArea(territoryId, name, description);
+
         var areaEmblem = RegionEmblems.OfArea(territoryId);
         var emblem = areaEmblem ?? RegionEmblems.Of(regionId);
         return new Tag
@@ -283,12 +293,24 @@ public static class DefaultTagCatalog
             IsDefault = true,
             GameId = territoryId,
             Name = name,
-            Description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name),
+            Description = description,
             IconType = areaEmblem != null ? TagIconType.Area : emblem == null ? TagIconType.None : TagIconType.Region,
             IconId = areaEmblem != null ? territoryId : regionId,
             Color = Sheets.FindClosestUiColor(emblem?.Color ?? AreaColor).Id,
         };
     }
+
+    private static Tag GoldSaucerArea(uint territoryId, string name, string description) => new()
+    {
+        Type = TagType.Area,
+        IsDefault = true,
+        GameId = territoryId,
+        Name = name,
+        Description = description,
+        IconType = TagIconType.Game,
+        IconId = DutyTypeIcon(GoldSaucerContentType),
+        Color = DutyTypeUiColors[GoldSaucerContentType],
+    };
 
     public static Tag? Duty(uint territoryId)
     {

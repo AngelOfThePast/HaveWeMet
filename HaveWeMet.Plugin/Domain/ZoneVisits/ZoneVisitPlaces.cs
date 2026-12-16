@@ -21,6 +21,7 @@ public static unsafe class ZoneVisitPlaces
     private const uint InnUse = 2;
     private const uint HousingWardUse = 13;
     private const uint HousingInteriorUse = 14;
+    private const uint FirmamentUse = 21;
     private const int FirstWardNumber = 1;
 
     private static readonly Dictionary<uint, uint?> OutdoorByZone = [];
@@ -44,7 +45,7 @@ public static unsafe class ZoneVisitPlaces
 
     public static bool IsHousing(uint territoryId) => IsHousingUse(IntendedUse(territoryId));
 
-    public static bool IsCity(uint territoryId) => IntendedUse(territoryId) == TownUse;
+    public static bool IsCity(uint territoryId) => IntendedUse(territoryId) is TownUse or FirmamentUse;
 
     private static uint? OutdoorTerritory(uint territoryId, uint use, uint worldId, VisitPlace? lastPlace) => use switch
     {
