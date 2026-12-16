@@ -95,6 +95,7 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(Config.FilterSocialListType, Config.SearchInput, Config.SearchType),
+                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, Config.FilterMarkerId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(),
                 _ => 0,
             };
@@ -111,6 +112,7 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(Config.FilterSocialListType, Config.SearchInput, Config.SearchType),
+                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, Config.FilterMarkerId, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(Config.SearchInput, Config.SearchType),
                 _ => 0,
             };
@@ -136,6 +138,7 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(Config.FilterSocialListType, start, count, Config.SearchInput, Config.SearchType),
+                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, Config.FilterMarkerId, start, count, Config.SearchInput, Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count),
                 _ => [],
             };
@@ -151,6 +154,7 @@ public class MainPresenter : IMainPresenter
             PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(Config.FilterSocialListType, start, count, Config.SearchInput, Config.SearchType),
+            var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, Config.FilterMarkerId, start, count, Config.SearchInput, Config.SearchType),
             PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count, Config.SearchInput, Config.SearchType),
             _ => [],
         };

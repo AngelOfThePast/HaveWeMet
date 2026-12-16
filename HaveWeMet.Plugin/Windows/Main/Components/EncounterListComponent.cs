@@ -46,6 +46,8 @@ public class EncounterListComponent : ViewComponent
     private string SearchText = string.Empty;
     private ListQuery? AppliedQuery;
     private int LastShownEncounterId;
+    private ListQuery? PagedQuery;
+    private readonly ListPager Pager = new("###EncounterList");
 
     public EncounterListComponent(IMainPresenter presenter)
     {
@@ -64,7 +66,7 @@ public class EncounterListComponent : ViewComponent
         DrawDutyTypeCombo();
         DrawSearchBox();
         RefreshVisibleItems();
-        DrawItems();
+        Pager.DrawList(VisibleItems.Count, Config.EncounterListPageSize, DrawRows, Config.EncounterSortOrder == EncounterSortOrder.Alphabetical ? LettersOnPage : null);
     }
 
     private void ReloadWhenStale()
@@ -192,6 +194,17 @@ public class EncounterListComponent : ViewComponent
         var category = SelectedCategory();
         var matches = CandidateItems(query.Filter).Where(item => MatchesFilter(item, query.Filter, category) && MatchesSearch(item, query.Search, query.SearchType));
         VisibleItems = Sort(matches, query.SortOrder).ToList();
+        GoToFirstPageWhenChanged(query);
+    }
+
+    private void GoToFirstPageWhenChanged(ListQuery query)
+    {
+        var pagedQuery = query with { RatingsVersion = 0 };
+        if (pagedQuery == PagedQuery)
+            return;
+
+        PagedQuery = pagedQuery;
+        Pager.GoToFirstPage();
     }
 
     private IEnumerable<EncounterListItem> CandidateItems(EncounterFilter filter)
@@ -258,6 +271,22 @@ public class EncounterListComponent : ViewComponent
 
         Reload();
         RefreshVisibleItems();
+        ListEncounter(selectedId);
+        GoToSelectedPage();
+    }
+
+    private void GoToSelectedPage()
+    {
+        if (VisibleItems.Where((item, index) => IsSelected(item) && Pager.IsOnPage(index, Config.EncounterListPageSize)).Any())
+            return;
+
+        var selectedIndex = VisibleItems.FindIndex(IsSelected);
+        if (selectedIndex >= 0)
+            Pager.GoToItem(selectedIndex, Config.EncounterListPageSize);
+    }
+
+    private void ListEncounter(int selectedId)
+    {
         if (IsVisible(selectedId) || !IsKnown(selectedId))
             return;
 
@@ -327,22 +356,22 @@ public class EncounterListComponent : ViewComponent
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
-    private void DrawItems()
-    {
-        using var listChild = ImRaii.Child("###EncounterList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
-        if (!listChild.Success)
-            return;
+    private string? LettersOnPage(int pageStart, int pageEnd) =>
+        LetterRange.Of(VisibleItems.Take(pageStart..pageEnd).Select(item => item.DutyName).ToList());
 
+    private void DrawRows(int pageStart, int rowCount)
+    {
         if (VisibleItems.Count == 0)
         {
             ImGui.TextUnformatted(PanelLabels.NoEncounters);
             return;
         }
 
-        using var clipper = new ListClipper(VisibleItems.Count);
+        using var clipper = new ListClipper(rowCount);
         while (clipper.Step())
         {
-            for (var index = clipper.DisplayStart; index < clipper.DisplayEnd && index < VisibleItems.Count; index++)
+            Pager.ApplyPendingScroll(clipper.ItemsHeight);
+            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < VisibleItems.Count; index++)
             {
                 DrawItem(VisibleItems[index]);
                 DrawItemMenu(VisibleItems[index]);

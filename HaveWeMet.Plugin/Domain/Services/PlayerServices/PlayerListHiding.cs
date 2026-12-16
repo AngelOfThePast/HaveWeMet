@@ -7,30 +7,35 @@ namespace HaveWeMet.Domain;
 
 public static class PlayerListHiding
 {
-    private const int NoMinimum = 1;
+    public const int UsesDefault = 0;
+    public const int NoMinimum = 1;
 
     public static bool IsSuspended { get; set; }
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
 
-    public static bool IsConfigured =>
-        Config.HideSeenFewerThan > NoMinimum || Config.ContentListFilters.Values.Any(filter => filter.HideSeenOnlyHere || filter.SeenMinimum > NoMinimum);
+    public static bool IsConfigured => Config.FilterByTimesSeen && (Config.HideSeenFewerThan > NoMinimum || HasContentMinimum);
+
+    private static bool HasContentMinimum => Config.FilterTimesSeenByContent && Config.ContentSeenMinimums.Values.Any(minimum => minimum > NoMinimum);
+
+    public static bool AppliesToList =>
+        Config.PlayerListFilter != PlayerListFilter.PlayersByContentType && !PlayerMarks.IsMarkList(Config.PlayerListFilter);
 
     public static bool IsActive => IsConfigured && !IsSuspended;
 
     public static string Key => IsActive
-        ? $"{Config.HideSeenFewerThan}_{string.Join(',', Config.ContentListFilters.Select(pair => $"{pair.Key}:{pair.Value.HideSeenOnlyHere}:{pair.Value.SeenMinimum}"))}"
+        ? $"{Config.HideSeenFewerThan}_{Config.FilterTimesSeenByContent}_{string.Join(',', Config.ContentSeenMinimums.Select(pair => $"{pair.Key}:{pair.Value}"))}"
         : string.Empty;
 
     public static Func<Player, bool> Keeps()
     {
-        if (!IsActive || Config.PlayerListFilter == PlayerListFilter.PlayersByContentType)
+        if (!IsActive || !AppliesToList)
             return _ => true;
 
         var defaultMinimum = Config.HideSeenFewerThan;
-        var filters = new Dictionary<DutyCategory, ContentListFilter>(Config.ContentListFilters);
+        Dictionary<DutyCategory, int> contentMinimums = Config.FilterTimesSeenByContent ? new(Config.ContentSeenMinimums) : [];
         var contentCounts = ServiceContext.PlayerCacheService.GetPlayerContentCounts();
-        return player => IsKept(player, SeenCounts(player, contentCounts), filters, defaultMinimum);
+        return player => IsKept(player, SeenCounts(player, contentCounts), contentMinimums, defaultMinimum);
     }
 
     private static IEnumerable<(DutyCategory Category, int Count)> SeenCounts(Player player, Dictionary<int, Dictionary<DutyCategory, int>> contentCounts)
@@ -43,18 +48,14 @@ public static class PlayerListHiding
             yield return (DutyCategory.ZoneVisit, player.OverworldSeenCount);
     }
 
-    private static bool IsKept(Player player, IEnumerable<(DutyCategory Category, int Count)> seenCounts, Dictionary<DutyCategory, ContentListFilter> filters, int defaultMinimum)
+    private static bool IsKept(Player player, IEnumerable<(DutyCategory Category, int Count)> seenCounts, Dictionary<DutyCategory, int> contentMinimums, int defaultMinimum)
     {
         var wasSeen = false;
         var countTowardDefault = 0;
         foreach (var (category, count) in seenCounts)
         {
             wasSeen = true;
-            var filter = filters.GetValueOrDefault(category);
-            if (filter is { HideSeenOnlyHere: true })
-                continue;
-
-            if (filter?.SeenMinimum is not { } minimum)
+            if (!contentMinimums.TryGetValue(category, out var minimum))
                 countTowardDefault += count;
             else if (count >= minimum)
                 return true;

@@ -497,9 +497,6 @@
   <data name="NoBackupsMessage" xml:space="preserve">
         <value>未找到备份</value>
     </data>
-  <data name="NoCategoryPlacement" xml:space="preserve">
-        <value>Placement for players with no category</value>
-    </data>
   <data name="NoChange" xml:space="preserve">
         <value>无更改</value>
     </data>
@@ -748,9 +745,6 @@
     </data>
   <data name="ShowCategories" xml:space="preserve">
         <value>显示类别</value>
-    </data>
-  <data name="ShowCategorySeparator" xml:space="preserve">
-        <value>显示类别分隔符</value>
     </data>
   <data name="ShowHideHaveWeMet" xml:space="preserve">
         <value>显示/隐藏 Have We Met</value>
