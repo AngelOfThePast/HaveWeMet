@@ -170,7 +170,9 @@ public class PluginConfig : IPluginConfig
 
     public bool GroupInteractions { get; set; } = true;
 
-    public bool ShowNewestInteractionsFirst { get; set; }
+    public bool ShowNewestEmotesFirst { get; set; }
+
+    public bool ShowOldestInteractionsFirstInLists { get; set; }
 
     public TrackingLocationConfig Content { get; set; } = new()
     {

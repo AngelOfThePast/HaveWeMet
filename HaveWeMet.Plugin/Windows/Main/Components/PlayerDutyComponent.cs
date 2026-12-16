@@ -242,28 +242,39 @@ public class PlayerDutyComponent : ViewComponent
         var columns = CalculateListColumns(ListShowsClears);
         DrawListHeadings(columns, ListShowsClears);
 
+        var interactionsIndex = InteractionsIndex();
         for (var index = 0; index < Summaries.Count; index++)
         {
+            if (index == interactionsIndex)
+                DrawInteractionsRow(columns, index > 0);
+
             if (StartsNewCategory(index))
-                DrawCategoryLabel(index);
+                DrawCategoryLabel(index, index > 0 || index == interactionsIndex);
 
             if (DrawSummaryRow(Summaries[index], $"###DutyRow_{IdPrefix}_{index}", columns))
                 OpenedDuty = Summaries[index];
         }
 
-        if (HasInteractions)
-            DrawInteractionsRow(columns);
+        if (interactionsIndex == Summaries.Count)
+            DrawInteractionsRow(columns, Summaries.Count > 0);
     }
 
     private bool HasInteractions => DutyType == LocationType.Overworld && PlayerInteractions.HasRows(LastPlayerId);
 
     private static string InteractionsName => DutyCategories.Name(DutyCategory.Interaction);
 
-    private void DrawInteractionsRow(ListColumns columns)
+    private int InteractionsIndex()
     {
-        if (Summaries.Count > 0)
-            ImGuiHelpers.ScaledDummy(CategorySpacing);
+        if (!HasInteractions)
+            return -1;
 
+        var firstPasserbyIndex = Summaries.FindIndex(summary => summary.Category == DutyCategory.ZoneVisit);
+        return firstPasserbyIndex < 0 ? Summaries.Count : firstPasserbyIndex;
+    }
+
+    private void DrawInteractionsRow(ListColumns columns, bool hasRowAbove)
+    {
+        DrawCategoryLabel(InteractionsName, hasRowAbove);
         if (DefaultTagLabel.Row($"###DutyRow_{IdPrefix}_Interactions"))
             IsInteractionsOpen = true;
 
@@ -281,12 +292,14 @@ public class PlayerDutyComponent : ViewComponent
 
     private bool StartsNewCategory(int index) => index == 0 || Summaries[index].Category != Summaries[index - 1].Category;
 
-    private void DrawCategoryLabel(int index)
+    private void DrawCategoryLabel(int index, bool hasRowAbove) => DrawCategoryLabel(DutyCategories.Name(Summaries[index].Category), hasRowAbove);
+
+    private static void DrawCategoryLabel(string name, bool hasRowAbove)
     {
-        if (index > 0)
+        if (hasRowAbove)
             ImGuiHelpers.ScaledDummy(CategorySpacing);
 
-        ImGui.TextDisabled(DutyCategories.Name(Summaries[index].Category));
+        ImGui.TextDisabled(name);
     }
 
     private ListColumns CalculateListColumns(bool showsClears)
