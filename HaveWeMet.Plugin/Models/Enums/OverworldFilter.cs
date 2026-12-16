@@ -7,4 +7,5 @@ public enum OverworldFilter
     SRanks,
     ATrains,
     Locations,
+    Interactions,
 }

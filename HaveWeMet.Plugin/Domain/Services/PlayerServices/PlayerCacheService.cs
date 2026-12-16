@@ -457,6 +457,9 @@ public class PlayerCacheService
         foreach (var (playerId, count) in PlayerEncounterService.GetHuntPlayerCounts())
             AddPlayerCount(playerCounts, playerId, DutyCategory.HuntTrain, count);
 
+        foreach (var (playerId, visits) in RepositoryContext.InteractionRepository.GetVisitCounts())
+            AddPlayerCount(playerCounts, playerId, DutyCategory.Interaction, visits);
+
         return playerCounts;
     }
 

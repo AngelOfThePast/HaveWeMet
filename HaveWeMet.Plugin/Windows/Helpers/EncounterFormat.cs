@@ -19,6 +19,18 @@ public static class EncounterFormat
         return local.ToString(pattern, CultureInfo.InvariantCulture);
     }
 
+    public static string LocalTimeRange(long startedMs, long endedMs)
+    {
+        var started = LocalTime(startedMs);
+        var ended = LocalTime(endedMs);
+        if (started == ended)
+            return started;
+
+        var startDate = DateTimeOffset.FromUnixTimeMilliseconds(startedMs).LocalDateTime.Date;
+        var end = DateTimeOffset.FromUnixTimeMilliseconds(endedMs).LocalDateTime;
+        return startDate == end.Date ? $"{started} - {end.ToString(TimePattern(ServiceContext.ConfigService.GetConfig().TimeDisplay), CultureInfo.InvariantCulture)}" : $"{started} - {ended}";
+    }
+
     public static string Duration(long startedMs, long endedMs)
     {
         var finishedMs = endedMs == 0 ? Now() : endedMs;

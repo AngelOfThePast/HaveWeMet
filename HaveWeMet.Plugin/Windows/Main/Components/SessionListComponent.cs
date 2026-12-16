@@ -29,6 +29,7 @@ public class SessionListComponent : ViewComponent
         [OverworldFilter.SRanks] = "S Ranks",
         [OverworldFilter.ATrains] = "A Trains",
         [OverworldFilter.Locations] = "Locations",
+        [OverworldFilter.Interactions] = "Interactions",
     };
     private const string OpenSessionLabel = "Open session";
     private const string DeleteSessionLabel = "Delete session";
@@ -149,7 +150,7 @@ public class SessionListComponent : ViewComponent
         EntriesKey = key;
         Entries = AllSessions.SelectMany(session => session.Entries)
             .Where(entry => IsShown(entry, Config.OverworldFilter))
-            .Where(entry => search.Length == 0 || entry.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Where(entry => search.Length == 0 || entry.Mentions(search))
             .OrderByDescending(entry => entry.Created)
             .ToList();
         return Entries;
@@ -158,9 +159,10 @@ public class SessionListComponent : ViewComponent
     private static bool IsShown(SessionEntry entry, OverworldFilter filter) => filter switch
     {
         OverworldFilter.Locations => entry.IsZoneVisit,
+        OverworldFilter.Interactions => entry.IsInteraction,
         OverworldFilter.ATrains => entry.IsHuntTrain && HuntNames.IsTrain(entry.Name),
         OverworldFilter.SRanks => entry.IsHuntTrain && !HuntNames.IsTrain(entry.Name),
-        _ => entry.IsZoneVisit || entry.IsHuntTrain,
+        _ => entry.IsOverworld,
     };
 
     private void DrawEntries(List<SessionEntry> entries)
@@ -195,11 +197,13 @@ public class SessionListComponent : ViewComponent
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         if (ShowsTimeLine)
-            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(entry.Created));
+            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), EntryTimeLine(entry));
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         if (entry.IsHuntTrain)
             HuntTrainLabel.Pill(entry.Name);
+        else if (entry.IsInteraction)
+            InteractionLabel.Draw(entry.Name);
         else
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
 
@@ -215,6 +219,8 @@ public class SessionListComponent : ViewComponent
     }
 
     private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
+
+    private string EntryTimeLine(SessionEntry entry) => entry.IsInteraction ? $"{TimeLine(entry.Created)}  {entry.Place}" : TimeLine(entry.Created);
 
     private string TimeLine(long created) =>
         Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);

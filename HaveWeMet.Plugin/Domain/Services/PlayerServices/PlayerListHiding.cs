@@ -40,12 +40,13 @@ public static class PlayerListHiding
 
     private static IEnumerable<(DutyCategory Category, int Count)> SeenCounts(Player player, Dictionary<int, Dictionary<DutyCategory, int>> contentCounts)
     {
-        if (contentCounts.TryGetValue(player.Id, out var counts))
-            foreach (var (category, count) in counts)
-                yield return (category, count);
+        var counts = contentCounts.GetValueOrDefault(player.Id) ?? [];
+        foreach (var (category, count) in counts)
+            yield return (category, count);
 
-        if (player.OverworldSeenCount > 0)
-            yield return (DutyCategory.ZoneVisit, player.OverworldSeenCount);
+        var onlyPassed = player.OverworldSeenCount - counts.GetValueOrDefault(DutyCategory.Interaction);
+        if (onlyPassed > 0)
+            yield return (DutyCategory.ZoneVisit, onlyPassed);
     }
 
     private static bool IsKept(Player player, IEnumerable<(DutyCategory Category, int Count)> seenCounts, Dictionary<DutyCategory, int> contentMinimums, int defaultMinimum)

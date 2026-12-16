@@ -25,13 +25,13 @@ public class LocationComponent : ConfigViewComponent
     private const string HuntsHeading = "Hunts";
     private const string FatesHeading = "FATEs";
     private const string PassersbyHeading = "Passersby";
+    private const string InteractionsHeading = "Interactions";
     private static readonly string[] HuntTrackingChoices = ["None", "A Trains", "S Ranks", "Both"];
     private static readonly string[] OverworldEncounterChoices = ["Social Lists", "Known Players"];
     private static readonly string[] ActivityEncounterChoices = ["None", "Party", "Known Players", "All"];
     private static readonly string[] OverworldAreaChoices = ["Residences", "Cities", "All"];
     private readonly DefaultGroupsRow HuntGroups = new("Hunts");
     private readonly DefaultGroupsRow FateGroups = new("Fates");
-    private static readonly string[] OverworldSeenChoices = ["None", "Separate", "Combined", "Both"];
     private readonly PillTabs Tabs = new("TrackingTabs");
     private readonly DefaultGroupsRow DefaultGroups = new();
     private readonly DutyLayerSections DutyLayers = new();
@@ -179,16 +179,20 @@ public class LocationComponent : ConfigViewComponent
         using (SettingsSection.Begin(FatesHeading))
             DrawFates(groupOptions);
 
-        using var section = SettingsSection.Begin(PassersbyHeading);
-        if (!DrawTrackPassersby())
-            return;
+        using (SettingsSection.Begin(PassersbyHeading))
+        {
+            if (!DrawTrackPassersby())
+                return;
 
-        DrawOverworldEncounters();
-        DrawMeetingDistance();
-        DrawPlaceLimits();
-        DrawSaveEmptyZones();
-        DrawSeenMode();
-        DrawDefaultGroups(trackingLocationConfig, LocationType.Overworld, groupOptions);
+            DrawOverworldEncounters();
+            DrawMeetingDistance();
+            DrawPlaceLimits();
+            DrawSaveEmptyZones();
+            DrawDefaultGroups(trackingLocationConfig, LocationType.Overworld, groupOptions);
+        }
+
+        using (SettingsSection.Begin(InteractionsHeading))
+            DrawInteractions();
     }
 
     private void DrawHunts(IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -241,6 +245,33 @@ public class LocationComponent : ConfigViewComponent
         return Config.TrackPassersby;
     }
 
+    private void DrawInteractions()
+    {
+        DrawSaveEmotes();
+        if (Config.SaveEmotes)
+            DrawGroupInteractions();
+    }
+
+    private void DrawGroupInteractions()
+    {
+        var groupInteractions = Config.GroupInteractions;
+        if (!Helper.Checkbox(SettingHelp.GroupInteractionsLabel, ref groupInteractions))
+            return;
+
+        Config.GroupInteractions = groupInteractions;
+        SaveTracking();
+    }
+
+    private void DrawSaveEmotes()
+    {
+        var saveEmotes = Config.SaveEmotes;
+        if (!Helper.Checkbox(SettingHelp.SaveEmotesLabel, ref saveEmotes))
+            return;
+
+        Config.SaveEmotes = saveEmotes;
+        SaveTracking();
+    }
+
     private void DrawSaveEmptyZones()
     {
         var saveEmpty = Config.SaveEmptyZones;
@@ -282,16 +313,6 @@ public class LocationComponent : ConfigViewComponent
         if (Helper.DrawPillRow(SettingHelp.OverworldProximityLabel, ref proximity, OverworldProximity.Labels, SettingHelp.OverworldProximityHelp))
         {
             Config.OverworldProximity = proximity;
-            SaveTracking();
-        }
-    }
-
-    private void DrawSeenMode()
-    {
-        var seenMode = Config.OverworldSeenMode;
-        if (Helper.DrawEnumPillRow(SettingHelp.OverworldSeenModeLabel, ref seenMode, OverworldSeenChoices, SettingHelp.OverworldSeenModeHelp))
-        {
-            Config.OverworldSeenMode = seenMode;
             SaveTracking();
         }
     }

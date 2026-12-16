@@ -1,0 +1,162 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using AutoMapper;
+using Dapper;
+using FluentDapperLite.Repository;
+using HaveWeMet.Domain;
+using HaveWeMet.Models;
+
+namespace HaveWeMet.Infrastructure;
+
+public class InteractionRepository : BaseRepository
+{
+    private const string SelectInteractions = @"SELECT i.id AS Id, i.created AS Created, i.encounter_id AS EncounterId, i.player_id AS PlayerId, i.kind AS Kind, i.emote_id AS EmoteId,
+                                                       i.from_you AS FromYou, i.is_message_hidden AS MessageHidden, e.territory_type_id AS TerritoryId, e.ward AS Ward
+                                                FROM interactions i JOIN encounters e ON e.id = i.encounter_id";
+
+    private sealed class InteractionRow
+    {
+        public long Id { get; init; }
+        public long Created { get; init; }
+        public long EncounterId { get; init; }
+        public long PlayerId { get; init; }
+        public long Kind { get; init; }
+        public long? EmoteId { get; init; }
+        public long FromYou { get; init; }
+        public long MessageHidden { get; init; }
+        public long TerritoryId { get; init; }
+        public long? Ward { get; init; }
+
+        public Interaction ToInteraction() =>
+            new((int)Id, Created, (int)EncounterId, (int)PlayerId, (InteractionKind)Kind, (uint)(EmoteId ?? 0), FromYou != 0, MessageHidden != 0, (uint)TerritoryId, (int?)Ward);
+    }
+
+    public InteractionRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    public int SaveEmote(Encounter visit, long openSince, int playerId, SeenEmote emote)
+    {
+        using var transaction = Connection.BeginTransaction();
+        var encounterId = ContinueEncounter(visit, openSince, playerId, emote.At, transaction) ?? CreateEncounter(visit, emote.At, transaction);
+        SaveParticipant(encounterId, playerId, emote, transaction);
+        CreateEmote(encounterId, playerId, emote, transaction);
+        transaction.Commit();
+        return encounterId;
+    }
+
+    private int? ContinueEncounter(Encounter visit, long openSince, int playerId, long at, IDbTransaction transaction)
+    {
+        var encounterId = FindOpen(visit, openSince, playerId, transaction);
+        if (encounterId != null)
+            Connection.Execute("UPDATE encounters SET ended = @at, updated = @at WHERE id = @id", new { at, id = encounterId }, transaction);
+
+        return encounterId;
+    }
+
+    public int? FindOpen(Encounter visit, long openSince, int playerId, IDbTransaction? transaction = null)
+    {
+        const string sql = @"SELECT e.id FROM encounters e WHERE e.interaction = 1 AND e.territory_type_id = @territory_id AND e.ward IS @ward AND e.world_id IS @world_id AND e.created >= @open_since
+                             AND EXISTS (SELECT 1 FROM interactions i WHERE i.encounter_id = e.id AND i.player_id = @player_id)
+                             ORDER BY e.ended DESC LIMIT 1";
+        return Connection.QueryFirstOrDefault<int?>(sql, new { open_since = openSince, player_id = playerId, territory_id = (int)visit.TerritoryTypeId, ward = visit.Ward, world_id = (int?)visit.WorldId }, transaction);
+    }
+
+    public void Merge(int keptId, int mergedId)
+    {
+        const string sql = @"UPDATE interactions SET encounter_id = @keptId WHERE encounter_id = @mergedId;
+                             DELETE FROM player_encounters WHERE encounter_id = @mergedId AND player_id IN (SELECT player_id FROM player_encounters WHERE encounter_id = @keptId);
+                             UPDATE player_encounters SET encounter_id = @keptId WHERE encounter_id = @mergedId;
+                             UPDATE encounters SET
+                                 created = MIN(created, (SELECT created FROM encounters WHERE id = @mergedId)),
+                                 ended = MAX(ended, (SELECT ended FROM encounters WHERE id = @mergedId)),
+                                 rating = COALESCE(rating, (SELECT rating FROM encounters WHERE id = @mergedId)),
+                                 notes = COALESCE(notes, (SELECT notes FROM encounters WHERE id = @mergedId))
+                             WHERE id = @keptId;
+                             DELETE FROM encounters WHERE id = @mergedId;";
+        using var transaction = Connection.BeginTransaction();
+        Connection.Execute(sql, new { keptId, mergedId }, transaction);
+        transaction.Commit();
+    }
+
+    private int CreateEncounter(Encounter visit, long at, IDbTransaction transaction)
+    {
+        const string sql = @"INSERT INTO encounters (created, updated, ended, territory_type_id, ward, world_id, session_started, your_content_id, interaction)
+                             VALUES (@at, @at, @at, @territory_id, @ward, @world_id, @session_started, @your_content_id, 1) RETURNING id";
+        return Connection.ExecuteScalar<int>(sql, new { at, territory_id = (int)visit.TerritoryTypeId, ward = visit.Ward, world_id = (int?)visit.WorldId, session_started = visit.SessionStarted, your_content_id = (long?)visit.YourContentId }, transaction);
+    }
+
+    private void SaveParticipant(int encounterId, int playerId, SeenEmote emote, IDbTransaction transaction)
+    {
+        if (Connection.Execute("UPDATE player_encounters SET ended = @at, updated = @at WHERE encounter_id = @encounter_id AND player_id = @player_id", new { at = emote.At, encounter_id = encounterId, player_id = playerId }, transaction) > 0)
+            return;
+
+        const string sql = @"INSERT INTO player_encounters (created, updated, ended, job_id, job_lvl, player_id, encounter_id, x, z, map_id)
+                             VALUES (@at, @at, @at, @job_id, @job_lvl, @player_id, @encounter_id, @x, @z, @map_id)";
+        Connection.Execute(sql, new { at = emote.At, job_id = (long)emote.Player.ClassJob, job_lvl = (int)emote.Player.Level, player_id = playerId, encounter_id = encounterId, x = emote.Position.X, z = emote.Position.Y, map_id = (int)emote.MapId }, transaction);
+    }
+
+    private void CreateEmote(int encounterId, int playerId, SeenEmote emote, IDbTransaction transaction)
+    {
+        const string sql = @"INSERT INTO interactions (created, encounter_id, player_id, kind, emote_id, from_you, is_message_hidden, x, z, map_id)
+                             VALUES (@created, @encounter_id, @player_id, @kind, @emote_id, @from_you, @is_message_hidden, @x, @z, @map_id)";
+        Connection.Execute(sql, new
+        {
+            created = emote.At,
+            encounter_id = encounterId,
+            player_id = playerId,
+            kind = (int)InteractionKind.Emote,
+            emote_id = (int)emote.EmoteId,
+            from_you = emote.IsFromYou,
+            is_message_hidden = emote.IsMessageHidden,
+            x = emote.Position.X,
+            z = emote.Position.Y,
+            map_id = (int)emote.MapId,
+        }, transaction);
+    }
+
+    public List<Interaction> GetByEncounter(int encounterId) => Find("i.encounter_id", encounterId);
+
+    public List<Interaction> GetByPlayer(int playerId) => Find("i.player_id", playerId);
+
+    private List<Interaction> Find(string column, int id)
+    {
+        try
+        {
+            return Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {column} = @id ORDER BY i.created DESC", new { id }).Select(row => row.ToInteraction()).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to list interactions.");
+            return [];
+        }
+    }
+
+    public Dictionary<int, List<int>> GetPlayerIdsByEncounter()
+    {
+        try
+        {
+            const string sql = "SELECT encounter_id AS EncounterId, player_id AS PlayerId FROM interactions GROUP BY encounter_id, player_id ORDER BY MIN(created)";
+            return Connection.Query<(int EncounterId, int PlayerId)>(sql).GroupBy(row => row.EncounterId).ToDictionary(group => group.Key, group => group.Select(row => row.PlayerId).ToList());
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to list interaction players.");
+            return [];
+        }
+    }
+
+    public Dictionary<int, int> GetVisitCounts()
+    {
+        try
+        {
+            const string sql = "SELECT player_id AS PlayerId, COUNT(DISTINCT encounter_id) AS Visits FROM interactions GROUP BY player_id";
+            return Connection.Query<(int PlayerId, int Visits)>(sql).ToDictionary(row => row.PlayerId, row => row.Visits);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to count interactions.");
+            return [];
+        }
+    }
+}

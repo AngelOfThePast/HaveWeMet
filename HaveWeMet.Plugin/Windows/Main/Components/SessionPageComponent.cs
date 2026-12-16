@@ -178,7 +178,7 @@ public class SessionPageComponent
             PanelText.LabelValue(label, count.ToString());
     }
 
-    private static bool IsDuty(SessionEntry entry) => !entry.IsZoneVisit && !entry.IsHuntTrain;
+    private static bool IsDuty(SessionEntry entry) => !entry.IsOverworld;
 
     private static SessionView View => ServiceContext.ConfigService.GetConfig().SessionView;
 
@@ -353,6 +353,8 @@ public class SessionPageComponent
     {
         if (entry.IsHuntTrain)
             HuntTrainLabel.Pill(entry.Name);
+        else if (entry.IsInteraction)
+            InteractionLabel.Draw(entry.Name);
         else if (entry.IsZoneVisit)
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
         else
@@ -363,6 +365,8 @@ public class SessionPageComponent
     {
         if (entry.IsHuntTrain)
             return HuntTrainLabel.Width(entry.Name);
+        if (entry.IsInteraction)
+            return InteractionLabel.Width(entry.Name);
 
         return entry.IsZoneVisit ? DefaultTagLabel.AreaWidth(entry.TerritoryId, entry.Name) : DefaultTagLabel.DutyWidth(entry.TerritoryId, entry.Name);
     }

@@ -45,8 +45,8 @@ public static class PlayerViewMapper
             LastSeen = TimesSeen.HasMet(player) && player.LastSeen != 0 ? player.LastSeen.ToTimeSpan() : Na,
             LastLocation = GetLastLocation(player.LastTerritoryType),
             LastLocationNote = LastLocationNote(player),
-            SeenCount = TimesSeen.Of(player) is var timesSeen and not 0 ? $"{timesSeen}x" : Na,
-            OverworldSeenCount = player.OverworldSeenCount != 0 ? $"{player.OverworldSeenCount}x" : Na,
+            SeenCount = player.SeenCount != 0 ? $"{player.SeenCount}x" : Na,
+            OverworldSeenCount = player.OverworldSeenCount != 0 ? $"{player.OverworldSeenCount}x" : string.Empty,
             Notes = player.Notes,
             PreviousNames = PlayerChangeService.GetPreviousNames(player.Id, player.Name),
             PreviousWorlds = PlayerChangeService.GetPreviousWorlds(player.Id, GetHomeWorld(player.WorldId))
@@ -225,7 +225,7 @@ public static class PlayerViewMapper
         foreach (var pEnc in pEncs)
         {
             var enc = EncounterService.GetEncounter(pEnc.EncounterId);
-            if (enc == null)
+            if (enc == null || enc.IsInteraction)
                 continue;
 
             var locationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId);

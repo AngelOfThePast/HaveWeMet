@@ -8,6 +8,7 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using HaveWeMet.Data;
 using HaveWeMet.Domain;
+using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
@@ -222,10 +223,19 @@ public class PlayerDutyComponent : ViewComponent
             DefaultTagLabel.DutyHeading(summary.TerritoryId, summary.Name);
     }
 
+    private readonly InteractionTable PlayerInteractions = new(playerId => RepositoryContext.InteractionRepository.GetByPlayer(playerId));
+
     private void DrawDutyList()
     {
+        var hasInteractions = DutyType == LocationType.Overworld && PlayerInteractions.HasRows(LastPlayerId);
         if (Summaries.Count == 0)
         {
+            if (hasInteractions)
+            {
+                DrawInteractions();
+                return;
+            }
+
             ImGui.TextUnformatted(Language.NoEncountersMessage);
             return;
         }
@@ -241,6 +251,18 @@ public class PlayerDutyComponent : ViewComponent
             if (DrawSummaryRow(Summaries[index], $"###DutyRow_{IdPrefix}_{index}", columns))
                 OpenedDuty = Summaries[index];
         }
+
+        if (!hasInteractions)
+            return;
+
+        PanelText.SectionBreak();
+        DrawInteractions();
+    }
+
+    private void DrawInteractions()
+    {
+        ImGui.TextDisabled(DutyCategories.Name(DutyCategory.Interaction));
+        PlayerInteractions.DrawByEncounter(Presenter.OpenEncounterFromPlayer);
     }
 
     private bool StartsNewCategory(int index) => index == 0 || Summaries[index].Category != Summaries[index - 1].Category;

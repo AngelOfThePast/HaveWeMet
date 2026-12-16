@@ -44,6 +44,8 @@ public class Encounter
 
     public bool IsZoneVisit { get; set; }
 
+    public bool IsInteraction { get; set; }
+
     public int? Ward { get; set; }
 
     public uint? WorldId { get; set; }

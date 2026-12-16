@@ -28,6 +28,7 @@ public class Plugin : IDalamudPlugin
     [PluginService] public static IPlayerState PlayerState { get; private set; } = null!;
     [PluginService] public static IObjectTable ObjectTable { get; private set; } = null!;
     [PluginService] public static IChatGui ChatGuiHandler { get; private set; } = null!;
+    [PluginService] public static ISeStringEvaluator SeStringEvaluator { get; private set; } = null!;
     [PluginService] public static IFramework GameFramework { get; private set; } = null!;
     [PluginService] public static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
     [PluginService] public static IPluginLog PluginLog { get; set; } = null!;
@@ -110,6 +111,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(PvpProbe.Dispose, nameof(PvpProbe));
         DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
         DisposePart(HuntTrainShouts.Dispose, nameof(HuntTrainShouts));
+        DisposePart(EmoteMessages.Dispose, nameof(EmoteMessages));
         DisposePart(FirstClears.Dispose, nameof(FirstClears));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
@@ -179,6 +181,7 @@ public class Plugin : IDalamudPlugin
         PvpProbe.Start();
         FieldOpRaidClears.Start();
         HuntTrainShouts.Start();
+        EmoteMessages.Start();
         FirstClears.Start();
         SocialListHandler.Start();
         ServiceContext.PlayerProcessService.Start();

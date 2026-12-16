@@ -9,13 +9,18 @@ using HaveWeMet.Windows.Components;
 
 namespace HaveWeMet.Windows.Main.Components;
 
-public sealed record SessionEntry(int Id, long Created, long Ended, uint TerritoryId, string Name, bool IsZoneVisit, bool IsHuntTrain, uint? WorldId = null);
+public sealed record SessionEntry(int Id, long Created, long Ended, uint TerritoryId, string Name, bool IsZoneVisit, bool IsHuntTrain, uint? WorldId = null, bool IsInteraction = false, string Place = "")
+{
+    public bool IsOverworld => IsZoneVisit || IsHuntTrain || IsInteraction;
+
+    public bool Mentions(string search) => Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Place.Contains(search, StringComparison.OrdinalIgnoreCase);
+}
 
 public sealed record LoginSession(long Started, long Ended, ulong? YourContentId, IReadOnlyList<SessionEntry> Entries)
 {
     public int AreaCount => Entries.Where(entry => entry.IsZoneVisit).Select(entry => entry.Name).Distinct().Count();
 
-    public bool Mentions(string search) => Entries.Any(entry => entry.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+    public bool Mentions(string search) => Entries.Any(entry => entry.Mentions(search));
 }
 
 public static class LoginSessions
@@ -36,33 +41,38 @@ public static class LoginSessions
     }
 
     public static List<int> OverworldIds(LoginSession session) =>
-        session.Entries.Where(entry => entry.IsZoneVisit || entry.IsHuntTrain).Select(entry => entry.Id).ToList();
+        session.Entries.Where(entry => entry.IsOverworld).Select(entry => entry.Id).ToList();
 
-    public static List<LoginSession> Load() =>
-        PlayerEncounterService.GetEncounterListRows()
+    public static List<LoginSession> Load()
+    {
+        var interactionNames = Interactions.NamesByEncounter();
+        return PlayerEncounterService.GetEncounterListRows()
             .Where(row => row.session_started != null)
             .GroupBy(row => row.session_started!.Value)
-            .Select(ToSession)
+            .Select(rows => ToSession(rows, interactionNames))
             .OfType<LoginSession>()
             .OrderByDescending(session => session.Started)
             .ToList();
+    }
 
-    private static LoginSession? ToSession(IGrouping<long, EncounterListRow> rows)
+    private static LoginSession? ToSession(IGrouping<long, EncounterListRow> rows, Dictionary<int, string> interactionNames)
     {
-        var entries = rows.Select(ToEntry).OfType<SessionEntry>().OrderBy(entry => entry.Created).ToList();
-        if (!entries.Any(entry => entry.IsZoneVisit || entry.IsHuntTrain))
+        var entries = rows.Select(row => ToEntry(row, interactionNames)).OfType<SessionEntry>().OrderBy(entry => entry.Created).ToList();
+        if (!entries.Any(entry => entry.IsOverworld))
             return null;
 
         var contentId = rows.Select(row => row.your_content_id).FirstOrDefault(id => id != null);
         return new LoginSession(rows.Key, entries.Max(entry => entry.Ended), (ulong?)contentId, entries);
     }
 
-    private static SessionEntry? ToEntry(EncounterListRow row)
+    private static SessionEntry? ToEntry(EncounterListRow row, Dictionary<int, string> interactionNames)
     {
         var territoryId = (uint)row.territory_type_id;
         var ended = row.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : row.ended;
         if (row.hunt_train != 0)
             return new SessionEntry(row.id, row.created, ended, territoryId, row.hunt_label ?? HuntTrainLabel.Name, false, true);
+        if (row.interaction != 0)
+            return new SessionEntry(row.id, row.created, ended, territoryId, interactionNames.GetValueOrDefault(row.id, string.Empty), false, false, (uint?)row.world_id, true, ZoneVisitNames.Name(territoryId, row.ward));
         if (row.zone_visit != 0)
             return new SessionEntry(row.id, row.created, ended, territoryId, ZoneVisitNames.Name(territoryId, row.ward), true, false, (uint?)row.world_id);
         if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())

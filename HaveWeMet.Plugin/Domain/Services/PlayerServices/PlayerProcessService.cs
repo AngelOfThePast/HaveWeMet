@@ -121,7 +121,8 @@ public class PlayerProcessService
             ServiceContext.FieldOpService.WatchBosses();
             PullTracker.Watch();
             RouletteQueue.Watch();
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, visit, circle));
+            var emotes = EmoteWatcher.Read(you, objectPlayers, visit);
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, visit, circle, emotes));
         }
         catch (Exception ex)
         {
@@ -130,7 +131,7 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon, PartyFinderListing? partyFinder, HashSet<ulong> partyIds, HuntFrame? huntTrain, VisitFrame? visit, SocialCircle? circle)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon, PartyFinderListing? partyFinder, HashSet<ulong> partyIds, HuntFrame? huntTrain, VisitFrame? visit, SocialCircle? circle, EmoteFrame emotes)
     {
         try
         {
@@ -148,7 +149,8 @@ public class PlayerProcessService
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             var eventFrame = fieldOp ?? deepDungeon?.FloorSet;
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
-            AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle));
+            AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle, emotes.WithYou));
+            Interactions.Save(emotes);
             FillAppearancesOnceSeen(currentPlayers, objectPlayers);
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds, partyIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);

@@ -194,8 +194,8 @@ public static class ParticipantList
         else
             PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
 
-        if (participant.Player is { } player && ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover && ImGui.IsItemHovered())
-            ImGui.SetTooltip(MetText(TimesSeen.Of(player)));
+        if (participant.Player is { SeenCount: > 0 } player && ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover && ImGui.IsItemHovered())
+            ImGui.SetTooltip(MetText(player.SeenCount));
     }
 
     private static bool IsPartyFinderLeader(Participant participant) =>

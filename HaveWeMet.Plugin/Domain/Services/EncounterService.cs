@@ -21,6 +21,7 @@ public class EncounterService
     private VisitPlace? CurrentVisitPlace;
     private VisitPlace? LastVisitPlace;
     private int LastVisitId;
+    private bool WasElsewhere;
 
     public VisitPlace? LastPlace => LastVisitPlace;
 
@@ -111,13 +112,16 @@ public class EncounterService
         var loc = Sheets.Locations[location.TerritoryId];
         if (loc.LocationType == LocationType.Overworld)
         {
+            WasElsewhere = true;
             WaitForVisitPlace(loc);
             return;
         }
 
+        Interactions.Close();
         var isFieldOp = DutyCategories.IsFieldOpVisit(location.TerritoryId);
         var recordsDeaths = loc.LocationType.IsDuty() && DutyCategories.HasDeaths(DutyCategories.Of(location.TerritoryId));
-        CurrentEncounter = ResumeEncounter(loc) ?? CreateCurrentEncounter(location.TerritoryId, recordsDeaths, loc.LocationType.IsDuty() ? RouletteQueue.ReadForDuty() : null);
+        CurrentEncounter = (WasElsewhere ? null : ResumeEncounter(loc)) ?? CreateCurrentEncounter(location.TerritoryId, recordsDeaths, loc.LocationType.IsDuty() ? RouletteQueue.ReadForDuty() : null);
+        WasElsewhere = false;
         if (CurrentEncounter == null)
         {
             Plugin.PluginLog.Warning("Failed to start encounter.");
@@ -206,6 +210,9 @@ public class EncounterService
 
         if (continued == null)
             VisitDoor = null;
+
+        if (LastVisitPlace != null && LastVisitPlace != place)
+            Interactions.Close();
 
         CurrentVisitPlace = place;
         LastVisitPlace = place;
