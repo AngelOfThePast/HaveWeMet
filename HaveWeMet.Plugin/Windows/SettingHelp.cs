@@ -24,9 +24,9 @@ public static class SettingHelp
         if (label == TrackPassersbyLabel)
             return "Saves the people you pass in the overworld outside hunts and FATEs, and the zone visits they were met in. Off by default, because it gets noisy fast.";
         if (label == GroupInteractionsLabel)
-            return "When you share emotes with two people and they also share one with each other, their interactions are merged into one. Off: everyone gets their own interaction.";
+            return "When you share emotes with two people and they also share one with each other, their interactions are merged into one, along with the emotes they used with each other since you met the first of them. Off: everyone gets their own interaction.";
         if (label == SaveEmotesLabel)
-            return "Saves emotes other players aim at you, and the ones you aim at them. Anyone you share an emote with is saved, even a stranger. Works anywhere in the overworld, with or without Track Passersby.";
+            return "Saves emotes other players aim at you, and the ones you aim at them. Anyone you share an emote with is saved, even a stranger. After that, emotes either of you use with no target are saved too, until that person aims one at someone else. Works anywhere in the overworld, with or without Track Passersby.";
         if (label == SaveEmptyZonesLabel)
             return "Keeps zone visits where nobody was saved. Off by default, so a visit with no passersby is deleted when you leave it.";
         if (label == PartyFinderButtonLabel)

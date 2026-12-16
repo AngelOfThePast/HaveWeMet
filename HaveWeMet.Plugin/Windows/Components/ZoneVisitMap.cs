@@ -13,7 +13,7 @@ namespace HaveWeMet.Windows.Components;
 
 public sealed record MapDot(int PlayerId, Player? Player, string Name, float X, float Z, long Seen, uint? MapId);
 
-public sealed record MapPin(float X, float Z, string Label, uint IconId, string? Number = null);
+public sealed record MapPin(float X, float Z, string Label, uint IconId, string? Marker = null);
 
 public sealed class ZoneVisitMap
 {
@@ -246,23 +246,23 @@ public sealed class ZoneVisitMap
         foreach (var (pin, position) in pins)
         {
             Helper.DrawGameIcon(pin.IconId, position - new Vector2(size, size) / 2, size);
-            if (pin.Number != null)
-                DrawPinNumber(pin.Number, position - new Vector2(0f, size / 2));
+            if (pin.Marker != null)
+                DrawPinMarker(pin.Marker, position - new Vector2(0f, size / 2));
         }
     }
 
-    private static void DrawPinNumber(string number, Vector2 bottomCenter)
+    private static void DrawPinMarker(string marker, Vector2 bottomCenter)
     {
         using var handle = Plugin.Fonts.Heading.Push();
         var drawList = ImGui.GetWindowDrawList();
         var font = ImGui.GetFont();
         var fontSize = ImGui.GetFontSize();
-        var textSize = ImGui.CalcTextSize(number);
+        var textSize = ImGui.CalcTextSize(marker);
         var position = bottomCenter - new Vector2(textSize.X / 2, textSize.Y);
         var outline = ImGui.GetColorU32(DotOutline);
         foreach (var direction in OutlineDirections)
-            drawList.AddText(font, fontSize, position + (direction * PinNumberOutline * ImGuiHelpers.GlobalScale), outline, number);
-        drawList.AddText(font, fontSize, position, ImGui.GetColorU32(PinNumberColor), number);
+            drawList.AddText(font, fontSize, position + (direction * PinNumberOutline * ImGuiHelpers.GlobalScale), outline, marker);
+        drawList.AddText(font, fontSize, position, ImGui.GetColorU32(PinNumberColor), marker);
     }
 
     private static void DrawTooltip(IReadOnlyList<MapDot> dots)

@@ -30,8 +30,19 @@ public static class PlayerCharacterExtension
             IsLocalPlayer = false,
             IsDead = character.IsDead,
             Position = character.Position,
-            StatusIds = character.StatusList.Select(status => status.StatusId).Where(statusId => statusId != 0).ToArray(),
+            StatusIds = character.GetStatusIds(),
         };
+
+    /// <summary>
+    /// Get active status ids. Characters in cutscenes can have no status list at all.
+    /// </summary>
+    /// <param name="character">IPlayerCharacter.</param>
+    /// <returns>status ids.</returns>
+    public static uint[] GetStatusIds(this IPlayerCharacter character)
+    {
+        var statuses = character.StatusList;
+        return statuses.Address == 0 ? [] : statuses.Select(status => status.StatusId).Where(statusId => statusId != 0).ToArray();
+    }
 
     /// <summary>
     /// Get content id.

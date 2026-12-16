@@ -681,8 +681,8 @@ public class EncounterPageComponent
             DrawHuntZoneStepper();
 
         var territoryId = HuntZones[Math.Clamp(HuntZoneIndex, 0, HuntZones.Count - 1)];
-        var pins = NumberedMarks().Where(entry => entry.Mark.TerritoryId == territoryId)
-            .Select(entry => new MapPin(entry.Mark.X, entry.Mark.Z, HuntMarks.Name(entry.Mark.MarkId), HuntTrainLabel.HuntIconId, entry.Number)).ToList();
+        var pins = LabeledMarks().Where(entry => entry.Mark.TerritoryId == territoryId)
+            .Select(entry => new MapPin(entry.Mark.X, entry.Mark.Z, HuntMarks.Name(entry.Mark.MarkId), HuntTrainLabel.HuntIconId, entry.Label)).ToList();
         var bills = MapBills.GetValueOrDefault(territoryId) ?? [];
         HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins, (mapMin, mapSize) => HuntBills.DrawOnMap(bills, mapMin, mapSize));
     }
@@ -715,22 +715,33 @@ public class EncounterPageComponent
         HuntMap.Reset();
     }
 
-    private IEnumerable<(HuntTrainMark Mark, string? Number)> NumberedMarks()
+    private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMarks() => IsTrainHunt
+        ? Numbered(RouteMarks)
+        : RouteMarks.Where(mark => !IsMinion(mark)).Select(mark => (mark, HuntMarks.RankOf(mark.MarkId)?.ToString())).Concat(LabeledMinions());
+
+    private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMinions()
     {
-        var number = 0;
-        foreach (var mark in RouteMarks)
-            yield return (mark, HuntMarks.RankOf(mark.MarkId) == HuntRank.Minion ? null : (++number).ToString(CultureInfo.CurrentCulture));
+        var minions = RouteMarks.Where(IsMinion).ToList();
+        return minions.Count > 1 ? Numbered(minions) : minions.Select(minion => (minion, (string?)null));
     }
+
+    private static IEnumerable<(HuntTrainMark Mark, string? Label)> Numbered(IEnumerable<HuntTrainMark> marks) =>
+        marks.Select((mark, index) => (mark, (string?)(index + 1).ToString(CultureInfo.CurrentCulture)));
+
+    private static List<HuntTrainMark> BillMarks(IEnumerable<HuntTrainMark> marks) =>
+        marks.DistinctBy(mark => IsMinion(mark) ? null : (HuntTrainMark?)mark).ToList();
+
+    private static bool IsMinion(HuntTrainMark mark) => HuntMarks.RankOf(mark.MarkId) == HuntRank.Minion;
 
     private void PlaceBills()
     {
         MapBills = [];
-        var billCount = RouteMarks.Count(mark => HuntMarks.RankOf(mark.MarkId) != HuntRank.Minion);
+        var billCount = HuntZones.Sum(territoryId => BillMarks(RouteMarks.Where(mark => mark.TerritoryId == territoryId)).Count);
         foreach (var territoryId in HuntZones)
         {
             var zoneMarks = RouteMarks.Where(mark => mark.TerritoryId == territoryId).ToList();
             var markers = zoneMarks.Select(mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z)).OfType<Vector2>().ToList();
-            var bills = zoneMarks.Where(mark => HuntMarks.RankOf(mark.MarkId) != HuntRank.Minion).ToList();
+            var bills = BillMarks(zoneMarks);
             var (placed, _) = HuntBills.PlaceOnMap(bills, markers, mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z));
             MapBills[territoryId] = placed;
         }
@@ -748,7 +759,7 @@ public class EncounterPageComponent
         if (DrawConductors())
             PanelText.SectionBreak();
 
-        HuntBills.Draw(RouteMarks.Where(mark => HuntMarks.RankOf(mark.MarkId) != HuntRank.Minion).ToList(), TrainBillScale);
+        HuntBills.Draw(BillMarks(RouteMarks), TrainBillScale);
         if (!IsTrainHunt)
             return;
 

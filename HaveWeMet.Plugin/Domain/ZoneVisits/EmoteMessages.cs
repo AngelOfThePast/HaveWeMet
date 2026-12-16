@@ -26,6 +26,9 @@ public static class EmoteMessages
     public static bool WasShown(string name, uint worldId) =>
         LastMessages.TryGetValue((name, worldId), out var shownAt) && Environment.TickCount64 - shownAt <= MatchWindowMs;
 
+    public static bool HasUntargetedMessage(uint emoteId) =>
+        Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emoteId) is { LogMessageUntargeted.RowId: not 0 };
+
     private static void OnLogMessage(ILogMessage message)
     {
         if (MessageIds.Contains(message.LogMessageId) && message.SourceEntity is { IsPlayer: true } source)
