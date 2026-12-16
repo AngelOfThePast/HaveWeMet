@@ -68,6 +68,7 @@ public static class PlayerViewMapper
             playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes, player.Id));
         }
 
+        MarkGoatRuns(playerView);
         AddPlayerHistory(player.Id, playerView);
 
         return playerView;
@@ -252,6 +253,15 @@ public static class PlayerViewMapper
             });
         }
     }
+
+    private static void MarkGoatRuns(PlayerView playerView)
+    {
+        var goatGroups = playerView.Encounters.Where(encounter => encounter.MarkerIds.Contains(GoatMarks.MarkerId)).Select(GroupOf).ToHashSet();
+        foreach (var encounter in playerView.Encounters.Where(encounter => goatGroups.Contains(GroupOf(encounter))))
+            encounter.MarkerIds = GoatMarks.With(encounter.MarkerIds);
+    }
+
+    private static GoatMarks.DutyGroup GroupOf(PlayerEncounterView encounter) => GoatMarks.GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain);
 
     private static string PlayerDuration(Encounter encounter, PlayerEncounter playerEncounter)
     {

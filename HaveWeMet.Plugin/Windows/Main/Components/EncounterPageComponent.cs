@@ -151,7 +151,7 @@ public class EncounterPageComponent
     private const string AssignMarkerLabel = "Assign Marker";
     private const string MarkerMenuPopupId = "###AssignMarkerMenu";
     private static readonly EncounterMarker[] PlayerMarkers = [EncounterMarker.FirstTimeClear, EncounterMarker.LeftEarly, EncounterMarker.FirstToLeave];
-    private static readonly EncounterMarker[] MemoryMarkers = [EncounterMarker.Toxic];
+    private static readonly EncounterMarker[] MemoryMarkers = [EncounterMarker.Goat, EncounterMarker.StarPlayer, EncounterMarker.Toxic];
     private const string PinRunLabel = "Pin this run";
     private const string NotesTabLabel = "Notes";
     private const string EncounterNotesHint = "What made this run memorable";
@@ -891,10 +891,21 @@ public class EncounterPageComponent
     }
 
     private List<Participant> LoadParticipants(int encounterId) =>
-        WithPreviousMarkers(WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
+        WithGoats(WithPreviousMarkers(WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
             .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, PlayerEncounterService.VisitMarkers(playerEncounter.MarkerIds, OpenedEncounter?.TerritoryTypeId ?? 0))
                 with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty })),
-            OpenedEncounter == null ? [] : LeadMarkers.For(OpenedEncounter.TerritoryTypeId));
+            OpenedEncounter == null ? [] : LeadMarkers.For(OpenedEncounter.TerritoryTypeId)));
+
+    private List<Participant> WithGoats(List<Participant> participants)
+    {
+        if (OpenedEncounter == null)
+            return participants;
+
+        var goatIds = GoatMarks.PlayerIdsIn(OpenedEncounter, participants.Select(participant => participant.PlayerId));
+        return participants
+            .Select(participant => goatIds.Contains(participant.PlayerId) ? participant with { MarkerIds = GoatMarks.With(participant.MarkerIds) } : participant)
+            .ToList();
+    }
 
     private static bool IsRaidEvent(EncounterEvent encounterEvent) => encounterEvent.Type == EncounterEventType.FieldOpRaid;
 
@@ -1469,6 +1480,7 @@ public class EncounterPageComponent
 
             PlayerEncounterService.ToggleMarker(OpenedEncounter.Id, MenuPlayerId, marker);
             ReloadParticipants();
+            Presenter.RefreshSelectedPlayer(MenuPlayerId);
         }
     }
 
@@ -1481,7 +1493,17 @@ public class EncounterPageComponent
             return [];
 
         var leadMarkers = LeadMarkers.For(OpenedEncounter.TerritoryTypeId);
-        return DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId) ? [.. PlayerMarkers, .. leadMarkers, .. MemoryMarkers] : [.. leadMarkers, .. MemoryMarkers];
+        return DutyCategories.AllowsMarkers(OpenedEncounter.TerritoryTypeId) ? [.. PlayerMarkers, .. leadMarkers, CalloutMarker(), .. MemoryMarkers] : [.. leadMarkers, CalloutMarker(), .. MemoryMarkers];
+    }
+
+    private EncounterMarker CalloutMarker()
+    {
+        var participant = Participants.FirstOrDefault(participant => participant.PlayerId == MenuPlayerId);
+        EncounterMarker[] given = [.. (participant.MarkerIds ?? []).Select(markerId => (EncounterMarker)markerId).Where(marker => marker is EncounterMarker.CalloutKing or EncounterMarker.CalloutQueen)];
+        if (given.Length > 0)
+            return given[0];
+
+        return participant.Player is { IsFemale: true } ? EncounterMarker.CalloutQueen : EncounterMarker.CalloutKing;
     }
 
     private static void ShowMarkerDescription(EncounterMarker marker)

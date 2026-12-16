@@ -219,6 +219,15 @@ public class PlayerEncounterService
 
     public static void ToggleMarker(int encounterId, int playerId, EncounterMarker marker)
     {
+        PlayerMarks.Invalidate();
+        if (marker == EncounterMarker.Goat)
+        {
+            if (GetEncounter(encounterId) is { } encounter)
+                GoatMarks.Toggle(encounter, playerId);
+
+            return;
+        }
+
         var playerEncounters = GetPlayerEncountersByEncounter(encounterId);
         var target = playerEncounters.FirstOrDefault(playerEncounter => playerEncounter.PlayerId == playerId);
         if (target == null)

@@ -36,4 +36,8 @@ public enum EncounterMarker : uint
     FirstTimeClear = 32,
     Toxic = 33,
     QueuedTogether = 34,
+    StarPlayer = 35,
+    CalloutKing = 36,
+    CalloutQueen = 37,
+    Goat = 38,
 }

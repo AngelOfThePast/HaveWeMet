@@ -10,6 +10,9 @@ public static class ClearedMark
 {
     private const float IconShare = 0.7f;
 
+    public static float WidthInPillRow(uint territoryId) =>
+        TagIcon.Has(Look(territoryId).DutyIcon.Type) ? ImGui.GetStyle().ItemSpacing.X + ListIconStrip.Width(1, DefaultTagLabel.RowHeight * IconShare) : 0f;
+
     public static Vector4 Color(uint territoryId) => ColorOf(Look(territoryId).DutyColorId);
 
     public static Vector4 ColorOf(uint colorId) =>

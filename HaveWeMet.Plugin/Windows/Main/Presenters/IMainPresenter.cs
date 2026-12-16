@@ -35,6 +35,7 @@ public interface IMainPresenter
     void OpenPlayerFromEncounter(Player player);
     void OpenEncounter(int encounterId);
     void CloseEncounter();
+    void RefreshSelectedPlayer(int playerId);
     void RememberOpenItem();
     void RestoreOpenItem(MainListMode mode);
     void OpenEncounterFromPlayer(int encounterId);
