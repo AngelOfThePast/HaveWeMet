@@ -99,6 +99,14 @@ public static class DefaultTagLabel
 
     public static void Area(uint territoryId, string label) => Draw(VisibleTag(TagType.Area, territoryId), label, label);
 
+    public static bool ClickableArea(string id, uint territoryId, string label, string tooltip)
+    {
+        if (VisibleTag(TagType.Area, territoryId) is not { } tag)
+            return GlassControls.Button(label);
+
+        return Pill.DrawClickable(id, label, PillStyle.FromUiColor(tag.Color), tooltip, TagPill.Icon(tag));
+    }
+
     public static float AreaWidth(uint territoryId, string label) => LabelledWidth(VisibleTag(TagType.Area, territoryId), label);
 
     public static void AreaHeading(uint territoryId, string label) => CenteredHeading(VisibleTag(TagType.Area, territoryId), label, label);

@@ -59,7 +59,7 @@ public class SessionPageComponent
 
     private readonly IMainPresenter Presenter;
     private readonly ScrollCanvas Canvas = new("###SessionPageContent");
-    private readonly PillTabs Tabs = new("SessionPageTabs");
+    public PillTabs Tabs { get; } = new("SessionPageTabs");
     private LoginSession? Session;
     private Dictionary<int, HashSet<int>> PeopleByEntry = [];
     private Dictionary<int, int> NewPeopleByEntry = [];
@@ -76,6 +76,9 @@ public class SessionPageComponent
 
     public void Open(long started)
     {
+        if (Session?.Started != started)
+            Tabs.Select(0);
+
         Session = LoginSessions.Load().FirstOrDefault(session => session.Started == started);
         var meetings = Session?.Entries.ToDictionary(entry => entry.Id, entry => PlayerEncounterService.GetPlayerEncountersByEncounter(entry.Id)) ?? [];
         PeopleByEntry = meetings.ToDictionary(pair => pair.Key, pair => pair.Value.Select(meeting => meeting.PlayerId).ToHashSet());
@@ -354,7 +357,7 @@ public class SessionPageComponent
         if (entry.IsHuntTrain)
             HuntTrainLabel.Pill(entry.Name);
         else if (entry.IsInteraction)
-            InteractionLabel.Draw(entry.Name);
+            InteractionLabel.Pill(entry.Name);
         else if (entry.IsZoneVisit)
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
         else

@@ -203,7 +203,7 @@ public class SessionListComponent : ViewComponent
         if (entry.IsHuntTrain)
             HuntTrainLabel.Pill(entry.Name);
         else if (entry.IsInteraction)
-            InteractionLabel.Draw(entry.Name);
+            InteractionLabel.Pill(entry.Name);
         else
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
 

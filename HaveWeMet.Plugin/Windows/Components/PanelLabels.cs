@@ -9,6 +9,7 @@ public static class PanelLabels
     public const string ReturnToEncounter = "Return to encounter";
     public const string ReturnToEncounterTooltip = "Go back to the encounter you opened this player from.";
     public const string TimesSeenInDuty = "Times Seen in Duty";
+    public const string TimesMetInOverworld = "Times Met in Overworld";
     public const string DutyCompletions = "Duty Completions";
     public const string Date = "Date";
     public const string TimeAgo = "Ago";

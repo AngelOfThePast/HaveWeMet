@@ -77,6 +77,7 @@ public class PlayerDutyComponent : ViewComponent
     private int LastPlayerId = -1;
     private DutySummary? OpenedDuty;
     private DutySummary? OpenedMap;
+    private bool IsInteractionsOpen;
     private bool ShowsOnlyYourTeam;
     private int SummarizedEncounterCount = -1;
     private List<DutySummary> Summaries = [];
@@ -88,6 +89,8 @@ public class PlayerDutyComponent : ViewComponent
         IdPrefix = dutyType.ToString();
         DeletePrompt = new ConfirmPrompt($"##DutyDeletePrompt_{IdPrefix}");
     }
+
+    private string SeenHeading => DutyType == LocationType.Overworld ? PanelLabels.TimesMetInOverworld : PanelLabels.TimesSeenInDuty;
 
     private bool ListShowsClears => Summaries.Any(ShowsClears);
 
@@ -123,7 +126,9 @@ public class PlayerDutyComponent : ViewComponent
 
         SummarizeDuties(player);
 
-        if (OpenedDuty == null)
+        if (IsInteractionsOpen && HasInteractions)
+            DrawInteractions();
+        else if (OpenedDuty == null)
             DrawDutyList();
         else
             DrawDutyDetails(player);
@@ -178,6 +183,7 @@ public class PlayerDutyComponent : ViewComponent
     {
         OpenedDuty = null;
         OpenedMap = null;
+        IsInteractionsOpen = false;
     }
 
     private void GoBack()
@@ -227,15 +233,8 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawDutyList()
     {
-        var hasInteractions = DutyType == LocationType.Overworld && PlayerInteractions.HasRows(LastPlayerId);
-        if (Summaries.Count == 0)
+        if (Summaries.Count == 0 && !HasInteractions)
         {
-            if (hasInteractions)
-            {
-                DrawInteractions();
-                return;
-            }
-
             ImGui.TextUnformatted(Language.NoEncountersMessage);
             return;
         }
@@ -252,17 +251,32 @@ public class PlayerDutyComponent : ViewComponent
                 OpenedDuty = Summaries[index];
         }
 
-        if (!hasInteractions)
-            return;
+        if (HasInteractions)
+            DrawInteractionsRow(columns);
+    }
 
-        PanelText.SectionBreak();
-        DrawInteractions();
+    private bool HasInteractions => DutyType == LocationType.Overworld && PlayerInteractions.HasRows(LastPlayerId);
+
+    private static string InteractionsName => DutyCategories.Name(DutyCategory.Interaction);
+
+    private void DrawInteractionsRow(ListColumns columns)
+    {
+        if (Summaries.Count > 0)
+            ImGuiHelpers.ScaledDummy(CategorySpacing);
+
+        if (DefaultTagLabel.Row($"###DutyRow_{IdPrefix}_Interactions"))
+            IsInteractionsOpen = true;
+
+        InteractionLabel.Pill(InteractionsName);
+        ImGui.SameLine(columns.SeenX);
+        DefaultTagLabel.TextCenteredUnder(SeenHeading, PlayerInteractions.EncounterCount.ToString());
     }
 
     private void DrawInteractions()
     {
-        ImGui.TextDisabled(DutyCategories.Name(DutyCategory.Interaction));
-        PlayerInteractions.DrawByEncounter(Presenter.OpenEncounterFromPlayer);
+        InteractionLabel.Heading(InteractionsName);
+        PanelText.SectionBreak();
+        PlayerInteractions.DrawEncounterList(true, Presenter.OpenEncounterFromPlayer);
     }
 
     private bool StartsNewCategory(int index) => index == 0 || Summaries[index].Category != Summaries[index - 1].Category;
@@ -275,9 +289,9 @@ public class PlayerDutyComponent : ViewComponent
         ImGui.TextDisabled(DutyCategories.Name(Summaries[index].Category));
     }
 
-    private static ListColumns CalculateListColumns(bool showsClears)
+    private ListColumns CalculateListColumns(bool showsClears)
     {
-        var seenWidth = ColumnWidth(PanelLabels.TimesSeenInDuty);
+        var seenWidth = ColumnWidth(SeenHeading);
         var clearsWidth = ColumnWidth(PanelLabels.DutyCompletions);
         var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
         var clearsX = rightEdge - clearsWidth;
@@ -291,11 +305,11 @@ public class PlayerDutyComponent : ViewComponent
     private static float ColumnWidth(string heading) =>
         Math.Max(CountColumnWidth * ImGuiHelpers.GlobalScale, PanelText.HeadingWidth(heading) + (ColumnGap * ImGuiHelpers.GlobalScale));
 
-    private static void DrawListHeadings(ListColumns columns, bool showsClears)
+    private void DrawListHeadings(ListColumns columns, bool showsClears)
     {
         PanelText.Heading(Language.Location);
         ImGui.SameLine(columns.SeenX);
-        PanelText.Heading(PanelLabels.TimesSeenInDuty);
+        PanelText.Heading(SeenHeading);
 
         if (!showsClears)
             return;
@@ -304,12 +318,12 @@ public class PlayerDutyComponent : ViewComponent
         PanelText.Heading(PanelLabels.DutyCompletions);
     }
 
-    private static bool DrawSummaryRow(DutySummary summary, string id, ListColumns columns)
+    private bool DrawSummaryRow(DutySummary summary, string id, ListColumns columns)
     {
         var clicked = DefaultTagLabel.Row(id);
         DrawDutyPill(summary);
         ImGui.SameLine(columns.SeenX);
-        DefaultTagLabel.TextCenteredUnder(PanelLabels.TimesSeenInDuty, summary.Seen.ToString());
+        DefaultTagLabel.TextCenteredUnder(SeenHeading, summary.Seen.ToString());
 
         if (ShowsClears(summary))
         {
@@ -320,7 +334,7 @@ public class PlayerDutyComponent : ViewComponent
         return clicked;
     }
 
-    public bool HasFooter => OpenedDuty != null;
+    public bool HasFooter => OpenedDuty != null || IsInteractionsOpen;
 
     public void DrawFooter(bool besideOtherButton)
     {
@@ -480,7 +494,7 @@ public class PlayerDutyComponent : ViewComponent
             return;
         }
 
-        PanelText.LabelValue(PanelLabels.TimesSeenInDuty, encounters.Count.ToString());
+        PanelText.LabelValue(SeenHeading, encounters.Count.ToString());
 
         if (OpenedDutyShowsClears)
             PanelText.LabelValue(PanelLabels.DutyCompletions, encounters.Count(encounter => encounter.Cleared).ToString());

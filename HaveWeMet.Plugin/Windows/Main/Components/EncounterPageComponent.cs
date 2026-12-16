@@ -168,7 +168,7 @@ public class EncounterPageComponent
 
 
     private readonly IMainPresenter Presenter;
-    private readonly PillTabs Tabs = new("EncounterPageTabs");
+    public PillTabs Tabs { get; } = new("EncounterPageTabs");
     private readonly EncounterEventsComponent Events;
     private readonly TagIconPicker PartyIconPicker = new("##PartyIconPicker");
     private Encounter? OpenedEncounter;
@@ -212,6 +212,8 @@ public class EncounterPageComponent
     private List<MapDot> VisitDots = [];
     private const string InteractionsTabLabel = "Interactions";
     private readonly InteractionTable EncounterInteractions = new(encounterId => RepositoryContext.InteractionRepository.GetByEncounter(encounterId));
+    private readonly InteractionTable VisitInteractions = new(visitId => RepositoryContext.InteractionRepository.GetDuringVisit(visitId));
+    private int? InteractionVisitId;
     private List<HuntTrainMark> RouteMarks = [];
 
     public EncounterPageComponent(IMainPresenter presenter)
@@ -230,6 +232,9 @@ public class EncounterPageComponent
 
     public void Open(int encounterId)
     {
+        if (OpenedEncounter?.Id != encounterId)
+            Tabs.Select(0);
+
         MedalsHidden = false;
         OpenedEvent = null;
         OpenedEncounter = PlayerEncounterService.GetEncounter(encounterId);
@@ -247,6 +252,7 @@ public class EncounterPageComponent
         IsZoneVisit = OpenedEncounter?.IsZoneVisit == true;
         VisitDots = IsZoneVisit ? LoadVisitDots(encounterId) : [];
         IsInteraction = OpenedEncounter?.IsInteraction == true;
+        InteractionVisitId = IsInteraction ? RepositoryContext.InteractionRepository.FindVisitId(encounterId) : null;
         if (IsZoneVisit || IsInteraction)
         {
             Title = ZoneVisitNames.Name(OpenedEncounter!.TerritoryTypeId, OpenedEncounter.Ward);
@@ -468,6 +474,9 @@ public class EncounterPageComponent
         if (((IsZoneVisit && Participants.Count > 0) || (IsInteraction && Participants.Count > 1)) && OpenedEvent == null)
             tabs.Add(new PillTab(VisitPlayersTabLabel, DrawParticipants));
 
+        if (IsZoneVisit && OpenedEvent == null && OpenedEncounter is { } visit && VisitInteractions.HasRows(visit.Id))
+            tabs.Add(new PillTab(InteractionsTabLabel, () => VisitInteractions.DrawEncounterList(false, Presenter.OpenEncounter)));
+
         if (IsHuntTrain && OpenedEvent == null && OpenedEncounter is { } hunt)
             tabs.Add(new PillTab(HuntersTabLabel, () => DrawHuntPlayersTab(hunt)));
 
@@ -637,7 +646,9 @@ public class EncounterPageComponent
         if (EncounterInteractions.PlayerCount != Participants.Count)
             Participants = LoadParticipants(encounter.Id);
 
-        EncounterInteractions.DrawEncounter(encounter.WorldId, OpenPlayer);
+        Action? openVisit = InteractionVisitId is { } visitId ? () => Presenter.OpenEncounter(visitId) : null;
+        Action? openSession = openVisit != null && encounter.SessionStarted is { } started ? () => Presenter.OpenSession(started) : null;
+        EncounterInteractions.DrawEncounter(encounter.WorldId, OpenPlayer, openSession, openVisit);
     }
 
     private void DrawZoneVisitTab(Encounter encounter)

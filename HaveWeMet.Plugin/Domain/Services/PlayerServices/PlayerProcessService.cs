@@ -149,8 +149,8 @@ public class PlayerProcessService
             RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             var eventFrame = fieldOp ?? deepDungeon?.FloorSet;
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
-            AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle, emotes.WithYou));
-            Interactions.Save(emotes);
+            AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle));
+            Interactions.Save(emotes, you.ContentId);
             FillAppearancesOnceSeen(currentPlayers, objectPlayers);
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds, partyIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);
@@ -491,7 +491,7 @@ public class PlayerProcessService
                 ApplyAppearance(player, toadPlayer, loc);
             player.EntityId = toadPlayer.EntityId;
             player.ContentId = toadPlayer.ContentId;
-            if (!PlayerEncounterService.AlreadyMetThisEncounter(player))
+            if (!PlayerEncounterService.AlreadyMetThisEncounter(player) && !(IsZoneVisit() && Interactions.IsOpenWith(player)))
                 CountSighting(player);
 
             player.LastTerritoryType = loc.TerritoryId;

@@ -36,7 +36,7 @@ public class PlayerComponent
     private readonly PlayerPlayedWithComponent PlayedWithComponent;
     public EncounterPageComponent EncounterPage { get; }
     public SessionPageComponent SessionPage { get; }
-    private readonly PillTabs PlayerTabs = new("PlayerPanelTabs");
+    public PillTabs PlayerTabs { get; } = new("PlayerPanelTabs");
     private readonly PillTabs SettingsTabs = new("PlayerSettingsTabs");
 
     public PlayerComponent(IMainPresenter presenter)

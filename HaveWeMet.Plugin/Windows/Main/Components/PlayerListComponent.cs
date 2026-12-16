@@ -224,7 +224,11 @@ public class PlayerListComponent : ViewComponent
             Pager.GoToItem(target, Config.PlayerListPageSize);
     }
 
-    private void OpenSettings() => Presenter.ShowPanel(PanelType.Settings);
+    private void OpenSettings()
+    {
+        Presenter.RememberOpenItem();
+        Presenter.ShowPanel(PanelType.Settings);
+    }
 
     private void SelectMode(MainListMode mode)
     {

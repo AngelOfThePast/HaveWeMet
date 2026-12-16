@@ -35,10 +35,10 @@ public class InteractionRepository : BaseRepository
 
     public InteractionRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
 
-    public int SaveEmote(Encounter visit, long openSince, int playerId, SeenEmote emote)
+    public int SaveEmote(Encounter visit, ulong yourContentId, long openSince, int playerId, SeenEmote emote)
     {
         using var transaction = Connection.BeginTransaction();
-        var encounterId = ContinueEncounter(visit, openSince, playerId, emote.At, transaction) ?? CreateEncounter(visit, emote.At, transaction);
+        var encounterId = ContinueEncounter(visit, openSince, playerId, emote.At, transaction) ?? CreateEncounter(visit, yourContentId, emote.At, transaction);
         SaveParticipant(encounterId, playerId, emote, transaction);
         CreateEmote(encounterId, playerId, emote, transaction);
         transaction.Commit();
@@ -79,11 +79,11 @@ public class InteractionRepository : BaseRepository
         transaction.Commit();
     }
 
-    private int CreateEncounter(Encounter visit, long at, IDbTransaction transaction)
+    private int CreateEncounter(Encounter visit, ulong yourContentId, long at, IDbTransaction transaction)
     {
         const string sql = @"INSERT INTO encounters (created, updated, ended, territory_type_id, ward, world_id, session_started, your_content_id, interaction)
                              VALUES (@at, @at, @at, @territory_id, @ward, @world_id, @session_started, @your_content_id, 1) RETURNING id";
-        return Connection.ExecuteScalar<int>(sql, new { at, territory_id = (int)visit.TerritoryTypeId, ward = visit.Ward, world_id = (int?)visit.WorldId, session_started = visit.SessionStarted, your_content_id = (long?)visit.YourContentId }, transaction);
+        return Connection.ExecuteScalar<int>(sql, new { at, territory_id = (int)visit.TerritoryTypeId, ward = visit.Ward, world_id = (int?)visit.WorldId, session_started = visit.SessionStarted, your_content_id = (long)yourContentId }, transaction);
     }
 
     private void SaveParticipant(int encounterId, int playerId, SeenEmote emote, IDbTransaction transaction)
@@ -115,15 +115,26 @@ public class InteractionRepository : BaseRepository
         }, transaction);
     }
 
-    public List<Interaction> GetByEncounter(int encounterId) => Find("i.encounter_id", encounterId);
+    public List<Interaction> GetByEncounter(int encounterId) => Find("i.encounter_id = @id", encounterId);
 
-    public List<Interaction> GetByPlayer(int playerId) => Find("i.player_id", playerId);
+    public List<Interaction> GetByPlayer(int playerId) => Find("i.encounter_id IN (SELECT encounter_id FROM interactions WHERE player_id = @id)", playerId);
 
-    private List<Interaction> Find(string column, int id)
+    public int? FindVisitId(int interactionId)
+    {
+        const string sql = @"SELECT v.id FROM encounters m JOIN encounters v ON v.zone_visit = 1 AND v.territory_type_id = m.territory_type_id AND v.ward IS m.ward AND v.world_id IS m.world_id
+                             AND m.created >= v.created AND (v.ended = 0 OR m.created <= v.ended) WHERE m.id = @interactionId ORDER BY v.created DESC LIMIT 1";
+        return Connection.QueryFirstOrDefault<int?>(sql, new { interactionId });
+    }
+
+    public List<Interaction> GetDuringVisit(int visitId) =>
+        Find(@"i.encounter_id IN (SELECT m.id FROM encounters v JOIN encounters m ON m.interaction = 1 AND m.territory_type_id = v.territory_type_id AND m.ward IS v.ward AND m.world_id IS v.world_id
+                                  AND m.created >= v.created AND (v.ended = 0 OR m.created <= v.ended) WHERE v.id = @id)", visitId);
+
+    private List<Interaction> Find(string filter, int id)
     {
         try
         {
-            return Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {column} = @id ORDER BY i.created DESC", new { id }).Select(row => row.ToInteraction()).ToList();
+            return Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {filter} ORDER BY i.created DESC", new { id }).Select(row => row.ToInteraction()).ToList();
         }
         catch (Exception ex)
         {

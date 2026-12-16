@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Glasswork.Backend;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 
@@ -56,5 +57,19 @@ public static class PanelText
         LabelCenteredOn(label, rowHeight);
         DefaultTagLabel.Text(value, color, rowHeight);
         ScrollCanvas.RequireLastItem();
+    }
+
+    public static bool LinkValue(string label, string value, string tooltip)
+    {
+        LabelValue(label, value);
+        var (min, max) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        var isHovered = ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max);
+        Gw.TooltipFor(isHovered, tooltip);
+        if (!isHovered)
+            return false;
+
+        ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        ImGui.GetWindowDrawList().AddLine(new Vector2(min.X, max.Y), max, ImGui.GetColorU32(ImGuiCol.Text));
+        return ImGui.IsMouseClicked(ImGuiMouseButton.Left);
     }
 }
