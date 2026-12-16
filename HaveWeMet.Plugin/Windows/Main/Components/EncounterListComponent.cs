@@ -93,6 +93,8 @@ public class EncounterListComponent : ViewComponent
         var territoryId = (uint)row.territory_type_id;
         if (row.hunt_train != 0)
             return HuntTrainItem(row, territoryId);
+        if (row.interaction != 0)
+            return null;
         if (row.zone_visit != 0)
             return ZoneVisitItem(row, territoryId);
 

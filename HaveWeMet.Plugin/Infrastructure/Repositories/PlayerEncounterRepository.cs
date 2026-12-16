@@ -39,6 +39,7 @@ public class PlayerEncounterRepository : BaseRepository
                    MAX(player_encounters.created) AS last_seen
             FROM player_encounters
             JOIN encounters ON encounters.id = player_encounters.encounter_id
+            WHERE encounters.interaction = 0
             GROUP BY player_encounters.player_id, player_encounters.job_id, encounters.territory_type_id, encounters.hunt_train";
 
         try
@@ -126,6 +127,7 @@ public class PlayerEncounterRepository : BaseRepository
             const string sql = @"SELECT pe.player_id AS player_id, e.territory_type_id AS territory_type_id, COUNT(DISTINCT pe.encounter_id) AS encounter_count
                                  FROM player_encounters pe
                                  JOIN encounters e ON e.id = pe.encounter_id
+                                 WHERE e.interaction = 0
                                  GROUP BY pe.player_id, e.territory_type_id";
             return Connection.Query<PlayerTerritoryRow>(sql).ToList();
         }
@@ -431,6 +433,7 @@ public class PlayerEncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerId(): {originalPlayerId}, {newPlayerId}");
         try
         {
+            Connection.Execute("UPDATE interactions SET player_id = @newPlayerId WHERE player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
             const string updateSql = "UPDATE player_encounters SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
 
             var numberOfUpdatedRecords = Connection.Execute(updateSql, new { newPlayerId, originalPlayerId });

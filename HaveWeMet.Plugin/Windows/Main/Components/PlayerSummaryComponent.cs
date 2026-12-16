@@ -86,7 +86,7 @@ public class PlayerSummaryComponent : ViewComponent
             new(Language.LastLocation, player.LastLocation, player.LastLocationNote),
             new(Language.SeenCount, player.SeenCount),
         ];
-        if (TimesSeen.ShowsOverworldSeparately)
+        if (player.OverworldSeenCount.Length > 0)
             stats.Add(new InfoRow(OverworldSeenLabel, player.OverworldSeenCount));
 
         var columns = LayOut(info, stats);

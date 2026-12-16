@@ -39,7 +39,7 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters ORDER BY MAX(ended, created) DESC, id DESC LIMIT 1");
+            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters WHERE interaction = 0 ORDER BY MAX(ended, created) DESC, id DESC LIMIT 1");
             return encounterDTO == null ? null : Mapper.Map<Encounter>(encounterDTO);
         }
         catch (Exception ex)
@@ -144,7 +144,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
         {
-            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.hunt_label AS hunt_label, e.zone_visit AS zone_visit, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.hunt_label AS hunt_label, e.zone_visit AS zone_visit, e.interaction AS interaction, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";
@@ -551,7 +551,7 @@ public class EncounterRepository : BaseRepository
             Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
 
             const string unseeDeletedEncountersSql = @"UPDATE players SET
-                    seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 0)),
+                    seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 0 AND e.interaction = 0)),
                     overworld_seen_count = MAX(0, overworld_seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 1))
                 WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
             Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = currentBatch }, transaction);

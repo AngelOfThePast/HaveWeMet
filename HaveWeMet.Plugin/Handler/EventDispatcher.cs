@@ -84,6 +84,7 @@ public static class EventDispatcher
         EventChannel.Writer.TryWrite(() =>
         {
             ServiceContext.EncounterService.EndCurrentEncounter();
+            Interactions.Close();
             ServiceContext.EncounterService.ForgetVisit();
             SessionClock.End();
         });

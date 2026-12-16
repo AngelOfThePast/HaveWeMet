@@ -668,13 +668,13 @@ public static partial class Helper
         return chosen;
     }
 
-    public static void DrawGameIcon(uint iconId, Vector2 min, float sizePixels, float cropShare = 0f)
+    public static void DrawGameIcon(uint iconId, Vector2 min, float sizePixels, float cropShare = 0f, bool isMirrored = false)
     {
         var texture = Plugin.TextureProvider.GetFromGameIcon(new GameIconLookup(iconId)).GetWrapOrEmpty();
         var fitted = FitInSquare(texture.Size, sizePixels);
         var offset = (new Vector2(sizePixels, sizePixels) - fitted) / 2f;
-        var crop = new Vector2(cropShare, cropShare);
-        ImGui.GetWindowDrawList().AddImage(texture.Handle, min + offset, min + offset + fitted, crop, Vector2.One - crop);
+        var (left, right) = isMirrored ? (1f - cropShare, cropShare) : (cropShare, 1f - cropShare);
+        ImGui.GetWindowDrawList().AddImage(texture.Handle, min + offset, min + offset + fitted, new Vector2(left, cropShare), new Vector2(right, 1f - cropShare));
     }
 
     private static Vector2 FitInSquare(Vector2 textureSize, float side)

@@ -40,6 +40,8 @@ public class EncounterDTO : DTO
 
     public int zone_visit { get; set; }
 
+    public int interaction { get; set; }
+
     public int? ward { get; set; }
 
     public int? world_id { get; set; }

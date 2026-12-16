@@ -36,10 +36,10 @@ public static class RowTable
 
     public static void MoveTo(float left, float x, bool startsLine)
     {
-        if (startsLine)
-            ImGui.SetCursorPosX(left + x);
-        else
-            ImGui.SameLine(left + x);
+        if (!startsLine)
+            ImGui.SameLine();
+
+        ImGui.SetCursorPosX(left + x);
     }
 
     public static void DrawHeadings<T>(RowLayout<T> layout, params (float X, string Heading)[] trailing)

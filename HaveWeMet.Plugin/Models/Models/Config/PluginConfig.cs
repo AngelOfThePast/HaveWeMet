@@ -70,8 +70,6 @@ public class PluginConfig : IPluginConfig
 
     public SessionView SessionView { get; set; } = SessionView.TimelineNewestFirst;
 
-    public OverworldSeenMode OverworldSeenMode { get; set; } = OverworldSeenMode.None;
-
     public int OverworldProximity { get; set; } = 1;
 
     public OverworldEncounters OverworldEncounters { get; set; } = OverworldEncounters.KnownPlayers;
@@ -166,9 +164,13 @@ public class PluginConfig : IPluginConfig
 
     public bool ShowFatesInEncounters { get; set; }
 
-
     public bool TrackPassersby { get; set; }
 
+    public bool SaveEmotes { get; set; } = true;
+
+    public bool GroupInteractions { get; set; } = true;
+
+    public bool ShowNewestInteractionsFirst { get; set; }
 
     public TrackingLocationConfig Content { get; set; } = new()
     {
