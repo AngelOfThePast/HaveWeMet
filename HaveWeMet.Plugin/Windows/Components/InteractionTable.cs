@@ -57,33 +57,47 @@ public class InteractionTable(Func<int, List<Interaction>> load)
             PanelText.LabelValue(ServerLabel, Sheets.GetWorldNameById(id));
 
         PanelText.SectionBreak();
-        DrawSortCombo();
+        DrawEmoteSortCombo();
         var layout = LayOut(Columns, Rows);
         DrawHeadings(layout);
-        if (DrawRows(InSortOrder(Rows), layout) is { } clicked)
+        if (DrawRows(InOrder(Config.ShowNewestEmotesFirst), layout) is { } clicked)
             openPlayer(clicked.PlayerId);
     }
 
     public void DrawEncounterList(bool showsArea, Action<int> openEncounter)
     {
-        DrawSortCombo();
+        DrawListSortCombo();
         PanelText.SectionBreak();
-        InteractionList.Draw(InSortOrder(Rows), showsArea, openEncounter);
+        InteractionList.Draw(InOrder(!Config.ShowOldestInteractionsFirstInLists), showsArea, openEncounter);
     }
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
 
-    private static List<Interaction> InSortOrder(List<Interaction> newestFirst) =>
-        Config.ShowNewestInteractionsFirst ? newestFirst : newestFirst.AsEnumerable().Reverse().ToList();
+    private List<Interaction> InOrder(bool isNewestFirst) =>
+        isNewestFirst ? Rows : Rows.AsEnumerable().Reverse().ToList();
 
-    private static void DrawSortCombo()
+    private static void DrawEmoteSortCombo()
     {
-        var selected = Config.ShowNewestInteractionsFirst ? 1 : 0;
-        if (!Helper.Combo(SortComboKey, ref selected, SortLabels, SortComboWidth, false, false))
+        if (DrawSortCombo(Config.ShowNewestEmotesFirst) is not { } isNewestFirst)
             return;
 
-        Config.ShowNewestInteractionsFirst = selected == 1;
+        Config.ShowNewestEmotesFirst = isNewestFirst;
         ServiceContext.ConfigService.SaveConfig(Config);
+    }
+
+    private static void DrawListSortCombo()
+    {
+        if (DrawSortCombo(!Config.ShowOldestInteractionsFirstInLists) is not { } isNewestFirst)
+            return;
+
+        Config.ShowOldestInteractionsFirstInLists = !isNewestFirst;
+        ServiceContext.ConfigService.SaveConfig(Config);
+    }
+
+    private static bool? DrawSortCombo(bool isNewestFirst)
+    {
+        var selected = isNewestFirst ? 1 : 0;
+        return Helper.Combo(SortComboKey, ref selected, SortLabels, SortComboWidth, false, false) ? selected == 1 : null;
     }
 
     private void DrawTime(Action? openSession)

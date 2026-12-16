@@ -179,14 +179,14 @@ public class LocationComponent : ConfigViewComponent
         using (SettingsSection.Begin(FatesHeading))
             DrawFates(groupOptions);
 
+        using (SettingsSection.Begin(InteractionsHeading))
+            DrawInteractions();
+
         using (SettingsSection.Begin(PassersbyHeading))
         {
             if (DrawTrackPassersby())
                 DrawPassersbyOptions(trackingLocationConfig, groupOptions);
         }
-
-        using (SettingsSection.Begin(InteractionsHeading))
-            DrawInteractions();
     }
 
     private void DrawHunts(IReadOnlyList<Helper.CheckOption> groupOptions)
