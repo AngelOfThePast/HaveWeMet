@@ -23,6 +23,8 @@ public class PluginConfig : IPluginConfig
 
     public SocialListType FilterSocialListType { get; set; }
 
+    public uint FilterMarkerId { get; set; }
+
     public bool StarterTagsSeeded { get; set; }
 
     public OverworldFilter OverworldFilter { get; set; }
@@ -124,11 +126,17 @@ public class PluginConfig : IPluginConfig
 
     public int PlayerListPageSize { get; set; } = 200;
 
+    public int EncounterListPageSize { get; set; } = 100;
+
     public PlayerSortOrder PlayerSortOrder { get; set; }
 
     public bool MatchIconsToSeenLists { get; set; } = true;
 
-    public Dictionary<DutyCategory, ContentListFilter> ContentListFilters { get; set; } = [];
+    public bool FilterByTimesSeen { get; set; }
+
+    public bool FilterTimesSeenByContent { get; set; }
+
+    public Dictionary<DutyCategory, int> ContentSeenMinimums { get; set; } = [];
 
     public int HideSeenFewerThan { get; set; } = 1;
 
@@ -205,8 +213,6 @@ public class PluginConfig : IPluginConfig
     public bool IsWindowPositionLocked { get; set; }
 
     public bool OnlyShowWindowWhenLoggedIn { get; set; }
-
-    public NoCategoryPlacement NoCategoryPlacement { get; set; } = NoCategoryPlacement.Top;
 
     public void ClearCategoryIds(int categoryId)
     {

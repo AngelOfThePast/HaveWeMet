@@ -3,20 +3,8 @@ using System.Collections.Generic;
 
 namespace HaveWeMet.Models.Comparers;
 
-public class PlayerComparer : IComparer<Player>
+public class PlayerComparer(PlayerSortOrder sortOrder) : IComparer<Player>
 {
-    public readonly Dictionary<int, int> CategoryRanks;
-    public readonly int DefaultRank;
-    private readonly PlayerSortOrder SortOrder;
-
-    public PlayerComparer(Dictionary<int, int> categoryRanks, int defaultRank, PlayerSortOrder sortOrder)
-    {
-        SortOrder = sortOrder;
-        CategoryRanks = categoryRanks;
-        CategoryRanks.Add(0, defaultRank);
-        DefaultRank = defaultRank;
-    }
-
     public int Compare(Player? x, Player? y)
     {
         try
@@ -29,13 +17,6 @@ public class PlayerComparer : IComparer<Player>
 
             if (ReferenceEquals(null, x))
                 return -1;
-
-            var xRank = CategoryRanks.GetValueOrDefault(x.PrimaryCategoryId, DefaultRank);
-            var yRank = CategoryRanks.GetValueOrDefault(y.PrimaryCategoryId, DefaultRank);
-
-            var categoryComparison = xRank.CompareTo(yRank);
-            if (categoryComparison != 0)
-                return categoryComparison;
 
             var orderComparison = CompareBySortOrder(x, y);
             if (orderComparison != 0)
@@ -59,7 +40,7 @@ public class PlayerComparer : IComparer<Player>
         }
     }
 
-    private int CompareBySortOrder(Player x, Player y) => SortOrder switch
+    private int CompareBySortOrder(Player x, Player y) => sortOrder switch
     {
         PlayerSortOrder.Recent => y.LastSeen.CompareTo(x.LastSeen),
         PlayerSortOrder.MostSeen => y.SeenCount.CompareTo(x.SeenCount),

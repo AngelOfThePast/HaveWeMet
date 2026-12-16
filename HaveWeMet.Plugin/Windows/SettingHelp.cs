@@ -42,16 +42,14 @@ public static class SettingHelp
             return "Show the search box above the player list.";
         if (label == Language.SearchType)
             return "How the search box matches player names.";
-        if (label == Language.ShowCategorySeparator)
-            return "Draw a divider between groups in the player list.";
         if (label == ShowTimesMetLabel)
             return "Hovering a player's name in an encounter's player list says how many times you've met them.";
         if (label == PreserveWindowStateLabel)
             return "Reopen the window in the same state the next time the game starts.";
         if (label == Language.SyncWithCategory)
             return "Keep the players in this list in sync with a dynamic group.";
-        if (label == Language.NoCategoryPlacement)
-            return "Where players without a group appear in the list.";
+        if (label == GroupSeparatorLabel)
+            return "Draw a divider between groups when Marked Players shows all groups.";
         if (label == Language.OnlyShowEnabledIcons)
             return "Hide icons that have not been enabled.";
         if (label == Language.NameplateUseColor)
@@ -137,6 +135,7 @@ public static class SettingHelp
     public const string TrackNotoriousMonsters = "Track Notorious Monsters";
     public const string PreserveWindowStateLabel = "Preserve Window State on Next Load";
     public const string ShowTimesMetLabel = "Show Times Met on Hover";
+    public const string GroupSeparatorLabel = "Show Group Separator";
     public const string ShowEncounterFilterLabel = "Show Encounter Filter";
     public const string ShowEncounterCountLabel = "Show Encounter Count in Filter";
     public const string ShowEncounterSearchLabel = "Show Encounter Search Box";

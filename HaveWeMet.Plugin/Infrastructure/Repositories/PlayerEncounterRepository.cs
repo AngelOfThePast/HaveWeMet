@@ -311,6 +311,38 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public List<(int PlayerId, List<uint> MarkerIds)> GetAllMarkers()
+    {
+        try
+        {
+            const string sql = "SELECT player_id AS PlayerId, marker_ids AS MarkerIds FROM player_encounters WHERE marker_ids <> ''";
+            return Connection.Query<MarkerRow>(sql)
+                .Select(row => (row.PlayerId, IdListFormat.Parse(row.MarkerIds)))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get player markers.");
+            return [];
+        }
+    }
+
+    public List<int> GetPlayerIdsInRatedRuns(EncounterRating rating)
+    {
+        try
+        {
+            const string sql = @"SELECT DISTINCT player_encounters.player_id
+                                 FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
+                                 WHERE encounters.rating = @rating";
+            return Connection.Query<int>(sql, new { rating = (int)rating }).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get players in rated runs.");
+            return [];
+        }
+    }
+
     private sealed class MarkerRow
     {
         public int PlayerId { get; set; }

@@ -1581,15 +1581,6 @@ namespace HaveWeMet.Resource {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Placement for players with no category.
-        /// </summary>
-        internal static string NoCategoryPlacement {
-            get {
-                return ResourceManager.GetString("NoCategoryPlacement", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No Change.
         /// </summary>
         internal static string NoChange {
@@ -2324,15 +2315,6 @@ namespace HaveWeMet.Resource {
         internal static string ShowCategories {
             get {
                 return ResourceManager.GetString("ShowCategories", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show Category Separator.
-        /// </summary>
-        internal static string ShowCategorySeparator {
-            get {
-                return ResourceManager.GetString("ShowCategorySeparator", resourceCulture);
             }
         }
         

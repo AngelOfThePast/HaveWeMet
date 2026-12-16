@@ -29,15 +29,8 @@ public class PlayerListComponent : ViewComponent
     private readonly ConfirmPrompt DeletePrompt = new("##PlayerListDeletePrompt");
     private const ImGuiWindowFlags StaticPanelFlags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
     private const long CharacterReloadIntervalMs = 30000;
-    private const string FirstPageTooltip = "First page";
-    private const string PreviousPageTooltip = "Previous page";
-    private const string NextPageTooltip = "Next page";
-    private const string LastPageTooltip = "Last page";
-    private const string PageListId = "###PlayerListPageList";
-    private const float MaxPageListHeight = 300f;
     private const string HidingTooltip = "Hiding players by your list filters in Settings. Click to show everyone.";
     private const string ShowingEveryoneTooltip = "Showing everyone. Click to hide players by your list filters again.";
-    private const float PagerHeightGuess = 1.5f;
     private const string ListingFilterLabel = "Party Finder listing";
     private const string ListingFilterHelp = "Showing the players in the Party Finder listing you opened. Click to go back to your list.";
     private const string AllDutiesLabel = "All duties";
@@ -47,12 +40,11 @@ public class PlayerListComponent : ViewComponent
     [
         PlayerListFilter.AllPlayers,
         PlayerListFilter.CurrentParty,
-        PlayerListFilter.RecentPlayers,
-        PlayerListFilter.MostSeenPlayers,
         PlayerListFilter.PlayersByContentType,
         PlayerListFilter.PlayersBySocialList,
-        PlayerListFilter.PlayersByCategory,
-        PlayerListFilter.PlayersByTag,
+        PlayerListFilter.MarkedPlayers,
+        PlayerListFilter.RecentPlayers,
+        PlayerListFilter.MostSeenPlayers,
     ];
     private static readonly Dictionary<PlayerListFilter, string> FilterLabels = new()
     {
@@ -60,10 +52,21 @@ public class PlayerListComponent : ViewComponent
         [PlayerListFilter.CurrentParty] = "Current Party",
         [PlayerListFilter.RecentPlayers] = "Recently Seen",
         [PlayerListFilter.MostSeenPlayers] = "Most Seen",
-        [PlayerListFilter.PlayersByCategory] = "Players by Group",
-        [PlayerListFilter.PlayersByTag] = "Players by Tag",
+        [PlayerListFilter.MarkedPlayers] = "Marked Players",
         [PlayerListFilter.PlayersByContentType] = "Players by Content Type",
         [PlayerListFilter.PlayersBySocialList] = "Players by Social List",
+    };
+    private const string AllMarkersLabel = "All markers";
+    private static readonly Dictionary<PlayerListFilter, string> MarkListLabels = new()
+    {
+        [PlayerListFilter.MarkedPlayers] = "All marks",
+        [PlayerListFilter.PlayersByTag] = "Tags",
+        [PlayerListFilter.PlayersByCategory] = "Groups",
+        [PlayerListFilter.PlayersByMarker] = "Markers",
+        [PlayerListFilter.PlayersWithNotes] = "With notes",
+        [PlayerListFilter.PinnedPlayers] = "Pinned runs",
+        [PlayerListFilter.FavoriteRunPlayers] = "Favorite runs",
+        [PlayerListFilter.HatedRunPlayers] = "Hated runs",
     };
     private List<Player> SortedCharacters = [];
     private Dictionary<int, string> CharacterNames = [];
@@ -72,12 +75,8 @@ public class PlayerListComponent : ViewComponent
     private readonly EncounterListComponent EncounterListComponent;
     private readonly SessionListComponent SessionListComponent;
     private readonly SideRailComponent SideRail;
-    private int? PendingScrollIndex;
-    private int PageIndex;
-    private float MeasuredPagerHeight;
-    private bool IsPageListOpening;
+    private readonly ListPager Pager = new("###PlayerList");
     private float MeasuredHideToggleWidth = 30f;
-    private float MeasuredPageRowHeight;
     private bool PendingFilterUpdate;
     private long LastInputTime;
     private bool IsSearchDirty;
@@ -150,7 +149,7 @@ public class PlayerListComponent : ViewComponent
             ServiceContext.ConfigService.SaveConfig(Config);
             ServiceContext.PlayerCacheService.Resort();
             Presenter.ClearCache();
-            PageIndex = 0;
+            Pager.GoToFirstPage();
         }
 
         var playersCount = Presenter.GetPlayersCount();
@@ -161,22 +160,17 @@ public class PlayerListComponent : ViewComponent
 
         DrawControls(playersCount);
         TakePendingScrollTarget();
-        var pageCount = PageCountFor(playersCount);
-        PageIndex = Math.Clamp(PageIndex, 0, pageCount - 1);
-        var isPaged = pageCount > 1;
-        var pageStart = PageIndex * PageSize;
-        var pageRows = isPaged ? Math.Min(PageSize, playersCount - pageStart) : playersCount;
-        var pagerHeight = isPaged ? PagerHeight() : 0f;
-
-        using (var listChild = ImRaii.Child("###PlayerList", new Vector2(PlayerListLayout.PanelWidth, -pagerHeight), true, ImGuiWindowFlags.HorizontalScrollbar))
-        {
-            if (listChild.Success)
-                DrawPlayerRows(pageStart, pageRows);
-        }
-
-        if (isPaged)
-            MeasurePager(() => DrawPager(pageCount));
+        Pager.DrawList(playersCount, Config.PlayerListPageSize, DrawPlayerRows, IsAlphabetical ? LettersOnPage : null);
     }
+
+    private bool IsListingAllGroups =>
+        Config.PlayerListFilter == PlayerListFilter.PlayersByCategory && Config.FilterCategoryId == PlayerCacheService.AllFilterId;
+
+    private bool IsAlphabetical =>
+        !IsListingAllGroups && Config.PlayerSortOrder == PlayerSortOrder.Alphabetical && Config.PlayerListFilter is not (PlayerListFilter.RecentPlayers or PlayerListFilter.MostSeenPlayers);
+
+    private string? LettersOnPage(int pageStart, int pageEnd) =>
+        LetterRange.Of(Presenter.GetPlayers(pageStart, pageEnd).Select(player => player.Name).ToList());
 
     private void DrawPlayerRows(int pageStart, int playersCount)
     {
@@ -186,12 +180,11 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        var shouldShowSeparator = Config.ShowCategorySeparator && string.IsNullOrEmpty(Config.SearchInput);
-
+        var showsSeparator = Config.ShowCategorySeparator && IsListingAllGroups;
         using var clipper = new ListClipper(playersCount);
         while (clipper.Step())
         {
-            ScrollToPendingPlayer(clipper.ItemsHeight);
+            Pager.ApplyPendingScroll(clipper.ItemsHeight);
             var players = Presenter.GetPlayers(pageStart + clipper.DisplayStart, pageStart + clipper.DisplayEnd);
             var anyPlayerDrawn = false;
 
@@ -203,7 +196,7 @@ public class PlayerListComponent : ViewComponent
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
                 if (player != null)
                 {
-                    if (shouldShowSeparator && i > 0 && i < players.Count && player.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
+                    if (showsSeparator && i > 0 && player.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
                         DrawCategorySeparator();
 
                     DrawPlayer(player);
@@ -217,135 +210,18 @@ public class PlayerListComponent : ViewComponent
     }
 
 
-    private int PageSize => Math.Max(Config.PlayerListPageSize, 0);
-
-    private int PageCountFor(int playersCount) =>
-        PageSize == 0 ? 1 : Math.Max((playersCount + PageSize - 1) / PageSize, 1);
-
-    private void TakePendingScrollTarget()
-    {
-        if (PendingScrollIndex != null || Presenter.ConsumeScrollTargetIndex() is not { } target)
-            return;
-
-        PageIndex = PageSize == 0 ? 0 : target / PageSize;
-        PendingScrollIndex = PageSize == 0 ? target : target % PageSize;
-    }
-
-    private float PagerHeight() =>
-        MeasuredPagerHeight > 0f ? MeasuredPagerHeight : ImGui.GetFrameHeightWithSpacing() * PagerHeightGuess;
-
-    private void MeasurePager(Action drawPager)
-    {
-        var top = ImGui.GetCursorPosY();
-        drawPager();
-        MeasuredPagerHeight = ImGui.GetCursorPosY() - top;
-    }
-
-    private void GoToPage(int pageIndex)
-    {
-        PageIndex = pageIndex;
-        PendingScrollIndex = 0;
-    }
-
-    private void DrawPager(int pageCount)
-    {
-        var isFirst = PageIndex == 0;
-        var isLast = PageIndex == pageCount - 1;
-        if (DrawPagerButton(FontAwesomeIcon.AngleDoubleLeft, FirstPageTooltip, isFirst))
-            GoToPage(0);
-
-        var barMin = ImGui.GetItemRectMin();
-
-        var buttonWidth = ImGui.GetItemRectSize().X;
-        ImGui.SameLine();
-        if (DrawPagerButton(FontAwesomeIcon.AngleLeft, PreviousPageTooltip, isFirst))
-            GoToPage(PageIndex - 1);
-
-        ImGui.SameLine();
-        var spacing = ImGui.GetStyle().ItemSpacing.X;
-        var pickerWidth = ImGui.GetContentRegionAvail().X - (2 * (buttonWidth + spacing));
-        DrawPagePicker(pickerWidth);
-
-        ImGui.SameLine();
-        if (DrawPagerButton(FontAwesomeIcon.AngleRight, NextPageTooltip, isLast))
-            GoToPage(PageIndex + 1);
-
-        ImGui.SameLine();
-        if (DrawPagerButton(FontAwesomeIcon.AngleDoubleRight, LastPageTooltip, isLast))
-            GoToPage(pageCount - 1);
-
-        DrawPageList(pageCount, barMin, ImGui.GetItemRectMax());
-    }
-
-    private void DrawPagePicker(float width)
-    {
-        bool clicked;
-        using (ImRaii.PushId(PageListId))
-            clicked = GlassControls.Button(PageNumber(PageIndex), width / ImGuiHelpers.GlobalScale);
-
-        if (!clicked)
-            return;
-
-        ImGui.OpenPopup(PageListId);
-        IsPageListOpening = true;
-    }
-
-    private void DrawPageList(int pageCount, Vector2 barMin, Vector2 barMax)
-    {
-        var width = barMax.X - barMin.X;
-        ImGui.SetNextWindowPos(new Vector2(barMin.X, barMax.Y), ImGuiCond.Always, new Vector2(0f, 1f));
-        ImGui.SetNextWindowSize(new Vector2(width, 0f));
-        using var popup = Helper.BeginCardPopup(PageListId);
-        if (!popup.Success)
-            return;
-
-        var rowHeight = MeasuredPageRowHeight > 0f ? MeasuredPageRowHeight : ImGui.GetFrameHeightWithSpacing();
-        var listHeight = Math.Min(pageCount * rowHeight, MaxPageListHeight * ImGuiHelpers.GlobalScale);
-        using var list = ImRaii.Child("###PlayerListPageRows", new Vector2(-1f, listHeight), false);
-        if (!list.Success)
-            return;
-
-        for (var page = 0; page < pageCount; page++)
-        {
-            var rowTop = ImGui.GetCursorPosY();
-            if (Gw.Row(PageNumber(page), default, default, null, null, false, default))
-            {
-                GoToPage(page);
-                ImGui.CloseCurrentPopup();
-            }
-
-            MeasuredPageRowHeight = ImGui.GetCursorPosY() - rowTop;
-            if (page == PageIndex && IsPageListOpening)
-                ImGui.SetScrollHereY();
-        }
-
-        IsPageListOpening = false;
-    }
-
-    private static string PageNumber(int pageIndex) => (pageIndex + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
-
-    private static bool DrawPagerButton(FontAwesomeIcon icon, string tooltip, bool isDisabled)
-    {
-        using var disabled = ImRaii.Disabled(isDisabled);
-        return GlassControls.IconButton(icon, ButtonStyle.Default, ButtonSize.Regular, tooltip) && !isDisabled;
-    }
-
     private static void DrawCategorySeparator()
     {
         var start = ImGui.GetCursorScreenPos();
         var lineY = start.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
         var end = new Vector2(start.X + ImGui.GetContentRegionAvail().X, lineY);
-        var color = ImGui.GetColorU32(ImGuiCol.Separator);
-        ImGui.GetWindowDrawList().AddLine(new Vector2(start.X, lineY), end, color, 1f);
+        ImGui.GetWindowDrawList().AddLine(new Vector2(start.X, lineY), end, ImGui.GetColorU32(ImGuiCol.Separator), 1f);
     }
 
-    private void ScrollToPendingPlayer(float rowHeight)
+    private void TakePendingScrollTarget()
     {
-        if (PendingScrollIndex == null || rowHeight <= 0)
-            return;
-
-        ImGui.SetScrollY(PendingScrollIndex.Value * rowHeight);
-        PendingScrollIndex = null;
+        if (!Pager.HasPendingScroll && Presenter.ConsumeScrollTargetIndex() is { } target)
+            Pager.GoToItem(target, Config.PlayerListPageSize);
     }
 
     private void OpenSettings() => Presenter.ShowPanel(PanelType.Settings);
@@ -388,16 +264,17 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        if (!FilterLabels.ContainsKey(Config.PlayerListFilter))
+        var current = PlayerMarks.IsMarkList(Config.PlayerListFilter) ? PlayerListFilter.MarkedPlayers : Config.PlayerListFilter;
+        if (!FilterLabels.ContainsKey(current))
             OnPlayerFilterSelect(PlayerListFilter.AllPlayers);
 
-        var filters = FilterOrder.Where(filter => filter == Config.PlayerListFilter || IsFilterAvailable(filter)).ToList();
+        var filters = FilterOrder.Where(filter => filter == current || IsFilterAvailable(filter)).ToList();
         var labels = filters.Select(filter => FilterLabels[filter]).ToArray();
-        var selected = Math.Max(filters.IndexOf(Config.PlayerListFilter), 0);
+        var selected = Math.Max(filters.IndexOf(current), 0);
         if (Config.ShowPlayerCountInFilter)
             labels[selected] = $"{labels[selected]} ({playersCount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
 
-        if (DrawFilterCombo(ref selected, labels))
+        if (DrawFilterCombo(ref selected, labels) && filters[selected] != current)
             OnPlayerFilterSelect(filters[selected]);
     }
 
@@ -416,7 +293,7 @@ public class PlayerListComponent : ViewComponent
         return changed;
     }
 
-    private static bool ShowsHideToggle => PlayerListHiding.IsConfigured;
+    private static bool ShowsHideToggle => PlayerListHiding.IsConfigured && PlayerListHiding.AppliesToList;
 
     private float HideToggleReserve => MeasuredHideToggleWidth + ImGui.GetStyle().ItemSpacing.X;
 
@@ -442,8 +319,7 @@ public class PlayerListComponent : ViewComponent
         PlayerListFilter.RecentPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.Recent,
         PlayerListFilter.MostSeenPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.MostSeen,
         PlayerListFilter.CurrentParty => PartyRoster.ReadCurrentContentIds().Count > 1,
-        PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.HasGroupedPlayers(),
-        PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.HasTaggedPlayers(),
+        PlayerListFilter.MarkedPlayers => ServiceContext.PlayerCacheService.GetUsedMarkLists().Count > 0,
         PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentCategories().Count > 0,
         PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListTypes().Count > 0,
         _ => true,
@@ -504,9 +380,32 @@ public class PlayerListComponent : ViewComponent
         SaveListFilter();
     }
 
+    private void DrawMarkListFilter()
+    {
+        var usedLists = ServiceContext.PlayerCacheService.GetUsedMarkLists();
+        var lists = PlayerMarks.Lists.Where(list => list is PlayerListFilter.MarkedPlayers || list == Config.PlayerListFilter || usedLists.Contains(list)).ToList();
+        var listIndex = lists.IndexOf(Config.PlayerListFilter);
+        Helper.PlainCombo("###PlayerList_MarkListFilter", ref listIndex, lists.Select(list => MarkListLabels[list]));
+        if (lists[listIndex] != Config.PlayerListFilter)
+            OnPlayerFilterSelect(lists[listIndex]);
+    }
+
+    private void DrawMarkerFilter()
+    {
+        var markerIds = PlayerMarks.UsedMarkerIds().Prepend(PlayerMarks.AllMarkersId).ToList();
+        var labels = markerIds.Select(markerId => DefaultTagCatalog.Marker((EncounterMarker)markerId)?.Name ?? AllMarkersLabel);
+        var markerIndex = Math.Max(markerIds.IndexOf(Config.FilterMarkerId), 0);
+        Helper.PlainCombo("###PlayerList_MarkerFilter", ref markerIndex, labels);
+        if (markerIds[markerIndex] == Config.FilterMarkerId)
+            return;
+
+        Config.FilterMarkerId = markerIds[markerIndex];
+        SaveListFilter();
+    }
+
     private void SaveListFilter()
     {
-        PageIndex = 0;
+        Pager.GoToFirstPage();
         ServiceContext.ConfigService.SaveConfig(Config);
         Presenter.ClearCache();
     }
@@ -517,6 +416,12 @@ public class PlayerListComponent : ViewComponent
         {
             if (Config.ShowPlayerFilter)
                 DrawPlayerFilter(playersCount);
+
+            if (PlayerMarks.IsMarkList(Config.PlayerListFilter))
+                DrawMarkListFilter();
+
+            if (Config.PlayerListFilter == PlayerListFilter.PlayersByMarker)
+                DrawMarkerFilter();
 
             // Category Filter
             if (Config.PlayerListFilter == PlayerListFilter.PlayersByCategory)

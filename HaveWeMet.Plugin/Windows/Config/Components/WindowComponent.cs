@@ -15,40 +15,34 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class WindowComponent : ConfigViewComponent
 {
-    private int SelectedContentTypeId = NoContentTypeId;
-    private readonly ConfirmPrompt ResetContentFiltersPrompt = new("##ResetContentFilters");
-
     private const string PlayerSortLabel = "Sort Players";
-    private const string PlayerSortHelp = "How the player list is ordered within each group. The Recently Seen and Most Seen lists keep their own order.";
+    private const string PlayerSortHelp = "How the player list is ordered. Marked Players goes group by group when it shows all groups. The Recently Seen and Most Seen lists keep their own order.";
     private static readonly string[] PlayerSortChoices = ["A to Z", "Recently seen", "Most seen"];
     private const string OverrideSeenIconsLabel = "Match Icons to Seen Lists";
     private const string OverrideSeenIconsHelp = "In Recently Seen, job and duty type icons show what each player did last. In Most Seen, they show what each player does most. Other lists keep your icon settings.";
-    private const int NoContentTypeId = -1;
-    private const int ContentTypePickerWidth = 250;
-    private const string ContentTypeLabel = "Content Type";
-    private const string ChooseContentType = "Choose a content type";
-    private const string ContentTypeHelp = "Pick a content type to choose how it filters the player list. Players by Content Type ignores these filters.";
-    private const string ResetContentFiltersLabel = "Reset All to Default";
-    private const string ResetContentFiltersQuestion = "Reset the filters of every content type? They all go back to the default Hide Players Seen Fewer Than, with Hide Players Seen Only Here off.";
-    private const string ResetContentFiltersConfirm = "Reset";
-    private const string ContentFilterHeading = "Content Type Filters";
-    private const string HideSeenOnlyHereLabel = "Hide Players Seen Only Here";
-    private const string HideSeenOnlyHereHelp = "Players you have only seen in content with this checked will be filtered out.";
-    private const string SeenMinimumOverrideHelp = "Uses the default from Filter until you pick a number here. Then this content is counted on its own, and players you have seen here at least this many times always stay.";
+    private const string TimesSeenHeading = "Filter by Times Seen in Content";
+    private const string FilterByTimesSeenLabel = "Adjust how often you need to have seen a player for them to show up on your player list";
+    private const string FilterByTimesSeenHelp = "Hides players you have not seen often enough. Players by Content Type and Marked Players still show everyone, and so does the filter button beside the search box.";
+    private const string TimesSeenNeededLabel = "Default Times Seen Needed to Show Up";
+    private const string TimesSeenNeededHelp = "How many times you need to have seen someone before they show up in the player list. 1 shows everyone.";
+    private const string FilterByContentLabel = "Set Individual Thresholds by Content Type";
+    private const string FilterByContentHelp = "Gives each content type its own number. 0 uses the default above. 1 shows everyone you have seen there. Anything higher is how many times you need to have seen someone in that content.";
+    private const string ThresholdsNote = "If a player doesn't meet any of these thresholds, they will not show up on the player list.";
     private const string HuntsName = "Hunts";
     private const string PassersbyName = "Passersby";
     private const uint EmoteIconId = 9;
     private const uint FateIconId = 61809;
     private static readonly DutyCategory[] OverworldHideCategories = [DutyCategory.HuntTrain, DutyCategory.Fate, DutyCategory.Interaction, DutyCategory.ZoneVisit];
-    private const string HideSeenFewerLabel = "Hide Players Seen Fewer Than";
-    private const string HideSeenFewerHelp = "The default for every content type. Hides players you have seen fewer times than this. Pick a content type below to give it its own number. The filter button beside the search box shows everyone again.";
     private static readonly DutyCategory[] NotHideableCategories = [DutyCategory.Other];
-    private static readonly int[] SeenMinimums = [1, 2, 3, 5, 10, 25];
-    private static readonly string[] SeenMinimumChoices = ["Off", "2", "3", "5", "10", "25"];
+    private readonly SeenMinimumRow SeenMinimum = new();
     private const string PageSizeLabel = "Players per Page";
     private const string PageSizeHelp = "Splits the player list into pages of this many players, with page buttons under the list. All shows one long list.";
+    private const string EncounterPageSizeLabel = "Encounters per Page";
+    private const string EncounterPageSizeHelp = "Splits the encounter and Overworld lists into pages of this many rows, with page buttons under the list. All shows one long list.";
     private static readonly int[] PageSizes = [100, 200, 300, 500, 1000, 0];
     private static readonly string[] PageSizeChoices = ["100", "200", "300", "500", "1000", "All"];
+    private static readonly int[] EncounterPageSizes = [50, 100, 150, 250, 0];
+    private static readonly string[] EncounterPageSizeChoices = ["50", "100", "150", "250", "All"];
     private const string ThemeLabel = "Theme";
     private const string AppearanceLabel = "Appearance";
     private const string ThemeRowId = "##theme";
@@ -199,8 +193,7 @@ public class WindowComponent : ConfigViewComponent
     {
         using (SettingsSection.Begin(ListHeading))
         {
-            DrawSettingToggle(Language.ShowCategorySeparator, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
-            DrawNoGroupPlacement();
+            DrawSettingToggle(SettingHelp.GroupSeparatorLabel, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
             DrawPlayerSortOrder();
             DrawOverrideSeenIcons();
             DrawPageSize();
@@ -216,10 +209,10 @@ public class WindowComponent : ConfigViewComponent
         {
             DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
             DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
-            DrawHideSeenFewerThan();
         }
 
-        DrawContentFilter();
+        using (SettingsSection.Begin(TimesSeenHeading))
+            DrawTimesSeenFilter();
     }
 
     private void DrawPlayerSearchType()
@@ -227,17 +220,6 @@ public class WindowComponent : ConfigViewComponent
         var searchType = Config.SearchType;
         if (DrawEnumPillRow(Language.SearchType, ref searchType))
             SaveSetting(() => Config.SearchType = searchType);
-    }
-
-    private void DrawNoGroupPlacement()
-    {
-        var noCategoryPlacement = Config.NoCategoryPlacement;
-        if (!DrawEnumPillRow(Language.NoCategoryPlacement, ref noCategoryPlacement))
-            return;
-
-        Config.NoCategoryPlacement = noCategoryPlacement;
-        ServiceContext.ConfigService.SaveConfig(Config);
-        NotifyConfigChanged();
     }
 
     private void DrawEncounterListTab()
@@ -259,6 +241,7 @@ public class WindowComponent : ConfigViewComponent
         {
             DrawEncounterTimeDisplay();
             DrawEncounterSortOrder();
+            DrawEncounterPageSize();
         }
 
         using (SettingsSection.Begin(EncounterPageHeading))
@@ -314,91 +297,45 @@ public class WindowComponent : ConfigViewComponent
         ServiceContext.PlayerCacheService.Resort();
     }
 
-    private void DrawContentFilter()
+    private void DrawTimesSeenFilter()
     {
-        if (!DrawContentTypePicker(out var category))
+        DrawTimesSeenSwitch(FilterByTimesSeenLabel, nameof(Config.FilterByTimesSeen), Config.FilterByTimesSeen, value => Config.FilterByTimesSeen = value, FilterByTimesSeenHelp);
+        if (!Config.FilterByTimesSeen)
             return;
 
-        using (SettingsSection.Begin(ContentFilterHeading))
-            DrawContentFilterRows(category);
+        DrawTimesSeenNeeded();
+        DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), Config.FilterTimesSeenByContent, value => Config.FilterTimesSeenByContent = value, FilterByContentHelp);
+        if (!Config.FilterTimesSeenByContent)
+            return;
+
+        Helper.TextWrapped(ThresholdsNote);
+        SeenMinimum.DrawContentRows(ContentRows, SavedMinimum, SaveMinimum);
     }
 
-    private bool DrawContentTypePicker(out DutyCategory category)
+    private void DrawTimesSeenSwitch(string label, string id, bool value, Action<bool> apply, string help)
     {
-        var options = FilterableCategories()
-            .Select(type => new Helper.IconOption((int)type, HideCategoryName(type), HideCategoryIcon(type)))
-            .Prepend(new Helper.IconOption(NoContentTypeId, ChooseContentType, default))
-            .ToList();
-        Helper.IconComboRow(ContentTypeLabel, options, ref SelectedContentTypeId, ContentTypePickerWidth, ContentTypeHelp, DrawResetContentFilters);
-        ResetContentFiltersPrompt.Draw();
-
-        category = (DutyCategory)SelectedContentTypeId;
-        return SelectedContentTypeId != NoContentTypeId;
+        if (Helper.Checkbox(label, id, ref value, true, help))
+            SaveContentFilter(() => apply(value));
     }
 
-    private void DrawResetContentFilters()
-    {
-        using (ImRaii.Disabled(Config.ContentListFilters.Count == 0))
-        {
-            if (GlassControls.Button(ResetContentFiltersLabel))
-                ResetContentFiltersPrompt.AskToConfirm(ResetContentFiltersQuestion, ResetContentFiltersConfirm, ResetContentFilters);
-        }
+    private int SavedMinimum(DutyCategory category) => Config.ContentSeenMinimums.GetValueOrDefault(category, PlayerListHiding.UsesDefault);
 
-        ImGui.SameLine();
+    private void SaveMinimum(DutyCategory category, int minimum)
+    {
+        if (minimum == PlayerListHiding.UsesDefault)
+            SaveContentFilter(() => Config.ContentSeenMinimums.Remove(category));
+        else
+            SaveContentFilter(() => Config.ContentSeenMinimums[category] = minimum);
     }
 
-    private void ResetContentFilters()
+    private void SaveContentFilter(Action apply)
     {
-        SaveSetting(() => Config.ContentListFilters = []);
+        SaveSetting(apply);
         ServiceContext.PlayerCacheService.Resort();
     }
 
-    private void DrawContentFilterRows(DutyCategory category)
-    {
-        var filter = Config.ContentListFilters.GetValueOrDefault(category) ?? new ContentListFilter();
-        var hideOnlyHere = filter.HideSeenOnlyHere;
-        if (Helper.Checkbox(HideSeenOnlyHereLabel, category.ToString(), ref hideOnlyHere, true, HideSeenOnlyHereHelp))
-        {
-            filter.HideSeenOnlyHere = hideOnlyHere;
-            SaveContentFilter(category, filter);
-        }
-
-        DrawSeenMinimumOverride(category, filter);
-    }
-
-    private void DrawSeenMinimumOverride(DutyCategory category, ContentListFilter filter)
-    {
-        var selected = SeenMinimumIndex(filter.SeenMinimum ?? Config.HideSeenFewerThan);
-        bool resetClicked;
-        bool changed;
-        using (Helper.BeginSettingRow(HideSeenFewerLabel, $"###{category}_SeenMinimumRow", SeenMinimumOverrideHelp))
-        using (ImRaii.PushId($"{category}_SeenMinimum"))
-        using (InheritChoice.Begin($"{category}_SeenMinimum", filter.SeenMinimum == null, InheritChoice.SourceLabel(null), out resetClicked))
-        {
-            ImGui.SetNextItemWidth(Helper.PillWidth(SeenMinimumChoices));
-            changed = GlassControls.Segmented(ref selected, SeenMinimumChoices);
-        }
-
-        if (!resetClicked && !changed)
-            return;
-
-        filter.SeenMinimum = resetClicked ? null : SeenMinimums[selected];
-        SaveContentFilter(category, filter);
-    }
-
-    private static int SeenMinimumIndex(int minimum) => Math.Max(Array.IndexOf(SeenMinimums, minimum), 0);
-
-    private void SaveContentFilter(DutyCategory category, ContentListFilter filter)
-    {
-        SaveSetting(() =>
-        {
-            if (filter.HasSettings)
-                Config.ContentListFilters[category] = filter;
-            else
-                Config.ContentListFilters.Remove(category);
-        });
-        ServiceContext.PlayerCacheService.Resort();
-    }
+    private static IEnumerable<SeenMinimumRow.ContentRow> ContentRows => FilterableCategories()
+        .Select(category => new SeenMinimumRow.ContentRow(category, HideCategoryName(category), HideCategoryIcon(category)));
 
     private static IEnumerable<DutyCategory> FilterableCategories() => DutyCategories.All
         .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
@@ -420,14 +357,11 @@ public class WindowComponent : ConfigViewComponent
         _ => DutyCategories.Icon(category),
     };
 
-    private void DrawHideSeenFewerThan()
+    private void DrawTimesSeenNeeded()
     {
-        var selected = SeenMinimumIndex(Config.HideSeenFewerThan);
-        if (Helper.DrawPillRow(HideSeenFewerLabel, ref selected, SeenMinimumChoices, HideSeenFewerHelp))
-        {
-            SaveSetting(() => Config.HideSeenFewerThan = SeenMinimums[selected]);
-            ServiceContext.PlayerCacheService.Resort();
-        }
+        var minimum = Config.HideSeenFewerThan;
+        if (SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
+            SaveContentFilter(() => Config.HideSeenFewerThan = minimum);
     }
 
     private void DrawPageSize()
@@ -435,5 +369,12 @@ public class WindowComponent : ConfigViewComponent
         var selected = Math.Max(Array.IndexOf(PageSizes, Config.PlayerListPageSize), 0);
         if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
             SaveSetting(() => Config.PlayerListPageSize = PageSizes[selected]);
+    }
+
+    private void DrawEncounterPageSize()
+    {
+        var selected = Math.Max(Array.IndexOf(EncounterPageSizes, Config.EncounterListPageSize), 0);
+        if (Helper.DrawPillRow(EncounterPageSizeLabel, ref selected, EncounterPageSizeChoices, EncounterPageSizeHelp))
+            SaveSetting(() => Config.EncounterListPageSize = EncounterPageSizes[selected]);
     }
 }

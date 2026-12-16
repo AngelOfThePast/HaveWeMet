@@ -42,6 +42,11 @@ public class SessionListComponent : ViewComponent
     private string SearchText = string.Empty;
     private List<SessionEntry> Entries = [];
     private string EntriesKey = string.Empty;
+    private readonly ListPager SessionPager = new("###SessionList");
+    private readonly ListPager EntryPager = new("###OverworldEntryList");
+    private string PagedQuery = string.Empty;
+    private long LastShownSession;
+    private int LastShownEntryId;
 
     public SessionListComponent(IMainPresenter presenter) => Presenter = presenter;
 
@@ -53,10 +58,48 @@ public class SessionListComponent : ViewComponent
         ReloadWhenStale();
         DrawFilterCombo();
         DrawSearchBox();
+        GoToFirstPageWhenChanged();
         if (Config.OverworldFilter == OverworldFilter.Sessions)
             DrawSessions(VisibleSessions());
         else
             DrawEntries(VisibleEntries());
+    }
+
+    private void GoToFirstPageWhenChanged()
+    {
+        var query = $"{Config.OverworldFilter}|{SearchText.Trim()}";
+        if (query == PagedQuery)
+            return;
+
+        PagedQuery = query;
+        SessionPager.GoToFirstPage();
+        EntryPager.GoToFirstPage();
+    }
+
+    private void ShowSelectedSession(List<LoginSession> sessions)
+    {
+        var selected = Presenter.SelectedSessionStarted;
+        if (selected == LastShownSession)
+            return;
+
+        LastShownSession = selected;
+        GoToPageOf(SessionPager, sessions.FindIndex(session => session.Started == selected));
+    }
+
+    private void ShowSelectedEntry(List<SessionEntry> entries)
+    {
+        var selectedId = Presenter.SelectedEncounterId;
+        if (selectedId == LastShownEntryId)
+            return;
+
+        LastShownEntryId = selectedId;
+        GoToPageOf(EntryPager, entries.FindIndex(entry => entry.Id == selectedId));
+    }
+
+    private void GoToPageOf(ListPager pager, int index)
+    {
+        if (index >= 0 && !pager.IsOnPage(index, Config.EncounterListPageSize))
+            pager.GoToItem(index, Config.EncounterListPageSize);
     }
 
     private void ReloadWhenStale()
@@ -122,20 +165,23 @@ public class SessionListComponent : ViewComponent
 
     private void DrawEntries(List<SessionEntry> entries)
     {
-        using var listChild = ImRaii.Child("###OverworldEntryList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
-        if (!listChild.Success)
-            return;
+        ShowSelectedEntry(entries);
+        EntryPager.DrawList(entries.Count, Config.EncounterListPageSize, (pageStart, rowCount) => DrawEntryRows(entries, pageStart, rowCount));
+    }
 
+    private void DrawEntryRows(List<SessionEntry> entries, int pageStart, int rowCount)
+    {
         if (entries.Count == 0)
         {
             ImGui.TextUnformatted(NoEntriesLabel);
             return;
         }
 
-        using var clipper = new ListClipper(entries.Count);
+        using var clipper = new ListClipper(rowCount);
         while (clipper.Step())
         {
-            for (var index = clipper.DisplayStart; index < clipper.DisplayEnd && index < entries.Count; index++)
+            EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
+            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < entries.Count; index++)
                 DrawEntry(entries[index]);
         }
     }
@@ -177,20 +223,23 @@ public class SessionListComponent : ViewComponent
 
     private void DrawSessions(List<LoginSession> sessions)
     {
-        using var listChild = ImRaii.Child("###SessionList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
-        if (!listChild.Success)
-            return;
+        ShowSelectedSession(sessions);
+        SessionPager.DrawList(sessions.Count, Config.EncounterListPageSize, (pageStart, rowCount) => DrawSessionRows(sessions, pageStart, rowCount));
+    }
 
+    private void DrawSessionRows(List<LoginSession> sessions, int pageStart, int rowCount)
+    {
         if (sessions.Count == 0)
         {
             ImGui.TextUnformatted(NoSessionsLabel);
             return;
         }
 
-        using var clipper = new ListClipper(sessions.Count);
+        using var clipper = new ListClipper(rowCount);
         while (clipper.Step())
         {
-            for (var index = clipper.DisplayStart; index < clipper.DisplayEnd && index < sessions.Count; index++)
+            SessionPager.ApplyPendingScroll(clipper.ItemsHeight);
+            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < sessions.Count; index++)
                 DrawSession(sessions[index]);
         }
     }

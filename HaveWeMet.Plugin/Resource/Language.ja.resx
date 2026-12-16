@@ -506,9 +506,6 @@
     <data name="NoBackupsMessage" xml:space="preserve">
         <value>バックアップが見つかりません。</value>
     </data>
-    <data name="NoCategoryPlacement" xml:space="preserve">
-        <value>カテゴリ未設定のプレイヤーの配置</value>
-    </data>
     <data name="NoChange" xml:space="preserve">
         <value>変更なし</value>
     </data>
@@ -754,9 +751,6 @@
     </data>
     <data name="ShowCategories" xml:space="preserve">
         <value>カテゴリを表示</value>
-    </data>
-    <data name="ShowCategorySeparator" xml:space="preserve">
-        <value>カテゴリ区切りを表示</value>
     </data>
     <data name="ShowHideHaveWeMet" xml:space="preserve">
         <value>Have We Met を表示/非表示</value>

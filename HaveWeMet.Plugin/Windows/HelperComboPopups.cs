@@ -21,15 +21,6 @@ public static partial class Helper
 
     public readonly record struct IconOption(int Id, string Name, TagIconChoice Icon);
 
-    public static bool IconComboRow(string title, IReadOnlyList<IconOption> options, ref int selectedId, int minWidth, string? help = null, Action? drawBefore = null)
-    {
-        var names = options.Select(option => option.Name).ToArray();
-        var fieldWidth = ResolveComboWidth(names, minWidth, title) + ComboRowExtraWidth(options.Any(option => TagIcon.Has(option.Icon.Type)), options.Count);
-        using var row = BeginSettingRow(title, $"##{title}_IconCombo", help);
-        drawBefore?.Invoke();
-        return IconCombo(title, options, ref selectedId, fieldWidth);
-    }
-
     public static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selectedId) =>
         IconCombo(id, options, ref selectedId, ImGui.GetContentRegionAvail().X);
 

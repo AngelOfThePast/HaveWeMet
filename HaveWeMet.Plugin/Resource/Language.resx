@@ -507,9 +507,6 @@
     <data name="NoBackupsMessage" xml:space="preserve">
         <value>No backups found.</value>
     </data>
-    <data name="NoCategoryPlacement" xml:space="preserve">
-        <value>Placement for players with no group</value>
-    </data>
     <data name="NoChange" xml:space="preserve">
         <value>No Change</value>
     </data>
@@ -791,9 +788,6 @@
     </data>
     <data name="ShowCategories" xml:space="preserve">
         <value>Show Groups</value>
-    </data>
-    <data name="ShowCategorySeparator" xml:space="preserve">
-        <value>Show Group Separator</value>
     </data>
     <data name="ShowHideHaveWeMet" xml:space="preserve">
         <value>Show/Hide Have We Met</value>

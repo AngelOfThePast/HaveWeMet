@@ -11,4 +11,10 @@ public enum PlayerListFilter
     PlayersBySocialList = 8,
     SelectedPartyFinder = 9,
     MostSeenPlayers = 10,
+    MarkedPlayers = 11,
+    PlayersByMarker = 12,
+    PlayersWithNotes = 13,
+    PinnedPlayers = 14,
+    FavoriteRunPlayers = 15,
+    HatedRunPlayers = 16,
 }

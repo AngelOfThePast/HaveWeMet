@@ -497,9 +497,6 @@
   <data name="NoBackupsMessage" xml:space="preserve">
         <value>No se encontraron copias de seguridad.</value>
     </data>
-  <data name="NoCategoryPlacement" xml:space="preserve">
-        <value>Placement for players with no category</value>
-    </data>
   <data name="NoChange" xml:space="preserve">
         <value>Sin cambios</value>
     </data>
@@ -748,9 +745,6 @@
     </data>
   <data name="ShowCategories" xml:space="preserve">
         <value>Mostrar Categorías</value>
-    </data>
-  <data name="ShowCategorySeparator" xml:space="preserve">
-        <value>Mostrar Separador de Categoría</value>
     </data>
   <data name="ShowHideHaveWeMet" xml:space="preserve">
         <value>Mostrar / Ocultar Have We Met</value>
