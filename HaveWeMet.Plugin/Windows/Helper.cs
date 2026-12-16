@@ -209,7 +209,7 @@ public static partial class Helper
         return changed;
     }
 
-    private static void ShowRowHelp(string title, Vector2 rowMin, float rowWidth, string? explicitHelp = null)
+    public static void ShowRowHelp(string title, Vector2 rowMin, float rowWidth, string? explicitHelp = null)
     {
         var help = explicitHelp ?? SettingHelp.For(title);
         if (help == null)
@@ -264,19 +264,19 @@ public static partial class Helper
     }
 
     /// <summary>
-    /// Styled and localized ComboBox with loopable key.
+    /// Styled ComboBox with loopable key, showing labels as given.
     /// </summary>
     /// <param name="key">primary key.</param>
     /// <param name="suffix">suffix for key.</param>
     /// <param name="value">current selected index value.</param>
-    /// <param name="options">keys for options.</param>
+    /// <param name="options">labels to show.</param>
     /// <param name="comboWidth">width (default to fill).</param>
     /// <returns>indicates if combo box value was changed.</returns>
     public static bool Combo(string key, string suffix, ref int value, IEnumerable<string> options, int comboWidth = 100, string? help = null, bool padding = true)
     {
         if (padding)
             ImGuiHelpers.ScaledDummy(1f);
-        return GlassCombo($"{key}###{suffix}_Combo", ref value, options.Select(Utils.GetLoc).ToArray(), comboWidth, false, help);
+        return GlassCombo($"{key}###{suffix}_Combo", ref value, options.ToArray(), comboWidth, false, help);
     }
 
     /// <summary>
@@ -346,11 +346,11 @@ public static partial class Helper
     }
 
     /// <summary>
-    /// Styled and localized ComboBox.
+    /// Styled ComboBox, showing labels as given.
     /// </summary>
     /// <param name="key">primary key.</param>
     /// <param name="value">current selected index value.</param>
-    /// <param name="options">keys for options.</param>
+    /// <param name="options">labels to show.</param>
     /// <param name="comboWidth">width (default to fill).</param>
     /// <param name="padding">add scaled dummy to top for padding.</param>
     /// <param name="includeLabel">add label.</param>
@@ -361,7 +361,7 @@ public static partial class Helper
             ImGuiHelpers.ScaledDummy(1f);
 
         var label = includeLabel ? key : $"###{key}";
-        return GlassCombo(label, ref value, options.Select(Utils.GetLoc).ToArray(), comboWidth, inline);
+        return GlassCombo(label, ref value, options.ToArray(), comboWidth, inline);
     }
 
     /// <summary>

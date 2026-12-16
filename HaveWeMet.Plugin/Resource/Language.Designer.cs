@@ -618,7 +618,7 @@ namespace HaveWeMet.Resource {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Inherited from Player Defaults.
+        ///   Looks up a localized string similar to Inherited from Player Settings Defaults.
         /// </summary>
         internal static string DefaultSetting {
             get {
@@ -1320,11 +1320,11 @@ namespace HaveWeMet.Resource {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Locations.
+        ///   Looks up a localized string similar to What Counts as Meeting People.
         /// </summary>
-        internal static string Locations {
+        internal static string WhatCountsAsMeeting {
             get {
-                return ResourceManager.GetString("Locations", resourceCulture);
+                return ResourceManager.GetString("WhatCountsAsMeeting", resourceCulture);
             }
         }
         
@@ -1851,7 +1851,7 @@ namespace HaveWeMet.Resource {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Player Defaults.
+        ///   Looks up a localized string similar to Player Settings Defaults.
         /// </summary>
         internal static string PlayerDefaults {
             get {

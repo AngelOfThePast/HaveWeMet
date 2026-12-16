@@ -359,7 +359,7 @@ public static class PlayerConfigComponent
 
         var enumNames = Enum.GetNames<TEnum>();
         var selectedIndex = Array.IndexOf(enumNames, enumValue.ToString());
-        if (Helper.Combo($"###{key}_ValueCombo", ref selectedIndex, enumNames, 150, false, false))
+        if (Helper.Combo($"###{key}_ValueCombo", ref selectedIndex, enumNames.Select(Utils.GetLoc), 150, false, false))
         {
             var selectedEnum = Enum.Parse<TEnum>(enumNames[selectedIndex]);
             config.InheritOverride = ResolveInheritOverride(playerConfigSet, propertySelector, selectedEnum);

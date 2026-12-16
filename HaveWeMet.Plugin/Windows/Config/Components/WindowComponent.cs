@@ -30,8 +30,6 @@ public class WindowComponent : ConfigViewComponent
     private const string ThresholdsNote = "If a player doesn't meet any of these thresholds, they will not show up on the player list.";
     private const string HuntsName = "Hunts";
     private const string PassersbyName = "Passersby";
-    private const uint EmoteIconId = 9;
-    private const uint FateIconId = 61809;
     private static readonly DutyCategory[] OverworldHideCategories = [DutyCategory.HuntTrain, DutyCategory.Fate, DutyCategory.Interaction, DutyCategory.ZoneVisit];
     private static readonly DutyCategory[] NotHideableCategories = [DutyCategory.Other];
     private readonly SeenMinimumRow SeenMinimum = new();
@@ -43,14 +41,12 @@ public class WindowComponent : ConfigViewComponent
     private static readonly string[] PageSizeChoices = ["100", "200", "300", "500", "1000", "All"];
     private static readonly int[] EncounterPageSizes = [50, 100, 150, 250, 0];
     private static readonly string[] EncounterPageSizeChoices = ["50", "100", "150", "250", "All"];
-    private const string ThemeLabel = "Theme";
-    private const string AppearanceLabel = "Appearance";
     private const string ThemeRowId = "##theme";
     private const float ThemeControlWidth = 200f;
     private const int DarkIndex = 0;
     private const int LightIndex = 1;
 
-    private const string EncounterListTabLabel = "Encounter List";
+    private const string EncounterListTabLabel = "Encounter/Overworld List";
     private const string FilterHeading = "Filter";
     private const string SearchHeading = "Search";
     private const string ListHeading = "List";
@@ -61,9 +57,6 @@ public class WindowComponent : ConfigViewComponent
     private const string StyleHeading = "Style";
     private const string DatesHeading = "Dates and times";
     private const string HoverHeading = "Hover text";
-    private const string YearDisplayLabel = "Year";
-    private const string DateOrderLabel = "Date format";
-    private const string TimeDisplayLabel = "Time format";
     private const int DateChoiceWidth = 200;
 
     private readonly PillTabs Tabs = new("WindowTabs");
@@ -89,12 +82,15 @@ public class WindowComponent : ConfigViewComponent
     private void DrawThemeRow()
     {
         var selected = GlassThemes.IndexOf(Config.GlassFamily);
-        Gw.BeginRow(ThemeLabel, default, ThemeRowId);
+        var rowMin = ImGui.GetCursorScreenPos();
+        var rowWidth = ImGui.GetContentRegionAvail().X;
+        Gw.BeginRow(SettingHelp.ThemeLabel, default, ThemeRowId);
         ImGui.SetNextItemWidth(ThemeControlWidth * ImGuiHelpers.GlobalScale);
         ImGui.PushID(ThemeRowId);
         var changed = GlassControls.ComboBox(ref selected, GlassThemes.FamilyLabels);
         ImGui.PopID();
         Gw.EndRow();
+        Helper.ShowRowHelp(SettingHelp.ThemeLabel, rowMin, rowWidth);
 
         if (!changed)
             return;
@@ -106,7 +102,7 @@ public class WindowComponent : ConfigViewComponent
     private void DrawAppearanceRow()
     {
         var selected = Config.GlassLight ? LightIndex : DarkIndex;
-        if (Helper.DrawPillRow(AppearanceLabel, ref selected, AppearanceChoices))
+        if (Helper.DrawPillRow(SettingHelp.AppearanceLabel, ref selected, AppearanceChoices))
             SaveSetting(() => Config.GlassLight = selected == LightIndex);
     }
 
@@ -164,15 +160,15 @@ public class WindowComponent : ConfigViewComponent
     private void DrawDateRows()
     {
         var yearDisplay = (int)Config.DateYearDisplay;
-        if (DrawChoiceRow(YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
+        if (DrawChoiceRow(SettingHelp.YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
             SaveSetting(() => Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
 
         var dateOrder = (int)Config.DateOrder;
-        if (DrawChoiceRow(DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
+        if (DrawChoiceRow(SettingHelp.DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
             SaveSetting(() => Config.DateOrder = (DateOrder)dateOrder);
 
         var timeDisplay = (int)Config.TimeDisplay;
-        if (DrawChoiceRow(TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
+        if (DrawChoiceRow(SettingHelp.TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
             SaveSetting(() => Config.TimeDisplay = (TimeDisplay)timeDisplay);
     }
 
@@ -335,7 +331,7 @@ public class WindowComponent : ConfigViewComponent
     }
 
     private static IEnumerable<SeenMinimumRow.ContentRow> ContentRows => FilterableCategories()
-        .Select(category => new SeenMinimumRow.ContentRow(category, HideCategoryName(category), HideCategoryIcon(category)));
+        .Select(category => new SeenMinimumRow.ContentRow(category, HideCategoryName(category), DutyCategories.Icon(category)));
 
     private static IEnumerable<DutyCategory> FilterableCategories() => DutyCategories.All
         .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
@@ -346,15 +342,6 @@ public class WindowComponent : ConfigViewComponent
         DutyCategory.HuntTrain => HuntsName,
         DutyCategory.ZoneVisit => PassersbyName,
         _ => DutyCategories.Name(category),
-    };
-
-    private static TagIconChoice HideCategoryIcon(DutyCategory category) => category switch
-    {
-        DutyCategory.HuntTrain => new TagIconChoice(TagIconType.Game, HuntTrainLabel.HuntIconId),
-        DutyCategory.Fate => new TagIconChoice(TagIconType.Game, FateIconId),
-        DutyCategory.Interaction => new TagIconChoice(TagIconType.Game, EmoteIconId),
-        DutyCategory.ZoneVisit => new TagIconChoice(TagIconType.Uld, UldIcon.Travel),
-        _ => DutyCategories.Icon(category),
     };
 
     private void DrawTimesSeenNeeded()

@@ -1,9 +1,22 @@
+using HaveWeMet.Models;
 using HaveWeMet.Resource;
 
 namespace HaveWeMet.Windows;
 
 public static class SettingHelp
 {
+    public static string ForPage(ConfigMenuOption page) => page switch
+    {
+        ConfigMenuOption.Window => "How Have We Met? looks and behaves: the window, theme and date formats, and what the player and encounter lists show, sort and hide.",
+        ConfigMenuOption.ContextMenu => "Where Have We Met? shows up in the game itself: the right-click menu on players and the Party Finder.",
+        ConfigMenuOption.PlayerIdentifiers => "The things that help you recognize someone at a glance: make and edit your groups, tags and icons.",
+        ConfigMenuOption.PlayerDefaults => "The starting settings for every player, such as their name color and list icons. Groups and individual players can override them.",
+        ConfigMenuOption.WhatCountsAsMeeting => "Who gets saved, and where: the overworld, PvP, duties and field operations. If someone is missing, or too many people are being saved, look here.",
+        ConfigMenuOption.SocialLists => "Save people from your friend list, blacklist, free company and linkshells, even if you haven't met them, and turn those lists into groups.",
+        ConfigMenuOption.Data => "Look after what's been saved: delete records you don't want, and make or clean up backups.",
+        _ => string.Empty,
+    };
+
     public static string? For(string label)
     {
         if (label == Language.ShowOpenHaveWeMet)
@@ -121,9 +134,27 @@ public static class SettingHelp
         if (label == SplitModesByMap)
             return "Show each mode's maps on a player's duty page. Opening a map lists the matches played on it. When off, opening a mode lists all its matches.";
 
+        if (label == ThemeLabel)
+            return "The color theme Have We Met? uses for its windows, buttons and headings.";
+        if (label == AppearanceLabel)
+            return "Whether the windows are dark or light.";
+        if (label == YearDisplayLabel)
+            return "How the year is shown in dates.";
+        if (label == DateOrderLabel)
+            return "The order dates are written in.";
+        if (label == TimeDisplayLabel)
+            return "How times of day are written.";
+        if (label == Language.NameColor)
+            return "The color of this player's name in the player list and on encounter pages.";
+
         return null;
     }
 
+    public const string ThemeLabel = "Theme";
+    public const string AppearanceLabel = "Appearance";
+    public const string YearDisplayLabel = "Year";
+    public const string DateOrderLabel = "Date format";
+    public const string TimeDisplayLabel = "Time format";
     public const string ShowClears = "Show Duty Completions";
     public const string ShowDeaths = "Show Deaths";
     public const string FieldOpTrackingHelp = "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds your party and players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";

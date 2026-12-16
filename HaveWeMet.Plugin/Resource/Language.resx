@@ -187,7 +187,7 @@
         <value>Default Group</value>
     </data>
     <data name="DefaultSetting" xml:space="preserve">
-        <value>Inherited from Player Defaults</value>
+        <value>Inherited from Player Settings Defaults</value>
     </data>
     <data name="Delete" xml:space="preserve">
         <value>Delete</value>
@@ -423,8 +423,8 @@
     <data name="Location" xml:space="preserve">
         <value>Location</value>
     </data>
-    <data name="Locations" xml:space="preserve">
-        <value>Encounter Settings</value>
+    <data name="WhatCountsAsMeeting" xml:space="preserve">
+        <value>What Counts as Meeting People</value>
     </data>
     <data name="LockWindowPosition" xml:space="preserve">
         <value>Lock Window Position</value>
@@ -595,7 +595,7 @@
         <value>Player added successfully.</value>
     </data>
     <data name="PlayerDefaults" xml:space="preserve">
-        <value>Player Defaults</value>
+        <value>Player Settings Defaults</value>
     </data>
     <data name="PlayerInfo" xml:space="preserve">
         <value>Player Info</value>
