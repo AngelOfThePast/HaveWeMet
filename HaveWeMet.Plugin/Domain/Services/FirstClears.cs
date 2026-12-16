@@ -30,7 +30,7 @@ public static class FirstClears
         var name = earner.Name.ExtractText();
         var isFirstClear = IsFirstClear((uint)achievementId);
         Plugin.PluginLog.Information($"[FirstClear] {name} earned achievement {achievementId} (first clear: {isFirstClear}).");
-        if (!isFirstClear || ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } encounter)
+        if (!isFirstClear || ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } encounter || encounter.IsPvpMatch())
             return;
 
         if (ServiceContext.PlayerDataService.GetPlayer(name, earner.HomeWorldId) is { } player)
