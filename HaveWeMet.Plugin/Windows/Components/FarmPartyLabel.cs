@@ -23,6 +23,23 @@ public static class FarmPartyLabel
             : DefaultTagLabel.TextWidth(label);
     }
 
+    public static void NamePill(FarmParty farm, int runCount)
+    {
+        var name = farm.NameWithCount(runCount);
+        if (DutyTag(farm) is { } tag)
+            Components.Pill.DrawStatic(name, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag));
+        else
+            DefaultTagLabel.Text(name);
+    }
+
+    public static float NameWidth(FarmParty farm, int runCount)
+    {
+        var name = farm.NameWithCount(runCount);
+        return DutyTag(farm) is { } tag
+            ? Components.Pill.Width(name, false, TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag))
+            : DefaultTagLabel.TextWidth(name);
+    }
+
     public static void Heading(FarmParty farm, string dutyName)
     {
         var title = Title(farm, dutyName);

@@ -188,10 +188,9 @@ public class PlayerSummaryComponent : ViewComponent
 
     private static void DrawClassBreakdown(PlayerView player)
     {
-        ClassBreakdown.Draw(player.Encounters
+        var counted = player.Encounters
             .Where(encounter => encounter.LocationType != LocationType.Overworld && !DutyCategories.IsFieldOpVisit(encounter.TerritoryTypeId))
-            .Concat(player.FieldOpRaids)
-            .SelectMany(encounter => encounter.AllJobIds)
-            .Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));
+            .Concat(player.FieldOpRaids);
+        ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(counted).Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));
     }
 }

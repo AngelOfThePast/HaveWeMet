@@ -41,36 +41,11 @@ public static class RecentHistory
     private static List<PlayerEncounterView> LatestMeetings(PlayerView player)
     {
         var visitsWithRaids = player.FieldOpRaids.Select(raid => raid.EncounterId).ToHashSet();
-        return player.Encounters
-            .Where(encounter => encounter.LocationType != LocationType.Overworld && !visitsWithRaids.Contains(encounter.EncounterId))
-            .GroupBy(encounter => FarmParties.Find(encounter.EncounterId)?.Id ?? -encounter.EncounterId)
-            .Select(AsOneMeeting)
+        return Meetings.Of(player.Encounters.Where(encounter => encounter.LocationType != LocationType.Overworld && !visitsWithRaids.Contains(encounter.EncounterId)))
             .Concat(player.FieldOpRaids)
             .OrderByDescending(encounter => encounter.CreatedAt)
             .Take(MaxRows)
             .ToList();
-    }
-
-    private static PlayerEncounterView AsOneMeeting(IEnumerable<PlayerEncounterView> runs)
-    {
-        var newestFirst = runs.OrderByDescending(run => run.CreatedAt).ToList();
-        var latest = newestFirst[0];
-        if (newestFirst.Count == 1)
-            return latest;
-
-        return new PlayerEncounterView
-        {
-            Id = latest.Id,
-            EncounterId = latest.EncounterId,
-            TerritoryTypeId = latest.TerritoryTypeId,
-            LocationName = latest.LocationName,
-            LocationType = latest.LocationType,
-            CreatedAt = latest.CreatedAt,
-            JobIds = newestFirst.SelectMany(run => run.AllJobIds).Distinct().ToList(),
-            YourJobIds = newestFirst.SelectMany(run => run.YourJobIds).Distinct().ToList(),
-            Farm = FarmParties.Find(latest.EncounterId),
-            FarmRunCount = newestFirst.Count,
-        };
     }
 
     private static List<RowColumn<PlayerEncounterView>> MeetingColumns() =>

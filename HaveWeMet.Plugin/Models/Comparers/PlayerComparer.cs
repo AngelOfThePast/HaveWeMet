@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using HaveWeMet.Domain;
 
 namespace HaveWeMet.Models.Comparers;
 
@@ -43,7 +44,7 @@ public class PlayerComparer(PlayerSortOrder sortOrder) : IComparer<Player>
     private int CompareBySortOrder(Player x, Player y) => sortOrder switch
     {
         PlayerSortOrder.Recent => y.LastSeen.CompareTo(x.LastSeen),
-        PlayerSortOrder.MostSeen => y.SeenCount.CompareTo(x.SeenCount),
+        PlayerSortOrder.MostSeen => TimesSeen.Meetings(y).CompareTo(TimesSeen.Meetings(x)),
         _ => 0,
     };
 }
