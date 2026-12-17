@@ -62,7 +62,7 @@ public static class HuntBills
 
     public sealed record MapBill(HuntTrainMark Mark, Vector2 Min, Vector2 Size);
 
-    public static (List<MapBill> Placed, List<HuntTrainMark> Unplaced) PlaceOnMap(IReadOnlyList<HuntTrainMark> marks, IReadOnlyList<Vector2> markers, Func<HuntTrainMark, Vector2?> spotOf)
+    public static (List<MapBill> Placed, List<HuntTrainMark> Unplaced) PlaceOnMap(IReadOnlyList<HuntTrainMark> marks, IReadOnlyList<Vector2> markers, IReadOnlyList<Vector2> aetherytes, IReadOnlyList<Vector2> path, Func<HuntTrainMark, Vector2?> spotOf)
     {
         var placed = new List<MapBill>();
         var unplaced = new List<HuntTrainMark>();
@@ -79,7 +79,9 @@ public static class HuntBills
             var slots = MapSlots(size);
             var best = Enumerable.Range(0, slots.Count)
                 .Where(index => !taken.Contains(index) && !markers.Any(marker => Covers(slots[index], size, marker)))
-                .OrderBy(index => Vector2.Distance(slots[index] + (size / 2f), spot))
+                .OrderBy(index => aetherytes.Any(aetheryte => Covers(slots[index], size, aetheryte)))
+                .ThenBy(index => path.Any(point => Covers(slots[index], size, point)))
+                .ThenBy(index => Vector2.Distance(slots[index] + (size / 2f), spot))
                 .Select(index => (int?)index)
                 .FirstOrDefault();
             if (best is not { } slot)

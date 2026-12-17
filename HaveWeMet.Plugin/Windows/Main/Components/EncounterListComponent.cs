@@ -20,7 +20,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false, bool IsHuntTrain = false, FarmParty? Farm = null)
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false, bool IsHuntTrain = false, FarmParty? Farm = null, bool IsFateFarm = false)
     {
         public string DisplayName => Farm != null ? FarmPartyLabel.Title(Farm, DutyName) + " " + DutyName : PvpModes.WithRanked(DutyName, IsRanked);
 
@@ -31,7 +31,7 @@ public class EncounterListComponent : ViewComponent
         public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
     }
 
-    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded, int RatingsVersion);
+    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded, bool ShowsFates, int RatingsVersion);
 
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
@@ -95,6 +95,8 @@ public class EncounterListComponent : ViewComponent
         var territoryId = (uint)row.territory_type_id;
         if (row.hunt_train != 0)
             return HuntTrainItem(row, territoryId);
+        if (row.fate_farm != 0)
+            return FateItem(row, territoryId);
         if (row.interaction != 0)
             return null;
         if (row.zone_visit != 0)
@@ -130,6 +132,18 @@ public class EncounterListComponent : ViewComponent
         row.has_players != 0,
         row.id.ToString(CultureInfo.InvariantCulture),
         IsHuntTrain: true);
+
+    private static EncounterListItem FateItem(EncounterListRow row, uint territoryId) => new(
+        row.id,
+        row.created,
+        territoryId,
+        DutyCategory.Fate,
+        FateLabel.AllName,
+        LocationType.Overworld,
+        false,
+        row.has_players != 0,
+        row.id.ToString(CultureInfo.InvariantCulture),
+        IsFateFarm: true);
 
     private static EncounterListItem ZoneVisitItem(EncounterListRow row, uint territoryId) => new(
         row.id,
@@ -229,7 +243,7 @@ public class EncounterListComponent : ViewComponent
     }
 
     private IEnumerable<EncounterListItem> ListedItems() =>
-        AllItems.Where(item => !item.IsHuntTrain);
+        AllItems.Where(item => !item.IsHuntTrain && (!item.IsFateFarm || Config.ShowFatesInEncounters));
 
     private ListQuery CurrentQuery() => new(
         ActiveFilter(),
@@ -238,6 +252,7 @@ public class EncounterListComponent : ViewComponent
         Config.EncounterSearchType,
         Config.EncounterSortOrder,
         string.Join(',', Config.ExcludedDutyCategories),
+        Config.ShowFatesInEncounters,
         EncounterRatings.Version);
 
     private static IEnumerable<EncounterListItem> Sort(IEnumerable<EncounterListItem> items, EncounterSortOrder sortOrder) => sortOrder switch
@@ -413,6 +428,8 @@ public class EncounterListComponent : ViewComponent
             FarmPartyLabel.Pill(farm, item.DutyName);
         else if (item.IsHuntTrain)
             HuntTrainLabel.Pill(item.DutyName);
+        else if (item.IsFateFarm)
+            FateLabel.AllPill();
         else if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
             DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
         else if (item.IsRanked)

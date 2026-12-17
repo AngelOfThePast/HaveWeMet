@@ -42,6 +42,8 @@ public class Encounter
 
     public string? HuntLabel { get; set; }
 
+    public bool IsFateFarm { get; set; }
+
     public bool IsZoneVisit { get; set; }
 
     public bool IsInteraction { get; set; }

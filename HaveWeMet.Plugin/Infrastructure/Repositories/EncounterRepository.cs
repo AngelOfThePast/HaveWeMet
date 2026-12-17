@@ -126,7 +126,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
         {
-            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.hunt_label AS hunt_label, e.zone_visit AS zone_visit, e.interaction AS interaction, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.hunt_label AS hunt_label, e.fate_farm AS fate_farm, e.zone_visit AS zone_visit, e.interaction AS interaction, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";
@@ -151,7 +151,7 @@ public class EncounterRepository : BaseRepository
                                              WHERE pe.encounter_id = e.id AND (e.your_content_id IS NULL OR p.content_id <> e.your_content_id)
                                              AND (pe.in_party = 1 OR NOT EXISTS (SELECT 1 FROM player_encounters other WHERE other.encounter_id = e.id AND other.in_party = 1))) END, '') AS party
                                  FROM encounters e
-                                 WHERE e.zone_visit = 0 AND e.hunt_train = 0 AND e.interaction = 0";
+                                 WHERE e.zone_visit = 0 AND e.hunt_train = 0 AND e.interaction = 0 AND e.fate_farm = 0";
             return Connection.Query<FarmRunRow>(sql, new { leaderMarker = $"%,{(int)EncounterMarker.PartyFinderLeader},%" }).ToList();
         }
         catch (Exception ex)
@@ -550,6 +550,9 @@ public class EncounterRepository : BaseRepository
 
             const string deleteHuntTrainMarksSql = "DELETE FROM hunt_train_marks WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deleteHuntTrainMarksSql, new { encounter_ids = currentBatch }, transaction);
+
+            Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
 
             const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);

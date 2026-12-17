@@ -10,6 +10,8 @@ public class EncounterTallyRow
 
     public long hunt_train { get; set; }
 
+    public long fate_farm { get; set; }
+
     public int seen { get; set; }
 
     public long last_seen { get; set; }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using HaveWeMet.Data;
-using HaveWeMet.Domain.Common;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 
@@ -50,33 +49,13 @@ public static class HuntTrainSaver
             riders.Select(rider => new HuntTrainRider(rider.Player.Id, rider.JobId, rider.Level, started, ended, rider.MarkerIds, rider.InParty)).ToList(),
             marks.Select(mark => new HuntTrainMark(mark.Info.MarkId, mark.TerritoryId, mark.Position.X, mark.Position.Z, mark.Started, mark.Ended)).ToList(),
             run.SessionStarted,
-            label);
+            label,
+            run.TeleportsTaken.Where(teleport => teleport.Landed < ended).ToList());
 
         var encounterId = RepositoryContext.HuntTrainRepository.CreateTrain(train);
         if (encounterId != 0)
-            ReplaceVisitMeetings(train);
-        Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {riders.Count} riders, {riders.Count(rider => rider.MarkerIds.Count > 0)} conductors.");
-    }
-
-    private static void ReplaceVisitMeetings(HuntTrainRecord train)
-    {
-        var territoryIds = train.Marks.Select(mark => mark.TerritoryId).Distinct().ToList();
-        var playerIds = train.Riders.Select(rider => rider.PlayerId).Distinct().ToList();
-        var meetings = RepositoryContext.HuntTrainRepository.GetVisitMeetingsDuring(territoryIds, playerIds, train.Started, train.Ended);
-        if (meetings.Count == 0)
-            return;
-
-        RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetings.Select(meeting => meeting.Id).ToList());
-        foreach (var group in meetings.GroupBy(meeting => meeting.PlayerId))
-        {
-            if (ServiceContext.PlayerDataService.GetPlayer(group.Key) is not { } player)
-                continue;
-
-            player.OverworldSeenCount = System.Math.Max(0, player.OverworldSeenCount - group.Count());
-            ServiceContext.PlayerDataService.UpdatePlayer(player);
-        }
-
-        Plugin.PluginLog.Information($"[HuntTrain] Replaced {meetings.Count} zone visit meetings with the train.");
+            OverworldEventPlayers.ReplaceVisitMeetings(train.Marks.Select(mark => mark.TerritoryId).Distinct().ToList(), train.Riders.Select(rider => rider.PlayerId).Distinct().ToList(), train.Started, train.Ended);
+        Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {train.Teleports.Count(teleport => !teleport.ByGate)} teleports, {riders.Count} riders, {riders.Count(rider => rider.MarkerIds.Count > 0)} conductors.");
     }
 
     private static IEnumerable<PlayerData> Hunters(HuntTrainRun run, List<HuntMarkFought> marks)
@@ -86,25 +65,12 @@ public static class HuntTrainSaver
         return run.SeenRiders.Values.Where(player =>
             player.ContentId != run.YourContentId &&
             marks.Count(mark => mark.RiderIds.Contains(player.ContentId)) >= needed &&
-            IsAdmitted(player, run, admitted));
+            OverworldEventPlayers.IsAdmitted(player, run.WasInParty(player.ContentId), admitted));
     }
-
-    private static bool IsAdmitted(PlayerData player, HuntTrainRun run, ActivityEncounters admitted) => admitted switch
-    {
-        ActivityEncounters.All => true,
-        ActivityEncounters.KnownPlayers => run.WasInParty(player.ContentId) || IsKnown(player),
-        ActivityEncounters.Party => run.WasInParty(player.ContentId),
-        _ => false,
-    };
-
-    private static bool IsKnown(PlayerData player) =>
-        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
 
     private static RiderEntry ToRider(PlayerData seen, HuntTrainRun run, LocationData location, long ended)
     {
-        var player = ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld) is { } known
-            ? SeeAgain(known, seen, location, ended)
-            : Create(seen.Name, seen.HomeWorld, seen.ContentId, location, ended, seen);
+        var player = OverworldEventPlayers.SeeOrCreate(seen, location, ended);
         EncounterTallyService.RecordHunt(player, seen.ClassJob, ended);
         AddToHuntGroups(player);
         ServiceContext.PlayerDataService.UpdatePlayer(player);
@@ -127,8 +93,8 @@ public static class HuntTrainSaver
             if (rider == null)
             {
                 var player = ServiceContext.PlayerDataService.GetPlayer(shouter.Name, shouter.WorldId) is { } known
-                    ? SeeAgain(known, null, location, ended)
-                    : Create(shouter.Name, shouter.WorldId, 0, location, ended, null);
+                    ? OverworldEventPlayers.SeeAgain(known, null, location, ended)
+                    : OverworldEventPlayers.Create(shouter.Name, shouter.WorldId, 0, location, ended, null);
                 ServiceContext.PlayerDataService.UpdatePlayer(player);
                 AddToHuntGroups(player);
                 rider = new RiderEntry(player, 0, 0, [], false);
@@ -139,44 +105,6 @@ public static class HuntTrainSaver
         }
     }
 
-    private static Player SeeAgain(Player player, PlayerData? seen, LocationData location, long ended)
-    {
-        player.SeenCount += 1;
-        player.LastSeen = ended;
-        player.LastTerritoryType = location.TerritoryId;
-        if (player.FirstSeen == 0)
-            player.FirstSeen = ended;
-        if (seen is { ContentId: not 0 } && player.ContentId == 0)
-            player.ContentId = seen.ContentId;
-
-        return player;
-    }
-
-    private static Player Create(string name, uint worldId, ulong contentId, LocationData location, long ended, PlayerData? seen)
-    {
-        var player = new Player
-        {
-            Key = PlayerKeyBuilder.Build(name, worldId),
-            ContentId = contentId,
-            Name = name,
-            WorldId = worldId,
-            Customize = seen?.Customize,
-            FreeCompany = PlayerFCHelper.CheckFreeCompany(seen?.CompanyTag ?? string.Empty, false),
-            LastTerritoryType = location.TerritoryId,
-            Created = ended,
-            FirstSeen = ended,
-            LastSeen = ended,
-            SeenCount = 1,
-        };
-
-        ServiceContext.PlayerDataService.AddPlayer(player);
-        return player;
-    }
-
-    private static void AddToHuntGroups(Player player)
-    {
-        var groupIds = ServiceContext.ConfigService.GetConfig().HuntDefaultGroupIds;
-        if (groupIds.Count > 0)
-            PlayerCategoryService.AssignCategoriesToPlayer(player.Id, groupIds.ToList(), GroupSource.HuntDefault);
-    }
+    private static void AddToHuntGroups(Player player) =>
+        OverworldEventPlayers.AddToGroups(player, ServiceContext.ConfigService.GetConfig().HuntDefaultGroupIds, GroupSource.HuntDefault);
 }

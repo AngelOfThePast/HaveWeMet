@@ -16,7 +16,7 @@ public readonly record struct VisibleMark(ulong ObjectId, HuntMarkInfo Info, uin
     public bool IsDead => Hp == 0;
 }
 
-public sealed record HuntFrame(uint TerritoryId, uint WorldId, bool IsOverworld, bool IsDuty, bool IsCity, int PartySize, uint YourJobId, List<VisibleMark> Marks);
+public sealed record HuntFrame(uint TerritoryId, uint WorldId, bool IsOverworld, bool IsDuty, bool IsCity, uint YourJobId, List<VisibleMark> Marks, TeleportLanding? Landing);
 
 public static class HuntTrainReader
 {
@@ -39,9 +39,9 @@ public static class HuntTrainReader
             isOverworld,
             location?.LocationType.IsDuty() ?? false,
             IsCity(territoryId),
-            Plugin.PartyList.Length,
             yourJobId,
-            isOverworld ? ReadMarks() : []);
+            isOverworld ? ReadMarks() : [],
+            TeleportWatcher.Read());
     }
 
     private static List<VisibleMark> ReadMarks() =>

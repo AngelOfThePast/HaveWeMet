@@ -31,13 +31,54 @@ public class HuntTrainService
     private HuntTrainRun? SRankRun;
     private long? SRankDiedAt;
 
+    public HuntTrainService()
+    {
+        if (HuntInProgress.Take() is { } state)
+            Resume(state);
+    }
+
     public void Dispose()
     {
         lock (Lock)
         {
+            if (StoreForNextLoad())
+                return;
+
             EndTrain("the plugin unloading", waitForSave: true);
             EndSRank("the plugin unloading", waitForSave: true);
         }
+    }
+
+    private bool StoreForNextLoad()
+    {
+        if (Run == null && SRankRun == null)
+            return true;
+
+        var activeMarks = ActiveMarks.Select(entry => new MarkInProgressState(entry.Key, entry.Value.Info, entry.Value.TerritoryId, entry.Value.Position, entry.Value.Started, entry.Value.RiderIds)).ToList();
+        return HuntInProgress.Store(new HuntInProgressState(Now(), Run?.ToState(), SRankRun?.ToState(), SRankDiedAt, activeMarks, HuntTrainShouts.ToState()));
+    }
+
+    private void Resume(HuntInProgressState state)
+    {
+        Run = state.Train is { } train ? HuntTrainRun.Restore(train) : null;
+        SRankRun = state.SRank is { } sRank ? HuntTrainRun.Restore(sRank) : null;
+        SRankDiedAt = state.SRankDiedAt;
+        HuntTrainShouts.Restore(state.Shouts);
+        foreach (var mark in state.ActiveMarks)
+        {
+            var inProgress = new MarkInProgress(mark.Info, mark.TerritoryId, mark.Position, mark.Started);
+            inProgress.RiderIds.UnionWith(mark.RiderIds);
+            ActiveMarks[mark.ObjectId] = inProgress;
+        }
+
+        var awayFor = Now() - state.StoredAt;
+        if (awayFor > QuietEndMilliseconds)
+        {
+            foreach (var objectId in ActiveMarks.Keys.ToList())
+                FinishMark(objectId, state.StoredAt, died: false);
+        }
+
+        Plugin.PluginLog.Information($"[HuntTrain] Picked up the hunt in progress after {awayFor / 1000} seconds: {Run?.MarkCount ?? 0} train marks, {SRankRun?.MarkCount ?? 0} S rank marks, {ActiveMarks.Count} being fought.");
     }
 
     public void Update(HuntFrame? frame, List<PlayerData> objectPlayers, HashSet<ulong> partyIds, ulong yourContentId)
@@ -52,19 +93,26 @@ public class HuntTrainService
             }
 
             var now = Now();
+            if (frame.Landing is { } landing && Run != null)
+                Plugin.PluginLog.Information(landing.ByGate
+                    ? $"[HuntTrain] You came in through {Aetherytes.NearestGateName(landing.TerritoryId, landing.Position.X, landing.Position.Z)}."
+                    : $"[HuntTrain] You teleported to {Aetherytes.NearestName(landing.TerritoryId, landing.Position.X, landing.Position.Z)}.");
+
             WatchMarks(frame, objectPlayers, now);
             if (Run is { } run)
             {
-                run.Note(frame, partyIds, yourContentId, now);
-                if (TrainEndReason(run, frame, now) is { } reason)
+                if (TrainEndReason(run, frame, yourContentId, now) is { } reason)
                     EndTrain(reason, waitForSave: false);
+                else
+                    run.Note(frame, partyIds, yourContentId, now);
             }
 
             if (SRankRun is { } sRankRun)
             {
-                sRankRun.Note(frame, partyIds, yourContentId, now);
-                if (SRankEndReason(sRankRun, frame, now) is { } reason)
+                if (SRankEndReason(sRankRun, frame, yourContentId, now) is { } reason)
                     EndSRank(reason, waitForSave: false);
+                else
+                    sRankRun.Note(frame, partyIds, yourContentId, now);
             }
         }
     }
@@ -100,7 +148,7 @@ public class HuntTrainService
             StartSRank(mark.Info, territoryId, now);
         else if (Run == null)
         {
-            Run = new HuntTrainRun(now);
+            Run = new HuntTrainRun(now, SessionClock.Current());
             Plugin.PluginLog.Information($"[HuntTrain] Watching for a hunt train after engaging {HuntMarks.Name(mark.Info.MarkId)} in territory {territoryId}.");
         }
 
@@ -116,7 +164,7 @@ public class HuntTrainService
         if (SRankRun != null)
             return;
 
-        SRankRun = new HuntTrainRun(now);
+        SRankRun = new HuntTrainRun(now, SessionClock.Current());
         Plugin.PluginLog.Information($"[HuntTrain] Watching an S rank after engaging {HuntMarks.Name(info.MarkId)} in territory {territoryId}.");
     }
 
@@ -145,12 +193,12 @@ public class HuntTrainService
 
     private bool IsFighting(bool sRankFamily) => ActiveMarks.Values.Any(mark => mark.Info.IsSRankFamily == sRankFamily);
 
-    private string? TrainEndReason(HuntTrainRun run, HuntFrame frame, long now) =>
-        LeftReason(run, frame) ?? (IsFighting(false) ? null : QuietReason(run, now));
+    private string? TrainEndReason(HuntTrainRun run, HuntFrame frame, ulong yourContentId, long now) =>
+        LeftReason(run, frame, yourContentId) ?? (IsFighting(false) ? null : QuietReason(run, now));
 
-    private string? SRankEndReason(HuntTrainRun run, HuntFrame frame, long now)
+    private string? SRankEndReason(HuntTrainRun run, HuntFrame frame, ulong yourContentId, long now)
     {
-        if (LeftReason(run, frame) is { } left)
+        if (LeftReason(run, frame, yourContentId) is { } left)
             return left;
         if (IsFighting(true))
             return null;
@@ -160,11 +208,13 @@ public class HuntTrainService
         return QuietReason(run, now);
     }
 
-    private static string? LeftReason(HuntTrainRun run, HuntFrame frame)
+    private static string? LeftReason(HuntTrainRun run, HuntFrame frame, ulong yourContentId)
     {
+        if (yourContentId != 0 && run.YourContentId != 0 && yourContentId != run.YourContentId)
+            return "changing characters";
         if (frame.IsDuty)
             return "entering a duty";
-        return frame.WorldId != run.WorldId ? "changing worlds" : null;
+        return run.WorldId != 0 && frame.WorldId != run.WorldId ? "changing worlds" : null;
     }
 
     private static string? QuietReason(HuntTrainRun run, long now)
@@ -174,7 +224,7 @@ public class HuntTrainService
         if (run.CityEnteredAt is { } cityEnteredAt && now - cityEnteredAt > CityEndMilliseconds)
             return "3 minutes in a city";
         if (run.PartyDisbanded && HuntTrainShouts.TyftsSince(run.Started) >= TyftsToEnd)
-            return "5 tyft shouts and the party disbanding";
+            return "5 tyfts and the party disbanding";
 
         return null;
     }

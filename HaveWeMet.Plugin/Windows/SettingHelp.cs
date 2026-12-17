@@ -188,8 +188,8 @@ public static class SettingHelp
     public const string TrackHuntsLabel = "Track Hunts";
     public const string HuntEncountersLabel = "Encounters";
     public const string ShowInEncountersLabel = "Show in Encounters";
-    public const string ShowFatesInEncountersHelp = "List FATEs in the Encounters list. FATEs aren't saved yet, this is coming later.";
-    public const string FateEncountersHelp = "Who FATEs save. None: FATEs aren't tracked. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the FATE. FATEs aren't saved yet, this is coming later.";
+    public const string ShowFatesInEncountersHelp = "List FATEs in the Encounters list.";
+    public const string FateEncountersHelp = "Who FATEs save. You join a FATE once you fight one of its enemies or interact with something in it. None: FATEs aren't tracked. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the FATE. FATEs stay together as one meeting until 2 hours pass without one.";
     public const string OverworldAreasLabel = "Areas";
     public const string OverworldAreasHelp = "Where passersby are saved. Residences: housing wards and the houses in them. Cities: residences, plus cities and their inns. All: everywhere.";
     public const string HuntEncountersHelp = "Who hunts save. None: only the hunt itself. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the hunt. Conductors are always saved on trains.";

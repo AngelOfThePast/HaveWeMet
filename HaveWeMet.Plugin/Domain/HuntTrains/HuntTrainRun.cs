@@ -2,30 +2,56 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using HaveWeMet.Data;
+using HaveWeMet.Models;
 
 namespace HaveWeMet.Domain;
 
 public sealed record HuntMarkFought(HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, long Ended, HashSet<ulong> RiderIds);
 
-public sealed class HuntTrainRun(long started)
+public sealed class HuntTrainRun(long started, long sessionStarted)
 {
     private readonly List<HuntMarkFought> Marks = [];
     private readonly Dictionary<ulong, PlayerData> Riders = [];
     private readonly HashSet<ulong> PartyContentIds = [];
     private readonly List<uint> YourJobs = [];
-    private bool HadParty;
+    private readonly List<HuntTeleport> Teleports = [];
 
     public long Started { get; } = started;
-    public long SessionStarted { get; } = SessionClock.Current();
+    public long SessionStarted { get; } = sessionStarted;
     public long LastMarkAt { get; private set; } = started;
     public uint WorldId { get; private set; }
     public long? CityEnteredAt { get; private set; }
     public bool PartyDisbanded { get; private set; }
     public ulong YourContentId { get; private set; }
 
+    public static HuntTrainRun Restore(HuntRunState state)
+    {
+        var run = new HuntTrainRun(state.Started, state.SessionStarted)
+        {
+            LastMarkAt = state.LastMarkAt,
+            WorldId = state.WorldId,
+            CityEnteredAt = state.CityEnteredAt,
+            PartyDisbanded = state.PartyDisbanded,
+            YourContentId = state.YourContentId,
+        };
+        run.Marks.AddRange(state.Marks);
+        run.YourJobs.AddRange(state.YourJobs);
+        run.Teleports.AddRange(state.Teleports ?? []);
+        run.PartyContentIds.UnionWith(state.PartyContentIds);
+        foreach (var (contentId, rider) in state.Riders)
+            run.Riders[contentId] = rider;
+
+        return run;
+    }
+
+    public HuntRunState ToState() =>
+        new(Started, SessionStarted, LastMarkAt, WorldId, CityEnteredAt, PartyDisbanded, YourContentId, Marks, Riders, PartyContentIds, YourJobs, Teleports);
+
     public int MarkCount => Marks.Count;
 
     public IReadOnlyList<HuntMarkFought> FoughtMarks => Marks;
+
+    public IReadOnlyList<HuntTeleport> TeleportsTaken => Teleports;
 
     public IReadOnlyList<uint> YourJobIds => YourJobs;
 
@@ -42,8 +68,11 @@ public sealed class HuntTrainRun(long started)
         if (frame.YourJobId != 0 && !YourJobs.Contains(frame.YourJobId))
             YourJobs.Add(frame.YourJobId);
 
+        if (frame.Landing is { } landing)
+            Teleports.Add(new HuntTeleport(landing.TerritoryId, landing.Position.X, landing.Position.Z, now, landing.ByGate));
+
         CityEnteredAt = frame.IsCity ? CityEnteredAt ?? now : null;
-        NoteParty(frame.PartySize, partyIds);
+        NoteParty(partyIds);
     }
 
     public void SeeRiders(List<PlayerData> objectPlayers, HashSet<ulong> riderIds)
@@ -58,12 +87,11 @@ public sealed class HuntTrainRun(long started)
         LastMarkAt = mark.Ended;
     }
 
-    private void NoteParty(int partySize, HashSet<ulong> partyIds)
+    private void NoteParty(HashSet<ulong> partyIds)
     {
         PartyContentIds.UnionWith(partyIds);
-        if (partySize > 1)
-            HadParty = true;
-        else if (HadParty)
-            PartyDisbanded = true;
+        PartyDisbanded = HasOthers(PartyContentIds) && !HasOthers(partyIds);
     }
+
+    private bool HasOthers(HashSet<ulong> contentIds) => contentIds.Any(contentId => contentId != YourContentId);
 }

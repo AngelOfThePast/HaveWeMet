@@ -19,6 +19,7 @@ public static class ServiceContext
     public static PlayerProcessService PlayerProcessService { get; set; } = null!;
     public static FieldOpService FieldOpService { get; set; } = null!;
     public static HuntTrainService HuntTrainService { get; set; } = null!;
+    public static FateService FateService { get; set; } = null!;
     public static DeepDungeonService DeepDungeonService { get; set; } = null!;
     public static PlayerCacheService PlayerCacheService { get; set; } = null!;
     public static TagService TagService { get; set; } = null!;
@@ -44,6 +45,7 @@ public static class ServiceContext
         PlayerProcessService = new PlayerProcessService();
         FieldOpService = new FieldOpService();
         HuntTrainService = new HuntTrainService();
+        FateService = new FateService();
         DeepDungeonService = new DeepDungeonService();
         PlayerConfigService = new PlayerConfigService();
         LocalPlayerService = new LocalPlayerService();
@@ -58,6 +60,7 @@ public static class ServiceContext
             PlayerProcessService.Dispose();
             FieldOpService.Dispose();
             HuntTrainService.Dispose();
+            FateService.Dispose();
             EncounterService.Dispose();
             PlayerAlertService.Dispose();
         }

@@ -34,11 +34,14 @@ public static class EncounterTallyService
         Add(player.EncounterTallies, jobId, territoryId, 1, seenAt);
 
     public static void RecordHunt(Player player, uint jobId, long seenAt) =>
-        AddHunt(player.EncounterTallies, jobId, 1, seenAt);
+        AddOverworldEvent(player.EncounterTallies, DefaultTagCatalog.HuntDutyTypeId, jobId, 1, seenAt);
 
-    private static void AddHunt(EncounterTallies tallies, uint jobId, int count, long lastSeen)
+    public static void RecordFate(Player player, uint jobId, long seenAt) =>
+        AddOverworldEvent(player.EncounterTallies, DefaultTagCatalog.FateDutyTypeId, jobId, 1, seenAt);
+
+    private static void AddOverworldEvent(EncounterTallies tallies, uint dutyTypeId, uint jobId, int count, long lastSeen)
     {
-        EncounterTallies.Add(tallies.DutyTypes, DefaultTagCatalog.HuntDutyTypeId, count, lastSeen);
+        EncounterTallies.Add(tallies.DutyTypes, dutyTypeId, count, lastSeen);
         AddJobTo(tallies.FieldOpJobs, jobId, count, lastSeen);
     }
 
@@ -58,7 +61,9 @@ public static class EncounterTallyService
         foreach (var row in rows)
         {
             if (row.hunt_train != 0)
-                AddHunt(tallies, (uint)row.job_id, row.seen, row.last_seen);
+                AddOverworldEvent(tallies, DefaultTagCatalog.HuntDutyTypeId, (uint)row.job_id, row.seen, row.last_seen);
+            else if (row.fate_farm != 0)
+                AddOverworldEvent(tallies, DefaultTagCatalog.FateDutyTypeId, (uint)row.job_id, row.seen, row.last_seen);
             else
                 Add(tallies, (uint)row.job_id, (uint)row.territory_type_id, row.seen, row.last_seen);
         }

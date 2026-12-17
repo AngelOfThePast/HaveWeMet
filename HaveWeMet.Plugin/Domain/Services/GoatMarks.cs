@@ -9,10 +9,13 @@ public static class GoatMarks
 {
     public const uint MarkerId = (uint)EncounterMarker.Goat;
 
-    public readonly record struct DutyGroup(PvpMode? Mode, uint TerritoryId, bool IsHuntTrain);
+    public readonly record struct DutyGroup(PvpMode? Mode, uint TerritoryId, bool IsHuntTrain, bool IsFateFarm = false);
 
-    public static DutyGroup GroupOf(uint territoryId, bool isHuntTrain)
+    public static DutyGroup GroupOf(uint territoryId, bool isHuntTrain, bool isFateFarm)
     {
+        if (isFateFarm)
+            return new DutyGroup(null, 0, false, true);
+
         if (isHuntTrain)
             return new DutyGroup(null, 0, true);
 
@@ -23,9 +26,9 @@ public static class GoatMarks
 
     public static HashSet<int> PlayerIdsIn(Encounter encounter, IEnumerable<int> playerIds)
     {
-        var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain);
+        var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
         return RepositoryContext.PlayerEncounterRepository.GetRuns(playerIds.ToList())
-            .Where(run => run.MarkerIds.Contains(MarkerId) && GroupOf(run.TerritoryId, run.IsHuntTrain) == group)
+            .Where(run => run.MarkerIds.Contains(MarkerId) && GroupOf(run.TerritoryId, run.IsHuntTrain, run.IsFateFarm) == group)
             .Select(run => run.PlayerId)
             .ToHashSet();
     }
@@ -34,9 +37,9 @@ public static class GoatMarks
 
     public static void Toggle(Encounter encounter, int playerId)
     {
-        var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain);
+        var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
         var runs = RepositoryContext.PlayerEncounterRepository.GetRuns([playerId])
-            .Where(run => GroupOf(run.TerritoryId, run.IsHuntTrain) == group)
+            .Where(run => GroupOf(run.TerritoryId, run.IsHuntTrain, run.IsFateFarm) == group)
             .ToList();
         var isGoat = runs.Any(run => run.MarkerIds.Contains(MarkerId));
         var newMarkersById = runs
