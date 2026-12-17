@@ -16,6 +16,8 @@ public sealed class FarmRuns
 {
     private const string PlayersHeading = "Players";
     private const string RunsHeading = "Runs";
+    private const string BestScoreHeading = "Best Score";
+    private const string YourScoreHeading = "Your Score";
 
     private readonly record struct RunRow(Encounter Run, int PlayerCount);
 
@@ -52,12 +54,25 @@ public sealed class FarmRuns
 
     public int? Wipes => Total(Encounters.Select(run => run.Wipes));
 
-    public IReadOnlyList<StatColumn> PlayerColumns =>
-        RunsByPlayer.Values.Any(count => count < Encounters.Count) ? [new StatColumn(RunsHeading, RunsJoined)] : [];
+    public int? YourBestScore => Encounters.Max(BrawlerScores.YourScore);
+
+    public IReadOnlyList<StatColumn> PlayerColumns
+    {
+        get
+        {
+            var columns = new List<StatColumn>();
+            if (RunsByPlayer.Values.Any(count => count < Encounters.Count))
+                columns.Add(new StatColumn(RunsHeading, RunsJoined));
+            if (Players.Any(player => player.BrawlerScore != null))
+                columns.Add(new StatColumn(BestScoreHeading, player => BrawlerScores.Text(player.BrawlerScore)));
+
+            return columns;
+        }
+    }
 
     public void DrawList(Action<int> openRun)
     {
-        var layout = LayOut(Columns(), Rows);
+        var layout = LayOut(YourBestScore == null ? Columns() : [.. Columns(), YourScoreColumn()], Rows);
         DrawHeadings(layout);
         ScrollCanvas.RequireLastItem();
         foreach (var row in Rows)
@@ -81,15 +96,18 @@ public sealed class FarmRuns
         TextColumn<RunRow>(PlayersHeading, row => row.PlayerCount.ToString()),
     ];
 
+    private static RowColumn<RunRow> YourScoreColumn() =>
+        TextColumn<RunRow>(YourScoreHeading, row => BrawlerScores.Text(BrawlerScores.YourScore(row.Run)));
+
     private string RunsJoined(Participant participant) =>
         $"{RunsByPlayer.GetValueOrDefault(participant.PlayerId)} of {Encounters.Count}";
 
-    private static Participant Combine(IGrouping<int, PlayerEncounter> runs) => Participant.Create(
+    private Participant Combine(IGrouping<int, PlayerEncounter> runs) => Participant.Create(
         runs.Key,
         runs.SelectMany(run => run.AllJobIds).Distinct().ToList(),
         runs.SelectMany(run => run.JobPairs).Distinct().ToList(),
         Total(runs.Select(run => run.Deaths)),
-        PlayerEncounterService.VisitMarkers(runs.SelectMany(run => run.MarkerIds).Distinct())) with { InParty = runs.Any(run => run.InParty) };
+        PlayerEncounterService.VisitMarkers(runs.SelectMany(run => run.MarkerIds).Distinct())) with { InParty = runs.Any(run => run.InParty), BrawlerScore = runs.Max(run => BrawlerScores.Score(Farm.TerritoryId, run)) };
 
     private static LongestPull? LongestPullIn(IEnumerable<Encounter> runs) =>
         runs.Select(run => RepositoryContext.EncounterRepository.GetLongestPull(run.Id)).OfType<LongestPull>().MaxBy(pull => pull.Milliseconds) is { } longest

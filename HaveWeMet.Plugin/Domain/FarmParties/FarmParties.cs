@@ -71,7 +71,7 @@ public static class FarmParties
 
     private static GroupKey? KeyOf(FarmRunRow duty)
     {
-        if (duty.ended == 0)
+        if (duty.ended == 0 || IsNeverGrouped((uint)duty.territory_type_id))
             return null;
 
         return duty.from_party_finder != 0 ? PartyFinderKey(duty) : SamePartyKey(duty);
@@ -83,16 +83,13 @@ public static class FarmParties
         return isFarmClear ? new GroupKey(duty.territory_type_id, duty.leader_id, string.Empty) : null;
     }
 
-    private static GroupKey? SamePartyKey(FarmRunRow duty)
+    private static GroupKey SamePartyKey(FarmRunRow duty)
     {
-        if (HasOwnGrouping((uint)duty.territory_type_id))
-            return null;
-
         var party = string.Join(PlayerSeparator, duty.party.Split(PlayerSeparator).Order());
         return new GroupKey(duty.territory_type_id, 0, party);
     }
 
-    private static bool HasOwnGrouping(uint territoryId) =>
+    private static bool IsNeverGrouped(uint territoryId) =>
         PvpModes.Of(territoryId) != null || DeepDungeonSets.IsSet(territoryId) || DutyCategories.IsFieldOp(territoryId);
 
     private static FarmRun ToRun(FarmRunRow duty) => new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);

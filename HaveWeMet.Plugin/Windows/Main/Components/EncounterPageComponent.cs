@@ -56,6 +56,9 @@ public class EncounterPageComponent
     private const string FloorReachedLabel = "Floor Reached";
     private const string StatusLabel = "Status";
     private const string YourTeamLabel = "Your Team";
+    private const string BrawlerScoreLabel = "Your Score";
+    private const string BestBrawlerScoreLabel = "Your Best Score";
+    private const string ScoreHeading = "Score";
     private const string YourScoreLabel = "Your K / D / A";
     private const string TierHeading = "Tier";
     private const string WinnerLabel = "Winner";
@@ -539,6 +542,9 @@ public class EncounterPageComponent
         LabelRow(Language.Duration, farm.Duration.ToDuration());
         DrawYourCharacter();
         DefaultTagLabel.YourJobs(farm.YourJobIds, farm.YourJobPairs);
+        if (farm.YourBestScore is { } bestScore)
+            LabelRow(BestBrawlerScoreLabel, BrawlerScores.Text(bestScore));
+
         if (ShowsDeaths && farm.YourDeaths is { } yourDeaths)
             LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
 
@@ -1005,7 +1011,7 @@ public class EncounterPageComponent
     private List<Participant> LoadParticipants(int encounterId) =>
         WithGoats(WithPreviousMarkers(WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
             .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, PlayerEncounterService.VisitMarkers(playerEncounter.MarkerIds, OpenedEncounter?.TerritoryTypeId ?? 0))
-                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty })),
+                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty, BrawlerScore = BrawlerScores.Score(OpenedEncounter?.TerritoryTypeId ?? 0, playerEncounter) })),
             OpenedEncounter == null ? [] : LeadMarkers.For(OpenedEncounter.TerritoryTypeId)));
 
     private List<Participant> WithGoats(List<Participant> participants)
@@ -1111,6 +1117,9 @@ public class EncounterPageComponent
 
     private void DrawYourDeaths(Encounter encounter)
     {
+        if (BrawlerScores.YourScore(encounter) is { } brawlerScore)
+            LabelRow(BrawlerScoreLabel, BrawlerScores.Text(brawlerScore));
+
         if (!ShowsDeaths)
         {
             if (encounter.IsPvpMatch())
@@ -1463,10 +1472,15 @@ public class EncounterPageComponent
     private void DrawUnsortedPlayers()
     {
         var marksParty = MarksParty();
-        var players = marksParty ? PartyFirst(Participants) : Participants;
+        var showsBrawlerScores = Participants.Any(participant => participant.BrawlerScore != null);
+        var players = showsBrawlerScores ? HighestScoreFirst(Participants) : marksParty ? PartyFirst(Participants) : Participants;
+        IReadOnlyList<StatColumn>? scoreColumns = showsBrawlerScores ? [new StatColumn(ScoreHeading, participant => BrawlerScores.Text(participant.BrawlerScore))] : null;
         var heading = IsHuntTrain ? PanelLabels.Hunters(players.Count) : null;
-        ParticipantList.Draw(ParticipantListId, players, ShowsDeaths, OpenPlayer, OpenParticipantMenu, statColumns: OpenedFarm?.PlayerColumns, marksParty: marksParty, heading: heading);
+        ParticipantList.Draw(ParticipantListId, players, ShowsDeaths, OpenPlayer, OpenParticipantMenu, statColumns: OpenedFarm?.PlayerColumns ?? scoreColumns, marksParty: marksParty, heading: heading);
     }
+
+    private static List<Participant> HighestScoreFirst(IEnumerable<Participant> participants) =>
+        participants.OrderByDescending(participant => participant.BrawlerScore ?? 0).ToList();
 
     private static List<Participant> PartyFirst(IEnumerable<Participant> participants) =>
         participants.OrderByDescending(participant => participant.InParty).ToList();

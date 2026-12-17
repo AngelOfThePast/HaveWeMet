@@ -470,7 +470,7 @@ public class EncounterService
         CurrentEncounter is { IsDeepDungeon: true } && !DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType);
 
     private static bool RecordsClears(LocationData location) =>
-        location.LocationType.IsDuty() && DutyCategories.HasClears(DutyCategories.Of(location.TerritoryId));
+        location.LocationType.IsDuty() && DutyCategories.HasClears(location.TerritoryId);
 
     private static void LogClear(string message) => Plugin.PluginLog.Information($"[Clears] {message}");
 
