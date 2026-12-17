@@ -26,5 +26,5 @@ public static class OverworldAdmission
     private static bool IsInCircle(PlayerData player, SocialCircle? circle) => circle?.Includes(player) == true;
 
     private static bool IsKnown(PlayerData player) =>
-        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) is { } known && TimesSeen.HasMet(known);
+        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
 }

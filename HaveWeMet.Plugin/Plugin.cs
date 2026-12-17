@@ -108,7 +108,6 @@ public class Plugin : IDalamudPlugin
         DisposePart(() => PartyFinderWatcher.Dispose(), nameof(PartyFinderWatcher));
         DisposePart(() => DeepDungeonSaveMenuWatcher.Dispose(), nameof(DeepDungeonSaveMenuWatcher));
         DisposePart(() => PvpResultsWatcher.Dispose(), nameof(PvpResultsWatcher));
-        DisposePart(PvpProbe.Dispose, nameof(PvpProbe));
         DisposePart(BrawlerResultsWatcher.Dispose, nameof(BrawlerResultsWatcher));
         DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
         DisposePart(HuntTrainShouts.Dispose, nameof(HuntTrainShouts));
@@ -179,7 +178,6 @@ public class Plugin : IDalamudPlugin
         PartyFinderWatcher.Start();
         DeepDungeonSaveMenuWatcher.Start();
         PvpResultsWatcher.Start();
-        PvpProbe.Start();
         BrawlerResultsWatcher.Start();
         FieldOpRaidClears.Start();
         HuntTrainShouts.Start();
