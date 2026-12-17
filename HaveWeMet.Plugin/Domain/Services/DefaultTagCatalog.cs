@@ -79,6 +79,7 @@ public static class DefaultTagCatalog
     private const uint HousingWardUse = 13;
     private const uint FirmamentUse = 21;
     private const uint GoldSaucerUse = 23;
+    private const uint KeyboundSquareId = 1360;
     private const uint CosmicExplorationUse = 60;
     private static readonly HashSet<uint> AreaUses = [TownUse, FieldUse, HousingWardUse, FirmamentUse, GoldSaucerUse, CosmicExplorationUse];
 
@@ -282,7 +283,7 @@ public static class DefaultTagCatalog
         var regionId = territory.PlaceNameRegion.RowId;
         var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
         var description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name);
-        if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse)
+        if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse || territoryId == KeyboundSquareId)
             return GoldSaucerArea(territoryId, name, description);
 
         var areaEmblem = RegionEmblems.OfArea(territoryId);
