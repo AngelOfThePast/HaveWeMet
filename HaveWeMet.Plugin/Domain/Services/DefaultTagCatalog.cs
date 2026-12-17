@@ -21,6 +21,7 @@ public static class DefaultTagCatalog
     private const string OtherDutiesName = "Other Duties";
     private const string HuntDutyTypeName = "The Hunt";
     public const uint HuntDutyTypeId = 1000;
+    public const uint FateDutyTypeId = 1001;
     private const uint UnknownDutyTypeOrder = uint.MaxValue;
     private const uint FieldOpUiColor = 546;
     private const uint VariantCriterionUiColor = 538;
@@ -120,6 +121,7 @@ public static class DefaultTagCatalog
 
     public static string DutyTypeName(uint dutyTypeId) =>
         dutyTypeId == HuntDutyTypeId ? HuntDutyTypeName :
+        dutyTypeId == FateDutyTypeId ? Windows.Components.FateLabel.AllName :
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId) is { } type ? NameOf(type) : OtherDutiesName;
 
     private static string NameOf(Lumina.Excel.Sheets.ContentType type) =>
@@ -127,6 +129,7 @@ public static class DefaultTagCatalog
 
     public static uint DutyTypeIcon(uint dutyTypeId) =>
         dutyTypeId == HuntDutyTypeId ? Windows.Components.HuntTrainLabel.HuntIconId :
+        dutyTypeId == FateDutyTypeId ? DutyCategories.FateIconId :
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Icon ?? 0;
 
     public static Tag? Create(TagType type, uint gameId) => type switch

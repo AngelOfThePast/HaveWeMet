@@ -49,5 +49,7 @@ public class PlayerEncounterView
 
     public bool IsHuntTrain { get; init; }
 
+    public bool IsFateFarm { get; init; }
+
     public uint? RaidGameId => Raid?.GameId;
 }

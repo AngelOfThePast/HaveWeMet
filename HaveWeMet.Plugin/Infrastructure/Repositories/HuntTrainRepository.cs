@@ -23,6 +23,17 @@ public class HuntTrainRepository : BaseRepository
         public HuntTrainMark ToMark() => new((uint)MarkId, (uint)TerritoryId, (float)X, (float)Z, Started, Ended);
     }
 
+    private sealed class TeleportRow
+    {
+        public long TerritoryId { get; init; }
+        public double X { get; init; }
+        public double Z { get; init; }
+        public long Landed { get; init; }
+        public long ByGate { get; init; }
+
+        public HuntTeleport ToTeleport() => new((uint)TerritoryId, (float)X, (float)Z, Landed, ByGate != 0);
+    }
+
     private const int MaxIdsPerQuery = 500;
 
     public HuntTrainRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
@@ -35,6 +46,7 @@ public class HuntTrainRepository : BaseRepository
             var encounterId = InsertEncounter(train, transaction);
             InsertRiders(encounterId, train.Riders, transaction);
             InsertMarks(encounterId, train.Marks, transaction);
+            InsertTeleports(encounterId, train.Teleports, transaction);
             transaction.Commit();
             return encounterId;
         }
@@ -57,6 +69,20 @@ public class HuntTrainRepository : BaseRepository
         catch (Exception ex)
         {
             Plugin.PluginLog.Error(ex, $"Failed to get the marks of hunt train {encounterId}.");
+            return [];
+        }
+    }
+
+    public List<HuntTeleport> GetTeleports(int encounterId)
+    {
+        try
+        {
+            const string sql = "SELECT territory_type_id AS TerritoryId, x AS X, z AS Z, landed AS Landed, by_gate AS ByGate FROM hunt_train_teleports WHERE encounter_id = @encounter_id ORDER BY landed";
+            return Connection.Query<TeleportRow>(sql, new { encounter_id = encounterId }).Select(row => row.ToTeleport()).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to get the teleports of hunt train {encounterId}.");
             return [];
         }
     }
@@ -126,6 +152,20 @@ public class HuntTrainRepository : BaseRepository
             ended = rider.Ended,
             marker_ids = IdListFormat.Join(rider.MarkerIds),
             in_party = rider.InParty ? 1 : 0,
+        }), transaction);
+    }
+
+    private void InsertTeleports(int encounterId, IEnumerable<HuntTeleport> teleports, IDbTransaction transaction)
+    {
+        const string sql = "INSERT INTO hunt_train_teleports (encounter_id, territory_type_id, x, z, landed, by_gate) VALUES (@encounter_id, @territory_type_id, @x, @z, @landed, @by_gate)";
+        Connection.Execute(sql, teleports.Select(teleport => new
+        {
+            encounter_id = encounterId,
+            territory_type_id = (int)teleport.TerritoryId,
+            x = teleport.X,
+            z = teleport.Z,
+            landed = teleport.Landed,
+            by_gate = teleport.ByGate ? 1 : 0,
         }), transaction);
     }
 

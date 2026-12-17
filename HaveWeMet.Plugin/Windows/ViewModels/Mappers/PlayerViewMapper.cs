@@ -244,10 +244,11 @@ public static class PlayerViewMapper
                 MeetingId = FarmParties.MeetingId(enc.Id),
                 Cleared = enc.Cleared,
                 TerritoryTypeId = enc.TerritoryTypeId,
-                LocationName = enc.IsHuntTrain ? enc.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
+                LocationName = enc.IsFateFarm ? FateLabel.AllName : enc.IsHuntTrain ? enc.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
                 LocationType = locationType,
                 CreatedAt = pEnc.Created,
                 IsHuntTrain = enc.IsHuntTrain,
+                IsFateFarm = enc.IsFateFarm,
                 MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds, enc.TerritoryTypeId),
                 FloorReached = DeepDungeonRun.FloorReached(enc),
                 Pvp = PvpStats.MatchResult(enc, pEnc),
@@ -263,7 +264,7 @@ public static class PlayerViewMapper
             encounter.MarkerIds = GoatMarks.With(encounter.MarkerIds);
     }
 
-    private static GoatMarks.DutyGroup GroupOf(PlayerEncounterView encounter) => GoatMarks.GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain);
+    private static GoatMarks.DutyGroup GroupOf(PlayerEncounterView encounter) => GoatMarks.GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
 
     private static string PlayerDuration(Encounter encounter, PlayerEncounter playerEncounter)
     {
@@ -355,10 +356,11 @@ public static class PlayerViewMapper
             MeetingId = encounter.Id,
             Cleared = encounter.Cleared,
             TerritoryTypeId = encounter.TerritoryTypeId,
-            LocationName = encounter.IsHuntTrain ? encounter.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(encounter.TerritoryTypeId),
+            LocationName = encounter.IsFateFarm ? FateLabel.AllName : encounter.IsHuntTrain ? encounter.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(encounter.TerritoryTypeId),
             LocationType = locationType,
             CreatedAt = encounter.Created,
             IsHuntTrain = encounter.IsHuntTrain,
+            IsFateFarm = encounter.IsFateFarm,
             FloorReached = DeepDungeonRun.FloorReached(encounter),
             Pvp = PvpStats.YourMatchResult(encounter),
             IsRanked = encounter.IsRanked,

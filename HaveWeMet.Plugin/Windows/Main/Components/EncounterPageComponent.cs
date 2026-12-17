@@ -92,7 +92,15 @@ public class EncounterPageComponent
     private const string SortLabel = "Sort By";
     private const string ParticipantListId = "EncounterPagePlayer";
     private const string HuntMarksLabel = "Marks";
+    private const string TeleportsLabel = "Teleports";
+    private const string TeleportedToText = "Teleported to";
+    private const string CameThroughText = "Came through";
+    private const string StartLabel = "Start";
+    private const string FinishLabel = "Finish";
     private const string VisitMapId = "###EncounterPageVisitMap";
+    private const string FateHeading = "FATE";
+    private const string FateBeatenHeading = "Beaten";
+    private const string FatesBeatenLabel = "FATEs Beaten";
     private const string VisitHeadingSeparator = " · ";
     private readonly ZoneVisitMap VisitMap = new();
     private float MapPickerDrawnWidth;
@@ -110,13 +118,19 @@ public class EncounterPageComponent
     private const string RouteLocationHeading = "Location";
     private const string RouteCoordinatesHeading = "Coordinates";
     private const string HuntMapId = "###EncounterPageHuntMap";
+    private const int PathSamples = 40;
     private const string HuntZoneKey = "HuntMapZone";
     private const int HuntZonePickerWidth = 220;
-    private const string PreviousZoneLabel = "Previous hunt";
-    private const string NextZoneLabel = "Next hunt";
+    private const string PreviousHuntLabel = "Previous hunt";
+    private const string NextHuntLabel = "Next hunt";
+    private const string PreviousMapLabel = "Previous map";
+    private const string NextMapLabel = "Next map";
     private readonly ZoneVisitMap HuntMap = new();
     private List<uint> HuntZones = [];
     private int HuntZoneIndex;
+    private bool IsFateFarm;
+    private List<FateTally> FateTallies = [];
+    private int LoadedFatesVersion;
     private Dictionary<uint, List<HuntBills.MapBill>> MapBills = [];
     private bool AllBillsOnMap;
     private LongestPull? Pull;
@@ -226,6 +240,9 @@ public class EncounterPageComponent
     private readonly InteractionTable VisitInteractions = new(visitId => RepositoryContext.InteractionRepository.GetDuringVisit(visitId));
     private int? InteractionVisitId;
     private List<HuntTrainMark> RouteMarks = [];
+    private List<HuntTeleport> Teleports = [];
+    private List<RouteLeg> RouteLegs = [];
+    private Dictionary<HuntTrainMark, HuntTeleport> TeleportsFrom = [];
 
     public EncounterPageComponent(IMainPresenter presenter)
     {
@@ -255,9 +272,12 @@ public class EncounterPageComponent
         Pull = IsHighEnd ? RepositoryContext.EncounterRepository.GetLongestPull(encounterId) : null;
         IsHuntTrain = OpenedEncounter?.IsHuntTrain == true;
         RouteMarks = IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetMarks(encounterId) : [];
-        HuntZones = RouteMarks.Select(mark => mark.TerritoryId).Distinct().Where(ZoneVisitMap.CanDraw).ToList();
+        Teleports = IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetTeleports(encounterId) : [];
+        RouteLegs = IsTrainHunt ? HuntRoute.Legs(RouteMarks, Teleports) : [];
+        TeleportsFrom = IsTrainHunt ? HuntRoute.TeleportsFrom(RouteMarks, Teleports) : [];
+        HuntZones = HuntRoute.Zones(RouteMarks, Teleports, RouteLegs).Where(ZoneVisitMap.CanDraw).ToList();
         HuntZoneIndex = 0;
-        HuntMap.Reset();
+        ShowHuntZone();
         PlaceBills();
         if (IsHuntTrain)
             Title = OpenedEncounter!.HuntLabel ?? HuntTrainLabel.Name;
@@ -266,6 +286,9 @@ public class EncounterPageComponent
         VisitDots = IsZoneVisit ? LoadVisitDots(encounterId) : [];
         IsInteraction = OpenedEncounter?.IsInteraction == true;
         InteractionVisitId = IsInteraction ? RepositoryContext.InteractionRepository.FindVisitId(encounterId) : null;
+        IsFateFarm = OpenedEncounter?.IsFateFarm == true;
+        LoadFates();
+
         if (IsZoneVisit || IsInteraction)
         {
             Title = ZoneVisitNames.Name(OpenedEncounter!.TerritoryTypeId, OpenedEncounter.Ward);
@@ -488,6 +511,8 @@ public class EncounterPageComponent
 
         if (IsHuntTrain)
             HuntTrainLabel.Heading(Title);
+        else if (encounter.IsFateFarm)
+            FateLabel.AllHeading();
         else if (IsInteraction)
             InteractionLabel.Heading(EncounterFormat.LocalTime(encounter.Created), Participants.Select(participant => participant.Name).ToList());
         else if (IsZoneVisit)
@@ -572,7 +597,9 @@ public class EncounterPageComponent
         if (IsHuntTrain && OpenedEvent == null && HuntZones.Count > 0)
             tabs.Add(new PillTab(MapInfoTabLabel, DrawHuntMap));
 
-        if (!IsHuntTrain || IsTrainHunt || OpenedEvent != null || !AllBillsOnMap)
+        if (IsFateFarm && OpenedEncounter is { } farm)
+            AddFateTabs(tabs, farm);
+        else if (!IsHuntTrain || IsTrainHunt || OpenedEvent != null || !AllBillsOnMap)
             tabs.Add(new PillTab(firstTabLabel, drawFirstTab));
         if (((IsZoneVisit && Participants.Count > 0) || (IsInteraction && Participants.Count > 1)) && OpenedEvent == null)
             tabs.Add(new PillTab(VisitPlayersTabLabel, DrawParticipants));
@@ -596,6 +623,38 @@ public class EncounterPageComponent
             tabs.Add(new PillTab(NotesTabLabel, () => DrawNotesTab(remembered)));
 
         return tabs;
+    }
+
+    private void AddFateTabs(List<PillTab> tabs, Encounter farm)
+    {
+        RefreshFates(farm);
+        if (HuntZones.Count > 0)
+            tabs.Add(new PillTab(MapInfoTabLabel, DrawHuntMap));
+        if (FateTallies.Count > 0)
+            tabs.Add(new PillTab(FateLabel.AllName, () => ScrollCanvas.Block(() => DrawCenteredTable(FateColumns(), FateTallies))));
+
+        tabs.Add(new PillTab(VisitPlayersTabLabel, () => DrawHuntPlayersTab(farm)));
+    }
+
+    private void RefreshFates(Encounter farm)
+    {
+        if (LoadedFatesVersion == FateFarms.Version)
+            return;
+
+        LoadFates();
+        Participants = LoadParticipants(farm.Id);
+    }
+
+    private void LoadFates()
+    {
+        LoadedFatesVersion = FateFarms.Version;
+        FateTallies = IsFateFarm ? FateFarms.Tallies(OpenedEncounter!.Id) : [];
+        if (!IsFateFarm)
+            return;
+
+        Title = FateLabel.AllName;
+        HuntZones = FateTallies.Select(tally => tally.TerritoryId).Distinct().Where(ZoneVisitMap.CanDraw).ToList();
+        FateTallies = FateTallies.OrderBy(tally => HuntZones.IndexOf(tally.TerritoryId)).ThenByDescending(tally => tally.Beaten).ToList();
     }
 
     private void DrawNotesTab(Encounter encounter)
@@ -788,48 +847,112 @@ public class EncounterPageComponent
             DrawHuntZoneStepper();
 
         var territoryId = HuntZones[Math.Clamp(HuntZoneIndex, 0, HuntZones.Count - 1)];
-        var pins = LabeledMarks().Where(entry => entry.Mark.TerritoryId == territoryId)
-            .Select(entry => new MapPin(entry.Mark.X, entry.Mark.Z, HuntMarks.Name(entry.Mark.MarkId), HuntTrainLabel.HuntIconId, entry.Label)).ToList();
+        if (IsFateFarm)
+        {
+            HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, FateTallies.Where(tally => tally.TerritoryId == territoryId).Select(FatePin).ToList());
+            return;
+        }
+
+        var markPins = LabeledMarks().Where(entry => entry.Mark.TerritoryId == territoryId)
+            .Select(entry => new MapPin(entry.Mark.X, entry.Mark.Z, HuntMarks.Name(entry.Mark.MarkId), HuntTrainLabel.HuntIconId, entry.Label, TeleportNote(entry.Mark)));
+        var pins = TeleportPins(territoryId).Concat(DeparturePins(territoryId)).Concat(markPins).ToList();
         var bills = MapBills.GetValueOrDefault(territoryId) ?? [];
-        HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins, (mapMin, mapSize) => HuntBills.DrawOnMap(bills, mapMin, mapSize));
+        HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins, (mapMin, mapSize) => HuntBills.DrawOnMap(bills, mapMin, mapSize), RouteLegs.Where(leg => leg.TerritoryId == territoryId).ToList());
     }
+
+    private IEnumerable<MapPin> TeleportPins(uint territoryId) => Teleports
+        .Where(teleport => teleport.TerritoryId == territoryId)
+        .GroupBy(teleport => (teleport.ByGate, Name: ArrivalName(teleport)))
+        .Select(group => new MapPin(group.First().X, group.First().Z, $"{(group.Key.ByGate ? CameThroughText : TeleportedToText)} {group.Key.Name}\n{string.Join('\n', group.Select(teleport => EncounterFormat.LocalTime(teleport.Landed)))}", group.Key.ByGate ? Aetherytes.GateIconId : Aetherytes.IconId));
+
+    private PinNote? TeleportNote(HuntTrainMark mark)
+    {
+        if (!TeleportsFrom.TryGetValue(mark, out var teleport))
+            return null;
+
+        var name = Aetherytes.NearestName(teleport.TerritoryId, teleport.X, teleport.Z);
+        return new PinNote(Aetherytes.TeleportIconId, name, $"{TeleportedToText} {name}\n{ZoneName(teleport.TerritoryId)}\n{EncounterFormat.LocalTime(teleport.Landed)}");
+    }
+
+    private IEnumerable<MapPin> DeparturePins(uint territoryId) => RouteLegs
+        .Where(leg => leg.TerritoryId == territoryId && leg.LeavesFor != null)
+        .Select(leg => new MapPin(leg.To.X, leg.To.Y, $"Left for {ZoneName(leg.LeavesFor!.Value)}", Aetherytes.GateIconId));
+
+    private static string ArrivalName(HuntTeleport arrival) => arrival.ByGate
+        ? Aetherytes.NearestGateName(arrival.TerritoryId, arrival.X, arrival.Z)
+        : Aetherytes.NearestName(arrival.TerritoryId, arrival.X, arrival.Z);
+
+    private static MapPin FatePin(FateTally tally) =>
+        new(tally.X, tally.Z, $"{FateLabel.Name(tally.FateId)}\nBeaten {TimesText(tally.Beaten)}", DutyCategories.FateIconId, tally.Beaten.ToString(CultureInfo.CurrentCulture));
+
+    private static string TimesText(int count) => count == 1 ? "once" : $"{count} times";
+
+    private static List<RowTable.RowColumn<FateTally>> FateColumns() =>
+    [
+        new(FateHeading, tally => FateLabel.Width(tally.FateId), tally => FateLabel.Pill(tally.FateId)),
+        RowTable.TextColumn<FateTally>(RouteLocationHeading, tally => ZoneName(tally.TerritoryId)),
+        RowTable.TextColumn<FateTally>(FateBeatenHeading, tally => tally.Beaten.ToString(CultureInfo.CurrentCulture)),
+    ];
 
     private void DrawHuntZoneStepper()
     {
+        var (previousLabel, nextLabel) = IsFateFarm ? (PreviousMapLabel, NextMapLabel) : (PreviousHuntLabel, NextHuntLabel);
         var start = ImGui.GetCursorPosX();
         var available = ScrollCanvas.VisibleWidth() - start;
-        if (GlassControls.Button(PreviousZoneLabel))
+        if (GlassControls.Button(previousLabel))
             StepHuntZone(-1);
 
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var previousEnd = start + ImGui.GetItemRectSize().X + spacing;
-        var buttonPadding = ImGui.GetItemRectSize().X - ImGui.CalcTextSize(PreviousZoneLabel).X;
+        var buttonPadding = ImGui.GetItemRectSize().X - ImGui.CalcTextSize(previousLabel).X;
         var pickerWidth = HuntZonePickerWidth * ImGuiHelpers.GlobalScale;
         var pickerStart = Math.Max(start + ((available - pickerWidth) / 2f), previousEnd);
         ImGui.SameLine(pickerStart);
         if (Helper.Combo(HuntZoneKey, ref HuntZoneIndex, HuntZones.Select(ZoneName), HuntZonePickerWidth, false, false))
-            HuntMap.Reset();
+            ShowHuntZone();
 
-        var nextWidth = ImGui.CalcTextSize(NextZoneLabel).X + buttonPadding;
+        var nextWidth = ImGui.CalcTextSize(nextLabel).X + buttonPadding;
         ImGui.SameLine(Math.Max(start + available - nextWidth, pickerStart + pickerWidth + spacing));
-        if (GlassControls.Button(NextZoneLabel))
+        if (GlassControls.Button(nextLabel))
             StepHuntZone(1);
     }
 
     private void StepHuntZone(int step)
     {
         HuntZoneIndex = (HuntZoneIndex + step + HuntZones.Count) % HuntZones.Count;
+        ShowHuntZone();
+    }
+
+    private void ShowHuntZone()
+    {
         HuntMap.Reset();
+        if (HuntZones.Count == 0 || IsFateFarm)
+            return;
+
+        var territoryId = HuntZones[Math.Clamp(HuntZoneIndex, 0, HuntZones.Count - 1)];
+        if (RouteMarks.All(mark => mark.TerritoryId != territoryId))
+            HuntMap.FocusOn(territoryId, RouteLegs.Where(leg => leg.TerritoryId == territoryId).SelectMany(leg => leg.Points).ToList());
     }
 
     private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMarks() => IsTrainHunt
-        ? Numbered(RouteMarks)
+        ? NumberedRoute()
         : RouteMarks.Where(mark => !IsMinion(mark)).Select(mark => (mark, HuntMarks.RankOf(mark.MarkId)?.ToString())).Concat(LabeledMinions());
 
     private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMinions()
     {
         var minions = RouteMarks.Where(IsMinion).ToList();
         return minions.Count > 1 ? Numbered(minions) : minions.Select(minion => (minion, (string?)null));
+    }
+
+    private IEnumerable<(HuntTrainMark Mark, string? Label)> NumberedRoute()
+    {
+        var numbered = Numbered(RouteMarks).ToList();
+        if (numbered.Count < 2)
+            return numbered;
+
+        numbered[0] = (numbered[0].Mark, StartLabel);
+        numbered[^1] = (numbered[^1].Mark, FinishLabel);
+        return numbered;
     }
 
     private static IEnumerable<(HuntTrainMark Mark, string? Label)> Numbered(IEnumerable<HuntTrainMark> marks) =>
@@ -848,13 +971,28 @@ public class EncounterPageComponent
         {
             var zoneMarks = RouteMarks.Where(mark => mark.TerritoryId == territoryId).ToList();
             var markers = zoneMarks.Select(mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z)).OfType<Vector2>().ToList();
+            var aetherytes = Teleports.Where(teleport => teleport.TerritoryId == territoryId).Select(teleport => ZoneVisitMap.MapShareOf(territoryId, teleport.X, teleport.Z)).OfType<Vector2>().ToList();
             var bills = BillMarks(zoneMarks);
-            var (placed, _) = HuntBills.PlaceOnMap(bills, markers, mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z));
+            var (placed, _) = HuntBills.PlaceOnMap(bills, markers, aetherytes, PathPoints(territoryId).Concat(NoteSpots(zoneMarks)).ToList(), mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z));
             MapBills[territoryId] = placed;
         }
 
         AllBillsOnMap = MapBills.Values.Sum(placed => placed.Count) == billCount;
     }
+
+    private IEnumerable<Vector2> NoteSpots(IEnumerable<HuntTrainMark> zoneMarks) => zoneMarks
+        .Where(TeleportsFrom.ContainsKey)
+        .Select(mark => ZoneVisitMap.MapShareOf(mark.TerritoryId, mark.X, mark.Z))
+        .OfType<Vector2>()
+        .SelectMany(ZoneVisitMap.NoteSpots);
+
+    private List<Vector2> PathPoints(uint territoryId) => RouteLegs
+        .Where(leg => leg.TerritoryId == territoryId)
+        .SelectMany(leg => leg.Points.Zip(leg.Points.Skip(1)))
+        .SelectMany(line => Enumerable.Range(0, PathSamples + 1).Select(step => Vector2.Lerp(line.First, line.Second, step / (float)PathSamples)))
+        .Select(point => ZoneVisitMap.MapShareOf(territoryId, point.X, point.Y))
+        .OfType<Vector2>()
+        .ToList();
 
     private static string ZoneName(uint territoryId) =>
         ZoneVisitNames.Name(territoryId, null);
@@ -893,9 +1031,14 @@ public class EncounterPageComponent
         DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
         if (IsTrainHunt)
             LabelRow(HuntMarksLabel, RouteMarks.Count.ToString(CultureInfo.CurrentCulture));
+        var teleportCount = Teleports.Count(teleport => !teleport.ByGate);
+        if (teleportCount > 0)
+            LabelRow(TeleportsLabel, teleportCount.ToString(CultureInfo.CurrentCulture));
+        if (IsFateFarm)
+            LabelRow(FatesBeatenLabel, FateTallies.Sum(tally => tally.Beaten).ToString(CultureInfo.CurrentCulture));
     }
 
-    private bool IsTrainHunt => HuntNames.IsTrain(OpenedEncounter?.HuntLabel);
+    private bool IsTrainHunt => IsHuntTrain && HuntNames.IsTrain(OpenedEncounter?.HuntLabel);
 
     private bool DrawConductors()
     {
@@ -964,20 +1107,22 @@ public class EncounterPageComponent
     private static bool IsConductor(Participant participant) =>
         participant.MarkerIds.Contains((uint)EncounterMarker.CoConductor) || participant.MarkerIds.Contains((uint)EncounterMarker.Conductor);
 
-    private void DrawHuntRoute()
+    private void DrawHuntRoute() => DrawCenteredTable(RouteColumns(), RouteMarks);
+
+    private static void DrawCenteredTable<T>(List<RowTable.RowColumn<T>> columns, List<T> rows)
     {
-        var layout = RowTable.LayOut(RouteColumns(), RouteMarks);
+        var layout = RowTable.LayOut(columns, rows);
         var start = ImGui.GetCursorPosX();
         var tableWidth = layout.EndX - (RowTable.RowColumnGap * ImGuiHelpers.GlobalScale);
         var left = start + Math.Max(0f, (ScrollCanvas.VisibleWidth() - start - tableWidth) / 2f);
         ImGui.SetCursorPosX(left);
         RowTable.DrawHeadings(layout);
-        foreach (var mark in RouteMarks)
+        foreach (var row in rows)
         {
             ImGui.SetCursorPosX(left);
             ImGui.Dummy(Vector2.Zero);
             ImGui.SameLine();
-            RowTable.DrawCells(layout, mark, left);
+            RowTable.DrawCells(layout, row, left);
         }
     }
 

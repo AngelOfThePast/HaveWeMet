@@ -31,7 +31,7 @@ public static class DutyCategories
     private const uint OceanFishingUse = 46;
     private const uint DiademUse = 47;
     private const uint EmoteIconId = 9;
-    private const uint FateIconId = 61809;
+    public const uint FateIconId = 61809;
     private const int AlliancePartyCount = 3;
     private const string ExtremeTag = "(Extreme)";
     private const string UnrealTag = "(Unreal)";

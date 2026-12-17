@@ -8,4 +8,5 @@ public enum OverworldFilter
     ATrains,
     Locations,
     Interactions,
+    Fates,
 }

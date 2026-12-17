@@ -10,16 +10,19 @@ namespace HaveWeMet.Domain;
 
 public readonly record struct Shouter(string Name, uint WorldId, int Count);
 
+public readonly record struct HuntShout(long At, string Name, uint WorldId, bool HasMapLink, bool SaysTyft);
+
+public sealed record HuntShoutsState(List<HuntShout> Shouts, long LastSsSpawnAt);
+
 public static class HuntTrainShouts
 {
     private const string TyftWord = "tyft";
+    private static readonly HashSet<XivChatType> TyftChats = [XivChatType.Shout, XivChatType.Yell, XivChatType.Say, XivChatType.Party, XivChatType.CrossParty, XivChatType.Alliance];
     private const long KeptMilliseconds = 10800000;
     private const uint SsMinionsMessage = 9332;
     private static long LastSsSpawnAt;
 
-    private readonly record struct Shout(long At, string Name, uint WorldId, bool HasMapLink, bool SaysTyft);
-
-    private static readonly List<Shout> Shouts = [];
+    private static readonly List<HuntShout> Shouts = [];
     private static readonly object Lock = new();
 
     public static void Start()
@@ -32,6 +35,21 @@ public static class HuntTrainShouts
     {
         Plugin.ChatGuiHandler.ChatMessage -= OnChat;
         Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+    }
+
+    public static HuntShoutsState ToState()
+    {
+        lock (Lock)
+            return new HuntShoutsState(Shouts.ToList(), Interlocked.Read(ref LastSsSpawnAt));
+    }
+
+    public static void Restore(HuntShoutsState state)
+    {
+        lock (Lock)
+            Shouts.InsertRange(0, state.Shouts);
+
+        if (state.LastSsSpawnAt > Interlocked.Read(ref LastSsSpawnAt))
+            Interlocked.Exchange(ref LastSsSpawnAt, state.LastSsSpawnAt);
     }
 
     public static bool SsSpawnedSince(long since) => Interlocked.Read(ref LastSsSpawnAt) >= since;
@@ -68,18 +86,19 @@ public static class HuntTrainShouts
 
     private static void Record(IChatMessage message)
     {
-        if (message.LogKind != XivChatType.Shout || message.Sender.Payloads.OfType<PlayerPayload>().FirstOrDefault() is not { } sender)
-            return;
-
-        var hasMapLink = message.Message.Payloads.OfType<MapLinkPayload>().Any();
-        var saysTyft = message.Message.TextValue.Contains(TyftWord, StringComparison.OrdinalIgnoreCase);
+        var sender = message.Sender.Payloads.OfType<PlayerPayload>().FirstOrDefault();
+        var hasMapLink = sender != null && message.LogKind == XivChatType.Shout && message.Message.Payloads.OfType<MapLinkPayload>().Any();
+        var saysTyft = TyftChats.Contains(message.LogKind) && message.Message.TextValue.Contains(TyftWord, StringComparison.OrdinalIgnoreCase);
         if (!hasMapLink && !saysTyft)
             return;
+
+        if (saysTyft)
+            Plugin.PluginLog.Information($"[HuntTrain] Heard a tyft in {message.LogKind}.");
 
         var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         lock (Lock)
         {
-            Shouts.Add(new Shout(now, sender.PlayerName, sender.World.RowId, hasMapLink, saysTyft));
+            Shouts.Add(new HuntShout(now, sender?.PlayerName ?? string.Empty, sender?.World.RowId ?? 0, hasMapLink, saysTyft));
             Shouts.RemoveAll(shout => shout.At < now - KeptMilliseconds);
         }
     }

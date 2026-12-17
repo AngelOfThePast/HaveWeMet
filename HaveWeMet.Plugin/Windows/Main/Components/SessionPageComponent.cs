@@ -158,6 +158,7 @@ public class SessionPageComponent
         DrawCountIfAny(HuntTrainsLabel, HuntTrainCount);
         DrawCountIfAny(SRanksLabel, SRankCount);
         DrawCountIfAny(SsRanksLabel, SsRankCount);
+        DrawCountIfAny(FateLabel.AllName, session.Entries.Where(entry => entry.IsFateFarm).Sum(entry => FateFarms.Beaten(entry.Id)));
         DrawCountIfAny(DutiesLabel, session.Entries.Count(IsDuty));
     }
 
@@ -356,6 +357,8 @@ public class SessionPageComponent
     {
         if (entry.IsHuntTrain)
             HuntTrainLabel.Pill(entry.Name);
+        else if (entry.IsFateFarm)
+            FateLabel.AllPill();
         else if (entry.IsInteraction)
             InteractionLabel.Pill(entry.Name);
         else if (entry.IsZoneVisit)
@@ -368,6 +371,8 @@ public class SessionPageComponent
     {
         if (entry.IsHuntTrain)
             return HuntTrainLabel.Width(entry.Name);
+        if (entry.IsFateFarm)
+            return FateLabel.AllWidth();
         if (entry.IsInteraction)
             return InteractionLabel.Width(entry.Name);
 

@@ -28,12 +28,13 @@ public class SessionListComponent : ViewComponent
         [OverworldFilter.Sessions] = "Sessions",
         [OverworldFilter.SRanks] = "S Ranks",
         [OverworldFilter.ATrains] = "A Trains",
+        [OverworldFilter.Fates] = FateLabel.AllName,
         [OverworldFilter.Locations] = "Locations",
         [OverworldFilter.Interactions] = "Interactions",
     };
     private const string OpenSessionLabel = "Open session";
     private const string DeleteSessionLabel = "Delete session";
-    private const string DeleteSessionQuestion = "Delete this session? Its area visits and hunt trains are deleted for everyone in them. Duties stay in Encounters.";
+    private const string DeleteSessionQuestion = "Delete this session? Its area visits, hunts and FATEs are deleted for everyone in them. Duties stay in Encounters.";
     private readonly ConfirmPrompt DeletePrompt = new("##SessionListDeletePrompt");
     private int LoadedVersion = -1;
 
@@ -160,6 +161,7 @@ public class SessionListComponent : ViewComponent
     {
         OverworldFilter.Locations => entry.IsZoneVisit,
         OverworldFilter.Interactions => entry.IsInteraction,
+        OverworldFilter.Fates => entry.IsFateFarm,
         OverworldFilter.ATrains => entry.IsHuntTrain && HuntNames.IsTrain(entry.Name),
         OverworldFilter.SRanks => entry.IsHuntTrain && !HuntNames.IsTrain(entry.Name),
         _ => entry.IsOverworld,
@@ -202,6 +204,8 @@ public class SessionListComponent : ViewComponent
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         if (entry.IsHuntTrain)
             HuntTrainLabel.Pill(entry.Name);
+        else if (entry.IsFateFarm)
+            FateLabel.AllPill();
         else if (entry.IsInteraction)
             InteractionLabel.Pill(entry.Name);
         else
@@ -220,7 +224,14 @@ public class SessionListComponent : ViewComponent
 
     private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
 
-    private string EntryTimeLine(SessionEntry entry) => entry.IsInteraction ? $"{TimeLine(entry.Created)}  {entry.Place}" : TimeLine(entry.Created);
+    private string EntryTimeLine(SessionEntry entry)
+    {
+        var time = TimeLine(entry.Created);
+        if (entry.IsFateFarm)
+            return $"{time}  {FateFarms.Summary(entry.Id)}";
+
+        return entry.IsInteraction ? $"{time}  {entry.Place}" : time;
+    }
 
     private string TimeLine(long created) =>
         Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);

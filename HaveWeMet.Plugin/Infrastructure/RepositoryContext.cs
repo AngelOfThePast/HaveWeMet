@@ -32,6 +32,7 @@ public static class RepositoryContext
     public static EncounterEventRepository EncounterEventRepository { get; set; } = null!;
     public static DeepDungeonSaveRepository DeepDungeonSaveRepository { get; set; } = null!;
     public static HuntTrainRepository HuntTrainRepository { get; set; } = null!;
+    public static FateRepository FateRepository { get; set; } = null!;
     public static InteractionRepository InteractionRepository { get; set; } = null!;
     private static IDbConnection Database { get; set; } = null!;
     private static IMapper Mapper { get; set; } = null!;
@@ -59,6 +60,7 @@ public static class RepositoryContext
         EncounterEventRepository = new EncounterEventRepository(Database, Mapper);
         DeepDungeonSaveRepository = new DeepDungeonSaveRepository(Database, Mapper);
         HuntTrainRepository = new HuntTrainRepository(Database, Mapper);
+        FateRepository = new FateRepository(Database, Mapper);
         InteractionRepository = new InteractionRepository(Database, Mapper);
         RunWinePragmas();
         RunMaintenanceChecks();

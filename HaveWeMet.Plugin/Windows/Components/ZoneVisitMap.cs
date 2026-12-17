@@ -6,6 +6,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
+using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
@@ -13,7 +14,9 @@ namespace HaveWeMet.Windows.Components;
 
 public sealed record MapDot(int PlayerId, Player? Player, string Name, float X, float Z, long Seen, uint? MapId);
 
-public sealed record MapPin(float X, float Z, string Label, uint IconId, string? Marker = null);
+public sealed record MapPin(float X, float Z, string Label, uint IconId, string? Marker = null, PinNote? Note = null);
+
+public sealed record PinNote(uint IconId, string Text, string Tooltip);
 
 public sealed class ZoneVisitMap
 {
@@ -25,9 +28,22 @@ public sealed class ZoneVisitMap
     private const float MinHolderHeight = 200f;
     private const float MaxZoom = 40f;
     private const float ZoomStep = 1.25f;
+    private const float FocusShare = 0.4f;
     private const float ClickSlop = 4f;
     private const float PinSize = 28f;
     private const float PinNumberOutline = 2f;
+    private const float RouteWidth = 3f;
+    private const float LegNumberPadding = 2f;
+    private const float NoteIconSize = 22f;
+    private const float NoteGap = 4f;
+    private const float NoteFlipShare = 0.8f;
+    private const float NoteReachShare = 0.14f;
+    private const int NoteSamples = 4;
+    private static readonly Vector4 LegNumberColor = new(1f, 1f, 1f, 1f);
+    private const float RouteOutlineWidth = 1.5f;
+    private const float RouteArrowLength = 13f;
+    private const float RouteArrowWidth = 13f;
+    private static readonly Vector4 RouteColor = new(0.85f, 0.2f, 0.25f, 1f);
     private static readonly Vector4 PinNumberColor = new(1f, 0.95f, 0.8f, 1f);
     private static readonly Vector2[] OutlineDirections = [new(-1, -1), new(1, -1), new(-1, 1), new(1, 1), new(-1, 0), new(1, 0), new(0, -1), new(0, 1)];
     private static readonly Vector2 MapCenter = new(0.5f, 0.5f);
@@ -51,6 +67,19 @@ public sealed class ZoneVisitMap
         SelectedMapId = null;
     }
 
+    public void FocusOn(uint territoryId, IReadOnlyList<Vector2> spots)
+    {
+        var shares = spots.Select(spot => MapShareOf(territoryId, spot.X, spot.Y)).OfType<Vector2>().ToList();
+        if (shares.Count == 0)
+            return;
+
+        var min = shares.Aggregate(Vector2.Min);
+        var max = shares.Aggregate(Vector2.Max);
+        var span = Math.Max(Math.Max(max.X - min.X, max.Y - min.Y), 1f / MaxZoom);
+        Focus = (min + max) / 2f;
+        Zoom = Math.Clamp(FocusShare / span, 1f, MaxZoom);
+    }
+
     private void ResetView()
     {
         Zoom = 1f;
@@ -65,7 +94,7 @@ public sealed class ZoneVisitMap
         return Pixel(map, x, z) / TexturePixels;
     }
 
-    public void Draw(string id, uint territoryId, IReadOnlyList<MapDot> dots, Action<int> openPlayer, IReadOnlyList<MapPin>? pins = null, Action<Vector2, float>? drawStamps = null)
+    public void Draw(string id, uint territoryId, IReadOnlyList<MapDot> dots, Action<int> openPlayer, IReadOnlyList<MapPin>? pins = null, Action<Vector2, float>? drawStamps = null, IReadOnlyList<RouteLeg>? route = null)
     {
         if (MapOf(territoryId) is not { } defaultMap)
             return;
@@ -94,15 +123,27 @@ public sealed class ZoneVisitMap
         if (map.RowId == defaultMap.RowId)
             drawStamps?.Invoke(mapMin, mapSize);
 
+        Vector2 PlaceOf(Vector2 spot) => mapMin + (Pixel(map, spot.X, spot.Y) * (mapSize / TexturePixels));
+
         var positions = mapDots.Select(dot => (Dot: dot, Position: mapMin + Pixel(map, dot.X, dot.Z) * (mapSize / TexturePixels))).ToList();
         DrawDots(drawList, positions.Select(entry => entry.Position));
         var pinPositions = (pins ?? []).Where(pin => IsOnMap(map, pin.X, pin.Z)).Select(pin => (Pin: pin, Position: mapMin + Pixel(map, pin.X, pin.Z) * (mapSize / TexturePixels))).ToList();
+        if (map.RowId == defaultMap.RowId)
+            DrawRoute(drawList, (route ?? []).Select(leg => leg.Points.Select(PlaceOf).ToList()).ToList());
         DrawPins(pinPositions);
+        var notes = pinPositions.Where(entry => entry.Pin.Note != null).Select(entry => (Note: entry.Pin.Note!, Bounds: DrawNote(drawList, entry.Pin.Note!, entry.Position, NoteGoesLeft(Pixel(map, entry.Pin.X, entry.Pin.Z) / TexturePixels)))).ToList();
         if (!isHovered)
             return;
 
         var mouse = ImGui.GetMousePos();
         var pinRadius = PinSize * ImGuiHelpers.GlobalScale / 2;
+        var hoveredNote = notes.FirstOrDefault(entry => ImGui.IsMouseHoveringRect(entry.Bounds.Min, entry.Bounds.Max)).Note;
+        if (hoveredNote != null)
+        {
+            ImGui.SetTooltip(hoveredNote.Tooltip);
+            return;
+        }
+
         var hoveredPins = pinPositions.Where(entry => Vector2.Distance(entry.Position, mouse) <= pinRadius).Select(entry => entry.Pin.Label).Distinct().ToList();
         if (hoveredPins.Count > 0)
         {
@@ -240,6 +281,104 @@ public sealed class ZoneVisitMap
         }
     }
 
+    private static void DrawRoute(ImDrawListPtr drawList, List<List<Vector2>> legs)
+    {
+        foreach (var (leg, index) in legs.Select((leg, index) => (leg, index)))
+        {
+            if (TrimForPins(leg) is not { } path)
+                continue;
+
+            DrawPath(drawList, path, RouteOutlineWidth, DotOutline);
+            DrawPath(drawList, path, 0f, RouteColor);
+            if (legs.Count > 1)
+                DrawLegNumber(drawList, path, index + 1);
+        }
+    }
+
+    private static List<Vector2>? TrimForPins(List<Vector2> leg)
+    {
+        var clearance = PinSize * ImGuiHelpers.GlobalScale / 2f;
+        if (Vector2.Distance(leg[0], leg[^1]) <= clearance * 2f)
+            return null;
+
+        var path = leg.ToList();
+        path[0] = Toward(leg[0], leg[1], clearance);
+        path[^1] = Toward(leg[^1], leg[^2], clearance);
+        return path;
+    }
+
+    private static Vector2 Toward(Vector2 from, Vector2 to, float distance)
+    {
+        var length = Vector2.Distance(from, to);
+        return length <= distance ? Vector2.Lerp(from, to, 0.5f) : from + ((to - from) / length * distance);
+    }
+
+    private static void DrawPath(ImDrawListPtr drawList, List<Vector2> path, float outline, Vector4 color)
+    {
+        var width = (RouteWidth + (outline * 2f)) * ImGuiHelpers.GlobalScale;
+        var packed = ImGui.GetColorU32(color);
+        for (var i = 0; i < path.Count - 2; i++)
+        {
+            drawList.AddLine(path[i], path[i + 1], packed, width);
+            drawList.AddCircleFilled(path[i + 1], width / 2f, packed);
+        }
+
+        DrawArrow(drawList, path[^2], path[^1], Vector2.Normalize(path[^1] - path[^2]), outline, color);
+    }
+
+    private static void DrawLegNumber(ImDrawListPtr drawList, List<Vector2> path, int number)
+    {
+        var text = number.ToString(CultureInfo.CurrentCulture);
+        var textSize = ImGui.CalcTextSize(text);
+        var radius = (Math.Max(textSize.X, textSize.Y) / 2f) + (LegNumberPadding * ImGuiHelpers.GlobalScale);
+        var center = LegNumberCenter(path, radius);
+        drawList.AddCircleFilled(center, radius + (RouteOutlineWidth * ImGuiHelpers.GlobalScale), ImGui.GetColorU32(DotOutline));
+        drawList.AddCircleFilled(center, radius, ImGui.GetColorU32(RouteColor));
+        drawList.AddText(center - (textSize / 2f), ImGui.GetColorU32(LegNumberColor), text);
+    }
+
+    private static Vector2 LegNumberCenter(List<Vector2> path, float radius)
+    {
+        var bends = path.Count > 2;
+        if (bends)
+            return path[1];
+
+        var length = path.Zip(path.Skip(1)).Sum(line => Vector2.Distance(line.First, line.Second));
+        var (middle, direction) = Midway(path, length / 2f);
+        var arrowHead = RouteArrowLength * ImGuiHelpers.GlobalScale;
+        if (length >= (radius * 2f) + (arrowHead * 2f))
+            return middle;
+
+        var side = new Vector2(-direction.Y, direction.X);
+        var upward = side.Y > 0f ? -side : side;
+        return middle + (upward * (radius + (RouteArrowWidth * ImGuiHelpers.GlobalScale)));
+    }
+
+    private static (Vector2 Spot, Vector2 Direction) Midway(List<Vector2> path, float remaining)
+    {
+        foreach (var (from, to) in path.Zip(path.Skip(1)))
+        {
+            var length = Vector2.Distance(from, to);
+            if (length > 0f && remaining <= length)
+                return (Vector2.Lerp(from, to, remaining / length), (to - from) / length);
+            remaining -= length;
+        }
+
+        return (path[^1], Vector2.UnitX);
+    }
+
+    private static void DrawArrow(ImDrawListPtr drawList, Vector2 start, Vector2 tip, Vector2 direction, float outline, Vector4 color)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var side = new Vector2(-direction.Y, direction.X);
+        var headLength = Math.Min(RouteArrowLength * scale, Vector2.Distance(start, tip));
+        var headBase = tip - (direction * headLength);
+        var halfHead = (RouteArrowWidth / 2f * scale) + (outline * scale);
+        var packed = ImGui.GetColorU32(color);
+        drawList.AddLine(start, headBase, packed, (RouteWidth + (outline * 2f)) * scale);
+        drawList.AddTriangleFilled(tip + (direction * outline * scale), headBase - (direction * outline * scale) + (side * halfHead), headBase - (direction * outline * scale) - (side * halfHead), packed);
+    }
+
     private static void DrawPins(IEnumerable<(MapPin Pin, Vector2 Position)> pins)
     {
         var size = PinSize * ImGuiHelpers.GlobalScale;
@@ -251,18 +390,40 @@ public sealed class ZoneVisitMap
         }
     }
 
+    public static IEnumerable<Vector2> NoteSpots(Vector2 pinShare) =>
+        Enumerable.Range(1, NoteSamples).Select(step => pinShare + new Vector2(NoteReachShare * step / NoteSamples * (NoteGoesLeft(pinShare) ? -1f : 1f), 0f));
+
+    private static bool NoteGoesLeft(Vector2 pinShare) => pinShare.X > NoteFlipShare;
+
+    private static (Vector2 Min, Vector2 Max) DrawNote(ImDrawListPtr drawList, PinNote note, Vector2 pin, bool goesLeft)
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        var iconSize = NoteIconSize * scale;
+        var gap = NoteGap * scale;
+        var textSize = ImGui.CalcTextSize(note.Text);
+        var size = new Vector2(iconSize + gap + textSize.X, Math.Max(iconSize, textSize.Y));
+        var pinEdge = (PinSize * scale / 2f) + gap;
+        var min = new Vector2(goesLeft ? pin.X - pinEdge - size.X : pin.X + pinEdge, pin.Y - (size.Y / 2f));
+        Helper.DrawGameIcon(note.IconId, min + new Vector2(0f, (size.Y - iconSize) / 2f), iconSize);
+        DrawOutlinedText(drawList, note.Text, min + new Vector2(iconSize + gap, (size.Y - textSize.Y) / 2f));
+        return (min, min + size);
+    }
+
     private static void DrawPinMarker(string marker, Vector2 bottomCenter)
     {
         using var handle = Plugin.Fonts.Heading.Push();
-        var drawList = ImGui.GetWindowDrawList();
+        var textSize = ImGui.CalcTextSize(marker);
+        DrawOutlinedText(ImGui.GetWindowDrawList(), marker, bottomCenter - new Vector2(textSize.X / 2, textSize.Y));
+    }
+
+    private static void DrawOutlinedText(ImDrawListPtr drawList, string text, Vector2 position)
+    {
         var font = ImGui.GetFont();
         var fontSize = ImGui.GetFontSize();
-        var textSize = ImGui.CalcTextSize(marker);
-        var position = bottomCenter - new Vector2(textSize.X / 2, textSize.Y);
         var outline = ImGui.GetColorU32(DotOutline);
         foreach (var direction in OutlineDirections)
-            drawList.AddText(font, fontSize, position + (direction * PinNumberOutline * ImGuiHelpers.GlobalScale), outline, marker);
-        drawList.AddText(font, fontSize, position, ImGui.GetColorU32(PinNumberColor), marker);
+            drawList.AddText(font, fontSize, position + (direction * PinNumberOutline * ImGuiHelpers.GlobalScale), outline, text);
+        drawList.AddText(font, fontSize, position, ImGui.GetColorU32(PinNumberColor), text);
     }
 
     private static void DrawTooltip(IReadOnlyList<MapDot> dots)

@@ -111,6 +111,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(BrawlerResultsWatcher.Dispose, nameof(BrawlerResultsWatcher));
         DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
         DisposePart(HuntTrainShouts.Dispose, nameof(HuntTrainShouts));
+        DisposePart(FateInteractions.Dispose, nameof(FateInteractions));
         DisposePart(EmoteMessages.Dispose, nameof(EmoteMessages));
         DisposePart(FirstClears.Dispose, nameof(FirstClears));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
@@ -181,6 +182,7 @@ public class Plugin : IDalamudPlugin
         BrawlerResultsWatcher.Start();
         FieldOpRaidClears.Start();
         HuntTrainShouts.Start();
+        FateInteractions.Start();
         EmoteMessages.Start();
         FirstClears.Start();
         SocialListHandler.Start();

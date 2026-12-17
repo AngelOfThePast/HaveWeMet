@@ -34,6 +34,9 @@ public static class NotoriousMonsters
     public static string? FateName(uint fateId) =>
         Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fateId)?.Name.ExtractText().Trim();
 
+    public static string FateDescription(uint fateId) =>
+        Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fateId)?.Description.ExtractText().Trim() ?? string.Empty;
+
     private static string MonsterName(uint nameId) =>
         DefaultTagCatalog.CapitalizeFirst(Plugin.DataManager.GetExcelSheet<BNpcName>().GetRow(nameId).Singular.ExtractText());
 }

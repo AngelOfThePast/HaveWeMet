@@ -25,6 +25,9 @@ public class PlayerEncounterService
     public static Dictionary<int, int> GetHuntPlayerCounts() =>
         RepositoryContext.PlayerEncounterRepository.GetHuntPlayerCounts();
 
+    public static Dictionary<int, int> GetFatePlayerCounts() =>
+        RepositoryContext.PlayerEncounterRepository.GetFatePlayerCounts();
+
     public static IEnumerable<PlayerTerritoryRow> GetPlayerTerritories() =>
         RepositoryContext.PlayerEncounterRepository.GetPlayerTerritories();
 

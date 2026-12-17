@@ -9,9 +9,9 @@ using HaveWeMet.Windows.Components;
 
 namespace HaveWeMet.Windows.Main.Components;
 
-public sealed record SessionEntry(int Id, long Created, long Ended, uint TerritoryId, string Name, bool IsZoneVisit, bool IsHuntTrain, uint? WorldId = null, bool IsInteraction = false, string Place = "")
+public sealed record SessionEntry(int Id, long Created, long Ended, uint TerritoryId, string Name, bool IsZoneVisit, bool IsHuntTrain, uint? WorldId = null, bool IsInteraction = false, string Place = "", bool IsFateFarm = false)
 {
-    public bool IsOverworld => IsZoneVisit || IsHuntTrain || IsInteraction;
+    public bool IsOverworld => IsZoneVisit || IsHuntTrain || IsFateFarm || IsInteraction;
 
     public bool Mentions(string search) => Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Place.Contains(search, StringComparison.OrdinalIgnoreCase);
 }
@@ -71,6 +71,8 @@ public static class LoginSessions
         var ended = row.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : row.ended;
         if (row.hunt_train != 0)
             return new SessionEntry(row.id, row.created, ended, territoryId, row.hunt_label ?? HuntTrainLabel.Name, false, true);
+        if (row.fate_farm != 0)
+            return new SessionEntry(row.id, row.created, ended, territoryId, FateLabel.AllName, false, false, Place: FateFarms.ZoneNames(row.id), IsFateFarm: true);
         if (row.interaction != 0)
             return new SessionEntry(row.id, row.created, ended, territoryId, interactionNames.GetValueOrDefault(row.id, string.Empty), false, false, (uint?)row.world_id, true, ZoneVisitNames.Name(territoryId, row.ward));
         if (row.zone_visit != 0)

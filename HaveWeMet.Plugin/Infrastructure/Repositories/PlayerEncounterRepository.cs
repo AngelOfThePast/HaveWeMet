@@ -35,12 +35,13 @@ public class PlayerEncounterRepository : BaseRepository
                    player_encounters.job_id,
                    encounters.territory_type_id,
                    encounters.hunt_train,
+                   encounters.fate_farm,
                    COUNT(*) AS seen,
                    MAX(player_encounters.created) AS last_seen
             FROM player_encounters
             JOIN encounters ON encounters.id = player_encounters.encounter_id
             WHERE encounters.interaction = 0
-            GROUP BY player_encounters.player_id, player_encounters.job_id, encounters.territory_type_id, encounters.hunt_train";
+            GROUP BY player_encounters.player_id, player_encounters.job_id, encounters.territory_type_id, encounters.hunt_train, encounters.fate_farm";
 
         try
         {
@@ -101,20 +102,24 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public Dictionary<int, int> GetHuntPlayerCounts()
+    public Dictionary<int, int> GetHuntPlayerCounts() => GetOverworldEventPlayerCounts("hunt_train");
+
+    public Dictionary<int, int> GetFatePlayerCounts() => GetOverworldEventPlayerCounts("fate_farm");
+
+    private Dictionary<int, int> GetOverworldEventPlayerCounts(string eventColumn)
     {
         try
         {
-            const string sql = @"SELECT pe.player_id AS player_id, COUNT(DISTINCT pe.encounter_id) AS encounter_count
+            var sql = $@"SELECT pe.player_id AS player_id, COUNT(DISTINCT pe.encounter_id) AS encounter_count
                                  FROM player_encounters pe
                                  JOIN encounters e ON e.id = pe.encounter_id
-                                 WHERE e.hunt_train != 0
+                                 WHERE e.{eventColumn} != 0
                                  GROUP BY pe.player_id";
             return Connection.Query<PlayerTerritoryRow>(sql).ToDictionary(row => row.player_id, row => (int)row.encounter_count);
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to get hunt players.");
+            Plugin.PluginLog.Error(ex, "Failed to get the players of overworld events.");
             return [];
         }
     }
@@ -378,18 +383,18 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public List<(int Id, int PlayerId, uint TerritoryId, bool IsHuntTrain, List<uint> MarkerIds)> GetRuns(List<int> playerIds)
+    public List<(int Id, int PlayerId, uint TerritoryId, bool IsHuntTrain, bool IsFateFarm, List<uint> MarkerIds)> GetRuns(List<int> playerIds)
     {
         if (playerIds.Count == 0)
             return [];
 
         try
         {
-            const string sql = @"SELECT player_encounters.id AS Id, player_encounters.player_id AS PlayerId, encounters.territory_type_id AS TerritoryId, encounters.hunt_train AS HuntTrain, player_encounters.marker_ids AS MarkerIds
+            const string sql = @"SELECT player_encounters.id AS Id, player_encounters.player_id AS PlayerId, encounters.territory_type_id AS TerritoryId, encounters.hunt_train AS HuntTrain, encounters.fate_farm AS FateFarm, player_encounters.marker_ids AS MarkerIds
                                  FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
                                  WHERE player_encounters.player_id IN @player_ids";
             return Connection.Query<RunRow>(sql, new { player_ids = playerIds })
-                .Select(row => (row.Id, row.PlayerId, (uint)row.TerritoryId, row.HuntTrain != 0, IdListFormat.Parse(row.MarkerIds)))
+                .Select(row => (row.Id, row.PlayerId, (uint)row.TerritoryId, row.HuntTrain != 0, row.FateFarm != 0, IdListFormat.Parse(row.MarkerIds)))
                 .ToList();
         }
         catch (Exception ex)
@@ -424,6 +429,8 @@ public class PlayerEncounterRepository : BaseRepository
         public long TerritoryId { get; set; }
 
         public int HuntTrain { get; set; }
+
+        public int FateFarm { get; set; }
 
         public string MarkerIds { get; set; } = string.Empty;
     }

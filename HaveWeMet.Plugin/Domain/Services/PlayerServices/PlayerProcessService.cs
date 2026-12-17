@@ -118,13 +118,14 @@ public class PlayerProcessService
             var deepDungeon = DeepDungeonReader.Read(yourContentId, yourJobId);
             var partyFinder = PartyFinderParty.ReadCurrent(yourContentId, (uint)Plugin.ClientStateHandler.TerritoryType);
             var huntTrain = HuntTrainReader.Read(yourJobId);
+            var fate = FateReader.Read(yourJobId);
             var visit = ZoneVisitPlaces.Read(you?.Position ?? default, ServiceContext.EncounterService.LastPlace);
             var circle = visit == null ? null : SocialCircle.Read(you);
             ServiceContext.FieldOpService.WatchBosses();
             PullTracker.Watch();
             RouletteQueue.Watch();
             var emotes = EmoteWatcher.Read(you, objectPlayers, visit);
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, visit, circle, emotes));
+            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, fate, visit, circle, emotes));
         }
         catch (Exception ex)
         {
@@ -133,7 +134,7 @@ public class PlayerProcessService
         }
     }
 
-    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon, PartyFinderListing? partyFinder, HashSet<ulong> partyIds, HuntFrame? huntTrain, VisitFrame? visit, SocialCircle? circle, EmoteFrame emotes)
+    private void ProcessPlayers(List<PlayerData> objectPlayers, YouThisFrame you, FieldOpFrame? fieldOp, DeepDungeonFrame? deepDungeon, PartyFinderListing? partyFinder, HashSet<ulong> partyIds, HuntFrame? huntTrain, FateFrame? fate, VisitFrame? visit, SocialCircle? circle, EmoteFrame emotes)
     {
         try
         {
@@ -158,6 +159,7 @@ public class PlayerProcessService
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds, partyIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);
             ServiceContext.HuntTrainService.Update(huntTrain, objectPlayers, partyIds, you.ContentId);
+            ServiceContext.FateService.Update(fate, objectPlayers, partyIds, you.ContentId);
             FieldOpVisits.MergeRequested();
         }
         catch (Exception ex)

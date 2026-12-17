@@ -23,9 +23,9 @@ public class PlayerDutyComponent : ViewComponent
 {
     private const float CategorySpacing = 4f;
 
-    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false, bool IsHuntTrain = false);
+    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false, bool IsHuntTrain = false, bool IsFateFarm = false);
 
-    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked, bool IsHuntTrain = false, string? HuntName = null);
+    private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked, bool IsHuntTrain = false, string? HuntName = null, bool IsFateFarm = false);
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
@@ -52,6 +52,8 @@ public class PlayerDutyComponent : ViewComponent
     private const string PlacementHeading = "Placement";
     private const string MapHeading = "Map";
     private const string HuntHeading = "Hunt";
+    private const string FateZonesHeading = "Zones";
+    private const string FatesTogetherHeading = "FATEs Together";
     private const string MedalsHeading = "Medals";
     private const string MarkersHeading = "Markers";
     private const string TotalMedalsHeading = "Total Medals";
@@ -171,7 +173,9 @@ public class PlayerDutyComponent : ViewComponent
             .ToList();
     }
 
-    private static DutyKey KeyOf(PlayerEncounterView encounter) => encounter.IsHuntTrain
+    private static DutyKey KeyOf(PlayerEncounterView encounter) => encounter.IsFateFarm
+        ? new DutyKey(0, null, null, false, IsFateFarm: true)
+        : encounter.IsHuntTrain
         ? new DutyKey(0, null, null, false, true, HuntKind(encounter))
         : PvpModes.Of(encounter.TerritoryTypeId) is { } mode
         ? new DutyKey(0, null, mode, encounter.IsRanked)
@@ -180,9 +184,9 @@ public class PlayerDutyComponent : ViewComponent
     private static DutySummary Summarize(IGrouping<DutyKey, PlayerEncounterView> group)
     {
         var first = group.First();
-        var name = group.Key.HuntName ?? (group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName);
-        var category = group.Key.IsHuntTrain ? DutyCategory.HuntTrain : first.LocationType == LocationType.Overworld ? DutyCategory.ZoneVisit : group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
-        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, ClassBreakdown.MeetingCount(group), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain);
+        var name = group.Key.IsFateFarm ? FateLabel.AllName : group.Key.HuntName ?? (group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName);
+        var category = group.Key.IsFateFarm ? DutyCategory.Fate : group.Key.IsHuntTrain ? DutyCategory.HuntTrain : first.LocationType == LocationType.Overworld ? DutyCategory.ZoneVisit : group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
+        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, ClassBreakdown.MeetingCount(group), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain, group.Key.IsFateFarm);
     }
 
     private void CloseDuty()
@@ -209,6 +213,8 @@ public class PlayerDutyComponent : ViewComponent
     {
         if (summary.IsHuntTrain)
             HuntTrainLabel.Pill(summary.Name);
+        else if (summary.IsFateFarm)
+            FateLabel.AllPill();
         else if (summary.Category == DutyCategory.ZoneVisit)
             DefaultTagLabel.Area(summary.TerritoryId, summary.Name);
         else if (summary.RaidGameId is { } raidGameId)
@@ -223,6 +229,8 @@ public class PlayerDutyComponent : ViewComponent
     {
         if (summary.IsHuntTrain)
             HuntTrainLabel.Heading(summary.Name);
+        else if (summary.IsFateFarm)
+            FateLabel.AllHeading();
         else if (summary.Category == DutyCategory.ZoneVisit)
             DefaultTagLabel.AreaHeading(summary.TerritoryId, summary.Name);
         else if (summary.RaidGameId is { } raidGameId)
@@ -511,8 +519,9 @@ public class PlayerDutyComponent : ViewComponent
     private bool IsInOpenedDuty(PlayerEncounterView encounter) => OpenedDuty switch
     {
         { Mode: { } mode } pvpDuty => PvpModes.Of(encounter.TerritoryTypeId) == mode && encounter.IsRanked == pvpDuty.IsRanked && (OpenedMap is not { } map || encounter.TerritoryTypeId == map.TerritoryId),
+        { IsFateFarm: true } => encounter.IsFateFarm,
         { IsHuntTrain: true } duty => encounter.IsHuntTrain && HuntKind(encounter) == duty.Name,
-        { } duty => !encounter.IsHuntTrain && DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
+        { } duty => !encounter.IsHuntTrain && !encounter.IsFateFarm && DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
         _ => false,
     };
 
@@ -623,6 +632,14 @@ public class PlayerDutyComponent : ViewComponent
     private static RowColumn<PlayerEncounterView> HuntColumn() =>
         new(HuntHeading, encounter => HuntTrainLabel.Width(encounter.LocationName), encounter => HuntTrainLabel.Pill(encounter.LocationName), HoldsPills: true);
 
+    private static RowColumn<PlayerEncounterView> FateZonesColumn() =>
+        TextColumn<PlayerEncounterView>(FateZonesHeading, encounter => FateFarms.ZoneNames(encounter.EncounterId));
+
+    private RowColumn<PlayerEncounterView> FatesTogetherColumn() =>
+        TextColumn<PlayerEncounterView>(FatesTogetherHeading, encounter => FatesTogether(encounter).ToString());
+
+    private int FatesTogether(PlayerEncounterView encounter) => FateFarms.BeatenWith(encounter.EncounterId, LastPlayerId);
+
     private static RowColumn<PlayerEncounterView> MapColumn() =>
         new(MapHeading, encounter => DefaultTagLabel.MapWidth(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), encounter => DefaultTagLabel.Map(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), HoldsPills: true);
 
@@ -645,6 +662,8 @@ public class PlayerDutyComponent : ViewComponent
         var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(PanelLabels.Date, encounter => EncounterFormat.LocalTime(encounter.CreatedAt)) };
         if (OpenedDuty is { IsHuntTrain: true })
             columns.Add(HuntColumn());
+        if (OpenedDuty is { IsFateFarm: true })
+            columns.AddRange([FateZonesColumn(), FatesTogetherColumn()]);
         if (OpenedPvpSettings is { } settings)
         {
             if (settings.ShowKda)
