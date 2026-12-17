@@ -98,7 +98,7 @@ public static class HuntTrainSaver
     };
 
     private static bool IsKnown(PlayerData player) =>
-        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) is { } known && TimesSeen.HasMet(known);
+        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
 
     private static RiderEntry ToRider(PlayerData seen, HuntTrainRun run, LocationData location, long ended)
     {

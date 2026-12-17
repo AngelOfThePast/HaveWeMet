@@ -189,17 +189,17 @@ public static class SettingHelp
     public const string HuntEncountersLabel = "Encounters";
     public const string ShowInEncountersLabel = "Show in Encounters";
     public const string ShowFatesInEncountersHelp = "List FATEs in the Encounters list. FATEs aren't saved yet, this is coming later.";
-    public const string FateEncountersHelp = "Who FATEs save. None: FATEs aren't tracked. Party: only people in your party. Known Players: your party and people you've met before. All: everyone at the FATE. FATEs aren't saved yet, this is coming later.";
+    public const string FateEncountersHelp = "Who FATEs save. None: FATEs aren't tracked. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the FATE. FATEs aren't saved yet, this is coming later.";
     public const string OverworldAreasLabel = "Areas";
     public const string OverworldAreasHelp = "Where passersby are saved. Residences: housing wards and the houses in them. Cities: residences, plus cities and their inns. All: everywhere.";
-    public const string HuntEncountersHelp = "Who hunts save. None: only the hunt itself. Party: only people in your party. Known Players: your party and people you've met before. All: everyone at the hunt. Conductors are always saved on trains.";
+    public const string HuntEncountersHelp = "Who hunts save. None: only the hunt itself. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the hunt. Conductors are always saved on trains.";
     public const string TrackHuntsHelp = "A Trains: saves each hunt train you ride as an encounter, with its conductors, its route and everyone at four or more of its marks. S Ranks: saves each S rank you fight as its own event with everyone around it, even during a train. Hunts are saved even when passersby aren't.";
     public const string TrackPassersbyLabel = "Track Passersby";
     public const string SaveEmotesLabel = "Save Emotes";
     public const string GroupInteractionsLabel = "Group Interactions";
     public const string SaveEmptyZonesLabel = "Save empty zones";
     public const string OverworldEncountersLabel = "Encounters";
-    public const string OverworldEncountersHelp = "Who gets saved when you meet them in the overworld. Social Lists: your friends and free company mates. Known Players: those, plus anyone you have already met.";
+    public const string OverworldEncountersHelp = "Who gets saved when you meet them in the overworld. Social Lists: your friends and free company mates. Known Players: those, plus anyone already on your player list. Strangers are never saved for passing by.";
     public const string OverworldProximityLabel = "Meeting distance";
     public const string OverworldProximityHelp = "How close someone has to come to you in the overworld before they count as met.";
 }
