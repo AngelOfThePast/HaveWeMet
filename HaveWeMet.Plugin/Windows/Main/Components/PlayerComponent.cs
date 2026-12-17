@@ -99,7 +99,7 @@ public class PlayerComponent
     {
         List<PillTab> tabs =
         [
-            new(player.IsYourCharacter ? CharacterTabLabel : Language.Players, PlayerSummaryComponent.Draw),
+            new(player.IsYourCharacter ? CharacterTabLabel : Language.PlayerInfo, PlayerSummaryComponent.Draw),
             new("High End Duties", HighEndDutyComponent.Draw),
             new("Regular Duties", RegularDutyComponent.Draw),
         ];

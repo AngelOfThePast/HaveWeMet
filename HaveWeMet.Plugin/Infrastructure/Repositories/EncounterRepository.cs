@@ -139,6 +139,28 @@ public class EncounterRepository : BaseRepository
         }
     }
 
+    public List<FarmRunRow> GetFarmRunRows()
+    {
+        try
+        {
+            const string sql = @"SELECT e.id AS id, e.created AS created, e.ended AS ended, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.your_content_id AS your_content_id,
+                                        COALESCE(CASE WHEN e.cleared = 1 AND e.party_finder_listing_id IS NOT NULL THEN (SELECT pe.player_id FROM player_encounters pe WHERE pe.encounter_id = e.id AND ',' || pe.marker_ids || ',' LIKE @leaderMarker LIMIT 1) END, 0) AS leader_id,
+                                        e.party_finder_listing_id IS NOT NULL AS from_party_finder,
+                                        COALESCE(CASE WHEN e.party_finder_listing_id IS NULL THEN
+                                            (SELECT group_concat(pe.player_id) FROM player_encounters pe JOIN players p ON p.id = pe.player_id
+                                             WHERE pe.encounter_id = e.id AND (e.your_content_id IS NULL OR p.content_id <> e.your_content_id)
+                                             AND (pe.in_party = 1 OR NOT EXISTS (SELECT 1 FROM player_encounters other WHERE other.encounter_id = e.id AND other.in_party = 1))) END, '') AS party
+                                 FROM encounters e
+                                 WHERE e.zone_visit = 0 AND e.hunt_train = 0 AND e.interaction = 0";
+            return Connection.Query<FarmRunRow>(sql, new { leaderMarker = $"%,{(int)EncounterMarker.PartyFinderLeader},%" }).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get farm runs.");
+            return [];
+        }
+    }
+
     public void SetRating(int id, EncounterRating rating) =>
         Run($"save the rating of encounter {id}", () => Connection.Execute("UPDATE encounters SET rating = @rating WHERE id = @id", new { id, rating = rating == EncounterRating.None ? (int?)null : (int)rating }));
 

@@ -20,9 +20,11 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false, bool IsHuntTrain = false)
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false, bool IsHuntTrain = false, FarmParty? Farm = null)
     {
-        public string DisplayName => PvpModes.WithRanked(DutyName, IsRanked);
+        public string DisplayName => Farm != null ? FarmPartyLabel.Title(Farm, DutyName) + " " + DutyName : PvpModes.WithRanked(DutyName, IsRanked);
+
+        public bool Holds(int encounterId) => Farm?.Contains(encounterId) ?? Id == encounterId;
 
         public bool IsFloorSet => Event?.Type == EncounterEventType.DeepDungeonSet;
 
@@ -79,11 +81,11 @@ public class EncounterListComponent : ViewComponent
     private void Reload()
     {
         LoadedAt = Environment.TickCount64;
-        AllItems = WithEvents(PlayerEncounterService.GetEncounterListRows()
+        AllItems = WithFarms(WithEvents(PlayerEncounterService.GetEncounterListRows()
             .Select(ToItem)
             .OfType<EncounterListItem>()
             .Where(item => !IsOverworldItem(item))
-            .ToList());
+            .ToList()));
         AppliedQuery = null;
         ResetUnknownFilter();
     }
@@ -151,6 +153,14 @@ public class EncounterListComponent : ViewComponent
             .OrderByDescending(item => item.Created)
             .ToList();
     }
+
+    private static List<EncounterListItem> WithFarms(List<EncounterListItem> items) => items
+        .Select(WithFarm)
+        .Where(item => item.Farm == null || item.Farm.Latest.EncounterId == item.Id)
+        .ToList();
+
+    private static EncounterListItem WithFarm(EncounterListItem item) =>
+        item.Event == null && FarmParties.Find(item.Id) is { } farm ? item with { Farm = farm, IsCleared = farm.Clears > 0 } : item;
 
     private static ILookup<int, EncounterEvent> EventsIn(EncounterEventType type, IEnumerable<EncounterListItem> items) =>
         RepositoryContext.EncounterEventRepository.GetEventsInEncounters(type, items.Select(item => item.Id)).ToLookup(encounterEvent => encounterEvent.EncounterId);
@@ -302,11 +312,11 @@ public class EncounterListComponent : ViewComponent
         RefreshVisibleItems();
     }
 
-    private bool IsSolo(int encounterId) => AllItems.Any(item => item.Id == encounterId && !item.HasPlayers);
+    private bool IsSolo(int encounterId) => AllItems.Any(item => item.Holds(encounterId) && !item.HasPlayers);
 
-    private bool IsVisible(int encounterId) => VisibleItems.Any(item => item.Id == encounterId);
+    private bool IsVisible(int encounterId) => VisibleItems.Any(item => item.Holds(encounterId));
 
-    private bool IsKnown(int encounterId) => AllItems.Any(item => item.Id == encounterId);
+    private bool IsKnown(int encounterId) => AllItems.Any(item => item.Holds(encounterId));
 
     private void DrawFilterCombo()
     {
@@ -399,7 +409,9 @@ public class EncounterListComponent : ViewComponent
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         RatingMark.DrawBefore(RatingOf(item));
 
-        if (item.IsHuntTrain)
+        if (item.Farm is { } farm)
+            FarmPartyLabel.Pill(farm, item.DutyName);
+        else if (item.IsHuntTrain)
             HuntTrainLabel.Pill(item.DutyName);
         else if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
             DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
@@ -413,17 +425,27 @@ public class EncounterListComponent : ViewComponent
         ImGui.SetCursorScreenPos(nextRowStart);
     }
 
-    private static EncounterRating RatingOf(EncounterListItem item) => item.IsRaid ? EncounterRating.None : EncounterRatings.Of(item.Id);
+    private static EncounterRating RatingOf(EncounterListItem item) => item.IsRaid ? EncounterRating.None : item.Farm is { } farm ? RatingOf(farm) : EncounterRatings.Of(item.Id);
+
+    private static EncounterRating RatingOf(FarmParty farm)
+    {
+        var ratings = farm.Runs.Select(run => EncounterRatings.Of(run.EncounterId)).ToList();
+        if (ratings.Contains(EncounterRating.Favorite))
+            return EncounterRating.Favorite;
+
+        return ratings.Contains(EncounterRating.Hated) ? EncounterRating.Hated : EncounterRating.None;
+    }
 
     private bool IsSelected(EncounterListItem item) => item.IsRaid
         ? Presenter.SelectedEventId == item.Event!.Id
-        : Presenter.SelectedEncounterId == item.Id && !IsRaidOpen;
+        : item.Holds(Presenter.SelectedEncounterId) && !IsRaidOpen;
 
     private bool IsRaidOpen => Presenter.SelectedEventId != 0 && AllItems.Any(item => item.IsRaid && item.Event!.Id == Presenter.SelectedEventId);
 
     private void ToggleOpen(EncounterListItem item)
     {
-        if (IsSelected(item) && Config.PanelType == PanelType.Encounter)
+        var isOpen = IsSelected(item) && (item.Farm == null || Presenter.IsFarmOpen);
+        if (isOpen && Config.PanelType == PanelType.Encounter)
         {
             Presenter.CloseEncounter();
             return;
@@ -436,6 +458,8 @@ public class EncounterListComponent : ViewComponent
     {
         if (item.IsRaid)
             Presenter.OpenEvent(item.Event!);
+        else if (item.Farm is { } farm)
+            Presenter.OpenFarm(farm);
         else
             Presenter.OpenEncounter(item.Id);
     }
@@ -450,6 +474,9 @@ public class EncounterListComponent : ViewComponent
 
         if (GlassMenu.Item(OpenEncounterLabel, FontAwesomeIcon.FolderOpen))
             Open(item);
+
+        if (item.Farm != null)
+            return;
 
         var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
         using var disabled = ImRaii.Disabled(isInProgress);

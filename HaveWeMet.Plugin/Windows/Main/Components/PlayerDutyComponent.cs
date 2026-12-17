@@ -388,7 +388,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawClasses(List<PlayerEncounterView> encounters)
     {
-        if (OpenedDuty is { IsHuntTrain: true })
+        if (DutyType == LocationType.Overworld)
             return;
 
         if (OpenedPvpSettings is not { ShowKda: true })

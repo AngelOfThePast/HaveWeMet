@@ -43,6 +43,11 @@ public class EncounterPageComponent
     private const string PartyFinderTabLabel = "Party Finder";
     private const string EventsTabLabel = "Events";
     private const string RunTabLabel = "Run";
+    private const string FarmTabLabel = "Farm";
+    private const string TimesClearedLabel = "Times Cleared";
+    private const string ReturnToFarmLabel = "Return to farm";
+    private const string ReturnToFocusedLabel = "Return to all runs";
+    private const string ReturnToFarmTooltip = "Go back to all the runs with this group.";
     private const string FloorSetsTabLabel = "Floor Sets";
     private const string FloorSetTabLabel = "Floor Set";
     private const string StartedLabel = "Started";
@@ -176,6 +181,9 @@ public class EncounterPageComponent
     public int OpenedEventId => OpenedEvent?.Id ?? 0;
     public EncounterEvent? CurrentEvent => OpenedEvent;
     private string OpenedEventName = string.Empty;
+    private FarmRuns? OpenedFarm;
+    private FarmParty? ParentFarm;
+    public bool IsFarmOpen => OpenedFarm != null;
     private IReadOnlyList<uint> YourEventMarkers = [];
     private string Title = string.Empty;
     private string YourCharacterName = string.Empty;
@@ -232,11 +240,13 @@ public class EncounterPageComponent
 
     public void Open(int encounterId)
     {
-        if (OpenedEncounter?.Id != encounterId)
+        if (OpenedEncounter?.Id != encounterId || IsFarmOpen)
             Tabs.Select(0);
 
         MedalsHidden = false;
         OpenedEvent = null;
+        OpenedFarm = null;
+        ParentFarm = FarmParties.Find(encounterId);
         OpenedEncounter = PlayerEncounterService.GetEncounter(encounterId);
         (Title, IsHighEnd) = DescribeLocation(OpenedEncounter);
         Pull = IsHighEnd ? RepositoryContext.EncounterRepository.GetLongestPull(encounterId) : null;
@@ -272,6 +282,20 @@ public class EncounterPageComponent
         LoadPartyStyle();
         ClearPartyAssignments();
     }
+
+    public void OpenFarm(FarmParty farm)
+    {
+        Open(farm.Latest.EncounterId);
+        if (OpenedEncounter == null)
+            return;
+
+        OpenedFarm = new FarmRuns(farm);
+        Participants = LoadFarmParticipants(OpenedFarm);
+        Tabs.Select(EncounterTabIndex);
+        LoadPartyStyle();
+    }
+
+    private List<Participant> LoadFarmParticipants(FarmRuns farm) => WithGoats(WithYouInParty(farm.Players));
 
     private void LoadMatch(Encounter? encounter)
     {
@@ -350,18 +374,22 @@ public class EncounterPageComponent
             return;
 
         var canReturnToVisit = OpenedEvent != null;
+        var canReturnToFarm = ParentFarm != null && !IsFarmOpen;
         var canReturn = Presenter.CanReturnToPlayer || Presenter.CanReturnToSession;
         var showsMedalToggle = OpenedEvent == null && OpenedEncounter is { } encounter && MedalToggle.IsAvailable(encounter.TerritoryTypeId);
         var showsMerge = OpenedEvent == null && EarlierVisitId != null;
         var showsMapPicker = OpenedEvent == null && IsZoneVisit && OpenedEncounter is { } visit && ZoneVisitMap.HasMapChoice(visit.TerritoryTypeId);
-        var hasFooter = canReturnToVisit || canReturn || showsMedalToggle || showsMerge || showsMapPicker;
+        var hasFooter = canReturnToVisit || canReturnToFarm || canReturn || showsMedalToggle || showsMerge || showsMapPicker;
         var footerHeight = hasFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         ContentCanvas.Draw(new Vector2(-1, -footerHeight), DrawContent);
 
         if (canReturnToVisit)
             DrawReturnToVisit();
 
-        if (canReturn && DrawBackButton(canReturnToVisit))
+        if (canReturnToFarm && Helper.FooterButtonLeft(ParentFarm!.IsFocused ? ReturnToFocusedLabel : ReturnToFarmLabel, ReturnToFarmTooltip))
+            ReturnToFarm();
+
+        if (canReturn && DrawBackButton(canReturnToVisit || canReturnToFarm))
             GoBack();
 
         if (showsMedalToggle && MedalToggle.DrawFooterButton(canReturn, MedalsHidden))
@@ -388,6 +416,15 @@ public class EncounterPageComponent
     {
         var (label, tooltip) = Presenter.CanReturnToSession ? (BackToSessionLabel, BackToSessionTooltip) : (PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip);
         return afterOtherButton ? Helper.FooterButtonAfter(label, tooltip) : Helper.FooterButtonLeft(label, tooltip);
+    }
+
+    private void ReturnToFarm()
+    {
+        if (ParentFarm is not { } farm)
+            return;
+
+        Presenter.ShowFarmInPlace(farm);
+        Tabs.Select(EventsTabIndex);
     }
 
     private void GoBack()
@@ -440,6 +477,12 @@ public class EncounterPageComponent
             return;
         }
 
+        if (OpenedFarm is { } farm)
+        {
+            DrawFarmContent(farm, encounter);
+            return;
+        }
+
         if (IsHuntTrain)
             HuntTrainLabel.Heading(Title);
         else if (IsInteraction)
@@ -454,6 +497,60 @@ public class EncounterPageComponent
         RouletteLabel.UnderHeading(encounter.RouletteId);
         PanelText.SectionBreak();
         Tabs.Draw(BuildTabs(FirstTabLabel, () => DrawEncounterTab(encounter), HasEvents), showSingleTab: true);
+    }
+
+    private void DrawFarmContent(FarmRuns farm, Encounter latestRun)
+    {
+        FarmPartyLabel.Heading(farm.Farm, Title);
+        PanelText.SectionBreak();
+        List<PillTab> tabs =
+        [
+            new(farm.Farm.IsFocused ? farm.Farm.Name : FarmTabLabel, () => DrawFarmTab(farm, latestRun)),
+            new(PanelLabels.Encounters, () => farm.DrawList(Presenter.ShowEncounterInPlace)),
+        ];
+        if (Participants.Count > 0)
+            tabs.Add(new PillTab(PlayerSettingsTabLabel, DrawPlayerSettingsTab));
+
+        Tabs.Draw(tabs, showSingleTab: true);
+    }
+
+    private void DrawFarmTab(FarmRuns farm, Encounter latestRun)
+    {
+        ScrollCanvas.Block(() => DrawFarmDetails(farm, latestRun));
+        if (Participants.Count == 0)
+            return;
+
+        PanelText.SectionBreak();
+        DrawParticipants();
+    }
+
+    private void DrawFarmDetails(FarmRuns farm, Encounter latestRun)
+    {
+        if (PartyFinderPiece(latestRun) is { } piece)
+            CollisionRow.Draw(() => DrawFarmSummary(farm), piece);
+        else
+            DrawFarmSummary(farm);
+    }
+
+    private void DrawFarmSummary(FarmRuns farm)
+    {
+        LabelRow(StartedLabel, EncounterFormat.LocalTime(farm.Farm.First.Created));
+        LabelRow(LastPlayedLabel, EncounterFormat.LocalTime(farm.Farm.Latest.Created));
+        LabelRow(Language.Duration, farm.Duration.ToDuration());
+        DrawYourCharacter();
+        DefaultTagLabel.YourJobs(farm.YourJobIds, farm.YourJobPairs);
+        if (ShowsDeaths && farm.YourDeaths is { } yourDeaths)
+            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
+
+        var clears = farm.Farm.Clears;
+        if (farm.Wipes is { } wipes && (IsHighEnd || wipes > 0))
+            LabelRow(PanelLabels.Pulls, (wipes + clears).ToString(CultureInfo.CurrentCulture));
+
+        if (DutySettings.ShowsClears(farm.Farm.TerritoryId))
+            LabelRow(TimesClearedLabel, clears.ToString(CultureInfo.CurrentCulture), clears > 0 ? ClearedMark.Color(farm.Farm.TerritoryId) : null);
+
+        if (IsHighEnd && farm.FurthestPull is { } furthestPull)
+            LabelRow(LongestPullLabel, DescribePull(furthestPull));
     }
 
     private void DrawEventContent(EncounterEvent openedEvent)
@@ -529,6 +626,8 @@ public class EncounterPageComponent
     public void Close()
     {
         OpenedEvent = null;
+        OpenedFarm = null;
+        ParentFarm = null;
         OpenedEncounter = null;
     }
 
@@ -606,6 +705,8 @@ public class EncounterPageComponent
     {
         if (OpenedEvent != null)
             Participants = LoadEventParticipants(OpenedEvent);
+        else if (OpenedFarm != null)
+            Participants = LoadFarmParticipants(OpenedFarm = new FarmRuns(OpenedFarm.Farm));
         else if (OpenedEncounter != null)
             Participants = LoadParticipants(OpenedEncounter.Id);
     }
@@ -1364,7 +1465,7 @@ public class EncounterPageComponent
         var marksParty = MarksParty();
         var players = marksParty ? PartyFirst(Participants) : Participants;
         var heading = IsHuntTrain ? PanelLabels.Hunters(players.Count) : null;
-        ParticipantList.Draw(ParticipantListId, players, ShowsDeaths, OpenPlayer, OpenParticipantMenu, marksParty: marksParty, heading: heading);
+        ParticipantList.Draw(ParticipantListId, players, ShowsDeaths, OpenPlayer, OpenParticipantMenu, statColumns: OpenedFarm?.PlayerColumns, marksParty: marksParty, heading: heading);
     }
 
     private static List<Participant> PartyFirst(IEnumerable<Participant> participants) =>
@@ -1463,7 +1564,7 @@ public class EncounterPageComponent
 
     private void DrawPinItem(int playerId)
     {
-        if (OpenedEncounter == null || OpenedEvent != null)
+        if (OpenedEncounter == null || OpenedEvent != null || IsFarmOpen)
             return;
 
         if (GlassMenu.CheckItem(PinRunLabel, PinnedRuns.IsPinned(playerId, OpenedEncounter.Id)))
@@ -1500,7 +1601,7 @@ public class EncounterPageComponent
         if (OpenedEvent != null)
             return FieldOpRaids.IsBaldesionArsenal(OpenedEvent) ? [.. BaldesionArsenalMarkers, .. LeadMarkers.RaidMarkers] : IsRaidEvent(OpenedEvent) ? LeadMarkers.RaidMarkers : [];
 
-        if (OpenedEncounter == null)
+        if (OpenedEncounter == null || IsFarmOpen)
             return [];
 
         var leadMarkers = LeadMarkers.For(OpenedEncounter.TerritoryTypeId);

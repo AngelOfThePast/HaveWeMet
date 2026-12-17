@@ -268,9 +268,36 @@ public class MainPresenter : IMainPresenter
     public void OpenEncounterFromPlayer(int encounterId)
     {
         var hasPlayer = SelectedPlayer != null;
+        RememberPlayerList();
         ShowEncounter(encounterId);
         IsEncounterFromPlayer = hasPlayer;
         IsEncounterFromSession = false;
+    }
+
+    public bool IsFarmOpen => PlayerComponent.EncounterPage.IsFarmOpen;
+
+    public void OpenFarm(FarmParty farm)
+    {
+        OpenEncounter(farm.Latest.EncounterId);
+        PlayerComponent.EncounterPage.OpenFarm(farm);
+    }
+
+    public void OpenFarmFromPlayer(FarmParty farm)
+    {
+        OpenEncounterFromPlayer(farm.Latest.EncounterId);
+        PlayerComponent.EncounterPage.OpenFarm(farm);
+    }
+
+    public void ShowFarmInPlace(FarmParty farm)
+    {
+        SelectedEncounterId = farm.Latest.EncounterId;
+        PlayerComponent.EncounterPage.OpenFarm(farm);
+    }
+
+    public void ShowEncounterInPlace(int encounterId)
+    {
+        SelectedEncounterId = encounterId;
+        PlayerComponent.EncounterPage.Open(encounterId);
     }
 
     public long SelectedSessionStarted { get; private set; }
@@ -334,7 +361,7 @@ public class MainPresenter : IMainPresenter
 
     public void ReturnToPlayer()
     {
-        SetListMode(ListModeFor(SelectedPlayer?.IsYourCharacter == true));
+        SetListMode(ListModeFor(SelectedPlayer?.IsYourCharacter == true), ListLeftByPlayer);
         SelectedEncounterId = 0;
         IsPlayerFromEncounter = true;
         ShowPanel(PanelType.Player);
@@ -346,6 +373,7 @@ public class MainPresenter : IMainPresenter
             return;
 
         var hasPlayer = SelectedPlayer != null;
+        RememberPlayerList();
         SetListMode(LastEncounterMode);
         RestoreOpenItem(LastEncounterMode);
         IsEncounterFromPlayer = hasPlayer;
@@ -400,7 +428,7 @@ public class MainPresenter : IMainPresenter
 
     public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
 
-    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted, PillTabs Tabs, int TabIndex);
+    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted, PillTabs Tabs, int TabIndex, bool IsFarm);
 
     private readonly Dictionary<MainListMode, OpenItem> OpenItems = [];
 
@@ -429,13 +457,13 @@ public class MainPresenter : IMainPresenter
     private OpenItem? CurrentOpenItem() => Config.PanelType switch
     {
         PanelType.Player when SelectedPlayerId != 0 => ItemOn(PlayerComponent.PlayerTabs, playerId: SelectedPlayerId),
-        PanelType.Encounter when SelectedEncounterId != 0 => ItemOn(PlayerComponent.EncounterPage.Tabs, encounterId: SelectedEncounterId, openEvent: PlayerComponent.EncounterPage.CurrentEvent),
+        PanelType.Encounter when SelectedEncounterId != 0 => ItemOn(PlayerComponent.EncounterPage.Tabs, encounterId: SelectedEncounterId, openEvent: PlayerComponent.EncounterPage.CurrentEvent, isFarm: IsFarmOpen),
         PanelType.Session when SelectedSessionStarted != 0 => ItemOn(PlayerComponent.SessionPage.Tabs, sessionStarted: SelectedSessionStarted),
         _ => null,
     };
 
-    private static OpenItem ItemOn(PillTabs tabs, int playerId = 0, int encounterId = 0, EncounterEvent? openEvent = null, long sessionStarted = 0) =>
-        new(playerId, encounterId, openEvent, sessionStarted, tabs, tabs.CurrentIndex);
+    private static OpenItem ItemOn(PillTabs tabs, int playerId = 0, int encounterId = 0, EncounterEvent? openEvent = null, long sessionStarted = 0, bool isFarm = false) =>
+        new(playerId, encounterId, openEvent, sessionStarted, tabs, tabs.CurrentIndex, isFarm);
 
     public void RestoreOpenItem(MainListMode mode)
     {
@@ -449,6 +477,8 @@ public class MainPresenter : IMainPresenter
             OpenSession(item.SessionStarted);
         else if (item.Event is { } encounterEvent && PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
             OpenEvent(encounterEvent);
+        else if (item.IsFarm && FarmParties.Find(item.EncounterId) is { } farm)
+            OpenFarm(farm);
         else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
             OpenEncounter(item.EncounterId);
         else if (item.PlayerId != 0 && ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
@@ -467,6 +497,13 @@ public class MainPresenter : IMainPresenter
     private bool IsEncounterFromPlayer;
     private bool IsEncounterFromSession;
     private PlayerListFilter FilterBeforeListing = PlayerListFilter.AllPlayers;
+
+    private sealed record PlayerListState(PlayerListFilter Filter, string SearchInput);
+
+    private static readonly PlayerListState EveryPlayer = new(PlayerListFilter.AllPlayers, string.Empty);
+    private PlayerListState ListLeftByPlayer = EveryPlayer;
+
+    private void RememberPlayerList() => ListLeftByPlayer = new PlayerListState(Config.PlayerListFilter, Config.SearchInput);
 
     public void SelectPlayer(Player player)
     {
@@ -491,7 +528,7 @@ public class MainPresenter : IMainPresenter
     private static MainListMode ListModeFor(bool isYourCharacter) =>
         isYourCharacter ? MainListMode.Characters : MainListMode.Players;
 
-    private bool SetListMode(MainListMode mode)
+    private bool SetListMode(MainListMode mode, PlayerListState? playerList = null)
     {
         if (Config.MainListMode == mode)
             return false;
@@ -499,17 +536,19 @@ public class MainPresenter : IMainPresenter
         RememberOpenItem();
         Config.MainListMode = mode;
         if (mode == MainListMode.Players)
-            ShowPlayerListFilter(PlayerListFilter.AllPlayers);
+            ShowPlayerList(playerList ?? EveryPlayer);
         else
             SaveConfigAndClearCache();
 
         return true;
     }
 
-    private void ShowPlayerListFilter(PlayerListFilter listFilter)
+    private void ShowPlayerListFilter(PlayerListFilter listFilter) => ShowPlayerList(new PlayerListState(listFilter, string.Empty));
+
+    private void ShowPlayerList(PlayerListState playerList)
     {
-        Config.PlayerListFilter = listFilter;
-        Config.SearchInput = string.Empty;
+        Config.PlayerListFilter = playerList.Filter;
+        Config.SearchInput = playerList.SearchInput;
         ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
         ServiceContext.PlayerCacheService.Resort();
         SaveConfigAndClearCache();
