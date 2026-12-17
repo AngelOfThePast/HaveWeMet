@@ -1,5 +1,4 @@
 ﻿using System;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -7,6 +6,7 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
+using HaveWeMet.Data;
 using HaveWeMet.Domain;
 using HaveWeMet.Resource;
 using HaveWeMet.Windows.Components;
@@ -54,6 +54,18 @@ public class PlayerSummaryComponent : ViewComponent
         }
 
         DrawClassBreakdown(player);
+        if (!player.IsYourCharacter)
+            RecentHistory.Draw(player, OpenMeeting);
+    }
+
+    private void OpenMeeting(PlayerEncounterView meeting)
+    {
+        if (meeting.Raid is { } raid)
+            Presenter.OpenEventFromPlayer(raid);
+        else if (meeting.Farm is { } farm)
+            Presenter.OpenFarmFromPlayer(farm);
+        else
+            Presenter.OpenEncounterFromPlayer(meeting.EncounterId);
     }
 
     private static void DrawCharacterSummary(PlayerView player)
@@ -177,7 +189,7 @@ public class PlayerSummaryComponent : ViewComponent
     private static void DrawClassBreakdown(PlayerView player)
     {
         ClassBreakdown.Draw(player.Encounters
-            .Where(encounter => !encounter.IsHuntTrain && !DutyCategories.IsFieldOpVisit(encounter.TerritoryTypeId))
+            .Where(encounter => encounter.LocationType != LocationType.Overworld && !DutyCategories.IsFieldOpVisit(encounter.TerritoryTypeId))
             .Concat(player.FieldOpRaids)
             .SelectMany(encounter => encounter.AllJobIds)
             .Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));

@@ -35,6 +35,11 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
    - ShB A ranks, ShB S ranks
    - EW A ranks, EW S ranks
    - DT S ranks
+7. **Import ACT combat logs.** Fill in runs from before HWM, or from before it tracked something, using the logs of anyone who already has ACT. Worked by hand on our own data on 2026-12-16: deaths, wipes and clears matched HWM exactly on 19 UCoB runs, and the furthest pull on 17.
+   - **Fill in runs HWM already has:** only blanks (deaths, wipes, clears, furthest pull), never over what HWM recorded, after a backup.
+   - **Rebuild runs from before HWM was installed:** not tried yet. Work out whether the logs say enough about who was there (name, world, job), and how those players link up with ones met later, since the logs have no content IDs.
+   - **What the logs have:** zone changes (01), players and enemies (03), deaths (25), wipes and clears (33), targetable changes (34), HP (24, 37) and in combat (260, which comes from OverlayPlugin, so plain ACT logs may lack it). They have no Party Finder messages.
+   - **To decide:** where the button lives, how to find the log folder (including IINACT and FFLogs archives), and how to read logs over 1 GB without slowing the game.
 
 ## Before Release
 
@@ -50,6 +55,7 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
 ## Stretch Goals
 
 - **Automatic tags.** Tags handed out by settings and thresholds (seen often, cleared together and so on), so the data is useful without anyone changing settings. Completion Tags already hands out tags on a completion; what's left is threshold tags and ones that work without any setup.
+- **Backfill from FFLogs.** Fill in blanks on old raid runs (deaths, wipes, clears, furthest pull) from uploaded logs, including ones other party members uploaded. Not tested. Off by default, since it sends your character name and world to FFLogs, and each person needs their own free API key. Shares the "only fill in blanks" step with the ACT import (item 7).
 
 ## Needs Testing
 

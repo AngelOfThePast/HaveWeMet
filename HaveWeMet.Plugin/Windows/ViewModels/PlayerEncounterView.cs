@@ -27,6 +27,8 @@ public class PlayerEncounterView
 
     public IReadOnlyList<uint> JobIds { get; init; } = [];
 
+    public IReadOnlyList<uint> YourJobIds { get; init; } = [];
+
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
 
     public IReadOnlyList<uint> MarkerIds { get; set; } = [];
@@ -34,6 +36,10 @@ public class PlayerEncounterView
     public int? FloorReached { get; init; }
 
     public EncounterEvent? Raid { get; init; }
+
+    public FarmParty? Farm { get; init; }
+
+    public int FarmRunCount { get; init; }
 
     public PvpMatchResult? Pvp { get; init; }
 

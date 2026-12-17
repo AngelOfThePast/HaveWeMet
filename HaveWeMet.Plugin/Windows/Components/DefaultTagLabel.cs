@@ -97,7 +97,9 @@ public static class DefaultTagLabel
     public static float JobsWidth(IReadOnlyList<uint> jobIds) =>
         jobIds.Sum(JobWidth) + (ImGui.GetStyle().ItemSpacing.X * Math.Max(jobIds.Count - 1, 0));
 
-    public static float DutyWidth(uint territoryId, string fallbackName) => Width(VisibleTag(TagType.Duty, territoryId), fallbackName);
+    public static float DutyWidth(uint territoryId, string fallbackName) => DeepDungeonSets.RunName(territoryId) is { } runName
+        ? LabelledWidth(VisibleTag(TagType.Duty, territoryId), runName)
+        : Width(VisibleTag(TagType.Duty, territoryId), fallbackName);
 
     public static void Area(uint territoryId, string label) => Draw(VisibleTag(TagType.Area, territoryId), label, label);
 
@@ -221,15 +223,20 @@ public static class DefaultTagLabel
     {
         var heading = label ?? fallbackName;
         var width = tag == null ? PanelText.HeadingWidth(heading) : TagPill.Width(tag, PillSize.Heading, label);
-        var left = ImGui.GetCursorPosX();
-        var centered = left + Math.Max(0f, (ScrollCanvas.VisibleWidth() - left - width) / 2f);
-        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(centered, width));
-        ScrollCanvas.RequireFrom(left, width);
+        CenterHeading(width);
 
         if (tag == null)
             PanelText.Heading(heading);
         else
             TagPill.DrawStatic(tag, PillSize.Heading, label);
+    }
+
+    public static void CenterHeading(float width)
+    {
+        var left = ImGui.GetCursorPosX();
+        var centered = left + Math.Max(0f, (ScrollCanvas.VisibleWidth() - left - width) / 2f);
+        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(centered, width));
+        ScrollCanvas.RequireFrom(left, width);
     }
 
     public static bool Row(string id, bool isSelected = false)

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using HaveWeMet.Domain;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Config.Components;
 using HaveWeMet.Windows.ViewModels;
@@ -34,6 +35,11 @@ public interface IMainPresenter
     void RestoreListFilter();
     void OpenPlayerFromEncounter(Player player);
     void OpenEncounter(int encounterId);
+    void OpenFarm(FarmParty farm);
+    void OpenFarmFromPlayer(FarmParty farm);
+    void ShowFarmInPlace(FarmParty farm);
+    void ShowEncounterInPlace(int encounterId);
+    bool IsFarmOpen { get; }
     void CloseEncounter();
     void RefreshSelectedPlayer(int playerId);
     void RememberOpenItem();
