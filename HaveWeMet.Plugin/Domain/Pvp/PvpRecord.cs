@@ -132,5 +132,5 @@ public static class PvpRecord
             ? (wholeMinutes * SecondsPerMinute) + wholeSeconds
             : 0;
 
-    public static string WithoutGlyphs(string text) => new(text.Where(character => character is < FirstGlyph or > LastGlyph).ToArray());
+    public static string WithoutGlyphs(string text) => new string(text.Where(character => character is < FirstGlyph or > LastGlyph).ToArray()).Trim();
 }

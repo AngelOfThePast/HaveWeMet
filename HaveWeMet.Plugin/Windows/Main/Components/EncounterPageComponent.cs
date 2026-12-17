@@ -136,8 +136,8 @@ public class EncounterPageComponent
     private const string StatNumberFormat = "N0";
     private static readonly Vector4 WinnerColor = new(0.95f, 0.78f, 0.25f, 1f);
     private static readonly Vector4 DrawLabelColor = new(1f, 1f, 1f, 1f);
-    private static readonly Vector4 YourTeamColor = new(0.25f, 0.45f, 0.95f, 1f);
-    private static readonly Vector4 EnemyTeamColor = new(0.85f, 0.2f, 0.2f, 1f);
+    private static readonly Vector4 BlueTeamColor = new(0.25f, 0.45f, 0.95f, 1f);
+    private static readonly Vector4 RedTeamColor = new(0.85f, 0.2f, 0.2f, 1f);
     private static readonly Vector4 LeftBeforeResultsColor = new(0.9f, 0.15f, 0.15f, 1f);
     private static readonly Vector4 YourTeamTint = new(0.6f, 0.75f, 1f, 1f);
     private static readonly Vector4 EnemyTeamTint = new(1f, 0.6f, 0.6f, 1f);
@@ -1282,10 +1282,12 @@ public class EncounterPageComponent
             DrawCentered(WinnerLabel, WinnerColor, center, rowTop - titleHeight);
 
         using (Plugin.Fonts.Banner.Push())
-            DrawCentered(BannerResultText(mode, winner), winner == YourTeam ? YourTeamColor : EnemyTeamColor, center, rowTop);
+            DrawCentered(BannerResultText(mode, winner), IsBlue(mode, winner) ? BlueTeamColor : RedTeamColor, center, rowTop);
 
         ImGui.SetCursorPosY(below);
     }
+
+    private bool IsBlue(PvpMode mode, int team) => mode == PvpMode.RivalWings ? team == PvpTeams.Falcons : team == YourTeam;
 
     private static bool StacksDraw(PvpMode mode) => mode == PvpMode.CrystallineConflict;
 
