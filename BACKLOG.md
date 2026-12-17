@@ -5,7 +5,7 @@ Everything left to build, roughly in priority order. Items leave once they're do
 Release comes once treasure dungeons (and, if it's ready in time, overworld tracking) are tracked: tracking has to be in place before launch, while display features can follow.
 
 1. **Treasure dungeons.** No completions for now. They have their own things worth tracking, but not their own tab; what exactly is still to be decided.
-2. **Rival Wings checks.** Damage to PCs vs Other is assumed from the label order; confirm it against a results screen. A draw is saved as winner 0; check it if one happens.
+2. **Rival Wings draws.** A draw is saved as winner 0; check it if one happens.
 3. **Overworld tracking.**
    - **S ranks inside trains:** an S rank can be a mark on a hunt train, but a train is never part of an S rank. Today an S rank killed during a train only gets its own S rank event and isn't on the train's route. Work out how the two link after riding a train.
    - **Trains survive a plugin reload:** resume a train within its 8 minute quiet window instead of saving it early.
@@ -81,7 +81,7 @@ Release comes once treasure dungeons (and, if it's ready in time, overworld trac
 - **Field op raid clears:** the Forked Tower (final boss death, or a tomestone or obol reward) should mark the raid cleared on its own. Castrum Lacus Litore and the Baldesion Arsenal already did live; the Dalriada uses the same mettle and boss signals.
 - **Markers:** a right click on a player in a run has Assign Marker with The G.O.A.T., Star Player, Callout King or Queen (by their character's gender) and Toxic. Star Player takes the color of the last class they played in that run, and its hover text names the role (Tank, Healer, Melee, Caster, Phys Ranged). The G.O.A.T. shows on every run of that duty with them, new ones too, and removing it on any run removes it from all of them. A player's duty page lists markers in their own column, with Total Markers in the top right, as medals do in PvP.
 - **Soup marker:** marking support worked live both ways (support joining your run, and joining as support yourself). Still to check: right-clicking a player on the raid page should let you add or remove it.
-- **Rival Wings:** one match saved live (1685, backfilled from the probe log); save another live, then remove the PvP probe.
+- **Rival Wings:** play one more match. It should save everyone's stats, medals and your team on its own, with no one wrongly marked as leaving early (match 2543 saved nothing because of the alliance letter in front of names, and was filled in from the probe log). Then remove the PvP probe.
 - **Forked Tower: Blood and Magic (Extreme):** read the Resurrection Restricted ID from the temporary Raid Probe log, then remove `RaidStatusProbe.cs`.
 - **Deep dungeon completions:** only the final floor set (such as 191-200) counts as a completion. Earlier sets should show in the encounter list without the completed color and stay out of the Completed filter, and the run should only show as completed after the final set.
 - **Field op raids in the encounter list:** confirmed for the Bozja raids, the Baldesion Arsenal and the Forked Tower: Magic; check the Forked Tower: Blood opens straight to its raid too.

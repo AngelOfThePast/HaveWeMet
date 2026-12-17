@@ -7,6 +7,7 @@ namespace HaveWeMet.Domain;
 public static class PvpTeams
 {
     public const int ProgressScale = 10;
+    public const int Falcons = 1;
 
     private const uint FirstGrandCompanyIcon = 60567;
     private const int FirstTeam = 1;
