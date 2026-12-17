@@ -275,6 +275,20 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public bool SetBrawlerScore(int id, int score)
+    {
+        try
+        {
+            Connection.Execute("UPDATE player_encounters SET misc_int_3 = @score WHERE id = @id", new { id, score });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to set the Keybound Brawler score on player encounter {id}.");
+            return false;
+        }
+    }
+
     public bool SetTier(int id, int tier, int rank)
     {
         try

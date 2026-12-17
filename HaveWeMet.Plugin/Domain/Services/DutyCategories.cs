@@ -10,6 +10,7 @@ namespace HaveWeMet.Domain;
 
 public static class DutyCategories
 {
+    private const uint KeyboundBrawlerId = 1359;
     private const uint DungeonsType = 2;
     private const uint GuildhestsType = 3;
     private const uint TrialsType = 4;
@@ -127,6 +128,10 @@ public static class DutyCategories
 
     public static bool HasDeaths(DutyCategory category) =>
         category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
+
+    public static bool IsKeyboundBrawler(uint territoryId) => territoryId == KeyboundBrawlerId;
+
+    public static bool HasClears(uint territoryId) => IsKeyboundBrawler(territoryId) || HasClears(Of(territoryId));
 
     public static bool HasClears(DutyCategory category) =>
         category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing or DutyCategory.Diadem or DutyCategory.FieldOperation

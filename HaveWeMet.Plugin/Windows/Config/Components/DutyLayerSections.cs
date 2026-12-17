@@ -166,9 +166,9 @@ public class DutyLayerSections
         DutySettings.TypeLayer(type),
         DutyCategories.Name(type),
         GroupSource.DutyDefault(duty.TerritoryId),
-        DutyCategories.HasClears(type) && duty.LocationType != LocationType.HighEndContent,
+        DutyCategories.HasClears(duty.TerritoryId) && duty.LocationType != LocationType.HighEndContent,
         DutyCategories.HasDeaths(type),
-        DutyCategories.HasClears(type),
+        DutyCategories.HasClears(duty.TerritoryId),
         () => ServiceContext.ConfigService.GetConfig().DutySettings.Remove(duty.TerritoryId));
 
     private static DutySettingsLayer EditLayer<TKey>(Dictionary<TKey, DutySettingsLayer> layers, TKey key) where TKey : notnull

@@ -77,7 +77,7 @@ public static class DutySettings
             return FromLocation(Config.Overworld, LocationType.Overworld);
 
         var settings = ForDuty(location.TerritoryId);
-        var showClears = DutyCategories.HasClears(DutyCategories.Of(location.TerritoryId)) && (IsHighEnd(location.TerritoryId) || settings.ShowClears);
+        var showClears = DutyCategories.HasClears(location.TerritoryId) && (IsHighEnd(location.TerritoryId) || settings.ShowClears);
         return settings with { ShowClears = showClears };
     }
 
