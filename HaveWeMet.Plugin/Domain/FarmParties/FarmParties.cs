@@ -6,6 +6,8 @@ using HaveWeMet.Infrastructure;
 
 namespace HaveWeMet.Domain;
 
+public readonly record struct RepeatMeetings(int PlayerId, uint TerritoryId, int Count);
+
 public static class FarmParties
 {
     private const long CacheMs = 10000;
@@ -13,11 +15,31 @@ public static class FarmParties
     private const int FewestRuns = 2;
     private const char PlayerSeparator = ',';
 
-    private static readonly ExpiringValue<Dictionary<int, FarmParty>> FarmsByRun = new(ReadFarms, CacheMs);
+    private static readonly ExpiringValue<FarmIndex> Index = new(ReadIndex, CacheMs);
+
+    private sealed record FarmIndex(Dictionary<int, FarmParty> ByRun, List<RepeatMeetings> Repeats, Dictionary<int, int> RepeatsByPlayer);
 
     private readonly record struct GroupKey(long TerritoryId, long LeaderId, string Party);
 
-    public static FarmParty? Find(int encounterId) => FarmsByRun.Get().GetValueOrDefault(encounterId);
+    public static FarmParty? Find(int encounterId) => Index.Get().ByRun.GetValueOrDefault(encounterId);
+
+    public static int MeetingId(int encounterId) => Find(encounterId)?.Id ?? encounterId;
+
+    public static int RepeatsWith(int playerId) => Index.Get().RepeatsByPlayer.GetValueOrDefault(playerId);
+
+    public static IReadOnlyList<RepeatMeetings> AllRepeats => Index.Get().Repeats;
+
+    private static FarmIndex ReadIndex()
+    {
+        var farmsByRun = ReadFarms();
+        var repeats = RepositoryContext.PlayerEncounterRepository.GetPlayersInRuns(farmsByRun.Keys.ToList())
+            .GroupBy(entry => (entry.PlayerId, Farm: farmsByRun[entry.EncounterId]))
+            .Select(runs => new RepeatMeetings(runs.Key.PlayerId, runs.Key.Farm.TerritoryId, runs.Count() - 1))
+            .Where(repeat => repeat.Count > 0)
+            .ToList();
+        var repeatsByPlayer = repeats.GroupBy(repeat => repeat.PlayerId).ToDictionary(group => group.Key, group => group.Sum(repeat => repeat.Count));
+        return new FarmIndex(farmsByRun, repeats, repeatsByPlayer);
+    }
 
     private static Dictionary<int, FarmParty> ReadFarms() =>
         RepositoryContext.EncounterRepository.GetFarmRunRows()
@@ -63,7 +85,7 @@ public static class FarmParties
 
     private static GroupKey? SamePartyKey(FarmRunRow duty)
     {
-        if (duty.party.Length == 0 || HasOwnGrouping((uint)duty.territory_type_id))
+        if (HasOwnGrouping((uint)duty.territory_type_id))
             return null;
 
         var party = string.Join(PlayerSeparator, duty.party.Split(PlayerSeparator).Order());

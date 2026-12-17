@@ -73,6 +73,8 @@ public class PlayerDutyComponent : ViewComponent
     private static readonly TagType RaidTagType = FieldOpEvents.TagTypeOf(EncounterEventType.FieldOpRaid)!.Value;
 
     private readonly IMainPresenter Presenter;
+    private const string GroupHeading = "Group";
+
     private readonly LocationType DutyType;
     private readonly string IdPrefix;
     private readonly ConfirmPrompt DeletePrompt;
@@ -180,7 +182,7 @@ public class PlayerDutyComponent : ViewComponent
         var first = group.First();
         var name = group.Key.HuntName ?? (group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName);
         var category = group.Key.IsHuntTrain ? DutyCategory.HuntTrain : first.LocationType == LocationType.Overworld ? DutyCategory.ZoneVisit : group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
-        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, group.Count(), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain);
+        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, ClassBreakdown.MeetingCount(group), group.Count(encounter => encounter.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain);
     }
 
     private void CloseDuty()
@@ -393,7 +395,7 @@ public class PlayerDutyComponent : ViewComponent
 
         if (OpenedPvpSettings is not { ShowKda: true })
         {
-            ClassBreakdown.Draw(encounters.SelectMany(encounter => encounter.AllJobIds));
+            ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(encounters));
             return;
         }
 
@@ -434,9 +436,10 @@ public class PlayerDutyComponent : ViewComponent
         TextColumn<ClassRow>(AverageKdaLabel, row => row.AverageKda),
     ];
 
-    private void DrawEncounters(PlayerView player, List<PlayerEncounterView> encounters)
+    private void DrawEncounters(PlayerView player, List<PlayerEncounterView> runs)
     {
-        var layout = LayOut(OpenedRowColumns(), encounters);
+        var encounters = Meetings.Of(runs).ToList();
+        var layout = LayOut(OpenedRowColumns(encounters.Any(encounter => encounter.Farm != null)), encounters);
         if (ShowsMedals || encounters.Any(HasVisibleMarkers))
             layout = layout with { MarkersX = MarkersX(layout, encounters) };
 
@@ -548,7 +551,7 @@ public class PlayerDutyComponent : ViewComponent
             return;
         }
 
-        PanelText.LabelValue(SeenHeading, encounters.Count.ToString());
+        PanelText.LabelValue(SeenHeading, ClassBreakdown.MeetingCount(encounters).ToString());
 
         if (OpenedDutyShowsClears)
             PanelText.LabelValue(PanelLabels.DutyCompletions, encounters.Count(encounter => encounter.Cleared).ToString());
@@ -623,7 +626,21 @@ public class PlayerDutyComponent : ViewComponent
     private static RowColumn<PlayerEncounterView> MapColumn() =>
         new(MapHeading, encounter => DefaultTagLabel.MapWidth(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), encounter => DefaultTagLabel.Map(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), HoldsPills: true);
 
-    private List<RowColumn<PlayerEncounterView>> OpenedRowColumns()
+    private static RowColumn<PlayerEncounterView> GroupColumn() =>
+        new(GroupHeading, GroupWidth, DrawGroup, HoldsPills: true);
+
+    private static float GroupWidth(PlayerEncounterView encounter) =>
+        encounter.Farm is { } farm ? FarmPartyLabel.NameWidth(farm, encounter.FarmRunCount) : 0f;
+
+    private static void DrawGroup(PlayerEncounterView encounter)
+    {
+        if (encounter.Farm is { } farm)
+            FarmPartyLabel.NamePill(farm, encounter.FarmRunCount);
+        else
+            DefaultTagLabel.Text(string.Empty);
+    }
+
+    private List<RowColumn<PlayerEncounterView>> OpenedRowColumns(bool showsGroups)
     {
         var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(PanelLabels.Date, encounter => EncounterFormat.LocalTime(encounter.CreatedAt)) };
         if (OpenedDuty is { IsHuntTrain: true })
@@ -641,6 +658,9 @@ public class PlayerDutyComponent : ViewComponent
         columns.Add(TextColumn<PlayerEncounterView>(PanelLabels.TimeAgo, encounter => encounter.CreatedAt.ToTimeSpan()));
         if (OpenedDuty is not { IsHuntTrain: true })
             columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, encounter => encounter.Duration));
+        if (showsGroups)
+            columns.Add(GroupColumn());
+
         return columns;
     }
 
@@ -651,7 +671,7 @@ public class PlayerDutyComponent : ViewComponent
         foreach (var encounter in encounters)
         {
             DrawEncounterRow(encounter, layout);
-            if (encounter.Raid == null)
+            if (encounter.Raid == null && encounter.Farm == null)
                 DrawEncounterMenu(player, encounter, encounter.EncounterId == inProgressEncounterId);
         }
     }
@@ -664,7 +684,7 @@ public class PlayerDutyComponent : ViewComponent
         if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
             OpenRow(encounter);
 
-        if (encounter.Raid == null)
+        if (encounter.Raid == null && encounter.Farm == null)
             GlassMenu.OpenOnRightClick(MenuId(encounter));
 
         DrawCells(layout, encounter, left);
@@ -695,6 +715,8 @@ public class PlayerDutyComponent : ViewComponent
     {
         if (encounter.Raid is { } raid)
             Presenter.OpenEventFromPlayer(raid);
+        else if (encounter.Farm is { } farm)
+            Presenter.OpenFarmFromPlayer(farm);
         else
             Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
     }

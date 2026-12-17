@@ -37,6 +37,8 @@ public class PlayerEncounterView
 
     public EncounterEvent? Raid { get; init; }
 
+    public int MeetingId { get; init; }
+
     public FarmParty? Farm { get; init; }
 
     public int FarmRunCount { get; init; }

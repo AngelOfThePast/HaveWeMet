@@ -313,6 +313,25 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public List<(int EncounterId, int PlayerId)> GetPlayersInRuns(List<int> encounterIds)
+    {
+        if (encounterIds.Count == 0)
+            return [];
+
+        try
+        {
+            const string sql = "SELECT DISTINCT encounter_id AS EncounterId, player_id AS PlayerId FROM player_encounters WHERE encounter_id IN @encounterIds";
+            return Connection.Query<RunPlayerRow>(sql, new { encounterIds })
+                .Select(row => (row.EncounterId, row.PlayerId))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to get the players in runs.");
+            return [];
+        }
+    }
+
     public List<(int PlayerId, List<uint> MarkerIds)> GetAllMarkers()
     {
         try
@@ -393,6 +412,13 @@ public class PlayerEncounterRepository : BaseRepository
         public int HuntTrain { get; set; }
 
         public string MarkerIds { get; set; } = string.Empty;
+    }
+
+    private sealed class RunPlayerRow
+    {
+        public int EncounterId { get; set; }
+
+        public int PlayerId { get; set; }
     }
 
     private sealed class MarkerRow

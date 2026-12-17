@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
+using HaveWeMet.Windows.ViewModels;
 
 namespace HaveWeMet.Windows.Components;
 
@@ -12,6 +13,12 @@ public static class ClassBreakdown
     private sealed record JobCount(uint JobId, int Count);
 
     private sealed record RoleColumn(JobRole Role, List<JobCount> Entries);
+
+    public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters) =>
+        encounters.Select(encounter => encounter.MeetingId).Distinct().Count();
+
+    public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters) =>
+        encounters.GroupBy(encounter => encounter.MeetingId).SelectMany(runs => runs.SelectMany(run => run.AllJobIds).Distinct());
 
     public static void Draw(IEnumerable<uint> classJobIds)
     {

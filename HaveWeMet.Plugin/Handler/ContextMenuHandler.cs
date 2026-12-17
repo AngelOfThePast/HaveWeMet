@@ -57,7 +57,7 @@ public static class ContextMenuHandler
         if (player == null || !TimesSeen.HasMet(player))
             return string.Format(NotMetFormat, Language.OpenHaveWeMet);
 
-        return player.SeenCount switch
+        return TimesSeen.Meetings(player) switch
         {
             0 => Language.OpenHaveWeMet,
             1 => string.Format(MetOnceFormat, Language.OpenHaveWeMet),

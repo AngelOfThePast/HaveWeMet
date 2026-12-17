@@ -62,6 +62,6 @@ public static class PlayerListHiding
                 return true;
         }
 
-        return wasSeen ? countTowardDefault >= defaultMinimum : defaultMinimum <= NoMinimum || player.SeenCount >= defaultMinimum;
+        return wasSeen ? countTowardDefault >= defaultMinimum : defaultMinimum <= NoMinimum || TimesSeen.Meetings(player) >= defaultMinimum;
     }
 }

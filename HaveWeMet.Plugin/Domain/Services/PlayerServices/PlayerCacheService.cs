@@ -340,7 +340,7 @@ public class PlayerCacheService
 
     public List<Player> GetMostSeenPlayers(int start, int count, string name, SearchType searchType) =>
         GetPlayers(MatchesListSearch(name, searchType))
-            .OrderByDescending(player => player.SeenCount)
+            .OrderByDescending(TimesSeen.Meetings)
             .ThenByDescending(player => player.LastSeen)
             .Skip(start)
             .Take(count)
@@ -452,6 +452,13 @@ public class PlayerCacheService
             var category = DutyCategories.Of((uint)row.territory_type_id);
             if (category != DutyCategory.Other)
                 AddPlayerCount(playerCounts, row.player_id, category, (int)row.encounter_count);
+        }
+
+        foreach (var repeat in FarmParties.AllRepeats)
+        {
+            var category = DutyCategories.Of(repeat.TerritoryId);
+            if (category != DutyCategory.Other)
+                AddPlayerCount(playerCounts, repeat.PlayerId, category, -repeat.Count);
         }
 
         foreach (var (playerId, count) in PlayerEncounterService.GetHuntPlayerCounts())
