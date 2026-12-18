@@ -19,7 +19,7 @@ public static class HuntRoute
         Gate,
     }
 
-    private readonly record struct Stop(uint TerritoryId, Vector2 Position, long At, StopKind Kind);
+    private readonly record struct Stop(uint TerritoryId, Vector2 Position, long At, StopKind Kind, Vector2? Entrance = null);
 
     public static List<RouteLeg> Legs(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals)
     {
@@ -49,9 +49,12 @@ public static class HuntRoute
 
     private static List<Stop> Stops(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals) =>
         marks.Select(mark => new Stop(mark.TerritoryId, new Vector2(mark.X, mark.Z), mark.Started, StopKind.Mark))
-            .Concat(arrivals.Select(arrival => new Stop(arrival.TerritoryId, new Vector2(arrival.X, arrival.Z), arrival.Landed, arrival.ByGate ? StopKind.Gate : StopKind.Teleport)))
+            .Concat(arrivals.Select(arrival => new Stop(arrival.TerritoryId, new Vector2(arrival.X, arrival.Z), arrival.Landed, arrival.ByGate ? StopKind.Gate : StopKind.Teleport, EntranceOf(arrival))))
             .OrderBy(stop => stop.At)
             .ToList();
+
+    private static Vector2? EntranceOf(HuntTeleport arrival) =>
+        arrival is { ByGate: true, FromX: { } x, FromZ: { } z } ? new Vector2(x, z) : null;
 
     private static Vector2? WayOut(Stop from) =>
         from.Kind == StopKind.Teleport ? Aetherytes.WayOut(from.TerritoryId, from.Position) : null;
@@ -61,10 +64,10 @@ public static class HuntRoute
         if (to.Kind == StopKind.Teleport)
             return null;
         if (from.TerritoryId == to.TerritoryId)
-            return new RouteLeg(from.TerritoryId, from.Position, to.Position, Via: WayOut(from));
+            return new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? to.Position, to.Entrance == null ? null : to.TerritoryId, WayOut(from));
 
         return to.Kind == StopKind.Gate && Aetherytes.GateTo(from.TerritoryId, to.TerritoryId, from.Position) is { } gate
-            ? new RouteLeg(from.TerritoryId, from.Position, gate, to.TerritoryId, WayOut(from))
+            ? new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? gate, to.TerritoryId, WayOut(from))
             : null;
     }
 }

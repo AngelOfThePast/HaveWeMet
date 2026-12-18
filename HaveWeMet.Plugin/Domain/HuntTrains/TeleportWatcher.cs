@@ -4,7 +4,7 @@ using Dalamud.Game.ClientState.Conditions;
 
 namespace HaveWeMet.Domain;
 
-public sealed record TeleportLanding(uint TerritoryId, Vector3 Position, bool ByGate);
+public sealed record TeleportLanding(uint TerritoryId, Vector3 Position, bool ByGate, Vector3? Entrance = null);
 
 public static class TeleportWatcher
 {
@@ -16,6 +16,7 @@ public static class TeleportWatcher
     private static bool IsTeleporting;
     private static uint LastTerritoryId;
     private static bool WasLoading;
+    private static Vector3? LastPosition;
 
     public static TeleportLanding? Read()
     {
@@ -37,8 +38,10 @@ public static class TeleportWatcher
         LastTerritoryId = territoryId;
         var hasMoved = hasChangedZones || WasLoading;
         WasLoading = false;
+        var entrance = LastPosition;
+        LastPosition = you.Position;
         if (!IsTeleporting)
-            return hasMoved && Aetherytes.IsAtGate(territoryId, you.Position.X, you.Position.Z) ? new TeleportLanding(territoryId, you.Position, true) : null;
+            return hasMoved && Aetherytes.IsAtGate(territoryId, you.Position.X, you.Position.Z) ? new TeleportLanding(territoryId, you.Position, true, entrance) : null;
 
         IsTeleporting = false;
         LastCastAt = 0;

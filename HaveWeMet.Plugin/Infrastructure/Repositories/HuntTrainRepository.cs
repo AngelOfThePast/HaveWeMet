@@ -30,8 +30,10 @@ public class HuntTrainRepository : BaseRepository
         public double Z { get; init; }
         public long Landed { get; init; }
         public long ByGate { get; init; }
+        public double? FromX { get; init; }
+        public double? FromZ { get; init; }
 
-        public HuntTeleport ToTeleport() => new((uint)TerritoryId, (float)X, (float)Z, Landed, ByGate != 0);
+        public HuntTeleport ToTeleport() => new((uint)TerritoryId, (float)X, (float)Z, Landed, ByGate != 0, (float?)FromX, (float?)FromZ);
     }
 
     private const int MaxIdsPerQuery = 500;
@@ -77,7 +79,7 @@ public class HuntTrainRepository : BaseRepository
     {
         try
         {
-            const string sql = "SELECT territory_type_id AS TerritoryId, x AS X, z AS Z, landed AS Landed, by_gate AS ByGate FROM hunt_train_teleports WHERE encounter_id = @encounter_id ORDER BY landed";
+            const string sql = "SELECT territory_type_id AS TerritoryId, x AS X, z AS Z, landed AS Landed, by_gate AS ByGate, from_x AS FromX, from_z AS FromZ FROM hunt_train_teleports WHERE encounter_id = @encounter_id ORDER BY landed";
             return Connection.Query<TeleportRow>(sql, new { encounter_id = encounterId }).Select(row => row.ToTeleport()).ToList();
         }
         catch (Exception ex)
@@ -157,7 +159,7 @@ public class HuntTrainRepository : BaseRepository
 
     private void InsertTeleports(int encounterId, IEnumerable<HuntTeleport> teleports, IDbTransaction transaction)
     {
-        const string sql = "INSERT INTO hunt_train_teleports (encounter_id, territory_type_id, x, z, landed, by_gate) VALUES (@encounter_id, @territory_type_id, @x, @z, @landed, @by_gate)";
+        const string sql = "INSERT INTO hunt_train_teleports (encounter_id, territory_type_id, x, z, landed, by_gate, from_x, from_z) VALUES (@encounter_id, @territory_type_id, @x, @z, @landed, @by_gate, @from_x, @from_z)";
         Connection.Execute(sql, teleports.Select(teleport => new
         {
             encounter_id = encounterId,
@@ -166,6 +168,8 @@ public class HuntTrainRepository : BaseRepository
             z = teleport.Z,
             landed = teleport.Landed,
             by_gate = teleport.ByGate ? 1 : 0,
+            from_x = teleport.FromX,
+            from_z = teleport.FromZ,
         }), transaction);
     }
 

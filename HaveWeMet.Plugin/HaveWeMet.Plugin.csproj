@@ -1,5 +1,6 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 	<PropertyGroup>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<Title>HaveWeMet.Plugin</Title>
 		<Authors>AngelOfThePast</Authors>
