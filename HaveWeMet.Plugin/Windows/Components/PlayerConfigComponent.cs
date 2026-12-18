@@ -81,7 +81,6 @@ public static class PlayerConfigComponent
         if (!display_only)
         {
             pills.Add(new(Language.Nameplate, () => DrawTabContent("Nameplate", () => DrawNameplateTab(player_config_set), footer)));
-            pills.Add(new(Language.Alerts, () => DrawTabContent("Alerts", () => DrawAlertsTab(player_config_set), footer)));
         }
 
         if (extra_tab is { } extra)
@@ -243,82 +242,30 @@ public static class PlayerConfigComponent
 
     private static void DrawNameplateTab(PlayerConfigSet player_config_set)
     {
-        using (SettingsSection.Begin(Language.NameplateColors))
-        {
-            DrawNameplateColorRows(player_config_set);
-        }
-
-        using (SettingsSection.Begin(Language.NameplateTitle))
-        {
-            DrawNameplateTitleRows(player_config_set);
-        }
-
-        using (SettingsSection.Begin(Language.NameplateConditions))
-        {
-            DrawNameplateConditionRows(player_config_set);
-        }
-    }
-
-    private static void DrawNameplateColorRows(PlayerConfigSet player_config_set)
-    {
-        DrawCheckbox(Language.NameplateUseColor, player_config_set, pc => pc.NameplateUseColor,
-                     ref player_config_set.CurrentPlayerConfig.NameplateUseColor,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
-        DrawCheckbox(Language.NameplateUseColorIfDead, player_config_set, pc => pc.NameplateUseColorIfDead,
-                     ref player_config_set.CurrentPlayerConfig.NameplateUseColorIfDead,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
-
-        if (!player_config_set.CurrentPlayerConfig.NameplateUseColor.Value)
-        {
-            return;
-        }
-
-        DrawColorPicker(Language.NameplateColor, player_config_set, pc => pc.NameplateColor,
-                        ref player_config_set.CurrentPlayerConfig.NameplateColor,
-                        ref player_config_set.CurrentPlayerConfig.IsChanged);
-    }
-
-    private static void DrawNameplateTitleRows(PlayerConfigSet player_config_set)
-    {
-        DrawCombo(Language.NameplateTitle, player_config_set, pc => pc.NameplateTitleType,
-                  ref player_config_set.CurrentPlayerConfig.NameplateTitleType,
-                  ref player_config_set.CurrentPlayerConfig.IsChanged);
-        if (player_config_set.CurrentPlayerConfig.NameplateTitleType.Value != NameplateTitleType.CustomTitle)
-        {
-            return;
-        }
-
-        DrawTextConfig(Language.CustomTitle, player_config_set, pc => pc.NameplateCustomTitle,
-                       ref player_config_set.CurrentPlayerConfig.NameplateCustomTitle,
-                       ref player_config_set.CurrentPlayerConfig.IsChanged);
-    }
-
-    private static void DrawNameplateConditionRows(PlayerConfigSet player_config_set)
-    {
-        DrawCheckbox(Language.ShowInOverworld, player_config_set, pc => pc.NameplateShowInOverworld,
-                     ref player_config_set.CurrentPlayerConfig.NameplateShowInOverworld,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
-        DrawCheckbox(Language.ShowInContent, player_config_set, pc => pc.NameplateShowInContent,
-                     ref player_config_set.CurrentPlayerConfig.NameplateShowInContent,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
-        DrawCheckbox(Language.ShowInHighEndContent, player_config_set, pc => pc.NameplateShowInHighEndContent,
-                     ref player_config_set.CurrentPlayerConfig.NameplateShowInHighEndContent,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
-    }
-
-    private static void DrawAlertsTab(PlayerConfigSet player_config_set)
-    {
         ImGuiHelpers.ScaledDummy(2f);
 
-        DrawCheckbox(Language.NameChangeAlert, player_config_set, pc => pc.AlertNameChange,
-                     ref player_config_set.CurrentPlayerConfig.AlertNameChange,
+        DrawCombo("Mark", player_config_set, pc => pc.NameplateMark,
+                  ref player_config_set.CurrentPlayerConfig.NameplateMark,
+                  ref player_config_set.CurrentPlayerConfig.IsChanged);
+        if (PlayerConfigService.ExtractProperty(player_config_set, pc => pc.NameplateMark).PropertyValue == NameplateMarkShape.None)
+        {
+            return;
+        }
+
+        DrawCombo("Placement", player_config_set, pc => pc.NameplateMarkPlacement,
+                  ref player_config_set.CurrentPlayerConfig.NameplateMarkPlacement,
+                  ref player_config_set.CurrentPlayerConfig.IsChanged);
+        DrawCheckbox("Color the Mark", player_config_set, pc => pc.NameplateUseColor,
+                     ref player_config_set.CurrentPlayerConfig.NameplateUseColor,
                      ref player_config_set.CurrentPlayerConfig.IsChanged);
-        DrawCheckbox(Language.WorldTransferAlert, player_config_set, pc => pc.AlertWorldTransfer,
-                     ref player_config_set.CurrentPlayerConfig.AlertWorldTransfer,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
-        DrawCheckbox(Language.ProximityAlert, player_config_set, pc => pc.AlertProximity,
-                     ref player_config_set.CurrentPlayerConfig.AlertProximity,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
+        if (!PlayerConfigService.ExtractProperty(player_config_set, pc => pc.NameplateUseColor).PropertyValue)
+        {
+            return;
+        }
+
+        DrawColorPicker("Mark Color", player_config_set, pc => pc.NameplateColor,
+                        ref player_config_set.CurrentPlayerConfig.NameplateColor,
+                        ref player_config_set.CurrentPlayerConfig.IsChanged);
     }
 
     private static void DrawCheckbox(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<bool>> property_selector, ref ConfigValue<bool> config, ref bool is_changed)
@@ -331,21 +278,6 @@ public static class PlayerConfigComponent
         {
             config.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, boolValue);
             config.Value = boolValue;
-            is_changed = true;
-        }
-    }
-
-    private static void DrawTextConfig(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<string>> property_selector, ref ConfigValue<string> config, ref bool is_changed)
-    {
-        var stringValue = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
-        using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
-        using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref config, ref is_changed);
-
-        ImGui.SetNextItemWidth(Helper.CalcScaledComboWidth(150f));
-        if (ImGui.InputText($"###{key}_Text", ref stringValue, 150))
-        {
-            config.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, stringValue);
-            config.Value = stringValue;
             is_changed = true;
         }
     }

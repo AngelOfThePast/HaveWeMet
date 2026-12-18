@@ -7,7 +7,6 @@ public class PlayerDTO : DTO
 {
     #region Properties
 
-    public long last_alert_sent { get; set; }
 
     public long last_seen { get; set; }
 

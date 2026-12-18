@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using AutoMapper;
 using Newtonsoft.Json;
 
@@ -19,19 +20,10 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.category_id, opt => opt.MapFrom(src => src.CategoryId))
             .ForMember(dest => dest.player_list_name_color, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.PlayerListNameColor)))
             .ForMember(dest => dest.player_list_icons, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.ListIcons)))
-            .ForMember(dest => dest.nameplate_custom_title, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateCustomTitle)))
-            .ForMember(dest => dest.nameplate_show_in_overworld, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateShowInOverworld)))
-            .ForMember(dest => dest.nameplate_show_in_content, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateShowInContent)))
-            .ForMember(dest => dest.nameplate_show_in_high_end_content, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateShowInHighEndContent)))
+            .ForMember(dest => dest.nameplate_mark, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateMark)))
+            .ForMember(dest => dest.nameplate_mark_placement, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateMarkPlacement)))
             .ForMember(dest => dest.nameplate_color, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateColor)))
-            .ForMember(dest => dest.nameplate_use_color, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateUseColor)))
-            .ForMember(dest => dest.nameplate_use_color_if_dead, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateUseColorIfDead)))
-            .ForMember(dest => dest.nameplate_title_type, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateTitleType)))
-            .ForMember(dest => dest.alert_name_change, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AlertNameChange)))
-            .ForMember(dest => dest.alert_world_transfer, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AlertWorldTransfer)))
-            .ForMember(dest => dest.alert_proximity, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AlertProximity)))
-            .ForMember(dest => dest.alert_format_include_category, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AlertFormatIncludeCategory)))
-            .ForMember(dest => dest.alert_format_include_custom_title, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AlertFormatIncludeCustomTitle)));
+            .ForMember(dest => dest.nameplate_use_color, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.NameplateUseColor)));
 
         this.CreateMap<PlayerConfigDTO, PlayerConfig>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
@@ -43,19 +35,10 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.category_id))
             .ForMember(dest => dest.PlayerListNameColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<uint>>(src.player_list_name_color)))
             .ForMember(dest => dest.ListIcons, opt => opt.MapFrom(src => ReadListIcons(src.player_list_icons, src.player_config_type)))
-            .ForMember(dest => dest.NameplateCustomTitle, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<string>>(src.nameplate_custom_title)))
-            .ForMember(dest => dest.NameplateShowInOverworld, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_show_in_overworld)))
-            .ForMember(dest => dest.NameplateShowInContent, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_show_in_content)))
-            .ForMember(dest => dest.NameplateShowInHighEndContent, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_show_in_high_end_content)))
+            .ForMember(dest => dest.NameplateMark, opt => opt.MapFrom(src => ReadValue(src.nameplate_mark, src.player_config_type, c => c.NameplateMark)))
+            .ForMember(dest => dest.NameplateMarkPlacement, opt => opt.MapFrom(src => ReadValue(src.nameplate_mark_placement, src.player_config_type, c => c.NameplateMarkPlacement)))
             .ForMember(dest => dest.NameplateColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<uint>>(src.nameplate_color)))
-            .ForMember(dest => dest.NameplateUseColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_use_color)))
-            .ForMember(dest => dest.NameplateUseColorIfDead, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_use_color_if_dead)))
-            .ForMember(dest => dest.NameplateTitleType, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<NameplateTitleType>>(src.nameplate_title_type)))
-            .ForMember(dest => dest.AlertNameChange, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_name_change)))
-            .ForMember(dest => dest.AlertWorldTransfer, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_world_transfer)))
-            .ForMember(dest => dest.AlertProximity, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_proximity)))
-            .ForMember(dest => dest.AlertFormatIncludeCategory, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_format_include_category)))
-            .ForMember(dest => dest.AlertFormatIncludeCustomTitle, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_format_include_custom_title)));
+            .ForMember(dest => dest.NameplateUseColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.nameplate_use_color)));
     }
 
     #endregion
@@ -72,6 +55,23 @@ public class PlayerConfigMappingProfile : Profile
 
         var inheritOverride = config_type == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
         return PlayerConfig.CreateListIcons(inheritOverride);
+    }
+
+    private static ConfigValue<T> ReadValue<T>(string? json, PlayerConfigType config_type, Func<PlayerConfig, ConfigValue<T>> fallback)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return fallback(new PlayerConfig(config_type));
+        }
+
+        try
+        {
+            return JsonConvert.DeserializeObject<ConfigValue<T>>(json);
+        }
+        catch (JsonException)
+        {
+            return fallback(new PlayerConfig(config_type));
+        }
     }
 
     private static T? TryDeserialize<T>(string json) where T : class
