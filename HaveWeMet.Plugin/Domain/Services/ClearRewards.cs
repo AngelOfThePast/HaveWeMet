@@ -15,7 +15,7 @@ public static class ClearRewards
         }
 
         var playerIds = PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id)
-            .Select(playerEncounter => playerEncounter.PlayerId)
+            .Select(p => p.PlayerId)
             .Distinct()
             .ToList();
         if (playerIds.Count == 0)
@@ -29,7 +29,7 @@ public static class ClearRewards
             PlayerBatch.SetNameColor(playerIds, settings.PlayerColorId);
         }
 
-        foreach (var (icon, slotIndex) in settings.PlayerIcons.Select((icon, slotIndex) => (icon, slotIndex)))
+        foreach (var (icon, slotIndex) in settings.PlayerIcons.Select((i, s) => (i, s)))
         {
             if (icon.Type != TagIconType.None)
             {

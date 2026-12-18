@@ -276,7 +276,7 @@ public class SocialListService
         }
 
         Plugin.PluginLog.Verbose($"HandleMembersList: Adding to default categories");
-        assignments.AddRange(socialList.DefaultCategoryIds.Select(categoryId => new GroupAssignment(categoryId, GroupSource.SocialListDefault(socialList.Id))));
+        assignments.AddRange(socialList.DefaultCategoryIds.Select(c => new GroupAssignment(c, GroupSource.SocialListDefault(socialList.Id))));
 
         if (assignments.Count > 0)
         {
@@ -287,16 +287,16 @@ public class SocialListService
     public static Dictionary<SocialListType, HashSet<ulong>> ReadSocialListContentIds()
     {
         return GetSocialLists(Plugin.PlayerState.ContentId)
-            .GroupBy(list => list.ListType)
-            .Select(lists => (lists.Key, ContentIds: MemberContentIds(lists)))
-            .Where(entry => entry.ContentIds.Count > 0)
-            .ToDictionary(entry => entry.Key, entry => entry.ContentIds);
+            .GroupBy(l => l.ListType)
+            .Select(l => (l.Key, ContentIds: MemberContentIds(l)))
+            .Where(e => e.ContentIds.Count > 0)
+            .ToDictionary(e => e.Key, e => e.ContentIds);
     }
 
     private static HashSet<ulong> MemberContentIds(IEnumerable<SocialList> lists)
     {
-        return lists.SelectMany(list => RepositoryContext.SocialListMemberRepository.GetSocialListMembers(list.Id))
-            .Select(member => member.ContentId)
+        return lists.SelectMany(l => RepositoryContext.SocialListMemberRepository.GetSocialListMembers(l.Id))
+            .Select(m => m.ContentId)
             .ToHashSet();
     }
 

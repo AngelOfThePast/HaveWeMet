@@ -129,7 +129,8 @@ public class SessionListComponent : ViewComponent
 
     private void GoToPageOf(ListPager pager, int index)
     {
-        if (index >= 0 && !pager.IsOnPage(index, this.Config.EncounterListPageSize))
+        if (index >= 0 &&
+            !pager.IsOnPage(index, this.Config.EncounterListPageSize))
         {
             pager.GoToItem(index, this.Config.EncounterListPageSize);
         }
@@ -137,7 +138,9 @@ public class SessionListComponent : ViewComponent
 
     private void ReloadWhenStale()
     {
-        if (this.LoadedAt != 0 && this.LoadedVersion == LoginSessions.Version && Environment.TickCount64 - this.LoadedAt < ReloadIntervalMs)
+        if (this.LoadedAt != 0 &&
+            this.LoadedVersion == LoginSessions.Version &&
+            Environment.TickCount64 - this.LoadedAt < ReloadIntervalMs)
         {
             return;
         }
@@ -150,7 +153,7 @@ public class SessionListComponent : ViewComponent
     private List<LoginSession> VisibleSessions()
     {
         var search = this.SearchText.Trim();
-        return search.Length == 0 ? this.AllSessions : this.AllSessions.Where(session => session.Mentions(search)).ToList();
+        return search.Length == 0 ? this.AllSessions : this.AllSessions.Where(s => s.Mentions(search)).ToList();
     }
 
     private void DrawSearchBox()
@@ -188,10 +191,11 @@ public class SessionListComponent : ViewComponent
         }
 
         this.EntriesKey = key;
-        this.Entries = this.AllSessions.SelectMany(session => session.Entries)
-            .Where(entry => IsShown(entry, this.Config.OverworldFilter))
-            .Where(entry => search.Length == 0 || entry.Mentions(search))
-            .OrderByDescending(entry => entry.Created)
+        this.Entries = this.AllSessions.SelectMany(s => s.Entries)
+            .Where(e => IsShown(e, this.Config.OverworldFilter))
+            .Where(e => search.Length == 0 ||
+                        e.Mentions(search))
+            .OrderByDescending(e => e.Created)
             .ToList();
         return this.Entries;
     }
@@ -203,8 +207,10 @@ public class SessionListComponent : ViewComponent
             OverworldFilter.Locations => entry.IsZoneVisit,
             OverworldFilter.Interactions => entry.IsInteraction,
             OverworldFilter.Fates => entry.IsFateFarm,
-            OverworldFilter.ATrains => entry.IsHuntTrain && HuntNames.IsTrain(entry.Name),
-            OverworldFilter.SRanks => entry.IsHuntTrain && !HuntNames.IsTrain(entry.Name),
+            OverworldFilter.ATrains => entry.IsHuntTrain &&
+                                       HuntNames.IsTrain(entry.Name),
+            OverworldFilter.SRanks => entry.IsHuntTrain &&
+                                      !HuntNames.IsTrain(entry.Name),
             _ => entry.IsOverworld,
         };
     }
@@ -227,7 +233,8 @@ public class SessionListComponent : ViewComponent
         while (clipper.Step())
         {
             this.EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd && index < entries.Count; index++)
+            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd &&
+                                                                index < entries.Count; index++)
             {
                 this.DrawEntry(entries[index]);
             }
@@ -236,7 +243,8 @@ public class SessionListComponent : ViewComponent
 
     private void DrawEntry(SessionEntry entry)
     {
-        var isSelected = this.Config.PanelType == PanelType.Encounter && this.Presenter.SelectedEncounterId == entry.Id;
+        var isSelected = this.Config.PanelType == PanelType.Encounter &&
+                         this.Presenter.SelectedEncounterId == entry.Id;
         var rowMin = ImGui.GetCursorScreenPos();
         if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.DateLineHeight + DefaultTagLabel.RowHeight)))
         {
@@ -298,7 +306,8 @@ public class SessionListComponent : ViewComponent
 
     private void DeleteEntry(SessionEntry entry)
     {
-        if (LoginSessions.Delete([entry.Id]) && this.Presenter.SelectedEncounterId == entry.Id)
+        if (LoginSessions.Delete([entry.Id]) &&
+            this.Presenter.SelectedEncounterId == entry.Id)
         {
             this.Presenter.CloseEncounter();
         }
@@ -350,7 +359,8 @@ public class SessionListComponent : ViewComponent
         while (clipper.Step())
         {
             this.SessionPager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd && index < sessions.Count; index++)
+            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd &&
+                                                                index < sessions.Count; index++)
             {
                 this.DrawSession(sessions[index]);
             }
@@ -423,7 +433,8 @@ public class SessionListComponent : ViewComponent
 
     private bool IsSelected(LoginSession session)
     {
-        return this.Config.PanelType == PanelType.Session && this.Presenter.SelectedSessionStarted == session.Started;
+        return this.Config.PanelType == PanelType.Session &&
+               this.Presenter.SelectedSessionStarted == session.Started;
     }
 
     private void ToggleOpen(LoginSession session, bool is_selected)

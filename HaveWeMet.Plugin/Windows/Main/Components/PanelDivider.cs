@@ -24,7 +24,8 @@ public static class PanelDivider
         var maxGrowth = (ImGui.GetContentRegionAvail().X - grabWidth - (PlayerListLayout.MinimumRightPanelWidth * scale)) / scale;
         var min = ImGui.GetCursorScreenPos();
         var size = new Vector2(grabWidth, ImGui.GetContentRegionAvail().Y);
-        var hasRoom = size.X > 0f && size.Y > 0f;
+        var hasRoom = size.X > 0f &&
+                      size.Y > 0f;
         if (!hasRoom)
         {
             return;
@@ -34,7 +35,8 @@ public static class PanelDivider
 
         var isActive = ImGui.IsItemActive();
         var isHovered = ImGui.IsItemHovered();
-        if (isActive || isHovered)
+        if (isActive ||
+            isHovered)
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeEw);
         }
@@ -67,7 +69,8 @@ public static class PanelDivider
 
     private static void DrawLine(Vector2 min, Vector2 size, bool is_active, bool is_hovered)
     {
-        if (!is_active && !is_hovered)
+        if (!is_active &&
+            !is_hovered)
         {
             return;
         }

@@ -26,12 +26,14 @@ public static unsafe class BrawlerResultsWatcher
 
     private static void Record(AtkUnitBase* addon)
     {
-        if (addon == null || addon->AtkValuesCount == 0)
+        if (addon == null ||
+            addon->AtkValuesCount == 0)
         {
             return;
         }
 
-        if (ServiceContext.EncounterService.CurrentEncounter is { SaveEncounter: true } encounter && DutyCategories.IsKeyboundBrawler(encounter.TerritoryTypeId))
+        if (ServiceContext.EncounterService.CurrentEncounter is { SaveEncounter: true } encounter &&
+            DutyCategories.IsKeyboundBrawler(encounter.TerritoryTypeId))
         {
             BrawlerScores.Record(encounter, AddonValues.Read(addon));
         }

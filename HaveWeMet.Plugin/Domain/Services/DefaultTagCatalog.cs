@@ -95,14 +95,14 @@ public static class DefaultTagCatalog
 
     public static IEnumerable<uint> JobIcons()
     {
-        return Jobs().Select(tag => tag.IconId);
+        return Jobs().Select(t => t.IconId);
     }
 
     public static IEnumerable<uint> DutyTypeIcons()
     {
         return Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>()
-            .Select(contentType => contentType.Icon)
-            .Where(icon => icon != 0)
+            .Select(c => c.Icon)
+            .Where(i => i != 0)
             .Distinct()
             .Order();
     }
@@ -173,7 +173,8 @@ public static class DefaultTagCatalog
         }
 
         var isRaid = engagement.EventType.RowId == FieldOpRaids.RaidEventType;
-        var iconId = isRaid && FieldOpRaids.IsForkedTower(dynamic_event_id) ? DutyTypeIcon(OccultCrescentContentType) : engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
+        var iconId = isRaid &&
+                     FieldOpRaids.IsForkedTower(dynamic_event_id) ? DutyTypeIcon(OccultCrescentContentType) : engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
         return FieldOpEventTag(TagType.CriticalEngagement, dynamic_event_id, engagement.Name.ExtractText(), isRaid ? FieldOpRaidName : CriticalEngagementName, iconId);
     }
 
@@ -294,7 +295,9 @@ public static class DefaultTagCatalog
 
     public static Tag? Job(uint job_id)
     {
-        if (job_id == 0 || !Sheets.ClassJobs.TryGetValue(job_id, out var job) || string.IsNullOrWhiteSpace(job.Code))
+        if (job_id == 0 ||
+            !Sheets.ClassJobs.TryGetValue(job_id, out var job) ||
+            string.IsNullOrWhiteSpace(job.Code))
         {
             return null;
         }
@@ -315,7 +318,8 @@ public static class DefaultTagCatalog
 
     public static Tag? Area(uint territory_id)
     {
-        if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(territory_id) is not { } territory || !AreaUses.Contains(territory.TerritoryIntendedUse.RowId))
+        if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(territory_id) is not { } territory ||
+            !AreaUses.Contains(territory.TerritoryIntendedUse.RowId))
         {
             return null;
         }
@@ -329,7 +333,8 @@ public static class DefaultTagCatalog
         var regionId = territory.PlaceNameRegion.RowId;
         var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
         var description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name);
-        if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse || territory_id == KeyboundSquareId)
+        if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse ||
+            territory_id == KeyboundSquareId)
         {
             return IconArea(territory_id, name, description, DutyTypeIcon(GoldSaucerContentType), DutyTypeUiColors[GoldSaucerContentType]);
         }
@@ -371,7 +376,8 @@ public static class DefaultTagCatalog
 
     public static Tag? Duty(uint territory_id)
     {
-        if (!Sheets.Locations.TryGetValue(territory_id, out var location) || !location.InContent())
+        if (!Sheets.Locations.TryGetValue(territory_id, out var location) ||
+            !location.InContent())
         {
             return null;
         }
@@ -399,7 +405,8 @@ public static class DefaultTagCatalog
             DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => FieldOpUiColor,
             DutyCategory.VariantCriterion => VariantCriterionUiColor,
             _ when location.LocationType == LocationType.HighEndContent => Sheets.FindClosestUiColor(HighEndDutyColor).Id,
-            _ => DutyTypeId(location.TerritoryId) is { } dutyTypeId && DutyTypeUiColors.TryGetValue(dutyTypeId, out var color)
+            _ => DutyTypeId(location.TerritoryId) is { } dutyTypeId &&
+                 DutyTypeUiColors.TryGetValue(dutyTypeId, out var color)
                 ? color
                 : Sheets.FindClosestUiColor(DutyColor).Id,
         };
@@ -409,7 +416,8 @@ public static class DefaultTagCatalog
     {
         var showsLevel = DutyCategories.Of(territory_id) is DutyCategory.Dungeon or DutyCategory.Guildhest;
         var level = ContentFinderCondition(territory_id)?.ClassJobLevelRequired ?? 0;
-        return showsLevel && level > 0 ? string.Format(LevelledDutyNameFormat, level, duty_name) : duty_name;
+        return showsLevel &&
+               level > 0 ? string.Format(LevelledDutyNameFormat, level, duty_name) : duty_name;
     }
 
     private static string DutyDescription(LocationData location, string duty_name)
@@ -422,7 +430,8 @@ public static class DefaultTagCatalog
 
     private static string Singular(string plural_name)
     {
-        return plural_name.EndsWith('s') && !plural_name.EndsWith("ss") ? plural_name[..^1] : plural_name;
+        return plural_name.EndsWith('s') &&
+               !plural_name.EndsWith("ss") ? plural_name[..^1] : plural_name;
     }
 
     private static uint RoleUiColor(uint job_id)

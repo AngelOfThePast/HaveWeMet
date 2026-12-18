@@ -30,7 +30,7 @@ public static partial class Helper
     private static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selected_id, float field_width)
     {
         var current = selected_id;
-        var selected = options.FirstOrDefault(option => option.Id == current);
+        var selected = options.FirstOrDefault(o => o.Id == current);
 
         ImGui.PushID(id);
         if (GlassControls.Button($"{selected.Name}##IconComboField", field_width / ImGuiHelpers.GlobalScale))

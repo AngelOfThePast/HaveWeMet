@@ -17,7 +17,8 @@ public class PlayerDefaultsComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        if (this.WorkingConfig == null || !this.HasUnsavedChanges)
+        if (this.WorkingConfig == null ||
+            !this.HasUnsavedChanges)
         {
             this.WorkingConfig = this.Config.PlayerConfig.Clone();
         }

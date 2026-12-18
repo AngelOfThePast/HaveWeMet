@@ -82,8 +82,8 @@ public class TagIconPicker(string popup_id)
 
     private static TagIconChoice? DrawGrids()
     {
-        JobChoices ??= DefaultTagCatalog.JobIcons().Select(id => new TagIconChoice(TagIconType.Game, id)).ToList();
-        DutyChoices ??= DefaultTagCatalog.DutyTypeIcons().Select(id => new TagIconChoice(TagIconType.Game, id)).ToList();
+        JobChoices ??= DefaultTagCatalog.JobIcons().Select(i => new TagIconChoice(TagIconType.Game, i)).ToList();
+        DutyChoices ??= DefaultTagCatalog.DutyTypeIcons().Select(i => new TagIconChoice(TagIconType.Game, i)).ToList();
 
         var gridSize = new Vector2(GridWidth(), GridHeight * ImGuiHelpers.GlobalScale);
         using var grids = ImRaii.Child("##TagIconGrids", gridSize, false, ImGuiWindowFlags.NoBackground);
@@ -98,7 +98,7 @@ public class TagIconPicker(string popup_id)
     private static List<TagIconChoice> EnabledIconChoices()
     {
         return ServiceContext.ConfigService.GetConfig().Icons
-            .Select(icon => new TagIconChoice(TagIconType.FontAwesome, (uint)icon))
+            .Select(i => new TagIconChoice(TagIconType.FontAwesome, (uint)i))
             .ToList();
     }
 
@@ -129,7 +129,8 @@ public class TagIconPicker(string popup_id)
         var max = min + new Vector2(size, size);
         ImGui.Dummy(new Vector2(size, size));
 
-        var isHovered = ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem) && ImGui.IsMouseHoveringRect(min, max);
+        var isHovered = ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem) &&
+                        ImGui.IsMouseHoveringRect(min, max);
         if (isHovered)
         {
             var fill = Plugin.Glass.Look.Accent.WithAlpha(HoverAlpha).ToAbgr();
@@ -138,7 +139,8 @@ public class TagIconPicker(string popup_id)
         }
 
         TagIcon.Draw(choice.Type, choice.Id, min, size);
-        return isHovered && ImGui.IsMouseClicked(ImGuiMouseButton.Left);
+        return isHovered &&
+               ImGui.IsMouseClicked(ImGuiMouseButton.Left);
     }
 
     #endregion

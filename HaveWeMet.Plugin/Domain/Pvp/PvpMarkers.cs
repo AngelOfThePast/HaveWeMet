@@ -24,7 +24,7 @@ public static class PvpMarkers
         EncounterMarker.MatchMvp, EncounterMarker.TopBattleMedic, EncounterMarker.Invincible, EncounterMarker.TopKiller, EncounterMarker.TopAssistant,
         EncounterMarker.Mvp, EncounterMarker.BattleMedic, EncounterMarker.Sturdy, EncounterMarker.Killer, EncounterMarker.Assistant, EncounterMarker.ObjectiveLeader,
     ];
-    private static readonly HashSet<uint> MedalIds = Medals.Select(marker => (uint)marker).ToHashSet();
+    private static readonly HashSet<uint> MedalIds = Medals.Select(m => (uint)m).ToHashSet();
 
     #endregion
 
@@ -34,7 +34,7 @@ public static class PvpMarkers
 
     public static Dictionary<PvpResultRow, List<EncounterMarker>> For(IReadOnlyList<PvpResultRow> rows)
     {
-        var markers = rows.ToDictionary(row => row, _ => new List<EncounterMarker>());
+        var markers = rows.ToDictionary(r => r, _ => new List<EncounterMarker>());
         if (rows.Count == 0)
         {
             return markers;
@@ -45,7 +45,8 @@ public static class PvpMarkers
             Give(award, rows, markers);
         }
 
-        foreach (var angel in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.TopBattleMedic)))
+        foreach (var angel in rows.Where(r => r.Deaths == 0 &&
+                                              markers[r].Contains(EncounterMarker.TopBattleMedic)))
         {
             Promote(markers[angel], EncounterMarker.TopBattleMedic, EncounterMarker.GuardianAngel);
         }
@@ -56,7 +57,8 @@ public static class PvpMarkers
             Promote(markers[immortal], EncounterMarker.Sturdy, EncounterMarker.Immortal);
         }
 
-        foreach (var legend in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.MatchMvp)))
+        foreach (var legend in rows.Where(r => r.Deaths == 0 &&
+                                               markers[r].Contains(EncounterMarker.MatchMvp)))
         {
             Promote(markers[legend], EncounterMarker.MatchMvp, EncounterMarker.PvpLegend);
         }
@@ -82,7 +84,7 @@ public static class PvpMarkers
     private static void Give(Award award, IReadOnlyList<PvpResultRow> rows, Dictionary<PvpResultRow, List<EncounterMarker>> markers)
     {
         var matchBest = rows.Max(award.Value);
-        foreach (var team in rows.GroupBy(row => row.Team))
+        foreach (var team in rows.GroupBy(r => r.Team))
         {
             var teamBest = team.Max(award.Value);
             if (teamBest <= 0)
@@ -90,8 +92,9 @@ public static class PvpMarkers
                 continue;
             }
 
-            var marker = award.TopMarker is { } topMarker && teamBest == matchBest ? topMarker : award.TeamMarker;
-            foreach (var row in team.Where(row => award.Value(row) == teamBest))
+            var marker = award.TopMarker is { } topMarker &&
+                         teamBest == matchBest ? topMarker : award.TeamMarker;
+            foreach (var row in team.Where(r => award.Value(r) == teamBest))
             {
                 markers[row].Add(marker);
             }
@@ -101,19 +104,23 @@ public static class PvpMarkers
     private static IEnumerable<PvpResultRow> Immortals(IReadOnlyList<PvpResultRow> rows, Dictionary<PvpResultRow, List<EncounterMarker>> markers)
     {
         return rows
-        .GroupBy(row => row.Team)
-        .SelectMany(team => team.Where(row => row.Deaths == 0 && IsSturdy(markers[row]) && row.DamageTaken == team.Max(teammate => teammate.DamageTaken)));
+        .GroupBy(r => r.Team)
+        .SelectMany(t => t.Where(r => r.Deaths == 0 &&
+                                      IsSturdy(markers[r]) &&
+                                      r.DamageTaken == t.Max(teammate => teammate.DamageTaken)));
     }
 
     private static bool IsSturdy(List<EncounterMarker> markers)
     {
-        return markers.Contains(EncounterMarker.Sturdy) || markers.Contains(EncounterMarker.Invincible);
+        return markers.Contains(EncounterMarker.Sturdy) ||
+               markers.Contains(EncounterMarker.Invincible);
     }
 
     private static IEnumerable<PvpResultRow> Gods(IReadOnlyList<PvpResultRow> rows)
     {
         var mostTakedowns = rows.Max(Takedowns);
-        return mostTakedowns == 0 ? [] : rows.Where(row => row.Deaths == 0 && Takedowns(row) == mostTakedowns);
+        return mostTakedowns == 0 ? [] : rows.Where(r => r.Deaths == 0 &&
+                                                         Takedowns(r) == mostTakedowns);
     }
 
     private static void Promote(List<EncounterMarker> markers, EncounterMarker from, EncounterMarker to)

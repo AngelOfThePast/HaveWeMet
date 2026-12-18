@@ -55,7 +55,8 @@ public class PlayerChangeService
 
         var uniqueNames = names
             .Distinct()
-            .Where(name => !string.IsNullOrEmpty(name) && !string.Equals(name, current_name, StringComparison.OrdinalIgnoreCase))
+            .Where(n => !string.IsNullOrEmpty(n) &&
+                        !string.Equals(n, current_name, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         return uniqueNames.Count != 0 ? string.Join(", ", uniqueNames) : string.Empty;
@@ -71,10 +72,11 @@ public class PlayerChangeService
         }
 
         var worldNames = worldIds
-            .Where(worldId => worldId != 0)
+            .Where(w => w != 0)
             .Select(Sheets.GetWorldNameById)
             .Distinct()
-            .Where(worldName => !string.IsNullOrEmpty(worldName) && !string.Equals(worldName, current_world_name, StringComparison.OrdinalIgnoreCase))
+            .Where(w => !string.IsNullOrEmpty(w) &&
+                        !string.Equals(w, current_world_name, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         return worldNames.Count != 0 ? string.Join(", ", worldNames) : string.Empty;

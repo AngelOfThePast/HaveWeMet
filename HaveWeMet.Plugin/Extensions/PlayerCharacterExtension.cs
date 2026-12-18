@@ -44,7 +44,7 @@ public static class PlayerCharacterExtension
     public static uint[] GetStatusIds(this IPlayerCharacter character)
     {
         var statuses = character.StatusList;
-        return statuses.Address == 0 ? [] : statuses.Select(status => status.StatusId).Where(statusId => statusId != 0).ToArray();
+        return statuses.Address == 0 ? [] : statuses.Select(s => s.StatusId).Where(s => s != 0).ToArray();
     }
 
     /// <summary>

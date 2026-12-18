@@ -39,7 +39,8 @@ public class SocialListMemberData
     {
         if (!this.ShouldHaveContentId)
         {
-            return Sheets.IsValidWorld(this.HomeWorld) && this.Name.IsValidCharacterName();
+            return Sheets.IsValidWorld(this.HomeWorld) &&
+                   this.Name.IsValidCharacterName();
         }
 
         if (this.ContentId == 0)
@@ -53,7 +54,8 @@ public class SocialListMemberData
             return this.IsUnableToRetrieve;
         }
 
-        return Sheets.IsValidWorld(this.HomeWorld) && this.Name.IsValidCharacterName();
+        return Sheets.IsValidWorld(this.HomeWorld) &&
+               this.Name.IsValidCharacterName();
     }
 
     #endregion

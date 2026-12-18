@@ -176,7 +176,8 @@ public class BackupComponent : ConfigViewComponent
     private void DeleteBackup()
     {
         var backup = this.BackupToDelete?.Item2;
-        var result = backup != null && ServiceContext.BackupService.DeleteBackup(backup);
+        var result = backup != null &&
+                     ServiceContext.BackupService.DeleteBackup(backup);
         if (!result)
         {
             this.ShowError = true;

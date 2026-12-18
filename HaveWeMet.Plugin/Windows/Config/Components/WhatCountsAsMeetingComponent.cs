@@ -370,7 +370,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     private static List<Helper.CheckOption> BuildGroupOptions()
     {
         return ServiceContext.CategoryService.GetCategories()
-            .Select(category => new Helper.CheckOption(category.Id, category.Name))
+            .Select(c => new Helper.CheckOption(c.Id, c.Name))
             .ToList();
     }
 

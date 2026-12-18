@@ -74,7 +74,7 @@ public sealed class ZoneVisitMap
 
     public void FocusOn(uint territory_id, IReadOnlyList<Vector2> spots)
     {
-        var shares = spots.Select(spot => MapShareOf(territory_id, spot.X, spot.Y)).OfType<Vector2>().ToList();
+        var shares = spots.Select(s => MapShareOf(territory_id, s.X, s.Y)).OfType<Vector2>().ToList();
         if (shares.Count == 0)
         {
             return;
@@ -95,7 +95,8 @@ public sealed class ZoneVisitMap
 
     public static Vector2? MapShareOf(uint territory_id, float x, float z)
     {
-        if (MapOf(territory_id) is not { } map || !IsOnMap(map, x, z))
+        if (MapOf(territory_id) is not { } map ||
+            !IsOnMap(map, x, z))
         {
             return null;
         }
@@ -111,9 +112,10 @@ public sealed class ZoneVisitMap
         }
 
         var map = this.SelectedMap(territory_id, defaultMap, dots);
-        var mapDots = dots.Where(dot => MapIdOf(dot, territory_id, defaultMap) == map.RowId).ToList();
+        var mapDots = dots.Where(d => MapIdOf(d, territory_id, defaultMap) == map.RowId).ToList();
         var holder = HolderSize();
-        if (holder.X <= 0 || holder.Y <= 0)
+        if (holder.X <= 0 ||
+            holder.Y <= 0)
         {
             return;
         }
@@ -142,16 +144,16 @@ public sealed class ZoneVisitMap
 
         Vector2 PlaceOf(Vector2 spot) { return mapMin + (Pixel(map, spot.X, spot.Y) * (mapSize / TexturePixels)); }
 
-        var positions = mapDots.Select(dot => (Dot: dot, Position: mapMin + Pixel(map, dot.X, dot.Z) * (mapSize / TexturePixels))).ToList();
-        DrawDots(drawList, positions.Select(entry => entry.Position));
-        var pinPositions = (pins ?? []).Where(pin => IsOnMap(map, pin.X, pin.Z)).Select(pin => (Pin: pin, Position: mapMin + Pixel(map, pin.X, pin.Z) * (mapSize / TexturePixels))).ToList();
+        var positions = mapDots.Select(d => (Dot: d, Position: mapMin + Pixel(map, d.X, d.Z) * (mapSize / TexturePixels))).ToList();
+        DrawDots(drawList, positions.Select(e => e.Position));
+        var pinPositions = (pins ?? []).Where(p => IsOnMap(map, p.X, p.Z)).Select(p => (Pin: p, Position: mapMin + Pixel(map, p.X, p.Z) * (mapSize / TexturePixels))).ToList();
         if (map.RowId == defaultMap.RowId)
         {
-            DrawRoute(drawList, (route ?? []).Select(leg => leg.Points.Select(PlaceOf).ToList()).ToList());
+            DrawRoute(drawList, (route ?? []).Select(l => l.Points.Select(PlaceOf).ToList()).ToList());
         }
 
         DrawPins(pinPositions);
-        var notes = pinPositions.Where(entry => entry.Pin.Note != null).Select(entry => (Note: entry.Pin.Note!, Bounds: DrawNote(drawList, entry.Pin.Note!, entry.Position, NoteGoesLeft(Pixel(map, entry.Pin.X, entry.Pin.Z) / TexturePixels)))).ToList();
+        var notes = pinPositions.Where(e => e.Pin.Note != null).Select(e => (Note: e.Pin.Note!, Bounds: DrawNote(drawList, e.Pin.Note!, e.Position, NoteGoesLeft(Pixel(map, e.Pin.X, e.Pin.Z) / TexturePixels)))).ToList();
         if (!isHovered)
         {
             return;
@@ -159,21 +161,21 @@ public sealed class ZoneVisitMap
 
         var mouse = ImGui.GetMousePos();
         var pinRadius = PinSize * ImGuiHelpers.GlobalScale / 2;
-        var hoveredNote = notes.FirstOrDefault(entry => ImGui.IsMouseHoveringRect(entry.Bounds.Min, entry.Bounds.Max)).Note;
+        var hoveredNote = notes.FirstOrDefault(e => ImGui.IsMouseHoveringRect(e.Bounds.Min, e.Bounds.Max)).Note;
         if (hoveredNote != null)
         {
             ImGui.SetTooltip(hoveredNote.Tooltip);
             return;
         }
 
-        var hoveredPins = pinPositions.Where(entry => Vector2.Distance(entry.Position, mouse) <= pinRadius).Select(entry => entry.Pin.Label).Distinct().ToList();
+        var hoveredPins = pinPositions.Where(e => Vector2.Distance(e.Position, mouse) <= pinRadius).Select(e => e.Pin.Label).Distinct().ToList();
         if (hoveredPins.Count > 0)
         {
             ImGui.SetTooltip(string.Join('\n', hoveredPins));
             return;
         }
 
-        var hovered = positions.Where(entry => Vector2.Distance(entry.Position, mouse) <= HoverRadius * ImGuiHelpers.GlobalScale).Select(entry => entry.Dot).ToList();
+        var hovered = positions.Where(e => Vector2.Distance(e.Position, mouse) <= HoverRadius * ImGuiHelpers.GlobalScale).Select(e => e.Dot).ToList();
         if (hovered.Count == 0)
         {
             return;
@@ -212,8 +214,8 @@ public sealed class ZoneVisitMap
 
     private Map SelectedMap(uint territory_id, Map default_map, IReadOnlyList<MapDot> dots)
     {
-        this.SelectedMapId ??= dots.GroupBy(dot => MapIdOf(dot, territory_id, default_map)).OrderByDescending(group => group.Count()).Select(group => (uint?)group.Key).FirstOrDefault() ?? default_map.RowId;
-        return MapsOf(territory_id).FirstOrDefault(map => map.RowId == this.SelectedMapId, default_map);
+        this.SelectedMapId ??= dots.GroupBy(d => MapIdOf(d, territory_id, default_map)).OrderByDescending(g => g.Count()).Select(g => (uint?)g.Key).FirstOrDefault() ?? default_map.RowId;
+        return MapsOf(territory_id).FirstOrDefault(m => m.RowId == this.SelectedMapId, default_map);
     }
 
     private static uint MapIdOf(MapDot dot, uint territory_id, Map default_map)
@@ -228,13 +230,14 @@ public sealed class ZoneVisitMap
             return default_map.RowId;
         }
 
-        return MapsOf(territory_id).Where(map => IsOnMap(map, dot.X, dot.Z)).Select(map => map.RowId).DefaultIfEmpty(default_map.RowId).First();
+        return MapsOf(territory_id).Where(m => IsOnMap(m, dot.X, dot.Z)).Select(m => m.RowId).DefaultIfEmpty(default_map.RowId).First();
     }
 
     private static bool IsOnMap(Map map, float x, float z)
     {
         var pixel = Pixel(map, x, z);
-        return pixel.X is >= 0 and <= TexturePixels && pixel.Y is >= 0 and <= TexturePixels;
+        return pixel.X is >= 0 and <= TexturePixels &&
+               pixel.Y is >= 0 and <= TexturePixels;
     }
 
     private static List<Map> MapsOf(uint territory_id)
@@ -244,7 +247,7 @@ public sealed class ZoneVisitMap
             return maps;
         }
 
-        maps = Plugin.DataManager.GetExcelSheet<Map>().Where(map => map.TerritoryType.RowId == territory_id).OrderBy(map => map.RowId).ToList();
+        maps = Plugin.DataManager.GetExcelSheet<Map>().Where(m => m.TerritoryType.RowId == territory_id).OrderBy(m => m.RowId).ToList();
         MapsByTerritory[territory_id] = maps;
         return maps;
     }
@@ -308,7 +311,8 @@ public sealed class ZoneVisitMap
     private void ZoomAtMouse(Vector2 holder, Vector2 holder_min, bool is_hovered)
     {
         var wheel = ImGui.GetIO().MouseWheel;
-        if (!is_hovered || wheel == 0)
+        if (!is_hovered ||
+            wheel == 0)
         {
             return;
         }
@@ -326,7 +330,8 @@ public sealed class ZoneVisitMap
 
     private bool WasClicked()
     {
-        return ImGui.IsItemDeactivated() && Vector2.Distance(this.PressedAt, ImGui.GetMousePos()) <= ClickSlop * ImGuiHelpers.GlobalScale;
+        return ImGui.IsItemDeactivated() &&
+               Vector2.Distance(this.PressedAt, ImGui.GetMousePos()) <= ClickSlop * ImGuiHelpers.GlobalScale;
     }
 
     private static void DrawDots(ImDrawListPtr draw_list, IEnumerable<Vector2> positions)
@@ -341,7 +346,7 @@ public sealed class ZoneVisitMap
 
     private static void DrawRoute(ImDrawListPtr draw_list, List<List<Vector2>> legs)
     {
-        foreach (var (leg, index) in legs.Select((leg, index) => (leg, index)))
+        foreach (var (leg, index) in legs.Select((l, i) => (l, i)))
         {
             if (TrimForPins(leg) is not { } path)
             {
@@ -409,7 +414,7 @@ public sealed class ZoneVisitMap
             return path[1];
         }
 
-        var length = path.Zip(path.Skip(1)).Sum(line => Vector2.Distance(line.First, line.Second));
+        var length = path.Zip(path.Skip(1)).Sum(l => Vector2.Distance(l.First, l.Second));
         var (middle, direction) = Midway(path, length / 2f);
         var arrowHead = RouteArrowLength * ImGuiHelpers.GlobalScale;
         if (length >= (radius * 2f) + (arrowHead * 2f))
@@ -427,7 +432,8 @@ public sealed class ZoneVisitMap
         foreach (var (from, to) in path.Zip(path.Skip(1)))
         {
             var length = Vector2.Distance(from, to);
-            if (length > 0f && remaining <= length)
+            if (length > 0f &&
+                remaining <= length)
             {
                 return (Vector2.Lerp(from, to, remaining / length), (to - from) / length);
             }
@@ -465,7 +471,7 @@ public sealed class ZoneVisitMap
 
     public static IEnumerable<Vector2> NoteSpots(Vector2 pin_share)
     {
-        return Enumerable.Range(1, NoteSamples).Select(step => pin_share + new Vector2(NoteReachShare * step / NoteSamples * (NoteGoesLeft(pin_share) ? -1f : 1f), 0f));
+        return Enumerable.Range(1, NoteSamples).Select(s => pin_share + new Vector2(NoteReachShare * s / NoteSamples * (NoteGoesLeft(pin_share) ? -1f : 1f), 0f));
     }
 
     private static bool NoteGoesLeft(Vector2 pin_share)

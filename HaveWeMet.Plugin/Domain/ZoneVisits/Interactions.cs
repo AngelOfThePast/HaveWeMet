@@ -55,7 +55,8 @@ public static class Interactions
             SafeAction.Run(() => SaveUntargeted(emote, visit, your_content_id, players), "Failed to save an untargeted emote.");
         }
 
-        if (groups && HasEmotes(emotes))
+        if (groups &&
+            HasEmotes(emotes))
         {
             SafeAction.Run(() => SaveHeldEmotes(visit, your_content_id), "Failed to save held emotes.");
         }
@@ -77,7 +78,9 @@ public static class Interactions
 
     private static bool HasEmotes(EmoteFrame emotes)
     {
-        return emotes.WithYou.Count > 0 || emotes.BetweenOthers.Count > 0 || emotes.Untargeted.Count > 0;
+        return emotes.WithYou.Count > 0 ||
+               emotes.BetweenOthers.Count > 0 ||
+               emotes.Untargeted.Count > 0;
     }
 
     private static SeenEmote ToSeenEmote(EmoteBetweenOthers emote)
@@ -87,7 +90,8 @@ public static class Interactions
 
     private static void Hold(SeenEmote emote, ulong partner_id, Encounter visit)
     {
-        if (OpenInteraction(emote.Player.ContentId, visit) == null && OpenInteraction(partner_id, visit) == null)
+        if (OpenInteraction(emote.Player.ContentId, visit) == null &&
+            OpenInteraction(partner_id, visit) == null)
         {
             return;
         }
@@ -111,8 +115,9 @@ public static class Interactions
     {
         lock (LinkLock)
         {
-            var openInteractions = HeldEmotes.SelectMany(held => new[] { held.Emote.Player.ContentId, held.PartnerId }).Distinct().ToDictionary(id => id, id => OpenInteraction(id, visit));
-            var grouped = HeldEmotes.Where(held => openInteractions[held.PartnerId] is { } interaction && openInteractions[held.Emote.Player.ContentId] == interaction).ToList();
+            var openInteractions = HeldEmotes.SelectMany(h => new[] { h.Emote.Player.ContentId, h.PartnerId }).Distinct().ToDictionary(i => i, i => OpenInteraction(i, visit));
+            var grouped = HeldEmotes.Where(h => openInteractions[h.PartnerId] is { } interaction &&
+                                                openInteractions[h.Emote.Player.ContentId] == interaction).ToList();
             HeldEmotes.RemoveAll(grouped.Contains);
             return grouped;
         }
@@ -120,12 +125,13 @@ public static class Interactions
 
     public static Dictionary<int, string> NamesByEncounter()
     {
-        return RepositoryContext.InteractionRepository.GetPlayerIdsByEncounter().ToDictionary(pair => pair.Key, pair => JoinNames(pair.Value));
+        return RepositoryContext.InteractionRepository.GetPlayerIdsByEncounter().ToDictionary(p => p.Key, p => JoinNames(p.Value));
     }
 
     public static bool IsOpenWith(Player player)
     {
-        return CurrentVisit() is { } visit && IsOpenWith(player, visit);
+        return CurrentVisit() is { } visit &&
+               IsOpenWith(player, visit);
     }
 
     private static bool IsOpenWith(Player player, Encounter visit)
@@ -141,9 +147,9 @@ public static class Interactions
             var location = Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId);
             if (location != null)
             {
-                return location.LocationType != LocationType.Overworld
-                    && location.LocationType != LocationType.None
-                    && ServiceContext.ConfigService.GetConfig().SaveAllInteractions;
+                return location.LocationType != LocationType.Overworld &&
+                       location.LocationType != LocationType.None &&
+                       ServiceContext.ConfigService.GetConfig().SaveAllInteractions;
             }
         }
 
@@ -155,7 +161,8 @@ public static class Interactions
         var encounter = ServiceContext.EncounterService.GetCurrentEncounter();
         if (encounter != null)
         {
-            if (Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld || IsInDuty())
+            if (Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld ||
+                IsInDuty())
             {
                 return encounter;
             }
@@ -167,7 +174,8 @@ public static class Interactions
     private static void Save(SeenEmote emote, Encounter visit, ulong your_content_id)
     {
         var player = ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) ?? Create(emote);
-        if (!IsOpenWith(player, visit) && !WasMetAsPasserby(player, visit))
+        if (!IsOpenWith(player, visit) &&
+            !WasMetAsPasserby(player, visit))
         {
             CountMeeting(player, emote, visit);
         }
@@ -193,7 +201,8 @@ public static class Interactions
 
     private static void RememberPartner(ulong from, ulong to)
     {
-        if (from == 0 || to == 0)
+        if (from == 0 ||
+            to == 0)
         {
             return;
         }
@@ -220,19 +229,23 @@ public static class Interactions
             return;
         }
 
-        var other = emote.Player ?? players.FirstOrDefault(player => player.ContentId == partnerId && !player.IsOutOfSight);
+        var other = emote.Player ?? players.FirstOrDefault(p => p.ContentId == partnerId &&
+                                                                !p.IsOutOfSight);
         if (other == null)
         {
             return;
         }
 
         var seen = new SeenEmote(other, emote.EmoteId, emote.Player == null, emote.IsMessageHidden, emote.At, new Vector2(other.Position.X, other.Position.Z), emote.MapId, IsUntargeted: true);
-        var isWithYou = emote.Player == null || partnerId == your_content_id;
-        if (!isWithYou && ServiceContext.ConfigService.GetConfig().GroupInteractions)
+        var isWithYou = emote.Player == null ||
+                        partnerId == your_content_id;
+        if (!isWithYou &&
+            ServiceContext.ConfigService.GetConfig().GroupInteractions)
         {
             Hold(seen, partnerId, visit);
         }
-        else if (isWithYou && OpenInteraction(other.ContentId, visit) != null)
+        else if (isWithYou &&
+                 OpenInteraction(other.ContentId, visit) != null)
         {
             Save(seen, visit, your_content_id);
         }
@@ -246,7 +259,8 @@ public static class Interactions
     private static void AddLink(EmoteBetweenOthers emote, Encounter visit)
     {
         var (first, second) = (emote.From.ContentId, emote.To.ContentId);
-        if (first == 0 || second == 0)
+        if (first == 0 ||
+            second == 0)
         {
             return;
         }
@@ -264,7 +278,8 @@ public static class Interactions
         List<(ulong First, ulong Second)> links;
         lock (LinkLock)
         {
-            links = LinkedContentIds.Where(link => link.Item1 == content_id || link.Item2 == content_id).ToList();
+            links = LinkedContentIds.Where(l => l.Item1 == content_id ||
+                                                l.Item2 == content_id).ToList();
         }
 
         foreach (var (first, second) in links)
@@ -275,7 +290,9 @@ public static class Interactions
 
     private static void Merge(ulong first_content_id, ulong second_content_id, Encounter visit)
     {
-        if (OpenInteraction(first_content_id, visit) is not { } first || OpenInteraction(second_content_id, visit) is not { } second || first == second)
+        if (OpenInteraction(first_content_id, visit) is not { } first ||
+            OpenInteraction(second_content_id, visit) is not { } second ||
+            first == second)
         {
             return;
         }
@@ -295,7 +312,8 @@ public static class Interactions
 
     private static bool WasMetAsPasserby(Player player, Encounter visit)
     {
-        return visit.IsZoneVisit && RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, visit.Id) != null;
+        return visit.IsZoneVisit &&
+               RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, visit.Id) != null;
     }
 
     private static void CountMeeting(Player player, SeenEmote emote, Encounter visit)
@@ -333,7 +351,7 @@ public static class Interactions
 
     public static string JoinNames(IEnumerable<int> player_ids)
     {
-        var names = player_ids.Select(id => ServiceContext.PlayerCacheService.GetPlayer(id)?.Name).OfType<string>().ToList();
+        var names = player_ids.Select(i => ServiceContext.PlayerCacheService.GetPlayer(i)?.Name).OfType<string>().ToList();
         var shown = string.Join(", ", names.Take(NamesShown));
         return names.Count > NamesShown ? $"{shown} +{names.Count - NamesShown}" : shown;
     }

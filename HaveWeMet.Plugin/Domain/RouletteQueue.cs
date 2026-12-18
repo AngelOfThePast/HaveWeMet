@@ -30,7 +30,8 @@ public static class RouletteQueue
     public static unsafe void Watch()
     {
         var finder = ContentsFinder.Instance();
-        if (finder == null || finder->QueueInfo.QueueState == ContentsFinderQueueState.None)
+        if (finder == null ||
+            finder->QueueInfo.QueueState == ContentsFinderQueueState.None)
         {
             return;
         }
@@ -48,7 +49,9 @@ public static class RouletteQueue
         }
 
         var partyIds = IsWaiting(finder->QueueInfo.QueueState) ? PartyRoster.ReadCurrentContentIds() : Queued?.PartyContentIds ?? [];
-        if (Queued is { } queued && queued.RouletteId == rouletteId && queued.PartyContentIds.SetEquals(partyIds))
+        if (Queued is { } queued &&
+            queued.RouletteId == rouletteId &&
+            queued.PartyContentIds.SetEquals(partyIds))
         {
             return;
         }
@@ -59,15 +62,16 @@ public static class RouletteQueue
 
     private static uint RouletteIdOf(ref ContentsFinderQueueInfo queue)
     {
-        return queue.PoppedQueueEntry.ContentType == ContentsType.Roulette && queue.QueueState >= ContentsFinderQueueState.Ready
+        return queue.PoppedQueueEntry.ContentType == ContentsType.Roulette &&
+               queue.QueueState >= ContentsFinderQueueState.Ready
             ? queue.PoppedQueueEntry.Id
             : queue.QueuedContentRouletteId;
     }
 
     private static bool IsWaiting(ContentsFinderQueueState state)
     {
-        return state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready
-        && !Plugin.ConditionHandler.Any(ConditionFlag.BoundByDuty, ConditionFlag.BoundByDuty56, ConditionFlag.BoundByDuty95, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
+        return state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready &&
+               !Plugin.ConditionHandler.Any(ConditionFlag.BoundByDuty, ConditionFlag.BoundByDuty56, ConditionFlag.BoundByDuty95, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
     }
 
     #endregion

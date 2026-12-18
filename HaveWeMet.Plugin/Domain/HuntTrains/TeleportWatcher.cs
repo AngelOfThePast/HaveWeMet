@@ -41,21 +41,25 @@ public static class TeleportWatcher
             return null;
         }
 
-        if (you.IsCasting && you.CastActionId is TeleportActionId or ReturnActionId)
+        if (you.IsCasting &&
+            you.CastActionId is TeleportActionId or ReturnActionId)
         {
             LastCastAt = Environment.TickCount64;
         }
 
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
-        var hasChangedZones = LastTerritoryId != 0 && LastTerritoryId != territoryId;
+        var hasChangedZones = LastTerritoryId != 0 &&
+                              LastTerritoryId != territoryId;
         LastTerritoryId = territoryId;
-        var hasMoved = hasChangedZones || WasLoading;
+        var hasMoved = hasChangedZones ||
+                       WasLoading;
         WasLoading = false;
         var entrance = LastPosition;
         LastPosition = you.Position;
         if (!IsTeleporting)
         {
-            return hasMoved && Aetherytes.IsAtGate(territoryId, you.Position.X, you.Position.Z) ? new TeleportLanding(territoryId, you.Position, true, entrance) : null;
+            return hasMoved &&
+                   Aetherytes.IsAtGate(territoryId, you.Position.X, you.Position.Z) ? new TeleportLanding(territoryId, you.Position, true, entrance) : null;
         }
 
         IsTeleporting = false;

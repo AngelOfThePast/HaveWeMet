@@ -8,7 +8,10 @@ public sealed record SessionEntry(int Id, long Created, long Ended, uint Territo
 {
     #region Properties
 
-    public bool IsOverworld => this.IsZoneVisit || this.IsHuntTrain || this.IsFateFarm || this.IsInteraction;
+    public bool IsOverworld => this.IsZoneVisit ||
+                               this.IsHuntTrain ||
+                               this.IsFateFarm ||
+                               this.IsInteraction;
 
     #endregion
 
@@ -16,7 +19,8 @@ public sealed record SessionEntry(int Id, long Created, long Ended, uint Territo
 
     public bool Mentions(string search)
     {
-        return this.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || this.Place.Contains(search, StringComparison.OrdinalIgnoreCase);
+        return this.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+               this.Place.Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
     #endregion
@@ -26,7 +30,7 @@ public sealed record LoginSession(long Started, long Ended, ulong? YourContentId
 {
     #region Properties
 
-    public int AreaCount => this.Entries.Where(entry => entry.IsZoneVisit).Select(entry => entry.Name).Distinct().Count();
+    public int AreaCount => this.Entries.Where(e => e.IsZoneVisit).Select(e => e.Name).Distinct().Count();
 
     #endregion
 
@@ -34,7 +38,7 @@ public sealed record LoginSession(long Started, long Ended, ulong? YourContentId
 
     public bool Mentions(string search)
     {
-        return this.Entries.Any(entry => entry.Mentions(search));
+        return this.Entries.Any(e => e.Mentions(search));
     }
 
     #endregion
@@ -58,8 +62,9 @@ public static class LoginSessions
     public static bool Delete(IReadOnlyCollection<int> encounter_ids)
     {
         var inProgressId = ServiceContext.EncounterService.CurrentEncounter?.Id;
-        var ids = encounter_ids.Where(id => id != inProgressId).ToList();
-        if (ids.Count == 0 || !PlayerEncounterService.DeleteEncountersForEveryone(ids))
+        var ids = encounter_ids.Where(i => i != inProgressId).ToList();
+        if (ids.Count == 0 ||
+            !PlayerEncounterService.DeleteEncountersForEveryone(ids))
         {
             return false;
         }
@@ -70,31 +75,31 @@ public static class LoginSessions
 
     public static List<int> OverworldIds(LoginSession session)
     {
-        return session.Entries.Where(entry => entry.IsOverworld).Select(entry => entry.Id).ToList();
+        return session.Entries.Where(e => e.IsOverworld).Select(e => e.Id).ToList();
     }
 
     public static List<LoginSession> Load()
     {
         var interactionNames = Interactions.NamesByEncounter();
         return PlayerEncounterService.GetEncounterListRows()
-            .Where(row => row.session_started != null)
-            .GroupBy(row => row.session_started!.Value)
-            .Select(rows => ToSession(rows, interactionNames))
+            .Where(r => r.session_started != null)
+            .GroupBy(r => r.session_started!.Value)
+            .Select(r => ToSession(r, interactionNames))
             .OfType<LoginSession>()
-            .OrderByDescending(session => session.Started)
+            .OrderByDescending(s => s.Started)
             .ToList();
     }
 
     private static LoginSession? ToSession(IGrouping<long, EncounterListRow> rows, Dictionary<int, string> interaction_names)
     {
-        var entries = rows.Select(row => ToEntry(row, interaction_names)).OfType<SessionEntry>().OrderBy(entry => entry.Created).ToList();
-        if (!entries.Any(entry => entry.IsOverworld))
+        var entries = rows.Select(r => ToEntry(r, interaction_names)).OfType<SessionEntry>().OrderBy(e => e.Created).ToList();
+        if (!entries.Any(e => e.IsOverworld))
         {
             return null;
         }
 
-        var contentId = rows.Select(row => row.your_content_id).FirstOrDefault(id => id != null);
-        return new LoginSession(rows.Key, entries.Max(entry => entry.Ended), (ulong?)contentId, entries);
+        var contentId = rows.Select(r => r.your_content_id).FirstOrDefault(i => i != null);
+        return new LoginSession(rows.Key, entries.Max(e => e.Ended), (ulong?)contentId, entries);
     }
 
     private static SessionEntry? ToEntry(EncounterListRow row, Dictionary<int, string> interaction_names)
@@ -121,7 +126,8 @@ public static class LoginSessions
             return new SessionEntry(row.id, row.created, ended, territoryId, ZoneVisitNames.Name(territoryId, row.ward), true, false, (uint?)row.world_id);
         }
 
-        if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
+        if (!Sheets.Locations.TryGetValue(territoryId, out var location) ||
+            !location.LocationType.IsDuty())
         {
             return null;
         }

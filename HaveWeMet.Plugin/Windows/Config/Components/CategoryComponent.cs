@@ -88,9 +88,10 @@ public class CategoryComponent : ConfigViewComponent
         }
 
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        var categoryNames = categories.Select(category => category.Name).ToList();
+        var categoryNames = categories.Select(c => c.Name).ToList();
         Helper.Combo(Language.SelectCategory, ref this.SelectedCategoryIndex, categoryNames, GroupPickerWidth);
-        if (this.SelectedCategoryIndex >= 0 && this.SelectedCategoryIndex < categories.Count)
+        if (this.SelectedCategoryIndex >= 0 &&
+            this.SelectedCategoryIndex < categories.Count)
         {
             this.DrawTabBar(categories[this.SelectedCategoryIndex]);
         }
@@ -107,7 +108,8 @@ public class CategoryComponent : ConfigViewComponent
             this.HasUnsavedGroupChanges = false;
         }
 
-        if (this.WorkingGroupConfig == null || !this.HasUnsavedGroupChanges)
+        if (this.WorkingGroupConfig == null ||
+            !this.HasUnsavedGroupChanges)
         {
             this.WorkingGroupConfig = category.PlayerConfig.Clone();
         }
@@ -247,7 +249,8 @@ public class CategoryComponent : ConfigViewComponent
             var gripTop = ImGui.GetItemRectMin().Y;
             var gripHeight = ImGui.GetItemRectSize().Y;
             var buttonsHovered = ImGui.IsItemHovered();
-            if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+            if (ImGui.IsItemActive() &&
+                ImGui.IsMouseDragging(ImGuiMouseButton.Left))
             {
                 this.DraggingGroupId = group.Id;
             }
@@ -288,7 +291,8 @@ public class CategoryComponent : ConfigViewComponent
 
     private void HandleRowInteraction(Category group, Vector2 row_min, float row_width, bool buttons_hovered)
     {
-        if (!this.GroupRows.Draw(group.Id, row_min, row_width, buttons_hovered || this.DraggingGroupId != 0))
+        if (!this.GroupRows.Draw(group.Id, row_min, row_width, buttons_hovered ||
+                                                               this.DraggingGroupId != 0))
         {
             return;
         }
@@ -369,7 +373,8 @@ public class CategoryComponent : ConfigViewComponent
         }
 
         var fromIndex = groups.ToList().FindIndex(group => group.Id == this.DraggingGroupId);
-        if (fromIndex < 0 || this.SettingsRowTops.Count != groups.Count)
+        if (fromIndex < 0 ||
+            this.SettingsRowTops.Count != groups.Count)
         {
             this.DraggingGroupId = 0;
             return;
@@ -390,7 +395,7 @@ public class CategoryComponent : ConfigViewComponent
             return;
         }
 
-        var orderedIds = groups.Select(group => group.Id).ToList();
+        var orderedIds = groups.Select(g => g.Id).ToList();
         var movedId = orderedIds[fromIndex];
         orderedIds.RemoveAt(fromIndex);
         orderedIds.Insert(toIndex, movedId);

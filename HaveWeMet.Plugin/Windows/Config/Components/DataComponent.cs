@@ -242,7 +242,9 @@ public class DataComponent : ConfigViewComponent
             ImGui.SameLine();
         }
 
-        var isDisabled = this.DeleteTask != null || this.ItemsToDeleteCount == 0 || !string.IsNullOrEmpty(this.StatusMessage);
+        var isDisabled = this.DeleteTask != null ||
+                         this.ItemsToDeleteCount == 0 ||
+                         !string.IsNullOrEmpty(this.StatusMessage);
         if (Helper.FooterButton(DeleteLabel, this.DeleteRecordsTooltip(), !isDisabled))
         {
             ImGui.OpenPopup(Language.Confirmation);
@@ -251,7 +253,8 @@ public class DataComponent : ConfigViewComponent
 
     private string DeleteRecordsTooltip()
     {
-        if (this.ItemsToDeleteCount == 0 || this.TotalItemsCount == 0)
+        if (this.ItemsToDeleteCount == 0 ||
+            this.TotalItemsCount == 0)
         {
             return Language.NoRecordsToDelete;
         }
@@ -348,7 +351,8 @@ public class DataComponent : ConfigViewComponent
         {
             var currentValue = (bool)(property.GetValue(options) ?? true);
             bool changed;
-            using (ImRaii.Disabled(property.Name == group_keep_option && this.SelectedGroupIds.Count > 0))
+            using (ImRaii.Disabled(property.Name == group_keep_option &&
+                                   this.SelectedGroupIds.Count > 0))
             {
                 changed = Helper.Checkbox(Utils.GetLoc(property.Name), ref currentValue);
             }
@@ -367,9 +371,9 @@ public class DataComponent : ConfigViewComponent
     private void DrawGroupFilter(string help)
     {
         var groupOptions = ServiceContext.CategoryService.GetCategories()
-            .Select(group => new Helper.CheckOption(group.Id, group.Name))
+            .Select(g => new Helper.CheckOption(g.Id, g.Name))
             .ToList();
-        if (this.SelectedGroupIds.RemoveAll(id => groupOptions.All(option => option.Id != id)) > 0)
+        if (this.SelectedGroupIds.RemoveAll(id => groupOptions.All(o => o.Id != id)) > 0)
         {
             this.MarkOptionsChanged();
         }

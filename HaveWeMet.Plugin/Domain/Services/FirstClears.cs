@@ -37,7 +37,8 @@ public static class FirstClears
 
     private static void CheckForFirstClear(ILogMessage message)
     {
-        if (!message.TryGetIntParameter(0, out var achievementId) || message.SourceEntity is not { IsPlayer: true } earner)
+        if (!message.TryGetIntParameter(0, out var achievementId) ||
+            message.SourceEntity is not { IsPlayer: true } earner)
         {
             return;
         }
@@ -45,7 +46,9 @@ public static class FirstClears
         var name = earner.Name.ExtractText();
         var isFirstClear = IsFirstClear((uint)achievementId);
         Plugin.PluginLog.Information($"[FirstClear] {name} earned achievement {achievementId} (first clear: {isFirstClear}).");
-        if (!isFirstClear || ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } encounter || encounter.IsPvpMatch())
+        if (!isFirstClear ||
+            ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } encounter ||
+            encounter.IsPvpMatch())
         {
             return;
         }
@@ -58,8 +61,10 @@ public static class FirstClears
 
     private static bool IsFirstClear(uint achievement_id)
     {
-        return Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(achievement_id) is { } achievement
-        && (achievement.Type == DutyAchievementType || (achievement.Type == CountAchievementType && achievement.Data[0].RowId == FirstCount));
+        return Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(achievement_id) is { } achievement &&
+               (achievement.Type == DutyAchievementType ||
+                (achievement.Type == CountAchievementType &&
+                 achievement.Data[0].RowId == FirstCount));
     }
 
     #endregion

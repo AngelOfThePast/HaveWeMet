@@ -155,7 +155,8 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.PlayerCache.Get(p => p.Name == name && p.WorldId == world_id);
+            return this.PlayerCache.Get(p => p.Name == name &&
+                                             p.WorldId == world_id);
         }
         finally
         {
@@ -181,7 +182,7 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.YourCharacters.Values.OrderBy(character => character.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            return this.YourCharacters.Values.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
         finally
         {
@@ -328,7 +329,7 @@ public class PlayerCacheService
 
     private List<PlayerListFilter> ReadUsedMarkLists()
     {
-        return PlayerMarks.Lists.Where(list => this.CountFilteredPlayers(PlayerMarks.IsListedIn(list)) > 0).ToList();
+        return PlayerMarks.Lists.Where(l => this.CountFilteredPlayers(PlayerMarks.IsListedIn(l)) > 0).ToList();
     }
 
     public List<Player> GetMarkedPlayers(PlayerListFilter list, uint marker_id, int start, int count, string name, SearchType search_type)
@@ -344,8 +345,8 @@ public class PlayerCacheService
     public List<Player> GetRecentPlayers(int start, int count, string name, SearchType search_type)
     {
         return this.GetPlayers(MatchesListSearch(name, search_type))
-            .OrderByDescending(player => player.IsCurrent)
-            .ThenByDescending(player => player.LastSeen)
+            .OrderByDescending(p => p.IsCurrent)
+            .ThenByDescending(p => p.LastSeen)
             .Skip(start)
             .Take(count)
             .ToList();
@@ -360,7 +361,7 @@ public class PlayerCacheService
     {
         return this.GetPlayers(MatchesListSearch(name, search_type))
             .OrderByDescending(TimesSeen.Meetings)
-            .ThenByDescending(player => player.LastSeen)
+            .ThenByDescending(p => p.LastSeen)
             .Skip(start)
             .Take(count)
             .ToList();
@@ -413,7 +414,8 @@ public class PlayerCacheService
     {
         var matchesSearch = PlayerSearchService.GetSearchFilter(name, search_type);
         var isKept = PlayerListHiding.Keeps();
-        return player => matchesSearch(player) && isKept(player);
+        return player => matchesSearch(player) &&
+                         isKept(player);
     }
 
     public Dictionary<int, Dictionary<DutyCategory, int>> GetPlayerContentCounts()
@@ -428,7 +430,8 @@ public class PlayerCacheService
     private static Func<Player, bool> AndMatchesSearch(Func<Player, bool> filter, string name, SearchType search_type)
     {
         var matchesSearch = MatchesListSearch(name, search_type);
-        return player => filter(player) && matchesSearch(player);
+        return player => filter(player) &&
+                         matchesSearch(player);
     }
 
     private Func<Player, bool> IsInContent(DutyCategory category, uint territory_id)
@@ -449,7 +452,8 @@ public class PlayerCacheService
 
     private void RefreshContentPlayerSetsIfStale()
     {
-        if (this.ContentPlayerSetsUpdated != 0 && Environment.TickCount64 - this.ContentPlayerSetsUpdated < PlayerSetsTtlMs)
+        if (this.ContentPlayerSetsUpdated != 0 &&
+            Environment.TickCount64 - this.ContentPlayerSetsUpdated < PlayerSetsTtlMs)
         {
             return;
         }
@@ -469,11 +473,11 @@ public class PlayerCacheService
 
         var dutiesByCategory = territoryPlayerIds.Keys
             .GroupBy(DutyCategories.Of)
-            .Where(group => group.Key != DutyCategory.Other)
+            .Where(g => g.Key != DutyCategory.Other)
             .ToList();
         this.TerritoryPlayerIds = territoryPlayerIds;
-        this.CategoryDuties = dutiesByCategory.ToDictionary(group => group.Key, group => group.OrderBy(DutyCategories.FinderOrder).ToList());
-        this.CategoryPlayerIds = dutiesByCategory.ToDictionary(group => group.Key, group => group.SelectMany(territoryId => territoryPlayerIds[territoryId]).ToHashSet());
+        this.CategoryDuties = dutiesByCategory.ToDictionary(g => g.Key, g => g.OrderBy(DutyCategories.FinderOrder).ToList());
+        this.CategoryPlayerIds = dutiesByCategory.ToDictionary(g => g.Key, g => g.SelectMany(t => territoryPlayerIds[t]).ToHashSet());
         this.PlayerContentCounts = ReadPlayerContentCounts(territoryRows);
         this.ContentPlayerSetsUpdated = Environment.TickCount64;
     }
@@ -531,7 +535,7 @@ public class PlayerCacheService
     {
         var lists = this.SocialListContentIds.Get();
         var contentIds = list_type == SocialListType.None
-            ? lists.Values.SelectMany(ids => ids).ToHashSet()
+            ? lists.Values.SelectMany(i => i).ToHashSet()
             : lists.GetValueOrDefault(list_type) ?? [];
         return player => contentIds.Contains(player.ContentId);
     }
@@ -586,7 +590,8 @@ public class PlayerCacheService
     {
         var isInListing = IsInViewedListing();
         var matchesSearch = PlayerSearchService.GetSearchFilter(name, search_type);
-        return player => isInListing(player) && matchesSearch(player);
+        return player => isInListing(player) &&
+                         matchesSearch(player);
     }
 
     private static Func<Player, bool> IsInParty()
@@ -599,7 +604,8 @@ public class PlayerCacheService
     {
         var isInParty = IsInParty();
         var matchesSearch = PlayerSearchService.GetSearchFilter(name, search_type);
-        return player => isInParty(player) && matchesSearch(player);
+        return player => isInParty(player) &&
+                         matchesSearch(player);
     }
 
     private List<Player> GetFilteredPlayers(Func<Player, bool> filter, int start, int count)
@@ -760,7 +766,7 @@ public class PlayerCacheService
     {
         var ranks = ServiceContext.CategoryService.GetCategoryRanks();
         return this.GetFilteredPlayers(filter, 0, int.MaxValue)
-            .OrderBy(player => ranks.GetValueOrDefault(player.PrimaryCategoryId, int.MaxValue))
+            .OrderBy(p => ranks.GetValueOrDefault(p.PrimaryCategoryId, int.MaxValue))
             .Skip(start)
             .Take(count)
             .ToList();
@@ -1003,7 +1009,7 @@ public class PlayerCacheService
     private void Initialize()
     {
         this.YourCharacters = [];
-        this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(character => character.ContentId).ToHashSet();
+        this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId).ToHashSet();
         this.InitializeComparer();
         this.InitializeUnsavedProperties();
         this.PlayerCache.Initialize(this.Comparer);
@@ -1039,7 +1045,8 @@ public class PlayerCacheService
 
     private static bool IsInAnyGroup(Player player, IReadOnlyCollection<int> group_ids)
     {
-        return group_ids.Count == 0 || player.AssignedCategories.Any(category => group_ids.Contains(category.Id));
+        return group_ids.Count == 0 ||
+               player.AssignedCategories.Any(c => group_ids.Contains(c.Id));
     }
 
     public List<Player> GetPlayersForDeletion(IReadOnlyCollection<int> group_ids)
@@ -1050,11 +1057,17 @@ public class PlayerCacheService
         var filterByGroup = group_ids.Count > 0;
         return this.PlayerCache.Get(p =>
             IsInAnyGroup(p, group_ids) &&
-            (!options.KeepPlayersWithNotes || string.IsNullOrEmpty(p.Notes)) &&
-            (filterByGroup || !options.KeepPlayersWithCategories || p.AssignedCategories.Count == 0) &&
-            (!options.KeepPlayersWithAnySettings || p.PlayerConfig.Id == 0) &&
-            (!options.KeepPlayersWithEncounters || !playersWithEncounters.Contains(p.Id)) &&
-            (!options.KeepPlayersSeenInLast90Days || currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds));
+            (!options.KeepPlayersWithNotes ||
+             string.IsNullOrEmpty(p.Notes)) &&
+            (filterByGroup ||
+             !options.KeepPlayersWithCategories ||
+             p.AssignedCategories.Count == 0) &&
+            (!options.KeepPlayersWithAnySettings ||
+             p.PlayerConfig.Id == 0) &&
+            (!options.KeepPlayersWithEncounters ||
+             !playersWithEncounters.Contains(p.Id)) &&
+            (!options.KeepPlayersSeenInLast90Days ||
+             currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds));
     }
 
     public List<PlayerConfig> GetPlayerConfigsForDeletion(IReadOnlyCollection<int> group_ids)
@@ -1066,10 +1079,15 @@ public class PlayerCacheService
         return this.PlayerCache.Get(p =>
             p.PlayerConfig.Id != 0 &&
             IsInAnyGroup(p, group_ids) &&
-            (!options.KeepSettingsForPlayersWithNotes || string.IsNullOrEmpty(p.Notes)) &&
-            (filterByGroup || !options.KeepSettingsForPlayersWithCategories || p.AssignedCategories.Count == 0) &&
-            (!options.KeepSettingsForPlayersWithEncounters || !playersWithEncounters.Contains(p.Id)) &&
-            (!options.KeepSettingsForPlayersSeenInLast90Days || currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds)).Select(p => p.PlayerConfig).ToList();
+            (!options.KeepSettingsForPlayersWithNotes ||
+             string.IsNullOrEmpty(p.Notes)) &&
+            (filterByGroup ||
+             !options.KeepSettingsForPlayersWithCategories ||
+             p.AssignedCategories.Count == 0) &&
+            (!options.KeepSettingsForPlayersWithEncounters ||
+             !playersWithEncounters.Contains(p.Id)) &&
+            (!options.KeepSettingsForPlayersSeenInLast90Days ||
+             currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds)).Select(p => p.PlayerConfig).ToList();
     }
 
     #endregion

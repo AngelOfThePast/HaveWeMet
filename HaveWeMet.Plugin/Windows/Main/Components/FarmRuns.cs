@@ -27,17 +27,17 @@ public sealed class FarmRuns
 
     public List<Participant> Players { get; }
 
-    public long Duration => this.Encounters.Sum(run => Math.Max(run.Ended - run.Created, 0));
+    public long Duration => this.Encounters.Sum(r => Math.Max(r.Ended - r.Created, 0));
 
-    public List<uint> YourJobIds => this.Encounters.SelectMany(run => run.YourJobIds).Distinct().ToList();
+    public List<uint> YourJobIds => this.Encounters.SelectMany(r => r.YourJobIds).Distinct().ToList();
 
-    public List<JobPair> YourJobPairs => this.Encounters.SelectMany(run => run.YourJobPairs).Distinct().ToList();
+    public List<JobPair> YourJobPairs => this.Encounters.SelectMany(r => r.YourJobPairs).Distinct().ToList();
 
-    public int? YourDeaths => Total(this.Encounters.Select(run => run.YourDeaths));
+    public int? YourDeaths => Total(this.Encounters.Select(r => r.YourDeaths));
 
     public LongestPull? FurthestPull { get; }
 
-    public int? Wipes => Total(this.Encounters.Select(run => run.Wipes));
+    public int? Wipes => Total(this.Encounters.Select(r => r.Wipes));
 
     public int? YourBestScore => this.Encounters.Max(BrawlerScores.YourScore);
 
@@ -46,12 +46,12 @@ public sealed class FarmRuns
         get
         {
             var columns = new List<StatColumn>();
-            if (this.RunsByPlayer.Values.Any(count => count < this.Encounters.Count))
+            if (this.RunsByPlayer.Values.Any(c => c < this.Encounters.Count))
             {
                 columns.Add(new StatColumn(RunsHeading, this.RunsJoined));
             }
 
-            if (this.Players.Any(player => player.BrawlerScore != null))
+            if (this.Players.Any(p => p.BrawlerScore != null))
             {
                 columns.Add(new StatColumn(BestScoreHeading, player => BrawlerScores.Text(player.BrawlerScore)));
             }
@@ -67,11 +67,11 @@ public sealed class FarmRuns
     public FarmRuns(FarmParty farm)
     {
         this.Farm = farm;
-        this.Encounters = farm.Runs.Select(run => PlayerEncounterService.GetEncounter(run.EncounterId)).OfType<Encounter>().ToList();
-        var players = this.Encounters.ToDictionary(run => run.Id, run => PlayerEncounterService.GetPlayerEncountersByEncounter(run.Id).ToList());
-        this.Rows = this.Encounters.Select(run => new RunRow(run, players[run.Id].Count)).Reverse().ToList();
-        var byPlayer = this.Encounters.SelectMany(run => players[run.Id]).GroupBy(playerEncounter => playerEncounter.PlayerId).ToList();
-        this.RunsByPlayer = byPlayer.ToDictionary(group => group.Key, group => group.Select(playerEncounter => playerEncounter.EncounterId).Distinct().Count());
+        this.Encounters = farm.Runs.Select(r => PlayerEncounterService.GetEncounter(r.EncounterId)).OfType<Encounter>().ToList();
+        var players = this.Encounters.ToDictionary(r => r.Id, r => PlayerEncounterService.GetPlayerEncountersByEncounter(r.Id).ToList());
+        this.Rows = this.Encounters.Select(r => new RunRow(r, players[r.Id].Count)).Reverse().ToList();
+        var byPlayer = this.Encounters.SelectMany(r => players[r.Id]).GroupBy(p => p.PlayerId).ToList();
+        this.RunsByPlayer = byPlayer.ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId).Distinct().Count());
         this.Players = byPlayer.Select(this.Combine).ToList();
         this.FurthestPull = farm.Clears == 0 ? LongestPullIn(this.Encounters) : null;
     }
@@ -124,16 +124,16 @@ public sealed class FarmRuns
     {
         return Participant.Create(
         runs.Key,
-        runs.SelectMany(run => run.AllJobIds).Distinct().ToList(),
-        runs.SelectMany(run => run.JobPairs).Distinct().ToList(),
-        Total(runs.Select(run => run.Deaths)),
-        PlayerEncounterService.VisitMarkers(runs.SelectMany(run => run.MarkerIds).Distinct())) with
-        { InParty = runs.Any(run => run.InParty), BrawlerScore = runs.Max(run => BrawlerScores.Score(this.Farm.TerritoryId, run)) };
+        runs.SelectMany(r => r.AllJobIds).Distinct().ToList(),
+        runs.SelectMany(r => r.JobPairs).Distinct().ToList(),
+        Total(runs.Select(r => r.Deaths)),
+        PlayerEncounterService.VisitMarkers(runs.SelectMany(r => r.MarkerIds).Distinct())) with
+        { InParty = runs.Any(r => r.InParty), BrawlerScore = runs.Max(r => BrawlerScores.Score(this.Farm.TerritoryId, r)) };
     }
 
     private static LongestPull? LongestPullIn(IEnumerable<Encounter> runs)
     {
-        return runs.Select(run => RepositoryContext.EncounterRepository.GetLongestPull(run.Id)).OfType<LongestPull>().MaxBy(pull => pull.Milliseconds) is { } longest
+        return runs.Select(r => RepositoryContext.EncounterRepository.GetLongestPull(r.Id)).OfType<LongestPull>().MaxBy(p => p.Milliseconds) is { } longest
             ? longest with { Number = null }
             : null;
     }

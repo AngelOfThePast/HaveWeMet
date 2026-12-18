@@ -28,7 +28,10 @@ public static unsafe class EmoteWatcher
 
     public static EmoteFrame Read(IPlayerCharacter? you, List<PlayerData> players, VisitFrame? visit)
     {
-        if (you == null || (visit == null && !Interactions.IsInDuty()) || !ServiceContext.ConfigService.GetConfig().SaveEmotes)
+        if (you == null ||
+            (visit == null &&
+             !Interactions.IsInDuty()) ||
+            !ServiceContext.ConfigService.GetConfig().SaveEmotes)
         {
             LastEmotes.Clear();
             return new EmoteFrame([], [], []);
@@ -53,17 +56,23 @@ public static unsafe class EmoteWatcher
             {
                 seen.Add(new SeenEmote(other, emote.EmoteId, isFromYou, isMessageHidden, now, new Vector2(other.Position.X, other.Position.Z), Plugin.ClientStateHandler.MapId));
             }
-            else if (!isFromYou && emote.TargetId != character.GameObjectId && PlayerWith(character.GameObjectId, players) is { } from && PlayerWith(emote.TargetId, players) is { } to)
+            else if (!isFromYou &&
+                     emote.TargetId != character.GameObjectId &&
+                     PlayerWith(character.GameObjectId, players) is { } from &&
+                     PlayerWith(emote.TargetId, players) is { } to)
             {
                 betweenOthers.Add(new EmoteBetweenOthers(from, to, emote.EmoteId, isMessageHidden, now, Plugin.ClientStateHandler.MapId));
             }
-            else if (!emote.IsSameEmote && IsUntargeted(character, emote) && (isFromYou || PlayerWith(character.GameObjectId, players) != null))
+            else if (!emote.IsSameEmote &&
+                     IsUntargeted(character, emote) &&
+                     (isFromYou ||
+                      PlayerWith(character.GameObjectId, players) != null))
             {
                 untargeted.Add(new UntargetedEmote(isFromYou ? null : PlayerWith(character.GameObjectId, players), emote.EmoteId, isMessageHidden, now, Plugin.ClientStateHandler.MapId));
             }
         }
 
-        foreach (var goneId in LastEmotes.Keys.Where(id => !presentIds.Contains(id)).ToList())
+        foreach (var goneId in LastEmotes.Keys.Where(i => !presentIds.Contains(i)).ToList())
         {
             LastEmotes.Remove(goneId);
         }
@@ -73,12 +82,14 @@ public static unsafe class EmoteWatcher
 
     private static bool IsUntargeted(IPlayerCharacter character, NewEmote emote)
     {
-        return (emote.TargetId is 0 or NoTarget || emote.TargetId == character.GameObjectId) && EmoteMessages.HasUntargetedMessage(emote.EmoteId);
+        return (emote.TargetId is 0 or NoTarget ||
+                emote.TargetId == character.GameObjectId) &&
+               EmoteMessages.HasUntargetedMessage(emote.EmoteId);
     }
 
     private static PlayerData? PlayerWith(ulong game_object_id, List<PlayerData> players)
     {
-        return players.FirstOrDefault(player => player.GameObjectId == game_object_id);
+        return players.FirstOrDefault(p => p.GameObjectId == game_object_id);
     }
 
     private static NewEmote? StartedEmote(IPlayerCharacter character)
@@ -87,17 +98,19 @@ public static unsafe class EmoteWatcher
         var emote = new CurrentEmote(controller.EmoteId, controller.Target);
         var wasPresent = LastEmotes.TryGetValue(character.GameObjectId, out var last);
         LastEmotes[character.GameObjectId] = emote;
-        return wasPresent && emote.EmoteId != 0 && emote != last ? new NewEmote(emote.EmoteId, emote.TargetId, emote.EmoteId == last.EmoteId) : null;
+        return wasPresent &&
+               emote.EmoteId != 0 &&
+               emote != last ? new NewEmote(emote.EmoteId, emote.TargetId, emote.EmoteId == last.EmoteId) : null;
     }
 
     private static PlayerData? OtherPlayer(IPlayerCharacter character, NewEmote emote, IPlayerCharacter you, List<PlayerData> players)
     {
         if (character.GameObjectId == you.GameObjectId)
         {
-            return players.FirstOrDefault(player => player.GameObjectId == emote.TargetId);
+            return players.FirstOrDefault(p => p.GameObjectId == emote.TargetId);
         }
 
-        return emote.TargetId == you.GameObjectId ? players.FirstOrDefault(player => player.GameObjectId == character.GameObjectId) : null;
+        return emote.TargetId == you.GameObjectId ? players.FirstOrDefault(p => p.GameObjectId == character.GameObjectId) : null;
     }
 
     #endregion

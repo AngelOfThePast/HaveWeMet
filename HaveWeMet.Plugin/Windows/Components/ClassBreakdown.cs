@@ -17,12 +17,12 @@ public static class ClassBreakdown
 
     public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters)
     {
-        return encounters.Select(encounter => encounter.MeetingId).Distinct().Count();
+        return encounters.Select(e => e.MeetingId).Distinct().Count();
     }
 
     public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters)
     {
-        return encounters.GroupBy(encounter => encounter.MeetingId).SelectMany(runs => runs.SelectMany(run => run.AllJobIds).Distinct());
+        return encounters.GroupBy(e => e.MeetingId).SelectMany(r => r.SelectMany(run => run.AllJobIds).Distinct());
     }
 
     public static void Draw(IEnumerable<uint> class_job_ids)
@@ -43,23 +43,23 @@ public static class ClassBreakdown
     {
         var jobIdsByRole = class_job_ids
             .Select(JobRoleData.ResolveJob)
-            .Where(jobId => JobRoleData.RoleOf(jobId) != null)
-            .GroupBy(jobId => JobRoleData.RoleOf(jobId)!.Value)
-            .ToDictionary(group => group.Key, group => group.ToList());
+            .Where(j => JobRoleData.RoleOf(j) != null)
+            .GroupBy(j => JobRoleData.RoleOf(j)!.Value)
+            .ToDictionary(g => g.Key, g => g.ToList());
 
         return JobRoleData.DisplayOrder
             .Where(jobIdsByRole.ContainsKey)
-            .Select(role => new RoleColumn(role, CountJobs(jobIdsByRole[role])))
+            .Select(r => new RoleColumn(r, CountJobs(jobIdsByRole[r])))
             .ToList();
     }
 
     private static List<JobCount> CountJobs(List<uint> job_ids)
     {
         return job_ids
-        .GroupBy(jobId => jobId)
-        .OrderByDescending(group => group.Count())
-        .ThenBy(group => group.Key)
-        .Select(group => new JobCount(group.Key, group.Count()))
+        .GroupBy(j => j)
+        .OrderByDescending(g => g.Count())
+        .ThenBy(g => g.Key)
+        .Select(g => new JobCount(g.Key, g.Count()))
         .ToList();
     }
 
@@ -99,7 +99,7 @@ public static class ClassBreakdown
 
     private static void DrawEntries(List<RoleColumn> columns, List<float> column_starts)
     {
-        var rowCount = columns.Max(column => column.Entries.Count);
+        var rowCount = columns.Max(c => c.Entries.Count);
         for (var row = 0; row < rowCount; row++)
         {
             for (var index = 0; index < columns.Count; index++)

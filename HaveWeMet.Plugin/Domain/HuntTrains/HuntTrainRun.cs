@@ -89,7 +89,8 @@ public sealed class HuntTrainRun(long started, long session_started)
             this.YourContentId = your_content_id;
         }
 
-        if (frame.YourJobId != 0 && !this.YourJobs.Contains(frame.YourJobId))
+        if (frame.YourJobId != 0 &&
+            !this.YourJobs.Contains(frame.YourJobId))
         {
             this.YourJobs.Add(frame.YourJobId);
         }
@@ -105,7 +106,7 @@ public sealed class HuntTrainRun(long started, long session_started)
 
     public void SeeRiders(List<PlayerData> object_players, HashSet<ulong> rider_ids)
     {
-        foreach (var player in object_players.Where(player => rider_ids.Contains(player.ContentId)))
+        foreach (var player in object_players.Where(p => rider_ids.Contains(p.ContentId)))
         {
             this.Riders[player.ContentId] = player;
         }
@@ -120,12 +121,13 @@ public sealed class HuntTrainRun(long started, long session_started)
     private void NoteParty(HashSet<ulong> party_ids)
     {
         this.PartyContentIds.UnionWith(party_ids);
-        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) && !this.HasOthers(party_ids);
+        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) &&
+                              !this.HasOthers(party_ids);
     }
 
     private bool HasOthers(HashSet<ulong> content_ids)
     {
-        return content_ids.Any(contentId => contentId != this.YourContentId);
+        return content_ids.Any(c => c != this.YourContentId);
     }
 
     #endregion

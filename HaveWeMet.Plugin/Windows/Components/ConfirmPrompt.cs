@@ -114,7 +114,8 @@ public class ConfirmPrompt(string popup_id)
         var secondsLeft = this.SecondsLeft(choice);
         var label = secondsLeft > 0 ? $"{choice.Label} ({secondsLeft})" : choice.Label;
         using var disabled = ImRaii.Disabled(secondsLeft > 0);
-        return GlassControls.Button($"{label}###PromptChoice{index}") && secondsLeft == 0;
+        return GlassControls.Button($"{label}###PromptChoice{index}") &&
+               secondsLeft == 0;
     }
 
     private int SecondsLeft(PromptChoice choice)

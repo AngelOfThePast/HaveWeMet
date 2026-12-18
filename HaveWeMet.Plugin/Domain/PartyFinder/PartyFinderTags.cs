@@ -71,16 +71,16 @@ public static class PartyFinderTags
 
     public static PartyFinderLanguage[] Languages(PartyFinderTag tags)
     {
-        return LanguageLetters.Select(language => new PartyFinderLanguage(language.Letter, tags.HasFlag(language.Allowed), tags.HasFlag(language.Leaders))).ToArray();
+        return LanguageLetters.Select(l => new PartyFinderLanguage(l.Letter, tags.HasFlag(l.Allowed), tags.HasFlag(l.Leaders))).ToArray();
     }
 
-    public static bool HasLanguages(PartyFinderTag tags) => LanguageLetters.Any(language => tags.HasFlag(language.Allowed));
+    public static bool HasLanguages(PartyFinderTag tags) => LanguageLetters.Any(l => tags.HasFlag(l.Allowed));
 
     public static string? BracketText(int? objective, int? tags)
     {
         var flags = (PartyFinderTag)(tags ?? 0);
-        var names = Names.Where(entry => flags.HasFlag(entry.Tag)).Select(entry => entry.Name).Prepend(PartyFinderObjectives.Name(objective)).OfType<string>().ToList();
-        return names.Count == 0 ? null : string.Concat(names.Select(name => $"[{name}]"));
+        var names = Names.Where(e => flags.HasFlag(e.Tag)).Select(e => e.Name).Prepend(PartyFinderObjectives.Name(objective)).OfType<string>().ToList();
+        return names.Count == 0 ? null : string.Concat(names.Select(n => $"[{n}]"));
     }
 
     private static PartyFinderTag Completion(AgentLookingForGroup.CompletionStatus completion)

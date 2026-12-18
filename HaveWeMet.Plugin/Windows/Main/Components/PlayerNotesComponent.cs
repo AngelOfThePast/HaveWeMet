@@ -115,16 +115,16 @@ public class PlayerNotesComponent : ViewComponent
         }
 
         DrawPlayerGroupsCombo(player);
-        DrawGroupPillSection(PlayerAddedHeading, player, player.GroupPills.Where(pill => pill.IsPlayerAdded).ToList());
-        DrawGroupPillSection(InheritedHeading, player, player.GroupPills.Where(pill => !pill.IsPlayerAdded).ToList());
+        DrawGroupPillSection(PlayerAddedHeading, player, player.GroupPills.Where(p => p.IsPlayerAdded).ToList());
+        DrawGroupPillSection(InheritedHeading, player, player.GroupPills.Where(p => !p.IsPlayerAdded).ToList());
     }
 
     private static void DrawPlayerGroupsCombo(PlayerView player)
     {
         var groupOptions = ServiceContext.CategoryService.GetCategories(false)
-            .Select(category => new Helper.CheckOption(category.Id, category.Name))
+            .Select(c => new Helper.CheckOption(c.Id, c.Name))
             .ToList();
-        var playerAddedIds = player.GroupPills.Where(pill => pill.IsPlayerAdded).Select(pill => pill.Category.Id).ToList();
+        var playerAddedIds = player.GroupPills.Where(p => p.IsPlayerAdded).Select(p => p.Category.Id).ToList();
         var previousIds = playerAddedIds.ToList();
 
         bool changed;
@@ -240,7 +240,7 @@ public class PlayerNotesComponent : ViewComponent
         this.TagTabs.Draw(
         [
             new PillTab(CustomTagsTabLabel, () => this.DrawCustomTags(player)),
-            new PillTab(DefaultTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, false).Where(tag => tag.IsDefault))),
+            new PillTab(DefaultTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, false).Where(t => t.IsDefault))),
             new PillTab(HiddenTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, true))),
         ]);
         this.DrawTagMenu(player);
@@ -249,7 +249,7 @@ public class PlayerNotesComponent : ViewComponent
     private void DrawCustomTags(PlayerView player)
     {
         DrawPlayerTagsCombo(player);
-        this.DrawTagList(player, this.ShownTags(player, false).Where(tag => !tag.IsDefault));
+        this.DrawTagList(player, this.ShownTags(player, false).Where(t => !t.IsDefault));
     }
 
     private void DrawTagList(PlayerView player, IEnumerable<Tag> tags)
@@ -258,7 +258,7 @@ public class PlayerNotesComponent : ViewComponent
         ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
         Helper.GlassSearch("PlayerTagSearch", TagSearchHint, ref this.TagSearchText, TagSearchMaxLength);
 
-        var byType = tags.ToLookup(tag => tag.Type);
+        var byType = tags.ToLookup(t => t.Type);
         var anyDrawn = this.DrawTagPillSection(CustomTagsHeading, byType[TagType.Custom].ToList());
         anyDrawn |= this.DrawTagPillSection(JobTagsHeading, byType[TagType.Job].ToList());
         anyDrawn |= this.DrawDutyTagSections(byType[TagType.Duty]);
@@ -274,8 +274,8 @@ public class PlayerNotesComponent : ViewComponent
     private bool DrawDutyTagSections(IEnumerable<Tag> duty_tags)
     {
         var byDutyType = duty_tags
-            .GroupBy(tag => DefaultTagCatalog.DutyType(tag.GameId))
-            .OrderBy(group => group.Key.Order);
+            .GroupBy(t => DefaultTagCatalog.DutyType(t.GameId))
+            .OrderBy(g => g.Key.Order);
 
         var anyDrawn = false;
         foreach (var group in byDutyType)
@@ -342,7 +342,8 @@ public class PlayerNotesComponent : ViewComponent
             ToggleTagHidden(player, tag);
         }
 
-        if (!tag.IsDefault && Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
+        if (!tag.IsDefault &&
+            Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
         {
             RemovePlayerTag(player, tag.Id);
         }
@@ -363,33 +364,34 @@ public class PlayerNotesComponent : ViewComponent
 
     private IEnumerable<Tag> ShownTags(PlayerView player, bool hidden)
     {
-        return CurrentTags(player).Where(tag => PlayerTagService.IsHidden(tag, player.TagVisibilities) == hidden && this.MatchesTagSearch(tag));
+        return CurrentTags(player).Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == hidden &&
+                                              this.MatchesTagSearch(t));
     }
 
     private bool MatchesTagSearch(Tag tag)
     {
         var search = this.TagSearchText.Trim();
-        return search.Length == 0
-               || tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
-               || tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
+        return search.Length == 0 ||
+               tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+               tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
     private static List<Tag> CurrentTags(PlayerView player)
     {
         return player.AssignedTags
-            .Select(tag => ServiceContext.TagService.GetTagById(tag.Id) ?? tag)
-            .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(t => ServiceContext.TagService.GetTagById(t.Id) ?? t)
+            .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
     private static void DrawPlayerTagsCombo(PlayerView player)
     {
         var tagOptions = ServiceContext.TagService.GetAllTags()
-            .Where(tag => !tag.IsDefault)
-            .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(tag => new Helper.CheckOption(tag.Id, tag.Name))
+            .Where(t => !t.IsDefault)
+            .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(t => new Helper.CheckOption(t.Id, t.Name))
             .ToList();
-        var assignedIds = player.AssignedTags.Where(tag => !tag.IsDefault).Select(tag => tag.Id).ToList();
+        var assignedIds = player.AssignedTags.Where(t => !t.IsDefault).Select(t => t.Id).ToList();
         var previousIds = assignedIds.ToList();
 
         bool changed;
@@ -417,7 +419,8 @@ public class PlayerNotesComponent : ViewComponent
     private static void AddPlayerTag(PlayerView player, int tag_id)
     {
         var tag = ServiceContext.TagService.GetTagById(tag_id);
-        if (tag == null || player.AssignedTags.Any(assigned => assigned.Id == tag_id))
+        if (tag == null ||
+            player.AssignedTags.Any(a => a.Id == tag_id))
         {
             return;
         }
@@ -429,7 +432,7 @@ public class PlayerNotesComponent : ViewComponent
 
     private static void RemovePlayerTag(PlayerView player, int tag_id)
     {
-        var tag = player.AssignedTags.FirstOrDefault(assigned => assigned.Id == tag_id);
+        var tag = player.AssignedTags.FirstOrDefault(a => a.Id == tag_id);
         if (tag == null)
         {
             return;

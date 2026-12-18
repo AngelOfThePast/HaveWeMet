@@ -24,8 +24,11 @@ public class ClickableRows
     public bool Draw(int row_key, Vector2 row_min, float row_width, bool is_blocked, bool is_selected = false)
     {
         var rowMax = new Vector2(row_min.X + row_width, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
-        var isHovered = !is_blocked && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(row_min, rowMax);
-        var amount = this.Animate(row_key, isHovered || is_selected);
+        var isHovered = !is_blocked &&
+                        ImGui.IsWindowHovered() &&
+                        ImGui.IsMouseHoveringRect(row_min, rowMax);
+        var amount = this.Animate(row_key, isHovered ||
+                                           is_selected);
         if (amount > 0f)
         {
             DrawHighlight(row_min, rowMax, amount);
@@ -37,7 +40,8 @@ public class ClickableRows
         }
 
         ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-        return ImGui.IsMouseClicked(ImGuiMouseButton.Left) || ImGui.IsMouseClicked(ImGuiMouseButton.Right);
+        return ImGui.IsMouseClicked(ImGuiMouseButton.Left) ||
+               ImGui.IsMouseClicked(ImGuiMouseButton.Right);
     }
 
     private float Animate(int row_key, bool is_hovered)

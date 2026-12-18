@@ -26,11 +26,11 @@ public static class RaidStatusProbe
 
         LastLogged = now;
         var counts = players
-            .SelectMany(player => player.StatusIds.Where(statusId => statusId != 0).Distinct())
-            .GroupBy(statusId => statusId)
-            .OrderByDescending(group => group.Count())
-            .Select(group => $"{group.Key}={group.Count()}");
-        var outOfSight = players.Count(player => player.IsOutOfSight);
+            .SelectMany(p => p.StatusIds.Where(s => s != 0).Distinct())
+            .GroupBy(s => s)
+            .OrderByDescending(g => g.Count())
+            .Select(g => $"{g.Key}={g.Count()}");
+        var outOfSight = players.Count(p => p.IsOutOfSight);
         var line = $"{DateTime.Now:HH:mm:ss.fff} territory {Plugin.ClientStateHandler.TerritoryType} | You: {string.Join(",", your_status_ids)} | {players.Count} players ({outOfSight} party out of sight): {string.Join(", ", counts)}";
         File.AppendAllText(Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), LogFileName), line + Environment.NewLine);
     }

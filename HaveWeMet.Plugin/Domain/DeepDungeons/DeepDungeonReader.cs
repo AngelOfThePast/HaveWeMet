@@ -26,21 +26,24 @@ public static unsafe class DeepDungeonReader
     public static DeepDungeonFrame? Read(ulong your_content_id, uint your_job_id)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
-        if (your_content_id == 0 || DeepDungeonSets.Of(territoryId) is not { } set)
+        if (your_content_id == 0 ||
+            DeepDungeonSets.Of(territoryId) is not { } set)
         {
             return null;
         }
 
         var framework = EventFramework.Instance();
         var director = framework == null ? null : framework->GetInstanceContentDeepDungeon();
-        if (director == null || director->Floor == NotLoadedFloor)
+        if (director == null ||
+            director->Floor == NotLoadedFloor)
         {
             return null;
         }
 
         var lineup = ReadLineup(your_content_id, your_job_id);
         var partySize = CountPartySlots(director->Party);
-        var isPartyLoaded = lineup.Count == partySize && lineup.All(member => member.Value != 0);
+        var isPartyLoaded = lineup.Count == partySize &&
+                            lineup.All(m => m.Value != 0);
         return new DeepDungeonFrame(set, your_content_id, Join(lineup), ReadPoms(director->Items), isPartyLoaded, FloorSetFrame(territoryId, lineup), director->Floor);
     }
 
@@ -52,8 +55,8 @@ public static unsafe class DeepDungeonReader
     private static Dictionary<ulong, uint> ReadLineup(ulong your_content_id, uint your_job_id)
     {
         var lineup = Plugin.PartyList
-            .Where(member => member.ContentId != 0)
-            .ToDictionary(member => (ulong)member.ContentId, member => member.ClassJob.RowId);
+            .Where(m => m.ContentId != 0)
+            .ToDictionary(m => (ulong)m.ContentId, m => m.ClassJob.RowId);
         lineup[your_content_id] = your_job_id;
         return lineup;
     }
@@ -86,14 +89,14 @@ public static unsafe class DeepDungeonReader
     public static HashSet<uint> PartyJobs(string party)
     {
         return party.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Select(member => uint.TryParse(member.Split(ValueSeparator).Last(), out var jobId) ? jobId : 0)
-            .Where(jobId => jobId != 0)
+            .Select(m => uint.TryParse(m.Split(ValueSeparator).Last(), out var jobId) ? jobId : 0)
+            .Where(j => j != 0)
             .ToHashSet();
     }
 
     private static string Join(Dictionary<ulong, uint> lineup)
     {
-        return string.Join(EntrySeparator, lineup.OrderBy(member => member.Key).Select(member => $"{member.Key}{ValueSeparator}{member.Value}"));
+        return string.Join(EntrySeparator, lineup.OrderBy(m => m.Key).Select(m => $"{m.Key}{ValueSeparator}{m.Value}"));
     }
 
     #endregion

@@ -81,7 +81,8 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     {
         var tags = PartyFinderTags.BracketText(encounter.PartyFinderObjective, encounter.PartyFinderTags);
         var message = string.IsNullOrEmpty(encounter.PartyFinderMessage) ? null : encounter.PartyFinderMessage;
-        if (tags == null && message == null)
+        if (tags == null &&
+            message == null)
         {
             return null;
         }
@@ -161,7 +162,8 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             }
         }
 
-        if (layout.ShowsDetails && PartyFinderTags.HasLanguages(this.Flags))
+        if (layout.ShowsDetails &&
+            PartyFinderTags.HasLanguages(this.Flags))
         {
             ImGui.Dummy(new Vector2(0f, gap));
             this.DrawLanguages(ImGui.GetCursorPosX() + inner_width, layout);
@@ -203,7 +205,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         using var font = layout.Fonts.Languages.Push();
         var languages = PartyFinderTags.Languages(this.Flags);
         var gap = layout.Scaled(LanguageGap);
-        var width = languages.Sum(language => ImGui.CalcTextSize(language.Letter).X) + (gap * (languages.Length - 1));
+        var width = languages.Sum(l => ImGui.CalcTextSize(l.Letter).X) + (gap * (languages.Length - 1));
         var lineHeight = ImGui.GetTextLineHeight();
         var origin = ImGui.GetCursorScreenPos();
         var position = new Vector2(origin.X + (right - ImGui.GetCursorPosX()) - width, origin.Y);
@@ -244,7 +246,8 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     {
         var drawList = ImGui.GetWindowDrawList();
         var center = position + (letter_size / 2f);
-        var away = light is { } source && center != source ? Vector2.Normalize(center - source) : DefaultShadowDirection;
+        var away = light is { } source &&
+                   center != source ? Vector2.Normalize(center - source) : DefaultShadowDirection;
         drawList.AddText(position + (away * layout.Scaled(LanguageShadowOffset)), ImGui.GetColorU32(LanguageShadowColor), letter);
         drawList.AddText(position, ImGui.GetColorU32(color), letter);
     }
@@ -305,7 +308,8 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             }
 
             Helper.DrawGameIcon(condition.IconId, min, slotSize);
-            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max))
+            if (ImGui.IsWindowHovered() &&
+                ImGui.IsMouseHoveringRect(min, max))
             {
                 ImGui.SetTooltip(condition.Text);
             }
@@ -317,7 +321,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     private (uint IconId, string Text)? ShownCondition(int slot)
     {
         var flags = this.Flags;
-        return ConditionSlots[slot].Where(condition => flags.HasFlag(condition.Tag)).Select(condition => ((uint IconId, string Text)?)(condition.IconId, condition.Text)).FirstOrDefault();
+        return ConditionSlots[slot].Where(c => flags.HasFlag(c.Tag)).Select(c => ((uint IconId, string Text)?)(c.IconId, c.Text)).FirstOrDefault();
     }
 
     private void DrawMessage(float inner_width, Layout layout)

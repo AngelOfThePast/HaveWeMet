@@ -75,7 +75,7 @@ public readonly record struct ClearSettings(
             return this.PlayerIcons;
         }
 
-        return this.PlayerIcons.Select((icon, slot) => slot < own_icons.Length ? own_icons[slot] ?? icon : icon).ToArray();
+        return this.PlayerIcons.Select((i, s) => s < own_icons.Length ? own_icons[s] ?? i : i).ToArray();
     }
 
     #endregion
@@ -99,13 +99,16 @@ public static class DutySettings
         }
 
         var settings = ForDuty(location.TerritoryId);
-        var showClears = DutyCategories.HasClears(location.TerritoryId) && (IsHighEnd(location.TerritoryId) || settings.ShowClears);
+        var showClears = DutyCategories.HasClears(location.TerritoryId) &&
+                         (IsHighEnd(location.TerritoryId) ||
+                          settings.ShowClears);
         return settings with { ShowClears = showClears };
     }
 
     public static bool ShowsClears(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var location) && For(location).ShowClears;
+        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
+               For(location).ShowClears;
     }
 
     public static bool ShowsDeaths(uint territory_id)
@@ -120,8 +123,10 @@ public static class DutySettings
             return PvpSettings.ForTerritory(territory_id).ShowKda;
         }
 
-        return DutyCategories.HasDeaths(DutyCategories.Of(territory_id))
-            && Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType.IsDuty() && For(location).ShowDeaths;
+        return DutyCategories.HasDeaths(DutyCategories.Of(territory_id)) &&
+               Sheets.Locations.TryGetValue(territory_id, out var location) &&
+               location.LocationType.IsDuty() &&
+               For(location).ShowDeaths;
     }
 
     public static TrackingSettings Defaults()
@@ -176,16 +181,18 @@ public static class DutySettings
 
     public static bool IsHighEnd(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType == LocationType.HighEndContent;
+        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
+               location.LocationType == LocationType.HighEndContent;
     }
 
     public static IEnumerable<LocationData> DutiesOf(DutyCategory type)
     {
         return Sheets.Locations.Values
-            .Where(location => location.InContent() && DutyCategories.Of(location.TerritoryId) == type)
-            .DistinctBy(location => location.ContentId)
-            .DistinctBy(location => DeepDungeonSets.DutyTerritory(location.TerritoryId))
-            .OrderBy(location => DutyCategories.FinderOrder(location.TerritoryId));
+            .Where(l => l.InContent() &&
+                        DutyCategories.Of(l.TerritoryId) == type)
+            .DistinctBy(l => l.ContentId)
+            .DistinctBy(l => DeepDungeonSets.DutyTerritory(l.TerritoryId))
+            .OrderBy(l => DutyCategories.FinderOrder(l.TerritoryId));
     }
 
     public static void Prune()
@@ -232,7 +239,8 @@ public static class DutySettings
             layer.ShowDeaths = null;
         }
 
-        if (layer.DefaultCategoryIds != null && SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
+        if (layer.DefaultCategoryIds != null &&
+            SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
         {
             layer.DefaultCategoryIds = null;
         }
@@ -245,12 +253,14 @@ public static class DutySettings
             layer.UseClearSettings = null;
         }
 
-        if (layer.ClearedCategoryIds != null && SameGroups(layer.ClearedCategoryIds, inherited.GroupIds))
+        if (layer.ClearedCategoryIds != null &&
+            SameGroups(layer.ClearedCategoryIds, inherited.GroupIds))
         {
             layer.ClearedCategoryIds = null;
         }
 
-        if (layer.ClearedTagIds != null && SameGroups(layer.ClearedTagIds, inherited.TagIds))
+        if (layer.ClearedTagIds != null &&
+            SameGroups(layer.ClearedTagIds, inherited.TagIds))
         {
             layer.ClearedTagIds = null;
         }
@@ -281,7 +291,8 @@ public static class DutySettings
             return;
         }
 
-        for (var slot = 0; slot < icons.Length && slot < inherited.Count; slot++)
+        for (var slot = 0; slot < icons.Length &&
+                           slot < inherited.Count; slot++)
         {
             if (icons[slot] == inherited[slot])
             {
@@ -289,7 +300,7 @@ public static class DutySettings
             }
         }
 
-        if (icons.All(icon => icon == null))
+        if (icons.All(i => i == null))
         {
             layer.ClearedPlayerIcons = null;
         }

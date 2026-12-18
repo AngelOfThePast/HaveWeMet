@@ -50,17 +50,21 @@ public class MainPresenter : IMainPresenter
 
     public PlayerList PlayerList { get; set; } = null!;
 
-    public bool CanReturnToPlayer => this.IsEncounterFromPlayer && this.SelectedPlayer != null;
+    public bool CanReturnToPlayer => this.IsEncounterFromPlayer &&
+                                     this.SelectedPlayer != null;
 
     public bool CanReturnToEncounter => this.IsPlayerFromEncounter;
 
-    private bool IsPlainList => string.IsNullOrEmpty(this.Config.SearchInput) && !PlayerListHiding.IsActive;
+    private bool IsPlainList => string.IsNullOrEmpty(this.Config.SearchInput) &&
+                                !PlayerListHiding.IsActive;
 
     public bool IsFarmOpen => this.PlayerComponent.EncounterPage.IsFarmOpen;
 
     public long SelectedSessionStarted { get; private set; }
 
-    public bool CanReturnToSession => this.IsEncounterFromSession && this.SelectedSessionStarted != 0 && this.Config.PanelType == PanelType.Encounter;
+    public bool CanReturnToSession => this.IsEncounterFromSession &&
+                                      this.SelectedSessionStarted != 0 &&
+                                      this.Config.PanelType == PanelType.Encounter;
 
     public int SelectedEncounterId { get; private set; }
 
@@ -204,7 +208,8 @@ public class MainPresenter : IMainPresenter
         this.InvalidateCacheIfSearchChanged();
 
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (this.IsPlayerCacheStale && currentTime - this.PlayerCacheLastUpdated > CacheTtl)
+        if (this.IsPlayerCacheStale &&
+            currentTime - this.PlayerCacheLastUpdated > CacheTtl)
         {
             this.PlayerCache.Clear();
             this.IsPlayerCacheStale = false;
@@ -500,7 +505,8 @@ public class MainPresenter : IMainPresenter
             return ListModeForEncounter(item.EncounterId) == mode;
         }
 
-        return ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player && ListModeFor(player.IsYourCharacter) == mode;
+        return ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player &&
+               ListModeFor(player.IsYourCharacter) == mode;
     }
 
     private OpenItem? CurrentOpenItem()
@@ -521,7 +527,8 @@ public class MainPresenter : IMainPresenter
 
     public void RestoreOpenItem(MainListMode mode)
     {
-        if (!this.OpenItems.TryGetValue(mode, out var item) || !BelongsTo(item, mode))
+        if (!this.OpenItems.TryGetValue(mode, out var item) ||
+            !BelongsTo(item, mode))
         {
             this.HidePanel();
             return;
@@ -531,19 +538,23 @@ public class MainPresenter : IMainPresenter
         {
             this.OpenSession(item.SessionStarted);
         }
-        else if (item.Event is { } encounterEvent && PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
+        else if (item.Event is { } encounterEvent &&
+                 PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
         {
             this.OpenEvent(encounterEvent);
         }
-        else if (item.IsFarm && FarmParties.Find(item.EncounterId) is { } farm)
+        else if (item.IsFarm &&
+                 FarmParties.Find(item.EncounterId) is { } farm)
         {
             this.OpenFarm(farm);
         }
-        else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
+        else if (item.EncounterId != 0 &&
+                 PlayerEncounterService.GetEncounter(item.EncounterId) != null)
         {
             this.OpenEncounter(item.EncounterId);
         }
-        else if (item.PlayerId != 0 && ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
+        else if (item.PlayerId != 0 &&
+                 ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
         {
             this.OpenPlayer(player);
         }
@@ -576,7 +587,11 @@ public class MainPresenter : IMainPresenter
 
     private static MainListMode ListModeForEncounter(int encounter_id)
     {
-        return PlayerEncounterService.GetEncounter(encounter_id) is { } encounter && (encounter.IsZoneVisit || encounter.IsHuntTrain || encounter.IsFateFarm || encounter.IsInteraction)
+        return PlayerEncounterService.GetEncounter(encounter_id) is { } encounter &&
+               (encounter.IsZoneVisit ||
+                encounter.IsHuntTrain ||
+                encounter.IsFateFarm ||
+                encounter.IsInteraction)
             ? MainListMode.Overworld
             : MainListMode.Encounters;
     }
@@ -659,7 +674,8 @@ public class MainPresenter : IMainPresenter
 
     public void RefreshSelectedPlayer(int player_id)
     {
-        if (this.SelectedPlayerId == player_id && ServiceContext.PlayerDataService.GetPlayer(player_id) is { } player)
+        if (this.SelectedPlayerId == player_id &&
+            ServiceContext.PlayerDataService.GetPlayer(player_id) is { } player)
         {
             Task.Run(() => this.LoadPlayer(player));
         }
@@ -668,7 +684,8 @@ public class MainPresenter : IMainPresenter
     private static void InvalidateCacheIfStale(IDictionary cache, ref long last_updated, ref bool is_stale)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (is_stale && currentTime - last_updated > CacheTtl)
+        if (is_stale &&
+            currentTime - last_updated > CacheTtl)
         {
             cache.Clear();
             last_updated = currentTime;

@@ -20,7 +20,7 @@ public static class ListIconResolver
     public static List<ListIcon> Resolve(Player player)
     {
         return PlayerConfigService.GetListIcons(player)
-            .Select(slot => Resolve(slot, player.EncounterTallies))
+            .Select(s => Resolve(s, player.EncounterTallies))
             .OfType<ListIcon>()
             .ToList();
     }
@@ -67,18 +67,19 @@ public static class ListIconResolver
     private static ListIcon? FirstVisibleJobIcon(IEnumerable<uint> job_ids, string reason)
     {
         return job_ids
-        .Select(jobId => ServiceContext.TagService.GetDefaultTag(TagType.Job, jobId))
-        .Where(tag => tag is { IsHidden: false } && tag.IconType != TagIconType.None)
-        .Select(tag => (ListIcon?)new ListIcon(new TagIconChoice(tag!.IconType, tag.IconId), Explained(reason, tag.Name)))
+        .Select(j => ServiceContext.TagService.GetDefaultTag(TagType.Job, j))
+        .Where(t => t is { IsHidden: false } &&
+                    t.IconType != TagIconType.None)
+        .Select(t => (ListIcon?)new ListIcon(new TagIconChoice(t!.IconType, t.IconId), Explained(reason, t.Name)))
         .FirstOrDefault();
     }
 
     private static ListIcon? FirstDutyTypeIcon(IEnumerable<uint> duty_type_ids, string reason)
     {
         return duty_type_ids
-        .Select(dutyTypeId => (DutyTypeId: dutyTypeId, IconId: DefaultTagCatalog.DutyTypeIcon(dutyTypeId)))
-        .Where(dutyType => dutyType.IconId != 0)
-        .Select(dutyType => (ListIcon?)new ListIcon(new TagIconChoice(TagIconType.Game, dutyType.IconId), Explained(reason, DefaultTagCatalog.DutyTypeName(dutyType.DutyTypeId))))
+        .Select(d => (DutyTypeId: d, IconId: DefaultTagCatalog.DutyTypeIcon(d)))
+        .Where(d => d.IconId != 0)
+        .Select(d => (ListIcon?)new ListIcon(new TagIconChoice(TagIconType.Game, d.IconId), Explained(reason, DefaultTagCatalog.DutyTypeName(d.DutyTypeId))))
         .FirstOrDefault();
     }
 

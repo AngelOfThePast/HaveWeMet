@@ -10,7 +10,7 @@ public static class ListIconStrip
 {
     #region Fields
 
-    public static readonly string[] SlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount).Select(slot => $"Slot {slot}").ToArray();
+    public static readonly string[] SlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount).Select(s => $"Slot {s}").ToArray();
     private const float IconGap = 2f;
 
     #endregion
@@ -46,7 +46,9 @@ public static class ListIconStrip
 
     private static void ShowReasonOnHover(string? reason, Vector2 icon_min, float icon_size)
     {
-        if (reason != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
+        if (reason != null &&
+            ImGui.IsWindowHovered() &&
+            ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
         {
             ImGui.SetTooltip(reason);
         }

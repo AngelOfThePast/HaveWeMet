@@ -89,7 +89,8 @@ public class TagEditPanel(Action on_tag_changed)
             return;
         }
 
-        if (this.WorkingTag == null || !this.HasUnsavedChanges)
+        if (this.WorkingTag == null ||
+            !this.HasUnsavedChanges)
         {
             this.WorkingTag = source.Clone();
         }
@@ -136,7 +137,8 @@ public class TagEditPanel(Action on_tag_changed)
     {
         Gw.BeginCard(0f, null);
         var name = tag.Name;
-        if (DrawTextRow(NameLabel, NameHelp, ref name, string.Empty, tag.IsDefault ? MaxDefaultNameLength : MaxNameLength) && !string.IsNullOrWhiteSpace(name))
+        if (DrawTextRow(NameLabel, NameHelp, ref name, string.Empty, tag.IsDefault ? MaxDefaultNameLength : MaxNameLength) &&
+            !string.IsNullOrWhiteSpace(name))
         {
             this.Change(() => tag.Name = name.Trim());
         }
@@ -222,7 +224,8 @@ public class TagEditPanel(Action on_tag_changed)
         Gw.Text(label, TextRole.Body, null);
 
         var halfMax = half_start + new Vector2(half_width, frameHeight);
-        Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(half_start, halfMax), help);
+        Gw.TooltipFor(ImGui.IsWindowHovered() &&
+                      ImGui.IsMouseHoveringRect(half_start, halfMax), help);
         ImGui.SetCursorScreenPos(new Vector2(halfMax.X - frameHeight, half_start.Y));
     }
 

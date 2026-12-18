@@ -46,7 +46,7 @@ public class EncounterEventsComponent
     {
         this.IsRun = is_run;
         this.Rows = FieldOpEvents.ForEncounter(encounter_id)
-            .Select(encounterEvent => new EventRow(encounterEvent, FieldOpEvents.Name(encounterEvent), FieldOpEvents.TypeName(encounterEvent.Type)))
+            .Select(e => new EventRow(e, FieldOpEvents.Name(e), FieldOpEvents.TypeName(e.Type)))
             .ToList();
     }
 
@@ -130,11 +130,13 @@ public class EncounterEventsComponent
             return;
         }
 
-        if (this.IsRun && GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
+        if (this.IsRun &&
+            GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(this.Rows.Count == 1), () => this.DeleteFloorSet(encounter_event));
         }
-        else if (!this.IsRun && GlassMenu.Item(PanelLabels.DeleteEvent, FontAwesomeIcon.Trash))
+        else if (!this.IsRun &&
+                 GlassMenu.Item(PanelLabels.DeleteEvent, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDelete(PanelLabels.DeleteEventQuestion, () => this.DeleteEvent(encounter_event));
         }

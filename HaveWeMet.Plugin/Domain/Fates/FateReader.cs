@@ -43,7 +43,8 @@ public static unsafe class FateReader
     public static FateFrame? Read(uint your_job_id)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
-        if (ServiceContext.ConfigService.GetConfig().FateEncounters == ActivityEncounters.None || !IsOverworld(territoryId))
+        if (ServiceContext.ConfigService.GetConfig().FateEncounters == ActivityEncounters.None ||
+            !IsOverworld(territoryId))
         {
             return null;
         }
@@ -54,13 +55,15 @@ public static unsafe class FateReader
 
     private static bool IsOverworld(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType == LocationType.Overworld;
+        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
+               location.LocationType == LocationType.Overworld;
     }
 
     private static NearbyFate? ReadCurrent(FateManager* manager)
     {
         var fate = manager->CurrentFate;
-        return fate == null || !StatusOf(fate).IsOngoing ? null : new NearbyFate(fate->FateId, fate->Location, fate->Radius, AreYouFighting(fate->FateId));
+        return fate == null ||
+               !StatusOf(fate).IsOngoing ? null : new NearbyFate(fate->FateId, fate->Location, fate->Radius, AreYouFighting(fate->FateId));
     }
 
     private static Dictionary<uint, FateStatus> ReadStatuses(FateManager* manager)
@@ -90,7 +93,9 @@ public static unsafe class FateReader
             enemyIds.Add(hater->Haters[i].EntityId);
         }
 
-        return enemyIds.Count > 0 && Plugin.ObjectCollection.OfType<IBattleNpc>().Any(enemy => enemyIds.Contains(enemy.EntityId) && FateIdOf(enemy) == fate_id);
+        return enemyIds.Count > 0 &&
+               Plugin.ObjectCollection.OfType<IBattleNpc>().Any(e => enemyIds.Contains(e.EntityId) &&
+                                                                     FateIdOf(e) == fate_id);
     }
 
     private static uint FateIdOf(IGameObject game_object)

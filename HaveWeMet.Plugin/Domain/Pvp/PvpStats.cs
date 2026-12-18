@@ -53,7 +53,8 @@ public static class PvpStats
 
     public static PvpScore? YourScore(Encounter encounter)
     {
-        return encounter.IsPvpMatch() && encounter.MiscInt3 is { } kills ? new PvpScore(kills, encounter.YourDeaths ?? 0, encounter.MiscInt4 ?? 0) : null;
+        return encounter.IsPvpMatch() &&
+               encounter.MiscInt3 is { } kills ? new PvpScore(kills, encounter.YourDeaths ?? 0, encounter.MiscInt4 ?? 0) : null;
     }
 
     public static int? TeamScore(Encounter encounter, int team)
@@ -103,13 +104,14 @@ public static class PvpStats
 
     private static bool IsTimedObjective(uint territory_id)
     {
-        return PvpModes.Of(territory_id) == PvpMode.CrystallineConflict || TimedObjectiveTerritories.Contains(territory_id);
+        return PvpModes.Of(territory_id) == PvpMode.CrystallineConflict ||
+               TimedObjectiveTerritories.Contains(territory_id);
     }
 
     public static void Record(Encounter encounter, PvpResult result)
     {
         var you = Plugin.ClientStateHandler.GetLocalPlayer();
-        var yourRow = you == null ? null : result.Rows.FirstOrDefault(row => IsRowOf(row, you.Name, you.HomeWorld));
+        var yourRow = you == null ? null : result.Rows.FirstOrDefault(r => IsRowOf(r, you.Name, you.HomeWorld));
         if (yourRow != null)
         {
             encounter.MiscInt3 = yourRow.Kills;
@@ -122,7 +124,8 @@ public static class PvpStats
         encounter.MiscInt5 = ScoreOf(result, 1);
         encounter.MiscInt6 = ScoreOf(result, 2);
         encounter.MiscInt7 = ScoreOf(result, 3);
-        encounter.IsRanked = encounter.IsRanked || PvpTiers.ShowedRanks(encounter.Id);
+        encounter.IsRanked = encounter.IsRanked ||
+                             PvpTiers.ShowedRanks(encounter.Id);
         EncounterService.UpdateEncounter(encounter);
         if (yourRow != null)
         {
@@ -178,7 +181,8 @@ public static class PvpStats
 
     public static void SaveTier(Encounter encounter, Player player, int player_encounter_id)
     {
-        if (encounter.IsRanked && PvpTiers.For(encounter.Id, player.Name, player.WorldId) is { } tier)
+        if (encounter.IsRanked &&
+            PvpTiers.For(encounter.Id, player.Name, player.WorldId) is { } tier)
         {
             RepositoryContext.PlayerEncounterRepository.SetTier(player_encounter_id, tier.Tier, tier.Rank);
         }
@@ -196,7 +200,8 @@ public static class PvpStats
 
     public static PvpMatchResult? MatchResult(Encounter encounter, int? team, PvpScore? score)
     {
-        return encounter.IsPvpMatch() ? new PvpMatchResult(team is { } playerTeam ? Placing(encounter, playerTeam) : null, score, team != null && team == YourTeam(encounter)) : null;
+        return encounter.IsPvpMatch() ? new PvpMatchResult(team is { } playerTeam ? Placing(encounter, playerTeam) : null, score, team != null &&
+                                                                                                                                  team == YourTeam(encounter)) : null;
     }
 
     public static PvpMatchResult? YourMatchResult(Encounter encounter)
@@ -211,7 +216,8 @@ public static class PvpStats
 
     public static PvpPlacing? Placing(Encounter encounter, int team)
     {
-        if (WinningTeam(encounter) == null || PvpModes.Of(encounter.TerritoryTypeId) is not { } mode)
+        if (WinningTeam(encounter) == null ||
+            PvpModes.Of(encounter.TerritoryTypeId) is not { } mode)
         {
             return null;
         }
@@ -228,8 +234,10 @@ public static class PvpStats
 
         var teams = Enumerable.Range(FirstTeam, TeamCount(mode)).ToList();
         var score = TeamScore(encounter, team) ?? 0;
-        var place = teams.Count(other => other != team && (TeamScore(encounter, other) ?? 0) > score);
-        var isDraw = mode != PvpMode.Frontline && teams.Count(other => (TeamScore(encounter, other) ?? 0) == score) > 1;
+        var place = teams.Count(o => o != team &&
+                                     (TeamScore(encounter, o) ?? 0) > score);
+        var isDraw = mode != PvpMode.Frontline &&
+                     teams.Count(o => (TeamScore(encounter, o) ?? 0) == score) > 1;
         return isDraw ? PvpPlacing.Draw : (PvpPlacing)place;
     }
 
@@ -243,23 +251,24 @@ public static class PvpStats
         var winningTeam = WinningTeam(encounter);
         var yourTeam = YourTeam(encounter);
         return teams.Distinct()
-            .OrderBy(team => team == winningTeam ? 0 : 1)
-            .ThenByDescending(team => TeamScore(encounter, team) ?? 0)
-            .ThenBy(team => team == yourTeam ? 0 : 1)
-            .ThenBy(team => team)
+            .OrderBy(t => t == winningTeam ? 0 : 1)
+            .ThenByDescending(t => TeamScore(encounter, t) ?? 0)
+            .ThenBy(t => t == yourTeam ? 0 : 1)
+            .ThenBy(t => t)
             .ToList();
     }
 
     private static PvpResultRow? RowOf(PlayerEncounter player_encounter, PvpResult result)
     {
         return ServiceContext.PlayerCacheService.GetPlayer(player_encounter.PlayerId) is { } player
-            ? result.Rows.FirstOrDefault(row => IsRowOf(row, player.Name, player.WorldId))
+            ? result.Rows.FirstOrDefault(r => IsRowOf(r, player.Name, player.WorldId))
             : null;
     }
 
     private static bool IsRowOf(PvpResultRow row, string name, uint world_id)
     {
-        return row.WorldId == world_id && row.Name.Equals(name, StringComparison.OrdinalIgnoreCase);
+        return row.WorldId == world_id &&
+               row.Name.Equals(name, StringComparison.OrdinalIgnoreCase);
     }
 
     #endregion

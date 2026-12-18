@@ -30,7 +30,7 @@ public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
             return null;
         }
 
-        var total = scores.Aggregate((left, right) => left + right);
+        var total = scores.Aggregate((l, r) => l + r);
         return $"{Average(total.Kills, scores.Count)} / {Average(total.Deaths, scores.Count)} / {Average(total.Assists, scores.Count)}";
     }
 

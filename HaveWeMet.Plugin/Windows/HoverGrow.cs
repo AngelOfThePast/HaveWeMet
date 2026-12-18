@@ -63,7 +63,8 @@ public static class HoverGrow
     private static bool IsActive(uint key)
     {
         return Activities.TryGetValue(key, out var activity) &&
-        (ImGui.IsMouseHoveringRect(activity.Min, activity.Max) || ImGui.GetTime() - activity.LastHovered < SettleSeconds);
+               (ImGui.IsMouseHoveringRect(activity.Min, activity.Max) ||
+                ImGui.GetTime() - activity.LastHovered < SettleSeconds);
     }
 
     private static void Record(uint key)

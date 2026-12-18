@@ -54,12 +54,13 @@ public class HuntTrainService
 
     private bool StoreForNextLoad()
     {
-        if (this.Run == null && this.SRankRun == null)
+        if (this.Run == null &&
+            this.SRankRun == null)
         {
             return true;
         }
 
-        var activeMarks = this.ActiveMarks.Select(entry => new MarkInProgressState(entry.Key, entry.Value.Info, entry.Value.TerritoryId, entry.Value.Position, entry.Value.Started, entry.Value.RiderIds)).ToList();
+        var activeMarks = this.ActiveMarks.Select(e => new MarkInProgressState(e.Key, e.Value.Info, e.Value.TerritoryId, e.Value.Position, e.Value.Started, e.Value.RiderIds)).ToList();
         return HuntInProgress.Store(new HuntInProgressState(Now(), this.Run?.ToState(), this.SRankRun?.ToState(), this.SRankDiedAt, activeMarks, HuntTrainShouts.ToState()));
     }
 
@@ -100,7 +101,8 @@ public class HuntTrainService
             }
 
             var now = Now();
-            if (frame.Landing is { } landing && this.Run != null)
+            if (frame.Landing is { } landing &&
+                this.Run != null)
             {
                 Plugin.PluginLog.Information(landing.ByGate
                                 ? $"[HuntTrain] You came in through {Aetherytes.NearestGateName(landing.TerritoryId, landing.Position.X, landing.Position.Z)}."
@@ -142,7 +144,8 @@ public class HuntTrainService
             seenIds.Add(mark.ObjectId);
             if (!this.ActiveMarks.TryGetValue(mark.ObjectId, out var inProgress))
             {
-                if (!mark.IsEngaged || mark.IsDead)
+                if (!mark.IsEngaged ||
+                    mark.IsDead)
                 {
                     continue;
                 }
@@ -159,7 +162,7 @@ public class HuntTrainService
             }
         }
 
-        foreach (var goneId in this.ActiveMarks.Keys.Where(id => !seenIds.Contains(id)).ToList())
+        foreach (var goneId in this.ActiveMarks.Keys.Where(i => !seenIds.Contains(i)).ToList())
         {
             this.FinishMark(goneId, now, died: false);
         }
@@ -184,7 +187,8 @@ public class HuntTrainService
 
     private void StartSRank(HuntMarkInfo info, uint territory_id, long now)
     {
-        if (info.Rank == HuntRank.S && this.SRankRun != null)
+        if (info.Rank == HuntRank.S &&
+            this.SRankRun != null)
         {
             this.EndSRank("a new S rank being engaged", wait_for_save: false);
         }
@@ -205,7 +209,8 @@ public class HuntTrainService
 
     private void FinishMark(ulong object_id, long now, bool died)
     {
-        if (!this.ActiveMarks.Remove(object_id, out var mark) || this.RunFor(mark.Info) is not { } run)
+        if (!this.ActiveMarks.Remove(object_id, out var mark) ||
+            this.RunFor(mark.Info) is not { } run)
         {
             return;
         }
@@ -230,13 +235,14 @@ public class HuntTrainService
     private static IEnumerable<ulong> RidersAround(Vector3 mark_position, List<PlayerData> object_players)
     {
         return object_players
-            .Where(player => !player.IsOutOfSight && Vector2.Distance(new Vector2(player.Position.X, player.Position.Z), new Vector2(mark_position.X, mark_position.Z)) <= RiderRadius)
-            .Select(player => player.ContentId);
+            .Where(p => !p.IsOutOfSight &&
+                        Vector2.Distance(new Vector2(p.Position.X, p.Position.Z), new Vector2(mark_position.X, mark_position.Z)) <= RiderRadius)
+            .Select(p => p.ContentId);
     }
 
     private bool IsFighting(bool s_rank_family)
     {
-        return this.ActiveMarks.Values.Any(mark => mark.Info.IsSRankFamily == s_rank_family);
+        return this.ActiveMarks.Values.Any(m => m.Info.IsSRankFamily == s_rank_family);
     }
 
     private string? TrainEndReason(HuntTrainRun run, HuntFrame frame, ulong your_content_id, long now)
@@ -256,7 +262,8 @@ public class HuntTrainService
             return null;
         }
 
-        if (this.SRankDiedAt is { } diedAt && !HuntTrainShouts.SsSpawnedSince(diedAt))
+        if (this.SRankDiedAt is { } diedAt &&
+            !HuntTrainShouts.SsSpawnedSince(diedAt))
         {
             return now - diedAt > SsMessageWaitMilliseconds ? "the S rank dying with no SS" : null;
         }
@@ -266,7 +273,9 @@ public class HuntTrainService
 
     private static string? LeftReason(HuntTrainRun run, HuntFrame frame, ulong your_content_id)
     {
-        if (your_content_id != 0 && run.YourContentId != 0 && your_content_id != run.YourContentId)
+        if (your_content_id != 0 &&
+            run.YourContentId != 0 &&
+            your_content_id != run.YourContentId)
         {
             return "changing characters";
         }
@@ -276,7 +285,8 @@ public class HuntTrainService
             return "entering a duty";
         }
 
-        return run.WorldId != 0 && frame.WorldId != run.WorldId ? "changing worlds" : null;
+        return run.WorldId != 0 &&
+               frame.WorldId != run.WorldId ? "changing worlds" : null;
     }
 
     private static string? QuietReason(HuntTrainRun run, long now)
@@ -286,12 +296,14 @@ public class HuntTrainService
             return "8 minutes without a mark";
         }
 
-        if (run.CityEnteredAt is { } cityEnteredAt && now - cityEnteredAt > CityEndMilliseconds)
+        if (run.CityEnteredAt is { } cityEnteredAt &&
+            now - cityEnteredAt > CityEndMilliseconds)
         {
             return "3 minutes in a city";
         }
 
-        if (run.PartyDisbanded && HuntTrainShouts.TyftsSince(run.Started) >= TyftsToEnd)
+        if (run.PartyDisbanded &&
+            HuntTrainShouts.TyftsSince(run.Started) >= TyftsToEnd)
         {
             return "5 tyfts and the party disbanding";
         }
@@ -301,7 +313,7 @@ public class HuntTrainService
 
     private void FinishTrainMarks()
     {
-        foreach (var objectId in this.ActiveMarks.Where(entry => !entry.Value.Info.IsSRankFamily).Select(entry => entry.Key).ToList())
+        foreach (var objectId in this.ActiveMarks.Where(e => !e.Value.Info.IsSRankFamily).Select(e => e.Key).ToList())
         {
             this.FinishMark(objectId, Now(), died: false);
         }
@@ -337,7 +349,7 @@ public class HuntTrainService
 
     private void FinishActiveMarksOf(HuntTrainRun run)
     {
-        foreach (var (objectId, mark) in this.ActiveMarks.Where(entry => entry.Value.Info.IsSRankFamily).ToList())
+        foreach (var (objectId, mark) in this.ActiveMarks.Where(e => e.Value.Info.IsSRankFamily).ToList())
         {
             this.ActiveMarks.Remove(objectId);
             run.AddMark(new HuntMarkFought(mark.Info, mark.TerritoryId, mark.Position, mark.Started, Now(), mark.RiderIds.ToHashSet()));

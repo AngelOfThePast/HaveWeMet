@@ -16,7 +16,7 @@ public static class PlayerSearchService
                 p => !string.IsNullOrEmpty(p.FreeCompany.Value)
             ),
             ["tags"] = (
-                (p, v) => p.AssignedTags.Any(tag => MatchPrefix(tag.Name, v)),
+                (p, v) => p.AssignedTags.Any(t => MatchPrefix(t.Name, v)),
                 p => p.AssignedTags.Count > 0
             ),
             ["notes"] = (
@@ -53,7 +53,7 @@ public static class PlayerSearchService
         }
 
         var tokens = search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries);
-        var filters = tokens.Select(token => CreateSingleFilter(token, search_type)).ToList();
+        var filters = tokens.Select(t => CreateSingleFilter(t, search_type)).ToList();
         return player => filters.All(f => f(player));
     }
 
@@ -94,7 +94,8 @@ public static class PlayerSearchService
             value = value[1..];
         }
 
-        return (isGloballyNegated || isValueNegated, key, value);
+        return (isGloballyNegated ||
+                isValueNegated, key, value);
     }
 
     private static bool MatchPrefix(string field, string pattern)
@@ -107,7 +108,8 @@ public static class PlayerSearchService
         return pattern switch
         {
             "*" => true,
-            not null when pattern.StartsWith('*') && pattern.EndsWith('*') => field.Contains(pattern.Trim('*'), StringComparison.OrdinalIgnoreCase),
+            not null when pattern.StartsWith('*') &&
+                          pattern.EndsWith('*') => field.Contains(pattern.Trim('*'), StringComparison.OrdinalIgnoreCase),
             not null when pattern.StartsWith('*') => field.EndsWith(pattern.TrimStart('*'), StringComparison.OrdinalIgnoreCase),
             not null when pattern.EndsWith('*') => field.StartsWith(pattern.TrimEnd('*'), StringComparison.OrdinalIgnoreCase),
             _ => field.Equals(pattern, StringComparison.OrdinalIgnoreCase),
@@ -146,7 +148,8 @@ public static class PlayerSearchService
         var colonIndex = token.IndexOf(':');
         if (colonIndex == -1)
         {
-            return !token.Contains('!') && !token.Contains('*');
+            return !token.Contains('!') &&
+                   !token.Contains('*');
         }
 
         if (colonIndex == token.Length - 1)
@@ -156,7 +159,8 @@ public static class PlayerSearchService
 
         for (var i = 0; i < colonIndex; i++)
         {
-            if (token[i] == '!' || token[i] == '*')
+            if (token[i] == '!' ||
+                token[i] == '*')
             {
                 return false;
             }

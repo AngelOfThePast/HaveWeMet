@@ -77,7 +77,8 @@ public class PlayerLocationManager
 
     private void EndLocation(uint territory_type)
     {
-        if (territory_type == 0 || !Sheets.Locations.TryGetValue(territory_type, out var location))
+        if (territory_type == 0 ||
+            !Sheets.Locations.TryGetValue(territory_type, out var location))
         {
             return;
         }

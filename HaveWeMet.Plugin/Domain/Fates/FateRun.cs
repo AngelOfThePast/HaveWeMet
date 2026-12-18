@@ -34,7 +34,9 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
 
     public ulong YourContentId { get; private set; }
 
-    public bool IsBeaten => !this.LastStatus.HasFailed && (this.LastStatus.HasEnded || this.LastStatus.Progress >= FullProgress);
+    public bool IsBeaten => !this.LastStatus.HasFailed &&
+                            (this.LastStatus.HasEnded ||
+                             this.LastStatus.Progress >= FullProgress);
 
     public string Ending => $"state {this.LastStatus.State}, {this.LastStatus.Progress}%";
 
@@ -50,7 +52,10 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
 
     public bool IsOver(FateFrame? frame)
     {
-        if (frame == null || frame.TerritoryId != this.TerritoryId || frame.WorldId != this.WorldId || !frame.Statuses.TryGetValue(this.FateId, out var status))
+        if (frame == null ||
+            frame.TerritoryId != this.TerritoryId ||
+            frame.WorldId != this.WorldId ||
+            !frame.Statuses.TryGetValue(this.FateId, out var status))
         {
             return true;
         }
@@ -68,12 +73,14 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
             this.YourContentId = your_content_id;
         }
 
-        if (your_job_id != 0 && !this.YourJobs.Contains(your_job_id))
+        if (your_job_id != 0 &&
+            !this.YourJobs.Contains(your_job_id))
         {
             this.YourJobs.Add(your_job_id);
         }
 
-        foreach (var player in object_players.Where(player => !player.IsOutOfSight && current.Contains(player.Position)))
+        foreach (var player in object_players.Where(p => !p.IsOutOfSight &&
+                                                         current.Contains(p.Position)))
         {
             this.People[player.ContentId] = player;
         }

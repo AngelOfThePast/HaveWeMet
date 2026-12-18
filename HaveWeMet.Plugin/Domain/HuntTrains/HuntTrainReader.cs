@@ -55,7 +55,7 @@ public static class HuntTrainReader
     private static List<VisibleMark> ReadMarks()
     {
         return Plugin.ObjectCollection.OfType<IBattleNpc>()
-            .Select(npc => HuntMarks.Of(npc.BaseId) is { } info ? new VisibleMark(npc.GameObjectId, info, npc.CurrentHp, npc.MaxHp, npc.Position) : (VisibleMark?)null)
+            .Select(n => HuntMarks.Of(n.BaseId) is { } info ? new VisibleMark(n.GameObjectId, info, n.CurrentHp, n.MaxHp, n.Position) : (VisibleMark?)null)
             .OfType<VisibleMark>()
             .ToList();
     }

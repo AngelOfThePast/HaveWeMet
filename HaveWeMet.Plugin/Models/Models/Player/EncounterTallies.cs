@@ -49,16 +49,16 @@ public class EncounterTallies
     public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies)
     {
         return tallies
-        .OrderByDescending(entry => entry.Value.Count)
-        .ThenByDescending(entry => entry.Value.LastSeen)
-        .Select(entry => entry.Key);
+        .OrderByDescending(e => e.Value.Count)
+        .ThenByDescending(e => e.Value.LastSeen)
+        .Select(e => e.Key);
     }
 
     public static IEnumerable<uint> ByMostRecent(Dictionary<uint, SeenTally> tallies)
     {
         return tallies
-        .OrderByDescending(entry => entry.Value.LastSeen)
-        .Select(entry => entry.Key);
+        .OrderByDescending(e => e.Value.LastSeen)
+        .Select(e => e.Key);
     }
 
     #endregion

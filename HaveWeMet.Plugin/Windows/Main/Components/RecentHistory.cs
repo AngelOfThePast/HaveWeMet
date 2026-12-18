@@ -45,10 +45,11 @@ public static class RecentHistory
 
     private static List<PlayerEncounterView> LatestMeetings(PlayerView player)
     {
-        var visitsWithRaids = player.FieldOpRaids.Select(raid => raid.EncounterId).ToHashSet();
-        return Meetings.Of(player.Encounters.Where(encounter => encounter.LocationType != LocationType.Overworld && !visitsWithRaids.Contains(encounter.EncounterId)))
+        var visitsWithRaids = player.FieldOpRaids.Select(r => r.EncounterId).ToHashSet();
+        return Meetings.Of(player.Encounters.Where(e => e.LocationType != LocationType.Overworld &&
+                                                        !visitsWithRaids.Contains(e.EncounterId)))
             .Concat(player.FieldOpRaids)
-            .OrderByDescending(encounter => encounter.CreatedAt)
+            .OrderByDescending(e => e.CreatedAt)
             .Take(MaxRows)
             .ToList();
     }

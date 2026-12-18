@@ -82,7 +82,7 @@ public static class PlayerMarks
 
     public static bool HasYourTag(Player player)
     {
-        return player.AssignedTags.Any(tag => !tag.IsDefault);
+        return player.AssignedTags.Any(t => !t.IsDefault);
     }
 
     private static bool HasNotes(Player player)
@@ -98,14 +98,18 @@ public static class PlayerMarks
     private static Func<Player, bool> HasAnyMark()
     {
         var hasMarker = HasMarker(AllMarkersId);
-        return player => HasYourTag(player) || HasAnyGroup(player) || HasNotes(player) || HasPinnedRun(player) || hasMarker(player);
+        return player => HasYourTag(player) ||
+                         HasAnyGroup(player) ||
+                         HasNotes(player) ||
+                         HasPinnedRun(player) ||
+                         hasMarker(player);
     }
 
     private static Func<Player, bool> HasMarker(uint marker_id)
     {
         var playerIdsByMarker = PlayerIdsByMarker.Get();
         return IsIn(marker_id == AllMarkersId
-            ? playerIdsByMarker.Values.SelectMany(playerIds => playerIds).ToHashSet()
+            ? playerIdsByMarker.Values.SelectMany(p => p).ToHashSet()
             : playerIdsByMarker.GetValueOrDefault(marker_id) ?? []);
     }
 
@@ -122,10 +126,10 @@ public static class PlayerMarks
     private static Dictionary<uint, HashSet<int>> ReadPlayerIdsByMarker()
     {
         return RepositoryContext.PlayerEncounterRepository.GetAllMarkers()
-            .SelectMany(row => row.MarkerIds.Select(markerId => (MarkerId: markerId, row.PlayerId)))
-            .Where(row => MarkersSetByHand.Contains(row.MarkerId))
-            .GroupBy(row => row.MarkerId, row => row.PlayerId)
-            .ToDictionary(group => group.Key, group => group.ToHashSet());
+            .SelectMany(r => r.MarkerIds.Select(m => (MarkerId: m, r.PlayerId)))
+            .Where(r => MarkersSetByHand.Contains(r.MarkerId))
+            .GroupBy(r => r.MarkerId, r => r.PlayerId)
+            .ToDictionary(g => g.Key, g => g.ToHashSet());
     }
 
     #endregion

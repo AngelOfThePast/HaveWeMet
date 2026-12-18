@@ -22,7 +22,7 @@ public class BackupService
 
     public static List<Backup> GetBackups()
     {
-        return RepositoryContext.BackupRepository.GetAllBackups()?.OrderByDescending(bk => bk.Created).ToList() ?? [];
+        return RepositoryContext.BackupRepository.GetAllBackups()?.OrderByDescending(b => b.Created).ToList() ?? [];
     }
 
     public static List<Backup> GetUnprotectedBackups()
@@ -168,7 +168,7 @@ public class BackupService
                 continue;
             }
 
-            var backup = GetBackups().FirstOrDefault(bk => bk.Name.Equals(fileInfo.Name, StringComparison.Ordinal));
+            var backup = GetBackups().FirstOrDefault(b => b.Name.Equals(fileInfo.Name, StringComparison.Ordinal));
             if (backup != null)
             {
                 continue;
@@ -211,7 +211,8 @@ public class BackupService
         // Run automatic scheduled backup if needed
         const long backupInterval = 43200000;
         var latestBackup = RepositoryContext.BackupRepository.GetLatestBackup();
-        if (latestBackup == null || latestBackup.Created + backupInterval < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+        if (latestBackup == null ||
+            latestBackup.Created + backupInterval < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
         {
             Plugin.PluginLog.Verbose($"Running automatic backup.");
             this.RunBackup(BackupType.Automatic);
@@ -234,7 +235,7 @@ public class BackupService
         }
 
         // Clean up deleted backup records
-        foreach (var backup in GetBackups().Where(backup => !File.Exists(Path.Combine(this.BackupDir, backup.Name))))
+        foreach (var backup in GetBackups().Where(b => !File.Exists(Path.Combine(this.BackupDir, b.Name))))
         {
             Plugin.PluginLog.Verbose($"Backup {backup.Name} is missing. Marking as deleted.");
             RepositoryContext.BackupRepository.DeleteBackup(backup.Id);

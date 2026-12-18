@@ -33,7 +33,7 @@ public static class LeadMarkers
 
     public static IEnumerable<EncounterMarker> ExclusiveWith(EncounterMarker marker)
     {
-        return PvpMarkers.Contains(marker) ? PvpMarkers.Where(other => other != marker) : [];
+        return PvpMarkers.Contains(marker) ? PvpMarkers.Where(o => o != marker) : [];
     }
 
     public static Dictionary<int, List<uint>> PreviousMarkers(EncounterMarker[] shown, uint territory_id, long before, IEnumerable<int> player_ids)
@@ -44,17 +44,18 @@ public static class LeadMarkers
         }
 
         return RepositoryContext.PlayerEncounterRepository.GetMarkersBefore(player_ids.ToList(), territory_id, before)
-            .GroupBy(row => row.PlayerId)
-            .ToDictionary(group => group.Key, group => shown
-                .Where(marker => group.Any(row => row.MarkerIds.Contains((uint)marker)))
-                .Select(marker => (uint)Previous[marker])
+            .GroupBy(r => r.PlayerId)
+            .ToDictionary(g => g.Key, g => shown
+                .Where(m => g.Any(r => r.MarkerIds.Contains((uint)m)))
+                .Select(m => (uint)Previous[m])
                 .ToList());
     }
 
     private static bool IsRaid(uint territory_id, DutyCategory category)
     {
         return category is DutyCategory.FieldOperationRaid or DutyCategory.NormalRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid or DutyCategory.UltimateRaid ||
-        (Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType == LocationType.HighEndContent);
+               (Sheets.Locations.TryGetValue(territory_id, out var location) &&
+                location.LocationType == LocationType.HighEndContent);
     }
 
     #endregion

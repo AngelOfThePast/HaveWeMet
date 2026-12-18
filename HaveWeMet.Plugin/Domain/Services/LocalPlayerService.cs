@@ -70,8 +70,8 @@ public class LocalPlayerService
     {
         var currentEncounterId = ServiceContext.EncounterService.CurrentEncounter?.Id;
         var encounterIds = EncounterService.GetEncountersForCharacter(content_id)
-            .Select(encounter => encounter.Id)
-            .Where(id => id != currentEncounterId)
+            .Select(e => e.Id)
+            .Where(i => i != currentEncounterId)
             .ToList();
         if (encounterIds.Count > 0)
         {
@@ -90,13 +90,14 @@ public class LocalPlayerService
     public static string CharacterDisplayName(ulong content_id)
     {
         var characters = GetLocalPlayers();
-        var character = characters.FirstOrDefault(localPlayer => localPlayer.ContentId == content_id);
+        var character = characters.FirstOrDefault(l => l.ContentId == content_id);
         if (character == null)
         {
             return string.Empty;
         }
 
-        var sharesName = characters.Any(other => other.ContentId != content_id && other.Name == character.Name);
+        var sharesName = characters.Any(o => o.ContentId != content_id &&
+                                             o.Name == character.Name);
         return sharesName ? $"{character.Name} ({Sheets.GetWorldNameById(character.WorldId)})" : character.Name;
     }
 

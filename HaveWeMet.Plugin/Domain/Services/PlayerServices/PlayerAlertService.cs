@@ -27,9 +27,12 @@ public class PlayerAlertService
         Task.Run(() =>
     {
         Plugin.PluginLog.Verbose($"Entering PlayerAlertService.SendPlayerNameWorldChangeAlert(): {previous_player_name}, {previous_world_id}");
-        var shouldSendNameAlert = previous_player_name != new_player_name && IsNameChangeAlertEnabled(player);
-        var shouldSendWorldAlert = previous_world_id != new_world_id && IsWorldTransferAlertEnabled(player);
-        if (!shouldSendNameAlert && !shouldSendWorldAlert)
+        var shouldSendNameAlert = previous_player_name != new_player_name &&
+                                  IsNameChangeAlertEnabled(player);
+        var shouldSendWorldAlert = previous_world_id != new_world_id &&
+                                   IsWorldTransferAlertEnabled(player);
+        if (!shouldSendNameAlert &&
+            !shouldSendWorldAlert)
         {
             return;
         }

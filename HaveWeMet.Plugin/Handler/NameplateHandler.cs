@@ -98,7 +98,8 @@ public static class NameplateHandler
                     handler.Title = nameplate.CustomTitle;
                 }
 
-                if (handler.PlayerCharacter.IsDead && !nameplate.NameplateUseColorIfDead)
+                if (handler.PlayerCharacter.IsDead &&
+                    !nameplate.NameplateUseColorIfDead)
                 {
                     continue; // stop here if dead and not using color
                 }

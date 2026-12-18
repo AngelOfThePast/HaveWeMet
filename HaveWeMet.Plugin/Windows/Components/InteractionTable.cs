@@ -35,9 +35,9 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     #region Properties
 
-    public int PlayerCount => this.Rows.Select(row => row.PlayerId).Distinct().Count();
+    public int PlayerCount => this.Rows.Select(r => r.PlayerId).Distinct().Count();
 
-    public int EncounterCount => this.Rows.Select(row => row.EncounterId).Distinct().Count();
+    public int EncounterCount => this.Rows.Select(r => r.EncounterId).Distinct().Count();
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
 
@@ -47,7 +47,8 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     public bool HasRows(int id)
     {
-        if (id != this.LoadedId || Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
+        if (id != this.LoadedId ||
+            Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
         {
             this.LoadedId = id;
             this.LoadedAt = Environment.TickCount64;
@@ -161,7 +162,7 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     private static string TimeRange(List<Interaction> rows)
     {
-        return EncounterFormat.LocalTimeRange(rows.Min(row => row.Created), rows.Max(row => row.Created));
+        return EncounterFormat.LocalTimeRange(rows.Min(r => r.Created), rows.Max(r => r.Created));
     }
 
     private static float MessageWidth(Interaction row)

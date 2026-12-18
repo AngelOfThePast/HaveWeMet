@@ -20,7 +20,8 @@ public static class PartyFinderReader
     public static unsafe PartyFinderListing? ReadLastViewed()
     {
         ref var listing = ref AgentLookingForGroup.Instance()->LastViewedListing;
-        return listing.ListingId == 0 || listing.LeaderContentId == 0
+        return listing.ListingId == 0 ||
+               listing.LeaderContentId == 0
             ? null
             : new PartyFinderListing(listing.ListingId, listing.LeaderContentId, listing.Category, listing.DutyId, (int)listing.Objective, ReadTags(listing), ReadMessage(listing.Comment));
     }
@@ -28,7 +29,8 @@ public static class PartyFinderReader
     public static unsafe PartyFinderListing? ReadOwn(ulong your_content_id)
     {
         var agent = AgentLookingForGroup.Instance();
-        if (agent->OwnListingId == 0 || your_content_id == 0)
+        if (agent->OwnListingId == 0 ||
+            your_content_id == 0)
         {
             return null;
         }

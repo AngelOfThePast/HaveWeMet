@@ -62,7 +62,7 @@ public class FateRepository : BaseRepository
 
     public ILookup<int, FateMark> GetAllMarks()
     {
-        return this.Query($"{SelectMarks} ORDER BY started", null).ToLookup(row => (int)row.EncounterId, row => row.ToMark());
+        return this.Query($"{SelectMarks} ORDER BY started", null).ToLookup(r => (int)r.EncounterId, r => r.ToMark());
     }
 
     private List<MarkRow> Query(string sql, object? parameters)

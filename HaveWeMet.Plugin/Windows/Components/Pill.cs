@@ -70,7 +70,9 @@ public static class Pill
         var clicked = ImGui.InvisibleButton(id, size);
         var hovered = ImGui.IsItemHovered();
         var iconLeft = min.X + size.X - height;
-        var isOverAction = action.HasValue && hovered && ImGui.GetMousePos().X >= iconLeft;
+        var isOverAction = action.HasValue &&
+                           hovered &&
+                           ImGui.GetMousePos().X >= iconLeft;
 
         DrawBody(min, size, label, style, icon);
         if (action.HasValue)
@@ -79,7 +81,8 @@ public static class Pill
         }
 
         ShowTooltip(hovered, isOverAction, action, label_tooltip);
-        return clicked && isOverAction;
+        return clicked &&
+               isOverAction;
     }
 
     public static bool DrawClickable(string id, string label, PillStyle style, string label_tooltip, TagIconChoice? icon = null)
@@ -114,7 +117,9 @@ public static class Pill
         DrawLabel(drawList, label, new Vector2(labelLeft, min.Y), size.Y, ImGui.GetColorU32(style.Text), PillSize.Normal);
         ImGui.Dummy(size);
 
-        if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        if (tooltip.Length > 0 &&
+            ImGui.IsWindowHovered() &&
+            ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(tooltip);
         }
@@ -127,7 +132,9 @@ public static class Pill
         DrawBody(min, size, label, style, icon, pill_size, paired_icon);
         ImGui.Dummy(size);
 
-        if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        if (tooltip.Length > 0 &&
+            ImGui.IsWindowHovered() &&
+            ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(tooltip);
         }
@@ -154,12 +161,14 @@ public static class Pill
 
     private static bool HasIcon(TagIconChoice? icon)
     {
-        return icon.HasValue && TagIcon.Has(icon.Value.Type);
+        return icon.HasValue &&
+               TagIcon.Has(icon.Value.Type);
     }
 
     private static bool HasPairedIcon(TagIconChoice? icon, TagIconChoice? paired_icon)
     {
-        return HasIcon(icon) && HasIcon(paired_icon);
+        return HasIcon(icon) &&
+               HasIcon(paired_icon);
     }
 
     private static float PairedIconShift()
@@ -246,11 +255,13 @@ public static class Pill
 
     private static void ShowTooltip(bool hovered, bool is_over_action, PillAction? action, string label_tooltip)
     {
-        if (is_over_action && action.HasValue)
+        if (is_over_action &&
+            action.HasValue)
         {
             ImGui.SetTooltip(action.Value.Tooltip);
         }
-        else if (hovered && label_tooltip.Length > 0)
+        else if (hovered &&
+                 label_tooltip.Length > 0)
         {
             ImGui.SetTooltip(label_tooltip);
         }

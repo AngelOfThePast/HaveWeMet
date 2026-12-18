@@ -85,21 +85,21 @@ public class PlayerConfig
 
     public bool HasOverrides()
     {
-        return this.PlayerListNameColor.InheritOverride == InheritOverride.Override
-        || this.ListIcons.Any(slot => slot.InheritOverride == InheritOverride.Override)
-        || this.NameplateCustomTitle.InheritOverride == InheritOverride.Override
-        || this.NameplateShowInOverworld.InheritOverride == InheritOverride.Override
-        || this.NameplateShowInContent.InheritOverride == InheritOverride.Override
-        || this.NameplateShowInHighEndContent.InheritOverride == InheritOverride.Override
-        || this.NameplateColor.InheritOverride == InheritOverride.Override
-        || this.NameplateUseColor.InheritOverride == InheritOverride.Override
-        || this.NameplateUseColorIfDead.InheritOverride == InheritOverride.Override
-        || this.NameplateTitleType.InheritOverride == InheritOverride.Override
-        || this.AlertNameChange.InheritOverride == InheritOverride.Override
-        || this.AlertWorldTransfer.InheritOverride == InheritOverride.Override
-        || this.AlertProximity.InheritOverride == InheritOverride.Override
-        || this.AlertFormatIncludeCategory.InheritOverride == InheritOverride.Override
-        || this.AlertFormatIncludeCustomTitle.InheritOverride == InheritOverride.Override;
+        return this.PlayerListNameColor.InheritOverride == InheritOverride.Override ||
+               this.ListIcons.Any(s => s.InheritOverride == InheritOverride.Override) ||
+               this.NameplateCustomTitle.InheritOverride == InheritOverride.Override ||
+               this.NameplateShowInOverworld.InheritOverride == InheritOverride.Override ||
+               this.NameplateShowInContent.InheritOverride == InheritOverride.Override ||
+               this.NameplateShowInHighEndContent.InheritOverride == InheritOverride.Override ||
+               this.NameplateColor.InheritOverride == InheritOverride.Override ||
+               this.NameplateUseColor.InheritOverride == InheritOverride.Override ||
+               this.NameplateUseColorIfDead.InheritOverride == InheritOverride.Override ||
+               this.NameplateTitleType.InheritOverride == InheritOverride.Override ||
+               this.AlertNameChange.InheritOverride == InheritOverride.Override ||
+               this.AlertWorldTransfer.InheritOverride == InheritOverride.Override ||
+               this.AlertProximity.InheritOverride == InheritOverride.Override ||
+               this.AlertFormatIncludeCategory.InheritOverride == InheritOverride.Override ||
+               this.AlertFormatIncludeCustomTitle.InheritOverride == InheritOverride.Override;
     }
 
     #endregion

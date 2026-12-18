@@ -30,7 +30,8 @@ public static class Roulettes
 
     private static string? ReadName(uint roulette_id)
     {
-        if (roulette_id == 0 || Plugin.DataManager.GetExcelSheet<ContentRoulette>().GetRowOrDefault(roulette_id) is not { IsInDutyFinder: true, IsPvP: false, IsGoldSaucer: false } roulette)
+        if (roulette_id == 0 ||
+            Plugin.DataManager.GetExcelSheet<ContentRoulette>().GetRowOrDefault(roulette_id) is not { IsInDutyFinder: true, IsPvP: false, IsGoldSaucer: false } roulette)
         {
             return null;
         }

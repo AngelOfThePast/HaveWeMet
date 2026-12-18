@@ -31,21 +31,25 @@ public static class FateSaver
 
         var admitted = ServiceContext.ConfigService.GetConfig().FateEncounters;
         var people = run.SeenPeople
-            .Where(player => player.ContentId != run.YourContentId && OverworldEventPlayers.IsAdmitted(player, run.WasInParty(player.ContentId), admitted))
+            .Where(p => p.ContentId != run.YourContentId &&
+                        OverworldEventPlayers.IsAdmitted(p, run.WasInParty(p.ContentId), admitted))
             .ToList();
         var farmId = RepositoryContext.FateRepository.FindFarm(run.YourContentId, run.Started - FarmBreakMilliseconds);
-        if (people.Count == 0 && !run.IsBeaten && farmId == null)
+        if (people.Count == 0 &&
+            !run.IsBeaten &&
+            farmId == null)
         {
             return;
         }
 
         var alreadyInFarm = farmId is { } id ? RepositoryContext.FateRepository.GetPlayerIds(id) : [];
-        var participants = people.Select(player => ToParticipant(player, run, location, alreadyInFarm)).DistinctBy(participant => participant.PlayerId).ToList();
-        var playerIds = participants.Select(participant => participant.PlayerId).ToList();
-        var mark = new FateMark(run.FateId, run.TerritoryId, run.WorldId, run.Center.X, run.Center.Z, run.Started, run.LastInsideAt, run.IsBeaten, playerIds.Select(playerId => (uint)playerId).ToList());
+        var participants = people.Select(p => ToParticipant(p, run, location, alreadyInFarm)).DistinctBy(p => p.PlayerId).ToList();
+        var playerIds = participants.Select(p => p.PlayerId).ToList();
+        var mark = new FateMark(run.FateId, run.TerritoryId, run.WorldId, run.Center.X, run.Center.Z, run.Started, run.LastInsideAt, run.IsBeaten, playerIds.Select(p => (uint)p).ToList());
         var encounterId = RepositoryContext.FateRepository.Save(new FateRecord(mark, run.YourContentId, run.YourJobIds, participants, run.SessionStarted), farmId);
         FateFarms.Changed();
-        if (encounterId != 0 && playerIds.Count > 0)
+        if (encounterId != 0 &&
+            playerIds.Count > 0)
         {
             OverworldEventPlayers.ReplaceVisitMeetings([run.TerritoryId], playerIds, run.Started, run.LastInsideAt);
         }
@@ -56,7 +60,8 @@ public static class FateSaver
     private static FateParticipant ToParticipant(PlayerData seen, FateRun run, LocationData location, HashSet<int> already_in_farm)
     {
         var known = ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld);
-        var player = known != null && already_in_farm.Contains(known.Id) ? StillHere(known, location, run.LastInsideAt) : Meet(seen, run, location);
+        var player = known != null &&
+                     already_in_farm.Contains(known.Id) ? StillHere(known, location, run.LastInsideAt) : Meet(seen, run, location);
         ServiceContext.PlayerDataService.UpdatePlayer(player);
         return new FateParticipant(player.Id, seen.ClassJob, seen.Level, run.WasInParty(seen.ContentId));
     }

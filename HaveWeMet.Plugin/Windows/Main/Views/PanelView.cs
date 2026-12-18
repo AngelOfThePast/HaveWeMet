@@ -76,7 +76,8 @@ public class PanelView : HaveWeMetView
 
         if (this.Size.HasValue)
         {
-            if (this.Size.Value.X < 0f || this.Size.Value.Y < 0f)
+            if (this.Size.Value.X < 0f ||
+                this.Size.Value.Y < 0f)
             {
                 this.Size = new Vector2(730f, 380f);
             }

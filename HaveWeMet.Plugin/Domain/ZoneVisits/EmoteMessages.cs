@@ -21,8 +21,8 @@ public static class EmoteMessages
     public static void Start()
     {
         MessageIds = Plugin.DataManager.GetExcelSheet<Emote>()
-            .SelectMany(emote => new[] { emote.LogMessageTargeted.RowId, emote.LogMessageUntargeted.RowId })
-            .Where(messageId => messageId != 0)
+            .SelectMany(e => new[] { e.LogMessageTargeted.RowId, e.LogMessageUntargeted.RowId })
+            .Where(m => m != 0)
             .ToHashSet();
         Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
     }
@@ -34,7 +34,8 @@ public static class EmoteMessages
 
     public static bool WasShown(string name, uint world_id)
     {
-        return LastMessages.TryGetValue((name, world_id), out var shownAt) && Environment.TickCount64 - shownAt <= MatchWindowMs;
+        return LastMessages.TryGetValue((name, world_id), out var shownAt) &&
+               Environment.TickCount64 - shownAt <= MatchWindowMs;
     }
 
     public static bool HasUntargetedMessage(uint emote_id)
@@ -44,7 +45,8 @@ public static class EmoteMessages
 
     private static void OnLogMessage(ILogMessage message)
     {
-        if (MessageIds.Contains(message.LogMessageId) && message.SourceEntity is { IsPlayer: true } source)
+        if (MessageIds.Contains(message.LogMessageId) &&
+            message.SourceEntity is { IsPlayer: true } source)
         {
             Remember(source.Name.ExtractText(), source.HomeWorldId);
         }
@@ -53,7 +55,7 @@ public static class EmoteMessages
     private static void Remember(string name, uint world_id)
     {
         var now = Environment.TickCount64;
-        foreach (var old in LastMessages.Where(entry => now - entry.Value > MatchWindowMs).Select(entry => entry.Key).ToList())
+        foreach (var old in LastMessages.Where(e => now - e.Value > MatchWindowMs).Select(e => e.Key).ToList())
         {
             LastMessages.Remove(old);
         }

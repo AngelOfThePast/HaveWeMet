@@ -62,7 +62,9 @@ public static class Utils
     /// <returns>true if similar</returns>
     public static bool AreColorsSimilar(Vector4 a, Vector4 b, float tolerance = 0.05f)
     {
-        return Math.Abs(a.X - b.X) < tolerance && Math.Abs(a.Y - b.Y) < tolerance && Math.Abs(a.Z - b.Z) < tolerance;
+        return Math.Abs(a.X - b.X) < tolerance &&
+               Math.Abs(a.Y - b.Y) < tolerance &&
+               Math.Abs(a.Z - b.Z) < tolerance;
     }
 
     /// <summary>

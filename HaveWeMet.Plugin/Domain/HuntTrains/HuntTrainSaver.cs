@@ -23,25 +23,27 @@ public static class HuntTrainSaver
     public static void SaveTrain(HuntTrainRun run, List<Shouter> shouters)
     {
         var marks = run.FoughtMarks.ToList();
-        if (marks.Count > 0 && Tracking is HuntTracking.ATrains or HuntTracking.Both)
+        if (marks.Count > 0 &&
+            Tracking is HuntTracking.ATrains or HuntTracking.Both)
         {
-            SaveHunt(run, marks, shouters, HuntNames.TrainOf(marks.Select(mark => mark.TerritoryId)));
+            SaveHunt(run, marks, shouters, HuntNames.TrainOf(marks.Select(m => m.TerritoryId)));
         }
     }
 
     public static void SaveSRank(HuntTrainRun run)
     {
         var marks = run.FoughtMarks.ToList();
-        if (marks.Count > 0 && Tracking is HuntTracking.SRanks or HuntTracking.Both)
+        if (marks.Count > 0 &&
+            Tracking is HuntTracking.SRanks or HuntTracking.Both)
         {
-            SaveHunt(run, marks, [], HuntNames.SRankOf(marks.Select(mark => (mark.Info.MarkId, mark.Info.Rank))));
+            SaveHunt(run, marks, [], HuntNames.SRankOf(marks.Select(m => (m.Info.MarkId, m.Info.Rank))));
         }
     }
 
     private static void SaveHunt(HuntTrainRun run, List<HuntMarkFought> marks, List<Shouter> shouters, string label)
     {
-        var started = marks.Min(mark => mark.Started);
-        var ended = marks.Max(mark => mark.Ended);
+        var started = marks.Min(m => m.Started);
+        var ended = marks.Max(m => m.Ended);
         var territoryId = marks[0].TerritoryId;
         var location = Sheets.Locations.GetValueOrDefault(territoryId);
         if (location == null)
@@ -49,7 +51,7 @@ public static class HuntTrainSaver
             return;
         }
 
-        var riders = Hunters(run, marks).Select(player => ToRider(player, run, location, ended)).ToList();
+        var riders = Hunters(run, marks).Select(p => ToRider(p, run, location, ended)).ToList();
         AddConductors(riders, shouters, run, location, ended);
         var train = new HuntTrainRecord(
             territoryId,
@@ -57,29 +59,29 @@ public static class HuntTrainSaver
             ended,
             run.YourContentId,
             run.YourJobIds,
-            riders.Select(rider => new HuntTrainRider(rider.Player.Id, rider.JobId, rider.Level, started, ended, rider.MarkerIds, rider.InParty)).ToList(),
-            marks.Select(mark => new HuntTrainMark(mark.Info.MarkId, mark.TerritoryId, mark.Position.X, mark.Position.Z, mark.Started, mark.Ended)).ToList(),
+            riders.Select(r => new HuntTrainRider(r.Player.Id, r.JobId, r.Level, started, ended, r.MarkerIds, r.InParty)).ToList(),
+            marks.Select(m => new HuntTrainMark(m.Info.MarkId, m.TerritoryId, m.Position.X, m.Position.Z, m.Started, m.Ended)).ToList(),
             run.SessionStarted,
             label,
-            run.TeleportsTaken.Where(teleport => teleport.Landed < ended).ToList());
+            run.TeleportsTaken.Where(t => t.Landed < ended).ToList());
 
         var encounterId = RepositoryContext.HuntTrainRepository.CreateTrain(train);
         if (encounterId != 0)
         {
-            OverworldEventPlayers.ReplaceVisitMeetings(train.Marks.Select(mark => mark.TerritoryId).Distinct().ToList(), train.Riders.Select(rider => rider.PlayerId).Distinct().ToList(), train.Started, train.Ended);
+            OverworldEventPlayers.ReplaceVisitMeetings(train.Marks.Select(m => m.TerritoryId).Distinct().ToList(), train.Riders.Select(r => r.PlayerId).Distinct().ToList(), train.Started, train.Ended);
         }
 
-        Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {train.Teleports.Count(teleport => !teleport.ByGate)} teleports, {riders.Count} riders, {riders.Count(rider => rider.MarkerIds.Count > 0)} conductors.");
+        Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {train.Teleports.Count(t => !t.ByGate)} teleports, {riders.Count} riders, {riders.Count(r => r.MarkerIds.Count > 0)} conductors.");
     }
 
     private static IEnumerable<PlayerData> Hunters(HuntTrainRun run, List<HuntMarkFought> marks)
     {
-        var needed = marks.All(mark => mark.Info.IsSRankFamily) ? 1 : System.Math.Min(HunterMarkCount, marks.Count);
+        var needed = marks.All(m => m.Info.IsSRankFamily) ? 1 : System.Math.Min(HunterMarkCount, marks.Count);
         var admitted = ServiceContext.ConfigService.GetConfig().HuntEncounters;
-        return run.SeenRiders.Values.Where(player =>
-            player.ContentId != run.YourContentId &&
-            marks.Count(mark => mark.RiderIds.Contains(player.ContentId)) >= needed &&
-            OverworldEventPlayers.IsAdmitted(player, run.WasInParty(player.ContentId), admitted));
+        return run.SeenRiders.Values.Where(p =>
+            p.ContentId != run.YourContentId &&
+            marks.Count(m => m.RiderIds.Contains(p.ContentId)) >= needed &&
+            OverworldEventPlayers.IsAdmitted(p, run.WasInParty(p.ContentId), admitted));
     }
 
     private static RiderEntry ToRider(PlayerData seen, HuntTrainRun run, LocationData location, long ended)
@@ -93,12 +95,15 @@ public static class HuntTrainSaver
 
     private static void AddConductors(List<RiderEntry> riders, List<Shouter> shouters, HuntTrainRun run, LocationData location, long ended)
     {
-        var conductors = shouters.Where(shouter => shouter.Count >= ConductorShoutCount).ToList();
+        var conductors = shouters.Where(s => s.Count >= ConductorShoutCount).ToList();
         var marker = conductors.Count == 1 ? EncounterMarker.Conductor : EncounterMarker.CoConductor;
         foreach (var shouter in conductors)
         {
-            var rider = riders.FirstOrDefault(entry => entry.Player.Name == shouter.Name && entry.Player.WorldId == shouter.WorldId);
-            if (rider == null && run.SeenRiders.Values.FirstOrDefault(seen => seen.Name == shouter.Name && seen.HomeWorld == shouter.WorldId) is { } seenConductor)
+            var rider = riders.FirstOrDefault(e => e.Player.Name == shouter.Name &&
+                                                   e.Player.WorldId == shouter.WorldId);
+            if (rider == null &&
+                run.SeenRiders.Values.FirstOrDefault(s => s.Name == shouter.Name &&
+                                                          s.HomeWorld == shouter.WorldId) is { } seenConductor)
             {
                 rider = ToRider(seenConductor, run, location, ended);
                 riders.Add(rider);

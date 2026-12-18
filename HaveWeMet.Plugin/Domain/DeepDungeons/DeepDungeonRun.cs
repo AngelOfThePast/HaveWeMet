@@ -69,21 +69,21 @@ public static class DeepDungeonRun
 
     private static int FloorSetCount(int encounter_id)
     {
-        return RepositoryContext.EncounterEventRepository.GetEvents(encounter_id).Count(floorSet => floorSet.Type == EncounterEventType.DeepDungeonSet);
+        return RepositoryContext.EncounterEventRepository.GetEvents(encounter_id).Count(f => f.Type == EncounterEventType.DeepDungeonSet);
     }
 
     public static long TotalDuration(int encounter_id)
     {
         return RepositoryContext.EncounterEventRepository.GetEvents(encounter_id)
-            .Where(floorSet => floorSet.Type == EncounterEventType.DeepDungeonSet)
-            .Sum(floorSet => (floorSet.Ended == 0 ? System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : floorSet.Ended) - floorSet.Started);
+            .Where(f => f.Type == EncounterEventType.DeepDungeonSet)
+            .Sum(f => (f.Ended == 0 ? System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : f.Ended) - f.Started);
     }
 
     public static long LastPlayed(int encounter_id)
     {
         return RepositoryContext.EncounterEventRepository.GetEvents(encounter_id)
-            .Where(floorSet => floorSet.Type == EncounterEventType.DeepDungeonSet)
-            .Select(floorSet => floorSet.Ended == 0 ? floorSet.Started : floorSet.Ended)
+            .Where(f => f.Type == EncounterEventType.DeepDungeonSet)
+            .Select(f => f.Ended == 0 ? f.Started : f.Ended)
             .DefaultIfEmpty()
             .Max();
     }

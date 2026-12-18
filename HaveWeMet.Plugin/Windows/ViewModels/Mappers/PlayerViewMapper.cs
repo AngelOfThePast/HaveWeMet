@@ -39,8 +39,10 @@ public static class PlayerViewMapper
             HomeWorld = GetHomeWorld(player.WorldId),
             FreeCompany = GetFreeCompany(player.FreeCompany),
             Appearance = GetAppearance(player.Customize),
-            FirstSeen = TimesSeen.HasMet(player) && player.FirstSeen != 0 ? player.FirstSeen.ToTimeSpan() : Na,
-            LastSeen = TimesSeen.HasMet(player) && player.LastSeen != 0 ? player.LastSeen.ToTimeSpan() : Na,
+            FirstSeen = TimesSeen.HasMet(player) &&
+                        player.FirstSeen != 0 ? player.FirstSeen.ToTimeSpan() : Na,
+            LastSeen = TimesSeen.HasMet(player) &&
+                       player.LastSeen != 0 ? player.LastSeen.ToTimeSpan() : Na,
             LastLocation = GetLastLocation(player.LastTerritoryType),
             LastLocationNote = LastLocationNote(player),
             SeenCount = player.SeenCount != 0 ? $"{TimesSeen.Meetings(player)}x" : Na,
@@ -148,8 +150,8 @@ public static class PlayerViewMapper
     private static void AddCategories(Player player, PlayerView player_view)
     {
         var playerAddedIds = player.GroupLinks
-            .Where(link => link.Source == GroupSource.Manual)
-            .Select(link => link.CategoryId)
+            .Where(l => l.Source == GroupSource.Manual)
+            .Select(l => l.CategoryId)
             .ToHashSet();
 
         foreach (var cat in ServiceContext.CategoryService.GetCategories())
@@ -174,8 +176,9 @@ public static class PlayerViewMapper
     private static string DescribeInheritedSources(Player player, int category_id)
     {
         var sourceNames = player.GroupLinks
-            .Where(link => link.CategoryId == category_id && link.Source != GroupSource.Manual)
-            .Select(link => DescribeSource(link.Source))
+            .Where(l => l.CategoryId == category_id &&
+                        l.Source != GroupSource.Manual)
+            .Select(l => DescribeSource(l.Source))
             .ToList();
         return sourceNames.Count == 0 ? string.Empty : $"{InheritedFromPrefix}{string.Join(", ", sourceNames)}";
     }
@@ -245,7 +248,8 @@ public static class PlayerViewMapper
         foreach (var pEnc in pEncs)
         {
             var enc = EncounterService.GetEncounter(pEnc.EncounterId);
-            if (enc == null || enc.IsInteraction)
+            if (enc == null ||
+                enc.IsInteraction)
             {
                 continue;
             }
@@ -281,8 +285,8 @@ public static class PlayerViewMapper
 
     private static void MarkGoatRuns(PlayerView player_view)
     {
-        var goatGroups = player_view.Encounters.Where(encounter => encounter.MarkerIds.Contains(GoatMarks.MarkerId)).Select(GroupOf).ToHashSet();
-        foreach (var encounter in player_view.Encounters.Where(encounter => goatGroups.Contains(GroupOf(encounter))))
+        var goatGroups = player_view.Encounters.Where(e => e.MarkerIds.Contains(GoatMarks.MarkerId)).Select(GroupOf).ToHashSet();
+        foreach (var encounter in player_view.Encounters.Where(e => goatGroups.Contains(GroupOf(e))))
         {
             encounter.MarkerIds = GoatMarks.With(encounter.MarkerIds);
         }
@@ -308,42 +312,42 @@ public static class PlayerViewMapper
     {
         var markersByEncounter = YourMarkersByEncounter(player.Id);
         player_view.Encounters = EncounterService.GetEncountersForCharacter(player.ContentId)
-            .Where(encounter => LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
-            .Select(encounter => ToCharacterEncounterView(encounter, markersByEncounter.GetValueOrDefault(encounter.Id, [])))
+            .Where(e => LocationTypeExtension.IsDutyTerritory(e.TerritoryTypeId))
+            .Select(e => ToCharacterEncounterView(e, markersByEncounter.GetValueOrDefault(e.Id, [])))
             .ToList();
     }
 
     private static Dictionary<int, IReadOnlyList<uint>> YourMarkersByEncounter(int player_id)
     {
         return (PlayerEncounterService.GetPlayerEncountersByPlayer(player_id) ?? [])
-            .GroupBy(playerEncounter => playerEncounter.EncounterId)
-            .ToDictionary(group => group.Key, group => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(group.SelectMany(playerEncounter => playerEncounter.MarkerIds).Distinct()));
+            .GroupBy(p => p.EncounterId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(g.SelectMany(p => p.MarkerIds).Distinct()));
     }
 
     private static void AddRaids(int player_id, PlayerView player_view)
     {
         player_view.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, player_id)
-            .Select(raid => ToRaidView(raid, player_id, JobsOf(player_id, raid)))
+            .Select(r => ToRaidView(r, player_id, JobsOf(player_id, r)))
             .OfType<PlayerEncounterView>()
             .ToList();
     }
 
     private static void AddCharacterRaids(PlayerView player_view)
     {
-        player_view.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, player_view.Encounters.Select(encounter => encounter.EncounterId))
-            .Select(raid => ToRaidView(raid, player_view.Id, raid.YourJobIds))
+        player_view.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, player_view.Encounters.Select(e => e.EncounterId))
+            .Select(r => ToRaidView(r, player_view.Id, r.YourJobIds))
             .OfType<PlayerEncounterView>()
             .ToList();
     }
 
     private static List<IReadOnlyList<uint>> VisitJobs<TOwner>(IEnumerable<EventJobs<TOwner>> visit_events)
     {
-        return FieldOpEvents.EachVisit(visit_events).Select(visit => (IReadOnlyList<uint>)visit.JobIds).ToList();
+        return FieldOpEvents.EachVisit(visit_events).Select(v => (IReadOnlyList<uint>)v.JobIds).ToList();
     }
 
     private static IReadOnlyList<uint> JobsOf(int player_id, EncounterEvent raid)
     {
-        return FieldOpEvents.Players(raid.Id).Where(eventPlayer => eventPlayer.PlayerId == player_id).Select(eventPlayer => eventPlayer.AllJobIds).FirstOrDefault() ?? [];
+        return FieldOpEvents.Players(raid.Id).Where(e => e.PlayerId == player_id).Select(e => e.AllJobIds).FirstOrDefault() ?? [];
     }
 
     private static PlayerEncounterView? ToRaidView(EncounterEvent raid, int player_id, IReadOnlyList<uint> job_ids)

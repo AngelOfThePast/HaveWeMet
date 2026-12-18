@@ -43,7 +43,9 @@ public static class JobPairFormat
     private static JobPair? ParsePair(string text)
     {
         var parts = text.Split(PairSeparator);
-        return parts.Length == 2 && uint.TryParse(parts[0], out var jobId) && uint.TryParse(parts[1], out var phantomJobId)
+        return parts.Length == 2 &&
+               uint.TryParse(parts[0], out var jobId) &&
+               uint.TryParse(parts[1], out var phantomJobId)
             ? new JobPair(jobId, phantomJobId)
             : null;
     }

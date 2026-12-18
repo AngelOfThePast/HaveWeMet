@@ -26,8 +26,8 @@ public static class PlayerAssignMenus
     public static List<Tag> CustomTags()
     {
         return ServiceContext.TagService.GetAllTags()
-            .Where(tag => tag.Type == TagType.Custom)
-            .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
+            .Where(t => t.Type == TagType.Custom)
+            .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
@@ -47,8 +47,8 @@ public static class PlayerAssignMenus
         }
 
         var addedGroupIds = player.GroupLinks
-            .Where(link => link.Source == GroupSource.Manual)
-            .Select(link => link.CategoryId)
+            .Where(l => l.Source == GroupSource.Manual)
+            .Select(l => l.CategoryId)
             .ToHashSet();
         foreach (var group in groups)
         {
@@ -84,7 +84,7 @@ public static class PlayerAssignMenus
             return;
         }
 
-        var assignedTagIds = player.AssignedTags.Select(tag => tag.Id).ToHashSet();
+        var assignedTagIds = player.AssignedTags.Select(t => t.Id).ToHashSet();
         foreach (var tag in tags)
         {
             var isAssigned = assignedTagIds.Contains(tag.Id);

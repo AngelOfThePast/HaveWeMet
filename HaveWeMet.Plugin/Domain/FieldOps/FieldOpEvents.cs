@@ -17,14 +17,14 @@ public static class FieldOpEvents
 
     public static IEnumerable<(List<uint> JobIds, long Started)> EachRaid<TOwner>(IEnumerable<EventJobs<TOwner>> raids)
     {
-        return raids.Select(raid => (raid.JobIds, raid.Started));
+        return raids.Select(r => (r.JobIds, r.Started));
     }
 
     public static IEnumerable<(List<uint> JobIds, long Started)> EachVisit<TOwner>(IEnumerable<EventJobs<TOwner>> events)
     {
         return events
-        .GroupBy(visitEvent => visitEvent.EncounterId)
-        .Select(visit => (visit.SelectMany(visitEvent => visitEvent.JobIds).Select(JobRoleData.ResolveJob).Distinct().ToList(), visit.Max(visitEvent => visitEvent.Started)));
+        .GroupBy(v => v.EncounterId)
+        .Select(v => (v.SelectMany(visitEvent => visitEvent.JobIds).Select(JobRoleData.ResolveJob).Distinct().ToList(), v.Max(visitEvent => visitEvent.Started)));
     }
 
     public static List<EncounterEvent> ForEncounter(int encounter_id)
@@ -83,7 +83,7 @@ public static class FieldOpEvents
     public static IEnumerable<Tag> TagsForRecordedEvents()
     {
         return RepositoryContext.EncounterEventRepository.GetEventKeys()
-            .Select(key => TagTypeOf(key.Type) is { } tagType ? DefaultTagCatalog.Create(tagType, key.GameId) : null)
+            .Select(k => TagTypeOf(k.Type) is { } tagType ? DefaultTagCatalog.Create(tagType, k.GameId) : null)
             .OfType<Tag>();
     }
 

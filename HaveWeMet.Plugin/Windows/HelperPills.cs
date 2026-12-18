@@ -40,7 +40,7 @@ public static partial class Helper
 
     public static float PillWidth(string[] choices)
     {
-        var cellWidth = choices.Max(choice => ImGui.CalcTextSize(choice).X) + (PillCellPadding * 2 * ImGuiHelpers.GlobalScale);
+        var cellWidth = choices.Max(c => ImGui.CalcTextSize(c).X) + (PillCellPadding * 2 * ImGuiHelpers.GlobalScale);
         return Math.Max(PillMinWidth * ImGuiHelpers.GlobalScale, cellWidth * choices.Length);
     }
 

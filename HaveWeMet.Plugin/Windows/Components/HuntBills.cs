@@ -60,11 +60,12 @@ public static class HuntBills
             var size = MapBillSize(PosterOf(mark.TerritoryId));
             var slots = MapSlots(size);
             var best = Enumerable.Range(0, slots.Count)
-                .Where(index => !taken.Contains(index) && !markers.Any(marker => Covers(slots[index], size, marker)))
-                .OrderBy(index => aetherytes.Any(aetheryte => Covers(slots[index], size, aetheryte)))
-                .ThenBy(index => path.Any(point => Covers(slots[index], size, point)))
-                .ThenBy(index => Vector2.Distance(slots[index] + (size / 2f), spot))
-                .Select(index => (int?)index)
+                .Where(i => !taken.Contains(i) &&
+                            !markers.Any(m => Covers(slots[i], size, m)))
+                .OrderBy(i => aetherytes.Any(a => Covers(slots[i], size, a)))
+                .ThenBy(i => path.Any(p => Covers(slots[i], size, p)))
+                .ThenBy(i => Vector2.Distance(slots[i] + (size / 2f), spot))
+                .Select(i => (int?)i)
                 .FirstOrDefault();
             if (best is not { } slot)
             {
@@ -109,8 +110,10 @@ public static class HuntBills
 
     private static bool Covers(Vector2 min, Vector2 size, Vector2 marker)
     {
-        return marker.X >= min.X - MarkerClearance && marker.X <= min.X + size.X + MarkerClearance &&
-        marker.Y >= min.Y - MarkerClearance && marker.Y <= min.Y + size.Y + MarkerClearance;
+        return marker.X >= min.X - MarkerClearance &&
+               marker.X <= min.X + size.X + MarkerClearance &&
+               marker.Y >= min.Y - MarkerClearance &&
+               marker.Y <= min.Y + size.Y + MarkerClearance;
     }
 
     public static void Draw(IReadOnlyList<HuntTrainMark> marks, float scale = 1f)
@@ -122,13 +125,13 @@ public static class HuntBills
 
         var height = BillHeight * scale * ImGuiHelpers.GlobalScale;
         var gap = BillGap * ImGuiHelpers.GlobalScale;
-        var bills = marks.Select(mark => (Mark: mark, Poster: PosterOf(mark.TerritoryId))).ToList();
+        var bills = marks.Select(m => (Mark: m, Poster: PosterOf(m.TerritoryId))).ToList();
         var available = Math.Max(ImGui.GetContentRegionAvail().X, height);
         var origin = ImGui.GetCursorScreenPos();
         var top = origin.Y;
         foreach (var row in Rows(bills, height, gap, available))
         {
-            var rowWidth = row.Sum(bill => WidthOf(bill.Poster, height)) + (gap * (row.Count - 1));
+            var rowWidth = row.Sum(b => WidthOf(b.Poster, height)) + (gap * (row.Count - 1));
             var left = origin.X + ((available - rowWidth) / 2f);
             foreach (var bill in row)
             {
@@ -151,7 +154,8 @@ public static class HuntBills
         foreach (var bill in bills)
         {
             var width = WidthOf(bill.Poster, height);
-            if (row.Count > 0 && rowWidth + gap + width > available)
+            if (row.Count > 0 &&
+                rowWidth + gap + width > available)
             {
                 rows.Add(row);
                 row = [];
@@ -180,7 +184,8 @@ public static class HuntBills
     private static void DrawBill(Poster poster, HuntTrainMark mark, Vector2 min, Vector2 size)
     {
         DrawBill(poster, HuntMarks.Name(mark.MarkId), HuntMarks.RankOf(mark.MarkId), HuntMarks.NameId(mark.MarkId), min, size);
-        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        if (ImGui.IsWindowHovered() &&
+            ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(HuntDescriptions.Of(mark));
         }
@@ -189,7 +194,8 @@ public static class HuntBills
     private static void DrawBill(Poster poster, string name, HuntRank? rank, uint name_id, Vector2 min, Vector2 size)
     {
         var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
-        if (texture.Size.X <= 0 || texture.Size.Y <= 0)
+        if (texture.Size.X <= 0 ||
+            texture.Size.Y <= 0)
         {
             return;
         }

@@ -25,7 +25,8 @@ public class PlayerTagService
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagService.UnassignTagsFromPlayer(), playerId: {player_id}");
         var tags = ServiceContext.PlayerDataService.GetPlayer(player_id)?.AssignedTags;
-        if (tags == null || tags.Count == 0)
+        if (tags == null ||
+            tags.Count == 0)
         {
             Plugin.PluginLog.Warning("Player not found, cannot remove tag.");
             return;
@@ -40,7 +41,8 @@ public class PlayerTagService
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagService.UnassignTagFromPlayer(), playerId: {player_id}, tagId: {tag_id}");
         var tags = ServiceContext.PlayerDataService.GetPlayer(player_id)?.AssignedTags;
-        if (tags == null || tags.Count == 0)
+        if (tags == null ||
+            tags.Count == 0)
         {
             Plugin.PluginLog.Warning("Player not found, cannot remove tag.");
             return;
@@ -54,7 +56,8 @@ public class PlayerTagService
 
     public static bool IsHidden(Tag tag, IReadOnlyDictionary<int, TagVisibility> overrides)
     {
-        return overrides.TryGetValue(tag.Id, out var visibility) && visibility != TagVisibility.Inherit
+        return overrides.TryGetValue(tag.Id, out var visibility) &&
+               visibility != TagVisibility.Inherit
             ? visibility == TagVisibility.Hide
             : tag.IsHidden;
     }
@@ -82,7 +85,8 @@ public class PlayerTagService
         var redundant = tag.IsHidden ? TagVisibility.Hide : TagVisibility.Show;
         RepositoryContext.PlayerTagRepository.ClearVisibilityMatching(tag.Id, redundant);
         var players = ServiceContext.PlayerCacheService.GetPlayers(player =>
-            player.TagVisibilities.TryGetValue(tag.Id, out var visibility) && visibility == redundant);
+            player.TagVisibilities.TryGetValue(tag.Id, out var visibility) &&
+            visibility == redundant);
         foreach (var player in players)
         {
             player.TagVisibilities.Remove(tag.Id);
@@ -100,7 +104,7 @@ public class PlayerTagService
         }
 
         var tags = ServiceContext.PlayerDataService.GetPlayer(player_id)?.AssignedTags ?? [];
-        if (tags.Any(assigned => assigned.Id == tag_id))
+        if (tags.Any(a => a.Id == tag_id))
         {
             return;
         }

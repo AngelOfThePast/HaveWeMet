@@ -112,7 +112,8 @@ public static class PvpSettings
             layer.ShowMedals = null;
         }
 
-        if (layer.DefaultGroupIds != null && layer.DefaultGroupIds.Order().SequenceEqual(inherited.DefaultGroupIds.Order()))
+        if (layer.DefaultGroupIds != null &&
+            layer.DefaultGroupIds.Order().SequenceEqual(inherited.DefaultGroupIds.Order()))
         {
             layer.DefaultGroupIds = null;
         }

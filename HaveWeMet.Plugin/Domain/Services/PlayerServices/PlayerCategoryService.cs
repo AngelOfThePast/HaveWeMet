@@ -73,8 +73,8 @@ public class PlayerCategoryService
         }
 
         var playerAddedGroupIds = player.GroupLinks
-            .Where(link => link.Source == GroupSource.Manual)
-            .Select(link => link.CategoryId)
+            .Where(l => l.Source == GroupSource.Manual)
+            .Select(l => l.CategoryId)
             .ToList();
 
         foreach (var categoryId in playerAddedGroupIds)

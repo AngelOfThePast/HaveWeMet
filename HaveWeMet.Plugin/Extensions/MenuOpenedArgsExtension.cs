@@ -17,7 +17,8 @@ public static class MenuOpenedArgsExtensions
     /// <returns><see langword="true" /> if the context menu is a valid player menu; otherwise, <see langword="false" />.</returns>
     public static bool IsValidPlayerMenu(this IMenuOpenedArgs menu_opened_args, bool include_self = false)
     {
-        if (!Plugin.PluginInterface.UiBuilder.ShouldModifyUi || menu_opened_args.Target is not MenuTargetDefault menuTargetDefault)
+        if (!Plugin.PluginInterface.UiBuilder.ShouldModifyUi ||
+            menu_opened_args.Target is not MenuTargetDefault menuTargetDefault)
         {
             return false;
         }
@@ -38,13 +39,16 @@ public static class MenuOpenedArgsExtensions
             case "CrossWorldLinkshell":
             case "ContentMemberList":
             case "BeginnerChatList":
-                if (menuTargetDefault.TargetName != string.Empty && Sheets.IsValidWorld(menuTargetDefault.TargetHomeWorld.RowId))
+                if (menuTargetDefault.TargetName != string.Empty &&
+                    Sheets.IsValidWorld(menuTargetDefault.TargetHomeWorld.RowId))
                 {
-                    if (!include_self && Plugin.PlayerState.IsLoaded)
+                    if (!include_self &&
+                        Plugin.PlayerState.IsLoaded)
                     {
                         var name = Plugin.PlayerState.CharacterName;
                         var worldId = Plugin.PlayerState.HomeWorld.RowId;
-                        if (menuTargetDefault.TargetName == name && menuTargetDefault.TargetHomeWorld.RowId == worldId)
+                        if (menuTargetDefault.TargetName == name &&
+                            menuTargetDefault.TargetHomeWorld.RowId == worldId)
                         {
                             Plugin.PluginLog.Verbose("ContextMenu: Self context menu.");
                             return false;

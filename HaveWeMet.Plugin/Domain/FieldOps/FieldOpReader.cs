@@ -72,7 +72,8 @@ public static unsafe class FieldOpReader
 
     private static FieldOpEvent? ReadBaldesionArsenal(Vector3 your_position, uint[] your_status_ids)
     {
-        if (LastTerritoryId != HydatosTerritoryId || !your_status_ids.Any(BaldesionArsenalStatusIds.Contains))
+        if (LastTerritoryId != HydatosTerritoryId ||
+            !your_status_ids.Any(BaldesionArsenalStatusIds.Contains))
         {
             return null;
         }
@@ -83,7 +84,9 @@ public static unsafe class FieldOpReader
     private static FieldOpEvent? ReadNotoriousMonster()
     {
         var manager = FateManager.Instance();
-        if (manager == null || manager->CurrentFate == null || manager->CurrentFate->EurekaFate != EurekaNotoriousMonsterKind)
+        if (manager == null ||
+            manager->CurrentFate == null ||
+            manager->CurrentFate->EurekaFate != EurekaNotoriousMonsterKind)
         {
             return null;
         }

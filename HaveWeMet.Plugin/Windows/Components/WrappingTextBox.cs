@@ -38,7 +38,8 @@ public static class WrappingTextBox
 
         var border = ImGui.IsItemActive() ? look.Accent : look.Separator;
         drawList.AddRect(min, min + size, border.ToAbgr(), look.RadiusMedium);
-        if (text.Length == 0 && !ImGui.IsItemActive())
+        if (text.Length == 0 &&
+            !ImGui.IsItemActive())
         {
             drawList.AddText(min + style.FramePadding, ImGui.GetColorU32(ImGuiCol.TextDisabled), hint);
         }

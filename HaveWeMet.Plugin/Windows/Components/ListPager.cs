@@ -50,7 +50,8 @@ public class ListPager(string list_id)
 
     public bool IsOnPage(int item_index, int page_size)
     {
-        return page_size <= 0 || item_index / page_size == this.PageIndex;
+        return page_size <= 0 ||
+               item_index / page_size == this.PageIndex;
     }
 
     public void GoToItem(int item_index, int page_size)
@@ -85,7 +86,8 @@ public class ListPager(string list_id)
 
     public void ApplyPendingScroll(float row_height)
     {
-        if (this.PendingScrollIndex is not { } rowIndex || row_height <= 0)
+        if (this.PendingScrollIndex is not { } rowIndex ||
+            row_height <= 0)
         {
             return;
         }
@@ -196,7 +198,8 @@ public class ListPager(string list_id)
             }
 
             this.MeasuredPageRowHeight = ImGui.GetCursorPosY() - rowTop;
-            if (page == this.PageIndex && this.IsPageListOpening)
+            if (page == this.PageIndex &&
+                this.IsPageListOpening)
             {
                 ImGui.SetScrollHereY();
             }
@@ -239,7 +242,8 @@ public class ListPager(string list_id)
     private static bool DrawPagerButton(FontAwesomeIcon icon, string tooltip, bool is_disabled)
     {
         using var disabled = ImRaii.Disabled(is_disabled);
-        return GlassControls.IconButton(icon, ButtonStyle.Default, ButtonSize.Regular, tooltip) && !is_disabled;
+        return GlassControls.IconButton(icon, ButtonStyle.Default, ButtonSize.Regular, tooltip) &&
+               !is_disabled;
     }
 
     #endregion

@@ -45,24 +45,29 @@ public unsafe class DeepDungeonSaveMenuWatcher
 
     private static void OnSaveMenuClicked(AddonEvent event_type, AddonArgs args)
     {
-        if (args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.ListItemClick } click || click.AtkEventData == 0 || Menu is not { IsResetMenu: true } menu)
+        if (args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.ListItemClick } click ||
+            click.AtkEventData == 0 ||
+            Menu is not { IsResetMenu: true } menu)
         {
             return;
         }
 
         var index = ((AtkEventData*)click.AtkEventData)->ListItemData.SelectedIndex;
-        PickedSlot = menu.Slots.FirstOrDefault(slot => slot.Index == index);
+        PickedSlot = menu.Slots.FirstOrDefault(s => s.Index == index);
         Plugin.PluginLog.Information($"[Deep Dungeon] Picked save slot {index} to delete ({PickedSlot?.ToString() ?? "empty"}).");
     }
 
     private static void OnConfirmClicked(AddonEvent event_type, AddonArgs args)
     {
-        if (args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.ButtonClick } click || !IsSaveMenuOpen())
+        if (args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.ButtonClick } click ||
+            !IsSaveMenuOpen())
         {
             return;
         }
 
-        if (click.EventParam == YesButtonParam && Menu is { } menu && PickedSlot is { } slot)
+        if (click.EventParam == YesButtonParam &&
+            Menu is { } menu &&
+            PickedSlot is { } slot)
         {
             SafeAction.Run(() => ServiceContext.DeepDungeonService.AbandonSlot(menu.ContentId, menu.DeepDungeonId, slot), "abandon a deleted deep dungeon save");
         }
@@ -79,7 +84,8 @@ public unsafe class DeepDungeonSaveMenuWatcher
     {
         Menu = null;
         var contentId = Plugin.PlayerState.ContentId;
-        if (addon == null || contentId == 0)
+        if (addon == null ||
+            contentId == 0)
         {
             return;
         }
@@ -98,7 +104,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
             return;
         }
 
-        Menu = new ShownMenu(contentId, deepDungeonId, slots, values.Any(value => value.Text == ResetPrompt.Value));
+        Menu = new ShownMenu(contentId, deepDungeonId, slots, values.Any(v => v.Text == ResetPrompt.Value));
         Plugin.PluginLog.Information($"[Deep Dungeon] Save menu shows {string.Join(", ", slots)}.");
         ServiceContext.DeepDungeonService.ReconcileSaves(contentId, deepDungeonId, slots);
     }

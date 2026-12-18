@@ -10,7 +10,7 @@ public static class EncounterFold
     public static Dictionary<int, int> Move(int from_encounter_id, int into_encounter_id)
     {
         var players = RepositoryContext.PlayerEncounterRepository;
-        var kept = (players.GetAllByEncounterId(into_encounter_id) ?? []).ToDictionary(playerEncounter => playerEncounter.PlayerId);
+        var kept = (players.GetAllByEncounterId(into_encounter_id) ?? []).ToDictionary(p => p.PlayerId);
         var replacedIds = new Dictionary<int, int>();
         foreach (var moving in players.GetAllByEncounterId(from_encounter_id) ?? [])
         {
@@ -54,7 +54,8 @@ public static class EncounterFold
         into.PartyFinderListingId ??= from.PartyFinderListingId;
         into.YourJobIds = into.YourJobIds.Union(from.YourJobIds).ToList();
         into.YourJobPairs = into.YourJobPairs.Union(from.YourJobPairs).ToList();
-        into.YourDeaths = into.YourDeaths is null && from.YourDeaths is null ? null : (into.YourDeaths ?? 0) + (from.YourDeaths ?? 0);
+        into.YourDeaths = into.YourDeaths is null &&
+                          from.YourDeaths is null ? null : (into.YourDeaths ?? 0) + (from.YourDeaths ?? 0);
         into.Wipes = (into.Wipes ?? 0) + (from.Wipes ?? 0);
     }
 

@@ -19,17 +19,22 @@ public static class PlayerListHiding
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
 
-    public static bool IsConfigured => Config.FilterByTimesSeen && (Config.HideSeenFewerThan > NoMinimum || HasContentMinimum);
+    public static bool IsConfigured => Config.FilterByTimesSeen &&
+                                       (Config.HideSeenFewerThan > NoMinimum ||
+                                        HasContentMinimum);
 
-    private static bool HasContentMinimum => Config.FilterTimesSeenByContent && Config.ContentSeenMinimums.Values.Any(minimum => minimum > NoMinimum);
+    private static bool HasContentMinimum => Config.FilterTimesSeenByContent &&
+                                             Config.ContentSeenMinimums.Values.Any(m => m > NoMinimum);
 
     public static bool AppliesToList =>
-        Config.PlayerListFilter != PlayerListFilter.PlayersByContentType && !PlayerMarks.IsMarkList(Config.PlayerListFilter);
+        Config.PlayerListFilter != PlayerListFilter.PlayersByContentType &&
+        !PlayerMarks.IsMarkList(Config.PlayerListFilter);
 
-    public static bool IsActive => IsConfigured && !IsSuspended;
+    public static bool IsActive => IsConfigured &&
+                                   !IsSuspended;
 
     public static string Key => IsActive
-        ? $"{Config.HideSeenFewerThan}_{Config.FilterTimesSeenByContent}_{string.Join(',', Config.ContentSeenMinimums.Select(pair => $"{pair.Key}:{pair.Value}"))}"
+        ? $"{Config.HideSeenFewerThan}_{Config.FilterTimesSeenByContent}_{string.Join(',', Config.ContentSeenMinimums.Select(p => $"{p.Key}:{p.Value}"))}"
         : string.Empty;
 
     #endregion
@@ -38,7 +43,8 @@ public static class PlayerListHiding
 
     public static Func<Player, bool> Keeps()
     {
-        if (!IsActive || !AppliesToList)
+        if (!IsActive ||
+            !AppliesToList)
         {
             return _ => true;
         }
@@ -81,7 +87,8 @@ public static class PlayerListHiding
             }
         }
 
-        return wasSeen ? countTowardDefault >= default_minimum : default_minimum <= NoMinimum || TimesSeen.Meetings(player) >= default_minimum;
+        return wasSeen ? countTowardDefault >= default_minimum : default_minimum <= NoMinimum ||
+                                                                 TimesSeen.Meetings(player) >= default_minimum;
     }
 
     #endregion

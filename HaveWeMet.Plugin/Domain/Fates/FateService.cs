@@ -29,7 +29,7 @@ public class FateService
     {
         lock (this.Lock)
         {
-            this.End(this.Runs.Values.Where(run => run.IsOver(frame)).ToList(), wait_for_save: false);
+            this.End(this.Runs.Values.Where(r => r.IsOver(frame)).ToList(), wait_for_save: false);
             if (frame?.Current is not { } current)
             {
                 return;
@@ -53,7 +53,10 @@ public class FateService
 
     private static bool HaveYouJoined(NearbyFate fate, long now)
     {
-        return fate.AreYouFighting || (FateInteractions.Last is { } interaction && now - interaction.At <= InteractionFreshMilliseconds && IsPartOf(interaction, fate));
+        return fate.AreYouFighting ||
+               (FateInteractions.Last is { } interaction &&
+                now - interaction.At <= InteractionFreshMilliseconds &&
+                IsPartOf(interaction, fate));
     }
 
     private static bool IsPartOf(FateInteraction interaction, NearbyFate fate)

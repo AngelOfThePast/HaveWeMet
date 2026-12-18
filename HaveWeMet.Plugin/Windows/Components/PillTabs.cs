@@ -40,7 +40,8 @@ public class PillTabs(string id)
         }
 
         this.SelectedIndex = Math.Clamp(this.SelectedIndex, 0, tabs.Count - 1);
-        if (tabs.Count > 1 || show_single_tab)
+        if (tabs.Count > 1 ||
+            show_single_tab)
         {
             this.DrawPills(tabs);
             ImGuiHelpers.ScaledDummy(SpacingBelow);
@@ -51,12 +52,12 @@ public class PillTabs(string id)
 
     private static float MinWidth(IReadOnlyList<string> labels)
     {
-        return labels.Sum(label => ImGui.CalcTextSize(label).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
+        return labels.Sum(l => ImGui.CalcTextSize(l).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
     }
 
     private void DrawPills(IReadOnlyList<PillTab> tabs)
     {
-        var labels = tabs.Select(tab => tab.Label).ToArray();
+        var labels = tabs.Select(t => t.Label).ToArray();
         ImGui.PushID(id);
         var minWidth = MinWidth(labels);
         var start = ImGui.GetCursorPosX();

@@ -207,7 +207,9 @@ public unsafe class SocialListHandler
             }
 
             var infoProxyFreeCompany = InfoProxyFreeCompany.Instance();
-            if (infoProxyFreeCompany == null || infoProxyFreeCompany->TotalMembers == 0 || infoProxyFreeCompany->ActiveListItemNum != 1)
+            if (infoProxyFreeCompany == null ||
+                infoProxyFreeCompany->TotalMembers == 0 ||
+                infoProxyFreeCompany->ActiveListItemNum != 1)
             {
                 Plugin.PluginLog.Verbose("No FC members to process.");
                 return;

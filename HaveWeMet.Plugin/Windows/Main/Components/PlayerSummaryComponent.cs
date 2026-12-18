@@ -184,7 +184,8 @@ public class PlayerSummaryComponent : ViewComponent
     private void DrawPinnedRun(PlayerView player)
     {
         var pinnedId = PinnedRuns.Of(player.Id);
-        if (pinnedId == null || player.Encounters.FirstOrDefault(encounter => encounter.EncounterId == pinnedId) is not { } run)
+        if (pinnedId == null ||
+            player.Encounters.FirstOrDefault(e => e.EncounterId == pinnedId) is not { } run)
         {
             return;
         }
@@ -221,9 +222,10 @@ public class PlayerSummaryComponent : ViewComponent
     private static void DrawClassBreakdown(PlayerView player)
     {
         var counted = player.Encounters
-            .Where(encounter => encounter.LocationType != LocationType.Overworld && !DutyCategories.IsFieldOpVisit(encounter.TerritoryTypeId))
+            .Where(e => e.LocationType != LocationType.Overworld &&
+                        !DutyCategories.IsFieldOpVisit(e.TerritoryTypeId))
             .Concat(player.FieldOpRaids);
-        ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(counted).Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));
+        ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(counted).Concat(player.FieldOpVisitJobs.SelectMany(j => j)));
     }
 
     #endregion

@@ -108,7 +108,7 @@ public class EncounterEventRepository : BaseRepository
     public void AddPlayers(int event_id, IEnumerable<(int PlayerId, uint JobId)> players, int? deaths)
     {
         const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id, job_id, deaths) VALUES (@event_id, @player_id, @job_id, @deaths)";
-        var rows = players.Select(player => new { event_id = event_id, player_id = player.PlayerId, job_id = (int)player.JobId, deaths }).ToList();
+        var rows = players.Select(p => new { event_id = event_id, player_id = p.PlayerId, job_id = (int)p.JobId, deaths }).ToList();
         if (rows.Count == 0)
         {
             return;
@@ -156,7 +156,7 @@ public class EncounterEventRepository : BaseRepository
     {
         try
         {
-            return this.Connection.Query<EventRow>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(row => row.ToEvent()).ToList();
+            return this.Connection.Query<EventRow>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(r => r.ToEvent()).ToList();
         }
         catch (Exception ex)
         {
@@ -175,7 +175,7 @@ public class EncounterEventRepository : BaseRepository
             GROUP BY encounters.your_content_id";
         try
         {
-            return this.Connection.Query<(long ContentId, int Count)>(sql, new { event_type = (int)type }).ToDictionary(row => (ulong)row.ContentId, row => row.Count);
+            return this.Connection.Query<(long ContentId, int Count)>(sql, new { event_type = (int)type }).ToDictionary(r => (ulong)r.ContentId, r => r.Count);
         }
         catch (Exception ex)
         {
@@ -194,7 +194,7 @@ public class EncounterEventRepository : BaseRepository
         try
         {
             return this.Connection.Query<(int PlayerId, int EncounterId, uint JobId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), player_id = player_id })
-                .Select(row => new EventJobs<int>(row.PlayerId, row.EncounterId, new EncounterEventPlayer(row.PlayerId, row.JobId, null, IdListFormat.Parse(row.JobIds), []).AllJobIds.ToList(), row.Started))
+                .Select(r => new EventJobs<int>(r.PlayerId, r.EncounterId, new EncounterEventPlayer(r.PlayerId, r.JobId, null, IdListFormat.Parse(r.JobIds), []).AllJobIds.ToList(), r.Started))
                 .ToList();
         }
         catch (Exception ex)
@@ -214,7 +214,7 @@ public class EncounterEventRepository : BaseRepository
         try
         {
             return this.Connection.Query<(long ContentId, int EncounterId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), content_id = (long?)content_id })
-                .Select(row => new EventJobs<ulong>((ulong)row.ContentId, row.EncounterId, IdListFormat.Parse(row.JobIds), row.Started))
+                .Select(r => new EventJobs<ulong>((ulong)r.ContentId, r.EncounterId, IdListFormat.Parse(r.JobIds), r.Started))
                 .ToList();
         }
         catch (Exception ex)
@@ -226,7 +226,7 @@ public class EncounterEventRepository : BaseRepository
 
     private static List<int> EventTypeIds(IReadOnlyCollection<EncounterEventType> types)
     {
-        return types.Select(type => (int)type).ToList();
+        return types.Select(t => (int)t).ToList();
     }
 
     public List<(EncounterEventType Type, uint GameId)> GetEventKeys()
@@ -247,7 +247,7 @@ public class EncounterEventRepository : BaseRepository
         try
         {
             return this.Connection.Query<(int, uint, int?, string, string, int)>("SELECT player_id, job_id, deaths, job_ids, job_pairs, in_party FROM encounter_event_players WHERE event_id = @event_id", new { event_id = event_id })
-                .Select(row => new EncounterEventPlayer(row.Item1, row.Item2, row.Item3, IdListFormat.Parse(row.Item4), JobPairFormat.Parse(row.Item5), row.Item6 != 0))
+                .Select(r => new EncounterEventPlayer(r.Item1, r.Item2, r.Item3, IdListFormat.Parse(r.Item4), JobPairFormat.Parse(r.Item5), r.Item6 != 0))
                 .ToList();
         }
         catch (Exception ex)

@@ -112,7 +112,7 @@ public class SocialListRepository : BaseRepository
         this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @socialListId", new { socialListId = social_list_id });
         this.Connection.Execute(
             "INSERT INTO social_list_default_groups (social_list_id, category_id) VALUES (@socialListId, @categoryId)",
-            category_ids.Distinct().Select(categoryId => new { socialListId = social_list_id, categoryId }));
+            category_ids.Distinct().Select(c => new { socialListId = social_list_id, c }));
     }
 
     #endregion
