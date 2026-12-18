@@ -94,6 +94,7 @@ public class EncounterPageComponent
     private const string HuntMarksLabel = "Marks";
     private const string TeleportsLabel = "Teleports";
     private const string TeleportedToText = "Teleported to";
+    private const string EnteredGateText = "Went into a gate";
     private const string CameThroughText = "Came through";
     private const string StartLabel = "Start";
     private const string FinishLabel = "Finish";
@@ -876,7 +877,10 @@ public class EncounterPageComponent
 
     private IEnumerable<MapPin> DeparturePins(uint territoryId) => RouteLegs
         .Where(leg => leg.TerritoryId == territoryId && leg.LeavesFor != null)
-        .Select(leg => new MapPin(leg.To.X, leg.To.Y, $"Left for {ZoneName(leg.LeavesFor!.Value)}", Aetherytes.GateIconId));
+        .Select(leg => new MapPin(leg.To.X, leg.To.Y, DepartureLabel(leg), Aetherytes.GateIconId));
+
+    private static string DepartureLabel(RouteLeg leg) =>
+        leg.LeavesFor == leg.TerritoryId ? EnteredGateText : $"Left for {ZoneName(leg.LeavesFor!.Value)}";
 
     private static string ArrivalName(HuntTeleport arrival) => arrival.ByGate
         ? Aetherytes.NearestGateName(arrival.TerritoryId, arrival.X, arrival.Z)

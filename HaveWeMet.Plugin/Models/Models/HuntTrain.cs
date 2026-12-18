@@ -4,7 +4,7 @@ namespace HaveWeMet.Models;
 
 public readonly record struct HuntTrainMark(uint MarkId, uint TerritoryId, float X, float Z, long Started, long Ended);
 
-public readonly record struct HuntTeleport(uint TerritoryId, float X, float Z, long Landed, bool ByGate = false);
+public readonly record struct HuntTeleport(uint TerritoryId, float X, float Z, long Landed, bool ByGate = false, float? FromX = null, float? FromZ = null);
 
 public readonly record struct HuntTrainRider(int PlayerId, uint JobId, byte Level, long Started, long Ended, IReadOnlyList<uint> MarkerIds, bool InParty);
 

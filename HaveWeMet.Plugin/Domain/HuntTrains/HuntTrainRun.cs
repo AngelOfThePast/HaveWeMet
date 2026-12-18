@@ -69,7 +69,7 @@ public sealed class HuntTrainRun(long started, long sessionStarted)
             YourJobs.Add(frame.YourJobId);
 
         if (frame.Landing is { } landing)
-            Teleports.Add(new HuntTeleport(landing.TerritoryId, landing.Position.X, landing.Position.Z, now, landing.ByGate));
+            Teleports.Add(new HuntTeleport(landing.TerritoryId, landing.Position.X, landing.Position.Z, now, landing.ByGate, landing.Entrance?.X, landing.Entrance?.Z));
 
         CityEnteredAt = frame.IsCity ? CityEnteredAt ?? now : null;
         NoteParty(partyIds);
