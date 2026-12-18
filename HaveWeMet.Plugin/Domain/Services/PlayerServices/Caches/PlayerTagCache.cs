@@ -108,7 +108,9 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersDict.SelectMany(x => x.Value).FirstOrDefault(x => x.Key == player_id).Value;
+            return this.TagPlayersDict.SelectMany(x => x.Value)
+                                      .FirstOrDefault(x => x.Key == player_id)
+                                      .Value;
         }
         finally
         {
@@ -134,7 +136,10 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Where(filter).Skip(start).Take(count).ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Where(filter)
+                                                                                                .Skip(start)
+                                                                                                .Take(count)
+                                                                                                .ToList() : new List<Player>();
         }
         finally
         {
@@ -188,7 +193,9 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Skip(start).Take(count).ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Skip(start)
+                                                                                                .Take(count)
+                                                                                                .ToList() : new List<Player>();
         }
         finally
         {

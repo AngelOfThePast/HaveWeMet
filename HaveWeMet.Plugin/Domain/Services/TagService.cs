@@ -79,8 +79,10 @@ public class TagService : CacheService<Tag>
         {
             var repository = RepositoryContext.TagRepository;
             var territoryIds = repository.GetEncounterTerritoryIds().ToList();
-            var dutyTags = territoryIds.Select(DefaultTagCatalog.Duty).OfType<Tag>();
-            var areaTags = territoryIds.Select(DefaultTagCatalog.Area).OfType<Tag>();
+            var dutyTags = territoryIds.Select(DefaultTagCatalog.Duty)
+                                       .OfType<Tag>();
+            var areaTags = territoryIds.Select(DefaultTagCatalog.Area)
+                                       .OfType<Tag>();
             var missingTags = DefaultTagCatalog.Jobs()
                 .Concat(dutyTags)
                 .Concat(areaTags)
@@ -234,18 +236,25 @@ public class TagService : CacheService<Tag>
     {
         Plugin.PluginLog.Verbose("Entering TagService.BuildTagNames()");
         var tags = this.GetAllTags();
-        this.TagNames = tags.Select(c => c.Name).ToList();
-        this.TagNamesWithBlank = new List<string> { string.Empty }.Concat(this.TagNames).ToList();
+        this.TagNames = tags.Select(c => c.Name)
+                            .ToList();
+        this.TagNamesWithBlank = new List<string> { string.Empty }.Concat(this.TagNames)
+                                                                  .ToList();
     }
 
     private void BuildTagFilters()
     {
         Plugin.PluginLog.Verbose("Entering TagService.BuildTagFilters()");
-        var tagsByRank = this.GetAllTags().Where(t => !t.IsDefault).ToList();
+        var tagsByRank = this.GetAllTags().Where(t => !t.IsDefault)
+                                          .ToList();
         var totalCategories = tagsByRank.Count;
 
-        var tagFilterIds = tagsByRank.Select(t => t.Id).Prepend(0).ToList();
-        var tagFilterNames = tagsByRank.Select(t => t.Name).Prepend(AllTagsLabel).ToList();
+        var tagFilterIds = tagsByRank.Select(t => t.Id)
+                                     .Prepend(0)
+                                     .ToList();
+        var tagFilterNames = tagsByRank.Select(t => t.Name)
+                                       .Prepend(AllTagsLabel)
+                                       .ToList();
 
         this.PlayerTagFilter = new PlayerFilter
         {

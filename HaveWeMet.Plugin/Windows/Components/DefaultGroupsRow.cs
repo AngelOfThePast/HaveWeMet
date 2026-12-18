@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-public class DefaultGroupsRow(string id = "")
+public class DefaultGroupsRow
 {
     #region Fields
 
@@ -14,7 +14,16 @@ public class DefaultGroupsRow(string id = "")
     private const string RemoveAllLabel = "Remove All";
     private const string KeepGroupingLabel = "Keep Grouping";
     private const string CancelLabel = "Cancel";
-    private readonly ConfirmPrompt RemoveAddedPlayersPrompt = new($"##RemoveDefaultGroupPlayers{id}");
+    private readonly ConfirmPrompt RemoveAddedPlayersPrompt;
+
+    #endregion
+
+    #region Constructors
+
+    public DefaultGroupsRow(string id = "")
+    {
+        this.RemoveAddedPlayersPrompt = new($"##RemoveDefaultGroupPlayers{id}");
+    }
 
     #endregion
 

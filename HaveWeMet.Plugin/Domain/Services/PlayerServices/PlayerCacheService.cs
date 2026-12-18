@@ -182,7 +182,8 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.YourCharacters.Values.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            return this.YourCharacters.Values.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+                                             .ToList();
         }
         finally
         {
@@ -226,7 +227,8 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.PlayerCache.GetAll().Where(filter).ToList();
+            return this.PlayerCache.GetAll().Where(filter)
+                                            .ToList();
         }
         finally
         {
@@ -329,7 +331,8 @@ public class PlayerCacheService
 
     private List<PlayerListFilter> ReadUsedMarkLists()
     {
-        return PlayerMarks.Lists.Where(l => this.CountFilteredPlayers(PlayerMarks.IsListedIn(l)) > 0).ToList();
+        return PlayerMarks.Lists.Where(l => this.CountFilteredPlayers(PlayerMarks.IsListedIn(l)) > 0)
+                                .ToList();
     }
 
     public List<Player> GetMarkedPlayers(PlayerListFilter list, uint marker_id, int start, int count, string name, SearchType search_type)
@@ -392,7 +395,8 @@ public class PlayerCacheService
         lock (this.ContentPlayerSetsLock)
         {
             this.RefreshContentPlayerSetsIfStale();
-            return this.CategoryDuties.Keys.Order().ToList();
+            return this.CategoryDuties.Keys.Order()
+                                           .ToList();
         }
     }
 
@@ -407,7 +411,8 @@ public class PlayerCacheService
 
     public List<SocialListType> GetSocialListTypes()
     {
-        return this.SocialListContentIds.Get().Keys.Order().ToList();
+        return this.SocialListContentIds.Get().Keys.Order()
+                                                   .ToList();
     }
 
     private static Func<Player, bool> MatchesListSearch(string name, SearchType search_type)
@@ -476,8 +481,10 @@ public class PlayerCacheService
             .Where(g => g.Key != DutyCategory.Other)
             .ToList();
         this.TerritoryPlayerIds = territoryPlayerIds;
-        this.CategoryDuties = dutiesByCategory.ToDictionary(g => g.Key, g => g.OrderBy(DutyCategories.FinderOrder).ToList());
-        this.CategoryPlayerIds = dutiesByCategory.ToDictionary(g => g.Key, g => g.SelectMany(t => territoryPlayerIds[t]).ToHashSet());
+        this.CategoryDuties = dutiesByCategory.ToDictionary(g => g.Key, g => g.OrderBy(DutyCategories.FinderOrder)
+                                                                              .ToList());
+        this.CategoryPlayerIds = dutiesByCategory.ToDictionary(g => g.Key, g => g.SelectMany(t => territoryPlayerIds[t])
+                                                                                 .ToHashSet());
         this.PlayerContentCounts = ReadPlayerContentCounts(territoryRows);
         this.ContentPlayerSetsUpdated = Environment.TickCount64;
     }
@@ -535,7 +542,8 @@ public class PlayerCacheService
     {
         var lists = this.SocialListContentIds.Get();
         var contentIds = list_type == SocialListType.None
-            ? lists.Values.SelectMany(i => i).ToHashSet()
+            ? lists.Values.SelectMany(i => i)
+                          .ToHashSet()
             : lists.GetValueOrDefault(list_type) ?? [];
         return player => contentIds.Contains(player.ContentId);
     }
@@ -1009,7 +1017,8 @@ public class PlayerCacheService
     private void Initialize()
     {
         this.YourCharacters = [];
-        this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId).ToHashSet();
+        this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId)
+                                                                  .ToHashSet();
         this.InitializeComparer();
         this.InitializeUnsavedProperties();
         this.PlayerCache.Initialize(this.Comparer);
@@ -1087,7 +1096,8 @@ public class PlayerCacheService
             (!options.KeepSettingsForPlayersWithEncounters ||
              !playersWithEncounters.Contains(p.Id)) &&
             (!options.KeepSettingsForPlayersSeenInLast90Days ||
-             currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds)).Select(p => p.PlayerConfig).ToList();
+             currentTimeUnix - p.LastSeen > NinetyDaysInMilliseconds)).Select(p => p.PlayerConfig)
+                                                                      .ToList();
     }
 
     #endregion

@@ -202,7 +202,8 @@ public class PlayerListComponent : ViewComponent
 
     private string? LettersOnPage(int page_start, int page_end)
     {
-        return LetterRange.Of(this.Presenter.GetPlayers(page_start, page_end).Select(p => p.Name).ToList());
+        return LetterRange.Of(this.Presenter.GetPlayers(page_start, page_end).Select(p => p.Name)
+                                                                             .ToList());
     }
 
     private void DrawPlayerRows(int page_start, int players_count)
@@ -322,8 +323,10 @@ public class PlayerListComponent : ViewComponent
         }
 
         var filters = FilterOrder.Where(f => f == current ||
-                                             IsFilterAvailable(f)).ToList();
-        var labels = filters.Select(f => FilterLabels[f]).ToArray();
+                                             IsFilterAvailable(f))
+                                 .ToList();
+        var labels = filters.Select(f => FilterLabels[f])
+                            .ToArray();
         var selected = Math.Max(filters.IndexOf(current), 0);
         if (this.Config.ShowPlayerCountInFilter)
         {
@@ -429,8 +432,10 @@ public class PlayerListComponent : ViewComponent
     private void DrawDutyFilter(DutyCategory category)
     {
         var duties = ServiceContext.PlayerCacheService.GetContentDuties(category);
-        var dutyIds = duties.Prepend(AllDutiesId).ToList();
-        var labels = duties.Select(PlayerViewMapper.DutyName).Prepend(AllDutiesLabel);
+        var dutyIds = duties.Prepend(AllDutiesId)
+                            .ToList();
+        var labels = duties.Select(PlayerViewMapper.DutyName)
+                           .Prepend(AllDutiesLabel);
         var dutyIndex = Math.Max(dutyIds.IndexOf(this.Config.FilterDutyTerritoryId), 0);
         Helper.PlainCombo("###PlayerList_DutyFilter", ref dutyIndex, labels);
         if (dutyIds[dutyIndex] == this.Config.FilterDutyTerritoryId)
@@ -444,7 +449,8 @@ public class PlayerListComponent : ViewComponent
 
     private void DrawSocialListFilter()
     {
-        var listTypes = ServiceContext.PlayerCacheService.GetSocialListTypes().Prepend(SocialListType.None).ToList();
+        var listTypes = ServiceContext.PlayerCacheService.GetSocialListTypes().Prepend(SocialListType.None)
+                                                                              .ToList();
         var labels = listTypes.Select(l => l == SocialListType.None ? AllSocialListsLabel : l.ToLocalizedString());
         var listIndex = Math.Max(listTypes.IndexOf(this.Config.FilterSocialListType), 0);
         Helper.PlainCombo("###PlayerList_SocialListFilter", ref listIndex, labels);
@@ -462,7 +468,8 @@ public class PlayerListComponent : ViewComponent
         var usedLists = ServiceContext.PlayerCacheService.GetUsedMarkLists();
         var lists = PlayerMarks.Lists.Where(l => l is PlayerListFilter.MarkedPlayers ||
                                                  l == this.Config.PlayerListFilter ||
-                                                 usedLists.Contains(l)).ToList();
+                                                 usedLists.Contains(l))
+                                     .ToList();
         var listIndex = lists.IndexOf(this.Config.PlayerListFilter);
         Helper.PlainCombo("###PlayerList_MarkListFilter", ref listIndex, lists.Select(l => MarkListLabels[l]));
         if (lists[listIndex] != this.Config.PlayerListFilter)
@@ -473,7 +480,8 @@ public class PlayerListComponent : ViewComponent
 
     private void DrawMarkerFilter()
     {
-        var markerIds = PlayerMarks.UsedMarkerIds().Prepend(PlayerMarks.AllMarkersId).ToList();
+        var markerIds = PlayerMarks.UsedMarkerIds().Prepend(PlayerMarks.AllMarkersId)
+                                                   .ToList();
         var labels = markerIds.Select(m => DefaultTagCatalog.Marker((EncounterMarker)m)?.Name ?? AllMarkersLabel);
         var markerIndex = Math.Max(markerIds.IndexOf(this.Config.FilterMarkerId), 0);
         Helper.PlainCombo("###PlayerList_MarkerFilter", ref markerIndex, labels);

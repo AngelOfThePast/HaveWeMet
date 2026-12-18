@@ -24,7 +24,10 @@ public static class FieldOpEvents
     {
         return events
         .GroupBy(v => v.EncounterId)
-        .Select(v => (v.SelectMany(visitEvent => visitEvent.JobIds).Select(JobRoleData.ResolveJob).Distinct().ToList(), v.Max(visitEvent => visitEvent.Started)));
+        .Select(v => (v.SelectMany(visitEvent => visitEvent.JobIds)
+                       .Select(JobRoleData.ResolveJob)
+                       .Distinct()
+                       .ToList(), v.Max(visitEvent => visitEvent.Started)));
     }
 
     public static List<EncounterEvent> ForEncounter(int encounter_id)

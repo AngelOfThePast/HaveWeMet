@@ -128,7 +128,8 @@ public class TagRepository : BaseRepository
         {
             const string sql = $"INSERT INTO tags (id, {InsertColumns}, created, updated) VALUES (@id, {InsertValues}, @created, @updated)";
 
-            var tagDTOs = tags.Select(this.Mapper.Map<TagDTO>).ToList();
+            var tagDTOs = tags.Select(this.Mapper.Map<TagDTO>)
+                              .ToList();
             this.Connection.Execute(sql, tagDTOs, transaction);
 
             transaction.Commit();

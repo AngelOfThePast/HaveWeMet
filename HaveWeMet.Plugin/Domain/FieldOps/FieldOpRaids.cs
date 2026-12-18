@@ -68,7 +68,8 @@ public static class FieldOpRaids
 
     public static string Name(uint raid_id)
     {
-        return All.FirstOrDefault(r => r.Id == raid_id).Name ?? raid_id.ToString();
+        return All.FirstOrDefault(r => r.Id == raid_id)
+                  .Name ?? raid_id.ToString();
     }
 
     private static List<Raid> LoadRaids()

@@ -20,8 +20,8 @@ public static class PlayerConfigComponent
     private const int ListIconSourceWidth = 150;
     private static readonly string[] ListIconSourceNames = ["Empty", "Custom icon", "Most seen job", "Most seen duty type", "Recent job", "Recent duty type"];
     private static readonly TagIconPicker[] ListIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-        .Select(i => new TagIconPicker($"##ListIconPicker{i}"))
-        .ToArray();
+                                                                        .Select(i => new TagIconPicker($"##ListIconPicker{i}"))
+                                                                        .ToArray();
 
     #endregion
 
@@ -144,12 +144,7 @@ public static class PlayerConfigComponent
         return InheritChoice.SourceLabel(groupName);
     }
 
-    private static IDisposable? BeginDefaultChoice<T>(
-        string key,
-        PlayerConfigSet player_config_set,
-        Func<PlayerConfig, ConfigValue<T>> property_selector,
-        ref ConfigValue<T> config,
-        ref bool is_changed)
+    private static IDisposable? BeginDefaultChoice<T>(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector, ref ConfigValue<T> config, ref bool is_changed)
     {
         if (!CanInherit(player_config_set))
         {
@@ -326,12 +321,7 @@ public static class PlayerConfigComponent
                      ref player_config_set.CurrentPlayerConfig.IsChanged);
     }
 
-    private static void DrawCheckbox(
-        string key,
-        PlayerConfigSet player_config_set,
-        Func<PlayerConfig, ConfigValue<bool>> property_selector,
-        ref ConfigValue<bool> config,
-        ref bool is_changed)
+    private static void DrawCheckbox(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<bool>> property_selector, ref ConfigValue<bool> config, ref bool is_changed)
     {
         var boolValue = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
@@ -345,12 +335,7 @@ public static class PlayerConfigComponent
         }
     }
 
-    private static void DrawTextConfig(
-        string key,
-        PlayerConfigSet player_config_set,
-        Func<PlayerConfig, ConfigValue<string>> property_selector,
-        ref ConfigValue<string> config,
-        ref bool is_changed)
+    private static void DrawTextConfig(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<string>> property_selector, ref ConfigValue<string> config, ref bool is_changed)
     {
         var stringValue = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
@@ -365,12 +350,7 @@ public static class PlayerConfigComponent
         }
     }
 
-    private static void DrawColorPicker(
-        string key,
-        PlayerConfigSet player_config_set,
-        Func<PlayerConfig, ConfigValue<uint>> property_selector,
-        ref ConfigValue<uint> config,
-        ref bool is_changed)
+    private static void DrawColorPicker(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<uint>> property_selector, ref ConfigValue<uint> config, ref bool is_changed)
     {
         var colorId = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
@@ -386,12 +366,7 @@ public static class PlayerConfigComponent
         }
     }
 
-    private static void DrawCombo<TEnum>(
-        string key,
-        PlayerConfigSet player_config_set,
-        Func<PlayerConfig, ConfigValue<TEnum>> property_selector,
-        ref ConfigValue<TEnum> config,
-        ref bool is_changed) where TEnum : struct, Enum
+    private static void DrawCombo<TEnum>(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<TEnum>> property_selector, ref ConfigValue<TEnum> config, ref bool is_changed) where TEnum : struct, Enum
     {
         var enumValue = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
         using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");

@@ -26,7 +26,8 @@ public static class RaidStatusProbe
 
         LastLogged = now;
         var counts = players
-            .SelectMany(p => p.StatusIds.Where(s => s != 0).Distinct())
+            .SelectMany(p => p.StatusIds.Where(s => s != 0)
+                                        .Distinct())
             .GroupBy(s => s)
             .OrderByDescending(g => g.Count())
             .Select(g => $"{g.Key}={g.Count()}");

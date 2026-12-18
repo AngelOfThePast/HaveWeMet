@@ -108,7 +108,8 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersDict.Values.SelectMany(d => d.Values).FirstOrDefault(p => p.Id == player_id);
+            return this.CategoryPlayersDict.Values.SelectMany(d => d.Values)
+                                                  .FirstOrDefault(p => p.Id == player_id);
         }
         finally
         {
@@ -175,7 +176,9 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(group_id, out var playerCache) ? playerCache.Skip(start).Take(count).ToList() : new List<Player>();
+            return this.CategoryPlayersSortedSet.TryGetValue(group_id, out var playerCache) ? playerCache.Skip(start)
+                                                                                                         .Take(count)
+                                                                                                         .ToList() : new List<Player>();
         }
         finally
         {
@@ -228,7 +231,10 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(category_id, out var playerCache) ? playerCache.Where(filter).Skip(start).Take(count).ToList() : new List<Player>();
+            return this.CategoryPlayersSortedSet.TryGetValue(category_id, out var playerCache) ? playerCache.Where(filter)
+                                                                                                            .Skip(start)
+                                                                                                            .Take(count)
+                                                                                                            .ToList() : new List<Player>();
         }
         finally
         {

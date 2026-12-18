@@ -296,8 +296,8 @@ public class SocialListService
     private static HashSet<ulong> MemberContentIds(IEnumerable<SocialList> lists)
     {
         return lists.SelectMany(l => RepositoryContext.SocialListMemberRepository.GetSocialListMembers(l.Id))
-            .Select(m => m.ContentId)
-            .ToHashSet();
+                    .Select(m => m.ContentId)
+                    .ToHashSet();
     }
 
     public static List<SocialList> GetSocialLists(ulong content_id)

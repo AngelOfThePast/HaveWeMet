@@ -45,7 +45,8 @@ public static class RecentHistory
 
     private static List<PlayerEncounterView> LatestMeetings(PlayerView player)
     {
-        var visitsWithRaids = player.FieldOpRaids.Select(r => r.EncounterId).ToHashSet();
+        var visitsWithRaids = player.FieldOpRaids.Select(r => r.EncounterId)
+                                                 .ToHashSet();
         return Meetings.Of(player.Encounters.Where(e => e.LocationType != LocationType.Overworld &&
                                                         !visitsWithRaids.Contains(e.EncounterId)))
             .Concat(player.FieldOpRaids)

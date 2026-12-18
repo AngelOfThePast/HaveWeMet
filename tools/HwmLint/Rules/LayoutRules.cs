@@ -258,7 +258,7 @@ public class DeclarationRule : Rule
 {
     #region Constructors
 
-    public DeclarationRule() : base("declaration", false)
+    public DeclarationRule() : base("declaration", true)
     {
     }
 
@@ -323,9 +323,17 @@ public class DeclarationRule : Rule
             var last = LastHeaderToken(node);
             if (file.LineOf(first.SpanStart) != file.LineOf(last.SpanStart))
             {
-                yield return first.Span;
+                yield return TextSpan.FromBounds(first.SpanStart, last.Span.End);
             }
         }
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var changes = this.Find(file)
+                          .Where(s => !file.Root.DescendantTrivia(s).Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)))
+                          .Select(s => new TextChange(s, Regex.Replace(file.Text.ToString(s), "\\s*\\r?\\n\\s*", " ").Replace("( ", "(").Replace(" )", ")")));
+        return Task.FromResult(file.Text.WithChanges(changes));
     }
 
     #endregion
@@ -439,7 +447,7 @@ public class LinqChainRule : Rule
 {
     #region Constructors
 
-    public LinqChainRule() : base("linqchain", false)
+    public LinqChainRule() : base("linqchain", true)
     {
     }
 
@@ -480,6 +488,79 @@ public class LinqChainRule : Rule
                 yield return access.OperatorToken.Span;
             }
         }
+    }
+
+    public static List<(SyntaxToken Dot, ExpressionSyntax Node)> SegmentsOf(ExpressionSyntax top)
+    {
+        var segments = new List<(SyntaxToken Dot, ExpressionSyntax Node)>();
+        var current = top;
+        while (true)
+        {
+            if (current.IsKind(SyntaxKind.InvocationExpression) &&
+                ((InvocationExpressionSyntax)current).Expression.IsKind(SyntaxKind.SimpleMemberAccessExpression))
+            {
+                var access = (MemberAccessExpressionSyntax)((InvocationExpressionSyntax)current).Expression;
+                segments.Insert(0, (access.OperatorToken, current));
+                current = access.Expression;
+            }
+            else if (current.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
+                     !current.Parent.IsKind(SyntaxKind.InvocationExpression))
+            {
+                var access = (MemberAccessExpressionSyntax)current;
+                segments.Insert(0, (access.OperatorToken, current));
+                current = access.Expression;
+            }
+            else
+            {
+                return segments;
+            }
+        }
+    }
+
+    public static bool IsChainTop(SyntaxNode node)
+    {
+        var parent = node.Parent;
+        if (parent.IsKind(SyntaxKind.InvocationExpression))
+        {
+            parent = parent!.Parent;
+        }
+        return (node.IsKind(SyntaxKind.InvocationExpression) || node.IsKind(SyntaxKind.SimpleMemberAccessExpression)) &&
+               !(node.Parent.IsKind(SyntaxKind.SimpleMemberAccessExpression) && ((MemberAccessExpressionSyntax)node.Parent!).Expression == node);
+    }
+
+    public static string? Render(ExpressionSyntax top, FileContext file)
+    {
+        var segments = SegmentsOf(top);
+        var firstLinq = segments.FindIndex(s => IsLinqCall(s.Node, file.Model));
+        if (firstLinq < 0 ||
+            firstLinq == segments.Count - 1)
+        {
+            return null;
+        }
+        var dot = segments[firstLinq].Dot;
+        var column = dot.SpanStart - file.Text.Lines.GetLineFromPosition(dot.SpanStart).Start;
+        var builder = new StringBuilder(file.Text.ToString(TextSpan.FromBounds(top.SpanStart, segments[firstLinq].Node.Span.End)));
+        foreach (var segment in segments.Skip(firstLinq + 1))
+        {
+            builder.Append(file.NewLine() + new string(' ', column) + file.Text.ToString(TextSpan.FromBounds(segment.Dot.SpanStart, segment.Node.Span.End)));
+        }
+        return builder.ToString();
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var pending = file.Root.DescendantNodes()
+                               .Where(n => IsChainTop(n) &&
+                                           !n.Ancestors().Any(a => a.IsKind(SyntaxKind.InterpolatedStringExpression)) &&
+                                           !n.DescendantTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia)))
+                               .Select(n => (Top: (ExpressionSyntax)n, Rendered: Render((ExpressionSyntax)n, file)))
+                               .Where(p => p.Rendered != null &&
+                                           p.Rendered != p.Top.ToString())
+                               .ToList();
+        var changes = pending.Where(p => !pending.Any(o => o.Top != p.Top &&
+                                                           o.Top.Span.Contains(p.Top.Span)))
+                             .Select(p => new TextChange(p.Top.Span, p.Rendered!));
+        return Task.FromResult(file.Text.WithChanges(changes));
     }
 
     #endregion

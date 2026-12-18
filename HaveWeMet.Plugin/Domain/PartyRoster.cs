@@ -25,14 +25,17 @@ public static class PartyRoster
     public static HashSet<ulong> ReadMembers(List<PlayerData> players)
     {
         var contentIds = ReadCurrentContentIds();
-        var entityIds = Plugin.PartyList.Select(m => m.EntityId).ToHashSet();
-        contentIds.UnionWith(players.Where(p => entityIds.Contains(p.EntityId)).Select(p => p.ContentId));
+        var entityIds = Plugin.PartyList.Select(m => m.EntityId)
+                                        .ToHashSet();
+        contentIds.UnionWith(players.Where(p => entityIds.Contains(p.EntityId))
+                                    .Select(p => p.ContentId));
         return contentIds;
     }
 
     public static List<PlayerData> ReadOutOfSight(List<PlayerData> in_sight, ulong your_content_id)
     {
-        var inSightIds = in_sight.Select(p => p.ContentId).ToHashSet();
+        var inSightIds = in_sight.Select(p => p.ContentId)
+                                 .ToHashSet();
         return Plugin.PartyList
             .Where(m => m.Territory.RowId == Plugin.ClientStateHandler.TerritoryType)
             .Select(ToPlayerData)
@@ -54,7 +57,8 @@ public static class PartyRoster
             EntityId = member.EntityId,
             Position = member.Position,
             IsDead = member.CurrentHP == 0,
-            StatusIds = member.Statuses.Select(s => s.StatusId).ToArray(),
+            StatusIds = member.Statuses.Select(s => s.StatusId)
+                                       .ToArray(),
             CompanyTag = string.Empty,
             IsOutOfSight = true,
         };
@@ -62,7 +66,8 @@ public static class PartyRoster
 
     private static HashSet<ulong> ReadSameWorldContentIds()
     {
-        return Plugin.PartyList.Select(m => m.ContentId).ToHashSet();
+        return Plugin.PartyList.Select(m => m.ContentId)
+                               .ToHashSet();
     }
 
     private static unsafe HashSet<ulong> ReadCrossWorldContentIds()

@@ -26,7 +26,8 @@ public class CategoryRepository : BaseRepository
         {
             const string sql = "SELECT * FROM categories";
             var categoryDTOs = this.Connection.Query<CategoryDTO>(sql).ToList();
-            return categoryDTOs.Select(d => this.Mapper.Map<Category>(d)).ToList();
+            return categoryDTOs.Select(d => this.Mapper.Map<Category>(d))
+                               .ToList();
         }
         catch (Exception ex)
         {
@@ -109,7 +110,8 @@ public class CategoryRepository : BaseRepository
                         @created,
                         @updated)";
 
-            var categoryDTOs = categories.Select(this.Mapper.Map<CategoryDTO>).ToList();
+            var categoryDTOs = categories.Select(this.Mapper.Map<CategoryDTO>)
+                                         .ToList();
             this.Connection.Execute(sql, categoryDTOs, transaction);
 
             transaction.Commit();

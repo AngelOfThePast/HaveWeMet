@@ -71,11 +71,11 @@ public static class BrawlerScores
         }
 
         return Enumerable.Range(0, PlayerSlots)
-            .Select(s => FirstSlotIndex + (s * ValuesPerSlot))
-            .Select(s => (ContentId: ContentIdAt(values, s), Score: (int)values[s + ScoreOffset].Number))
-            .Where(r => r.ContentId != 0)
-            .DistinctBy(r => r.ContentId)
-            .ToDictionary(r => r.ContentId, r => r.Score);
+                         .Select(s => FirstSlotIndex + (s * ValuesPerSlot))
+                         .Select(s => (ContentId: ContentIdAt(values, s), Score: (int)values[s + ScoreOffset].Number))
+                         .Where(r => r.ContentId != 0)
+                         .DistinctBy(r => r.ContentId)
+                         .ToDictionary(r => r.ContentId, r => r.Score);
     }
 
     private static ulong ContentIdAt(IReadOnlyList<AddonValue> values, int start)

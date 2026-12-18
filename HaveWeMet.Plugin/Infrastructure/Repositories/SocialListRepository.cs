@@ -35,7 +35,8 @@ public class SocialListRepository : BaseRepository
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id";
         var socialListDTOs = this.Connection.Query<SocialListDTO>(sql, new { content_id = content_id }).ToList();
-        return socialListDTOs.Select(this.ToModel).ToList();
+        return socialListDTOs.Select(this.ToModel)
+                             .ToList();
     }
 
     public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type, ushort list_number, uint data_center_id)
@@ -112,7 +113,8 @@ public class SocialListRepository : BaseRepository
         this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @socialListId", new { socialListId = social_list_id });
         this.Connection.Execute(
             "INSERT INTO social_list_default_groups (social_list_id, category_id) VALUES (@socialListId, @categoryId)",
-            category_ids.Distinct().Select(c => new { socialListId = social_list_id, c }));
+            category_ids.Distinct()
+                        .Select(c => new { socialListId = social_list_id, c }));
     }
 
     #endregion

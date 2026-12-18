@@ -60,7 +60,8 @@ public class HuntTrainService
             return true;
         }
 
-        var activeMarks = this.ActiveMarks.Select(e => new MarkInProgressState(e.Key, e.Value.Info, e.Value.TerritoryId, e.Value.Position, e.Value.Started, e.Value.RiderIds)).ToList();
+        var activeMarks = this.ActiveMarks.Select(e => new MarkInProgressState(e.Key, e.Value.Info, e.Value.TerritoryId, e.Value.Position, e.Value.Started, e.Value.RiderIds))
+                                          .ToList();
         return HuntInProgress.Store(new HuntInProgressState(Now(), this.Run?.ToState(), this.SRankRun?.ToState(), this.SRankDiedAt, activeMarks, HuntTrainShouts.ToState()));
     }
 
@@ -162,7 +163,8 @@ public class HuntTrainService
             }
         }
 
-        foreach (var goneId in this.ActiveMarks.Keys.Where(i => !seenIds.Contains(i)).ToList())
+        foreach (var goneId in this.ActiveMarks.Keys.Where(i => !seenIds.Contains(i))
+                                                    .ToList())
         {
             this.FinishMark(goneId, now, died: false);
         }
@@ -313,7 +315,9 @@ public class HuntTrainService
 
     private void FinishTrainMarks()
     {
-        foreach (var objectId in this.ActiveMarks.Where(e => !e.Value.Info.IsSRankFamily).Select(e => e.Key).ToList())
+        foreach (var objectId in this.ActiveMarks.Where(e => !e.Value.Info.IsSRankFamily)
+                                                 .Select(e => e.Key)
+                                                 .ToList())
         {
             this.FinishMark(objectId, Now(), died: false);
         }
@@ -349,7 +353,8 @@ public class HuntTrainService
 
     private void FinishActiveMarksOf(HuntTrainRun run)
     {
-        foreach (var (objectId, mark) in this.ActiveMarks.Where(e => e.Value.Info.IsSRankFamily).ToList())
+        foreach (var (objectId, mark) in this.ActiveMarks.Where(e => e.Value.Info.IsSRankFamily)
+                                                         .ToList())
         {
             this.ActiveMarks.Remove(objectId);
             run.AddMark(new HuntMarkFought(mark.Info, mark.TerritoryId, mark.Position, mark.Started, Now(), mark.RiderIds.ToHashSet()));
@@ -374,19 +379,31 @@ public class HuntTrainService
 
     #region Nested Classes
 
-    private sealed class MarkInProgress(HuntMarkInfo info, uint territory_id, Vector3 position, long started)
+    private sealed class MarkInProgress
     {
         #region Properties
 
-        public HuntMarkInfo Info { get; } = info;
+        public HuntMarkInfo Info { get; }
 
-        public uint TerritoryId { get; } = territory_id;
+        public uint TerritoryId { get; }
 
-        public Vector3 Position { get; set; } = position;
+        public Vector3 Position { get; set; }
 
-        public long Started { get; } = started;
+        public long Started { get; }
 
         public HashSet<ulong> RiderIds { get; } = [];
+
+        #endregion
+
+        #region Constructors
+
+        public MarkInProgress(HuntMarkInfo info, uint territory_id, Vector3 position, long started)
+        {
+            this.Info = info;
+            this.TerritoryId = territory_id;
+            this.Position = position;
+            this.Started = started;
+        }
 
         #endregion
     }

@@ -66,8 +66,8 @@ public static class DefaultTagLabel
     public static void Classes(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
     {
         var pills = job_pairs.Select(p => (Action)(() => JobPairPill(p)))
-            .Concat(UnpairedJobs(job_ids, job_pairs).Select(j => (Action)(() => Job(j))))
-            .ToList();
+                             .Concat(UnpairedJobs(job_ids, job_pairs).Select(j => (Action)(() => Job(j))))
+                             .ToList();
         var startX = ImGui.GetCursorPosX();
         var firstTop = ImGui.GetCursorPosY();
         for (var index = 0; index < pills.Count; index++)
@@ -235,7 +235,8 @@ public static class DefaultTagLabel
 
     private static IEnumerable<Tag> VisibleMarkers(IReadOnlyList<uint> marker_ids)
     {
-        return marker_ids.Select(m => VisibleTag(TagType.Marker, m)).OfType<Tag>();
+        return marker_ids.Select(m => VisibleTag(TagType.Marker, m))
+                         .OfType<Tag>();
     }
 
     public static void Default(TagType type, uint game_id, string fallback_name)

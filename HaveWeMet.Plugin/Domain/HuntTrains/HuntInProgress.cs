@@ -6,19 +6,7 @@ using System.Text.Json;
 
 namespace HaveWeMet;
 
-public sealed record HuntRunState(
-    long Started,
-    long SessionStarted,
-    long LastMarkAt,
-    uint WorldId,
-    long? CityEnteredAt,
-    bool PartyDisbanded,
-    ulong YourContentId,
-    List<HuntMarkFought> Marks,
-    Dictionary<ulong, PlayerData> Riders,
-    HashSet<ulong> PartyContentIds,
-    List<uint> YourJobs,
-    List<HuntTeleport>? Teleports = null);
+public sealed record HuntRunState(long Started, long SessionStarted, long LastMarkAt, uint WorldId, long? CityEnteredAt, bool PartyDisbanded, ulong YourContentId, List<HuntMarkFought> Marks, Dictionary<ulong, PlayerData> Riders, HashSet<ulong> PartyContentIds, List<uint> YourJobs, List<HuntTeleport>? Teleports = null);
 
 public sealed record MarkInProgressState(ulong ObjectId, HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, HashSet<ulong> RiderIds);
 

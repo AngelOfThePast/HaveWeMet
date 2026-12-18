@@ -21,14 +21,16 @@ public class SocialListMemberRepository : BaseRepository
     {
         const string sql = "SELECT * FROM social_list_members WHERE social_list_id = @social_list_id";
         var socialListMemberDTOs = this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = social_list_id }).ToList();
-        return socialListMemberDTOs.Select(d => this.Mapper.Map<SocialListMember>(d)).ToList();
+        return socialListMemberDTOs.Select(d => this.Mapper.Map<SocialListMember>(d))
+                                   .ToList();
     }
 
     public List<SocialListMember> GetSocialListMembers(int social_list_id, int page_number)
     {
         const string sql = "SELECT * FROM social_list_members WHERE social_list_id = @social_list_id AND page_number = @page_number";
         var socialListMemberDTOs = this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = social_list_id, page_number = page_number }).ToList();
-        return socialListMemberDTOs.Select(d => this.Mapper.Map<SocialListMember>(d)).ToList();
+        return socialListMemberDTOs.Select(d => this.Mapper.Map<SocialListMember>(d))
+                                   .ToList();
     }
 
     public int CreateSocialListMember(SocialListMember member)

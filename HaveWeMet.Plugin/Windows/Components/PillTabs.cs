@@ -9,10 +9,11 @@ namespace HaveWeMet;
 
 public readonly record struct PillTab(string Label, Action Content);
 
-public class PillTabs(string id)
+public class PillTabs
 {
     #region Fields
 
+    private readonly string Id;
     private const float SpacingBelow = 4f;
     private const float SegmentPadding = 32f;
     private int SelectedIndex;
@@ -22,6 +23,15 @@ public class PillTabs(string id)
     #region Properties
 
     public int CurrentIndex => this.SelectedIndex;
+
+    #endregion
+
+    #region Constructors
+
+    public PillTabs(string id)
+    {
+        this.Id = id;
+    }
 
     #endregion
 
@@ -57,8 +67,9 @@ public class PillTabs(string id)
 
     private void DrawPills(IReadOnlyList<PillTab> tabs)
     {
-        var labels = tabs.Select(t => t.Label).ToArray();
-        ImGui.PushID(id);
+        var labels = tabs.Select(t => t.Label)
+                         .ToArray();
+        ImGui.PushID(this.Id);
         var minWidth = MinWidth(labels);
         var start = ImGui.GetCursorPosX();
         var width = Math.Max(minWidth, ScrollCanvas.VisibleWidth() - start);

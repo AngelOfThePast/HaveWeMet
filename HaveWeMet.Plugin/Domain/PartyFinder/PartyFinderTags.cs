@@ -71,7 +71,8 @@ public static class PartyFinderTags
 
     public static PartyFinderLanguage[] Languages(PartyFinderTag tags)
     {
-        return LanguageLetters.Select(l => new PartyFinderLanguage(l.Letter, tags.HasFlag(l.Allowed), tags.HasFlag(l.Leaders))).ToArray();
+        return LanguageLetters.Select(l => new PartyFinderLanguage(l.Letter, tags.HasFlag(l.Allowed), tags.HasFlag(l.Leaders)))
+                              .ToArray();
     }
 
     public static bool HasLanguages(PartyFinderTag tags) => LanguageLetters.Any(l => tags.HasFlag(l.Allowed));
@@ -79,7 +80,11 @@ public static class PartyFinderTags
     public static string? BracketText(int? objective, int? tags)
     {
         var flags = (PartyFinderTag)(tags ?? 0);
-        var names = Names.Where(e => flags.HasFlag(e.Tag)).Select(e => e.Name).Prepend(PartyFinderObjectives.Name(objective)).OfType<string>().ToList();
+        var names = Names.Where(e => flags.HasFlag(e.Tag))
+                         .Select(e => e.Name)
+                         .Prepend(PartyFinderObjectives.Name(objective))
+                         .OfType<string>()
+                         .ToList();
         return names.Count == 0 ? null : string.Concat(names.Select(n => $"[{n}]"));
     }
 

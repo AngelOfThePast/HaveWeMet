@@ -51,7 +51,8 @@ public static class HuntTrainSaver
             return;
         }
 
-        var riders = Hunters(run, marks).Select(p => ToRider(p, run, location, ended)).ToList();
+        var riders = Hunters(run, marks).Select(p => ToRider(p, run, location, ended))
+                                        .ToList();
         AddConductors(riders, shouters, run, location, ended);
         var train = new HuntTrainRecord(
             territoryId,
@@ -59,16 +60,23 @@ public static class HuntTrainSaver
             ended,
             run.YourContentId,
             run.YourJobIds,
-            riders.Select(r => new HuntTrainRider(r.Player.Id, r.JobId, r.Level, started, ended, r.MarkerIds, r.InParty)).ToList(),
-            marks.Select(m => new HuntTrainMark(m.Info.MarkId, m.TerritoryId, m.Position.X, m.Position.Z, m.Started, m.Ended)).ToList(),
+            riders.Select(r => new HuntTrainRider(r.Player.Id, r.JobId, r.Level, started, ended, r.MarkerIds, r.InParty))
+                  .ToList(),
+            marks.Select(m => new HuntTrainMark(m.Info.MarkId, m.TerritoryId, m.Position.X, m.Position.Z, m.Started, m.Ended))
+                 .ToList(),
             run.SessionStarted,
             label,
-            run.TeleportsTaken.Where(t => t.Landed < ended).ToList());
+            run.TeleportsTaken.Where(t => t.Landed < ended)
+                              .ToList());
 
         var encounterId = RepositoryContext.HuntTrainRepository.CreateTrain(train);
         if (encounterId != 0)
         {
-            OverworldEventPlayers.ReplaceVisitMeetings(train.Marks.Select(m => m.TerritoryId).Distinct().ToList(), train.Riders.Select(r => r.PlayerId).Distinct().ToList(), train.Started, train.Ended);
+            OverworldEventPlayers.ReplaceVisitMeetings(train.Marks.Select(m => m.TerritoryId)
+                                                                  .Distinct()
+                                                                  .ToList(), train.Riders.Select(r => r.PlayerId)
+                                                                                         .Distinct()
+                                                                                         .ToList(), train.Started, train.Ended);
         }
 
         Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {train.Teleports.Count(t => !t.ByGate)} teleports, {riders.Count} riders, {riders.Count(r => r.MarkerIds.Count > 0)} conductors.");
@@ -95,7 +103,8 @@ public static class HuntTrainSaver
 
     private static void AddConductors(List<RiderEntry> riders, List<Shouter> shouters, HuntTrainRun run, LocationData location, long ended)
     {
-        var conductors = shouters.Where(s => s.Count >= ConductorShoutCount).ToList();
+        var conductors = shouters.Where(s => s.Count >= ConductorShoutCount)
+                                 .ToList();
         var marker = conductors.Count == 1 ? EncounterMarker.Conductor : EncounterMarker.CoConductor;
         foreach (var shouter in conductors)
         {

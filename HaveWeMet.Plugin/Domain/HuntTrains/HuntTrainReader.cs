@@ -55,9 +55,9 @@ public static class HuntTrainReader
     private static List<VisibleMark> ReadMarks()
     {
         return Plugin.ObjectCollection.OfType<IBattleNpc>()
-            .Select(n => HuntMarks.Of(n.BaseId) is { } info ? new VisibleMark(n.GameObjectId, info, n.CurrentHp, n.MaxHp, n.Position) : (VisibleMark?)null)
-            .OfType<VisibleMark>()
-            .ToList();
+                                      .Select(n => HuntMarks.Of(n.BaseId) is { } info ? new VisibleMark(n.GameObjectId, info, n.CurrentHp, n.MaxHp, n.Position) : (VisibleMark?)null)
+                                      .OfType<VisibleMark>()
+                                      .ToList();
     }
 
     private static bool IsCity(uint territory_id)

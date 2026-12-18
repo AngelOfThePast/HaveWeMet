@@ -108,7 +108,8 @@ public class EncounterEventRepository : BaseRepository
     public void AddPlayers(int event_id, IEnumerable<(int PlayerId, uint JobId)> players, int? deaths)
     {
         const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id, job_id, deaths) VALUES (@event_id, @player_id, @job_id, @deaths)";
-        var rows = players.Select(p => new { event_id = event_id, player_id = p.PlayerId, job_id = (int)p.JobId, deaths }).ToList();
+        var rows = players.Select(p => new { event_id = event_id, player_id = p.PlayerId, job_id = (int)p.JobId, deaths })
+                          .ToList();
         if (rows.Count == 0)
         {
             return;
@@ -156,7 +157,8 @@ public class EncounterEventRepository : BaseRepository
     {
         try
         {
-            return this.Connection.Query<EventRow>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(r => r.ToEvent()).ToList();
+            return this.Connection.Query<EventRow>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(r => r.ToEvent())
+                                                                                                                .ToList();
         }
         catch (Exception ex)
         {
@@ -226,7 +228,8 @@ public class EncounterEventRepository : BaseRepository
 
     private static List<int> EventTypeIds(IReadOnlyCollection<EncounterEventType> types)
     {
-        return types.Select(t => (int)t).ToList();
+        return types.Select(t => (int)t)
+                    .ToList();
     }
 
     public List<(EncounterEventType Type, uint GameId)> GetEventKeys()

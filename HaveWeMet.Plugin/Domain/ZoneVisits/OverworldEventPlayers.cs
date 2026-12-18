@@ -87,7 +87,8 @@ public static class OverworldEventPlayers
             return;
         }
 
-        RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetings.Select(m => m.Id).ToList());
+        RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetings.Select(m => m.Id)
+                                                                             .ToList());
         foreach (var group in meetings.GroupBy(m => m.PlayerId))
         {
             if (ServiceContext.PlayerDataService.GetPlayer(group.Key) is not { } player)

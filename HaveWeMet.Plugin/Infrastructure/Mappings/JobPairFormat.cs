@@ -27,7 +27,9 @@ public static class JobPairFormat
 
     public static List<JobPair> Parse(string text)
     {
-        return text.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(ParsePair).OfType<JobPair>().ToList();
+        return text.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(ParsePair)
+                                                                           .OfType<JobPair>()
+                                                                           .ToList();
     }
 
     public static string Append(string column)

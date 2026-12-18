@@ -113,7 +113,8 @@ public class WindowComponent : ConfigViewComponent
 
     private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum
     {
-        return Helper.DrawEnumPillRow(label, ref value, Enum.GetNames<T>().Select(Utils.GetLoc).ToArray());
+        return Helper.DrawEnumPillRow(label, ref value, Enum.GetNames<T>().Select(Utils.GetLoc)
+                                                                          .ToArray());
     }
 
     private void DrawGeneralTab()
@@ -272,11 +273,15 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawExcludedDutyTypes()
     {
-        var options = DutyCategories.All.Where(c => c != DutyCategory.Interaction).Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c))).ToList();
-        var excludedIds = this.Config.ExcludedDutyCategories.Select(c => (int)c).ToList();
+        var options = DutyCategories.All.Where(c => c != DutyCategory.Interaction)
+                                        .Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
+                                        .ToList();
+        var excludedIds = this.Config.ExcludedDutyCategories.Select(c => (int)c)
+                                                            .ToList();
         if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
         {
-            this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i).ToList());
+            this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i)
+                                                                                   .ToList());
         }
     }
 

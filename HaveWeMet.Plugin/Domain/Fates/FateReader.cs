@@ -94,7 +94,8 @@ public static unsafe class FateReader
         }
 
         return enemyIds.Count > 0 &&
-               Plugin.ObjectCollection.OfType<IBattleNpc>().Any(e => enemyIds.Contains(e.EntityId) &&
+               Plugin.ObjectCollection.OfType<IBattleNpc>()
+                                      .Any(e => enemyIds.Contains(e.EntityId) &&
                                                                      FateIdOf(e) == fate_id);
     }
 

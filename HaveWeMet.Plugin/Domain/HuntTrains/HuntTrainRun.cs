@@ -6,7 +6,7 @@ namespace HaveWeMet;
 
 public sealed record HuntMarkFought(HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, long Ended, HashSet<ulong> RiderIds);
 
-public sealed class HuntTrainRun(long started, long session_started)
+public sealed class HuntTrainRun
 {
     #region Fields
 
@@ -20,11 +20,11 @@ public sealed class HuntTrainRun(long started, long session_started)
 
     #region Properties
 
-    public long Started { get; } = started;
+    public long Started { get; }
 
-    public long SessionStarted { get; } = session_started;
+    public long SessionStarted { get; }
 
-    public long LastMarkAt { get; private set; } = started;
+    public long LastMarkAt { get; private set; }
 
     public uint WorldId { get; private set; }
 
@@ -43,6 +43,17 @@ public sealed class HuntTrainRun(long started, long session_started)
     public IReadOnlyList<uint> YourJobIds => this.YourJobs;
 
     public IReadOnlyDictionary<ulong, PlayerData> SeenRiders => this.Riders;
+
+    #endregion
+
+    #region Constructors
+
+    public HuntTrainRun(long started, long session_started)
+    {
+        this.Started = started;
+        this.LastMarkAt = started;
+        this.SessionStarted = session_started;
+    }
 
     #endregion
 

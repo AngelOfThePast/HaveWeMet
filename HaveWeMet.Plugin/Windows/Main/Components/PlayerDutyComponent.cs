@@ -549,7 +549,8 @@ public class PlayerDutyComponent : ViewComponent
         return encounters
         .Where(StayedOnOneClass)
         .GroupBy(e => JobRoleData.ResolveJob(e.AllJobIds[0]))
-        .Select(g => new ClassRow(g.Key, g.Count(), AverageText(g.Select(e => e.Pvp).OfType<PvpMatchResult>()) ?? string.Empty))
+        .Select(g => new ClassRow(g.Key, g.Count(), AverageText(g.Select(e => e.Pvp)
+                                                                 .OfType<PvpMatchResult>()) ?? string.Empty))
         .OrderByDescending(r => r.Matches)
         .ThenBy(r => r.JobId)
         .ToList();
@@ -557,7 +558,9 @@ public class PlayerDutyComponent : ViewComponent
 
     private static bool StayedOnOneClass(PlayerEncounterView encounter)
     {
-        return encounter.AllJobIds.Select(JobRoleData.ResolveJob).Distinct().Count() == 1;
+        return encounter.AllJobIds.Select(JobRoleData.ResolveJob)
+                                  .Distinct()
+                                  .Count() == 1;
     }
 
     private static List<RowColumn<ClassRow>> ClassColumns()
@@ -603,7 +606,9 @@ public class PlayerDutyComponent : ViewComponent
 
     private float MarkersX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters)
     {
-        return layout.EndX + encounters.Select(this.JobCellWidth).Append(PanelText.HeadingWidth(Language.Job)).Max() + (RowColumnGap * ImGuiHelpers.GlobalScale);
+        return layout.EndX + encounters.Select(this.JobCellWidth)
+                                       .Append(PanelText.HeadingWidth(Language.Job))
+                                       .Max() + (RowColumnGap * ImGuiHelpers.GlobalScale);
     }
 
     private float JobCellWidth(PlayerEncounterView encounter)
@@ -635,7 +640,9 @@ public class PlayerDutyComponent : ViewComponent
     {
         return encounters
         .GroupBy(e => (e.TerritoryTypeId, e.IsRanked))
-        .Select(g => new MapRow(g.Key.TerritoryTypeId, g.First().LocationName, g.Max(e => e.CreatedAt), g.Count(), AverageText(g.Select(e => e.Pvp).OfType<PvpMatchResult>()) ?? string.Empty, g.Key.IsRanked))
+        .Select(g => new MapRow(g.Key.TerritoryTypeId, g.First()
+                                                        .LocationName, g.Max(e => e.CreatedAt), g.Count(), AverageText(g.Select(e => e.Pvp)
+                                                                                                                        .OfType<PvpMatchResult>()) ?? string.Empty, g.Key.IsRanked))
         .OrderByDescending(m => m.LastPlayed)
         .ToList();
     }
@@ -737,14 +744,17 @@ public class PlayerDutyComponent : ViewComponent
 
         if (this.OpenedDutyShowsClears)
         {
-            PanelText.LabelValue(PanelLabels.DutyCompletions, encounters.Count(e => e.Cleared).ToString());
+            PanelText.LabelValue(PanelLabels.DutyCompletions, encounters.Count(e => e.Cleared)
+                                                                        .ToString());
         }
     }
 
     private static void DrawPvpTotals(PvpMode mode, List<PlayerEncounterView> encounters)
     {
         var settings = PvpSettings.For(mode);
-        var results = encounters.Select(e => e.Pvp).OfType<PvpMatchResult>().ToList();
+        var results = encounters.Select(e => e.Pvp)
+                                .OfType<PvpMatchResult>()
+                                .ToList();
         PanelText.LabelValue(MatchesPlayedLabel, encounters.Count.ToString());
         if (settings.ShowMatchResult)
         {
@@ -769,7 +779,8 @@ public class PlayerDutyComponent : ViewComponent
     private static List<MarkerCount> MarkerTotals(List<PlayerEncounterView> encounters)
     {
         return encounters
-            .SelectMany(e => e.MarkerIds.Distinct().Select(m => (MarkerId: m, JobId: StarJob(e, m))))
+            .SelectMany(e => e.MarkerIds.Distinct()
+                                        .Select(m => (MarkerId: m, JobId: StarJob(e, m))))
             .Where(g => !PvpMarkers.IsMedal(g.MarkerId) &&
                         IsShown(g.MarkerId))
             .GroupBy(g => (g.MarkerId, Role: JobRoleData.RoleOf(g.JobId)))
@@ -777,7 +788,8 @@ public class PlayerDutyComponent : ViewComponent
             .ThenByDescending(g => g.Count())
             .ThenBy(g => g.Key.MarkerId)
             .ThenBy(g => g.Key.Role)
-            .Select(g => new MarkerCount(g.Key.MarkerId, g.Key.MarkerId == GoatMarks.MarkerId ? null : g.Count(), g.First().JobId))
+            .Select(g => new MarkerCount(g.Key.MarkerId, g.Key.MarkerId == GoatMarks.MarkerId ? null : g.Count(), g.First()
+                                                                                                                   .JobId))
             .ToList();
     }
 
@@ -823,7 +835,9 @@ public class PlayerDutyComponent : ViewComponent
 
     private static string? AverageText(IEnumerable<PvpMatchResult> results)
     {
-        return PvpScore.AverageText(results.Select(r => r.Score).OfType<PvpScore>().ToList());
+        return PvpScore.AverageText(results.Select(r => r.Score)
+                                           .OfType<PvpScore>()
+                                           .ToList());
     }
 
     private static string HuntKind(PlayerEncounterView encounter)

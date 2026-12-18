@@ -115,7 +115,8 @@ public class EncounterService
     {
         if (ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions.DeletePlayersLeftWithoutEncounters)
         {
-            return PlayersLeftWithout(this.GetEncountersForDeletion().Select(e => e.Id).ToList()).Count;
+            return PlayersLeftWithout(this.GetEncountersForDeletion().Select(e => e.Id)
+                                                                     .ToList()).Count;
         }
 
         return 0;
@@ -645,13 +646,16 @@ public class EncounterService
     public void DeleteEncounters()
     {
         var encounters = this.GetEncountersForDeletion();
-        var encounterIds = encounters.Select(e => e.Id).ToList();
+        var encounterIds = encounters.Select(e => e.Id)
+                                     .ToList();
         var deletesPlayers = ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions.DeletePlayersLeftWithoutEncounters;
         var leftIds = deletesPlayers ? PlayersLeftWithout(encounterIds) : [];
 
         for (var i = 0; i < encounterIds.Count; i += MaxBatchSize)
         {
-            var currentBatch = encounterIds.Skip(i).Take(MaxBatchSize).ToList();
+            var currentBatch = encounterIds.Skip(i)
+                                           .Take(MaxBatchSize)
+                                           .ToList();
             RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(currentBatch);
         }
 

@@ -115,9 +115,12 @@ public static class Interactions
     {
         lock (LinkLock)
         {
-            var openInteractions = HeldEmotes.SelectMany(h => new[] { h.Emote.Player.ContentId, h.PartnerId }).Distinct().ToDictionary(i => i, i => OpenInteraction(i, visit));
+            var openInteractions = HeldEmotes.SelectMany(h => new[] { h.Emote.Player.ContentId, h.PartnerId })
+                                             .Distinct()
+                                             .ToDictionary(i => i, i => OpenInteraction(i, visit));
             var grouped = HeldEmotes.Where(h => openInteractions[h.PartnerId] is { } interaction &&
-                                                openInteractions[h.Emote.Player.ContentId] == interaction).ToList();
+                                                openInteractions[h.Emote.Player.ContentId] == interaction)
+                                    .ToList();
             HeldEmotes.RemoveAll(grouped.Contains);
             return grouped;
         }
@@ -279,7 +282,8 @@ public static class Interactions
         lock (LinkLock)
         {
             links = LinkedContentIds.Where(l => l.Item1 == content_id ||
-                                                l.Item2 == content_id).ToList();
+                                                l.Item2 == content_id)
+                                    .ToList();
         }
 
         foreach (var (first, second) in links)
@@ -351,7 +355,9 @@ public static class Interactions
 
     public static string JoinNames(IEnumerable<int> player_ids)
     {
-        var names = player_ids.Select(i => ServiceContext.PlayerCacheService.GetPlayer(i)?.Name).OfType<string>().ToList();
+        var names = player_ids.Select(i => ServiceContext.PlayerCacheService.GetPlayer(i)?.Name)
+                              .OfType<string>()
+                              .ToList();
         var shown = string.Join(", ", names.Take(NamesShown));
         return names.Count > NamesShown ? $"{shown} +{names.Count - NamesShown}" : shown;
     }

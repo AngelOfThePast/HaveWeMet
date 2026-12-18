@@ -151,7 +151,9 @@ public static class ParticipantList
 
     private static float NameColumnWidth(IReadOnlyList<Participant> participants, bool marks_party)
     {
-        var widestName = participants.Select(p => NameWidth(p, marks_party)).DefaultIfEmpty().Max();
+        var widestName = participants.Select(p => NameWidth(p, marks_party))
+                                     .DefaultIfEmpty()
+                                     .Max();
         return Math.Max(MinNameColumnWidth, ((NameOffset + widestName) / ImGuiHelpers.GlobalScale) + NameColumnGap);
     }
 

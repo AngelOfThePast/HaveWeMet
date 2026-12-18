@@ -60,7 +60,8 @@ public class FieldOpService
         return Config.Tracking switch
         {
             FieldOpTracking.Party => InParty(object_players, frame),
-            FieldOpTracking.Events => InParty(object_players, frame).Union(AtTrackedEvent(object_players, frame)).ToList(),
+            FieldOpTracking.Events => InParty(object_players, frame).Union(AtTrackedEvent(object_players, frame))
+                                                                    .ToList(),
             _ => object_players,
         };
     }
@@ -117,13 +118,15 @@ public class FieldOpService
 
     private static List<PlayerData> InParty(List<PlayerData> players, FieldOpFrame frame)
     {
-        return players.Where(p => frame.PartyContentIds.Contains(p.ContentId)).ToList();
+        return players.Where(p => frame.PartyContentIds.Contains(p.ContentId))
+                      .ToList();
     }
 
     private static List<PlayerData> AtTrackedEvent(List<PlayerData> players, FieldOpFrame frame)
     {
         return TrackedEvent(frame) is { } trackedEvent
-            ? players.Where(p => trackedEvent.IsPresent(p)).ToList()
+            ? players.Where(p => trackedEvent.IsPresent(p))
+                     .ToList()
             : [];
     }
 
@@ -239,7 +242,8 @@ public class FieldOpService
             return;
         }
 
-        var npcs = Plugin.ObjectTable.OfType<IBattleNpc>().ToList();
+        var npcs = Plugin.ObjectTable.OfType<IBattleNpc>()
+                                     .ToList();
         this.WatchBossDeaths(npcs);
         if (this.IsInBaldesionArsenal)
         {
@@ -256,8 +260,10 @@ public class FieldOpService
             return;
         }
 
-        var bosses = npcs.Where(n => bossNameIds.Contains(n.NameId)).ToList();
-        this.BossesSeenAlive.UnionWith(bosses.Where(b => b.CurrentHp > 0).Select(b => b.NameId));
+        var bosses = npcs.Where(n => bossNameIds.Contains(n.NameId))
+                         .ToList();
+        this.BossesSeenAlive.UnionWith(bosses.Where(b => b.CurrentHp > 0)
+                                             .Select(b => b.NameId));
         if (bosses.Count > 0 &&
             this.BossesSeenAlive.Count == bossNameIds.Length &&
             bosses.All(b => b.CurrentHp == 0))
@@ -356,7 +362,8 @@ public class FieldOpService
             return;
         }
 
-        var present = this.PresentAtOpenEvent(object_players, frame).DistinctBy(p => p.ContentId).ToList();
+        var present = this.PresentAtOpenEvent(object_players, frame).DistinctBy(p => p.ContentId)
+                                                                    .ToList();
         var jobsByContentId = present.ToDictionary(p => p.ContentId, p => p.ClassJob);
         var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
         var newPlayers = currentPlayers
@@ -397,7 +404,9 @@ public class FieldOpService
 
     private void RecordJobPairs(List<PlayerData> present, List<Player> current_players)
     {
-        var playerIdsByContentId = current_players.Where(p => this.RecordedPlayerIds.Contains(p.Id)).DistinctBy(p => p.ContentId).ToDictionary(p => p.ContentId, p => p.Id);
+        var playerIdsByContentId = current_players.Where(p => this.RecordedPlayerIds.Contains(p.Id))
+                                                  .DistinctBy(p => p.ContentId)
+                                                  .ToDictionary(p => p.ContentId, p => p.Id);
         foreach (var objectPlayer in present)
         {
             if (PhantomJobs.Of(objectPlayer.StatusIds) is not { } phantomJobId ||

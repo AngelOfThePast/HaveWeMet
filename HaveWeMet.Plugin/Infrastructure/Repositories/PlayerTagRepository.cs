@@ -111,7 +111,8 @@ public class PlayerTagRepository : BaseRepository
                 tag_id = t.TagId,
                 created = t.Created,
                 updated = t.Updated,
-            }).ToList();
+            })
+                                           .ToList();
 
             this.Connection.Execute(sql, playerTagDTOs, transaction);
             transaction.Commit();

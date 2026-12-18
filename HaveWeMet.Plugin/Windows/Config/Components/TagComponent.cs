@@ -159,7 +159,8 @@ public class TagComponent : ConfigViewComponent
     private void DrawTypeFilter()
     {
         ImGui.SameLine();
-        if (Helper.Combo("TagTypeFilter", ref this.TypeFilterIndex, DefaultSections.Select(s => s.Heading).Prepend(AllTypesLabel), TypeFilterWidth, false, false))
+        if (Helper.Combo("TagTypeFilter", ref this.TypeFilterIndex, DefaultSections.Select(s => s.Heading)
+                                                                                   .Prepend(AllTypesLabel), TypeFilterWidth, false, false))
         {
             this.SubtypeFilterIndex = 0;
         }
@@ -170,7 +171,8 @@ public class TagComponent : ConfigViewComponent
         }
 
         ImGui.SameLine();
-        Helper.Combo("TagSubtypeFilter", ref this.SubtypeFilterIndex, SubtypesOf(section).Select(s => s.Name).Prepend(AllSubtypesLabel), SubtypeFilterWidth, false, false);
+        Helper.Combo("TagSubtypeFilter", ref this.SubtypeFilterIndex, SubtypesOf(section).Select(s => s.Name)
+                                                                                         .Prepend(AllSubtypesLabel), SubtypeFilterWidth, false, false);
     }
 
     private static List<TagSubtype> SubtypesOf(TagSection section)
@@ -304,7 +306,8 @@ public class TagComponent : ConfigViewComponent
         var anyDrawn = false;
         foreach (var section in sections)
         {
-            var tags = shownTags.Where(section.Includes).ToList();
+            var tags = shownTags.Where(section.Includes)
+                                .ToList();
             if ((show_hidden_tags ||
                  this.IsSearching) &&
                 tags.Count == 0)

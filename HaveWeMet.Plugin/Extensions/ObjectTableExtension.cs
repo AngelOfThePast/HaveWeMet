@@ -21,12 +21,12 @@ public static class ObjectTableExtension
     public static IEnumerable<PlayerData> GetPlayers(this IObjectTable object_table)
     {
         return object_table.Skip(1)
-                   .Where(x => x.ObjectKind == ObjectKind.Pc &&
+                           .Where(x => x.ObjectKind == ObjectKind.Pc &&
                                x is IPlayerCharacter)
-                   .OfType<IPlayerCharacter>()
-                   .Select(p => p.ToPlayerData())
-                   .Where(t => t.IsValid())
-                   .ToList();
+                           .OfType<IPlayerCharacter>()
+                           .Select(p => p.ToPlayerData())
+                           .Where(t => t.IsValid())
+                           .ToList();
     }
 
     /// <summary>
@@ -37,7 +37,8 @@ public static class ObjectTableExtension
     /// <returns>player if exists.</returns>
     public static PlayerData? GetPlayerByContentId(this IObjectTable object_table, ulong content_id)
     {
-        return object_table.OfType<IPlayerCharacter>().FirstOrDefault(p => p.GetContentId() == content_id)?.ToPlayerData();
+        return object_table.OfType<IPlayerCharacter>()
+                           .FirstOrDefault(p => p.GetContentId() == content_id)?.ToPlayerData();
     }
 
     #endregion

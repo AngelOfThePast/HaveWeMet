@@ -56,7 +56,8 @@ public static class PlayerMarks
     public static List<uint> UsedMarkerIds()
     {
         var playerIdsByMarker = PlayerIdsByMarker.Get();
-        return MarkersSetByHand.Where(playerIdsByMarker.ContainsKey).ToList();
+        return MarkersSetByHand.Where(playerIdsByMarker.ContainsKey)
+                               .ToList();
     }
 
     public static Func<Player, bool> IsListedIn(PlayerListFilter filter, uint marker_id = AllMarkersId)
@@ -109,7 +110,8 @@ public static class PlayerMarks
     {
         var playerIdsByMarker = PlayerIdsByMarker.Get();
         return IsIn(marker_id == AllMarkersId
-            ? playerIdsByMarker.Values.SelectMany(p => p).ToHashSet()
+            ? playerIdsByMarker.Values.SelectMany(p => p)
+                                      .ToHashSet()
             : playerIdsByMarker.GetValueOrDefault(marker_id) ?? []);
     }
 

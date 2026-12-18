@@ -72,7 +72,8 @@ public static unsafe class EmoteWatcher
             }
         }
 
-        foreach (var goneId in LastEmotes.Keys.Where(i => !presentIds.Contains(i)).ToList())
+        foreach (var goneId in LastEmotes.Keys.Where(i => !presentIds.Contains(i))
+                                              .ToList())
         {
             LastEmotes.Remove(goneId);
         }

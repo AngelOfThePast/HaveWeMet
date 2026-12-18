@@ -60,13 +60,13 @@ public static class HuntBills
             var size = MapBillSize(PosterOf(mark.TerritoryId));
             var slots = MapSlots(size);
             var best = Enumerable.Range(0, slots.Count)
-                .Where(i => !taken.Contains(i) &&
+                                 .Where(i => !taken.Contains(i) &&
                             !markers.Any(m => Covers(slots[i], size, m)))
-                .OrderBy(i => aetherytes.Any(a => Covers(slots[i], size, a)))
-                .ThenBy(i => path.Any(p => Covers(slots[i], size, p)))
-                .ThenBy(i => Vector2.Distance(slots[i] + (size / 2f), spot))
-                .Select(i => (int?)i)
-                .FirstOrDefault();
+                                 .OrderBy(i => aetherytes.Any(a => Covers(slots[i], size, a)))
+                                 .ThenBy(i => path.Any(p => Covers(slots[i], size, p)))
+                                 .ThenBy(i => Vector2.Distance(slots[i] + (size / 2f), spot))
+                                 .Select(i => (int?)i)
+                                 .FirstOrDefault();
             if (best is not { } slot)
             {
                 unplaced.Add(mark);
@@ -125,7 +125,8 @@ public static class HuntBills
 
         var height = BillHeight * scale * ImGuiHelpers.GlobalScale;
         var gap = BillGap * ImGuiHelpers.GlobalScale;
-        var bills = marks.Select(m => (Mark: m, Poster: PosterOf(m.TerritoryId))).ToList();
+        var bills = marks.Select(m => (Mark: m, Poster: PosterOf(m.TerritoryId)))
+                         .ToList();
         var available = Math.Max(ImGui.GetContentRegionAvail().X, height);
         var origin = ImGui.GetCursorScreenPos();
         var top = origin.Y;

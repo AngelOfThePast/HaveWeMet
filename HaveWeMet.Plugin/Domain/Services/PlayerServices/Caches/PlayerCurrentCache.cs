@@ -112,7 +112,10 @@ public class PlayerCurrentCache: IBasicPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CurrentSortedSet.Where(filter).Skip(start).Take(count).ToList();
+            return this.CurrentSortedSet.Where(filter)
+                                        .Skip(start)
+                                        .Take(count)
+                                        .ToList();
         }
         finally
         {
@@ -125,7 +128,8 @@ public class PlayerCurrentCache: IBasicPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CurrentSortedSet.Where(filter).ToList();
+            return this.CurrentSortedSet.Where(filter)
+                                        .ToList();
         }
         finally
         {
@@ -177,7 +181,9 @@ public class PlayerCurrentCache: IBasicPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CurrentSortedSet.Skip(start).Take(count).ToList();
+            return this.CurrentSortedSet.Skip(start)
+                                        .Take(count)
+                                        .ToList();
         }
         finally
         {

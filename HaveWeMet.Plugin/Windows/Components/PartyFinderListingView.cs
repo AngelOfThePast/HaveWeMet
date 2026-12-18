@@ -321,7 +321,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     private (uint IconId, string Text)? ShownCondition(int slot)
     {
         var flags = this.Flags;
-        return ConditionSlots[slot].Where(c => flags.HasFlag(c.Tag)).Select(c => ((uint IconId, string Text)?)(c.IconId, c.Text)).FirstOrDefault();
+        return ConditionSlots[slot].Where(c => flags.HasFlag(c.Tag))
+                                   .Select(c => ((uint IconId, string Text)?)(c.IconId, c.Text))
+                                   .FirstOrDefault();
     }
 
     private void DrawMessage(float inner_width, Layout layout)

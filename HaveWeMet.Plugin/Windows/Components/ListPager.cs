@@ -11,10 +11,11 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class ListPager(string list_id)
+public class ListPager
 {
     #region Fields
 
+    private readonly string ListId;
     private const string FirstPageTooltip = "First page";
     private const string PreviousPageTooltip = "Previous page";
     private const string NextPageTooltip = "Next page";
@@ -22,7 +23,7 @@ public class ListPager(string list_id)
     private const float MaxPageListHeight = 300f;
     private const float PagerHeightGuess = 1.5f;
     private const long DescriptionLifetimeMs = 1000;
-    private readonly string PageListId = $"{list_id}PageList";
+    private readonly string PageListId;
     private int PageIndex;
     private int? PendingScrollIndex;
     private float MeasuredPagerHeight;
@@ -37,6 +38,16 @@ public class ListPager(string list_id)
     #region Properties
 
     public bool HasPendingScroll => this.PendingScrollIndex != null;
+
+    #endregion
+
+    #region Constructors
+
+    public ListPager(string list_id)
+    {
+        this.ListId = list_id;
+        this.PageListId = $"{list_id}PageList";
+    }
 
     #endregion
 
@@ -70,7 +81,7 @@ public class ListPager(string list_id)
         var pageRows = isPaged ? Math.Min(page_size, item_count - pageStart) : item_count;
         var pagerHeight = isPaged ? this.PagerHeight() : 0f;
 
-        using (var listChild = ImRaii.Child(list_id, new Vector2(PlayerListLayout.PanelWidth, -pagerHeight), true, ImGuiWindowFlags.HorizontalScrollbar))
+        using (var listChild = ImRaii.Child(this.ListId, new Vector2(PlayerListLayout.PanelWidth, -pagerHeight), true, ImGuiWindowFlags.HorizontalScrollbar))
         {
             if (listChild.Success)
             {
@@ -182,7 +193,7 @@ public class ListPager(string list_id)
 
         var rowHeight = this.MeasuredPageRowHeight > 0f ? this.MeasuredPageRowHeight : ImGui.GetFrameHeightWithSpacing();
         var listHeight = Math.Min(page_count * rowHeight, MaxPageListHeight * ImGuiHelpers.GlobalScale);
-        using var list = ImRaii.Child($"{list_id}PageRows", new Vector2(-1f, listHeight), false);
+        using var list = ImRaii.Child($"{this.ListId}PageRows", new Vector2(-1f, listHeight), false);
         if (!list.Success)
         {
             return;

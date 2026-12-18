@@ -26,7 +26,8 @@ public static class OverworldProximity
         var range = RangeOf(ServiceContext.ConfigService.GetConfig().OverworldProximity);
         var you = new Vector2(visit.YourPosition.X, visit.YourPosition.Z);
         return players.Where(p => !p.IsOutOfSight &&
-                                  Vector2.Distance(new Vector2(p.Position.X, p.Position.Z), you) <= range).ToList();
+                                  Vector2.Distance(new Vector2(p.Position.X, p.Position.Z), you) <= range)
+                      .ToList();
     }
 
     private static float RangeOf(int index)

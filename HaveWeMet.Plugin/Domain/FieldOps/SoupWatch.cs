@@ -68,7 +68,8 @@ public class SoupWatch
     private void JoinWithSupportGroup(Encounter encounter)
     {
         var supportFate = FieldOpEvents.ForEncounter(encounter.Id).LastOrDefault(IsRecentSupportFate);
-        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId).ToHashSet();
+        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId)
+                                                                                                .ToHashSet();
         if (supportFate != null)
         {
             PlayerEncounterService.MarkYourselfSoup(encounter, supportFate.YourJobIds.LastOrDefault());

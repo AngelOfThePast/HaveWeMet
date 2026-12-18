@@ -99,7 +99,8 @@ public class DutyLayerSections
 
     private bool DrawTypePicker(out DutyCategory type)
     {
-        var names = this.DutyTypes.Select(DutyCategories.Name).Prepend(ChooseDutyType);
+        var names = this.DutyTypes.Select(DutyCategories.Name)
+                                  .Prepend(ChooseDutyType);
         if (Helper.Combo(DutyTypeLabel, nameof(DutyTypeLabel), ref this.SelectedTypeIndex, names, PickerWidth, DutyTypeHelp))
         {
             this.SelectType();
@@ -120,20 +121,26 @@ public class DutyLayerSections
         var type = this.DutyTypes[this.SelectedTypeIndex - 1];
         var duties = DutySettings.DutiesOf(type).ToList();
         this.SelectedTypeIsHighEndOnly = duties.All(d => d.LocationType == LocationType.HighEndContent);
-        var dutyChoices = duties.Select(d => new DutyChoice(DeepDungeonSets.RunName(d.TerritoryId) ?? d.GetName(), d, 0)).ToList();
+        var dutyChoices = duties.Select(d => new DutyChoice(DeepDungeonSets.RunName(d.TerritoryId) ?? d.GetName(), d, 0))
+                                .ToList();
         this.SelectedTypeDuties = type == DutyCategory.FieldOperationRaid ? InReleaseOrder(dutyChoices) : dutyChoices;
     }
 
     private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrum_duties)
     {
-        var raids = FieldOpRaids.All.Select(r => new DutyChoice(r.Name, null, r.Id)).ToList();
+        var raids = FieldOpRaids.All.Select(r => new DutyChoice(r.Name, null, r.Id))
+                                    .ToList();
         var delubrumIndex = raids.FindIndex(raid => raid.RaidId == FieldOpRaids.CastrumLacusLitoreId) + 1;
-        return raids.Take(delubrumIndex).Concat(delubrum_duties).Concat(raids.Skip(delubrumIndex)).ToList();
+        return raids.Take(delubrumIndex)
+                    .Concat(delubrum_duties)
+                    .Concat(raids.Skip(delubrumIndex))
+                    .ToList();
     }
 
     private DutyChoice? DrawDutyPicker()
     {
-        var names = this.SelectedTypeDuties.Select(c => c.Name).Prepend(ChooseDuty);
+        var names = this.SelectedTypeDuties.Select(c => c.Name)
+                                           .Prepend(ChooseDuty);
         Helper.Combo(DutyLabel, nameof(DutyLabel), ref this.SelectedDutyIndex, names, PickerWidth, DutyHelp);
 
         return this.SelectedDutyIndex > 0 ? this.SelectedTypeDuties[this.SelectedDutyIndex - 1] : null;

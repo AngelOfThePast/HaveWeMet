@@ -263,7 +263,8 @@ public class EncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT longest_pull_number AS Number, longest_pull_ms AS Milliseconds, longest_pull_boss AS BossNameId, longest_pull_hp AS HpTenths FROM encounters WHERE id = @id AND longest_pull_ms IS NOT NULL";
-            return this.Connection.Query<PullRow>(sql, new { id }).Select(r => new LongestPull(r.Number, r.Milliseconds, (uint)r.BossNameId, r.HpTenths)).FirstOrDefault();
+            return this.Connection.Query<PullRow>(sql, new { id }).Select(r => new LongestPull(r.Number, r.Milliseconds, (uint)r.BossNameId, r.HpTenths))
+                                                                  .FirstOrDefault();
         }
         catch (Exception ex)
         {
@@ -501,7 +502,8 @@ public class EncounterRepository : BaseRepository
                     @ranked
                 )";
 
-            var encounterDTOs = encounters.Select(this.Mapper.Map<EncounterDTO>).ToList();
+            var encounterDTOs = encounters.Select(this.Mapper.Map<EncounterDTO>)
+                                          .ToList();
             this.Connection.Execute(sql, encounterDTOs, transaction);
             transaction.Commit();
             return true;
@@ -519,7 +521,8 @@ public class EncounterRepository : BaseRepository
         return this.Connection
             .Query<(int PlayerId, int EncounterId)>("SELECT player_id, encounter_id FROM player_encounters")
             .GroupBy(p => p.PlayerId)
-            .ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId).ToList());
+            .ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId)
+                                            .ToList());
     }
 
     public bool DeleteEncountersWithRelations(List<int> current_batch)

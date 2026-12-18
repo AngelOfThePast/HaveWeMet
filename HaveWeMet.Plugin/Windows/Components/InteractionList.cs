@@ -23,7 +23,9 @@ public static class InteractionList
 
     public static void Draw(IEnumerable<Interaction> sorted_rows, bool shows_area, Action<int> open_encounter)
     {
-        var entries = sorted_rows.GroupBy(r => r.EncounterId).Select(ToEntry).ToList();
+        var entries = sorted_rows.GroupBy(r => r.EncounterId)
+                                 .Select(ToEntry)
+                                 .ToList();
         var layout = LayOut(shows_area ? ColumnsWithArea : Columns, entries);
         DrawHeadings(layout);
         Entry? clicked = null;
@@ -52,7 +54,8 @@ public static class InteractionList
             EncounterFormat.LocalTimeRange(rows.Min(r => r.Created), rows.Max(r => r.Created)),
             first.TerritoryId,
             ZoneVisitNames.Name(first.TerritoryId, first.Ward),
-            Interactions.JoinNames(rows.Select(r => r.PlayerId).Distinct()),
+            Interactions.JoinNames(rows.Select(r => r.PlayerId)
+                                       .Distinct()),
             rows.Count());
     }
 

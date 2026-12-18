@@ -10,7 +10,9 @@ public static class ListIconStrip
 {
     #region Fields
 
-    public static readonly string[] SlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount).Select(s => $"Slot {s}").ToArray();
+    public static readonly string[] SlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount)
+                                                          .Select(s => $"Slot {s}")
+                                                          .ToArray();
     private const float IconGap = 2f;
 
     #endregion

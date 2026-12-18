@@ -82,7 +82,8 @@ public static class DutyCategories
 
     public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> category_of)
     {
-        return items.OrderBy(i => category_of(i) == DutyCategory.Other).ThenBy(category_of);
+        return items.OrderBy(i => category_of(i) == DutyCategory.Other)
+                    .ThenBy(category_of);
     }
 
     public static string Name(DutyCategory category)

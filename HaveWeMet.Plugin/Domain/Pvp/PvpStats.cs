@@ -232,7 +232,8 @@ public static class PvpStats
             };
         }
 
-        var teams = Enumerable.Range(FirstTeam, TeamCount(mode)).ToList();
+        var teams = Enumerable.Range(FirstTeam, TeamCount(mode))
+                              .ToList();
         var score = TeamScore(encounter, team) ?? 0;
         var place = teams.Count(o => o != team &&
                                      (TeamScore(encounter, o) ?? 0) > score);
@@ -251,11 +252,11 @@ public static class PvpStats
         var winningTeam = WinningTeam(encounter);
         var yourTeam = YourTeam(encounter);
         return teams.Distinct()
-            .OrderBy(t => t == winningTeam ? 0 : 1)
-            .ThenByDescending(t => TeamScore(encounter, t) ?? 0)
-            .ThenBy(t => t == yourTeam ? 0 : 1)
-            .ThenBy(t => t)
-            .ToList();
+                    .OrderBy(t => t == winningTeam ? 0 : 1)
+                    .ThenByDescending(t => TeamScore(encounter, t) ?? 0)
+                    .ThenBy(t => t == yourTeam ? 0 : 1)
+                    .ThenBy(t => t)
+                    .ToList();
     }
 
     private static PvpResultRow? RowOf(PlayerEncounter player_encounter, PvpResult result)

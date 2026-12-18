@@ -139,7 +139,7 @@ public static class Sheets
                                                  !string.IsNullOrWhiteSpace(x.InternalName.ExtractText()) &&
                                                  !x.Name.ExtractText().Contains('-') &&
                                                  !x.Name.ExtractText().Contains('_'))
-                             .Where(x => x.DataCenter.Value.Region.ValueNullable?.RowId != 5 ||
+                                     .Where(x => x.DataCenter.Value.Region.ValueNullable?.RowId != 5 ||
                                          (x.RowId > 1000 &&
                                           x.RowId != 1200 &&
                                           IsCJKString(x.Name.ExtractText())));
@@ -198,7 +198,8 @@ public static class Sheets
             }
         }
 
-        return closestColor ?? UiColor.First().Value;
+        return closestColor ?? UiColor.First()
+                                      .Value;
     }
 
     /// <summary>
@@ -256,12 +257,14 @@ public static class Sheets
         var logicalDataCenters = WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
                                                                   d.Region.RowId != 0 &&
                                                                   d.Region.RowId != 7);
-        return logicalDataCenters.GroupBy(d => d.Region.RowId).ToDictionary(
+        return logicalDataCenters.GroupBy(d => d.Region.RowId)
+                                 .ToDictionary(
             g => PhysicalDataCenterKeyBase + g.Key,
             g => new DCData
             {
                 Id = PhysicalDataCenterKeyBase + g.Key,
-                Name = string.Join(", ", g.Select(d => Utils.Sanitize(d.Name)).OrderBy(n => n)),
+                Name = string.Join(", ", g.Select(d => Utils.Sanitize(d.Name))
+                                          .OrderBy(n => n)),
             });
     }
 

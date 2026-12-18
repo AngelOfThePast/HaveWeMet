@@ -96,7 +96,8 @@ public static unsafe class DeepDungeonReader
 
     private static string Join(Dictionary<ulong, uint> lineup)
     {
-        return string.Join(EntrySeparator, lineup.OrderBy(m => m.Key).Select(m => $"{m.Key}{ValueSeparator}{m.Value}"));
+        return string.Join(EntrySeparator, lineup.OrderBy(m => m.Key)
+                                                 .Select(m => $"{m.Key}{ValueSeparator}{m.Value}"));
     }
 
     #endregion

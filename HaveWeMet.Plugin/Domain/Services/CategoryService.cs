@@ -43,8 +43,11 @@ public class CategoryService : CacheService<Category>
     public List<Category> GetCategories(bool include_dynamic = true)
     {
         return include_dynamic
-                   ? this.Cache.Values.OrderBy(c => c.Rank).ToList()
-                   : this.Cache.Values.Where(c => c.SocialListId == 0).OrderBy(c => c.Rank).ToList();
+                   ? this.Cache.Values.OrderBy(c => c.Rank)
+                                      .ToList()
+                   : this.Cache.Values.Where(c => c.SocialListId == 0)
+                                      .OrderBy(c => c.Rank)
+                                      .ToList();
     }
 
     public Dictionary<int, int> GetCategoryRanks()
@@ -54,27 +57,33 @@ public class CategoryService : CacheService<Category>
 
     public List<Category> GetSettingsCategories()
     {
-        return this.Cache.Values.Where(c => c.HasSettings).OrderBy(c => c.Rank).ToList();
+        return this.Cache.Values.Where(c => c.HasSettings)
+                                .OrderBy(c => c.Rank)
+                                .ToList();
     }
 
     public List<Category> GetPlainCategories()
     {
-        return this.Cache.Values.Where(c => !c.HasSettings).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        return this.Cache.Values.Where(c => !c.HasSettings)
+                                .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+                                .ToList();
     }
 
     public List<PlayerConfig> GetSettingsConfigs(IEnumerable<int> category_ids)
     {
         return category_ids.Select(this.GetCategoryById)
-            .OfType<Category>()
-            .Where(c => c.HasSettings)
-            .OrderBy(c => c.Rank)
-            .Select(c => c.PlayerConfig)
-            .ToList();
+                           .OfType<Category>()
+                           .Where(c => c.HasSettings)
+                           .OrderBy(c => c.Rank)
+                           .Select(c => c.PlayerConfig)
+                           .ToList();
     }
 
     public void ReorderSettingsCategories(IReadOnlyList<int> ordered_ids)
     {
-        var settings = ordered_ids.Select(this.GetCategoryById).OfType<Category>().Where(c => c.HasSettings);
+        var settings = ordered_ids.Select(this.GetCategoryById)
+                                  .OfType<Category>()
+                                  .Where(c => c.HasSettings);
         this.ApplyRanks(settings.Concat(this.PlainCategoriesByRank()));
     }
 
@@ -88,7 +97,8 @@ public class CategoryService : CacheService<Category>
 
         var settings = this.GetSettingsCategories();
         category.HasSettings = true;
-        this.ApplyRanks(settings.Append(category).Concat(this.PlainCategoriesByRank()));
+        this.ApplyRanks(settings.Append(category)
+                                .Concat(this.PlainCategoriesByRank()));
     }
 
     public void RemoveCategorySettings(int id)
@@ -102,12 +112,15 @@ public class CategoryService : CacheService<Category>
         PlayerConfigService.DeletePlayerConfigByCategoryId(id);
         category.PlayerConfig = new PlayerConfig(PlayerConfigType.Category);
         category.HasSettings = false;
-        this.ApplyRanks(this.GetSettingsCategories().Append(category).Concat(this.PlainCategoriesByRank().Where(c => c.Id != id)));
+        this.ApplyRanks(this.GetSettingsCategories().Append(category)
+                                                    .Concat(this.PlainCategoriesByRank().Where(c => c.Id != id)));
     }
 
     private IEnumerable<Category> PlainCategoriesByRank()
     {
-        return this.Cache.Values.Where(c => !c.HasSettings).OrderBy(c => c.Rank).ToList();
+        return this.Cache.Values.Where(c => !c.HasSettings)
+                                .OrderBy(c => c.Rank)
+                                .ToList();
     }
 
     private void ApplyRanks(IEnumerable<Category> ordered_categories)
@@ -163,7 +176,8 @@ public class CategoryService : CacheService<Category>
         Plugin.PluginLog.Verbose($"Entering CategoryService.DeleteCategory(): {category.Name}");
         var categories = this.GetCategories();
 
-        var filteredCategories = categories.Where(c => c.Rank > category.Rank).ToList();
+        var filteredCategories = categories.Where(c => c.Rank > category.Rank)
+                                           .ToList();
         foreach (var cat in filteredCategories)
         {
             cat.Rank -= 1;
@@ -216,10 +230,15 @@ public class CategoryService : CacheService<Category>
     {
         Plugin.PluginLog.Verbose("Entering CategoryService.BuildCategoryNames()");
         var categories = this.GetCategories();
-        this.CategoryNames = categories.Select(c => c.Name).ToList();
-        this.CategoryNamesWithBlank = new List<string> { string.Empty }.Concat(this.CategoryNames).ToList();
-        this.CategoryNamesExclDynamic = categories.Where(c => c.SocialListId == 0).Select(c => c.Name).ToList();
-        this.CategoryNamesExclDynamicWithBlank = new List<string> { string.Empty }.Concat(this.CategoryNamesExclDynamic).ToList();
+        this.CategoryNames = categories.Select(c => c.Name)
+                                       .ToList();
+        this.CategoryNamesWithBlank = new List<string> { string.Empty }.Concat(this.CategoryNames)
+                                                                       .ToList();
+        this.CategoryNamesExclDynamic = categories.Where(c => c.SocialListId == 0)
+                                                  .Select(c => c.Name)
+                                                  .ToList();
+        this.CategoryNamesExclDynamicWithBlank = new List<string> { string.Empty }.Concat(this.CategoryNamesExclDynamic)
+                                                                                  .ToList();
     }
 
     private void BuildCategoryFilters()
@@ -228,8 +247,12 @@ public class CategoryService : CacheService<Category>
         var categoriesByRank = this.GetCategories();
         var totalCategories = categoriesByRank.Count;
 
-        var categoryFilterIds = categoriesByRank.Select(c => c.Id).Prepend(0).ToList();
-        var categoryFilterNames = categoriesByRank.Select(c => c.Name).Prepend(AllGroupsLabel).ToList();
+        var categoryFilterIds = categoriesByRank.Select(c => c.Id)
+                                                .Prepend(0)
+                                                .ToList();
+        var categoryFilterNames = categoriesByRank.Select(c => c.Name)
+                                                  .Prepend(AllGroupsLabel)
+                                                  .ToList();
 
         this.PlayerCategoryFilter = new PlayerFilter
         {

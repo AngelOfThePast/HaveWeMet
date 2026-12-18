@@ -55,7 +55,9 @@ public static class EmoteMessages
     private static void Remember(string name, uint world_id)
     {
         var now = Environment.TickCount64;
-        foreach (var old in LastMessages.Where(e => now - e.Value > MatchWindowMs).Select(e => e.Key).ToList())
+        foreach (var old in LastMessages.Where(e => now - e.Value > MatchWindowMs)
+                                        .Select(e => e.Key)
+                                        .ToList())
         {
             LastMessages.Remove(old);
         }

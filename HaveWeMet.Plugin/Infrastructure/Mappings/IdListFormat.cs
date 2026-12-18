@@ -21,7 +21,8 @@ public static class IdListFormat
 
     public static List<uint> Parse(string ids)
     {
-        return ids.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(uint.Parse).ToList();
+        return ids.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(uint.Parse)
+                                                                          .ToList();
     }
 
     #endregion

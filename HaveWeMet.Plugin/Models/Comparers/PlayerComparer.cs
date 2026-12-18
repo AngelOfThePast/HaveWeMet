@@ -3,8 +3,23 @@ using System.Collections.Generic;
 
 namespace HaveWeMet;
 
-public class PlayerComparer(PlayerSortOrder sort_order) : IComparer<Player>
+public class PlayerComparer : IComparer<Player>
 {
+    #region Fields
+
+    private readonly PlayerSortOrder SortOrder;
+
+    #endregion
+
+    #region Constructors
+
+    public PlayerComparer(PlayerSortOrder sort_order)
+    {
+        this.SortOrder = sort_order;
+    }
+
+    #endregion
+
     #region Methods
 
     public int Compare(Player? x, Player? y)
@@ -56,7 +71,7 @@ public class PlayerComparer(PlayerSortOrder sort_order) : IComparer<Player>
 
     private int CompareBySortOrder(Player x, Player y)
     {
-        return sort_order switch
+        return this.SortOrder switch
         {
             PlayerSortOrder.Recent => y.LastSeen.CompareTo(x.LastSeen),
             PlayerSortOrder.MostSeen => TimesSeen.Meetings(y).CompareTo(TimesSeen.Meetings(x)),

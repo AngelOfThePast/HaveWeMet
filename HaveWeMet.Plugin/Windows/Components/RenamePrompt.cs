@@ -6,16 +6,30 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class RenamePrompt(string popup_id, string heading, int max_length)
+public class RenamePrompt
 {
     #region Fields
 
+    private readonly string PopupId;
+    private readonly string Heading;
+    private readonly int MaxLength;
     private const float PromptWidth = 320f;
     private const string SaveLabel = "Save";
     private const string CancelLabel = "Cancel";
     private string Text = string.Empty;
     private Action<string>? OnSave;
     private bool OpenRequested;
+
+    #endregion
+
+    #region Constructors
+
+    public RenamePrompt(string popup_id, string heading, int max_length)
+    {
+        this.MaxLength = max_length;
+        this.Heading = heading;
+        this.PopupId = popup_id;
+    }
 
     #endregion
 
@@ -32,18 +46,18 @@ public class RenamePrompt(string popup_id, string heading, int max_length)
     {
         if (this.OpenRequested)
         {
-            ImGui.OpenPopup(popup_id);
+            ImGui.OpenPopup(this.PopupId);
             this.OpenRequested = false;
         }
 
         Helper.CenterNextWindowOnScreen(PromptWidth);
-        using var popup = ImRaii.PopupModal(popup_id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+        using var popup = ImRaii.PopupModal(this.PopupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
         if (!popup.Success)
         {
             return;
         }
 
-        Gw.TextWrapped(heading, TextRole.Headline, null);
+        Gw.TextWrapped(this.Heading, TextRole.Headline, null);
         if (ImGui.IsWindowAppearing())
         {
             ImGui.SetKeyboardFocusHere();
@@ -51,7 +65,7 @@ public class RenamePrompt(string popup_id, string heading, int max_length)
 
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
         ImGui.PushID("RenameText");
-        GlassControls.TextField(ref this.Text, heading, max_length);
+        GlassControls.TextField(ref this.Text, this.Heading, this.MaxLength);
         ImGui.PopID();
         var submitted = Helper.EnterPressedOnLastItem();
         ImGui.Separator();

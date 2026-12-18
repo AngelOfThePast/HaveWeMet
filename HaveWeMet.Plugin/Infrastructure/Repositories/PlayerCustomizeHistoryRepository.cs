@@ -87,7 +87,8 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
                 is_migrated = h.IsMigrated,
                 created = h.Created,
                 updated = h.Updated,
-            }).ToList();
+            })
+                                                                       .ToList();
 
             this.Connection.Execute(sql, playerCustomizeHistoryDTOs, transaction);
             transaction.Commit();
@@ -108,7 +109,8 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         {
             const string sql = "SELECT * FROM player_customize_histories WHERE player_id = @player_id";
             var playerCustomizeHistories = this.Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = player_id });
-            return playerCustomizeHistories.Select(h => this.Mapper.Map<PlayerCustomizeHistory>(h)).ToList();
+            return playerCustomizeHistories.Select(h => this.Mapper.Map<PlayerCustomizeHistory>(h))
+                                           .ToList();
         }
         catch (Exception ex)
         {

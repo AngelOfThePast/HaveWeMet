@@ -17,12 +17,16 @@ public static class ClassBreakdown
 
     public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters)
     {
-        return encounters.Select(e => e.MeetingId).Distinct().Count();
+        return encounters.Select(e => e.MeetingId)
+                         .Distinct()
+                         .Count();
     }
 
     public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters)
     {
-        return encounters.GroupBy(e => e.MeetingId).SelectMany(r => r.SelectMany(run => run.AllJobIds).Distinct());
+        return encounters.GroupBy(e => e.MeetingId)
+                         .SelectMany(r => r.SelectMany(run => run.AllJobIds)
+                                           .Distinct());
     }
 
     public static void Draw(IEnumerable<uint> class_job_ids)
@@ -80,7 +84,9 @@ public static class ClassBreakdown
     private static float ColumnWidth(RoleColumn column)
     {
         var headingWidth = ImGui.CalcTextSize(JobRoleData.NameOf(column.Role)).X;
-        return column.Entries.Select(EntryWidth).Prepend(headingWidth).Max();
+        return column.Entries.Select(EntryWidth)
+                             .Prepend(headingWidth)
+                             .Max();
     }
 
     private static float EntryWidth(JobCount entry)

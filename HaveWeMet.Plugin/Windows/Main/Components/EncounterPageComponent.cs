@@ -291,7 +291,8 @@ public class EncounterPageComponent
         this.Teleports = this.IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetTeleports(encounter_id) : [];
         this.RouteLegs = this.IsTrainHunt ? HuntRoute.Legs(this.RouteMarks, this.Teleports) : [];
         this.TeleportsFrom = this.IsTrainHunt ? HuntRoute.TeleportsFrom(this.RouteMarks, this.Teleports) : [];
-        this.HuntZones = HuntRoute.Zones(this.RouteMarks, this.Teleports, this.RouteLegs).Where(ZoneVisitMap.CanDraw).ToList();
+        this.HuntZones = HuntRoute.Zones(this.RouteMarks, this.Teleports, this.RouteLegs).Where(ZoneVisitMap.CanDraw)
+                                                                                         .ToList();
         this.HuntZoneIndex = 0;
         this.ShowHuntZone();
         this.PlaceBills();
@@ -356,7 +357,9 @@ public class EncounterPageComponent
         this.MatchMode = encounter == null ? null : PvpModes.Of(encounter.TerritoryTypeId);
         this.YourTeam = encounter == null ? null : PvpStats.YourTeam(encounter);
         this.WinningTeam = encounter == null ? null : PvpStats.WinningTeam(encounter);
-        var teams = this.Participants.Select(p => p.Team).Append(this.YourTeam).OfType<int>();
+        var teams = this.Participants.Select(p => p.Team)
+                                     .Append(this.YourTeam)
+                                     .OfType<int>();
         this.TeamOrder = encounter == null ||
                          this.WinningTeam == null ? [] : PvpStats.TeamOrder(encounter, teams);
         this.Winners = encounter == null ||
@@ -392,8 +395,8 @@ public class EncounterPageComponent
         }
 
         this.StatColumns = this.VisibleSorts.Where(IsStatisticSort)
-            .Select(s => new StatColumn(this.SortName(s), p => this.StatText(s, StatValue(s, p))))
-            .ToList();
+                                            .Select(s => new StatColumn(this.SortName(s), p => this.StatText(s, StatValue(s, p))))
+                                            .ToList();
         if (this.Participants.Any(p => p.Tier != null))
         {
             this.StatColumns.Insert(0, new StatColumn(TierHeading, participant => participant.Tier?.ToString() ?? string.Empty));
@@ -628,7 +631,8 @@ public class EncounterPageComponent
         }
         else if (this.IsInteraction)
         {
-            InteractionLabel.Heading(EncounterFormat.LocalTime(encounter.Created), this.Participants.Select(p => p.Name).ToList());
+            InteractionLabel.Heading(EncounterFormat.LocalTime(encounter.Created), this.Participants.Select(p => p.Name)
+                                                                                                    .ToList());
         }
         else if (this.IsZoneVisit)
         {
@@ -844,8 +848,13 @@ public class EncounterPageComponent
         }
 
         this.Title = FateLabel.AllName;
-        this.HuntZones = this.FateTallies.Select(t => t.TerritoryId).Distinct().Where(ZoneVisitMap.CanDraw).ToList();
-        this.FateTallies = this.FateTallies.OrderBy(t => this.HuntZones.IndexOf(t.TerritoryId)).ThenByDescending(t => t.Beaten).ToList();
+        this.HuntZones = this.FateTallies.Select(t => t.TerritoryId)
+                                         .Distinct()
+                                         .Where(ZoneVisitMap.CanDraw)
+                                         .ToList();
+        this.FateTallies = this.FateTallies.OrderBy(t => this.HuntZones.IndexOf(t.TerritoryId))
+                                           .ThenByDescending(t => t.Beaten)
+                                           .ToList();
     }
 
     private void DrawNotesTab(Encounter encounter)
@@ -1080,15 +1089,20 @@ public class EncounterPageComponent
         var territoryId = this.HuntZones[Math.Clamp(this.HuntZoneIndex, 0, this.HuntZones.Count - 1)];
         if (this.IsFateFarm)
         {
-            this.HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, this.FateTallies.Where(t => t.TerritoryId == territoryId).Select(FatePin).ToList());
+            this.HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, this.FateTallies.Where(t => t.TerritoryId == territoryId)
+                                                                                    .Select(FatePin)
+                                                                                    .ToList());
             return;
         }
 
         var markPins = this.LabeledMarks().Where(e => e.Mark.TerritoryId == territoryId)
-            .Select(e => new MapPin(e.Mark.X, e.Mark.Z, HuntMarks.Name(e.Mark.MarkId), HuntTrainLabel.HuntIconId, e.Label, this.TeleportNote(e.Mark)));
-        var pins = this.TeleportPins(territoryId).Concat(this.DeparturePins(territoryId)).Concat(markPins).ToList();
+                                          .Select(e => new MapPin(e.Mark.X, e.Mark.Z, HuntMarks.Name(e.Mark.MarkId), HuntTrainLabel.HuntIconId, e.Label, this.TeleportNote(e.Mark)));
+        var pins = this.TeleportPins(territoryId).Concat(this.DeparturePins(territoryId))
+                                                 .Concat(markPins)
+                                                 .ToList();
         var bills = this.MapBills.GetValueOrDefault(territoryId) ?? [];
-        this.HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins, (mapMin, mapSize) => HuntBills.DrawOnMap(bills, mapMin, mapSize), this.RouteLegs.Where(l => l.TerritoryId == territoryId).ToList());
+        this.HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins, (mapMin, mapSize) => HuntBills.DrawOnMap(bills, mapMin, mapSize), this.RouteLegs.Where(l => l.TerritoryId == territoryId)
+                                                                                                                                                      .ToList());
     }
 
     private IEnumerable<MapPin> TeleportPins(uint territory_id)
@@ -1096,7 +1110,9 @@ public class EncounterPageComponent
         return this.Teleports
         .Where(t => t.TerritoryId == territory_id)
         .GroupBy(t => (t.ByGate, Name: ArrivalName(t)))
-        .Select(g => new MapPin(g.First().X, g.First().Z, $"{(g.Key.ByGate ? CameThroughText : TeleportedToText)} {g.Key.Name}\n{string.Join('\n', g.Select(t => EncounterFormat.LocalTime(t.Landed)))}", g.Key.ByGate ? Aetherytes.GateIconId : Aetherytes.IconId));
+        .Select(g => new MapPin(g.First()
+                                 .X, g.First()
+                                      .Z, $"{(g.Key.ByGate ? CameThroughText : TeleportedToText)} {g.Key.Name}\n{string.Join('\n', g.Select(t => EncounterFormat.LocalTime(t.Landed)))}", g.Key.ByGate ? Aetherytes.GateIconId : Aetherytes.IconId));
     }
 
     private PinNote? TeleportNote(HuntTrainMark mark)
@@ -1196,7 +1212,9 @@ public class EncounterPageComponent
         var territoryId = this.HuntZones[Math.Clamp(this.HuntZoneIndex, 0, this.HuntZones.Count - 1)];
         if (this.RouteMarks.All(m => m.TerritoryId != territoryId))
         {
-            this.HuntMap.FocusOn(territoryId, this.RouteLegs.Where(l => l.TerritoryId == territoryId).SelectMany(l => l.Points).ToList());
+            this.HuntMap.FocusOn(territoryId, this.RouteLegs.Where(l => l.TerritoryId == territoryId)
+                                                            .SelectMany(l => l.Points)
+                                                            .ToList());
         }
     }
 
@@ -1204,12 +1222,15 @@ public class EncounterPageComponent
     {
         return this.IsTrainHunt
         ? this.NumberedRoute()
-        : this.RouteMarks.Where(m => !IsMinion(m)).Select(m => (m, HuntMarks.RankOf(m.MarkId)?.ToString())).Concat(this.LabeledMinions());
+        : this.RouteMarks.Where(m => !IsMinion(m))
+                         .Select(m => (m, HuntMarks.RankOf(m.MarkId)?.ToString()))
+                         .Concat(this.LabeledMinions());
     }
 
     private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMinions()
     {
-        var minions = this.RouteMarks.Where(IsMinion).ToList();
+        var minions = this.RouteMarks.Where(IsMinion)
+                                     .ToList();
         return minions.Count > 1 ? Numbered(minions) : minions.Select(m => (m, (string?)null));
     }
 
@@ -1233,7 +1254,8 @@ public class EncounterPageComponent
 
     private static List<HuntTrainMark> BillMarks(IEnumerable<HuntTrainMark> marks)
     {
-        return marks.DistinctBy(m => IsMinion(m) ? null : (HuntTrainMark?)m).ToList();
+        return marks.DistinctBy(m => IsMinion(m) ? null : (HuntTrainMark?)m)
+                    .ToList();
     }
 
     private static bool IsMinion(HuntTrainMark mark)
@@ -1247,11 +1269,18 @@ public class EncounterPageComponent
         var billCount = this.HuntZones.Sum(t => BillMarks(this.RouteMarks.Where(m => m.TerritoryId == t)).Count);
         foreach (var territoryId in this.HuntZones)
         {
-            var zoneMarks = this.RouteMarks.Where(m => m.TerritoryId == territoryId).ToList();
-            var markers = zoneMarks.Select(m => ZoneVisitMap.MapShareOf(territoryId, m.X, m.Z)).OfType<Vector2>().ToList();
-            var aetherytes = this.Teleports.Where(t => t.TerritoryId == territoryId).Select(t => ZoneVisitMap.MapShareOf(territoryId, t.X, t.Z)).OfType<Vector2>().ToList();
+            var zoneMarks = this.RouteMarks.Where(m => m.TerritoryId == territoryId)
+                                           .ToList();
+            var markers = zoneMarks.Select(m => ZoneVisitMap.MapShareOf(territoryId, m.X, m.Z))
+                                   .OfType<Vector2>()
+                                   .ToList();
+            var aetherytes = this.Teleports.Where(t => t.TerritoryId == territoryId)
+                                           .Select(t => ZoneVisitMap.MapShareOf(territoryId, t.X, t.Z))
+                                           .OfType<Vector2>()
+                                           .ToList();
             var bills = BillMarks(zoneMarks);
-            var (placed, _) = HuntBills.PlaceOnMap(bills, markers, aetherytes, this.PathPoints(territoryId).Concat(this.NoteSpots(zoneMarks)).ToList(), mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z));
+            var (placed, _) = HuntBills.PlaceOnMap(bills, markers, aetherytes, this.PathPoints(territoryId).Concat(this.NoteSpots(zoneMarks))
+                                                                                                           .ToList(), mark => ZoneVisitMap.MapShareOf(territoryId, mark.X, mark.Z));
             this.MapBills[territoryId] = placed;
         }
 
@@ -1272,7 +1301,8 @@ public class EncounterPageComponent
         return this.RouteLegs
         .Where(l => l.TerritoryId == territory_id)
         .SelectMany(l => l.Points.Zip(l.Points.Skip(1)))
-        .SelectMany(l => Enumerable.Range(0, PathSamples + 1).Select(s => Vector2.Lerp(l.First, l.Second, s / (float)PathSamples)))
+        .SelectMany(l => Enumerable.Range(0, PathSamples + 1)
+                                   .Select(s => Vector2.Lerp(l.First, l.Second, s / (float)PathSamples)))
         .Select(p => ZoneVisitMap.MapShareOf(territory_id, p.X, p.Y))
         .OfType<Vector2>()
         .ToList();
@@ -1332,13 +1362,15 @@ public class EncounterPageComponent
 
         if (this.IsFateFarm)
         {
-            LabelRow(FatesBeatenLabel, this.FateTallies.Sum(t => t.Beaten).ToString(CultureInfo.CurrentCulture));
+            LabelRow(FatesBeatenLabel, this.FateTallies.Sum(t => t.Beaten)
+                                                       .ToString(CultureInfo.CurrentCulture));
         }
     }
 
     private bool DrawConductors()
     {
-        var conductors = this.Participants.Where(IsConductor).ToList();
+        var conductors = this.Participants.Where(IsConductor)
+                                          .ToList();
         if (conductors.Count == 0)
         {
             return false;
@@ -1521,7 +1553,8 @@ public class EncounterPageComponent
         return participants
             .Select(p => previous.TryGetValue(p.PlayerId, out var markerIds) &&
                          markerIds.Count > 0
-                ? p with { MarkerIds = p.MarkerIds.Concat(markerIds).ToList() }
+                ? p with { MarkerIds = p.MarkerIds.Concat(markerIds)
+                                                  .ToList() }
                 : p)
             .ToList();
     }
@@ -1558,7 +1591,8 @@ public class EncounterPageComponent
 
     private Player? PartyFinderLeader()
     {
-        return this.Participants.FirstOrDefault(p => p.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader)).Player;
+        return this.Participants.FirstOrDefault(p => p.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader))
+                                .Player;
     }
 
     private void DrawDetails(Encounter encounter)
@@ -1786,7 +1820,9 @@ public class EncounterPageComponent
         var top = ImGui.GetCursorPosY();
         var scale = ImGuiHelpers.GlobalScale;
         var step = PvpTeamStyle.FlagWidth(art.Height) - (FlagOverlap(this.Winners.Count) * scale);
-        foreach (var index in Enumerable.Range(0, this.Winners.Count).OrderBy(i => FlagDrop(i, this.Winners.Count)).ThenBy(i => i))
+        foreach (var index in Enumerable.Range(0, this.Winners.Count)
+                                        .OrderBy(i => FlagDrop(i, this.Winners.Count))
+                                        .ThenBy(i => i))
         {
             var drop = (FlagDrop(index, this.Winners.Count) * scale) - art.Lift;
             ImGui.SetCursorPos(new Vector2(center + art.Left + (index * step), top + drop));
@@ -1835,7 +1871,8 @@ public class EncounterPageComponent
         if (winner == PvpStats.NoWinner ||
             PvpStats.Placing(encounter, winner) == PvpPlacing.Draw)
         {
-            return this.TeamOrder.Order().ToList();
+            return this.TeamOrder.Order()
+                                 .ToList();
         }
 
         if (this.MatchMode is not { } mode ||
@@ -1844,7 +1881,9 @@ public class EncounterPageComponent
             return [winner];
         }
 
-        var tied = this.TeamOrder.Where(t => PvpStats.Placing(encounter, t) == PvpPlacing.First).Order().ToList();
+        var tied = this.TeamOrder.Where(t => PvpStats.Placing(encounter, t) == PvpPlacing.First)
+                                 .Order()
+                                 .ToList();
         return tied.Count == 0 ? [winner] : tied;
     }
 
@@ -1949,7 +1988,9 @@ public class EncounterPageComponent
 
     private List<int> OtherTeams()
     {
-        return this.TeamOrder.Where(t => !this.Winners.Contains(t)).Take(MaxPlaces).ToList();
+        return this.TeamOrder.Where(t => !this.Winners.Contains(t))
+                             .Take(MaxPlaces)
+                             .ToList();
     }
 
     private static float[] PlaceOffsetsFor(int count)
@@ -2076,12 +2117,14 @@ public class EncounterPageComponent
 
     private static List<Participant> HighestScoreFirst(IEnumerable<Participant> participants)
     {
-        return participants.OrderByDescending(p => p.BrawlerScore ?? 0).ToList();
+        return participants.OrderByDescending(p => p.BrawlerScore ?? 0)
+                           .ToList();
     }
 
     private static List<Participant> PartyFirst(IEnumerable<Participant> participants)
     {
-        return participants.OrderByDescending(p => p.InParty).ToList();
+        return participants.OrderByDescending(p => p.InParty)
+                           .ToList();
     }
 
     private bool MarksParty()
@@ -2143,13 +2186,16 @@ public class EncounterPageComponent
     private List<Participant> WithVisibleMedals(List<Participant> participants)
     {
         return this.OpenedEncounter is { } encounter
-            ? participants.Select(p => p with { MarkerIds = MedalToggle.Visible(p.MarkerIds, encounter.TerritoryTypeId, this.MedalsHidden) }).ToList()
+            ? participants.Select(p => p with { MarkerIds = MedalToggle.Visible(p.MarkerIds, encounter.TerritoryTypeId, this.MedalsHidden) })
+                          .ToList()
             : participants;
     }
 
     private List<Participant> SortedMatchPlayers()
     {
-        var keys = SortPriority.Where(s => s != this.SortBy).Prepend(this.SortBy).ToList();
+        var keys = SortPriority.Where(s => s != this.SortBy)
+                               .Prepend(this.SortBy)
+                               .ToList();
         var ordered = this.Participants.OrderBy(p => this.SortKey(keys[0], p));
         foreach (var key in keys.Skip(1))
         {
@@ -2239,7 +2285,8 @@ public class EncounterPageComponent
             return;
         }
 
-        var markerIds = this.Participants.FirstOrDefault(p => p.PlayerId == this.MenuPlayerId).MarkerIds ?? [];
+        var markerIds = this.Participants.FirstOrDefault(p => p.PlayerId == this.MenuPlayerId)
+                                         .MarkerIds ?? [];
         foreach (var marker in markers)
         {
             var clicked = GlassMenu.CheckItem(MarkerName(marker), markerIds.Contains((uint)marker));
@@ -2275,7 +2322,8 @@ public class EncounterPageComponent
     private EncounterMarker CalloutMarker()
     {
         var participant = this.Participants.FirstOrDefault(p => p.PlayerId == this.MenuPlayerId);
-        EncounterMarker[] given = [.. (participant.MarkerIds ?? []).Select(m => (EncounterMarker)m).Where(m => m is EncounterMarker.CalloutKing or EncounterMarker.CalloutQueen)];
+        EncounterMarker[] given = [.. (participant.MarkerIds ?? []).Select(m => (EncounterMarker)m)
+                                                                   .Where(m => m is EncounterMarker.CalloutKing or EncounterMarker.CalloutQueen)];
         if (given.Length > 0)
         {
             return given[0];
@@ -2300,7 +2348,8 @@ public class EncounterPageComponent
 
     private void LoadPartyStyle()
     {
-        var first = this.Participants.Select(p => p.Player).FirstOrDefault(p => p != null);
+        var first = this.Participants.Select(p => p.Player)
+                                     .FirstOrDefault(p => p != null);
         if (first == null)
         {
             return;

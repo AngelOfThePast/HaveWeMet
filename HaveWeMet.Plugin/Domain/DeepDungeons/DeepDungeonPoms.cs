@@ -18,7 +18,9 @@ public static class DeepDungeonPoms
     public static string Format(IEnumerable<(byte ItemId, byte Count)> poms)
     {
         return string.Join(EntrySeparator, poms.Where(p => p.ItemId != 0 &&
-                                                           p.Count != 0).OrderBy(p => p.ItemId).Select(p => $"{p.ItemId}{ValueSeparator}{p.Count}"));
+                                                           p.Count != 0)
+                                               .OrderBy(p => p.ItemId)
+                                               .Select(p => $"{p.ItemId}{ValueSeparator}{p.Count}"));
     }
 
     public static bool IsCloseTo(string entered, string saved)

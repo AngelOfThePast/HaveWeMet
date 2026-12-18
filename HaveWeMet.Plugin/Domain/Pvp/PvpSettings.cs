@@ -113,7 +113,8 @@ public static class PvpSettings
         }
 
         if (layer.DefaultGroupIds != null &&
-            layer.DefaultGroupIds.Order().SequenceEqual(inherited.DefaultGroupIds.Order()))
+            layer.DefaultGroupIds.Order()
+                                 .SequenceEqual(inherited.DefaultGroupIds.Order()))
         {
             layer.DefaultGroupIds = null;
         }

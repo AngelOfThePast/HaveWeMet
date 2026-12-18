@@ -73,7 +73,9 @@ public static partial class Helper
     public static bool CheckComboField(string id, IReadOnlyList<CheckOption> options, ICollection<int> selected_ids, string empty_text = NothingCheckedText)
     {
         var summary = CheckComboSummary(options, selected_ids, empty_text);
-        var widthTexts = options.Select(o => o.Name).Append(summary).ToArray();
+        var widthTexts = options.Select(o => o.Name)
+                                .Append(summary)
+                                .ToArray();
         var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, null) + ComboRowExtraWidth(options.Any(o => TagIcon.Has(o.Icon.Type)), options.Count);
 
         using var idScope = ImRaii.PushId(id);

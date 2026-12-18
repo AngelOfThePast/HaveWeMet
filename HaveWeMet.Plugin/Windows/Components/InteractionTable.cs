@@ -6,10 +6,11 @@ using static HaveWeMet.RowTable;
 
 namespace HaveWeMet;
 
-public class InteractionTable(Func<int, List<Interaction>> load)
+public class InteractionTable
 {
     #region Fields
 
+    private readonly Func<int, List<Interaction>> Load;
     private const long ReloadIntervalMs = 1000;
     private const string SessionTooltip = "Open the session this happened in.";
     private const string VisitTooltip = "Open the zone visit this happened in.";
@@ -35,11 +36,24 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     #region Properties
 
-    public int PlayerCount => this.Rows.Select(r => r.PlayerId).Distinct().Count();
+    public int PlayerCount => this.Rows.Select(r => r.PlayerId)
+                                       .Distinct()
+                                       .Count();
 
-    public int EncounterCount => this.Rows.Select(r => r.EncounterId).Distinct().Count();
+    public int EncounterCount => this.Rows.Select(r => r.EncounterId)
+                                          .Distinct()
+                                          .Count();
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
+
+    #endregion
+
+    #region Constructors
+
+    public InteractionTable(Func<int, List<Interaction>> load)
+    {
+        this.Load = load;
+    }
 
     #endregion
 
@@ -52,7 +66,7 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         {
             this.LoadedId = id;
             this.LoadedAt = Environment.TickCount64;
-            this.Rows = load(id);
+            this.Rows = this.Load(id);
         }
 
         return this.Rows.Count > 0;
@@ -86,7 +100,9 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     private List<Interaction> InOrder(bool is_newest_first)
     {
-        return is_newest_first ? this.Rows : this.Rows.AsEnumerable().Reverse().ToList();
+        return is_newest_first ? this.Rows : this.Rows.AsEnumerable()
+                                                      .Reverse()
+                                                      .ToList();
     }
 
     private static void DrawEmoteSortCombo()

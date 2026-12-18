@@ -62,8 +62,8 @@ public static class FieldOpRaidClears
     private static IEnumerable<int> NumberParameters(ILogMessage message)
     {
         return Enumerable.Range(0, message.ParameterCount)
-            .Select(i => message.TryGetIntParameter(i, out var number) ? number : 0)
-            .Where(n => n > 0);
+                         .Select(i => message.TryGetIntParameter(i, out var number) ? number : 0)
+                         .Where(n => n > 0);
     }
 
     private static void OnChat(IChatMessage message)
@@ -87,12 +87,16 @@ public static class FieldOpRaidClears
 
     private static bool MentionsRaidReward(IChatMessage message)
     {
-        return message.Message.Payloads.OfType<ItemPayload>().Any(i => RewardItems().Contains(i.ItemId));
+        return message.Message.Payloads.OfType<ItemPayload>()
+                                       .Any(i => RewardItems().Contains(i.ItemId));
     }
 
     private static HashSet<uint> RewardItems()
     {
-        return RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(r => r.Item.RowId).Where(i => i != 0).Concat(RaidOnlyRewards).ToHashSet();
+        return RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(r => r.Item.RowId)
+                                                                                   .Where(i => i != 0)
+                                                                                   .Concat(RaidOnlyRewards)
+                                                                                   .ToHashSet();
     }
 
     #endregion
