@@ -30,7 +30,9 @@ public class NewItemInput(string id, string placeholder, string add_tooltip, str
         ImGui.SameLine();
         var clicked = GlassControls.IconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, add_tooltip);
         this.DrawHint(hint_x ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale), fieldTop, fieldHeight);
-        if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(this.Text))
+        if ((!submitted &&
+             !clicked) ||
+            string.IsNullOrWhiteSpace(this.Text))
         {
             return null;
         }

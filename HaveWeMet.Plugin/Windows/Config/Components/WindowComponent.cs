@@ -64,7 +64,7 @@ public class WindowComponent : ConfigViewComponent
     #region Properties
 
     private static IEnumerable<SeenMinimumRow.ContentRow> ContentRows => FilterableCategories()
-        .Select(category => new SeenMinimumRow.ContentRow(category, HideCategoryName(category), DutyCategories.Icon(category)));
+        .Select(c => new SeenMinimumRow.ContentRow(c, HideCategoryName(c), DutyCategories.Icon(c)));
 
     #endregion
 
@@ -272,11 +272,11 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawExcludedDutyTypes()
     {
-        var options = DutyCategories.All.Where(category => category != DutyCategory.Interaction).Select(category => new Helper.CheckOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
-        var excludedIds = this.Config.ExcludedDutyCategories.Select(category => (int)category).ToList();
+        var options = DutyCategories.All.Where(c => c != DutyCategory.Interaction).Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c))).ToList();
+        var excludedIds = this.Config.ExcludedDutyCategories.Select(c => (int)c).ToList();
         if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
         {
-            this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(id => (DutyCategory)id).ToList());
+            this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i).ToList());
         }
     }
 
@@ -384,7 +384,8 @@ public class WindowComponent : ConfigViewComponent
     private static IEnumerable<DutyCategory> FilterableCategories()
     {
         return DutyCategories.All
-        .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
+        .Where(c => !NotHideableCategories.Contains(c) &&
+                    !OverworldHideCategories.Contains(c))
         .Concat(OverworldHideCategories);
     }
 

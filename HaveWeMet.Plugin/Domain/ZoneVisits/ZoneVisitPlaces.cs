@@ -38,14 +38,17 @@ public static unsafe class ZoneVisitPlaces
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         var worldId = Plugin.PlayerState.CurrentWorld.RowId;
-        if (worldId == 0 || IsBetweenAreas() || Sheets.Locations.GetValueOrDefault(territoryId)?.LocationType != LocationType.Overworld)
+        if (worldId == 0 ||
+            IsBetweenAreas() ||
+            Sheets.Locations.GetValueOrDefault(territoryId)?.LocationType != LocationType.Overworld)
         {
             return null;
         }
 
         var use = IntendedUse(territoryId);
         var ward = IsHousingUse(use) ? CurrentWard() : null;
-        if (IsHousingUse(use) && ward == null)
+        if (IsHousingUse(use) &&
+            ward == null)
         {
             return null;
         }
@@ -70,7 +73,10 @@ public static unsafe class ZoneVisitPlaces
         return use switch
         {
             HousingInteriorUse => HouseOutdoorTerritory() ?? OutdoorInZone(territory_id, HousingWardUse),
-            InnUse when last_place is { } last && last.WorldId == world_id && SharesZone(last.TerritoryId, territory_id) && IntendedUse(last.TerritoryId) == TownUse => last.TerritoryId,
+            InnUse when last_place is { } last &&
+                        last.WorldId == world_id &&
+                        SharesZone(last.TerritoryId, territory_id) &&
+                        IntendedUse(last.TerritoryId) == TownUse => last.TerritoryId,
             InnUse => OutdoorInZone(territory_id, TownUse),
             _ => territory_id,
         };
@@ -99,8 +105,10 @@ public static unsafe class ZoneVisitPlaces
         }
 
         var outdoor = Plugin.DataManager.GetExcelSheet<TerritoryType>()
-            .Where(row => row.PlaceNameZone.RowId == zoneId && row.TerritoryIntendedUse.RowId == outdoor_use && row.PlaceName.RowId != 0)
-            .Select(row => (uint?)row.RowId)
+            .Where(r => r.PlaceNameZone.RowId == zoneId &&
+                        r.TerritoryIntendedUse.RowId == outdoor_use &&
+                        r.PlaceName.RowId != 0)
+            .Select(r => (uint?)r.RowId)
             .FirstOrDefault();
         OutdoorByZone[key] = outdoor;
         return outdoor;
@@ -108,7 +116,9 @@ public static unsafe class ZoneVisitPlaces
 
     private static bool SharesZone(uint first, uint second)
     {
-        return Territory(first)?.PlaceNameZone.RowId is { } zone && zone != 0 && zone == Territory(second)?.PlaceNameZone.RowId;
+        return Territory(first)?.PlaceNameZone.RowId is { } zone &&
+               zone != 0 &&
+               zone == Territory(second)?.PlaceNameZone.RowId;
     }
 
     private static uint IntendedUse(uint territory_id)
@@ -128,7 +138,8 @@ public static unsafe class ZoneVisitPlaces
 
     private static bool IsBetweenAreas()
     {
-        return Plugin.ConditionHandler[ConditionFlag.BetweenAreas] || Plugin.ConditionHandler[ConditionFlag.BetweenAreas51];
+        return Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
+               Plugin.ConditionHandler[ConditionFlag.BetweenAreas51];
     }
 
     #endregion

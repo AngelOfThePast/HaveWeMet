@@ -88,7 +88,8 @@ public class Player : IComparable<Player>, IEquatable<Player>
     [Write(false)]
     public EncounterTallies EncounterTallies { get; set; } = new();
 
-    public bool IsFemale => this.Customize is { Length: > (int)CustomizeIndex.Gender } customize && customize[(int)CustomizeIndex.Gender] == 1;
+    public bool IsFemale => this.Customize is { Length: > (int)CustomizeIndex.Gender } customize &&
+                            customize[(int)CustomizeIndex.Gender] == 1;
 
     #endregion
 

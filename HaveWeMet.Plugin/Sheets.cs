@@ -133,19 +133,20 @@ public static class Sheets
     private static Dictionary<uint, WorldData> LoadWorlds()
     {
         var luminaWorlds = WorldSheet.Where(x => x.DataCenter.ValueNullable != null &&
-                                         (x.DataCenter.ValueNullable?.Region.ValueNullable?.RowId ?? 0) != 0 &&
-                                         !string.IsNullOrWhiteSpace(x.DataCenter.ValueNullable?.Name.ExtractText()) &&
-                                         !string.IsNullOrWhiteSpace(x.Name.ExtractText()) &&
-                                         !string.IsNullOrWhiteSpace(x.InternalName.ExtractText()) &&
-                                         !x.Name.ExtractText().Contains('-') &&
-                                         !x.Name.ExtractText().Contains('_'))
+                                                 (x.DataCenter.ValueNullable?.Region.ValueNullable?.RowId ?? 0) != 0 &&
+                                                 !string.IsNullOrWhiteSpace(x.DataCenter.ValueNullable?.Name.ExtractText()) &&
+                                                 !string.IsNullOrWhiteSpace(x.Name.ExtractText()) &&
+                                                 !string.IsNullOrWhiteSpace(x.InternalName.ExtractText()) &&
+                                                 !x.Name.ExtractText().Contains('-') &&
+                                                 !x.Name.ExtractText().Contains('_'))
                              .Where(x => x.DataCenter.Value.Region.ValueNullable?.RowId != 5 ||
-                                         (x.RowId > 1000 && x.RowId != 1200 &&
+                                         (x.RowId > 1000 &&
+                                          x.RowId != 1200 &&
                                           IsCJKString(x.Name.ExtractText())));
 
         return luminaWorlds.ToDictionary(
-            luminaWorld => luminaWorld.RowId,
-            luminaWorld => new WorldData { Id = luminaWorld.RowId, Name = Utils.Sanitize(luminaWorld.Name), DataCenterId = luminaWorld.DataCenter.RowId });
+            l => l.RowId,
+            l => new WorldData { Id = l.RowId, Name = Utils.Sanitize(l.Name), DataCenterId = l.DataCenter.RowId });
     }
 
     /// <summary>
@@ -165,7 +166,8 @@ public static class Sheets
     /// <returns>True if the character is a CJK character.</returns>
     private static bool IsCJKCharacter(char c)
     {
-        return (c >= 0x4E00 && c <= 0x9FFF);
+        return (c >= 0x4E00 &&
+                c <= 0x9FFF);
     }
 
     /// <summary>
@@ -181,7 +183,8 @@ public static class Sheets
 
         foreach (var colorPair in UiColor)
         {
-            if (used_color_ids != null && used_color_ids.Contains(colorPair.Key))
+            if (used_color_ids != null &&
+                used_color_ids.Contains(colorPair.Key))
             {
                 continue;
             }
@@ -250,78 +253,83 @@ public static class Sheets
 
     private static Dictionary<uint, DCData> LoadPhysicalDataCenters()
     {
-        var logicalDataCenters = WorldDcGroupTypeSheet.Where(dataCenter => !dataCenter.Name.IsEmpty && dataCenter.Region.RowId != 0 && dataCenter.Region.RowId != 7);
-        return logicalDataCenters.GroupBy(dataCenter => dataCenter.Region.RowId).ToDictionary(
-            group => PhysicalDataCenterKeyBase + group.Key,
-            group => new DCData
+        var logicalDataCenters = WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
+                                                                  d.Region.RowId != 0 &&
+                                                                  d.Region.RowId != 7);
+        return logicalDataCenters.GroupBy(d => d.Region.RowId).ToDictionary(
+            g => PhysicalDataCenterKeyBase + g.Key,
+            g => new DCData
             {
-                Id = PhysicalDataCenterKeyBase + group.Key,
-                Name = string.Join(", ", group.Select(dataCenter => Utils.Sanitize(dataCenter.Name)).OrderBy(name => name)),
+                Id = PhysicalDataCenterKeyBase + g.Key,
+                Name = string.Join(", ", g.Select(d => Utils.Sanitize(d.Name)).OrderBy(n => n)),
             });
     }
 
     private static Dictionary<uint, DCData> LoadDataCenters()
     {
-        var luminaDataCenters = WorldDcGroupTypeSheet.Where(dataCenter => !dataCenter.Name.IsEmpty && dataCenter.Region.RowId != 0 && dataCenter.Region.RowId != 7);
+        var luminaDataCenters = WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
+                                                                 d.Region.RowId != 0 &&
+                                                                 d.Region.RowId != 7);
 
         return luminaDataCenters.ToDictionary(
-            luminaDataCenter => luminaDataCenter.RowId,
-            luminaDataCenter => new DCData() { Id = luminaDataCenter.RowId, Name = Utils.Sanitize(luminaDataCenter.Name) });
+            l => l.RowId,
+            l => new DCData() { Id = l.RowId, Name = Utils.Sanitize(l.Name) });
     }
 
     private static Dictionary<uint, ClassJobData> LoadClassJobs()
     {
         return ClassJobSheet.ToDictionary(
-            luminaClassJob => luminaClassJob.RowId,
-            luminaClassJob => new ClassJobData
+            l => l.RowId,
+            l => new ClassJobData
             {
-                Id = luminaClassJob.RowId,
-                Name = Utils.Sanitize(luminaClassJob.Name),
-                Code = Utils.Sanitize(luminaClassJob.Abbreviation),
+                Id = l.RowId,
+                Name = Utils.Sanitize(l.Name),
+                Code = Utils.Sanitize(l.Abbreviation),
             });
     }
 
     private static Dictionary<uint, RaceData> LoadRaces()
     {
         return RaceSheet.ToDictionary(
-            luminaRace => luminaRace.RowId,
-            luminaRace => new RaceData
+            l => l.RowId,
+            l => new RaceData
             {
-                Id = luminaRace.RowId,
-                MasculineName = Utils.Sanitize(luminaRace.Masculine),
-                FeminineName = Utils.Sanitize(luminaRace.Feminine),
+                Id = l.RowId,
+                MasculineName = Utils.Sanitize(l.Masculine),
+                FeminineName = Utils.Sanitize(l.Feminine),
             });
     }
 
     private static Dictionary<uint, TribeData> LoadTribes()
     {
         return TribeSheet.ToDictionary(
-            luminaTribe => luminaTribe.RowId,
-            luminaTribe => new TribeData
+            l => l.RowId,
+            l => new TribeData
             {
-                Id = luminaTribe.RowId,
-                MasculineName = Utils.Sanitize(luminaTribe.Masculine),
-                FeminineName = Utils.Sanitize(luminaTribe.Feminine),
+                Id = l.RowId,
+                MasculineName = Utils.Sanitize(l.Masculine),
+                FeminineName = Utils.Sanitize(l.Feminine),
             });
     }
 
     private static Dictionary<uint, UiColorData> LoadUiColors()
     {
         return UiColorSheet.ToDictionary(
-            uiColor => uiColor.RowId,
-            uiColor => new UiColorData { Id = uiColor.RowId, Foreground = uiColor.Dark, Glow = uiColor.Light });
+            u => u.RowId,
+            u => new UiColorData { Id = u.RowId, Foreground = u.Dark, Glow = u.Light });
     }
 
     private static Dictionary<uint, LocationData> LoadLocations()
     {
         return TerritoryTypeSheet.ToDictionary(
-            territoryTypeSheetItem => territoryTypeSheetItem.RowId,
-            territoryTypeSheetItem =>
+            t => t.RowId,
+            t =>
             {
-                var location = new LocationData { TerritoryId = territoryTypeSheetItem.RowId };
+                var location = new LocationData { TerritoryId = t.RowId };
                 location.TerritoryName = TerritoryTypeSheet.GetRowOrDefault(location.TerritoryId)?.PlaceName.Value.Name.ExtractText() ?? string.Empty;
                 var cfcFound = ContentFinderSheet.TryGetFirst(c => c.TerritoryType.RowId == location.TerritoryId, out var cfc);
-                if (cfcFound && cfc.RowId != 0)
+                if (cfcFound &&
+                    cfc.RowId != 0)
                 {
                     location.ContentId = cfc.RowId;
                     location.ContentName = Plugin.PluginInterface.Sanitizer.Sanitize(cfc.Name.ExtractText());

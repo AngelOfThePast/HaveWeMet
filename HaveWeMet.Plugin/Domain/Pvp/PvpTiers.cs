@@ -20,7 +20,8 @@ public readonly record struct PvpTier(int Tier, int Rank)
         return this.Tier switch
         {
             0 => UnrankedName,
-            > 0 when this.Tier < TierNames.Length && this.Rank == 0 => TierNames[this.Tier],
+            > 0 when this.Tier < TierNames.Length &&
+                     this.Rank == 0 => TierNames[this.Tier],
             > 0 when this.Tier < TierNames.Length => $"{TierNames[this.Tier]} {this.Rank}",
             _ => $"Tier {this.Tier} {this.Rank}",
         };
@@ -56,9 +57,10 @@ public static class PvpTiers
             SeenInEncounterId = encounter_id;
         }
 
-        foreach (var start in Enumerable.Range(0, PlayersPerTeam).Select(player => FirstPlayerIndex + (player * ValuesPerPlayer)))
+        foreach (var start in Enumerable.Range(0, PlayersPerTeam).Select(p => FirstPlayerIndex + (p * ValuesPerPlayer)))
         {
-            if (start + RankOffset >= values.Count || values[start + NameOffset].Text.Length == 0)
+            if (start + RankOffset >= values.Count ||
+                values[start + NameOffset].Text.Length == 0)
             {
                 continue;
             }
@@ -70,7 +72,8 @@ public static class PvpTiers
 
     public static bool ShowedRanks(int encounter_id)
     {
-        return encounter_id == SeenInEncounterId && Seen.Values.Any(tier => tier.Rank > 0);
+        return encounter_id == SeenInEncounterId &&
+               Seen.Values.Any(t => t.Rank > 0);
     }
 
     public static PvpTier? For(int encounter_id, PvpResultRow row)
@@ -80,7 +83,8 @@ public static class PvpTiers
 
     public static PvpTier? For(int encounter_id, string name, uint world_id)
     {
-        return encounter_id == SeenInEncounterId && Seen.TryGetValue(KeyOf(name, world_id), out var tier) ? tier : null;
+        return encounter_id == SeenInEncounterId &&
+               Seen.TryGetValue(KeyOf(name, world_id), out var tier) ? tier : null;
     }
 
     private static (string Name, uint WorldId) KeyOf(string name, uint world_id)

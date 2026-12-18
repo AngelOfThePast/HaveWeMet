@@ -33,7 +33,8 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
             return IsForDeepDungeon(territory_id);
         }
 
-        return (this.Category & SingleDutyCategories) != 0 && this.DutyTerritory() == territory_id;
+        return (this.Category & SingleDutyCategories) != 0 &&
+               this.DutyTerritory() == territory_id;
     }
 
     private static bool IsForDeepDungeon(uint territory_id)

@@ -37,7 +37,8 @@ public static class FateInteractions
 
     private static void OnConditionChange(ConditionFlag flag, bool is_on)
     {
-        if (is_on && IsInteracting(flag))
+        if (is_on &&
+            IsInteracting(flag))
         {
             SafeAction.Run(Note, "Failed to note an interaction at a FATE.");
         }
@@ -56,12 +57,15 @@ public static class FateInteractions
 
     private static bool IsCastingOnTarget()
     {
-        return Plugin.ObjectCollection.LocalPlayer is { IsCasting: true } you && you.CastTargetObjectId == Plugin.TargetManager.Target?.GameObjectId;
+        return Plugin.ObjectCollection.LocalPlayer is { IsCasting: true } you &&
+               you.CastTargetObjectId == Plugin.TargetManager.Target?.GameObjectId;
     }
 
     private static void Note()
     {
-        if (Plugin.TargetManager.Target is not { } target || !CanJoinWith(target) || !IsInReach(target))
+        if (Plugin.TargetManager.Target is not { } target ||
+            !CanJoinWith(target) ||
+            !IsInReach(target))
         {
             return;
         }
@@ -71,12 +75,15 @@ public static class FateInteractions
 
     private static bool CanJoinWith(IGameObject target)
     {
-        return target.ObjectKind == ObjectKind.EventObj || (target.ObjectKind == ObjectKind.EventNpc && FateIdOf(target) != 0);
+        return target.ObjectKind == ObjectKind.EventObj ||
+               (target.ObjectKind == ObjectKind.EventNpc &&
+                FateIdOf(target) != 0);
     }
 
     private static bool IsInReach(IGameObject target)
     {
-        return Plugin.ObjectCollection.LocalPlayer is { } you && Vector3.Distance(you.Position, target.Position) <= InteractionReach + target.HitboxRadius;
+        return Plugin.ObjectCollection.LocalPlayer is { } you &&
+               Vector3.Distance(you.Position, target.Position) <= InteractionReach + target.HitboxRadius;
     }
 
     private static unsafe uint FateIdOf(IGameObject target)

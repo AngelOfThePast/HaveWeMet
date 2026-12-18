@@ -68,14 +68,14 @@ public static class FieldOpRaids
 
     public static string Name(uint raid_id)
     {
-        return All.FirstOrDefault(raid => raid.Id == raid_id).Name ?? raid_id.ToString();
+        return All.FirstOrDefault(r => r.Id == raid_id).Name ?? raid_id.ToString();
     }
 
     private static List<Raid> LoadRaids()
     {
         return Plugin.DataManager.GetExcelSheet<DynamicEvent>()
-            .Where(dynamicEvent => dynamicEvent.EventType.RowId == RaidEventType)
-            .Select(dynamicEvent => new Raid(dynamicEvent.RowId, dynamicEvent.Name.ExtractText()))
+            .Where(d => d.EventType.RowId == RaidEventType)
+            .Select(d => new Raid(d.RowId, d.Name.ExtractText()))
             .Prepend(new Raid(BaldesionArsenalId, BaldesionArsenalName))
             .ToList();
     }

@@ -26,12 +26,15 @@ public sealed record FarmParty(IReadOnlyList<FarmRun> Runs, bool IsFromPartyFind
 
     public uint TerritoryId => this.Latest.TerritoryId;
 
-    public int Clears => this.Runs.Count(run => run.Cleared);
+    public int Clears => this.Runs.Count(r => r.Cleared);
 
-    public bool IsFocused => !this.IsFromPartyFinder && !this.IsUnrealPair;
+    public bool IsFocused => !this.IsFromPartyFinder &&
+                             !this.IsUnrealPair;
 
     private bool IsUnrealPair =>
-        this.Runs.Count == UnrealPairSize && this.Clears == UnrealPairSize && DutyCategories.Of(this.TerritoryId) == HaveWeMet.DutyCategory.UnrealTrial;
+        this.Runs.Count == UnrealPairSize &&
+        this.Clears == UnrealPairSize &&
+        DutyCategories.Of(this.TerritoryId) == HaveWeMet.DutyCategory.UnrealTrial;
 
     public string Name => this.IsFocused ? FocusedName : this.IsUnrealPair ? UnrealPairName : FarmName;
 
@@ -41,7 +44,7 @@ public sealed record FarmParty(IReadOnlyList<FarmRun> Runs, bool IsFromPartyFind
 
     public bool Contains(int encounter_id)
     {
-        return this.Runs.Any(run => run.EncounterId == encounter_id);
+        return this.Runs.Any(r => r.EncounterId == encounter_id);
     }
 
     public string NameWithCount(int run_count)

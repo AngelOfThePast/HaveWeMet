@@ -28,7 +28,7 @@ public static partial class EmoteSentence
 
     public static float Width(Interaction row, Player player, Player? target)
     {
-        return PartsOf(row, player, target).Sum(part => DefaultTagLabel.TextWidth(part.Text));
+        return PartsOf(row, player, target).Sum(p => DefaultTagLabel.TextWidth(p.Text));
     }
 
     public static void Draw(Interaction row, Player player, Player? target)
@@ -80,7 +80,7 @@ public static partial class EmoteSentence
         var parts = new List<SentencePart>();
         var remaining = named.ToList();
         var position = 0;
-        while (remaining.Where(player => sentence.IndexOf(player.Name, position, StringComparison.Ordinal) >= 0).MinBy(player => sentence.IndexOf(player.Name, position, StringComparison.Ordinal)) is { } next)
+        while (remaining.Where(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal) >= 0).MinBy(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal)) is { } next)
         {
             var nameStart = sentence.IndexOf(next.Name, position, StringComparison.Ordinal);
             if (nameStart > position)
@@ -127,7 +127,8 @@ public static partial class EmoteSentence
             var (source, target) = use.IsFromYou ? (YouMarker, use.PlayerName) : (use.PlayerName, use.TargetName ?? YouMarker);
             SeStringParameter[] parameters = [YouMarker, source, target, .. Enumerable.Repeat<SeStringParameter>(0u, ParameterCount - NamesCount)];
             var text = Plugin.SeStringEvaluator.EvaluateMacroString(WithLocalParameters(message.Value.Text.ToMacroString()), parameters).ExtractText();
-            return text.Length > 0 && named.All(player => text.Contains(player.Name)) ? text : null;
+            return text.Length > 0 &&
+                   named.All(p => text.Contains(p.Name)) ? text : null;
         }
         catch (Exception ex)
         {

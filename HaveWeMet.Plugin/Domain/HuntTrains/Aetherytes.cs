@@ -41,17 +41,20 @@ public static class Aetherytes
 
     public static string NearestGateName(uint territory_id, float x, float z)
     {
-        return Nearest(territory_id, IsGate, x, z) is { } marker && !IsGatekeeper(marker.Marker) ? MapName(marker.Marker.DataKey.RowId) : GatekeeperName;
+        return Nearest(territory_id, IsGate, x, z) is { } marker &&
+               !IsGatekeeper(marker.Marker) ? MapName(marker.Marker.DataKey.RowId) : GatekeeperName;
     }
 
     public static Vector2? WayOut(uint territory_id, Vector2 landing)
     {
-        return Nearest(territory_id, IsAetheryte, landing.X, landing.Y) is { } marker && WaysOut.TryGetValue(marker.Marker.DataKey.RowId, out var wayOut) ? wayOut : null;
+        return Nearest(territory_id, IsAetheryte, landing.X, landing.Y) is { } marker &&
+               WaysOut.TryGetValue(marker.Marker.DataKey.RowId, out var wayOut) ? wayOut : null;
     }
 
     public static bool IsAtGate(uint territory_id, float x, float z)
     {
-        return Nearest(territory_id, IsGate, x, z) is { } marker && marker.Distance <= GateReach;
+        return Nearest(territory_id, IsGate, x, z) is { } marker &&
+               marker.Distance <= GateReach;
     }
 
     private static bool IsAetheryte(MapMarker marker)
@@ -61,18 +64,21 @@ public static class Aetherytes
 
     private static bool IsGate(MapMarker marker)
     {
-        return marker.DataType == MapLinkMarkerType || IsGatekeeper(marker);
+        return marker.DataType == MapLinkMarkerType ||
+               IsGatekeeper(marker);
     }
 
     private static bool IsGatekeeper(MapMarker marker)
     {
-        return marker.DataType == 0 && marker.Icon == GatekeeperIconId;
+        return marker.DataType == 0 &&
+               marker.Icon == GatekeeperIconId;
     }
 
     public static Vector2? GateTo(uint territory_id, uint next_territory_id, Vector2 from)
     {
         var nextMapId = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(next_territory_id)?.Map.RowId;
-        return Nearest(territory_id, marker => marker.DataType == MapLinkMarkerType && marker.DataKey.RowId == nextMapId, from.X, from.Y)?.Spot;
+        return Nearest(territory_id, marker => marker.DataType == MapLinkMarkerType &&
+                                               marker.DataKey.RowId == nextMapId, from.X, from.Y)?.Spot;
     }
 
     private static (MapMarker Marker, Vector2 Spot, float Distance)? Nearest(uint territory_id, Func<MapMarker, bool> is_wanted, float x, float z)
@@ -86,9 +92,9 @@ public static class Aetherytes
         var from = new Vector2(x, z);
         return markers
             .Where(is_wanted)
-            .Select(marker => (Marker: marker, Spot: SpotOf(marker, map)))
-            .Select(entry => ((MapMarker Marker, Vector2 Spot, float Distance)?)(entry.Marker, entry.Spot, Vector2.Distance(from, entry.Spot)))
-            .OrderBy(entry => entry!.Value.Distance)
+            .Select(m => (Marker: m, Spot: SpotOf(m, map)))
+            .Select(e => ((MapMarker Marker, Vector2 Spot, float Distance)?)(e.Marker, e.Spot, Vector2.Distance(from, e.Spot)))
+            .OrderBy(e => e!.Value.Distance)
             .FirstOrDefault();
     }
 

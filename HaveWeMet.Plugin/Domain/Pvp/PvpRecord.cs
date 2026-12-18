@@ -59,7 +59,8 @@ public static class PvpRecord
 
     public static PvpResult? Parse(string addon_name, IReadOnlyList<AddonValue> values)
     {
-        if (values.Count <= RowsEnd + FrontlineScoresAfterRows + FrontlineTeams || values[PlayerCountIndex].Number == 0)
+        if (values.Count <= RowsEnd + FrontlineScoresAfterRows + FrontlineTeams ||
+            values[PlayerCountIndex].Number == 0)
         {
             return null;
         }
@@ -79,8 +80,8 @@ public static class PvpRecord
             ? ReadShatterRows(values)
             : ReadRows(values, start => Number(values, start + OccupationsOffset), splits_damage: false);
         var teams = Enumerable.Range(0, FrontlineTeams).ToList();
-        var winner = teams.First(team => values[RowsEnd + TeamResultsAfterRows + team].Number == WinningPlace) + FirstTeam;
-        var scores = teams.ToDictionary(team => team + FirstTeam, team => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + team].Text));
+        var winner = teams.First(t => values[RowsEnd + TeamResultsAfterRows + t].Number == WinningPlace) + FirstTeam;
+        var scores = teams.ToDictionary(t => t + FirstTeam, t => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + t].Text));
         return new PvpResult(PvpMode.Frontline, winner, scores, rows);
     }
 
@@ -88,8 +89,8 @@ public static class PvpRecord
     {
         var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text), splits_damage: false);
         var scores = Enumerable.Range(0, CrystallineConflictTeams)
-            .ToDictionary(team => team + FirstTeam, team => Progress(values[RowsEnd + TeamResultsAfterRows + team].Text));
-        var winner = scores.MaxBy(score => score.Value).Key;
+            .ToDictionary(t => t + FirstTeam, t => Progress(values[RowsEnd + TeamResultsAfterRows + t].Text));
+        var winner = scores.MaxBy(s => s.Value).Key;
         return new PvpResult(PvpMode.CrystallineConflict, winner, scores, rows);
     }
 
@@ -97,7 +98,7 @@ public static class PvpRecord
     {
         var header = values[ResultHeaderIndex].Text;
         var winners = Enumerable.Range(0, RivalWingsTeams)
-            .Where(team => header.StartsWith(values[RowsEnd + RivalWingsTeamNamesAfterRows + team].Text, StringComparison.Ordinal))
+            .Where(t => header.StartsWith(values[RowsEnd + RivalWingsTeamNamesAfterRows + t].Text, StringComparison.Ordinal))
             .ToList();
         var winner = winners is [var team] ? team + FirstTeam : PvpStats.NoWinner;
         var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splits_damage: true);
@@ -112,10 +113,10 @@ public static class PvpRecord
     private static List<PvpResultRow> ReadShatterRows(IReadOnlyList<AddonValue> values)
     {
         return ReadRows(values, _ => 0, splits_damage: false)
-            .Select((row, index) => row with
+            .Select((r, i) => r with
             {
-                DamageDealt = Number(values, FirstPlayerIndex + (index * ValuesPerPlayer) + ShatterDamageToPcsOffset),
-                DamageToOther = Number(values, FirstPlayerIndex + (index * ValuesPerPlayer) + ShatterDamageToOtherOffset),
+                DamageDealt = Number(values, FirstPlayerIndex + (i * ValuesPerPlayer) + ShatterDamageToPcsOffset),
+                DamageToOther = Number(values, FirstPlayerIndex + (i * ValuesPerPlayer) + ShatterDamageToOtherOffset),
             })
             .ToList();
     }
@@ -123,7 +124,7 @@ public static class PvpRecord
     private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective, bool splits_damage)
     {
         return Enumerable.Range(0, (int)values[PlayerCountIndex].Number)
-            .Select(row => ReadRow(values, FirstPlayerIndex + (row * ValuesPerPlayer), objective, splits_damage))
+            .Select(r => ReadRow(values, FirstPlayerIndex + (r * ValuesPerPlayer), objective, splits_damage))
             .ToList();
     }
 
@@ -152,14 +153,16 @@ public static class PvpRecord
 
     private static int Seconds(string text)
     {
-        return text.Split(TimeSeparator) is [var minutes, var seconds] && int.TryParse(minutes, out var wholeMinutes) && int.TryParse(seconds, out var wholeSeconds)
+        return text.Split(TimeSeparator) is [var minutes, var seconds] &&
+               int.TryParse(minutes, out var wholeMinutes) &&
+               int.TryParse(seconds, out var wholeSeconds)
             ? (wholeMinutes * SecondsPerMinute) + wholeSeconds
             : 0;
     }
 
     public static string WithoutGlyphs(string text)
     {
-        return new string(text.Where(character => character is < FirstGlyph or > LastGlyph).ToArray()).Trim();
+        return new string(text.Where(c => c is < FirstGlyph or > LastGlyph).ToArray()).Trim();
     }
 
     #endregion

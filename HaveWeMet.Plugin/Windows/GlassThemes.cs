@@ -12,7 +12,7 @@ public static class GlassThemes
     private const char NameSeparator = '-';
     public static readonly string[] Families = Look.BuiltInNames
         .ToArray()
-        .Where(name => !name.EndsWith(LightSuffix, StringComparison.Ordinal))
+        .Where(n => !n.EndsWith(LightSuffix, StringComparison.Ordinal))
         .ToArray();
     public static readonly string[] FamilyLabels = Families.Select(ToLabel).ToArray();
 
@@ -32,7 +32,7 @@ public static class GlassThemes
 
     private static string ToLabel(string family)
     {
-        return string.Join(' ', family.Split(NameSeparator).Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+        return string.Join(' ', family.Split(NameSeparator).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
     }
 
     #endregion

@@ -65,12 +65,13 @@ public static class HuntMarks
             return MarksByBaseId;
         }
 
-        var rows = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(mark => mark.RowId).ToList();
+        var rows = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(m => m.RowId).ToList();
         RanksByMarkId = Classify(rows);
         MarksByBaseId = rows
-            .Where(mark => mark.BNpcBase.RowId != 0 && RanksByMarkId.ContainsKey(mark.RowId))
-            .GroupBy(mark => mark.BNpcBase.RowId)
-            .ToDictionary(group => group.Key, group => new HuntMarkInfo(group.First().RowId, RanksByMarkId[group.First().RowId]));
+            .Where(m => m.BNpcBase.RowId != 0 &&
+                        RanksByMarkId.ContainsKey(m.RowId))
+            .GroupBy(m => m.BNpcBase.RowId)
+            .ToDictionary(g => g.Key, g => new HuntMarkInfo(g.First().RowId, RanksByMarkId[g.First().RowId]));
         return MarksByBaseId;
     }
 
@@ -96,7 +97,8 @@ public static class HuntMarks
     private static bool MarkMinionsBefore(List<NotoriousMonster> rows, int ss_index, Dictionary<uint, HuntRank> ranks)
     {
         var hasMinions = false;
-        for (var index = ss_index - 1; index >= 0 && rows[index].Rank == SheetB; index--)
+        for (var index = ss_index - 1; index >= 0 &&
+                                       rows[index].Rank == SheetB; index--)
         {
             ranks[rows[index].RowId] = HuntRank.Minion;
             hasMinions = true;

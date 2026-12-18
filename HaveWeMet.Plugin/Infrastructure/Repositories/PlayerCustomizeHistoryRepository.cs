@@ -80,13 +80,13 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
                 INSERT INTO player_customize_histories (player_id, customize, is_migrated, created, updated)
                 VALUES (@player_id, @customize, @is_migrated, @created, @updated)";
 
-            var playerCustomizeHistoryDTOs = player_customize_histories.Select(history => new PlayerCustomizeHistoryDTO
+            var playerCustomizeHistoryDTOs = player_customize_histories.Select(h => new PlayerCustomizeHistoryDTO
             {
-                player_id = history.PlayerId,
-                customize = history.Customize,
-                is_migrated = history.IsMigrated,
-                created = history.Created,
-                updated = history.Updated,
+                player_id = h.PlayerId,
+                customize = h.Customize,
+                is_migrated = h.IsMigrated,
+                created = h.Created,
+                updated = h.Updated,
             }).ToList();
 
             this.Connection.Execute(sql, playerCustomizeHistoryDTOs, transaction);
@@ -108,7 +108,7 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         {
             const string sql = "SELECT * FROM player_customize_histories WHERE player_id = @player_id";
             var playerCustomizeHistories = this.Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = player_id });
-            return playerCustomizeHistories.Select(history => this.Mapper.Map<PlayerCustomizeHistory>(history)).ToList();
+            return playerCustomizeHistories.Select(h => this.Mapper.Map<PlayerCustomizeHistory>(h)).ToList();
         }
         catch (Exception ex)
         {

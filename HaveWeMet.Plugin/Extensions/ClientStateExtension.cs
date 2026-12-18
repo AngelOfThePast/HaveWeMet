@@ -16,7 +16,8 @@ public static class ClientStateExtension
     /// <returns>Indicator if player character is valid.</returns>
     public static LocalPlayerData? GetLocalPlayer(this IClientState value)
     {
-        if (!Plugin.PlayerState.IsLoaded || Plugin.ObjectTable.LocalPlayer == null)
+        if (!Plugin.PlayerState.IsLoaded ||
+            Plugin.ObjectTable.LocalPlayer == null)
         {
             return null;
         }

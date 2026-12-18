@@ -44,12 +44,15 @@ public class Combined : HaveWeMetView, IViewWithPanel
         var sizeApplied = this.UpdateWindowSizes();
         var isAnimating = this.UpdateCollapseAnimation();
         var headerActed = this.DrawHeader();
-        if (headerActed || (this.IsMinimized && !isAnimating))
+        if (headerActed ||
+            (this.IsMinimized &&
+             !isAnimating))
         {
             return;
         }
 
-        if (!sizeApplied && !isAnimating)
+        if (!sizeApplied &&
+            !isAnimating)
         {
             this.CheckResize();
         }
@@ -120,7 +123,8 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
     private void CheckResize()
     {
-        if (ImGui.GetWindowSize() != this.LastSize || this.IsPendingSizeUpdate)
+        if (ImGui.GetWindowSize() != this.LastSize ||
+            this.IsPendingSizeUpdate)
         {
             this.LastSize = ImGui.GetWindowSize();
             this.Config.MainWindowWidth = this.LastSize.X / ImGuiHelpers.GlobalScale;
@@ -180,7 +184,8 @@ public class Combined : HaveWeMetView, IViewWithPanel
         }
 
         this.IsPendingSizeUpdate = false;
-        if (this.IsMinimized || this.CollapseProgress > 0f)
+        if (this.IsMinimized ||
+            this.CollapseProgress > 0f)
         {
             return false;
         }

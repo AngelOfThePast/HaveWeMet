@@ -65,15 +65,16 @@ public static class DefaultTagLabel
 
     public static void Classes(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
     {
-        var pills = job_pairs.Select(pair => (Action)(() => JobPairPill(pair)))
-            .Concat(UnpairedJobs(job_ids, job_pairs).Select(jobId => (Action)(() => Job(jobId))))
+        var pills = job_pairs.Select(p => (Action)(() => JobPairPill(p)))
+            .Concat(UnpairedJobs(job_ids, job_pairs).Select(j => (Action)(() => Job(j))))
             .ToList();
         var startX = ImGui.GetCursorPosX();
         var firstTop = ImGui.GetCursorPosY();
         for (var index = 0; index < pills.Count; index++)
         {
             var top = firstTop + (RowsHeight(index / ClassPillsPerRow + 1) - RowHeight);
-            if (index % ClassPillsPerRow == 0 && index > 0)
+            if (index % ClassPillsPerRow == 0 &&
+                index > 0)
             {
                 ImGui.SetCursorPos(new Vector2(startX, top));
             }
@@ -89,18 +90,20 @@ public static class DefaultTagLabel
 
     private static IEnumerable<uint> UnpairedJobs(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
     {
-        return job_ids.Where(jobId => job_pairs.All(pair => pair.JobId != jobId));
+        return job_ids.Where(j => job_pairs.All(p => p.JobId != j));
     }
 
     private static void JobPairPill(JobPair pair)
     {
         var jobTag = VisibleTag(TagType.Job, pair.JobId);
         var phantomTag = VisibleTag(TagType.PhantomJob, pair.PhantomJobId);
-        if (jobTag != null && phantomTag != null)
+        if (jobTag != null &&
+            phantomTag != null)
         {
             TagPill.DrawPair(jobTag, phantomTag);
         }
-        else if (jobTag == null && phantomTag != null)
+        else if (jobTag == null &&
+                 phantomTag != null)
         {
             Draw(phantomTag, PhantomJobs.Code(pair.PhantomJobId));
         }
@@ -214,7 +217,8 @@ public static class DefaultTagLabel
 
     private static Tag? InClassColor(Tag? tag, uint job_id)
     {
-        if (tag is not { GameId: (uint)EncounterMarker.StarPlayer } || ServiceContext.TagService.GetDefaultTag(TagType.Job, job_id) is not { } jobTag)
+        if (tag is not { GameId: (uint)EncounterMarker.StarPlayer } ||
+            ServiceContext.TagService.GetDefaultTag(TagType.Job, job_id) is not { } jobTag)
         {
             return tag;
         }
@@ -231,7 +235,7 @@ public static class DefaultTagLabel
 
     private static IEnumerable<Tag> VisibleMarkers(IReadOnlyList<uint> marker_ids)
     {
-        return marker_ids.Select(markerId => VisibleTag(TagType.Marker, markerId)).OfType<Tag>();
+        return marker_ids.Select(m => VisibleTag(TagType.Marker, m)).OfType<Tag>();
     }
 
     public static void Default(TagType type, uint game_id, string fallback_name)

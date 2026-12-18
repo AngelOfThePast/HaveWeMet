@@ -167,7 +167,8 @@ public static partial class Helper
         }
 
         Gw.TooltipFor(isHovered, tooltip);
-        return clicked && enabled;
+        return clicked &&
+               enabled;
     }
 
     public static SettingRowScope BeginSettingRow(string title, string id, string? help = null)
@@ -221,7 +222,8 @@ public static partial class Helper
         }
 
         var rowMax = new Vector2(row_min.X + row_width, ImGui.GetCursorScreenPos().Y);
-        Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(row_min, rowMax), help);
+        Gw.TooltipFor(ImGui.IsWindowHovered() &&
+                      ImGui.IsMouseHoveringRect(row_min, rowMax), help);
     }
 
     public static string VisibleText(string label)
@@ -422,7 +424,8 @@ public static partial class Helper
     private static bool GlassCombo(string label, ref int selected, string[] labels, int combo_width, bool inline = false, string? help = null)
     {
         var visibleText = VisibleText(label);
-        var asRow = visibleText.Length > 0 && !inline;
+        var asRow = visibleText.Length > 0 &&
+                    !inline;
         var width = ResolveComboWidth(labels, combo_width, asRow ? visibleText : null);
 
         ImGui.PushID(label);
@@ -463,9 +466,9 @@ public static partial class Helper
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         var summary = CheckComboSummary(options, selected_ids, empty_text);
-        var widthTexts = options.Select(option => option.Name).Append(summary).ToArray();
+        var widthTexts = options.Select(o => o.Name).Append(summary).ToArray();
 
-        var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, title) + ComboRowExtraWidth(options.Any(option => TagIcon.Has(option.Icon.Type)), options.Count);
+        var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, title) + ComboRowExtraWidth(options.Any(o => TagIcon.Has(o.Icon.Type)), options.Count);
 
         ImGui.PushID(title);
         Gw.BeginRow(title, default, $"##{title}_CheckCombo");
@@ -580,7 +583,7 @@ public static partial class Helper
 
     private static string CheckComboSummary(IReadOnlyList<CheckOption> options, ICollection<int> selected_ids, string empty_text)
     {
-        var selectedNames = options.Where(option => selected_ids.Contains(option.Id)).Select(option => option.Name).ToList();
+        var selectedNames = options.Where(o => selected_ids.Contains(o.Id)).Select(o => o.Name).ToList();
         if (selectedNames.Count == 0)
         {
             return empty_text;
@@ -683,13 +686,13 @@ public static partial class Helper
         var shownColors = new List<Vector4>();
         var chosen = false;
         var sortedColors = Sheets.UiColor
-                                 .OrderBy(pair => Utils.ColorToHue(Sheets.GetUiColorAsVector4(pair.Value.Id)))
+                                 .OrderBy(p => Utils.ColorToHue(Sheets.GetUiColorAsVector4(p.Value.Id)))
                                  .ToList();
 
         foreach (var uiColorPair in sortedColors)
         {
             var buttonColor = Sheets.GetUiColorAsVector4(uiColorPair.Value.Id);
-            if (shownColors.Any(existing => Utils.AreColorsSimilar(existing, buttonColor)))
+            if (shownColors.Any(e => Utils.AreColorsSimilar(e, buttonColor)))
             {
                 continue;
             }
@@ -707,7 +710,8 @@ public static partial class Helper
             }
 
             shownCount++;
-            if (shownCount == itemsPerRow && right_padding > 0f)
+            if (shownCount == itemsPerRow &&
+                right_padding > 0f)
             {
                 ImGui.SameLine(0f, 0f);
                 ImGui.Dummy(new Vector2(right_padding, 1f));
@@ -734,7 +738,8 @@ public static partial class Helper
 
     private static Vector2 FitInSquare(Vector2 texture_size, float side)
     {
-        if (texture_size.X <= 0 || texture_size.Y <= 0)
+        if (texture_size.X <= 0 ||
+            texture_size.Y <= 0)
         {
             return new Vector2(side, side);
         }
@@ -745,7 +750,9 @@ public static partial class Helper
 
     public static bool EnterPressedOnLastItem()
     {
-        return ImGui.IsItemDeactivated() && (ImGui.IsKeyPressed(ImGuiKey.Enter) || ImGui.IsKeyPressed(ImGuiKey.KeypadEnter));
+        return ImGui.IsItemDeactivated() &&
+               (ImGui.IsKeyPressed(ImGuiKey.Enter) ||
+                ImGui.IsKeyPressed(ImGuiKey.KeypadEnter));
     }
 
     public static bool CardMenuItem(string label, FontAwesomeIcon icon)
@@ -956,7 +963,7 @@ public class FilterComboBox
     {
         this.FilteredItems = string.IsNullOrEmpty(this.Filter)
             ? this.Items.ToList()
-            : this.Items.Where(item => item.Contains(this.Filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            : this.Items.Where(i => i.Contains(this.Filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
 
         if (!this.FilteredItems.Contains(this.SelectedItem))
         {
@@ -1000,7 +1007,8 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
         {
             while (this.Clipper.Step()) // Supposedly this calls End()
             {
-                if (this.Clipper.ItemsHeight > 0 && this.FirstRow < 0)
+                if (this.Clipper.ItemsHeight > 0 &&
+                    this.FirstRow < 0)
                 {
                     this.FirstRow = (int)(ImGui.GetScrollY() / this.Clipper.ItemsHeight);
                 }
@@ -1018,7 +1026,9 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
     {
         get
         {
-            var cols = (this.ItemRemainder == 0 || this.CurrentRows != this.DisplayEnd || this.CurrentRow != this.DisplayEnd - 1) ? this.CurrentColumns : this.ItemRemainder;
+            var cols = (this.ItemRemainder == 0 ||
+                        this.CurrentRows != this.DisplayEnd ||
+                        this.CurrentRow != this.DisplayEnd - 1) ? this.CurrentColumns : this.ItemRemainder;
             for (var j = 0; j < cols; j++)
             {
                 yield return j;

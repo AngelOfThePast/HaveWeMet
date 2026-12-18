@@ -27,7 +27,10 @@ public static class MenuItemClickedArgsExtension
         var worldId = menuTargetDefault.TargetHomeWorld.RowId;
         var contentId = menuTargetDefault.TargetContentId;
         var objectId = menuTargetDefault.TargetObjectId;
-        if (playerName.IsValidCharacterName() && Sheets.IsValidWorld(worldId) && contentId != 0 && objectId != 0)
+        if (playerName.IsValidCharacterName() &&
+            Sheets.IsValidWorld(worldId) &&
+            contentId != 0 &&
+            objectId != 0)
         {
             return new PlayerData
             {

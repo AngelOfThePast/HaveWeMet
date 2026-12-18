@@ -224,7 +224,8 @@ public class PlayerConfigRepository : BaseRepository
         var uniqueCategoryIds = new HashSet<int?>();
         foreach (var config in player_configs)
         {
-            if (config.CategoryId.HasValue && !uniqueCategoryIds.Add(config.CategoryId.Value))
+            if (config.CategoryId.HasValue &&
+                !uniqueCategoryIds.Add(config.CategoryId.Value))
             {
                 Plugin.PluginLog.Error($"Duplicate CategoryId: {config.CategoryId.Value}");
                 return false;
@@ -282,7 +283,7 @@ public class PlayerConfigRepository : BaseRepository
                     @category_id
                 )";
 
-            var playerConfigDTOs = player_configs.Select(config => this.Mapper.Map<PlayerConfigDTO>(config)).ToList();
+            var playerConfigDTOs = player_configs.Select(c => this.Mapper.Map<PlayerConfigDTO>(c)).ToList();
             foreach (var configDTO in playerConfigDTOs)
             {
                 SetCreateTimestamp(configDTO);

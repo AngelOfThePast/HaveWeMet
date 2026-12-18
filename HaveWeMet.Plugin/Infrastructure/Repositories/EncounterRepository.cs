@@ -195,7 +195,7 @@ public class EncounterRepository : BaseRepository
         try
         {
             return this.Connection.Query<(int Id, int Rating)>("SELECT id, rating FROM encounters WHERE rating IS NOT NULL")
-                .ToDictionary(row => row.Id, row => (EncounterRating)row.Rating);
+                .ToDictionary(r => r.Id, r => (EncounterRating)r.Rating);
         }
         catch (Exception ex)
         {
@@ -223,7 +223,7 @@ public class EncounterRepository : BaseRepository
         try
         {
             return this.Connection.Query<(int PlayerId, int EncounterId)>("SELECT id, pinned_encounter_id FROM players WHERE pinned_encounter_id IS NOT NULL")
-                .ToDictionary(row => row.PlayerId, row => row.EncounterId);
+                .ToDictionary(r => r.PlayerId, r => r.EncounterId);
         }
         catch (Exception ex)
         {
@@ -263,7 +263,7 @@ public class EncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT longest_pull_number AS Number, longest_pull_ms AS Milliseconds, longest_pull_boss AS BossNameId, longest_pull_hp AS HpTenths FROM encounters WHERE id = @id AND longest_pull_ms IS NOT NULL";
-            return this.Connection.Query<PullRow>(sql, new { id }).Select(row => new LongestPull(row.Number, row.Milliseconds, (uint)row.BossNameId, row.HpTenths)).FirstOrDefault();
+            return this.Connection.Query<PullRow>(sql, new { id }).Select(r => new LongestPull(r.Number, r.Milliseconds, (uint)r.BossNameId, r.HpTenths)).FirstOrDefault();
         }
         catch (Exception ex)
         {

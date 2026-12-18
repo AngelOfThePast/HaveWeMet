@@ -17,7 +17,8 @@ public static class FormatHelper
         ];
 
         var order = 0;
-        while (value >= 1024 && order < sizes.Length - 1)
+        while (value >= 1024 &&
+               order < sizes.Length - 1)
         {
             order++;
             value /= 1024;

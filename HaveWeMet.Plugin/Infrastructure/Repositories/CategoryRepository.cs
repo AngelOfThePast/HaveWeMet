@@ -26,7 +26,7 @@ public class CategoryRepository : BaseRepository
         {
             const string sql = "SELECT * FROM categories";
             var categoryDTOs = this.Connection.Query<CategoryDTO>(sql).ToList();
-            return categoryDTOs.Select(dto => this.Mapper.Map<Category>(dto)).ToList();
+            return categoryDTOs.Select(d => this.Mapper.Map<Category>(d)).ToList();
         }
         catch (Exception ex)
         {

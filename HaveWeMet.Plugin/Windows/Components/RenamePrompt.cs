@@ -56,7 +56,8 @@ public class RenamePrompt(string popup_id, string heading, int max_length)
         var submitted = Helper.EnterPressedOnLastItem();
         ImGui.Separator();
 
-        var save = GlassControls.Button(SaveLabel) || submitted;
+        var save = GlassControls.Button(SaveLabel) ||
+                   submitted;
         ImGui.SameLine();
         var cancel = GlassControls.Button(CancelLabel);
 
@@ -65,7 +66,8 @@ public class RenamePrompt(string popup_id, string heading, int max_length)
             this.Save();
         }
 
-        if (save || cancel)
+        if (save ||
+            cancel)
         {
             ImGui.CloseCurrentPopup();
         }

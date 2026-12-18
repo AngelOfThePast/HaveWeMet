@@ -80,12 +80,16 @@ public class PlayerListComponent : ViewComponent
     #region Properties
 
     private bool IsListingAllGroups =>
-        this.Config.PlayerListFilter == PlayerListFilter.PlayersByCategory && this.Config.FilterCategoryId == PlayerCacheService.AllFilterId;
+        this.Config.PlayerListFilter == PlayerListFilter.PlayersByCategory &&
+        this.Config.FilterCategoryId == PlayerCacheService.AllFilterId;
 
     private bool IsAlphabetical =>
-        !this.IsListingAllGroups && this.Config.PlayerSortOrder == PlayerSortOrder.Alphabetical && this.Config.PlayerListFilter is not (PlayerListFilter.RecentPlayers or PlayerListFilter.MostSeenPlayers);
+        !this.IsListingAllGroups &&
+        this.Config.PlayerSortOrder == PlayerSortOrder.Alphabetical &&
+        this.Config.PlayerListFilter is not (PlayerListFilter.RecentPlayers or PlayerListFilter.MostSeenPlayers);
 
-    private static bool ShowsHideToggle => PlayerListHiding.IsConfigured && PlayerListHiding.AppliesToList;
+    private static bool ShowsHideToggle => PlayerListHiding.IsConfigured &&
+                                           PlayerListHiding.AppliesToList;
 
     private float HideToggleReserve => this.MeasuredHideToggleWidth + ImGui.GetStyle().ItemSpacing.X;
 
@@ -171,7 +175,9 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        if (this.PendingFilterUpdate || (this.IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime))
+        if (this.PendingFilterUpdate ||
+            (this.IsSearchDirty &&
+             DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime))
         {
             this.PendingFilterUpdate = false;
             this.IsSearchDirty = false;
@@ -196,7 +202,7 @@ public class PlayerListComponent : ViewComponent
 
     private string? LettersOnPage(int page_start, int page_end)
     {
-        return LetterRange.Of(this.Presenter.GetPlayers(page_start, page_end).Select(player => player.Name).ToList());
+        return LetterRange.Of(this.Presenter.GetPlayers(page_start, page_end).Select(p => p.Name).ToList());
     }
 
     private void DrawPlayerRows(int page_start, int players_count)
@@ -207,7 +213,8 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        var showsSeparator = this.Config.ShowCategorySeparator && this.IsListingAllGroups;
+        var showsSeparator = this.Config.ShowCategorySeparator &&
+                             this.IsListingAllGroups;
         using var clipper = new ListClipper(players_count);
         while (clipper.Step())
         {
@@ -223,7 +230,9 @@ public class PlayerListComponent : ViewComponent
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
                 if (player != null)
                 {
-                    if (showsSeparator && i > 0 && player.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
+                    if (showsSeparator &&
+                        i > 0 &&
+                        player.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
                     {
                         DrawCategorySeparator();
                     }
@@ -250,7 +259,8 @@ public class PlayerListComponent : ViewComponent
 
     private void TakePendingScrollTarget()
     {
-        if (!this.Pager.HasPendingScroll && this.Presenter.ConsumeScrollTargetIndex() is { } target)
+        if (!this.Pager.HasPendingScroll &&
+            this.Presenter.ConsumeScrollTargetIndex() is { } target)
         {
             this.Pager.GoToItem(target, this.Config.PlayerListPageSize);
         }
@@ -265,7 +275,8 @@ public class PlayerListComponent : ViewComponent
     private void SelectMode(MainListMode mode)
     {
         var isSameMode = this.Config.MainListMode == mode;
-        if (isSameMode && this.Config.PanelType != PanelType.Settings)
+        if (isSameMode &&
+            this.Config.PanelType != PanelType.Settings)
         {
             return;
         }
@@ -310,15 +321,17 @@ public class PlayerListComponent : ViewComponent
             this.OnPlayerFilterSelect(PlayerListFilter.AllPlayers);
         }
 
-        var filters = FilterOrder.Where(filter => filter == current || IsFilterAvailable(filter)).ToList();
-        var labels = filters.Select(filter => FilterLabels[filter]).ToArray();
+        var filters = FilterOrder.Where(f => f == current ||
+                                             IsFilterAvailable(f)).ToList();
+        var labels = filters.Select(f => FilterLabels[f]).ToArray();
         var selected = Math.Max(filters.IndexOf(current), 0);
         if (this.Config.ShowPlayerCountInFilter)
         {
             labels[selected] = $"{labels[selected]} ({players_count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
         }
 
-        if (this.DrawFilterCombo(ref selected, labels) && filters[selected] != current)
+        if (this.DrawFilterCombo(ref selected, labels) &&
+            filters[selected] != current)
         {
             this.OnPlayerFilterSelect(filters[selected]);
         }
@@ -326,7 +339,8 @@ public class PlayerListComponent : ViewComponent
 
     private bool DrawFilterCombo(ref int selected, string[] labels)
     {
-        if (!ShowsHideToggle || this.Config.ShowSearchBox)
+        if (!ShowsHideToggle ||
+            this.Config.ShowSearchBox)
         {
             return Helper.PlainCombo("###PlayerList_Filter", ref selected, labels);
         }
@@ -431,7 +445,7 @@ public class PlayerListComponent : ViewComponent
     private void DrawSocialListFilter()
     {
         var listTypes = ServiceContext.PlayerCacheService.GetSocialListTypes().Prepend(SocialListType.None).ToList();
-        var labels = listTypes.Select(listType => listType == SocialListType.None ? AllSocialListsLabel : listType.ToLocalizedString());
+        var labels = listTypes.Select(l => l == SocialListType.None ? AllSocialListsLabel : l.ToLocalizedString());
         var listIndex = Math.Max(listTypes.IndexOf(this.Config.FilterSocialListType), 0);
         Helper.PlainCombo("###PlayerList_SocialListFilter", ref listIndex, labels);
         if (listTypes[listIndex] == this.Config.FilterSocialListType)
@@ -446,9 +460,11 @@ public class PlayerListComponent : ViewComponent
     private void DrawMarkListFilter()
     {
         var usedLists = ServiceContext.PlayerCacheService.GetUsedMarkLists();
-        var lists = PlayerMarks.Lists.Where(list => list is PlayerListFilter.MarkedPlayers || list == this.Config.PlayerListFilter || usedLists.Contains(list)).ToList();
+        var lists = PlayerMarks.Lists.Where(l => l is PlayerListFilter.MarkedPlayers ||
+                                                 l == this.Config.PlayerListFilter ||
+                                                 usedLists.Contains(l)).ToList();
         var listIndex = lists.IndexOf(this.Config.PlayerListFilter);
-        Helper.PlainCombo("###PlayerList_MarkListFilter", ref listIndex, lists.Select(list => MarkListLabels[list]));
+        Helper.PlainCombo("###PlayerList_MarkListFilter", ref listIndex, lists.Select(l => MarkListLabels[l]));
         if (lists[listIndex] != this.Config.PlayerListFilter)
         {
             this.OnPlayerFilterSelect(lists[listIndex]);
@@ -458,7 +474,7 @@ public class PlayerListComponent : ViewComponent
     private void DrawMarkerFilter()
     {
         var markerIds = PlayerMarks.UsedMarkerIds().Prepend(PlayerMarks.AllMarkersId).ToList();
-        var labels = markerIds.Select(markerId => DefaultTagCatalog.Marker((EncounterMarker)markerId)?.Name ?? AllMarkersLabel);
+        var labels = markerIds.Select(m => DefaultTagCatalog.Marker((EncounterMarker)m)?.Name ?? AllMarkersLabel);
         var markerIndex = Math.Max(markerIds.IndexOf(this.Config.FilterMarkerId), 0);
         Helper.PlainCombo("###PlayerList_MarkerFilter", ref markerIndex, labels);
         if (markerIds[markerIndex] == this.Config.FilterMarkerId)
@@ -588,7 +604,8 @@ public class PlayerListComponent : ViewComponent
                     }
                 }
 
-                if (this.IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime)
+                if (this.IsSearchDirty &&
+                    DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime)
                 {
                     this.IsSearchDirty = false;
                     this.PendingFilterUpdate = true;
@@ -636,12 +653,14 @@ public class PlayerListComponent : ViewComponent
 
         if (colonIndex == -1)
         {
-            return !input.Contains('!') && !input.Contains('*');
+            return !input.Contains('!') &&
+                   !input.Contains('*');
         }
 
         for (var i = 0; i < colonIndex; i++)
         {
-            if (input[i] == '!' || input[i] == '*')
+            if (input[i] == '!' ||
+                input[i] == '*')
             {
                 return false;
             }
@@ -702,7 +721,8 @@ public class PlayerListComponent : ViewComponent
 
     private List<Player> YourCharactersByEncounters()
     {
-        var isFresh = this.CharactersLoadedAt != 0 && Environment.TickCount64 - this.CharactersLoadedAt < CharacterReloadIntervalMs;
+        var isFresh = this.CharactersLoadedAt != 0 &&
+                      Environment.TickCount64 - this.CharactersLoadedAt < CharacterReloadIntervalMs;
         if (isFresh)
         {
             return this.SortedCharacters;
@@ -710,9 +730,9 @@ public class PlayerListComponent : ViewComponent
 
         var encounterCounts = EncounterService.GetDutyCountsByCharacter();
         this.SortedCharacters = ServiceContext.PlayerCacheService.GetYourCharacters()
-            .OrderByDescending(character => encounterCounts.GetValueOrDefault(character.ContentId))
+            .OrderByDescending(c => encounterCounts.GetValueOrDefault(c.ContentId))
             .ToList();
-        this.CharacterNames = this.SortedCharacters.ToDictionary(character => character.Id, CharacterName);
+        this.CharacterNames = this.SortedCharacters.ToDictionary(c => c.Id, CharacterName);
         this.CharactersLoadedAt = Environment.TickCount64;
         return this.SortedCharacters;
     }
@@ -725,7 +745,8 @@ public class PlayerListComponent : ViewComponent
 
     private void ToggleOpenPlayer(Player player, bool is_selected)
     {
-        if (is_selected && this.Config.PanelType == PanelType.Player)
+        if (is_selected &&
+            this.Config.PanelType == PanelType.Player)
         {
             this.Presenter.ClosePlayer();
             this.Presenter.HidePanel();
@@ -771,7 +792,8 @@ public class PlayerListComponent : ViewComponent
         }
 
         PlayerAssignMenus.Draw(player);
-        if (!player.IsYourCharacter && GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
+        if (!player.IsYourCharacter &&
+            GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.DeletePlayer(player), () => this.Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
         }

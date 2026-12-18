@@ -26,7 +26,7 @@ public static class MarkerCounts
         var start = ImGui.GetCursorPos();
         var available = ImGui.GetContentRegionAvail().X;
         var spacing = ImGui.GetStyle().ItemSpacing.Y;
-        var rows = counts.Select(ToItem).Chunk(MarkersPerRow).Select(row => row.ToList()).ToList();
+        var rows = counts.Select(ToItem).Chunk(MarkersPerRow).Select(r => r.ToList()).ToList();
         var boxWidth = Math.Min(rows.Select(RowWidth).DefaultIfEmpty(0f).Max(), available);
         var boxLeft = start.X + available - boxWidth;
 
@@ -52,7 +52,7 @@ public static class MarkerCounts
 
     private static float RowWidth(List<MarkerItem> row)
     {
-        return row.Sum(item => item.Width) + (Scaled(ItemGap) * (row.Count - 1));
+        return row.Sum(i => i.Width) + (Scaled(ItemGap) * (row.Count - 1));
     }
 
     private static void DrawRow(List<MarkerItem> row, float x, float y)

@@ -83,7 +83,8 @@ public static class HuntTrainShouts
     {
         lock (Lock)
         {
-            return Shouts.Count(shout => shout.SaysTyft && shout.At >= since);
+            return Shouts.Count(s => s.SaysTyft &&
+                                     s.At >= since);
         }
     }
 
@@ -91,10 +92,11 @@ public static class HuntTrainShouts
     {
         lock (Lock)
         {
-            return Shouts.Where(shout => shout.HasMapLink && shout.At >= since)
-                .GroupBy(shout => (shout.Name, shout.WorldId))
-                .Select(group => new Shouter(group.Key.Name, group.Key.WorldId, group.Count()))
-                .OrderByDescending(shouter => shouter.Count)
+            return Shouts.Where(s => s.HasMapLink &&
+                                     s.At >= since)
+                .GroupBy(s => (s.Name, s.WorldId))
+                .Select(g => new Shouter(g.Key.Name, g.Key.WorldId, g.Count()))
+                .OrderByDescending(s => s.Count)
                 .ToList();
         }
     }
@@ -107,9 +109,13 @@ public static class HuntTrainShouts
     private static void Record(IChatMessage message)
     {
         var sender = message.Sender.Payloads.OfType<PlayerPayload>().FirstOrDefault();
-        var hasMapLink = sender != null && message.LogKind == XivChatType.Shout && message.Message.Payloads.OfType<MapLinkPayload>().Any();
-        var saysTyft = TyftChats.Contains(message.LogKind) && message.Message.TextValue.Contains(TyftWord, StringComparison.OrdinalIgnoreCase);
-        if (!hasMapLink && !saysTyft)
+        var hasMapLink = sender != null &&
+                         message.LogKind == XivChatType.Shout &&
+                         message.Message.Payloads.OfType<MapLinkPayload>().Any();
+        var saysTyft = TyftChats.Contains(message.LogKind) &&
+                       message.Message.TextValue.Contains(TyftWord, StringComparison.OrdinalIgnoreCase);
+        if (!hasMapLink &&
+            !saysTyft)
         {
             return;
         }

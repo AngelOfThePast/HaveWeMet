@@ -34,8 +34,9 @@ public static class GoatMarks
     {
         var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
         return RepositoryContext.PlayerEncounterRepository.GetRuns(player_ids.ToList())
-            .Where(run => run.MarkerIds.Contains(MarkerId) && GroupOf(run.TerritoryId, run.IsHuntTrain, run.IsFateFarm) == group)
-            .Select(run => run.PlayerId)
+            .Where(r => r.MarkerIds.Contains(MarkerId) &&
+                        GroupOf(r.TerritoryId, r.IsHuntTrain, r.IsFateFarm) == group)
+            .Select(r => r.PlayerId)
             .ToHashSet();
     }
 
@@ -48,12 +49,12 @@ public static class GoatMarks
     {
         var group = GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
         var runs = RepositoryContext.PlayerEncounterRepository.GetRuns([player_id])
-            .Where(run => GroupOf(run.TerritoryId, run.IsHuntTrain, run.IsFateFarm) == group)
+            .Where(r => GroupOf(r.TerritoryId, r.IsHuntTrain, r.IsFateFarm) == group)
             .ToList();
-        var isGoat = runs.Any(run => run.MarkerIds.Contains(MarkerId));
+        var isGoat = runs.Any(r => r.MarkerIds.Contains(MarkerId));
         var newMarkersById = runs
-            .Where(run => run.MarkerIds.Contains(MarkerId) == isGoat)
-            .ToDictionary(run => run.Id, run => isGoat ? run.MarkerIds.Where(markerId => markerId != MarkerId).ToList() : With(run.MarkerIds));
+            .Where(r => r.MarkerIds.Contains(MarkerId) == isGoat)
+            .ToDictionary(r => r.Id, r => isGoat ? r.MarkerIds.Where(m => m != MarkerId).ToList() : With(r.MarkerIds));
         RepositoryContext.PlayerEncounterRepository.SetMarkers(newMarkersById);
     }
 

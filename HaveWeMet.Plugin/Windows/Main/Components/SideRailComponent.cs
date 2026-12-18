@@ -47,7 +47,8 @@ public class SideRailComponent(Action<MainListMode> on_mode_selected, Action on_
 
     private void DrawModeButton(MainListMode mode, FontAwesomeIcon icon, string tooltip)
     {
-        var isActive = !this.IsSettingsOpen && this.Config.MainListMode == mode;
+        var isActive = !this.IsSettingsOpen &&
+                       this.Config.MainListMode == mode;
         this.CenterInRail();
         if (GlassControls.IconButton(icon, StyleFor(isActive), ButtonSize.Regular, tooltip))
         {

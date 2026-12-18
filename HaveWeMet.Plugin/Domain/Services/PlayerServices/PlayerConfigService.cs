@@ -32,7 +32,7 @@ public class PlayerConfigService
 
     private static List<PlayerConfig> CategoryConfigs(Player player)
     {
-        return ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(category => category.Id));
+        return ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(c => c.Id));
     }
 
     public static uint GetNameColor(Player player)
@@ -50,7 +50,7 @@ public class PlayerConfigService
         var defaultConfig = GetDefaultConfig();
         var categoryConfigs = CategoryConfigs(player);
         return Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-            .Select(index => ExtractPlayerProperty(defaultConfig, player.PlayerConfig, categoryConfigs, config => config.ListIcons[index]).PropertyValue)
+            .Select(i => ExtractPlayerProperty(defaultConfig, player.PlayerConfig, categoryConfigs, config => config.ListIcons[i]).PropertyValue)
             .ToArray();
     }
 
@@ -382,7 +382,7 @@ public class PlayerConfigService
 
     private static void RestorePlayersInBatch(List<Player> players)
     {
-        var configIds = players.Select(player => player.PlayerConfig.Id).Where(id => id != 0).ToList();
+        var configIds = players.Select(p => p.PlayerConfig.Id).Where(i => i != 0).ToList();
         foreach (var batch in configIds.Chunk(DeleteBatchSize))
         {
             RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(batch.ToList());

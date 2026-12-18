@@ -105,12 +105,12 @@ public class PlayerTagRepository : BaseRepository
             INSERT OR IGNORE INTO player_tags (player_id, tag_id, created, updated)
             VALUES (@player_id, @tag_id, @created, @updated)";
 
-            var playerTagDTOs = player_tags.Select(tag => new PlayerTagDTO
+            var playerTagDTOs = player_tags.Select(t => new PlayerTagDTO
             {
-                player_id = tag.PlayerId,
-                tag_id = tag.TagId,
-                created = tag.Created,
-                updated = tag.Updated,
+                player_id = t.PlayerId,
+                tag_id = t.TagId,
+                created = t.Created,
+                updated = t.Updated,
             }).ToList();
 
             this.Connection.Execute(sql, playerTagDTOs, transaction);

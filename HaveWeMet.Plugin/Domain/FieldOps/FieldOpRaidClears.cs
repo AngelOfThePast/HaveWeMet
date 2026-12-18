@@ -42,7 +42,8 @@ public static class FieldOpRaidClears
 
     private static void CheckForClear(ILogMessage message)
     {
-        if (RewardMessages.Contains(message.LogMessageId) && NumberParameters(message).Any(number => RewardItems().Contains((uint)number)))
+        if (RewardMessages.Contains(message.LogMessageId) &&
+            NumberParameters(message).Any(n => RewardItems().Contains((uint)n)))
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }
@@ -54,14 +55,15 @@ public static class FieldOpRaidClears
 
     private static bool IsRaidMettle(ILogMessage message)
     {
-        return message.LogMessageId == MettleGainedMessage && ServiceContext.FieldOpService.IsInBozjaRaid;
+        return message.LogMessageId == MettleGainedMessage &&
+               ServiceContext.FieldOpService.IsInBozjaRaid;
     }
 
     private static IEnumerable<int> NumberParameters(ILogMessage message)
     {
         return Enumerable.Range(0, message.ParameterCount)
-            .Select(index => message.TryGetIntParameter(index, out var number) ? number : 0)
-            .Where(number => number > 0);
+            .Select(i => message.TryGetIntParameter(i, out var number) ? number : 0)
+            .Where(n => n > 0);
     }
 
     private static void OnChat(IChatMessage message)
@@ -71,7 +73,8 @@ public static class FieldOpRaidClears
 
     private static void CheckForClear(IChatMessage message)
     {
-        if (IsFromGame(message) && MentionsRaidReward(message))
+        if (IsFromGame(message) &&
+            MentionsRaidReward(message))
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }
@@ -84,12 +87,12 @@ public static class FieldOpRaidClears
 
     private static bool MentionsRaidReward(IChatMessage message)
     {
-        return message.Message.Payloads.OfType<ItemPayload>().Any(item => RewardItems().Contains(item.ItemId));
+        return message.Message.Payloads.OfType<ItemPayload>().Any(i => RewardItems().Contains(i.ItemId));
     }
 
     private static HashSet<uint> RewardItems()
     {
-        return RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(row => row.Item.RowId).Where(itemId => itemId != 0).Concat(RaidOnlyRewards).ToHashSet();
+        return RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(r => r.Item.RowId).Where(i => i != 0).Concat(RaidOnlyRewards).ToHashSet();
     }
 
     #endregion

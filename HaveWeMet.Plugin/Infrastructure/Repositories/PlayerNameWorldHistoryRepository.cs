@@ -105,7 +105,8 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
             for (int pageStart = 0; pageStart < player_ids.Length; pageStart += maxPerQuery)
             {
                 string whereClause = $"WHERE player_id = {player_ids[pageStart]}";
-                for (int i = pageStart + 1; i < pageStart + maxPerQuery && i < player_ids.Length; i++)
+                for (int i = pageStart + 1; i < pageStart + maxPerQuery &&
+                                            i < player_ids.Length; i++)
                 {
                     whereClause += $" OR player_id = {player_ids[i]}";
                 }
@@ -160,14 +161,14 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         INSERT INTO player_name_world_histories (created, updated, is_migrated, player_name, world_id, player_id)
         VALUES (@created, @updated, @is_migrated, @player_name, @world_id, @player_id)";
 
-            var historyDTOs = player_name_world_histories_list.Select(history => new PlayerNameWorldHistoryDTO
+            var historyDTOs = player_name_world_histories_list.Select(h => new PlayerNameWorldHistoryDTO
             {
-                player_id = history.PlayerId,
-                player_name = history.PlayerName,
-                world_id = history.WorldId,
-                is_migrated = history.IsMigrated,
-                created = history.Created,
-                updated = history.Updated,
+                player_id = h.PlayerId,
+                player_name = h.PlayerName,
+                world_id = h.WorldId,
+                is_migrated = h.IsMigrated,
+                created = h.Created,
+                updated = h.Updated,
             }).ToList();
 
             this.Connection.Execute(sql, historyDTOs, transaction);

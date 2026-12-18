@@ -62,7 +62,8 @@ public sealed unsafe class PartyFinderButton : IDisposable
     private void PlaceButton(AtkUnitBase* window)
     {
         var joinParty = (AtkResNode*)FindJoinPartyButton(window);
-        if (joinParty == null || this.Button == null)
+        if (joinParty == null ||
+            this.Button == null)
         {
             return;
         }
@@ -99,7 +100,12 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     private static bool IsPartyRowButton(AtkResNode* node, AtkResNode* bottom_button)
     {
-        return node != null && node->NodeId != ButtonNodeId && IsVisibleButton(node) && node->Width == bottom_button->Width && node->Height == bottom_button->Height && node->ScreenY < bottom_button->ScreenY - 1f;
+        return node != null &&
+               node->NodeId != ButtonNodeId &&
+               IsVisibleButton(node) &&
+               node->Width == bottom_button->Width &&
+               node->Height == bottom_button->Height &&
+               node->ScreenY < bottom_button->ScreenY - 1f;
     }
 
     private void AttachButton(AtkUnitBase* window)
@@ -135,7 +141,10 @@ public sealed unsafe class PartyFinderButton : IDisposable
         for (var i = 0; i < window->UldManager.NodeListCount; i++)
         {
             var node = window->UldManager.NodeList[i];
-            if (IsVisibleButton(node) && node->NodeId != ButtonNodeId && (joinParty == null || IsFurtherDownLeft(node, joinParty)))
+            if (IsVisibleButton(node) &&
+                node->NodeId != ButtonNodeId &&
+                (joinParty == null ||
+                 IsFurtherDownLeft(node, joinParty)))
             {
                 joinParty = node;
             }
@@ -146,13 +155,17 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     private static bool IsVisibleButton(AtkResNode* node)
     {
-        return node != null && node->IsVisible() && (int)node->Type >= FirstComponentNodeType &&
-        ((AtkComponentNode*)node)->GetAsAtkComponentButton() != null;
+        return node != null &&
+               node->IsVisible() &&
+               (int)node->Type >= FirstComponentNodeType &&
+               ((AtkComponentNode*)node)->GetAsAtkComponentButton() != null;
     }
 
     private static bool IsFurtherDownLeft(AtkResNode* node, AtkResNode* current)
     {
-        return node->ScreenY > current->ScreenY || (node->ScreenY == current->ScreenY && node->ScreenX < current->ScreenX);
+        return node->ScreenY > current->ScreenY ||
+               (node->ScreenY == current->ScreenY &&
+                node->ScreenX < current->ScreenX);
     }
 
     public void Dispose()

@@ -51,11 +51,13 @@ public static class FieldOpVisits
     {
         var earlierByLater = new Dictionary<int, int>();
         var lastVisits = new Dictionary<(long TerritoryId, long? ContentId), EncounterListRow>();
-        foreach (var encounter in encounters.Where(row => LocationTypeExtension.IsDutyTerritory((uint)row.territory_type_id)).OrderBy(row => row.created))
+        foreach (var encounter in encounters.Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id)).OrderBy(r => r.created))
         {
             var isVisit = DutyCategories.IsFieldOpVisit((uint)encounter.territory_type_id);
             var place = (encounter.territory_type_id, encounter.your_content_id);
-            if (isVisit && lastVisits.TryGetValue(place, out var earlier) && IsShortGap(earlier, encounter))
+            if (isVisit &&
+                lastVisits.TryGetValue(place, out var earlier) &&
+                IsShortGap(earlier, encounter))
             {
                 earlierByLater[encounter.id] = earlier.id;
             }
@@ -84,7 +86,8 @@ public static class FieldOpVisits
             return;
         }
 
-        if (EncounterService.GetEncounter(later_id) is not { } later || EncounterService.GetEncounter(earlier_id) is not { } earlier)
+        if (EncounterService.GetEncounter(later_id) is not { } later ||
+            EncounterService.GetEncounter(earlier_id) is not { } earlier)
         {
             return;
         }
@@ -97,7 +100,8 @@ public static class FieldOpVisits
 
     private static bool IsShortGap(EncounterListRow earlier, EncounterListRow later)
     {
-        return earlier.ended != 0 && later.created - earlier.ended < MaxGapMilliseconds;
+        return earlier.ended != 0 &&
+               later.created - earlier.ended < MaxGapMilliseconds;
     }
 
     #endregion

@@ -31,15 +31,15 @@ public static class FateFarms
     public static List<FateTally> Tallies(int encounter_id)
     {
         return MarksOf(encounter_id)
-        .Where(mark => mark.IsBeaten)
-        .GroupBy(mark => (mark.FateId, mark.TerritoryId))
-        .Select(group => new FateTally(group.Key.FateId, group.Key.TerritoryId, group.Last().X, group.Last().Z, group.Count()))
+        .Where(m => m.IsBeaten)
+        .GroupBy(m => (m.FateId, m.TerritoryId))
+        .Select(g => new FateTally(g.Key.FateId, g.Key.TerritoryId, g.Last().X, g.Last().Z, g.Count()))
         .ToList();
     }
 
     public static string ZoneNames(int encounter_id)
     {
-        return string.Join(ZoneSeparator, ZonesOf(encounter_id).Select(territoryId => ZoneVisitNames.Name(territoryId, null)));
+        return string.Join(ZoneSeparator, ZonesOf(encounter_id).Select(t => ZoneVisitNames.Name(t, null)));
     }
 
     public static string Summary(int encounter_id)
@@ -52,17 +52,18 @@ public static class FateFarms
 
     public static int Beaten(int encounter_id)
     {
-        return MarksOf(encounter_id).Count(mark => mark.IsBeaten);
+        return MarksOf(encounter_id).Count(m => m.IsBeaten);
     }
 
     public static int BeatenWith(int encounter_id, int player_id)
     {
-        return MarksOf(encounter_id).Count(mark => mark.IsBeaten && mark.PlayerIds.Contains((uint)player_id));
+        return MarksOf(encounter_id).Count(m => m.IsBeaten &&
+                                                m.PlayerIds.Contains((uint)player_id));
     }
 
     private static List<uint> ZonesOf(int encounter_id)
     {
-        return MarksOf(encounter_id).Select(mark => mark.TerritoryId).Distinct().ToList();
+        return MarksOf(encounter_id).Select(m => m.TerritoryId).Distinct().ToList();
     }
 
     private static IEnumerable<FateMark> MarksOf(int encounter_id)

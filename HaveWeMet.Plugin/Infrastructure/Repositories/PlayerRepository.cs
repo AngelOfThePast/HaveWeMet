@@ -64,10 +64,10 @@ public class PlayerRepository : BaseRepository
             const string categoryConfigSql = "SELECT * FROM player_config WHERE category_id IS NOT NULL";
             var categoryConfigDTOs = this.Connection.Query<PlayerConfigDTO>(categoryConfigSql);
             var categoryConfigDict = categoryConfigDTOs
-                .Where(dto => dto.category_id.HasValue)
+                .Where(d => d.category_id.HasValue)
                 .ToDictionary(
-                    dto => dto.category_id!.Value,
-                    dto => this.Mapper.Map<PlayerConfig>(dto));
+                    d => d.category_id!.Value,
+                    d => this.Mapper.Map<PlayerConfig>(d));
 
             const string categorySql = "SELECT player_id, category_id, source_type, source_id FROM player_group_sources";
             var groupSourceDTOs = this.Connection.Query<PlayerGroupSourceDTO>(categorySql);
@@ -76,7 +76,7 @@ public class PlayerRepository : BaseRepository
                 if (players.TryGetValue(dto.player_id, out var player))
                 {
                     player.GroupLinks.Add(new GroupAssignment(dto.category_id, new GroupSource((GroupSourceType)dto.source_type, dto.source_id)));
-                    if (player.AssignedCategories.Any(assigned => assigned.Id == dto.category_id))
+                    if (player.AssignedCategories.Any(a => a.Id == dto.category_id))
                     {
                         continue;
                     }

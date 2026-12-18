@@ -24,7 +24,8 @@ public class SoupWatch
 
     #region Properties
 
-    private bool IsBetweenRaidenAndVirtueDeaths => this.IsRaidenDead && !this.IsVirtueDead;
+    private bool IsBetweenRaidenAndVirtueDeaths => this.IsRaidenDead &&
+                                                   !this.IsVirtueDead;
 
     #endregion
 
@@ -42,17 +43,23 @@ public class SoupWatch
 
     public void Watch(IReadOnlyCollection<IBattleNpc> npcs)
     {
-        var raiden = npcs.FirstOrDefault(npc => npc.NameId == RaidenNameId);
-        var virtue = npcs.FirstOrDefault(npc => npc.NameId == AbsoluteVirtueNameId);
+        var raiden = npcs.FirstOrDefault(n => n.NameId == RaidenNameId);
+        var virtue = npcs.FirstOrDefault(n => n.NameId == AbsoluteVirtueNameId);
         this.SawRaidenAlive |= IsAlive(raiden);
         this.SawVirtueAlive |= IsAlive(virtue);
-        this.IsRaidenDead = !IsAlive(raiden) && (this.IsRaidenDead || (this.SawRaidenAlive && (raiden != null || IsAlive(virtue))));
-        this.IsVirtueDead |= this.SawVirtueAlive && virtue is { CurrentHp: 0 };
+        this.IsRaidenDead = !IsAlive(raiden) &&
+                            (this.IsRaidenDead ||
+                             (this.SawRaidenAlive &&
+                              (raiden != null ||
+                               IsAlive(virtue))));
+        this.IsVirtueDead |= this.SawVirtueAlive &&
+                             virtue is { CurrentHp: 0 };
     }
 
     public void MarkLateArrivals(IEnumerable<Player> new_players)
     {
-        foreach (var player in new_players.Where(player => this.IsBetweenRaidenAndVirtueDeaths || this.SupportPlayerIds.Contains(player.Id)))
+        foreach (var player in new_players.Where(p => this.IsBetweenRaidenAndVirtueDeaths ||
+                                                      this.SupportPlayerIds.Contains(p.Id)))
         {
             PlayerEncounterService.MarkSoup(this.EncounterId, player.Id);
         }
@@ -61,7 +68,7 @@ public class SoupWatch
     private void JoinWithSupportGroup(Encounter encounter)
     {
         var supportFate = FieldOpEvents.ForEncounter(encounter.Id).LastOrDefault(IsRecentSupportFate);
-        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(player => player.PlayerId).ToHashSet();
+        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId).ToHashSet();
         if (supportFate != null)
         {
             PlayerEncounterService.MarkYourselfSoup(encounter, supportFate.YourJobIds.LastOrDefault());
@@ -70,8 +77,8 @@ public class SoupWatch
 
     private static bool IsRecentSupportFate(EncounterEvent encounter_event)
     {
-        return encounter_event is { Type: EncounterEventType.NotoriousMonster, GameId: SupportFateId }
-        && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter_event.Ended <= SupportEntryWindowMilliseconds;
+        return encounter_event is { Type: EncounterEventType.NotoriousMonster, GameId: SupportFateId } &&
+               DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter_event.Ended <= SupportEntryWindowMilliseconds;
     }
 
     private static bool IsAlive(IBattleNpc? npc)

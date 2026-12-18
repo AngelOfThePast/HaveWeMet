@@ -36,7 +36,9 @@ public class LocalPlayerData
     /// <returns>Indicator if local player is valid.</returns>
     public bool IsValid()
     {
-        return this.ContentId != 0 && this.Name.IsValidCharacterName() && this.HomeWorld != 0;
+        return this.ContentId != 0 &&
+               this.Name.IsValidCharacterName() &&
+               this.HomeWorld != 0;
     }
 
     #endregion

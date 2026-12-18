@@ -64,8 +64,8 @@ public static class ParticipantList
     public static List<Participant> Sort(IEnumerable<Participant> participants)
     {
         return participants
-            .OrderBy(participant => participant.RoleOrder)
-            .ThenBy(participant => participant.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(p => p.RoleOrder)
+            .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
@@ -151,7 +151,7 @@ public static class ParticipantList
 
     private static float NameColumnWidth(IReadOnlyList<Participant> participants, bool marks_party)
     {
-        var widestName = participants.Select(participant => NameWidth(participant, marks_party)).DefaultIfEmpty().Max();
+        var widestName = participants.Select(p => NameWidth(p, marks_party)).DefaultIfEmpty().Max();
         return Math.Max(MinNameColumnWidth, ((NameOffset + widestName) / ImGuiHelpers.GlobalScale) + NameColumnGap);
     }
 
@@ -207,7 +207,9 @@ public static class ParticipantList
             PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
         }
 
-        if (participant.Player is { SeenCount: > 0 } player && ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover && ImGui.IsItemHovered())
+        if (participant.Player is { SeenCount: > 0 } player &&
+            ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover &&
+            ImGui.IsItemHovered())
         {
             ImGui.SetTooltip(MetText(TimesSeen.Meetings(player)));
         }
@@ -225,14 +227,16 @@ public static class ParticipantList
 
     private static int IconsAfterName(Participant participant, bool marks_party)
     {
-        return (marks_party && participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0) + (QueuedTogether(participant) ? 1 : 0);
+        return (marks_party &&
+                participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0) + (QueuedTogether(participant) ? 1 : 0);
     }
 
     private static void DrawIconsAfterName(Participant participant, bool marks_party)
     {
         var iconSize = DefaultTagLabel.RowHeight;
         var iconMin = new Vector2(ImGui.GetItemRectMax().X, ImGui.GetItemRectMin().Y);
-        if (marks_party && participant.InParty)
+        if (marks_party &&
+            participant.InParty)
         {
             Helper.DrawGameIcon(PartyMemberIconId, iconMin, iconSize);
             ShowOnHover(iconMin, iconSize, InPartyText);
@@ -260,7 +264,8 @@ public static class ParticipantList
 
     private static void ShowOnHover(Vector2 icon_min, float icon_size, string text)
     {
-        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
+        if (ImGui.IsWindowHovered() &&
+            ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
         {
             ImGui.SetTooltip(text);
         }
@@ -292,12 +297,16 @@ public static class ParticipantList
 
         public static ColumnLayout For(IReadOnlyList<Participant> participants, bool allow_deaths, bool has_team, IReadOnlyList<StatColumn> columns, bool marks_party)
         {
-            var showsScores = allow_deaths && participants.Any(participant => participant.Score != null);
-            var showsDeaths = allow_deaths && !showsScores && participants.Any(participant => participant.Deaths != null);
+            var showsScores = allow_deaths &&
+                              participants.Any(p => p.Score != null);
+            var showsDeaths = allow_deaths &&
+                              !showsScores &&
+                              participants.Any(p => p.Deaths != null);
             var lead = has_team ? TeamColumnWidth : 0f;
             var statOffset = lead + NameColumnWidth(participants, marks_party);
             var columnsOffset = statOffset + (showsScores ? ScoreColumnWidth : showsDeaths ? DeathsColumnWidth : 0f);
-            return new ColumnLayout(has_team, showsScores, showsScores || showsDeaths, columns, lead, statOffset, columnsOffset, marks_party);
+            return new ColumnLayout(has_team, showsScores, showsScores ||
+                                                           showsDeaths, columns, lead, statOffset, columnsOffset, marks_party);
         }
 
         #endregion

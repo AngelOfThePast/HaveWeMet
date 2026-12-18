@@ -26,7 +26,7 @@ public class BackupRepository : BaseRepository
         {
             const string sql = "SELECT * FROM backups";
             var backupDTOs = this.Connection.Query<BackupDTO>(sql).ToList();
-            return backupDTOs.Select(dto => this.Mapper.Map<Backup>(dto)).ToList();
+            return backupDTOs.Select(d => this.Mapper.Map<Backup>(d)).ToList();
         }
         catch (Exception ex)
         {
@@ -42,7 +42,7 @@ public class BackupRepository : BaseRepository
         {
             const string sql = "SELECT * FROM backups WHERE is_protected = @is_protected ORDER BY created";
             var backupDTOs = this.Connection.Query<BackupDTO>(sql, new { is_protected = 0 }).ToList();
-            return backupDTOs.Select(dto => this.Mapper.Map<Backup>(dto)).ToList();
+            return backupDTOs.Select(d => this.Mapper.Map<Backup>(d)).ToList();
         }
         catch (Exception ex)
         {

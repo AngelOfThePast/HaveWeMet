@@ -117,7 +117,8 @@ public static class RepositoryContext
         }
 
         const long weekInMillis = 604800000; // 7 days in milliseconds
-        if (currentTime - config.MaintenanceLastRunOn >= weekInMillis || force_check)
+        if (currentTime - config.MaintenanceLastRunOn >= weekInMillis ||
+            force_check)
         {
             try
             {
@@ -151,7 +152,8 @@ public static class RepositoryContext
         Plugin.PluginLog.Debug($"Executing SQL query: {sql}.");
         try
         {
-            if (!sql.StartsWith("PRAGMA", StringComparison.OrdinalIgnoreCase) && !sql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+            if (!sql.StartsWith("PRAGMA", StringComparison.OrdinalIgnoreCase) &&
+                !sql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
             {
                 return Language.SQLExecutorRestriction;
             }

@@ -46,7 +46,7 @@ public class IconComponent : ConfigViewComponent
 
     private static Dictionary<string, List<FontAwesomeIcon>> SetupCategorizedIcons(List<FontAwesomeIcon> icons_to_categorize, IEnumerable<string> categories)
     {
-        var iconsDict = categories.ToDictionary(category => category, _ => new List<FontAwesomeIcon>());
+        var iconsDict = categories.ToDictionary(c => c, _ => new List<FontAwesomeIcon>());
 
         foreach (var icon in icons_to_categorize)
         {
@@ -91,9 +91,11 @@ public class IconComponent : ConfigViewComponent
     {
         var category = this.IconCategories[this.SelectedIconCategory];
         var visibleIcons = this.SelectedIconCategory == 0 ? this.Icons : this.CategorizedIcons[category];
-        return visibleIcons.Where(icon =>
-            (!this.OnlyShowEnabledIcons || this.EnabledIcons.Contains(icon)) &&
-            (string.IsNullOrEmpty(this.IconSearchInput) || Enum.GetName(icon)!.Contains(this.IconSearchInput, StringComparison.OrdinalIgnoreCase)));
+        return visibleIcons.Where(i =>
+            (!this.OnlyShowEnabledIcons ||
+             this.EnabledIcons.Contains(i)) &&
+            (string.IsNullOrEmpty(this.IconSearchInput) ||
+             Enum.GetName(i)!.Contains(this.IconSearchInput, StringComparison.OrdinalIgnoreCase)));
     }
 
     private void DrawIconCell(FontAwesomeIcon icon)

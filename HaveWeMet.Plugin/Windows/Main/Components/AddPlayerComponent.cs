@@ -27,8 +27,8 @@ public class AddPlayerComponent : ViewComponent
 
     public AddPlayerComponent()
     {
-        this.WorldIds = Sheets.Worlds.Select(pair => pair.Value.Id).Prepend(0u).ToArray();
-        this.WorldNames = Sheets.Worlds.Select(pair => pair.Value.Name).Prepend(string.Empty).ToArray();
+        this.WorldIds = Sheets.Worlds.Select(p => p.Value.Id).Prepend(0u).ToArray();
+        this.WorldNames = Sheets.Worlds.Select(p => p.Value.Name).Prepend(string.Empty).ToArray();
     }
 
     #endregion

@@ -52,13 +52,16 @@ public class PlayerNameplateService
             _ => string.Empty
         };
 
-        if (nameplateTitleType != NameplateTitleType.NoChange && !string.IsNullOrEmpty(title))
+        if (nameplateTitleType != NameplateTitleType.NoChange &&
+            !string.IsNullOrEmpty(title))
         {
             nameplate.CustomTitle = title;
             nameplate.HasCustomTitle = true;
         }
 
-        if ((!isColorEnabled || color == 0) && !nameplate.HasCustomTitle)
+        if ((!isColorEnabled ||
+             color == 0) &&
+            !nameplate.HasCustomTitle)
         {
             nameplate.CustomizeNameplate = false;
         }

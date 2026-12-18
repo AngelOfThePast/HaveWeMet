@@ -24,12 +24,14 @@ public static class HuntNames
 
     public static bool IsTrain(string? label)
     {
-        return string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix) || label == Trains;
+        return string.IsNullOrEmpty(label) ||
+               label.EndsWith(TrainSuffix) ||
+               label == Trains;
     }
 
     public static string SRankOf(IEnumerable<(uint MarkId, HuntRank Rank)> marks)
     {
-        var names = marks.Where(mark => mark.Rank is HuntRank.S or HuntRank.SS).Select(mark => HuntMarks.Name(mark.MarkId)).Distinct().ToList();
+        var names = marks.Where(m => m.Rank is HuntRank.S or HuntRank.SS).Select(m => HuntMarks.Name(m.MarkId)).Distinct().ToList();
         return names.Count == 0 ? SRank : string.Join(MarkJoiner, names);
     }
 

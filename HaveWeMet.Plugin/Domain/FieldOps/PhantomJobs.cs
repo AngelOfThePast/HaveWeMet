@@ -37,7 +37,7 @@ public static class PhantomJobs
 
     public static PhantomJob? Get(uint phantom_job_id)
     {
-        return ByStatusId.Value.Values.FirstOrDefault(job => job.Id == phantom_job_id);
+        return ByStatusId.Value.Values.FirstOrDefault(j => j.Id == phantom_job_id);
     }
 
     public static void EnsureTag(uint phantom_job_id)
@@ -52,11 +52,11 @@ public static class PhantomJobs
 
     private static Dictionary<uint, PhantomJob> Build()
     {
-        var jobIdsByName = Plugin.DataManager.GetExcelSheet<MKDSupportJob>().ToDictionary(job => job.Name.ExtractText(), job => job.RowId);
+        var jobIdsByName = Plugin.DataManager.GetExcelSheet<MKDSupportJob>().ToDictionary(j => j.Name.ExtractText(), j => j.RowId);
         return Plugin.DataManager.GetExcelSheet<Status>()
-            .Select(status => (status, Name: status.Name.ExtractText()))
-            .Where(entry => jobIdsByName.ContainsKey(entry.Name))
-            .ToDictionary(entry => entry.status.RowId, entry => new PhantomJob(jobIdsByName[entry.Name], entry.status.RowId, entry.Name, entry.status.Icon));
+            .Select(s => (status: s, Name: s.Name.ExtractText()))
+            .Where(e => jobIdsByName.ContainsKey(e.Name))
+            .ToDictionary(e => e.status.RowId, e => new PhantomJob(jobIdsByName[e.Name], e.status.RowId, e.Name, e.status.Icon));
     }
 
     #endregion

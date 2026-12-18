@@ -70,12 +70,12 @@ public class PlayerData
     public bool IsValid()
     {
         return this.ContentId > 0 &&
-                             !string.IsNullOrEmpty(this.Name) &&
-                             this.HomeWorld != ushort.MaxValue &&
-                             this.HomeWorld != 0 &&
-                             this.ClassJob != 0 &&
-                             this.EntityId >= 0 &&
-                             this.EntityId != uint.MaxValue;
+               !string.IsNullOrEmpty(this.Name) &&
+               this.HomeWorld != ushort.MaxValue &&
+               this.HomeWorld != 0 &&
+               this.ClassJob != 0 &&
+               this.EntityId >= 0 &&
+               this.EntityId != uint.MaxValue;
     }
 
     #endregion

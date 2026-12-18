@@ -13,7 +13,7 @@ internal class ClearSettingsRows(string id)
 
     private readonly TagIconPicker DutyIconPicker = new($"##{id}_ClearedDutyIconPicker");
     private readonly TagIconPicker[] PlayerIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-        .Select(slot => new TagIconPicker($"##{id}_ClearedPlayerIconPicker{slot}"))
+        .Select(s => new TagIconPicker($"##{id}_ClearedPlayerIconPicker{s}"))
         .ToArray();
 
     #endregion
@@ -49,7 +49,7 @@ internal class ClearSettingsRows(string id)
     private static List<Helper.CheckOption> TagOptions()
     {
         return PlayerAssignMenus.CustomTags()
-            .Select(tag => new Helper.CheckOption(tag.Id, tag.Name, new TagIconChoice(tag.IconType, tag.IconId)))
+            .Select(t => new Helper.CheckOption(t.Id, t.Name, new TagIconChoice(t.IconType, t.IconId)))
             .ToList();
     }
 
@@ -71,7 +71,8 @@ internal class ClearSettingsRows(string id)
     {
         return new(label, () =>
         {
-            using var choice = target.BeginChoice(label, target.Layer == null || field(target.Layer) == null, layer => field(layer), layer => set_field(layer, null), save);
+            using var choice = target.BeginChoice(label, target.Layer == null ||
+                                                         field(target.Layer) == null, layer => field(layer), layer => set_field(layer, null), save);
             var chosen = color;
             if (!Helper.SimpleUiColorPicker(label, ref chosen, false))
             {

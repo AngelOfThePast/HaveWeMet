@@ -50,7 +50,8 @@ public sealed class ExpiringValue<T>
 
     private bool IsStale()
     {
-        return this.ReadAt == 0 || Environment.TickCount64 - this.ReadAt >= this.LifetimeMs;
+        return this.ReadAt == 0 ||
+               Environment.TickCount64 - this.ReadAt >= this.LifetimeMs;
     }
 
     #endregion

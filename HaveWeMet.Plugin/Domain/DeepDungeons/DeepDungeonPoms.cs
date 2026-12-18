@@ -17,7 +17,8 @@ public static class DeepDungeonPoms
 
     public static string Format(IEnumerable<(byte ItemId, byte Count)> poms)
     {
-        return string.Join(EntrySeparator, poms.Where(pom => pom.ItemId != 0 && pom.Count != 0).OrderBy(pom => pom.ItemId).Select(pom => $"{pom.ItemId}{ValueSeparator}{pom.Count}"));
+        return string.Join(EntrySeparator, poms.Where(p => p.ItemId != 0 &&
+                                                           p.Count != 0).OrderBy(p => p.ItemId).Select(p => $"{p.ItemId}{ValueSeparator}{p.Count}"));
     }
 
     public static bool IsCloseTo(string entered, string saved)
@@ -29,15 +30,17 @@ public static class DeepDungeonPoms
 
         var enteredCounts = Parse(entered);
         var savedCounts = Parse(saved);
-        var hasNoExtras = enteredCounts.All(pom => savedCounts.TryGetValue(pom.Key, out var count) && pom.Value <= count);
-        return hasNoExtras && savedCounts.Sum(pom => pom.Value - enteredCounts.GetValueOrDefault(pom.Key)) <= MostUsedBeforeSnapshot;
+        var hasNoExtras = enteredCounts.All(p => savedCounts.TryGetValue(p.Key, out var count) &&
+                                                 p.Value <= count);
+        return hasNoExtras &&
+               savedCounts.Sum(p => p.Value - enteredCounts.GetValueOrDefault(p.Key)) <= MostUsedBeforeSnapshot;
     }
 
     private static Dictionary<int, int> Parse(string poms)
     {
         return poms.Split(EntrySeparator, System.StringSplitOptions.RemoveEmptyEntries)
-            .Select(entry => entry.Split(ValueSeparator))
-            .ToDictionary(parts => int.Parse(parts[0]), parts => int.Parse(parts[1]));
+            .Select(e => e.Split(ValueSeparator))
+            .ToDictionary(p => int.Parse(p[0]), p => int.Parse(p[1]));
     }
 
     #endregion

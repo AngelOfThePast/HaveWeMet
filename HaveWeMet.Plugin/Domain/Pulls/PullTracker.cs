@@ -45,7 +45,9 @@ public static class PullTracker
 
     public static void EndPull(bool cleared)
     {
-        if (PullStartedAt == 0 || LastInCombatAt <= PullStartedAt || ServiceContext.EncounterService.CurrentEncounter is not { } encounter)
+        if (PullStartedAt == 0 ||
+            LastInCombatAt <= PullStartedAt ||
+            ServiceContext.EncounterService.CurrentEncounter is not { } encounter)
         {
             Forget();
             return;
@@ -60,8 +62,11 @@ public static class PullTracker
     private static void WatchBoss()
     {
         var boss = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(npc => npc.SubKind == EnemySubKind && npc.IsTargetable && npc.MaxHp > 0 && npc.CurrentHp > 0)
-            .MaxBy(npc => npc.MaxHp);
+            .Where(n => n.SubKind == EnemySubKind &&
+                        n.IsTargetable &&
+                        n.MaxHp > 0 &&
+                        n.CurrentHp > 0)
+            .MaxBy(n => n.MaxHp);
         if (boss == null)
         {
             return;
@@ -73,7 +78,8 @@ public static class PullTracker
 
     private static bool IsHighEndDuty()
     {
-        return Sheets.Locations.TryGetValue((uint)Plugin.ClientStateHandler.TerritoryType, out var location) && location.LocationType == LocationType.HighEndContent;
+        return Sheets.Locations.TryGetValue((uint)Plugin.ClientStateHandler.TerritoryType, out var location) &&
+               location.LocationType == LocationType.HighEndContent;
     }
 
     private static void Forget()

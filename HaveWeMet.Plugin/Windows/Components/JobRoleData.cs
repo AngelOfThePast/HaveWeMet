@@ -39,8 +39,8 @@ public static class JobRoleData
         [JobRole.PhysicalRanged] = [JobId.Bard, JobId.Machinist, JobId.Dancer],
     };
     private static readonly Dictionary<uint, JobRole> RoleByJob = JobsByRole
-        .SelectMany(entry => entry.Value.Select(jobId => (jobId, role: entry.Key)))
-        .ToDictionary(pair => pair.jobId, pair => pair.role);
+        .SelectMany(e => e.Value.Select(j => (jobId: j, role: e.Key)))
+        .ToDictionary(p => p.jobId, p => p.role);
 
     #endregion
 

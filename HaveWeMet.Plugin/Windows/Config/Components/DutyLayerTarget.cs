@@ -73,7 +73,8 @@ internal readonly record struct DutyLayerTarget(
 
     private string SourceLabel(Func<DutySettingsLayer, object?> field)
     {
-        return InheritChoice.SourceLabel(this.ParentLayer != null && field(this.ParentLayer) != null ? this.ParentName : null);
+        return InheritChoice.SourceLabel(this.ParentLayer != null &&
+                                         field(this.ParentLayer) != null ? this.ParentName : null);
     }
 
     #endregion

@@ -70,7 +70,8 @@ public class SeenMinimumRow
 
         ImGui.SetCursorScreenPos(start);
         ImGui.Dummy(new Vector2(boxMax.X - start.X, boxMax.Y - start.Y));
-        var isHovered = ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(start, new Vector2(start.X + rowWidth, ImGui.GetCursorScreenPos().Y));
+        var isHovered = ImGui.IsWindowHovered() &&
+                        ImGui.IsMouseHoveringRect(start, new Vector2(start.X + rowWidth, ImGui.GetCursorScreenPos().Y));
         Gw.TooltipFor(isHovered, ContentRowHelp);
         return changed;
     }
@@ -94,7 +95,8 @@ public class SeenMinimumRow
         var changed = GlassControls.TextField(ref text, string.Empty, MaxDigits);
         this.TypedNumbers[id] = text = new string(text.Where(char.IsAsciiDigit).ToArray());
         var number = int.TryParse(text, CultureInfo.InvariantCulture, out var typed) ? Math.Max(typed, lowest) : lowest;
-        if (!changed || number == minimum)
+        if (!changed ||
+            number == minimum)
         {
             return false;
         }

@@ -62,7 +62,7 @@ public static partial class DeepDungeonSaveSlots
 
     public static List<SaveSlot>? Parse(IReadOnlyList<AddonValue> values)
     {
-        var slotStarts = Enumerable.Range(0, values.Count).Where(index => SlotNamePattern().IsMatch(values[index].Text)).ToList();
+        var slotStarts = Enumerable.Range(0, values.Count).Where(i => SlotNamePattern().IsMatch(values[i].Text)).ToList();
         if (slotStarts.Count == 0)
         {
             return null;
@@ -104,19 +104,20 @@ public static partial class DeepDungeonSaveSlots
 
     private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block)
     {
-        return block.SelectMany(value => value.Text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            .Select(text => JobIdsByName.Value.TryGetValue(text, out var jobId) ? jobId : 0)
-            .Where(jobId => jobId != 0)
+        return block.SelectMany(v => v.Text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .Select(t => JobIdsByName.Value.TryGetValue(t, out var jobId) ? jobId : 0)
+            .Where(j => j != 0)
             .ToHashSet();
     }
 
     private static Dictionary<string, uint> BuildJobNames()
     {
         return Plugin.DataManager.GetExcelSheet<ClassJob>()
-            .Select(job => (job.RowId, Name: job.Name.ExtractText()))
-            .Where(job => job.RowId != 0 && job.Name.Length > 0)
-            .GroupBy(job => job.Name, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.Max(job => job.RowId), StringComparer.OrdinalIgnoreCase);
+            .Select(j => (j.RowId, Name: j.Name.ExtractText()))
+            .Where(j => j.RowId != 0 &&
+                        j.Name.Length > 0)
+            .GroupBy(j => j.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Max(j => j.RowId), StringComparer.OrdinalIgnoreCase);
     }
 
     #endregion

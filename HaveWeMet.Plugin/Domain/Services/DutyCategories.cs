@@ -82,7 +82,7 @@ public static class DutyCategories
 
     public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> category_of)
     {
-        return items.OrderBy(item => category_of(item) == DutyCategory.Other).ThenBy(category_of);
+        return items.OrderBy(i => category_of(i) == DutyCategory.Other).ThenBy(category_of);
     }
 
     public static string Name(DutyCategory category)
@@ -107,7 +107,8 @@ public static class DutyCategories
             return DutyCategory.Interaction;
         }
 
-        if (encounter.IsZoneVisit || Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld)
+        if (encounter.IsZoneVisit ||
+            Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld)
         {
             return DutyCategory.ZoneVisit;
         }
@@ -192,7 +193,8 @@ public static class DutyCategories
 
     public static bool HasClears(uint territory_id)
     {
-        return IsKeyboundBrawler(territory_id) || HasClears(Of(territory_id));
+        return IsKeyboundBrawler(territory_id) ||
+               HasClears(Of(territory_id));
     }
 
     public static bool HasClears(DutyCategory category)
@@ -241,7 +243,8 @@ public static class DutyCategories
             return DutyCategory.UnrealTrial;
         }
 
-        return is_high_end || HasTag(name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
+        return is_high_end ||
+               HasTag(name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
     }
 
     private static DutyCategory RaidCategory(string name, ContentFinderCondition condition)
@@ -249,10 +252,12 @@ public static class DutyCategories
         var isAlliance = condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount;
         if (isAlliance)
         {
-            return condition.HighEndDuty || HasTag(name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
+            return condition.HighEndDuty ||
+                   HasTag(name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
         }
 
-        return condition.HighEndDuty || HasTag(name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
+        return condition.HighEndDuty ||
+               HasTag(name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
     }
 
     private static DutyCategory GatheringCategory(ContentFinderCondition condition)

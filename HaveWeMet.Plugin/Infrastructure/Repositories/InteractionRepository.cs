@@ -139,7 +139,7 @@ public class InteractionRepository : BaseRepository
     {
         try
         {
-            return this.Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {filter} ORDER BY i.created DESC", new { id }).Select(row => row.ToInteraction()).ToList();
+            return this.Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {filter} ORDER BY i.created DESC", new { id }).Select(r => r.ToInteraction()).ToList();
         }
         catch (Exception ex)
         {
@@ -153,7 +153,7 @@ public class InteractionRepository : BaseRepository
         try
         {
             const string sql = "SELECT encounter_id AS EncounterId, player_id AS PlayerId FROM interactions GROUP BY encounter_id, player_id ORDER BY MIN(created)";
-            return this.Connection.Query<(int EncounterId, int PlayerId)>(sql).GroupBy(row => row.EncounterId).ToDictionary(group => group.Key, group => group.Select(row => row.PlayerId).ToList());
+            return this.Connection.Query<(int EncounterId, int PlayerId)>(sql).GroupBy(r => r.EncounterId).ToDictionary(g => g.Key, g => g.Select(r => r.PlayerId).ToList());
         }
         catch (Exception ex)
         {
@@ -167,7 +167,7 @@ public class InteractionRepository : BaseRepository
         try
         {
             const string sql = "SELECT player_id AS PlayerId, COUNT(DISTINCT encounter_id) AS Visits FROM interactions GROUP BY player_id";
-            return this.Connection.Query<(int PlayerId, int Visits)>(sql).ToDictionary(row => row.PlayerId, row => row.Visits);
+            return this.Connection.Query<(int PlayerId, int Visits)>(sql).ToDictionary(r => r.PlayerId, r => r.Visits);
         }
         catch (Exception ex)
         {

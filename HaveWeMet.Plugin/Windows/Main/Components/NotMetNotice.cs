@@ -26,7 +26,8 @@ public static class NotMetNotice
 
     public static void Draw(int player_id)
     {
-        if (ServiceContext.PlayerDataService.GetPlayer(player_id) is not { } player || TimesSeen.HasMet(player))
+        if (ServiceContext.PlayerDataService.GetPlayer(player_id) is not { } player ||
+            TimesSeen.HasMet(player))
         {
             return;
         }
@@ -52,7 +53,8 @@ public static class NotMetNotice
             return NotNearbyText;
         }
 
-        if (ServiceContext.EncounterService.GetCurrentEncounter() is { } current && DutyCategories.IsFieldOpVisit(current.TerritoryTypeId))
+        if (ServiceContext.EncounterService.GetCurrentEncounter() is { } current &&
+            DutyCategories.IsFieldOpVisit(current.TerritoryTypeId))
         {
             return FieldOpText();
         }
@@ -75,9 +77,11 @@ public static class NotMetNotice
 
     private static bool IsNearby(Player player)
     {
-        return Plugin.ObjectCollection.GetPlayers().Any(nearby =>
-            (player.ContentId != 0 && nearby.ContentId == player.ContentId) ||
-            (nearby.Name == player.Name && nearby.HomeWorld == player.WorldId));
+        return Plugin.ObjectCollection.GetPlayers().Any(n =>
+            (player.ContentId != 0 &&
+             n.ContentId == player.ContentId) ||
+            (n.Name == player.Name &&
+             n.HomeWorld == player.WorldId));
     }
 
     private static string SettingsTab(uint territory_id)
@@ -92,7 +96,8 @@ public static class NotMetNotice
             return PvpTab;
         }
 
-        return Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType == LocationType.Overworld
+        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
+               location.LocationType == LocationType.Overworld
             ? Language.Overworld
             : DutiesTab;
     }

@@ -83,7 +83,9 @@ public class PlayerComponent
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
         var dutyFooter = this.OpenDutyComponent(player) is { HasFooter: true } duty ? duty : null;
-        var hasPageFooter = (this.Presenter.CanReturnToEncounter || dutyFooter != null) && !this.IsSettingsTabOpen(player);
+        var hasPageFooter = (this.Presenter.CanReturnToEncounter ||
+                             dutyFooter != null) &&
+                            !this.IsSettingsTabOpen(player);
         var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
         {

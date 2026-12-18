@@ -57,7 +57,8 @@ public static class EmoteLabel
         var size = DefaultTagLabel.RowHeight;
         Helper.DrawGameIcon(icon_id, ImGui.GetCursorScreenPos(), size, is_mirrored: is_mirrored);
         ImGui.Dummy(new Vector2(size, size));
-        Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
+        Gw.TooltipFor(ImGui.IsWindowHovered() &&
+                      ImGui.IsMouseHoveringRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
     }
 
     private static uint IconId(uint emote_id)

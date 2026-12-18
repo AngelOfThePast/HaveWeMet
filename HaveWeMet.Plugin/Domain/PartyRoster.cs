@@ -25,18 +25,20 @@ public static class PartyRoster
     public static HashSet<ulong> ReadMembers(List<PlayerData> players)
     {
         var contentIds = ReadCurrentContentIds();
-        var entityIds = Plugin.PartyList.Select(member => member.EntityId).ToHashSet();
-        contentIds.UnionWith(players.Where(player => entityIds.Contains(player.EntityId)).Select(player => player.ContentId));
+        var entityIds = Plugin.PartyList.Select(m => m.EntityId).ToHashSet();
+        contentIds.UnionWith(players.Where(p => entityIds.Contains(p.EntityId)).Select(p => p.ContentId));
         return contentIds;
     }
 
     public static List<PlayerData> ReadOutOfSight(List<PlayerData> in_sight, ulong your_content_id)
     {
-        var inSightIds = in_sight.Select(player => player.ContentId).ToHashSet();
+        var inSightIds = in_sight.Select(p => p.ContentId).ToHashSet();
         return Plugin.PartyList
-            .Where(member => member.Territory.RowId == Plugin.ClientStateHandler.TerritoryType)
+            .Where(m => m.Territory.RowId == Plugin.ClientStateHandler.TerritoryType)
             .Select(ToPlayerData)
-            .Where(player => player.ContentId != your_content_id && !inSightIds.Contains(player.ContentId) && player.IsValid())
+            .Where(p => p.ContentId != your_content_id &&
+                        !inSightIds.Contains(p.ContentId) &&
+                        p.IsValid())
             .ToList();
     }
 
@@ -52,7 +54,7 @@ public static class PartyRoster
             EntityId = member.EntityId,
             Position = member.Position,
             IsDead = member.CurrentHP == 0,
-            StatusIds = member.Statuses.Select(status => status.StatusId).ToArray(),
+            StatusIds = member.Statuses.Select(s => s.StatusId).ToArray(),
             CompanyTag = string.Empty,
             IsOutOfSight = true,
         };
@@ -60,7 +62,7 @@ public static class PartyRoster
 
     private static HashSet<ulong> ReadSameWorldContentIds()
     {
-        return Plugin.PartyList.Select(member => member.ContentId).ToHashSet();
+        return Plugin.PartyList.Select(m => m.ContentId).ToHashSet();
     }
 
     private static unsafe HashSet<ulong> ReadCrossWorldContentIds()

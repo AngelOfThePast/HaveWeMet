@@ -45,6 +45,22 @@ public class NamingRule : Rule
         return true;
     }
 
+    public static string KeptName(SimpleNameSyntax name, string new_name)
+    {
+        if (name.Parent.IsKind(SyntaxKind.AnonymousObjectMemberDeclarator) &&
+            ((AnonymousObjectMemberDeclaratorSyntax)name.Parent!).NameEquals == null)
+        {
+            return name.Identifier.Text + " = " + new_name;
+        }
+        if (name.Parent.IsKind(SyntaxKind.Argument) &&
+            ((ArgumentSyntax)name.Parent!).NameColon == null &&
+            name.Parent.Parent.IsKind(SyntaxKind.TupleExpression))
+        {
+            return name.Identifier.Text + ": " + new_name;
+        }
+        return new_name;
+    }
+
     public static bool IsDatabaseColumn(DeclaredName declared)
     {
         var type = declared.Declaration.Ancestors().OfType<BaseTypeDeclarationSyntax>().FirstOrDefault();
@@ -158,11 +174,7 @@ public class NamingRule : Rule
                 renames.TryGetValue(symbol.OriginalDefinition, out var newName))
             {
                 var newText = newName;
-                if (name.Parent.IsKind(SyntaxKind.AnonymousObjectMemberDeclarator) &&
-                    ((AnonymousObjectMemberDeclaratorSyntax)name.Parent!).NameEquals == null)
-                {
-                    newText = name.Identifier.Text + " = " + newName;
-                }
+                newText = KeptName(name, newName);
                 changes[name.Identifier.SpanStart] = new TextChange(name.Identifier.Span, newText);
             }
         }
@@ -176,13 +188,67 @@ public class LambdaRule : Rule
 {
     #region Constructors
 
-    public LambdaRule() : base("lambda", false)
+    public LambdaRule() : base("lambda", true)
     {
     }
 
     #endregion
 
     #region Methods
+
+    public static SyntaxNode ScopeOf(DeclaredName declared)
+    {
+        if (declared.Kind == NameKind.LambdaParameter)
+        {
+            return declared.Declaration.Ancestors().First(a => typeof(LambdaExpressionSyntax).IsInstanceOfType(a) || a.IsKind(SyntaxKind.AnonymousMethodExpression));
+        }
+        if (declared.Kind == NameKind.Local)
+        {
+            return declared.Declaration.Ancestors().FirstOrDefault(a => a.IsKind(SyntaxKind.Block) || a.IsKind(SyntaxKind.SwitchSection) || typeof(LambdaExpressionSyntax).IsInstanceOfType(a)) ?? declared.Declaration.SyntaxTree.GetRoot();
+        }
+        return declared.Declaration.Ancestors().FirstOrDefault(a => typeof(MemberDeclarationSyntax).IsInstanceOfType(a) || a.IsKind(SyntaxKind.LocalFunctionStatement)) ?? declared.Declaration.SyntaxTree.GetRoot();
+    }
+
+    public List<DeclaredName> FindLinqLambdaNames(FileContext file)
+    {
+        return DeclaredName.FindAll(file.Root)
+                           .Where(d => d.Kind == NameKind.LambdaParameter &&
+                                       d.Identifier.Text.Length > 1 &&
+                                       !DeclaredName.IsDiscard(d.Identifier.Text) &&
+                                       LinqChainRule.IsLinqCall(d.Declaration.Ancestors().FirstOrDefault(a => a.IsKind(SyntaxKind.InvocationExpression)), file.Model))
+                           .ToList();
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var allNames = DeclaredName.FindAll(file.Root).ToList();
+        var planned = new Dictionary<SyntaxToken, string>();
+        foreach (var target in this.FindLinqLambdaNames(file))
+        {
+            var letter = target.Identifier.Text.TrimStart('_')[..1].ToLowerInvariant();
+            var lambda = ScopeOf(target);
+            var clashes = allNames.Any(o => o.Identifier != target.Identifier &&
+                                            planned.GetValueOrDefault(o.Identifier, o.Identifier.Text) == letter &&
+                                            (ScopeOf(o).Span.Contains(lambda.Span) || lambda.Span.Contains(o.Declaration.Span)));
+            if (!clashes)
+            {
+                planned[target.Identifier] = letter;
+            }
+        }
+
+        var changes = new List<TextChange>();
+        foreach (var target in allNames.Where(d => planned.ContainsKey(d.Identifier)))
+        {
+            var parameter = file.Model.GetDeclaredSymbol(target.Declaration);
+            changes.Add(new TextChange(target.Identifier.Span, planned[target.Identifier]));
+            changes.AddRange(ScopeOf(target).DescendantNodes()
+                                            .OfType<IdentifierNameSyntax>()
+                                            .Where(n => n.Identifier.Text == target.Identifier.Text &&
+                                                        SymbolEqualityComparer.Default.Equals(file.Model.GetSymbolInfo(n).Symbol, parameter))
+                                            .Select(n => new TextChange(n.Identifier.Span, NamingRule.KeptName(n, planned[target.Identifier]))));
+        }
+        return Task.FromResult(file.Text.WithChanges(changes));
+    }
 
     public override IEnumerable<TextSpan> Find(FileContext file)
     {

@@ -95,7 +95,7 @@ public class HaveWeMetAPI : IHaveWeMetAPI
         List<((string, uint), (string, uint)[])> toReturn = [];
         foreach(var result in combinedResults)
         {
-            var player = playerObjList.FirstOrDefault(player => player.Id == result.Key);
+            var player = playerObjList.FirstOrDefault(p => p.Id == result.Key);
             if(player != null)
             {
                 toReturn.Add(((player.Name, player.WorldId), result.Value.ToArray()));

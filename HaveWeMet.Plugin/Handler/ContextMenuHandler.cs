@@ -58,7 +58,8 @@ public static class ContextMenuHandler
         }
 
         var player = ServiceContext.PlayerDataService.GetPlayer(target.TargetContentId, target.TargetName, target.TargetHomeWorld.RowId);
-        if (player == null || !TimesSeen.HasMet(player))
+        if (player == null ||
+            !TimesSeen.HasMet(player))
         {
             return string.Format(NotMetFormat, Language.OpenHaveWeMet);
         }

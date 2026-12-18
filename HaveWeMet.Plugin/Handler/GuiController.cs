@@ -96,7 +96,8 @@ public static class GuiController
     private static void CloseSeparateWindows()
     {
         Plugin.PluginLog.Verbose("Entering GuiController.CloseSeparateWindows()");
-        if (PlayerListView == null || PanelView == null)
+        if (PlayerListView == null ||
+            PanelView == null)
         {
             return;
         }
@@ -107,7 +108,8 @@ public static class GuiController
     private static void WindowConfigChanged()
     {
         Plugin.PluginLog.Verbose("Entering GuiController.WindowConfigChanged()");
-        if (IsCombinedView && !Config.IsWindowCombined)
+        if (IsCombinedView &&
+            !Config.IsWindowCombined)
         {
             CloseCombinedWindow();
             StartSeparateWindows();
@@ -115,7 +117,8 @@ public static class GuiController
             PanelView!.IsOpen = true;
             PlayerListView!.IsOpen = true;
         }
-        else if (!IsCombinedView && Config.IsWindowCombined)
+        else if (!IsCombinedView &&
+                 Config.IsWindowCombined)
         {
             CloseSeparateWindows();
             StartCombinedWindow();
@@ -167,7 +170,8 @@ public static class GuiController
 
     private static void OpenPlayerWindow()
     {
-        if (IsCombinedView && CombinedView != null)
+        if (IsCombinedView &&
+            CombinedView != null)
         {
             CombinedView.IsOpen = true;
         }

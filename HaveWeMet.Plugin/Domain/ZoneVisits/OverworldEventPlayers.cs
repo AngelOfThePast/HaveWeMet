@@ -12,7 +12,8 @@ public static class OverworldEventPlayers
         return admitted switch
         {
             ActivityEncounters.All => true,
-            ActivityEncounters.KnownPlayers => was_in_party || IsKnown(player),
+            ActivityEncounters.KnownPlayers => was_in_party ||
+                                               IsKnown(player),
             ActivityEncounters.Party => was_in_party,
             _ => false,
         };
@@ -40,7 +41,8 @@ public static class OverworldEventPlayers
             player.FirstSeen = ended;
         }
 
-        if (seen is { ContentId: not 0 } && player.ContentId == 0)
+        if (seen is { ContentId: not 0 } &&
+            player.ContentId == 0)
         {
             player.ContentId = seen.ContentId;
         }
@@ -85,8 +87,8 @@ public static class OverworldEventPlayers
             return;
         }
 
-        RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetings.Select(meeting => meeting.Id).ToList());
-        foreach (var group in meetings.GroupBy(meeting => meeting.PlayerId))
+        RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetings.Select(m => m.Id).ToList());
+        foreach (var group in meetings.GroupBy(m => m.PlayerId))
         {
             if (ServiceContext.PlayerDataService.GetPlayer(group.Key) is not { } player)
             {

@@ -61,13 +61,14 @@ public static partial class DeepDungeonSets
 
     public static bool IsFinalSet(uint territory_id)
     {
-        return Of(territory_id) is { } set && set.LastFloor == ByTerritory.Value.Values.Where(other => other.DeepDungeonId == set.DeepDungeonId).Max(other => other.LastFloor);
+        return Of(territory_id) is { } set &&
+               set.LastFloor == ByTerritory.Value.Values.Where(o => o.DeepDungeonId == set.DeepDungeonId).Max(o => o.LastFloor);
     }
 
     public static uint DutyTerritory(uint territory_id)
     {
         return Of(territory_id) is { } set
-            ? ByTerritory.Value.Where(entry => entry.Value.DeepDungeonId == set.DeepDungeonId).MinBy(entry => entry.Value.Index).Key
+            ? ByTerritory.Value.Where(e => e.Value.DeepDungeonId == set.DeepDungeonId).MinBy(e => e.Value.Index).Key
             : territory_id;
     }
 
@@ -92,15 +93,15 @@ public static partial class DeepDungeonSets
     private static Dictionary<uint, string> BuildNames()
     {
         return Plugin.DataManager.GetExcelSheet<DeepDungeon>()
-            .Select(row => (row.RowId, Name: row.Name.ExtractText()))
-            .Where(row => row.Name.Length > 0)
-            .ToDictionary(row => row.RowId, row => Capitalize(row.Name));
+            .Select(r => (r.RowId, Name: r.Name.ExtractText()))
+            .Where(r => r.Name.Length > 0)
+            .ToDictionary(r => r.RowId, r => Capitalize(r.Name));
     }
 
     private static Dictionary<uint, DeepDungeonSet> BuildSets()
     {
         var sets = new Dictionary<uint, DeepDungeonSet>();
-        foreach (var condition in Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().Where(row => row.ContentType.RowId == DeepDungeonContentType))
+        foreach (var condition in Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().Where(r => r.ContentType.RowId == DeepDungeonContentType))
         {
             if (ToSet(condition) is { } set)
             {
@@ -115,7 +116,8 @@ public static partial class DeepDungeonSets
     {
         var name = condition.Name.ExtractText();
         var floors = FloorPattern().Match(name);
-        if (!floors.Success || DeepDungeonIdOf(name) is not { } deepDungeonId)
+        if (!floors.Success ||
+            DeepDungeonIdOf(name) is not { } deepDungeonId)
         {
             return null;
         }

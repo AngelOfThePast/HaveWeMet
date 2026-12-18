@@ -335,7 +335,7 @@ public class ConditionsRule : Rule
 {
     #region Constructors
 
-    public ConditionsRule() : base("conditions", false)
+    public ConditionsRule() : base("conditions", true)
     {
     }
 
@@ -365,6 +365,71 @@ public class ConditionsRule : Rule
                 yield return top.Span;
             }
         }
+    }
+
+    public static List<(ExpressionSyntax Operand, string Operator)> Flatten(ExpressionSyntax expression)
+    {
+        if (IsLogical(expression))
+        {
+            var binary = (BinaryExpressionSyntax)expression;
+            var parts = Flatten(binary.Left);
+            parts[^1] = (parts[^1].Operand, binary.OperatorToken.Text);
+            parts.AddRange(Flatten(binary.Right));
+            return parts;
+        }
+        return [(expression, "")];
+    }
+
+    public static string Render(ExpressionSyntax expression, int column, string newline)
+    {
+        var builder = new StringBuilder();
+        foreach (var part in Flatten(expression))
+        {
+            var operand = part.Operand;
+            var prefix = "";
+            if (operand.IsKind(SyntaxKind.LogicalNotExpression) &&
+                ((PrefixUnaryExpressionSyntax)operand).Operand.IsKind(SyntaxKind.ParenthesizedExpression))
+            {
+                prefix = "!";
+                operand = ((PrefixUnaryExpressionSyntax)operand).Operand;
+            }
+            if (operand.IsKind(SyntaxKind.ParenthesizedExpression) &&
+                IsLogical(((ParenthesizedExpressionSyntax)operand).Expression))
+            {
+                builder.Append(prefix + "(" + Render(((ParenthesizedExpressionSyntax)operand).Expression, column + prefix.Length + 1, newline) + ")");
+            }
+            else
+            {
+                builder.Append(part.Operand.ToString());
+            }
+            if (part.Operator != "")
+            {
+                builder.Append(" " + part.Operator + newline + new string(' ', column));
+            }
+        }
+        return builder.ToString();
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var changes = new List<TextChange>();
+        var tops = file.Root.DescendantNodes()
+                            .Where(n => IsLogical(n) &&
+                                        !IsLogical(n.Parent) &&
+                                        !(n.Parent.IsKind(SyntaxKind.ParenthesizedExpression) && IsLogical(n.Parent!.Parent)) &&
+                                        !n.Ancestors().Any(a => a.IsKind(SyntaxKind.InterpolatedStringExpression)) &&
+                                        !n.DescendantTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia)))
+                            .Select(n => (ExpressionSyntax)n)
+                            .ToList();
+        var pending = tops.Select(t => (Top: t, Rendered: Render(t, t.SpanStart - file.Text.Lines.GetLineFromPosition(t.SpanStart).Start, file.NewLine())))
+                          .Where(p => p.Rendered != p.Top.ToString())
+                          .ToList();
+        foreach (var change in pending.Where(p => !pending.Any(o => o.Top != p.Top &&
+                                                                    o.Top.Span.Contains(p.Top.Span))))
+        {
+            changes.Add(new TextChange(change.Top.Span, change.Rendered));
+        }
+        return Task.FromResult(file.Text.WithChanges(changes));
     }
 
     #endregion

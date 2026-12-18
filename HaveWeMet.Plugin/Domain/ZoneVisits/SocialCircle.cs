@@ -10,12 +10,15 @@ public sealed record SocialCircle(HashSet<ulong> FriendIds, string FreeCompanyTa
 
     public bool Includes(PlayerData player)
     {
-        return this.FriendIds.Contains(player.ContentId) || this.IsFreeCompanyMate(player);
+        return this.FriendIds.Contains(player.ContentId) ||
+               this.IsFreeCompanyMate(player);
     }
 
     private bool IsFreeCompanyMate(PlayerData player)
     {
-        return this.FreeCompanyTag.Length > 0 && player.CompanyTag == this.FreeCompanyTag && player.HomeWorld == this.HomeWorldId;
+        return this.FreeCompanyTag.Length > 0 &&
+               player.CompanyTag == this.FreeCompanyTag &&
+               player.HomeWorld == this.HomeWorldId;
     }
 
     public static unsafe SocialCircle Read(IPlayerCharacter? you)

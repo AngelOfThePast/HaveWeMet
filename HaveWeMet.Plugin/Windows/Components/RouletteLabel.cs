@@ -22,7 +22,8 @@ public static class RouletteLabel
 
     public static void UnderHeading(uint? roulette_id)
     {
-        if (roulette_id is not { } id || Roulettes.Name(id) is not { } name)
+        if (roulette_id is not { } id ||
+            Roulettes.Name(id) is not { } name)
         {
             return;
         }

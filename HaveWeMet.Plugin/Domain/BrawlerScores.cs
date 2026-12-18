@@ -53,7 +53,8 @@ public static class BrawlerScores
 
         foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
         {
-            if (ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId) is { } player && scores.TryGetValue(player.ContentId, out var score))
+            if (ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId) is { } player &&
+                scores.TryGetValue(player.ContentId, out var score))
             {
                 RepositoryContext.PlayerEncounterRepository.SetBrawlerScore(playerEncounter.Id, score);
             }
@@ -70,11 +71,11 @@ public static class BrawlerScores
         }
 
         return Enumerable.Range(0, PlayerSlots)
-            .Select(slot => FirstSlotIndex + (slot * ValuesPerSlot))
-            .Select(start => (ContentId: ContentIdAt(values, start), Score: (int)values[start + ScoreOffset].Number))
-            .Where(row => row.ContentId != 0)
-            .DistinctBy(row => row.ContentId)
-            .ToDictionary(row => row.ContentId, row => row.Score);
+            .Select(s => FirstSlotIndex + (s * ValuesPerSlot))
+            .Select(s => (ContentId: ContentIdAt(values, s), Score: (int)values[s + ScoreOffset].Number))
+            .Where(r => r.ContentId != 0)
+            .DistinctBy(r => r.ContentId)
+            .ToDictionary(r => r.ContentId, r => r.Score);
     }
 
     private static ulong ContentIdAt(IReadOnlyList<AddonValue> values, int start)

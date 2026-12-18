@@ -20,7 +20,7 @@ public static class PlayerConfigComponent
     private const int ListIconSourceWidth = 150;
     private static readonly string[] ListIconSourceNames = ["Empty", "Custom icon", "Most seen job", "Most seen duty type", "Recent job", "Recent duty type"];
     private static readonly TagIconPicker[] ListIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-        .Select(index => new TagIconPicker($"##ListIconPicker{index}"))
+        .Select(i => new TagIconPicker($"##ListIconPicker{i}"))
         .ToArray();
 
     #endregion
@@ -44,7 +44,7 @@ public static class PlayerConfigComponent
         {
             PlayerConfigType = PlayerConfigType.Player,
             CurrentPlayerConfig = player.PlayerConfig,
-            CategoryPlayerConfigs = ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(category => category.Id)),
+            CategoryPlayerConfigs = ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(c => c.Id)),
         };
 
         return DrawConfigTabs(playerConfigSet, tabs, extra_tab, footer, display_only);
@@ -131,7 +131,8 @@ public static class PlayerConfigComponent
 
     private static bool IsUsingDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
     {
-        return CanInherit(player_config_set) && property_selector(player_config_set.CurrentPlayerConfig).InheritOverride != InheritOverride.Override;
+        return CanInherit(player_config_set) &&
+               property_selector(player_config_set.CurrentPlayerConfig).InheritOverride != InheritOverride.Override;
     }
 
     private static string DefaultSourceLabel<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
