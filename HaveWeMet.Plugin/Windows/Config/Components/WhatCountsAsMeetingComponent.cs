@@ -252,7 +252,20 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     {
         DrawSaveEmotes();
         if (Config.SaveEmotes)
+        {
             DrawGroupInteractions();
+            this.DrawSaveAllInteractions();
+        }
+    }
+
+    private void DrawSaveAllInteractions()
+    {
+        var saveAll = Config.SaveAllInteractions;
+        if (Helper.Checkbox(SettingHelp.SaveAllInteractionsLabel, ref saveAll))
+        {
+            Config.SaveAllInteractions = saveAll;
+            SaveTracking();
+        }
     }
 
     private void DrawGroupInteractions()

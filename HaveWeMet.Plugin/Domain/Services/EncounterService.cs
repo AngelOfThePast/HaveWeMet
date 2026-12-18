@@ -84,6 +84,27 @@ public class EncounterService
     public int GetEncountersForDeletionCount() =>
         GetEncountersForDeletion().Count;
 
+    public int GetPlayersForDeletionCount()
+    {
+        if (ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions.DeletePlayersLeftWithoutEncounters)
+        {
+            return PlayersLeftWithout(GetEncountersForDeletion().Select(e => e.Id).ToList()).Count;
+        }
+
+        return 0;
+    }
+
+    private static List<int> PlayersLeftWithout(List<int> encounter_ids)
+    {
+        var deleted = encounter_ids.ToHashSet();
+        var leftIds = RepositoryContext.EncounterRepository
+            .GetEncounterIdsByPlayer()
+            .Where(p => p.Value.All(deleted.Contains))
+            .Select(p => p.Key)
+            .ToList();
+        return RepositoryContext.PlayerRepository.GetUnprotectedPlayers(leftIds);
+    }
+
     public void Dispose() =>
         EndCurrentEncounter();
 
@@ -154,20 +175,6 @@ public class EncounterService
                 VisitDoor = new Vector2(frame.YourPosition.X, frame.YourPosition.Z);
                 VisitDoorMap = Plugin.ClientStateHandler.MapId;
             }
-        }
-    }
-
-    public void RestartVisit()
-    {
-        lock (VisitLock)
-        {
-            if (CurrentEncounter is not { IsZoneVisit: true } visit || !Sheets.Locations.TryGetValue(visit.TerritoryTypeId, out var location))
-                return;
-
-            LastVisitPlace = null;
-            LastVisitId = 0;
-            VisitDoor = null;
-            WaitForVisitPlace(location);
         }
     }
 
@@ -516,6 +523,8 @@ public class EncounterService
     {
         var encounters = GetEncountersForDeletion();
         var encounterIds = encounters.Select(e => e.Id).ToList();
+        var deletesPlayers = ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions.DeletePlayersLeftWithoutEncounters;
+        var leftIds = deletesPlayers ? PlayersLeftWithout(encounterIds) : [];
 
         for (var i = 0; i < encounterIds.Count; i += MaxBatchSize)
         {
@@ -523,7 +532,18 @@ public class EncounterService
             RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(currentBatch);
         }
 
+        if (deletesPlayers)
+        {
+            foreach (var batch in leftIds.Chunk(MaxBatchSize))
+            {
+                RepositoryContext.PlayerRepository.DeletePlayersWithRelations(batch.ToList());
+            }
+
+            Plugin.PluginLog.Information($"[Data] Deleted {leftIds.Count} players left without encounters.");
+        }
+
         RepositoryContext.RunMaintenanceChecks(true);
+        ServiceContext.PlayerDataService.RefreshAllPlayers();
     }
 
     private static FieldOpTrackingConfig FieldOpConfig => ServiceContext.ConfigService.GetConfig().FieldOps;
@@ -542,12 +562,8 @@ public class EncounterService
 
         foreach (var encounter in allEncounters)
         {
-            var location = Sheets.Locations[encounter.TerritoryTypeId];
-
             var shouldDelete =
-                !(options.KeepEncountersInOverworld && location.LocationType == LocationType.Overworld) &&
-                !(options.KeepEncountersInNormalContent && location.LocationType == LocationType.Content) &&
-                !(options.KeepEncountersInHighEndContent && location.LocationType == LocationType.HighEndContent) &&
+                options.DeleteCategories.Contains(DutyCategories.OfEncounter(encounter)) &&
                 !(options.KeepEncountersFromLast90Days && currentTimeUnix - encounter.Created <= NinetyDaysInMilliseconds);
 
             if (shouldDelete)

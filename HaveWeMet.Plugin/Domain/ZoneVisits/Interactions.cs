@@ -107,10 +107,36 @@ public static class Interactions
     private static bool IsOpenWith(Player player, Encounter visit) =>
         RepositoryContext.InteractionRepository.FindOpen(visit, OpenSince(visit), player.Id) != null;
 
-    private static Encounter? CurrentVisit() =>
-        ServiceContext.EncounterService.GetCurrentEncounter() is { } encounter && Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld
-            ? encounter
-            : null;
+    public static bool IsInDuty()
+    {
+        var encounter = ServiceContext.EncounterService.GetCurrentEncounter();
+        if (encounter != null)
+        {
+            var location = Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId);
+            if (location != null)
+            {
+                return location.LocationType != LocationType.Overworld
+                    && location.LocationType != LocationType.None
+                    && ServiceContext.ConfigService.GetConfig().SaveAllInteractions;
+            }
+        }
+
+        return false;
+    }
+
+    private static Encounter? CurrentVisit()
+    {
+        var encounter = ServiceContext.EncounterService.GetCurrentEncounter();
+        if (encounter != null)
+        {
+            if (Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld || IsInDuty())
+            {
+                return encounter;
+            }
+        }
+
+        return null;
+    }
 
     private static void Save(SeenEmote emote, Encounter visit, ulong yourContentId)
     {

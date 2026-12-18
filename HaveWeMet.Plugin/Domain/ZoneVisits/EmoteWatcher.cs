@@ -27,7 +27,7 @@ public static unsafe class EmoteWatcher
 
     public static EmoteFrame Read(IPlayerCharacter? you, List<PlayerData> players, VisitFrame? visit)
     {
-        if (you == null || visit == null || !ServiceContext.ConfigService.GetConfig().SaveEmotes)
+        if (you == null || (visit == null && !Interactions.IsInDuty()) || !ServiceContext.ConfigService.GetConfig().SaveEmotes)
         {
             LastEmotes.Clear();
             return new EmoteFrame([], [], []);

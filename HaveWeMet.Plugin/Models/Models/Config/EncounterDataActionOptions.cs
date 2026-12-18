@@ -1,9 +1,10 @@
-﻿namespace HaveWeMet.Models;
+using System.Collections.Generic;
+
+namespace HaveWeMet.Models;
 
 public class EncounterDataActionOptions
 {
-    public bool KeepEncountersInOverworld { get; set; } = true;
-    public bool KeepEncountersInNormalContent { get; set; } = true;
-    public bool KeepEncountersInHighEndContent { get; set; } = true;
+    public List<DutyCategory> DeleteCategories { get; set; } = [];
     public bool KeepEncountersFromLast90Days { get; set; } = true;
+    public bool DeletePlayersLeftWithoutEncounters { get; set; }
 }

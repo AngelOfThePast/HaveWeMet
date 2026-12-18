@@ -125,7 +125,7 @@ public class InteractionRepository : BaseRepository
 
     public int? FindVisitId(int interactionId)
     {
-        const string sql = @"SELECT v.id FROM encounters m JOIN encounters v ON v.zone_visit = 1 AND v.territory_type_id = m.territory_type_id AND v.ward IS m.ward AND v.world_id IS m.world_id
+        const string sql = @"SELECT v.id FROM encounters m JOIN encounters v ON v.interaction = 0 AND v.hunt_train = 0 AND v.fate_farm = 0 AND v.territory_type_id = m.territory_type_id AND v.ward IS m.ward AND v.world_id IS m.world_id
                              AND m.created >= v.created AND (v.ended = 0 OR m.created <= v.ended) WHERE m.id = @interactionId ORDER BY v.created DESC LIMIT 1";
         return Connection.QueryFirstOrDefault<int?>(sql, new { interactionId });
     }

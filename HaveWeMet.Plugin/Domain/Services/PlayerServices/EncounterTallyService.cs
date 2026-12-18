@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HaveWeMet.Data;
 using HaveWeMet.Infrastructure;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Components;
@@ -88,8 +89,21 @@ public static class EncounterTallyService
         AddDutyType(tallies, territoryId, count, lastSeen);
     }
 
-    private static void AddJob(EncounterTallies tallies, uint jobId, uint territoryId, int count, long lastSeen) =>
-        AddJobTo(DutyCategories.IsFieldOpVisit(territoryId) ? tallies.FieldOpJobs : tallies.Jobs, jobId, count, lastSeen);
+    private static void AddJob(EncounterTallies tallies, uint jobId, uint territoryId, int count, long lastSeen)
+    {
+        if (DutyCategories.IsFieldOpVisit(territoryId))
+        {
+            AddJobTo(tallies.FieldOpJobs, jobId, count, lastSeen);
+        }
+        else if (Sheets.Locations.GetValueOrDefault(territoryId)?.LocationType == LocationType.Overworld)
+        {
+            AddJobTo(tallies.PasserbyJobs, jobId, count, lastSeen);
+        }
+        else
+        {
+            AddJobTo(tallies.Jobs, jobId, count, lastSeen);
+        }
+    }
 
     private static void AddJobTo(Dictionary<uint, SeenTally> jobs, uint jobId, int count, long lastSeen)
     {

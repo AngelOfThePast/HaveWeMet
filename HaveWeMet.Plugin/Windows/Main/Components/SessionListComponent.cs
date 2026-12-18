@@ -34,6 +34,9 @@ public class SessionListComponent : ViewComponent
     };
     private const string OpenSessionLabel = "Open session";
     private const string DeleteSessionLabel = "Delete session";
+    private const string OpenEntryLabel = "Open";
+    private const string DeleteEntryLabel = "Delete";
+    private const string DeleteEntryQuestion = "Delete this? It is deleted for everyone who was in it.";
     private const string DeleteSessionQuestion = "Delete this session? Its area visits, hunts and FATEs are deleted for everyone in them. Duties stay in Encounters.";
     private readonly ConfirmPrompt DeletePrompt = new("##SessionListDeletePrompt");
     private int LoadedVersion = -1;
@@ -196,6 +199,7 @@ public class SessionListComponent : ViewComponent
         var rowMin = ImGui.GetCursorScreenPos();
         if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), DateLineHeight + DefaultTagLabel.RowHeight)))
             ToggleOpen(entry, isSelected);
+        GlassMenu.OpenOnRightClick(EntryMenuId(entry));
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         if (ShowsTimeLine)
@@ -212,6 +216,38 @@ public class SessionListComponent : ViewComponent
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
 
         ImGui.SetCursorScreenPos(nextRowStart);
+        this.DrawEntryMenu(entry);
+    }
+
+    private static string EntryMenuId(SessionEntry entry)
+    {
+        return $"###OverworldEntryMenu_{entry.Id}";
+    }
+
+    private void DrawEntryMenu(SessionEntry entry)
+    {
+        using var popup = GlassMenu.Begin(EntryMenuId(entry));
+        if (popup.Success)
+        {
+            if (GlassMenu.Item(OpenEntryLabel, FontAwesomeIcon.FolderOpen))
+            {
+                Presenter.OpenEncounter(entry.Id);
+            }
+
+            using var disabled = ImRaii.Disabled(ServiceContext.EncounterService.CurrentEncounter?.Id == entry.Id);
+            if (GlassMenu.Item(DeleteEntryLabel, FontAwesomeIcon.Trash))
+            {
+                DeletePrompt.AskToDelete(DeleteEntryQuestion, () => this.DeleteEntry(entry));
+            }
+        }
+    }
+
+    private void DeleteEntry(SessionEntry entry)
+    {
+        if (LoginSessions.Delete([entry.Id]) && Presenter.SelectedEncounterId == entry.Id)
+        {
+            Presenter.CloseEncounter();
+        }
     }
 
     private void ToggleOpen(SessionEntry entry, bool isSelected)

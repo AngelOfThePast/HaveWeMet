@@ -294,19 +294,6 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<int> GetZoneVisitIds()
-    {
-        try
-        {
-            return Connection.Query<int>("SELECT id FROM encounters WHERE zone_visit = 1").ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to list zone visits.");
-            return [];
-        }
-    }
-
     public long? LatestSessionSince(long since)
     {
         try
@@ -536,6 +523,14 @@ public class EncounterRepository : BaseRepository
         }
     }
 
+    public Dictionary<int, List<int>> GetEncounterIdsByPlayer()
+    {
+        return Connection
+            .Query<(int PlayerId, int EncounterId)>("SELECT player_id, encounter_id FROM player_encounters")
+            .GroupBy(p => p.PlayerId)
+            .ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId).ToList());
+    }
+
     public bool DeleteEncountersWithRelations(List<int> currentBatch)
     {
         Plugin.PluginLog.Verbose($"Entering EncounterRepository.DeleteEncountersWithRelations(): {string.Join(", ", currentBatch)}");
@@ -553,6 +548,7 @@ public class EncounterRepository : BaseRepository
 
             Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
             Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            Connection.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
 
             const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
@@ -568,6 +564,8 @@ public class EncounterRepository : BaseRepository
                                              AND visit.territory_type_id = e.territory_type_id AND e.created >= visit.created AND (visit.ended = 0 OR e.created <= visit.ended))))
                 WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
             Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = currentBatch }, transaction);
+
+            Connection.Execute("DELETE FROM interactions WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
 
             const string deletePlayerEncountersSql = "DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids";
             Connection.Execute(deletePlayerEncountersSql, new { encounter_ids = currentBatch }, transaction);
