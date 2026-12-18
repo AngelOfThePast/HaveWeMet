@@ -1,9 +1,8 @@
 ﻿using System.Collections.Generic;
 using AutoMapper;
 using Newtonsoft.Json;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class SocialListMappingProfile : Profile
 {
@@ -11,7 +10,7 @@ public class SocialListMappingProfile : Profile
 
     public SocialListMappingProfile()
     {
-        CreateMap<SocialList, SocialListDTO>()
+        this.CreateMap<SocialList, SocialListDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -24,7 +23,7 @@ public class SocialListMappingProfile : Profile
             .ForMember(dest => dest.sync_with_category, opt => opt.MapFrom(src => src.SyncWithCategory))
             .ForMember(dest => dest.page_last_updated, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.PageLastUpdated)));
 
-        CreateMap<SocialListDTO, SocialList>()
+        this.CreateMap<SocialListDTO, SocialList>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

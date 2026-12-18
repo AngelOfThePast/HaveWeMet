@@ -2,12 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface;
-using HaveWeMet.Data;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class DutyCategories
 {

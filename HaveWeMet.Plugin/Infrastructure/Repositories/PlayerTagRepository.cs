@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerTagRepository : BaseRepository
 {
@@ -28,7 +27,7 @@ public class PlayerTagRepository : BaseRepository
             const string sql = @"
             DELETE FROM player_tags
             WHERE tag_id = @tag_id";
-            Connection.Execute(sql, new { tag_id = tagId });
+            this.Connection.Execute(sql, new { tag_id = tagId });
             return true;
         }
         catch (Exception ex)
@@ -44,7 +43,7 @@ public class PlayerTagRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_tags WHERE player_id = @player_id AND tag_id = @tag_id";
-            Connection.Execute(sql, new { player_id = playerId, tag_id = tagId });
+            this.Connection.Execute(sql, new { player_id = playerId, tag_id = tagId });
             return true;
         }
         catch (Exception ex)
@@ -57,13 +56,13 @@ public class PlayerTagRepository : BaseRepository
     public void UpdateVisibility(int playerId, int tagId, TagVisibility visibility)
     {
         const string sql = "UPDATE player_tags SET visibility = @visibility WHERE player_id = @player_id AND tag_id = @tag_id";
-        Connection.Execute(sql, new { visibility = (int)visibility, player_id = playerId, tag_id = tagId });
+        this.Connection.Execute(sql, new { visibility = (int)visibility, player_id = playerId, tag_id = tagId });
     }
 
     public void ClearVisibilityMatching(int tagId, TagVisibility redundant)
     {
         const string sql = "UPDATE player_tags SET visibility = @inherit WHERE tag_id = @tag_id AND visibility = @redundant";
-        Connection.Execute(sql, new { inherit = (int)TagVisibility.Inherit, tag_id = tagId, redundant = (int)redundant });
+        this.Connection.Execute(sql, new { inherit = (int)TagVisibility.Inherit, tag_id = tagId, redundant = (int)redundant });
     }
 
     public int CreatePlayerTag(int playerId, int tagId)
@@ -76,7 +75,7 @@ public class PlayerTagRepository : BaseRepository
         var playerTagDto = new PlayerTagDTO { player_id = playerId, tag_id = tagId };
         SetCreateTimestamp(playerTagDto);
 
-        var newId = Connection.ExecuteScalar<int>(sql, playerTagDto);
+        var newId = this.Connection.ExecuteScalar<int>(sql, playerTagDto);
         return newId;
     }
 
@@ -86,7 +85,7 @@ public class PlayerTagRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_tags WHERE player_id = @player_id";
-            Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = playerId });
             return true;
         }
         catch (Exception ex)
@@ -99,7 +98,7 @@ public class PlayerTagRepository : BaseRepository
     public bool CreatePlayerTags(List<PlayerTag> playerTags)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagRepository.CreatePlayerTags(): {playerTags.Count}.");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = @"
@@ -114,7 +113,7 @@ public class PlayerTagRepository : BaseRepository
                 updated = tag.Updated,
             }).ToList();
 
-            Connection.Execute(sql, playerTagDTOs, transaction);
+            this.Connection.Execute(sql, playerTagDTOs, transaction);
             transaction.Commit();
             return true;
         }

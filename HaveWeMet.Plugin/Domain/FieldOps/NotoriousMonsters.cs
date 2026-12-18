@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class NotoriousMonsters
 {

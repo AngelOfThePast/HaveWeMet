@@ -1,9 +1,7 @@
 using System;
 using System.Globalization;
-using HaveWeMet.Domain;
-using HaveWeMet.Windows.Helpers;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public static class SessionFormat
 {

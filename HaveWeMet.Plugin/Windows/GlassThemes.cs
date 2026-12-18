@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Glasswork;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static class GlassThemes
 {

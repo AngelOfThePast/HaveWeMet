@@ -6,7 +6,7 @@ using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record QueuedRoulette(uint RouletteId, HashSet<ulong> PartyContentIds);
 

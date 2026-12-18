@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public readonly record struct HuntTrainMark(uint MarkId, uint TerritoryId, float X, float Z, long Started, long Ended);
 

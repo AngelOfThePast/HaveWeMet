@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using HaveWeMet.Domain;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 public static unsafe class AddonValues
 {

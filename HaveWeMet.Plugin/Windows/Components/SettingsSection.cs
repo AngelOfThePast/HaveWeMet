@@ -1,7 +1,7 @@
 using System;
 using Glasswork.Backend;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public readonly struct SettingsSection : IDisposable
 {

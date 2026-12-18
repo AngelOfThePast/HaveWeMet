@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261208120000)]
 public class M015_YourEncounterJobs : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M015_YourEncounterJobs : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("encounters").AddColumn("your_jobs").AsString().NotNullable().WithDefaultValue(string.Empty);
+        this.Alter.Table("encounters").AddColumn("your_jobs").AsString().NotNullable().WithDefaultValue(string.Empty);
     }
 
     public override void Down()

@@ -2,7 +2,7 @@
 using System.Linq;
 using Dapper.Contrib.Extensions;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class SocialList
 {
@@ -43,12 +43,12 @@ public class SocialList
     public long GetLastUpdated()
     {
         // only free company uses multiple pages
-        if (ListType == SocialListType.FreeCompany)
+        if (this.ListType == SocialListType.FreeCompany)
         {
-            return PageLastUpdated.Count == 0 ? 0 : PageLastUpdated.Values.Min();
+            return this.PageLastUpdated.Count == 0 ? 0 : this.PageLastUpdated.Values.Min();
         }
 
-        return Updated;
+        return this.Updated;
     }
 
     #endregion

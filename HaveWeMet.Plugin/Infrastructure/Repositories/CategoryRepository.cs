@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class CategoryRepository : BaseRepository
 {
@@ -26,8 +25,8 @@ public class CategoryRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM categories";
-            var categoryDTOs = Connection.Query<CategoryDTO>(sql).ToList();
-            return categoryDTOs.Select(dto => Mapper.Map<Category>(dto)).ToList();
+            var categoryDTOs = this.Connection.Query<CategoryDTO>(sql).ToList();
+            return categoryDTOs.Select(dto => this.Mapper.Map<Category>(dto)).ToList();
         }
         catch (Exception ex)
         {
@@ -41,11 +40,11 @@ public class CategoryRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering CategoryRepository.CreateCategory(): {category.Name}");
         try
         {
-            var categoryDTO = Mapper.Map<CategoryDTO>(category);
+            var categoryDTO = this.Mapper.Map<CategoryDTO>(category);
             SetCreateTimestamp(categoryDTO);
             const string insertSql = "INSERT INTO categories (name, rank, social_list_id, has_settings, created, updated) VALUES (@name, @rank, @social_list_id, @has_settings, @created, @updated) RETURNING id";
 
-            return Connection.ExecuteScalar<int>(insertSql, categoryDTO);
+            return this.Connection.ExecuteScalar<int>(insertSql, categoryDTO);
         }
         catch (Exception ex)
         {
@@ -59,10 +58,10 @@ public class CategoryRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering CategoryRepository.UpdateCategory(): {category.Name}");
         try
         {
-            var categoryDTO = Mapper.Map<CategoryDTO>(category);
+            var categoryDTO = this.Mapper.Map<CategoryDTO>(category);
             SetUpdateTimestamp(categoryDTO);
             const string sql = "UPDATE categories SET name = @name, rank = @rank, social_list_id = @social_list_id, has_settings = @has_settings, updated = @updated WHERE id = @id";
-            Connection.Execute(sql, categoryDTO);
+            this.Connection.Execute(sql, categoryDTO);
             return true;
         }
         catch (Exception ex)
@@ -78,7 +77,7 @@ public class CategoryRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM categories WHERE id = @id";
-            Connection.Execute(sql, new { id = categoryId });
+            this.Connection.Execute(sql, new { id = categoryId });
             return true;
         }
         catch (Exception ex)
@@ -91,7 +90,7 @@ public class CategoryRepository : BaseRepository
     public bool SaveCategories(IEnumerable<Category> categories)
     {
         Plugin.PluginLog.Verbose("Entering CategoryRepository.SaveCategories()");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = @"
@@ -110,8 +109,8 @@ public class CategoryRepository : BaseRepository
                         @created,
                         @updated)";
 
-            var categoryDTOs = categories.Select(Mapper.Map<CategoryDTO>).ToList();
-            Connection.Execute(sql, categoryDTOs, transaction);
+            var categoryDTOs = categories.Select(this.Mapper.Map<CategoryDTO>).ToList();
+            this.Connection.Execute(sql, categoryDTOs, transaction);
 
             transaction.Commit();
 

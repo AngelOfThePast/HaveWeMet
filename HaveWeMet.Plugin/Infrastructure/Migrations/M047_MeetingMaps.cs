@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270114120000)]
 public class M047_MeetingMaps : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M047_MeetingMaps : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("player_encounters").AddColumn("map_id").AsInt32().Nullable();
+        this.Alter.Table("player_encounters").AddColumn("map_id").AsInt32().Nullable();
     }
 
     public override void Down()

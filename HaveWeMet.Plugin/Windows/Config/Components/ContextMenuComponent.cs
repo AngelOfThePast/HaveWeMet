@@ -1,8 +1,6 @@
 ﻿using System;
-using HaveWeMet.Domain;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class ContextMenuComponent : ConfigViewComponent
 {
@@ -14,31 +12,31 @@ public class ContextMenuComponent : ConfigViewComponent
 
     #region Methods
 
-    public override void Draw() => DrawControls();
+    public override void Draw() => this.DrawControls();
 
     private void DrawControls()
     {
-        DrawContextMenuToggle();
-        DrawPartyFinderToggle();
+        this.DrawContextMenuToggle();
+        this.DrawPartyFinderToggle();
     }
 
     private void DrawContextMenuToggle()
     {
-        var showOpenInHaveWeMet = Config.ShowOpenInHaveWeMet;
+        var showOpenInHaveWeMet = this.Config.ShowOpenInHaveWeMet;
         if (Helper.Checkbox(Language.ShowOpenHaveWeMet, ref showOpenInHaveWeMet))
         {
-            Config.ShowOpenInHaveWeMet = showOpenInHaveWeMet;
-            ServiceContext.ConfigService.SaveConfig(Config);
+            this.Config.ShowOpenInHaveWeMet = showOpenInHaveWeMet;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
         }
     }
 
     private void DrawPartyFinderToggle()
     {
-        var showPartyFinderButton = Config.ShowPartyFinderButton;
+        var showPartyFinderButton = this.Config.ShowPartyFinderButton;
         if (Helper.Checkbox(SettingHelp.PartyFinderButtonLabel, ref showPartyFinderButton))
         {
-            Config.ShowPartyFinderButton = showPartyFinderButton;
-            ServiceContext.ConfigService.SaveConfig(Config);
+            this.Config.ShowPartyFinderButton = showPartyFinderButton;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
         }
     }
 

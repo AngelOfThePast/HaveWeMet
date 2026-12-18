@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record PvpResult(PvpMode Mode, int WinningTeam, Dictionary<int, int> TeamScores, List<PvpResultRow> Rows);
 
@@ -19,7 +18,7 @@ public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
 
     #region Methods
 
-    public override string ToString() => $"{Kills} / {Deaths} / {Assists}";
+    public override string ToString() => $"{this.Kills} / {this.Deaths} / {this.Assists}";
 
     public static string? AverageText(IReadOnlyCollection<PvpScore> scores)
     {

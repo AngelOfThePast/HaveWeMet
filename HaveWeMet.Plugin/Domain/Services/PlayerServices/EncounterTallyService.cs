@@ -1,11 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Data;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class EncounterTallyService
 {

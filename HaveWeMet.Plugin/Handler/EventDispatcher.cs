@@ -3,12 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 public static class EventDispatcher
 {

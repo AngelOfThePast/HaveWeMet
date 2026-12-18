@@ -3,7 +3,7 @@ using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class PartyFinderReader
 {

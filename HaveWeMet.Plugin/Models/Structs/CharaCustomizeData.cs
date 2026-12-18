@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace HaveWeMet.Models.Structs;
+namespace HaveWeMet;
 
 [StructLayout(LayoutKind.Explicit)]
 public readonly struct CharaCustomizeData

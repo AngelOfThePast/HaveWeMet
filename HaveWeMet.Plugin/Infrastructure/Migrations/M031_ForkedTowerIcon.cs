@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261225120000)]
 public class M031_ForkedTowerIcon : FluentMigrator.Migration
@@ -18,7 +18,7 @@ public class M031_ForkedTowerIcon : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql($"UPDATE tags SET icon_id = {OccultCrescentIcon} WHERE type = {CriticalEngagementTagType} AND game_id IN ({ForkedTowerIds}) AND is_default = 1 AND icon_id = {RaidEventIcon};");
+        this.Execute.Sql($"UPDATE tags SET icon_id = {OccultCrescentIcon} WHERE type = {CriticalEngagementTagType} AND game_id IN ({ForkedTowerIds}) AND is_default = 1 AND icon_id = {RaidEventIcon};");
     }
 
     public override void Down()

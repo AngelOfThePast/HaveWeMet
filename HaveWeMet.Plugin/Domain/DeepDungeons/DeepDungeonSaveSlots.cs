@@ -4,13 +4,13 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record SaveSlot(int Index, int LastSet, HashSet<uint> JobIds)
 {
     #region Methods
 
-    public override string ToString() => $"slot {Index}: set {LastSet} with jobs {string.Join("/", JobIds)}";
+    public override string ToString() => $"slot {this.Index}: set {this.LastSet} with jobs {string.Join("/", this.JobIds)}";
 
     #endregion
 }

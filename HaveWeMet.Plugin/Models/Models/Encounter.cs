@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Dapper.Contrib.Extensions;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class Encounter
 {
@@ -87,7 +87,7 @@ public class Encounter
 
     [Write(false)] public bool IsDeepDungeon { get; set; }
 
-    [Write(false)] public bool HasEvents => IsFieldOp || IsDeepDungeon;
+    [Write(false)] public bool HasEvents => this.IsFieldOp || this.IsDeepDungeon;
 
     [Write(false)] public List<int> DefaultCategoryIds { get; set; } = [];
 

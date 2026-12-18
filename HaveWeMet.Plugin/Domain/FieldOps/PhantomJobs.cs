@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record PhantomJob(uint Id, uint StatusId, string Name, uint IconId);
 

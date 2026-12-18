@@ -4,7 +4,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// Target manager extension to provide additional functionality.

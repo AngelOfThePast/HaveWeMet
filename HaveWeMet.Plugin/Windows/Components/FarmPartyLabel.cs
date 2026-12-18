@@ -1,7 +1,5 @@
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class FarmPartyLabel
 {
@@ -25,7 +23,7 @@ public static class FarmPartyLabel
     {
         var label = Label(farm, dutyName, farm.NameWithCount(runCount));
         return DutyTag(farm) is { } tag
-            ? Components.Pill.Width(label, false, TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag))
+            ? HaveWeMet.Pill.Width(label, false, TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag))
             : DefaultTagLabel.TextWidth(label);
     }
 
@@ -34,7 +32,7 @@ public static class FarmPartyLabel
         var name = farm.NameWithCount(runCount);
         if (DutyTag(farm) is { } tag)
         {
-            Components.Pill.DrawStatic(name, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag));
+            HaveWeMet.Pill.DrawStatic(name, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag));
         }
         else
         {
@@ -46,7 +44,7 @@ public static class FarmPartyLabel
     {
         var name = farm.NameWithCount(runCount);
         return DutyTag(farm) is { } tag
-            ? Components.Pill.Width(name, false, TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag))
+            ? HaveWeMet.Pill.Width(name, false, TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag))
             : DefaultTagLabel.TextWidth(name);
     }
 
@@ -54,7 +52,7 @@ public static class FarmPartyLabel
     {
         var title = Title(farm, dutyName);
         var width = DutyTag(farm) is { } tag
-            ? Components.Pill.Width(title, false, TagPill.Icon(tag), PillSize.Heading, TagPill.Icon(tag))
+            ? HaveWeMet.Pill.Width(title, false, TagPill.Icon(tag), PillSize.Heading, TagPill.Icon(tag))
             : PanelText.HeadingWidth(title);
         DefaultTagLabel.CenterHeading(width);
         Draw(farm, dutyName, farm.Name, PillSize.Heading);
@@ -65,7 +63,7 @@ public static class FarmPartyLabel
         var label = Label(farm, dutyName, name);
         if (DutyTag(farm) is { } tag)
         {
-            Components.Pill.DrawStatic(label, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), size, TagPill.Icon(tag));
+            HaveWeMet.Pill.DrawStatic(label, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), size, TagPill.Icon(tag));
         }
         else if (size == PillSize.Heading)
         {

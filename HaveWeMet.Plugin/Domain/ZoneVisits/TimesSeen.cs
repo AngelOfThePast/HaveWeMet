@@ -1,7 +1,6 @@
 using System;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class TimesSeen
 {

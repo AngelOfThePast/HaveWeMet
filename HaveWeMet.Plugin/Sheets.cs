@@ -6,7 +6,6 @@ using System.Numerics;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using Lumina.Extensions;
-using HaveWeMet.Data;
 
 namespace HaveWeMet;
 

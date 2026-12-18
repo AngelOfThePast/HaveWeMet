@@ -1,6 +1,6 @@
 ﻿using Dalamud.Utility;
 
-namespace HaveWeMet.Data;
+namespace HaveWeMet;
 
 public class SocialListMemberData
 {
@@ -37,23 +37,23 @@ public class SocialListMemberData
     /// <returns>Indicator if player is valid.</returns>
     public bool IsValid()
     {
-        if (!ShouldHaveContentId)
+        if (!this.ShouldHaveContentId)
         {
-            return Sheets.IsValidWorld(HomeWorld) && Name.IsValidCharacterName();
+            return Sheets.IsValidWorld(this.HomeWorld) && this.Name.IsValidCharacterName();
         }
 
-        if (ContentId == 0)
+        if (this.ContentId == 0)
         {
             return false;
         }
 
         // If the player's name is null or empty, the player is valid only if they are marked as unable to retrieve.
-        if (string.IsNullOrEmpty(Name))
+        if (string.IsNullOrEmpty(this.Name))
         {
-            return IsUnableToRetrieve;
+            return this.IsUnableToRetrieve;
         }
 
-        return Sheets.IsValidWorld(HomeWorld) && Name.IsValidCharacterName();
+        return Sheets.IsValidWorld(this.HomeWorld) && this.Name.IsValidCharacterName();
     }
 
     #endregion

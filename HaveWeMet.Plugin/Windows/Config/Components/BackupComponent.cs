@@ -5,14 +5,8 @@ using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Domain;
-using HaveWeMet.Enums;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class BackupComponent : ConfigViewComponent
 {
@@ -38,7 +32,7 @@ public class BackupComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        FetchBackups();
+        this.FetchBackups();
 
         using var child = ImRaii.Child("Backup");
         if (!child.Success)
@@ -46,15 +40,15 @@ public class BackupComponent : ConfigViewComponent
             return;
         }
 
-        DrawErrorOrBackupList();
+        this.DrawErrorOrBackupList();
         DrawBackupControls();
     }
 
     public void CalcSize()
     {
-        var headers = ColumnsHeaderKeys;
+        var headers = this.ColumnsHeaderKeys;
 
-        ColumnWidths.Clear();
+        this.ColumnWidths.Clear();
         var columnPaddings = new[]
         {
             70f * ImGuiHelpers.GlobalScale, // Type
@@ -68,7 +62,7 @@ public class BackupComponent : ConfigViewComponent
         {
             var padding = columnPaddings[i];
             var computedWidth = ImGui.CalcTextSize(headers[i]).X + padding;
-            ColumnWidths.Add(computedWidth);
+            this.ColumnWidths.Add(computedWidth);
         }
     }
 
@@ -92,30 +86,30 @@ public class BackupComponent : ConfigViewComponent
         }
     }
 
-    private void FetchBackups() => Backups = BackupService.GetBackups();
+    private void FetchBackups() => this.Backups = BackupService.GetBackups();
 
     private void DrawErrorOrBackupList()
     {
-        if (ShowError)
+        if (this.ShowError)
         {
             DrawBackupErrorMessage();
         }
-        else if (Backups.Count == 0)
+        else if (this.Backups.Count == 0)
         {
             DrawNoBackupMessage();
         }
         else
         {
-            DrawBackupList();
+            this.DrawBackupList();
         }
     }
 
     private void DrawBackupList()
     {
-        var headers = ColumnsHeaderKeys;
-        if (ColumnWidths.Count == 0)
+        var headers = this.ColumnsHeaderKeys;
+        if (this.ColumnWidths.Count == 0)
         {
-            CalcSize();
+            this.CalcSize();
         }
 
         using var table = ImRaii.Table("BackupTable", headers.Length, ImGuiTableFlags.None);
@@ -123,7 +117,7 @@ public class BackupComponent : ConfigViewComponent
         {
             for (var i = 0; i < headers.Length; i++)
             {
-                ImGui.TableSetupColumn($"Backup_Table_Col_{i + 1}", ImGuiTableColumnFlags.WidthFixed, ColumnWidths[i] * ImGuiHelpers.GlobalScale);
+                ImGui.TableSetupColumn($"Backup_Table_Col_{i + 1}", ImGuiTableColumnFlags.WidthFixed, this.ColumnWidths[i] * ImGuiHelpers.GlobalScale);
             }
 
             foreach (var header in headers)
@@ -135,9 +129,9 @@ public class BackupComponent : ConfigViewComponent
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
 
-            foreach (var backup in Backups)
+            foreach (var backup in this.Backups)
             {
-                DrawBackupRow(backup);
+                this.DrawBackupRow(backup);
             }
         }
     }
@@ -153,33 +147,33 @@ public class BackupComponent : ConfigViewComponent
         ImGui.TextUnformatted(backup.Size.FormatFileSize());
         ImGui.TableNextColumn();
 
-        HandleBackupDeletion(backup);
+        this.HandleBackupDeletion(backup);
         ImGui.TableNextColumn();
     }
 
     private void HandleBackupDeletion(Backup backup)
     {
-        Helper.Confirm(backup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref BackupToDelete);
-        if (BackupToDelete?.Item1 == ActionRequest.Confirmed)
+        Helper.Confirm(backup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref this.BackupToDelete);
+        if (this.BackupToDelete?.Item1 == ActionRequest.Confirmed)
         {
-            DeleteBackup();
+            this.DeleteBackup();
         }
-        else if (BackupToDelete?.Item1 == ActionRequest.None)
+        else if (this.BackupToDelete?.Item1 == ActionRequest.None)
         {
-            BackupToDelete = null;
+            this.BackupToDelete = null;
         }
     }
 
     private void DeleteBackup()
     {
-        var backup = BackupToDelete?.Item2;
+        var backup = this.BackupToDelete?.Item2;
         var result = backup != null && ServiceContext.BackupService.DeleteBackup(backup);
         if (!result)
         {
-            ShowError = true;
+            this.ShowError = true;
         }
 
-        BackupToDelete = null;
+        this.BackupToDelete = null;
     }
 
     #endregion

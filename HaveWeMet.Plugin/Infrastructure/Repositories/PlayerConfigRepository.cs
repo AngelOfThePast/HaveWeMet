@@ -6,10 +6,8 @@ using AutoMapper;
 using Newtonsoft.Json;
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
-using HaveWeMet.Models.Structs;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerConfigRepository : BaseRepository
 {
@@ -27,7 +25,7 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "SELECT id FROM player_config WHERE player_id = @player_id";
-            var id = Connection.QueryFirstOrDefault<int?>(sql, new { player_id = playerId });
+            var id = this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = playerId });
 
             return id;
         }
@@ -43,7 +41,7 @@ public class PlayerConfigRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.CreatePlayerConfig(): {config.PlayerConfigType}");
         try
         {
-            var configDTO = Mapper.Map<PlayerConfigDTO>(config);
+            var configDTO = this.Mapper.Map<PlayerConfigDTO>(config);
             SetCreateTimestamp(configDTO);
 
             const string insertSql = @"
@@ -95,7 +93,7 @@ public class PlayerConfigRepository : BaseRepository
                 )
                 RETURNING id";
 
-            var newId = Connection.ExecuteScalar<int>(insertSql, configDTO);
+            var newId = this.Connection.ExecuteScalar<int>(insertSql, configDTO);
 
             return newId;
         }
@@ -111,7 +109,7 @@ public class PlayerConfigRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.UpdatePlayerConfig(): {config.PlayerConfigType}");
         try
         {
-            var configDTO = Mapper.Map<PlayerConfigDTO>(config);
+            var configDTO = this.Mapper.Map<PlayerConfigDTO>(config);
             SetUpdateTimestamp(configDTO);
             const string sql = @"
             UPDATE player_config
@@ -136,7 +134,7 @@ public class PlayerConfigRepository : BaseRepository
                 player_id = @player_id,
                 category_id = @category_id
             WHERE id = @id";
-            Connection.Execute(sql, configDTO);
+            this.Connection.Execute(sql, configDTO);
         }
         catch (Exception ex)
         {
@@ -150,9 +148,9 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_config WHERE category_id = @category_id";
-            var configDTO = Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql, new { category_id = categoryId });
+            var configDTO = this.Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql, new { category_id = categoryId });
 
-            return Mapper.Map<PlayerConfig>(configDTO);
+            return this.Mapper.Map<PlayerConfig>(configDTO);
         }
         catch (Exception ex)
         {
@@ -167,7 +165,7 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_config WHERE category_id = @category_id";
-            Connection.Execute(sql, new { category_id = categoryId });
+            this.Connection.Execute(sql, new { category_id = categoryId });
         }
         catch (Exception ex)
         {
@@ -181,9 +179,9 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_config WHERE player_id IS NULL AND category_id IS NULL;";
-            var configDTO = Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql);
+            var configDTO = this.Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql);
 
-            return Mapper.Map<PlayerConfig>(configDTO);
+            return this.Mapper.Map<PlayerConfig>(configDTO);
         }
         catch (Exception ex)
         {
@@ -198,7 +196,7 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_config WHERE player_id = @playerId";
-            Connection.Execute(sql, new { playerId });
+            this.Connection.Execute(sql, new { playerId });
         }
         catch (Exception ex)
         {
@@ -212,7 +210,7 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_config WHERE id IN @configIds";
-            Connection.Execute(sql, new { configIds });
+            this.Connection.Execute(sql, new { configIds });
         }
         catch (Exception ex)
         {
@@ -233,7 +231,7 @@ public class PlayerConfigRepository : BaseRepository
             }
         }
 
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string insertSql = @"
@@ -284,13 +282,13 @@ public class PlayerConfigRepository : BaseRepository
                     @category_id
                 )";
 
-            var playerConfigDTOs = playerConfigs.Select(config => Mapper.Map<PlayerConfigDTO>(config)).ToList();
+            var playerConfigDTOs = playerConfigs.Select(config => this.Mapper.Map<PlayerConfigDTO>(config)).ToList();
             foreach (var configDTO in playerConfigDTOs)
             {
                 SetCreateTimestamp(configDTO);
             }
 
-            Connection.Execute(insertSql, playerConfigDTOs, transaction);
+            this.Connection.Execute(insertSql, playerConfigDTOs, transaction);
             transaction.Commit();
 
             return true;

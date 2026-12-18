@@ -5,7 +5,7 @@ using System.Numerics;
 using Lumina.Excel.Sheets;
 using Action = Lumina.Excel.Sheets.Action;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class Aetherytes
 {

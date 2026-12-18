@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Models;
+﻿namespace HaveWeMet;
 
 public enum BackupType
 {

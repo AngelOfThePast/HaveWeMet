@@ -4,11 +4,9 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class HuntBills
 {
@@ -294,11 +292,11 @@ public static class HuntBills
     {
         #region Properties
 
-        public float Aspect => BillTurn == Turn.None ? Bill.W / Bill.H : Bill.H / Bill.W;
+        public float Aspect => this.BillTurn == Turn.None ? this.Bill.W / this.Bill.H : this.Bill.H / this.Bill.W;
 
-        public float SealAspect => SealTurn == Turn.None ? Seal.W / Seal.H : Seal.H / Seal.W;
+        public float SealAspect => this.SealTurn == Turn.None ? this.Seal.W / this.Seal.H : this.Seal.H / this.Seal.W;
 
-        public Region Portrait => PortraitFrame ?? DefaultPortraitFrame;
+        public Region Portrait => this.PortraitFrame ?? DefaultPortraitFrame;
 
         #endregion
     }

@@ -5,13 +5,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class WindowComponent : ConfigViewComponent
 {
@@ -77,17 +72,17 @@ public class WindowComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        Tabs.Draw(
+        this.Tabs.Draw(
         [
-            new PillTab(Language.General, DrawGeneralTab),
-            new PillTab(Language.PlayerList, DrawPlayerListTab),
-            new PillTab(EncounterListTabLabel, DrawEncounterListTab),
+            new PillTab(Language.General, this.DrawGeneralTab),
+            new PillTab(Language.PlayerList, this.DrawPlayerListTab),
+            new PillTab(EncounterListTabLabel, this.DrawEncounterListTab),
         ]);
     }
 
     private void DrawThemeRow()
     {
-        var selected = GlassThemes.IndexOf(Config.GlassFamily);
+        var selected = GlassThemes.IndexOf(this.Config.GlassFamily);
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         Gw.BeginRow(SettingHelp.ThemeLabel, default, ThemeRowId);
@@ -103,16 +98,16 @@ public class WindowComponent : ConfigViewComponent
             return;
         }
 
-        Config.GlassFamily = GlassThemes.Families[selected];
-        ServiceContext.ConfigService.SaveConfig(Config);
+        this.Config.GlassFamily = GlassThemes.Families[selected];
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private void DrawAppearanceRow()
     {
-        var selected = Config.GlassLight ? LightIndex : DarkIndex;
+        var selected = this.Config.GlassLight ? LightIndex : DarkIndex;
         if (Helper.DrawPillRow(SettingHelp.AppearanceLabel, ref selected, AppearanceChoices))
         {
-            SaveSetting(() => Config.GlassLight = selected == LightIndex);
+            this.SaveSetting(() => this.Config.GlassLight = selected == LightIndex);
         }
     }
 
@@ -123,45 +118,45 @@ public class WindowComponent : ConfigViewComponent
     {
         using (SettingsSection.Begin(WindowHeading))
         {
-            DrawWindowLockRows();
+            this.DrawWindowLockRows();
         }
 
         using (SettingsSection.Begin(HoverHeading))
         {
-            DrawSettingToggle(SettingHelp.ShowTimesMetLabel, Config.ShowTimesMetOnHover, value => Config.ShowTimesMetOnHover = value);
+            this.DrawSettingToggle(SettingHelp.ShowTimesMetLabel, this.Config.ShowTimesMetOnHover, value => this.Config.ShowTimesMetOnHover = value);
         }
 
         using (SettingsSection.Begin(StyleHeading))
         {
-            DrawThemeRow();
-            DrawAppearanceRow();
+            this.DrawThemeRow();
+            this.DrawAppearanceRow();
         }
 
         using (SettingsSection.Begin(DatesHeading))
         {
-            DrawDateRows();
+            this.DrawDateRows();
         }
     }
 
     private void DrawWindowLockRows()
     {
-        var isWindowPositionLocked = Config.IsWindowPositionLocked;
+        var isWindowPositionLocked = this.Config.IsWindowPositionLocked;
         if (Helper.Checkbox(Language.LockWindowPosition, ref isWindowPositionLocked))
         {
-            Config.IsWindowPositionLocked = isWindowPositionLocked;
-            ServiceContext.ConfigService.SaveConfig(Config);
-            WindowConfigComponent_WindowConfigChanged?.Invoke();
+            this.Config.IsWindowPositionLocked = isWindowPositionLocked;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
+            this.WindowConfigComponent_WindowConfigChanged?.Invoke();
         }
 
-        var isWindowSizeLocked = Config.IsWindowSizeLocked;
+        var isWindowSizeLocked = this.Config.IsWindowSizeLocked;
         if (Helper.Checkbox(Language.LockWindowSize, ref isWindowSizeLocked))
         {
-            Config.IsWindowSizeLocked = isWindowSizeLocked;
-            ServiceContext.ConfigService.SaveConfig(Config);
-            WindowConfigComponent_WindowConfigChanged?.Invoke();
+            this.Config.IsWindowSizeLocked = isWindowSizeLocked;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
+            this.WindowConfigComponent_WindowConfigChanged?.Invoke();
         }
 
-        DrawSettingToggle(SettingHelp.PreserveWindowStateLabel, Config.PreserveMainWindowState, value => Config.PreserveMainWindowState = value);
+        this.DrawSettingToggle(SettingHelp.PreserveWindowStateLabel, this.Config.PreserveMainWindowState, value => this.Config.PreserveMainWindowState = value);
     }
 
     private void DrawSettingToggle(string label, bool value, Action<bool> apply)
@@ -172,27 +167,27 @@ public class WindowComponent : ConfigViewComponent
         }
 
         apply(value);
-        ServiceContext.ConfigService.SaveConfig(Config);
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private void DrawDateRows()
     {
-        var yearDisplay = (int)Config.DateYearDisplay;
+        var yearDisplay = (int)this.Config.DateYearDisplay;
         if (DrawChoiceRow(SettingHelp.YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
         {
-            SaveSetting(() => Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
+            this.SaveSetting(() => this.Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
         }
 
-        var dateOrder = (int)Config.DateOrder;
+        var dateOrder = (int)this.Config.DateOrder;
         if (DrawChoiceRow(SettingHelp.DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
         {
-            SaveSetting(() => Config.DateOrder = (DateOrder)dateOrder);
+            this.SaveSetting(() => this.Config.DateOrder = (DateOrder)dateOrder);
         }
 
-        var timeDisplay = (int)Config.TimeDisplay;
+        var timeDisplay = (int)this.Config.TimeDisplay;
         if (DrawChoiceRow(SettingHelp.TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
         {
-            SaveSetting(() => Config.TimeDisplay = (TimeDisplay)timeDisplay);
+            this.SaveSetting(() => this.Config.TimeDisplay = (TimeDisplay)timeDisplay);
         }
     }
 
@@ -205,43 +200,43 @@ public class WindowComponent : ConfigViewComponent
     private void SaveSetting(Action apply)
     {
         apply();
-        ServiceContext.ConfigService.SaveConfig(Config);
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private void DrawPlayerListTab()
     {
         using (SettingsSection.Begin(ListHeading))
         {
-            DrawSettingToggle(SettingHelp.GroupSeparatorLabel, Config.ShowCategorySeparator, value => Config.ShowCategorySeparator = value);
-            DrawPlayerSortOrder();
-            DrawOverrideSeenIcons();
-            DrawPageSize();
+            this.DrawSettingToggle(SettingHelp.GroupSeparatorLabel, this.Config.ShowCategorySeparator, value => this.Config.ShowCategorySeparator = value);
+            this.DrawPlayerSortOrder();
+            this.DrawOverrideSeenIcons();
+            this.DrawPageSize();
         }
 
         using (SettingsSection.Begin(SearchHeading))
         {
-            DrawSettingToggle(Language.ShowSearchBox, Config.ShowSearchBox, value => Config.ShowSearchBox = value);
-            DrawPlayerSearchType();
+            this.DrawSettingToggle(Language.ShowSearchBox, this.Config.ShowSearchBox, value => this.Config.ShowSearchBox = value);
+            this.DrawPlayerSearchType();
         }
 
         using (SettingsSection.Begin(FilterHeading))
         {
-            DrawSettingToggle(Language.ShowPlayerFilter, Config.ShowPlayerFilter, value => Config.ShowPlayerFilter = value);
-            DrawSettingToggle(Language.ShowPlayerCountInFilter, Config.ShowPlayerCountInFilter, value => Config.ShowPlayerCountInFilter = value);
+            this.DrawSettingToggle(Language.ShowPlayerFilter, this.Config.ShowPlayerFilter, value => this.Config.ShowPlayerFilter = value);
+            this.DrawSettingToggle(Language.ShowPlayerCountInFilter, this.Config.ShowPlayerCountInFilter, value => this.Config.ShowPlayerCountInFilter = value);
         }
 
         using (SettingsSection.Begin(TimesSeenHeading))
         {
-            DrawTimesSeenFilter();
+            this.DrawTimesSeenFilter();
         }
     }
 
     private void DrawPlayerSearchType()
     {
-        var searchType = Config.SearchType;
+        var searchType = this.Config.SearchType;
         if (DrawEnumPillRow(Language.SearchType, ref searchType))
         {
-            SaveSetting(() => Config.SearchType = searchType);
+            this.SaveSetting(() => this.Config.SearchType = searchType);
         }
     }
 
@@ -249,135 +244,135 @@ public class WindowComponent : ConfigViewComponent
     {
         using (SettingsSection.Begin(FilterHeading))
         {
-            DrawSettingToggle(SettingHelp.ShowEncounterFilterLabel, Config.ShowEncounterFilter, value => Config.ShowEncounterFilter = value);
-            DrawSettingToggle(SettingHelp.ShowEncounterCountLabel, Config.ShowEncounterCountInFilter, value => Config.ShowEncounterCountInFilter = value);
-            DrawExcludedDutyTypes();
+            this.DrawSettingToggle(SettingHelp.ShowEncounterFilterLabel, this.Config.ShowEncounterFilter, value => this.Config.ShowEncounterFilter = value);
+            this.DrawSettingToggle(SettingHelp.ShowEncounterCountLabel, this.Config.ShowEncounterCountInFilter, value => this.Config.ShowEncounterCountInFilter = value);
+            this.DrawExcludedDutyTypes();
         }
 
         using (SettingsSection.Begin(SearchHeading))
         {
-            DrawSettingToggle(SettingHelp.ShowEncounterSearchLabel, Config.ShowEncounterSearchBox, value => Config.ShowEncounterSearchBox = value);
-            DrawEncounterSearchType();
+            this.DrawSettingToggle(SettingHelp.ShowEncounterSearchLabel, this.Config.ShowEncounterSearchBox, value => this.Config.ShowEncounterSearchBox = value);
+            this.DrawEncounterSearchType();
         }
 
         using (SettingsSection.Begin(RowsHeading))
         {
-            DrawEncounterTimeDisplay();
-            DrawEncounterSortOrder();
-            DrawEncounterPageSize();
+            this.DrawEncounterTimeDisplay();
+            this.DrawEncounterSortOrder();
+            this.DrawEncounterPageSize();
         }
 
         using (SettingsSection.Begin(EncounterPageHeading))
         {
-            DrawSettingToggle(SettingHelp.ShowYourCharacterLabel, Config.ShowYourCharacterOnEncounters, value => Config.ShowYourCharacterOnEncounters = value);
+            this.DrawSettingToggle(SettingHelp.ShowYourCharacterLabel, this.Config.ShowYourCharacterOnEncounters, value => this.Config.ShowYourCharacterOnEncounters = value);
         }
     }
 
     private void DrawExcludedDutyTypes()
     {
         var options = DutyCategories.All.Where(category => category != DutyCategory.Interaction).Select(category => new Helper.CheckOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
-        var excludedIds = Config.ExcludedDutyCategories.Select(category => (int)category).ToList();
+        var excludedIds = this.Config.ExcludedDutyCategories.Select(category => (int)category).ToList();
         if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
         {
-            SaveSetting(() => Config.ExcludedDutyCategories = excludedIds.Select(id => (DutyCategory)id).ToList());
+            this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(id => (DutyCategory)id).ToList());
         }
     }
 
     private void DrawEncounterSortOrder()
     {
-        var sortOrder = (int)Config.EncounterSortOrder;
+        var sortOrder = (int)this.Config.EncounterSortOrder;
         if (Helper.DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
         {
-            SaveSetting(() => Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
+            this.SaveSetting(() => this.Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
         }
     }
 
     private void DrawEncounterTimeDisplay()
     {
-        var timeDisplay = (int)Config.EncounterTimeDisplay;
+        var timeDisplay = (int)this.Config.EncounterTimeDisplay;
         if (Helper.DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
         {
-            SaveSetting(() => Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
+            this.SaveSetting(() => this.Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
         }
     }
 
     private void DrawEncounterSearchType()
     {
-        var searchType = Config.EncounterSearchType;
+        var searchType = this.Config.EncounterSearchType;
         if (DrawEnumPillRow(SettingHelp.EncounterSearchTypeLabel, ref searchType))
         {
-            SaveSetting(() => Config.EncounterSearchType = searchType);
+            this.SaveSetting(() => this.Config.EncounterSearchType = searchType);
         }
     }
 
     private void DrawPlayerSortOrder()
     {
-        var sortOrder = Config.PlayerSortOrder;
+        var sortOrder = this.Config.PlayerSortOrder;
         if (!Helper.DrawEnumPillRow(PlayerSortLabel, ref sortOrder, PlayerSortChoices, PlayerSortHelp))
         {
             return;
         }
 
-        SaveSetting(() => Config.PlayerSortOrder = sortOrder);
+        this.SaveSetting(() => this.Config.PlayerSortOrder = sortOrder);
         ServiceContext.PlayerCacheService.Resort();
     }
 
     private void DrawOverrideSeenIcons()
     {
-        var value = Config.MatchIconsToSeenLists;
+        var value = this.Config.MatchIconsToSeenLists;
         if (!Helper.Checkbox(OverrideSeenIconsLabel, "OverrideSeenIcons", ref value, true, OverrideSeenIconsHelp))
         {
             return;
         }
 
-        SaveSetting(() => Config.MatchIconsToSeenLists = value);
+        this.SaveSetting(() => this.Config.MatchIconsToSeenLists = value);
         ServiceContext.PlayerCacheService.Resort();
     }
 
     private void DrawTimesSeenFilter()
     {
-        DrawTimesSeenSwitch(FilterByTimesSeenLabel, nameof(Config.FilterByTimesSeen), Config.FilterByTimesSeen, value => Config.FilterByTimesSeen = value, FilterByTimesSeenHelp);
-        if (!Config.FilterByTimesSeen)
+        this.DrawTimesSeenSwitch(FilterByTimesSeenLabel, nameof(Config.FilterByTimesSeen), this.Config.FilterByTimesSeen, value => this.Config.FilterByTimesSeen = value, FilterByTimesSeenHelp);
+        if (!this.Config.FilterByTimesSeen)
         {
             return;
         }
 
-        DrawTimesSeenNeeded();
-        DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), Config.FilterTimesSeenByContent, value => Config.FilterTimesSeenByContent = value, FilterByContentHelp);
-        if (!Config.FilterTimesSeenByContent)
+        this.DrawTimesSeenNeeded();
+        this.DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), this.Config.FilterTimesSeenByContent, value => this.Config.FilterTimesSeenByContent = value, FilterByContentHelp);
+        if (!this.Config.FilterTimesSeenByContent)
         {
             return;
         }
 
         Helper.TextWrapped(ThresholdsNote);
-        SeenMinimum.DrawContentRows(ContentRows, SavedMinimum, SaveMinimum);
+        this.SeenMinimum.DrawContentRows(ContentRows, this.SavedMinimum, this.SaveMinimum);
     }
 
     private void DrawTimesSeenSwitch(string label, string id, bool value, Action<bool> apply, string help)
     {
         if (Helper.Checkbox(label, id, ref value, true, help))
         {
-            SaveContentFilter(() => apply(value));
+            this.SaveContentFilter(() => apply(value));
         }
     }
 
-    private int SavedMinimum(DutyCategory category) => Config.ContentSeenMinimums.GetValueOrDefault(category, PlayerListHiding.UsesDefault);
+    private int SavedMinimum(DutyCategory category) => this.Config.ContentSeenMinimums.GetValueOrDefault(category, PlayerListHiding.UsesDefault);
 
     private void SaveMinimum(DutyCategory category, int minimum)
     {
         if (minimum == PlayerListHiding.UsesDefault)
         {
-            SaveContentFilter(() => Config.ContentSeenMinimums.Remove(category));
+            this.SaveContentFilter(() => this.Config.ContentSeenMinimums.Remove(category));
         }
         else
         {
-            SaveContentFilter(() => Config.ContentSeenMinimums[category] = minimum);
+            this.SaveContentFilter(() => this.Config.ContentSeenMinimums[category] = minimum);
         }
     }
 
     private void SaveContentFilter(Action apply)
     {
-        SaveSetting(apply);
+        this.SaveSetting(apply);
         ServiceContext.PlayerCacheService.Resort();
     }
 
@@ -394,28 +389,28 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawTimesSeenNeeded()
     {
-        var minimum = Config.HideSeenFewerThan;
-        if (SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
+        var minimum = this.Config.HideSeenFewerThan;
+        if (this.SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
         {
-            SaveContentFilter(() => Config.HideSeenFewerThan = minimum);
+            this.SaveContentFilter(() => this.Config.HideSeenFewerThan = minimum);
         }
     }
 
     private void DrawPageSize()
     {
-        var selected = Math.Max(Array.IndexOf(PageSizes, Config.PlayerListPageSize), 0);
+        var selected = Math.Max(Array.IndexOf(PageSizes, this.Config.PlayerListPageSize), 0);
         if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
         {
-            SaveSetting(() => Config.PlayerListPageSize = PageSizes[selected]);
+            this.SaveSetting(() => this.Config.PlayerListPageSize = PageSizes[selected]);
         }
     }
 
     private void DrawEncounterPageSize()
     {
-        var selected = Math.Max(Array.IndexOf(EncounterPageSizes, Config.EncounterListPageSize), 0);
+        var selected = Math.Max(Array.IndexOf(EncounterPageSizes, this.Config.EncounterListPageSize), 0);
         if (Helper.DrawPillRow(EncounterPageSizeLabel, ref selected, EncounterPageSizeChoices, EncounterPageSizeHelp))
         {
-            SaveSetting(() => Config.EncounterListPageSize = EncounterPageSizes[selected]);
+            this.SaveSetting(() => this.Config.EncounterListPageSize = EncounterPageSizes[selected]);
         }
     }
 

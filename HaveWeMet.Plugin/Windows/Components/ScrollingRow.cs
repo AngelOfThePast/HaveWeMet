@@ -1,6 +1,6 @@
 using Dalamud.Bindings.ImGui;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class ScrollingRow
 {

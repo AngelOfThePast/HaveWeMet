@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class HuntTrainLabel
 {

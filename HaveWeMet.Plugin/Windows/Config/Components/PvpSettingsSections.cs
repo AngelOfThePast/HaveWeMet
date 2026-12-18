@@ -5,12 +5,8 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class PvpSettingsSections
 {
@@ -50,17 +46,17 @@ public class PvpSettingsSections
 
         using (SettingsSection.Begin(DefaultHeading))
         {
-            DrawDefaults(groupOptions);
+            this.DrawDefaults(groupOptions);
         }
 
-        if (DrawModePicker() is not { } mode)
+        if (this.DrawModePicker() is not { } mode)
         {
             return;
         }
 
         using (SettingsSection.Begin(ModeHeading))
         {
-            DrawMode(mode, groupOptions);
+            this.DrawMode(mode, groupOptions);
         }
     }
 
@@ -103,14 +99,14 @@ public class PvpSettingsSections
             Change(() => config.SplitModesByMap = splitModesByMap);
         }
 
-        DefaultGroups.Draw(groupOptions, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
+        this.DefaultGroups.Draw(groupOptions, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
     }
 
     private PvpMode? DrawModePicker()
     {
         var names = PvpModes.All.Select(PvpModes.Name).Prepend(ChooseMode);
-        Helper.Combo(ModeLabel, nameof(ModeLabel), ref SelectedModeIndex, names, PickerWidth, ModeHelp);
-        return SelectedModeIndex > 0 ? PvpModes.All[SelectedModeIndex - 1] : null;
+        Helper.Combo(ModeLabel, nameof(ModeLabel), ref this.SelectedModeIndex, names, PickerWidth, ModeHelp);
+        return this.SelectedModeIndex > 0 ? PvpModes.All[this.SelectedModeIndex - 1] : null;
     }
 
     private void DrawMode(PvpMode mode, IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -123,7 +119,7 @@ public class PvpSettingsSections
         DrawToggleRow(key, SettingHelp.ShowMatchResult, layer?.ShowMatchResult, inherited.ShowMatchResult, value => PvpSettings.EditModeLayer(mode).ShowMatchResult = value);
         DrawToggleRow(key, SettingHelp.ShowMatchStatistics, layer?.ShowMatchStatistics, inherited.ShowMatchStatistics, value => PvpSettings.EditModeLayer(mode).ShowMatchStatistics = value);
         DrawToggleRow(key, SettingHelp.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
-        DrawModeGroups(mode, key, layer?.DefaultGroupIds, inherited.DefaultGroupIds, groupOptions);
+        this.DrawModeGroups(mode, key, layer?.DefaultGroupIds, inherited.DefaultGroupIds, groupOptions);
         if (GlassControls.Button($"{RestoreLabel}###{key}_Restore"))
         {
             Change(() => Config.ModeSettings.Remove(mode));
@@ -158,7 +154,7 @@ public class PvpSettingsSections
     private void DrawModeGroups(PvpMode mode, string key, List<int>? own, IReadOnlyList<int> inherited, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         var groupIds = (own ?? inherited).ToList();
-        ModeGroups.Draw(
+        this.ModeGroups.Draw(
             groupOptions,
             groupIds,
             GroupSource.PvpModeDefault(mode),

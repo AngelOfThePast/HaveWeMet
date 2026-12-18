@@ -2,14 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
-using HaveWeMet.Windows.ViewModels;
-using static HaveWeMet.Windows.Components.RowTable;
+using static HaveWeMet.RowTable;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public static class RecentHistory
 {

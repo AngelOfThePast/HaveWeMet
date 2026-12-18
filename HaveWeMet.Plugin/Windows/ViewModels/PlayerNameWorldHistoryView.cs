@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Windows.ViewModels;
+﻿namespace HaveWeMet;
 
 public class PlayerNameWorldHistoryView
 {

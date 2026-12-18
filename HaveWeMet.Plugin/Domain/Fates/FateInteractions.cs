@@ -5,7 +5,7 @@ using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
 using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct FateInteraction(uint FateId, Vector3 Position, long At);
 

@@ -2,12 +2,8 @@
 using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Main.Components;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.Views;
 
-namespace HaveWeMet.Windows.Main.Views;
+namespace HaveWeMet;
 
 public class PanelView : HaveWeMetView
 {
@@ -22,9 +18,9 @@ public class PanelView : HaveWeMetView
 
     public PanelView(string name, PluginConfig config, PlayerComponent playerComponent, AddPlayerComponent addPlayerComponent, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags)
     {
-        Size = new Vector2(730f, 380f);
-        Presenter = presenter;
-        PanelComponent = new PanelComponent(playerComponent, addPlayerComponent, presenter.Settings);
+        this.Size = new Vector2(730f, 380f);
+        this.Presenter = presenter;
+        this.PanelComponent = new PanelComponent(playerComponent, addPlayerComponent, presenter.Settings);
     }
 
     #endregion
@@ -38,7 +34,7 @@ public class PanelView : HaveWeMetView
             return false;
         }
 
-        if (Config.PanelType == PanelType.None)
+        if (this.Config.PanelType == PanelType.None)
         {
             return false;
         }
@@ -49,45 +45,45 @@ public class PanelView : HaveWeMetView
     public override void Draw()
     {
         DrawGlassBackground();
-        Size = ImGui.GetWindowSize() / ImGuiHelpers.GlobalScale;
-        PanelComponent.Draw();
+        this.Size = ImGui.GetWindowSize() / ImGuiHelpers.GlobalScale;
+        this.PanelComponent.Draw();
     }
 
     public override void OnClose()
     {
-        Presenter.ClosePlayer();
-        Config.PanelType = PanelType.None;
+        this.Presenter.ClosePlayer();
+        this.Config.PanelType = PanelType.None;
     }
 
     public override void Initialize()
     {
-        SetWindowFlags();
-        ValidateWindowConfig();
+        this.SetWindowFlags();
+        this.ValidateWindowConfig();
     }
 
     public void ResetWindow()
     {
-        Config.PanelType = PanelType.None;
-        SetWindowFlags();
+        this.Config.PanelType = PanelType.None;
+        this.SetWindowFlags();
     }
 
     private void ValidateWindowConfig()
     {
-        if (!Enum.IsDefined(Config.PanelType))
+        if (!Enum.IsDefined(this.Config.PanelType))
         {
-            Config.PanelType = PanelType.None;
+            this.Config.PanelType = PanelType.None;
         }
 
-        if (Size.HasValue)
+        if (this.Size.HasValue)
         {
-            if (Size.Value.X < 0f || Size.Value.Y < 0f)
+            if (this.Size.Value.X < 0f || this.Size.Value.Y < 0f)
             {
-                Size = new Vector2(730f, 380f);
+                this.Size = new Vector2(730f, 380f);
             }
         }
         else
         {
-            Size = new Vector2(730f, 380f);
+            this.Size = new Vector2(730f, 380f);
         }
     }
 

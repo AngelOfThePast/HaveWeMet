@@ -5,7 +5,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Glasswork.Backend;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public readonly record struct PillTab(string Label, Action Content);
 
@@ -21,13 +21,13 @@ public class PillTabs(string id)
 
     #region Properties
 
-    public int CurrentIndex => SelectedIndex;
+    public int CurrentIndex => this.SelectedIndex;
 
     #endregion
 
     #region Methods
 
-    public void Select(int index) => SelectedIndex = index;
+    public void Select(int index) => this.SelectedIndex = index;
 
     public void Draw(IReadOnlyList<PillTab> tabs, bool showSingleTab = false)
     {
@@ -36,14 +36,14 @@ public class PillTabs(string id)
             return;
         }
 
-        SelectedIndex = Math.Clamp(SelectedIndex, 0, tabs.Count - 1);
+        this.SelectedIndex = Math.Clamp(this.SelectedIndex, 0, tabs.Count - 1);
         if (tabs.Count > 1 || showSingleTab)
         {
-            DrawPills(tabs);
+            this.DrawPills(tabs);
             ImGuiHelpers.ScaledDummy(SpacingBelow);
         }
 
-        tabs[SelectedIndex].Content();
+        tabs[this.SelectedIndex].Content();
     }
 
     private static float MinWidth(IReadOnlyList<string> labels) =>
@@ -59,7 +59,7 @@ public class PillTabs(string id)
         ScrollCanvas.RequireFrom(start, minWidth);
         ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(start, width));
         ImGui.SetNextItemWidth(width);
-        GlassControls.Segmented(ref SelectedIndex, labels);
+        GlassControls.Segmented(ref this.SelectedIndex, labels);
 
         ImGui.PopID();
     }

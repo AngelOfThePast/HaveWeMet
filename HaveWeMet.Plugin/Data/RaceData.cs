@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Data;
+﻿namespace HaveWeMet;
 
 /// <summary>
 /// Race data.

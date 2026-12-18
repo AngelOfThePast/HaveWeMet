@@ -1,11 +1,8 @@
 ﻿using System;
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Models.Structs;
 using System.Collections.Generic;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class PlayerConfigService
 {

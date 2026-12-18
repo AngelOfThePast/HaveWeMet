@@ -2,13 +2,11 @@ using System;
 using System.Numerics;
 using System.Threading.Tasks;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using HaveWeMet.Domain;
-using HaveWeMet.Handler;
 using KamiToolKit.Core.Enums;
 using KamiToolKit.Services.Controllers;
 using KamiToolKit.UI.Nodes.Components;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public sealed unsafe class PartyFinderButton : IDisposable
 {
@@ -31,11 +29,11 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     public PartyFinderButton()
     {
-        listingWindow = new AddonController<AtkUnitBase>
+        this.listingWindow = new AddonController<AtkUnitBase>
         {
             AddonName = ListingWindowName,
-            OnUpdate = ShowOrAttach,
-            OnFinalize = _ => DetachButton(),
+            OnUpdate = this.ShowOrAttach,
+            OnFinalize = _ => this.DetachButton(),
         };
     }
 
@@ -43,40 +41,40 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     #region Methods
 
-    public Task EnableAsync() => listingWindow.EnableAsync();
+    public Task EnableAsync() => this.listingWindow.EnableAsync();
 
     private void ShowOrAttach(AtkUnitBase* window)
     {
-        if (button == null)
+        if (this.button == null)
         {
-            AttachButton(window);
+            this.AttachButton(window);
         }
 
-        if (button == null)
+        if (this.button == null)
         {
             return;
         }
 
-        button.IsVisible = ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton;
-        PlaceButton(window);
+        this.button.IsVisible = ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton;
+        this.PlaceButton(window);
     }
 
     private void PlaceButton(AtkUnitBase* window)
     {
         var joinParty = (AtkResNode*)FindJoinPartyButton(window);
-        if (joinParty == null || button == null)
+        if (joinParty == null || this.button == null)
         {
             return;
         }
 
         var rowsShift = PartyRowsShift(window, joinParty);
-        button.Position = new Vector2(joinParty->X, joinParty->Y - HeightAboveJoinPartyButton - rowsShift);
-        if (rowsShift == placedRowsShift)
+        this.button.Position = new Vector2(joinParty->X, joinParty->Y - HeightAboveJoinPartyButton - rowsShift);
+        if (rowsShift == this.placedRowsShift)
         {
             return;
         }
 
-        placedRowsShift = rowsShift;
+        this.placedRowsShift = rowsShift;
         Plugin.PluginLog.Information($"[PartyFinder] Placed the Have we met? button {rowsShift} higher for the listing's extra party rows.");
     }
 
@@ -111,22 +109,22 @@ public sealed unsafe class PartyFinderButton : IDisposable
         }
 
         var joinPartyNode = (AtkResNode*)joinParty;
-        button = new TextButtonNode
+        this.button = new TextButtonNode
         {
             NodeId = ButtonNodeId,
             String = ButtonLabel,
             TextTooltip = ButtonTooltip,
             Size = new Vector2(joinPartyNode->Width, joinPartyNode->Height),
         };
-        button.OnClick = GuiController.ShowPartyFinderPlayers;
-        button.AttachNode(joinParty, NodePosition.AfterTarget);
+        this.button.OnClick = GuiController.ShowPartyFinderPlayers;
+        this.button.AttachNode(joinParty, NodePosition.AfterTarget);
     }
 
     private void DetachButton()
     {
-        button?.Dispose();
-        button = null;
-        placedRowsShift = -1f;
+        this.button?.Dispose();
+        this.button = null;
+        this.placedRowsShift = -1f;
     }
 
     private static AtkComponentNode* FindJoinPartyButton(AtkUnitBase* window)
@@ -153,8 +151,8 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     public void Dispose()
     {
-        listingWindow.Dispose();
-        DetachButton();
+        this.listingWindow.Dispose();
+        this.DetachButton();
     }
 
     #endregion

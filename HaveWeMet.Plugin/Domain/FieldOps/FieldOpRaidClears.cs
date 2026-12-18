@@ -4,7 +4,7 @@ using Dalamud.Game.Chat;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class FieldOpRaidClears
 {

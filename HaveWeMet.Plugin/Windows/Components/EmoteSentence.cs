@@ -4,10 +4,9 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Text.Evaluator;
-using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static partial class EmoteSentence
 {

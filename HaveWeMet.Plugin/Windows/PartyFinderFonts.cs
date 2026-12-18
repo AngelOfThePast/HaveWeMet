@@ -3,7 +3,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.GameFonts;
 using Dalamud.Interface.ManagedFontAtlas;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public sealed record PartyFinderFonts(IFontHandle Name, IFontHandle Text, IFontHandle Tags, IFontHandle Languages) : IDisposable
 {
@@ -30,10 +30,10 @@ public sealed record PartyFinderFonts(IFontHandle Name, IFontHandle Text, IFontH
 
     public void Dispose()
     {
-        Name.Dispose();
-        Text.Dispose();
-        Tags.Dispose();
-        Languages.Dispose();
+        this.Name.Dispose();
+        this.Text.Dispose();
+        this.Tags.Dispose();
+        this.Languages.Dispose();
     }
 
     #endregion

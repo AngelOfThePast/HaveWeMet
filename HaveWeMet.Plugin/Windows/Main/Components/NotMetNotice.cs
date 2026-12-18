@@ -2,14 +2,8 @@ using System;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public static class NotMetNotice
 {

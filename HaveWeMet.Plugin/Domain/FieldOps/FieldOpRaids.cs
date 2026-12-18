@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class FieldOpRaids
 {

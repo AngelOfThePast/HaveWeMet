@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-using HaveWeMet.Models;
-using HaveWeMet.Infrastructure;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class EncounterRatings
 {

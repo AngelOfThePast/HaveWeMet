@@ -5,10 +5,8 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork.Backend;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSettingsSelected) : ViewComponent
 {
@@ -26,7 +24,7 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
 
     #region Properties
 
-    private bool IsSettingsOpen => Config.PanelType == PanelType.Settings;
+    private bool IsSettingsOpen => this.Config.PanelType == PanelType.Settings;
 
     #endregion
 
@@ -40,40 +38,40 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
             return;
         }
 
-        DrawModeButton(MainListMode.Players, FontAwesomeIcon.Users, PlayersTooltip);
-        DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, EncountersTooltip);
-        DrawModeButton(MainListMode.Overworld, FontAwesomeIcon.Map, OverworldTooltip);
-        DrawModeButton(MainListMode.Characters, FontAwesomeIcon.IdBadge, CharactersTooltip);
-        DrawSettingsButton();
+        this.DrawModeButton(MainListMode.Players, FontAwesomeIcon.Users, PlayersTooltip);
+        this.DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, EncountersTooltip);
+        this.DrawModeButton(MainListMode.Overworld, FontAwesomeIcon.Map, OverworldTooltip);
+        this.DrawModeButton(MainListMode.Characters, FontAwesomeIcon.IdBadge, CharactersTooltip);
+        this.DrawSettingsButton();
     }
 
     private void DrawModeButton(MainListMode mode, FontAwesomeIcon icon, string tooltip)
     {
-        var isActive = !IsSettingsOpen && Config.MainListMode == mode;
-        CenterInRail();
+        var isActive = !this.IsSettingsOpen && this.Config.MainListMode == mode;
+        this.CenterInRail();
         if (GlassControls.IconButton(icon, StyleFor(isActive), ButtonSize.Regular, tooltip))
         {
             onModeSelected(mode);
         }
 
-        ButtonWidth = ImGui.GetItemRectSize().X;
+        this.ButtonWidth = ImGui.GetItemRectSize().X;
     }
 
     private void DrawSettingsButton()
     {
-        CenterInRail();
-        if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
+        this.CenterInRail();
+        if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(this.IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
         {
             onSettingsSelected();
         }
 
-        ButtonWidth = ImGui.GetItemRectSize().X;
+        this.ButtonWidth = ImGui.GetItemRectSize().X;
     }
 
     private void CenterInRail()
     {
         var scale = ImGuiHelpers.GlobalScale;
-        var width = ButtonWidth > 0f ? ButtonWidth : DefaultButtonWidth * scale;
+        var width = this.ButtonWidth > 0f ? this.ButtonWidth : DefaultButtonWidth * scale;
         var offset = Math.Max((PlayerListLayout.RailWidth * scale - width) / 2f, 0f);
         ImGui.SetCursorPosX(offset);
     }

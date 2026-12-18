@@ -1,6 +1,5 @@
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 public static class LocationTypeExtension
 {

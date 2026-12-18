@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using HaveWeMet.Data;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record HuntMarkFought(HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, long Ended, HashSet<ulong> RiderIds);
 
@@ -36,15 +34,15 @@ public sealed class HuntTrainRun(long started, long sessionStarted)
 
     public ulong YourContentId { get; private set; }
 
-    public int MarkCount => Marks.Count;
+    public int MarkCount => this.Marks.Count;
 
-    public IReadOnlyList<HuntMarkFought> FoughtMarks => Marks;
+    public IReadOnlyList<HuntMarkFought> FoughtMarks => this.Marks;
 
-    public IReadOnlyList<HuntTeleport> TeleportsTaken => Teleports;
+    public IReadOnlyList<HuntTeleport> TeleportsTaken => this.Teleports;
 
-    public IReadOnlyList<uint> YourJobIds => YourJobs;
+    public IReadOnlyList<uint> YourJobIds => this.YourJobs;
 
-    public IReadOnlyDictionary<ulong, PlayerData> SeenRiders => Riders;
+    public IReadOnlyDictionary<ulong, PlayerData> SeenRiders => this.Riders;
 
     #endregion
 
@@ -73,57 +71,57 @@ public sealed class HuntTrainRun(long started, long sessionStarted)
     }
 
     public HuntRunState ToState() =>
-        new(Started, SessionStarted, LastMarkAt, WorldId, CityEnteredAt, PartyDisbanded, YourContentId, Marks, Riders, PartyContentIds, YourJobs, Teleports);
+        new(this.Started, this.SessionStarted, this.LastMarkAt, this.WorldId, this.CityEnteredAt, this.PartyDisbanded, this.YourContentId, this.Marks, this.Riders, this.PartyContentIds, this.YourJobs, this.Teleports);
 
-    public bool WasInParty(ulong contentId) => PartyContentIds.Contains(contentId);
+    public bool WasInParty(ulong contentId) => this.PartyContentIds.Contains(contentId);
 
     public void Note(HuntFrame frame, HashSet<ulong> partyIds, ulong yourContentId, long now)
     {
-        if (WorldId == 0)
+        if (this.WorldId == 0)
         {
-            WorldId = frame.WorldId;
+            this.WorldId = frame.WorldId;
         }
 
         if (yourContentId != 0)
         {
-            YourContentId = yourContentId;
+            this.YourContentId = yourContentId;
         }
 
-        if (frame.YourJobId != 0 && !YourJobs.Contains(frame.YourJobId))
+        if (frame.YourJobId != 0 && !this.YourJobs.Contains(frame.YourJobId))
         {
-            YourJobs.Add(frame.YourJobId);
+            this.YourJobs.Add(frame.YourJobId);
         }
 
         if (frame.Landing is { } landing)
         {
-            Teleports.Add(new HuntTeleport(landing.TerritoryId, landing.Position.X, landing.Position.Z, now, landing.ByGate, landing.Entrance?.X, landing.Entrance?.Z));
+            this.Teleports.Add(new HuntTeleport(landing.TerritoryId, landing.Position.X, landing.Position.Z, now, landing.ByGate, landing.Entrance?.X, landing.Entrance?.Z));
         }
 
-        CityEnteredAt = frame.IsCity ? CityEnteredAt ?? now : null;
-        NoteParty(partyIds);
+        this.CityEnteredAt = frame.IsCity ? this.CityEnteredAt ?? now : null;
+        this.NoteParty(partyIds);
     }
 
     public void SeeRiders(List<PlayerData> objectPlayers, HashSet<ulong> riderIds)
     {
         foreach (var player in objectPlayers.Where(player => riderIds.Contains(player.ContentId)))
         {
-            Riders[player.ContentId] = player;
+            this.Riders[player.ContentId] = player;
         }
     }
 
     public void AddMark(HuntMarkFought mark)
     {
-        Marks.Add(mark);
-        LastMarkAt = mark.Ended;
+        this.Marks.Add(mark);
+        this.LastMarkAt = mark.Ended;
     }
 
     private void NoteParty(HashSet<ulong> partyIds)
     {
-        PartyContentIds.UnionWith(partyIds);
-        PartyDisbanded = HasOthers(PartyContentIds) && !HasOthers(partyIds);
+        this.PartyContentIds.UnionWith(partyIds);
+        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) && !this.HasOthers(partyIds);
     }
 
-    private bool HasOthers(HashSet<ulong> contentIds) => contentIds.Any(contentId => contentId != YourContentId);
+    private bool HasOthers(HashSet<ulong> contentIds) => contentIds.Any(contentId => contentId != this.YourContentId);
 
     #endregion
 }

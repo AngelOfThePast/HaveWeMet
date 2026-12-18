@@ -11,12 +11,8 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork;
 using Glasswork.Backend;
-using HaveWeMet.Enums;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static partial class Helper
 {
@@ -831,12 +827,12 @@ public class FilterComboBox
     /// <param name="noMatchFoundText">No match found text.</param>
     public FilterComboBox(IReadOnlyList<string> items, string filterTextHint, string noMatchFoundText)
     {
-        FilterTextHint = filterTextHint;
-        NoMatchFoundText = noMatchFoundText;
-        Items = items;
-        FilteredItems = items.ToList();
-        SelectedItem = string.Empty;
-        Filter = string.Empty;
+        this.FilterTextHint = filterTextHint;
+        this.NoMatchFoundText = noMatchFoundText;
+        this.Items = items;
+        this.FilteredItems = items.ToList();
+        this.SelectedItem = string.Empty;
+        this.Filter = string.Empty;
     }
 
     #endregion
@@ -854,7 +850,7 @@ public class FilterComboBox
     public int? Draw(string label, float width = 100f, float itemHeight = 30f, ImGuiComboFlags flags = ImGuiComboFlags.None)
     {
 
-        var previewValue = !string.IsNullOrEmpty(SelectedItem) ? SelectedItem : string.Empty;
+        var previewValue = !string.IsNullOrEmpty(this.SelectedItem) ? this.SelectedItem : string.Empty;
         int? selectedIndex = null;
 
         var localizedLabel = label;
@@ -863,39 +859,39 @@ public class FilterComboBox
         {
             if (combo.Success)
             {
-                if (!ComboOpened)
+                if (!this.ComboOpened)
                 {
                     ImGui.SetKeyboardFocusHere();
                 }
 
-                ComboOpened = true;
-                DrawFilter();
+                this.ComboOpened = true;
+                this.DrawFilter();
                 ImGui.Separator();
-                selectedIndex = DrawItems(itemHeight);
+                selectedIndex = this.DrawItems(itemHeight);
                 if (selectedIndex.HasValue)
                 {
-                    SelectedItem = FilteredItems[selectedIndex.Value];
+                    this.SelectedItem = this.FilteredItems[selectedIndex.Value];
                     ImGui.CloseCurrentPopup();
                 }
             }
-            else if (ComboOpened)
+            else if (this.ComboOpened)
             {
-                ComboOpened = false;
-                Filter = string.Empty;
-                UpdateFilter();
+                this.ComboOpened = false;
+                this.Filter = string.Empty;
+                this.UpdateFilter();
             }
         }
 
-        return selectedIndex.HasValue ? Items.ToList().FindIndex(item => item == SelectedItem) : null;
+        return selectedIndex.HasValue ? this.Items.ToList().FindIndex(item => item == this.SelectedItem) : null;
     }
 
     private void DrawFilter()
     {
         using (ImRaii.ItemWidth(ImGui.GetWindowContentRegionMax().X - ImGui.GetWindowContentRegionMin().X))
         {
-            if (Helper.GlassSearch("###FilterText", FilterTextHint, ref Filter, 256))
+            if (Helper.GlassSearch("###FilterText", this.FilterTextHint, ref this.Filter, 256))
             {
-                UpdateFilter();
+                this.UpdateFilter();
             }
         }
     }
@@ -904,7 +900,7 @@ public class FilterComboBox
     {
         using var pushedStyle = ImRaii.PushStyle(ImGuiStyleVar.ChildRounding, 0);
 
-        var totalItemsHeight = FilteredItems.Count * itemHeight;
+        var totalItemsHeight = this.FilteredItems.Count * itemHeight;
         var maxHeight = 10 * itemHeight;
         var minHeight = itemHeight * 1.2f;
         var childHeight = Math.Max(totalItemsHeight, minHeight);
@@ -917,17 +913,17 @@ public class FilterComboBox
         }
 
         int? selectedIndex = null;
-        if (FilteredItems.Count == 0)
+        if (this.FilteredItems.Count == 0)
         {
-            ImGui.TextUnformatted(NoMatchFoundText);
+            ImGui.TextUnformatted(this.NoMatchFoundText);
         }
         else
         {
-            using var clipper = new ListClipper(FilteredItems.Count);
+            using var clipper = new ListClipper(this.FilteredItems.Count);
             foreach (var i in clipper.Rows)
             {
-                var value = FilteredItems[i];
-                var isSelected = value == SelectedItem;
+                var value = this.FilteredItems[i];
+                var isSelected = value == this.SelectedItem;
                 if (ImGui.Selectable(value, isSelected))
                 {
                     selectedIndex = i;
@@ -945,13 +941,13 @@ public class FilterComboBox
 
     private void UpdateFilter()
     {
-        FilteredItems = string.IsNullOrEmpty(Filter)
-            ? Items.ToList()
-            : Items.Where(item => item.Contains(Filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        this.FilteredItems = string.IsNullOrEmpty(this.Filter)
+            ? this.Items.ToList()
+            : this.Items.Where(item => item.Contains(this.Filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
 
-        if (!FilteredItems.Contains(SelectedItem))
+        if (!this.FilteredItems.Contains(this.SelectedItem))
         {
-            SelectedItem = string.Empty;
+            this.SelectedItem = string.Empty;
         }
     }
 
@@ -979,27 +975,27 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
 
     public int CurrentRow { get; private set; }
 
-    public int DisplayStart => Clipper.DisplayStart;
+    public int DisplayStart => this.Clipper.DisplayStart;
 
-    public int DisplayEnd => Clipper.DisplayEnd;
+    public int DisplayEnd => this.Clipper.DisplayEnd;
 
-    public float ItemsHeight => Clipper.ItemsHeight;
+    public float ItemsHeight => this.Clipper.ItemsHeight;
 
     public IEnumerable<int> Rows
     {
         get
         {
-            while (Clipper.Step()) // Supposedly this calls End()
+            while (this.Clipper.Step()) // Supposedly this calls End()
             {
-                if (Clipper.ItemsHeight > 0 && FirstRow < 0)
+                if (this.Clipper.ItemsHeight > 0 && this.FirstRow < 0)
                 {
-                    FirstRow = (int)(ImGui.GetScrollY() / Clipper.ItemsHeight);
+                    this.FirstRow = (int)(ImGui.GetScrollY() / this.Clipper.ItemsHeight);
                 }
 
-                for (var i = Clipper.DisplayStart; i < Clipper.DisplayEnd; i++)
+                for (var i = this.Clipper.DisplayStart; i < this.Clipper.DisplayEnd; i++)
                 {
-                    CurrentRow = i;
-                    yield return TwoDimensional ? i : i * CurrentColumns;
+                    this.CurrentRow = i;
+                    yield return this.TwoDimensional ? i : i * this.CurrentColumns;
                 }
             }
         }
@@ -1009,7 +1005,7 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
     {
         get
         {
-            var cols = (ItemRemainder == 0 || CurrentRows != DisplayEnd || CurrentRow != DisplayEnd - 1) ? CurrentColumns : ItemRemainder;
+            var cols = (this.ItemRemainder == 0 || this.CurrentRows != this.DisplayEnd || this.CurrentRow != this.DisplayEnd - 1) ? this.CurrentColumns : this.ItemRemainder;
             for (var j = 0; j < cols; j++)
             {
                 yield return j;
@@ -1023,27 +1019,27 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
 
     public ListClipper(int items, int cols = 1, bool twoD = false, float itemHeight = 0)
     {
-        TwoDimensional = twoD;
-        CurrentColumns = cols;
-        CurrentRows = TwoDimensional ? items : (int)MathF.Ceiling((float)items / CurrentColumns);
-        ItemRemainder = !TwoDimensional ? items % CurrentColumns : 0;
-        Clipper = new ImGuiListClipperPtr(ImGuiNative.ImGuiListClipper());
-        Clipper.Begin(CurrentRows, itemHeight);
+        this.TwoDimensional = twoD;
+        this.CurrentColumns = cols;
+        this.CurrentRows = this.TwoDimensional ? items : (int)MathF.Ceiling((float)items / this.CurrentColumns);
+        this.ItemRemainder = !this.TwoDimensional ? items % this.CurrentColumns : 0;
+        this.Clipper = new ImGuiListClipperPtr(ImGuiNative.ImGuiListClipper());
+        this.Clipper.Begin(this.CurrentRows, itemHeight);
     }
 
     #endregion
 
     #region Methods
 
-    public bool Step() => Clipper.Step();
+    public bool Step() => this.Clipper.Step();
 
-    public IEnumerator<(int, int)> GetEnumerator() => (from i in Rows from j in Columns select (i, j)).GetEnumerator();
+    public IEnumerator<(int, int)> GetEnumerator() => (from i in this.Rows from j in this.Columns select (i, j)).GetEnumerator();
 
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
 
     public void Dispose()
     {
-        Clipper.Destroy(); // This also calls End() but I'm calling it anyway just in case
+        this.Clipper.Destroy(); // This also calls End() but I'm calling it anyway just in case
         GC.SuppressFinalize(this);
     }
 

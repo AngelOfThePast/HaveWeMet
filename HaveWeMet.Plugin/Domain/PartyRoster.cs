@@ -2,9 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Game.ClientState.Party;
 using FFXIVClientStructs.FFXIV.Client.UI.Info;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class PartyRoster
 {

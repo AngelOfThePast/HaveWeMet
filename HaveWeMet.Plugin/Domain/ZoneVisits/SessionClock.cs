@@ -1,7 +1,6 @@
 using System;
-using HaveWeMet.Infrastructure;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class SessionClock
 {

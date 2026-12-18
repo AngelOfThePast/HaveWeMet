@@ -1,6 +1,5 @@
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public readonly record struct GroupSource(GroupSourceType Type, int SourceId)
 {

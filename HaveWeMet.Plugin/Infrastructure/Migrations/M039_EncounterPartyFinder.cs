@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270102120000)]
 public class M039_EncounterPartyFinder : FluentMigrator.Migration
@@ -9,8 +9,8 @@ public class M039_EncounterPartyFinder : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("encounters").AddColumn("party_finder_message").AsString().Nullable();
-        Alter.Table("encounters").AddColumn("party_finder_objective").AsInt32().Nullable();
+        this.Alter.Table("encounters").AddColumn("party_finder_message").AsString().Nullable();
+        this.Alter.Table("encounters").AddColumn("party_finder_objective").AsInt32().Nullable();
     }
 
     public override void Down()

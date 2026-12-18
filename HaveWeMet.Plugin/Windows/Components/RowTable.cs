@@ -4,7 +4,7 @@ using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class RowTable
 {

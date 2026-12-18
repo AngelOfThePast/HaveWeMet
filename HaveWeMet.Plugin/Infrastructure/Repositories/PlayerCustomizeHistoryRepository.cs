@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerCustomizeHistoryRepository : BaseRepository
 {
@@ -27,7 +26,7 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         {
             const string updateSql = "UPDATE player_customize_histories SET player_id = @newPlayerId WHERE player_id = @oldestPlayerId";
 
-            var numberOfUpdatedRecords = Connection.Execute(updateSql, new { newPlayerId, oldestPlayerId });
+            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId, oldestPlayerId });
             return numberOfUpdatedRecords;
         }
         catch (Exception ex)
@@ -42,12 +41,12 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistory(): {playerCustomizeHistory}.");
         try
         {
-            var historyDto = Mapper.Map<PlayerCustomizeHistoryDTO>(playerCustomizeHistory);
+            var historyDto = this.Mapper.Map<PlayerCustomizeHistoryDTO>(playerCustomizeHistory);
             SetCreateTimestamp(historyDto);
             const string sql = @"
                     INSERT INTO player_customize_histories (is_migrated, player_id, customize, created, updated)
                     VALUES (@is_migrated, @player_id, @customize, @created, @updated)";
-            Connection.Execute(sql, historyDto);
+            this.Connection.Execute(sql, historyDto);
             return true;
         }
         catch (Exception ex)
@@ -63,7 +62,7 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_customize_histories WHERE player_id = @player_id";
-            Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = playerId });
         }
         catch (Exception ex)
         {
@@ -74,7 +73,7 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
     public bool CreatePlayerCustomizeHistories(List<PlayerCustomizeHistory> playerCustomizeHistories)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistories(): {playerCustomizeHistories}.");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = @"
@@ -90,7 +89,7 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
                 updated = history.Updated,
             }).ToList();
 
-            Connection.Execute(sql, playerCustomizeHistoryDTOs, transaction);
+            this.Connection.Execute(sql, playerCustomizeHistoryDTOs, transaction);
             transaction.Commit();
             return true;
         }
@@ -108,8 +107,8 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_customize_histories WHERE player_id = @player_id";
-            var playerCustomizeHistories = Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = playerId });
-            return playerCustomizeHistories.Select(history => Mapper.Map<PlayerCustomizeHistory>(history)).ToList();
+            var playerCustomizeHistories = this.Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = playerId });
+            return playerCustomizeHistories.Select(history => this.Mapper.Map<PlayerCustomizeHistory>(history)).ToList();
         }
         catch (Exception ex)
         {

@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static partial class Helper
 {

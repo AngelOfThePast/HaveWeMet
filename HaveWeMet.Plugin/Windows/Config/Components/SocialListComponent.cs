@@ -9,13 +9,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Enums;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class SocialListComponent : ConfigViewComponent
 {
@@ -55,89 +50,89 @@ public class SocialListComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        LoadCharacters();
-        if (Players.Count == 0)
+        this.LoadCharacters();
+        if (this.Players.Count == 0)
         {
             Helper.TextColored(ImGuiColors.DalamudYellow, Language.NoLocalPlayers);
             return;
         }
 
-        if (Player == null)
+        if (this.Player == null)
         {
             return;
         }
 
-        Initialize();
+        this.Initialize();
         using (var content = ImRaii.Child("###SocialListContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
             if (content.Success)
             {
                 ImGuiHelpers.ScaledDummy(3f);
-                Tabs.Draw(
+                this.Tabs.Draw(
                 [
-                    new PillTab(Language.FL_BL_FC, () => DrawSocialListTab(Language.FL_BL_FC, SocialListType.FriendList, SocialListType.BlackList, SocialListType.FreeCompany)),
-                    new PillTab(Language.LS, () => DrawSocialListTab(Language.LS, SocialListType.LinkShell)),
-                    new PillTab(Language.CWLS, () => DrawSocialListTab(Language.CWLS, SocialListType.CrossWorldLinkShell)),
+                    new PillTab(Language.FL_BL_FC, () => this.DrawSocialListTab(Language.FL_BL_FC, SocialListType.FriendList, SocialListType.BlackList, SocialListType.FreeCompany)),
+                    new PillTab(Language.LS, () => this.DrawSocialListTab(Language.LS, SocialListType.LinkShell)),
+                    new PillTab(Language.CWLS, () => this.DrawSocialListTab(Language.CWLS, SocialListType.CrossWorldLinkShell)),
                 ]);
             }
         }
 
-        DrawCharacterFooter();
+        this.DrawCharacterFooter();
     }
 
     private void Initialize()
     {
-        SocialLists = SocialListService.GetSocialLists(Player!.ContentId);
-        GroupOptions = ServiceContext.CategoryService.GetCategories()
+        this.SocialLists = SocialListService.GetSocialLists(this.Player!.ContentId);
+        this.GroupOptions = ServiceContext.CategoryService.GetCategories()
             .Select(category => new Helper.CheckOption(category.Id, category.Name))
             .ToList();
-        DataCenterNames = Sheets.PhysicalDataCenters.Select(x => x.Value.Name).OrderBy(x => x).ToList();
-        if (SelectedDataCenterId == 0)
+        this.DataCenterNames = Sheets.PhysicalDataCenters.Select(x => x.Value.Name).OrderBy(x => x).ToList();
+        if (this.SelectedDataCenterId == 0)
         {
-            SelectedDataCenterId = Sheets.GetPhysicalDataCenterKey(LocalPlayerService.GetLocalPlayerDataCenter());
-            if (SelectedDataCenterId == 0 || !Sheets.PhysicalDataCenters.TryGetValue(SelectedDataCenterId, out var physicalDataCenter))
+            this.SelectedDataCenterId = Sheets.GetPhysicalDataCenterKey(LocalPlayerService.GetLocalPlayerDataCenter());
+            if (this.SelectedDataCenterId == 0 || !Sheets.PhysicalDataCenters.TryGetValue(this.SelectedDataCenterId, out var physicalDataCenter))
             {
                 return;
             }
 
-            SelectedDataCenterIndex = DataCenterNames.IndexOf(physicalDataCenter.Name);
+            this.SelectedDataCenterIndex = this.DataCenterNames.IndexOf(physicalDataCenter.Name);
         }
     }
 
     private void LoadCharacters()
     {
-        Players = LocalPlayerService.GetLocalPlayers();
-        PlayerNames = LocalPlayerService.GetLocalPlayerNames();
-        if (Players.Count == 0)
+        this.Players = LocalPlayerService.GetLocalPlayers();
+        this.PlayerNames = LocalPlayerService.GetLocalPlayerNames();
+        if (this.Players.Count == 0)
         {
-            Player = null;
+            this.Player = null;
             return;
         }
 
-        if (LastPlayerCount != Players.Count)
+        if (this.LastPlayerCount != this.Players.Count)
         {
-            SelectedPlayerIndex = 0;
-            LastPlayerCount = Players.Count;
+            this.SelectedPlayerIndex = 0;
+            this.LastPlayerCount = this.Players.Count;
         }
 
-        SelectedPlayerIndex = Math.Clamp(SelectedPlayerIndex, 0, Players.Count - 1);
-        Player = Players[SelectedPlayerIndex];
+        this.SelectedPlayerIndex = Math.Clamp(this.SelectedPlayerIndex, 0, this.Players.Count - 1);
+        this.Player = this.Players[this.SelectedPlayerIndex];
     }
 
     private void DrawCharacterFooter()
     {
         using var row = Helper.BeginSettingRow(CharacterRowLabel, "###SocialListCharacterRow", CharacterRowHelp);
-        if (LocalPlayerToRemove != null)
+        if (this.LocalPlayerToRemove != null)
         {
-            DrawForgetConfirmation();
+            this.DrawForgetConfirmation();
             return;
         }
 
-        Helper.Combo("##SelectPlayer", ref SelectedPlayerIndex, PlayerNames, 220, false, false);
+        Helper.Combo("##SelectPlayer", ref this.SelectedPlayerIndex, this.PlayerNames, 220, false, false);
         ImGui.SameLine();
-        if (GlassControls.IconButton(FontAwesomeIcon.Trash, ButtonStyle.Default, ButtonSize.Regular, ForgetTooltip) && Player != null)
+        if (GlassControls.IconButton(FontAwesomeIcon.Trash, ButtonStyle.Default, ButtonSize.Regular, ForgetTooltip) && this.Player != null)
         {
-            LocalPlayerToRemove = new Tuple<ActionRequest, LocalPlayer>(ActionRequest.Pending, Player);
+            this.LocalPlayerToRemove = new Tuple<ActionRequest, LocalPlayer>(ActionRequest.Pending, this.Player);
         }
     }
 
@@ -148,18 +143,18 @@ public class SocialListComponent : ConfigViewComponent
         ImGui.SameLine();
         if (GlassControls.Button(CancelLabel))
         {
-            LocalPlayerToRemove = null;
+            this.LocalPlayerToRemove = null;
         }
 
         ImGui.SameLine();
-        if (!GlassControls.Button(ForgetLabel) || LocalPlayerToRemove == null)
+        if (!GlassControls.Button(ForgetLabel) || this.LocalPlayerToRemove == null)
         {
             return;
         }
 
-        LocalPlayerService.DeleteLocalPlayer(LocalPlayerToRemove.Item2);
-        LocalPlayerToRemove = null;
-        Player = null;
+        LocalPlayerService.DeleteLocalPlayer(this.LocalPlayerToRemove.Item2);
+        this.LocalPlayerToRemove = null;
+        this.Player = null;
     }
 
     private static string AddPlayersHelp(SocialList socialList) => socialList.ListType switch
@@ -174,7 +169,7 @@ public class SocialListComponent : ConfigViewComponent
 
     private void DrawSocialListTab(string tabKey, params SocialListType[] socialListTypes)
     {
-        if (Player == null || Players.Count == 0)
+        if (this.Player == null || this.Players.Count == 0)
         {
             return;
         }
@@ -186,15 +181,15 @@ public class SocialListComponent : ConfigViewComponent
         }
 
         ImGuiHelpers.ScaledDummy(1f);
-        DrawDataCenterSelection(socialListTypes);
+        this.DrawDataCenterSelection(socialListTypes);
 
         if (socialListTypes.Any(x => x is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell))
         {
-            DrawLinkShells(socialListTypes);
+            this.DrawLinkShells(socialListTypes);
         }
         else
         {
-            DrawOtherSocialLists(socialListTypes);
+            this.DrawOtherSocialLists(socialListTypes);
         }
     }
 
@@ -204,13 +199,13 @@ public class SocialListComponent : ConfigViewComponent
         {
             foreach (var type in socialListTypes.Where(t => t is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell))
             {
-                var socialList = GetSocialList(type, i);
+                var socialList = this.GetSocialList(type, i);
                 if (socialList == null)
                 {
                     continue;
                 }
 
-                DrawSocialList(socialList);
+                this.DrawSocialList(socialList);
             }
         }
     }
@@ -219,32 +214,32 @@ public class SocialListComponent : ConfigViewComponent
     {
         foreach (var type in socialListTypes)
         {
-            var socialList = GetSocialList(type);
+            var socialList = this.GetSocialList(type);
             if (socialList == null)
             {
                 continue;
             }
 
-            DrawSocialList(socialList);
+            this.DrawSocialList(socialList);
         }
     }
 
     private SocialList? GetSocialList(SocialListType type, int listNumber = -1)
     {
-        if (Player == null)
+        if (this.Player == null)
         {
             return null;
         }
 
-        var match = SocialLists.FirstOrDefault(x => x.ListType == type && x.ContentId == Player.ContentId &&
+        var match = this.SocialLists.FirstOrDefault(x => x.ListType == type && x.ContentId == this.Player.ContentId &&
                                                     (listNumber == -1 || x.ListNumber == listNumber) &&
-                                                    (type != SocialListType.CrossWorldLinkShell || x.DataCenterId == SelectedDataCenterId));
+                                                    (type != SocialListType.CrossWorldLinkShell || x.DataCenterId == this.SelectedDataCenterId));
         if (match != null)
         {
             return match;
         }
 
-        var legacyMatch = FindLegacyCrossWorldLinkShell(type, listNumber);
+        var legacyMatch = this.FindLegacyCrossWorldLinkShell(type, listNumber);
         if (legacyMatch != null)
         {
             return legacyMatch;
@@ -252,15 +247,15 @@ public class SocialListComponent : ConfigViewComponent
 
         var newSocialList = new SocialList
         {
-            ContentId = Player.ContentId,
+            ContentId = this.Player.ContentId,
             ListType = type,
             ListNumber = listNumber != -1 ? (ushort)listNumber : (ushort)0,
-            DataCenterId = type == SocialListType.CrossWorldLinkShell ? SelectedDataCenterId : 0
+            DataCenterId = type == SocialListType.CrossWorldLinkShell ? this.SelectedDataCenterId : 0
         };
 
         if (newSocialList.Id == 0)
         {
-            SocialLists.Add(newSocialList);
+            this.SocialLists.Add(newSocialList);
         }
 
         return newSocialList;
@@ -268,20 +263,20 @@ public class SocialListComponent : ConfigViewComponent
 
     private SocialList? FindLegacyCrossWorldLinkShell(SocialListType type, int listNumber)
     {
-        if (Player == null || type != SocialListType.CrossWorldLinkShell)
+        if (this.Player == null || type != SocialListType.CrossWorldLinkShell)
         {
             return null;
         }
 
-        var legacy = SocialLists.FirstOrDefault(x => x.ListType == type && x.ContentId == Player.ContentId && x.ListNumber == listNumber &&
+        var legacy = this.SocialLists.FirstOrDefault(x => x.ListType == type && x.ContentId == this.Player.ContentId && x.ListNumber == listNumber &&
                                                      x.DataCenterId < Sheets.PhysicalDataCenterKeyBase &&
-                                                     Sheets.GetPhysicalDataCenterKey(x.DataCenterId) == SelectedDataCenterId);
+                                                     Sheets.GetPhysicalDataCenterKey(x.DataCenterId) == this.SelectedDataCenterId);
         if (legacy == null)
         {
             return null;
         }
 
-        legacy.DataCenterId = SelectedDataCenterId;
+        legacy.DataCenterId = this.SelectedDataCenterId;
         legacy.Id = SocialListService.AddOrUpdateSocialList(legacy);
         return legacy;
     }
@@ -290,10 +285,10 @@ public class SocialListComponent : ConfigViewComponent
     {
         if (socialListTypes.Contains(SocialListType.CrossWorldLinkShell))
         {
-            if (Helper.Combo("##DataCenter", ref SelectedDataCenterIndex, DataCenterNames, 140, false, false))
+            if (Helper.Combo("##DataCenter", ref this.SelectedDataCenterIndex, this.DataCenterNames, 140, false, false))
             {
-                var dataCenterName = DataCenterNames.ElementAt(SelectedDataCenterIndex);
-                SelectedDataCenterId = Sheets.PhysicalDataCenters.FirstOrDefault(x => x.Value.Name == dataCenterName).Key;
+                var dataCenterName = this.DataCenterNames.ElementAt(this.SelectedDataCenterIndex);
+                this.SelectedDataCenterId = Sheets.PhysicalDataCenters.FirstOrDefault(x => x.Value.Name == dataCenterName).Key;
             }
             ImGuiHelpers.ScaledDummy(1f);
         }
@@ -320,26 +315,26 @@ public class SocialListComponent : ConfigViewComponent
             }
             else
             {
-                SocialListToUnsync = new Tuple<ActionRequest, SocialList>(ActionRequest.Pending, socialList);
+                this.SocialListToUnsync = new Tuple<ActionRequest, SocialList>(ActionRequest.Pending, socialList);
             }
         }
 
-        DrawSyncConfirmation(socialList);
-        DrawSyncedGroupName(socialList);
+        this.DrawSyncConfirmation(socialList);
+        this.DrawSyncedGroupName(socialList);
 
-        DrawDefaultGroups(socialList, listName);
+        this.DrawDefaultGroups(socialList, listName);
     }
 
     private void DrawDefaultGroups(SocialList socialList, string listName)
     {
         using var listScope = ImRaii.PushId(listName);
         var source = GroupSource.SocialListDefault(socialList.Id);
-        DefaultGroups.Draw(GroupOptions, socialList.DefaultCategoryIds, source, Language.SocialListDefaultCategoryHelpText, () => socialList.Id = SocialListService.AddOrUpdateSocialList(socialList));
+        this.DefaultGroups.Draw(this.GroupOptions, socialList.DefaultCategoryIds, source, Language.SocialListDefaultCategoryHelpText, () => socialList.Id = SocialListService.AddOrUpdateSocialList(socialList));
     }
 
     private void DrawSyncedGroupName(SocialList socialList)
     {
-        if (!socialList.SyncWithCategory || SocialListToUnsync != null)
+        if (!socialList.SyncWithCategory || this.SocialListToUnsync != null)
         {
             return;
         }
@@ -353,7 +348,7 @@ public class SocialListComponent : ConfigViewComponent
 
     private void DrawSyncConfirmation(SocialList socialList)
     {
-        if (SocialListToUnsync == null || SocialListToUnsync.Item2.Id != socialList.Id)
+        if (this.SocialListToUnsync == null || this.SocialListToUnsync.Item2.Id != socialList.Id)
         {
             return;
         }
@@ -363,10 +358,10 @@ public class SocialListComponent : ConfigViewComponent
         ImGui.SameLine();
         if (GlassControls.Button($"{Language.Cancel}##Unsync{socialList.Id}"))
         {
-            SocialListToUnsync = null;
+            this.SocialListToUnsync = null;
         }
 
-        if (SocialListToUnsync == null)
+        if (this.SocialListToUnsync == null)
         {
             return;
         }
@@ -380,7 +375,7 @@ public class SocialListComponent : ConfigViewComponent
         socialList.SyncWithCategory = false;
         socialList.Id = SocialListService.AddOrUpdateSocialList(socialList);
         SocialListService.DeleteSyncedCategory(socialList.Id);
-        SocialListToUnsync = null;
+        this.SocialListToUnsync = null;
     }
 
     #endregion

@@ -1,7 +1,5 @@
-﻿using HaveWeMet.Domain;
-using HaveWeMet.Models;
-
-namespace HaveWeMet.Windows.Components;
+﻿
+namespace HaveWeMet;
 
 public abstract class ViewComponent
 {
@@ -15,7 +13,7 @@ public abstract class ViewComponent
 
     protected ViewComponent()
     {
-        Config = ServiceContext.ConfigService.GetConfig();
+        this.Config = ServiceContext.ConfigService.GetConfig();
     }
 
     #endregion

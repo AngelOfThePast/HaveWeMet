@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct PvpTier(int Tier, int Rank)
 {
@@ -15,12 +15,12 @@ public readonly record struct PvpTier(int Tier, int Rank)
 
     #region Methods
 
-    public override string ToString() => Tier switch
+    public override string ToString() => this.Tier switch
     {
         0 => UnrankedName,
-        > 0 when Tier < TierNames.Length && Rank == 0 => TierNames[Tier],
-        > 0 when Tier < TierNames.Length => $"{TierNames[Tier]} {Rank}",
-        _ => $"Tier {Tier} {Rank}",
+        > 0 when this.Tier < TierNames.Length && this.Rank == 0 => TierNames[this.Tier],
+        > 0 when this.Tier < TierNames.Length => $"{TierNames[this.Tier]} {this.Rank}",
+        _ => $"Tier {this.Tier} {this.Rank}",
     };
 
     #endregion

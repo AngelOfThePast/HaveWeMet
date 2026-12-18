@@ -1,25 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Data;
-using HaveWeMet.Extensions;
-using HaveWeMet.Domain;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public sealed record SessionEntry(int Id, long Created, long Ended, uint TerritoryId, string Name, bool IsZoneVisit, bool IsHuntTrain, uint? WorldId = null, bool IsInteraction = false, string Place = "", bool IsFateFarm = false)
 {
     #region Properties
 
-    public bool IsOverworld => IsZoneVisit || IsHuntTrain || IsFateFarm || IsInteraction;
+    public bool IsOverworld => this.IsZoneVisit || this.IsHuntTrain || this.IsFateFarm || this.IsInteraction;
 
     #endregion
 
     #region Methods
 
-    public bool Mentions(string search) => Name.Contains(search, StringComparison.OrdinalIgnoreCase) || Place.Contains(search, StringComparison.OrdinalIgnoreCase);
+    public bool Mentions(string search) => this.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || this.Place.Contains(search, StringComparison.OrdinalIgnoreCase);
 
     #endregion
 }
@@ -28,13 +23,13 @@ public sealed record LoginSession(long Started, long Ended, ulong? YourContentId
 {
     #region Properties
 
-    public int AreaCount => Entries.Where(entry => entry.IsZoneVisit).Select(entry => entry.Name).Distinct().Count();
+    public int AreaCount => this.Entries.Where(entry => entry.IsZoneVisit).Select(entry => entry.Name).Distinct().Count();
 
     #endregion
 
     #region Methods
 
-    public bool Mentions(string search) => Entries.Any(entry => entry.Mentions(search));
+    public bool Mentions(string search) => this.Entries.Any(entry => entry.Mentions(search));
 
     #endregion
 }

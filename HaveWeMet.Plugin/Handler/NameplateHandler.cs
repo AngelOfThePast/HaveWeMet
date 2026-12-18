@@ -2,10 +2,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Dalamud.Game.Gui.NamePlate;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 public static class NameplateHandler
 {

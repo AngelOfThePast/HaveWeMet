@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain.Caches;
+namespace HaveWeMet;
 
 public static class SortedPlayerSets
 {

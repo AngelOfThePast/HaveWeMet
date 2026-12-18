@@ -6,12 +6,8 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class TagComponent : ConfigViewComponent
 {
@@ -64,9 +60,9 @@ public class TagComponent : ConfigViewComponent
 
     #region Properties
 
-    private TagSection? ChosenSection => TypeFilterIndex == 0 ? null : DefaultSections[TypeFilterIndex - 1];
+    private TagSection? ChosenSection => this.TypeFilterIndex == 0 ? null : DefaultSections[this.TypeFilterIndex - 1];
 
-    private bool IsSearching => SearchText.Trim().Length > 0;
+    private bool IsSearching => this.SearchText.Trim().Length > 0;
 
     #endregion
 
@@ -74,7 +70,7 @@ public class TagComponent : ConfigViewComponent
 
     public TagComponent()
     {
-        EditPanel = new TagEditPanel(NotifyConfigChanged);
+        this.EditPanel = new TagEditPanel(this.NotifyConfigChanged);
     }
 
     #endregion
@@ -122,43 +118,43 @@ public class TagComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        ClearSelectionOnTabChange();
-        Tabs.Draw(
+        this.ClearSelectionOnTabChange();
+        this.Tabs.Draw(
         [
-            new PillTab(DefaultTabLabel, DrawDefaultTab),
-            new PillTab(CustomTabLabel, DrawCustomTab),
-            new PillTab(HiddenTabLabel, () => DrawSearchAndColumns(DrawHiddenList)),
+            new PillTab(DefaultTabLabel, this.DrawDefaultTab),
+            new PillTab(CustomTabLabel, this.DrawCustomTab),
+            new PillTab(HiddenTabLabel, () => this.DrawSearchAndColumns(this.DrawHiddenList)),
         ]);
     }
 
     private void ClearSelectionOnTabChange()
     {
-        if (Tabs.CurrentIndex == ShownTabIndex)
+        if (this.Tabs.CurrentIndex == this.ShownTabIndex)
         {
             return;
         }
 
-        ShownTabIndex = Tabs.CurrentIndex;
-        EditPanel.Select(0);
+        this.ShownTabIndex = this.Tabs.CurrentIndex;
+        this.EditPanel.Select(0);
     }
 
-    private void DrawDefaultTab() => DrawSearchAndColumns(() => DrawTagList(FilteredDefaultSections(), false), DrawTypeFilter);
+    private void DrawDefaultTab() => this.DrawSearchAndColumns(() => this.DrawTagList(this.FilteredDefaultSections(), false), this.DrawTypeFilter);
 
     private void DrawTypeFilter()
     {
         ImGui.SameLine();
-        if (Helper.Combo("TagTypeFilter", ref TypeFilterIndex, DefaultSections.Select(section => section.Heading).Prepend(AllTypesLabel), TypeFilterWidth, false, false))
+        if (Helper.Combo("TagTypeFilter", ref this.TypeFilterIndex, DefaultSections.Select(section => section.Heading).Prepend(AllTypesLabel), TypeFilterWidth, false, false))
         {
-            SubtypeFilterIndex = 0;
+            this.SubtypeFilterIndex = 0;
         }
 
-        if (ChosenSection is not { SubtypeOf: not null } section)
+        if (this.ChosenSection is not { SubtypeOf: not null } section)
         {
             return;
         }
 
         ImGui.SameLine();
-        Helper.Combo("TagSubtypeFilter", ref SubtypeFilterIndex, SubtypesOf(section).Select(subtype => subtype.Name).Prepend(AllSubtypesLabel), SubtypeFilterWidth, false, false);
+        Helper.Combo("TagSubtypeFilter", ref this.SubtypeFilterIndex, SubtypesOf(section).Select(subtype => subtype.Name).Prepend(AllSubtypesLabel), SubtypeFilterWidth, false, false);
     }
 
     private static List<TagSubtype> SubtypesOf(TagSection section) => ServiceContext.TagService.GetAllTags()
@@ -171,26 +167,26 @@ public class TagComponent : ConfigViewComponent
 
     private IEnumerable<TagSection> FilteredDefaultSections()
     {
-        if (ChosenSection is not { } section)
+        if (this.ChosenSection is not { } section)
         {
             return DefaultSections;
         }
 
         var subtypes = section.SubtypeOf == null ? [] : SubtypesOf(section);
-        if (SubtypeFilterIndex == 0 || SubtypeFilterIndex > subtypes.Count)
+        if (this.SubtypeFilterIndex == 0 || this.SubtypeFilterIndex > subtypes.Count)
         {
             return [section];
         }
 
-        var subtype = subtypes[SubtypeFilterIndex - 1];
+        var subtype = subtypes[this.SubtypeFilterIndex - 1];
         return [section with { Includes = tag => section.Includes(tag) && section.SubtypeOf!(tag) == subtype, Heading = subtype.Name }];
     }
 
     private void DrawCustomTab()
     {
-        DrawNewTagInput();
+        this.DrawNewTagInput();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        DrawSearchAndColumns(() => DrawTagList([CustomSection], false));
+        this.DrawSearchAndColumns(() => this.DrawTagList([CustomSection], false));
     }
 
     private void DrawHiddenList()
@@ -201,7 +197,7 @@ public class TagComponent : ConfigViewComponent
         }
 
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        DrawTagList(AllSections, true);
+        this.DrawTagList(AllSections, true);
     }
 
     private static float ColumnWidth() =>
@@ -210,10 +206,10 @@ public class TagComponent : ConfigViewComponent
     private void DrawSearchAndColumns(Action drawTagList, Action? drawBesideSearch = null)
     {
         ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
-        Helper.GlassSearch("TagSearch", SearchHint, ref SearchText, MaxSearchLength);
+        Helper.GlassSearch("TagSearch", SearchHint, ref this.SearchText, MaxSearchLength);
         drawBesideSearch?.Invoke();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        DrawColumns(drawTagList);
+        this.DrawColumns(drawTagList);
     }
 
     private void DrawColumns(Action drawTagList)
@@ -231,7 +227,7 @@ public class TagComponent : ConfigViewComponent
         {
             if (editColumn.Success)
             {
-                EditPanel.Draw();
+                this.EditPanel.Draw();
             }
         }
     }
@@ -239,7 +235,7 @@ public class TagComponent : ConfigViewComponent
     private void DrawNewTagInput()
     {
         var rightColumnX = ImGui.GetCursorScreenPos().X + ColumnWidth() + ImGui.GetStyle().ItemSpacing.X;
-        var name = NewTagInput.Draw(rightColumnX);
+        var name = this.NewTagInput.Draw(rightColumnX);
         if (name == null)
         {
             return;
@@ -249,15 +245,15 @@ public class TagComponent : ConfigViewComponent
         var created = ServiceContext.TagService.GetTagByName(name);
         if (created != null)
         {
-            EditPanel.Select(created.Id);
+            this.EditPanel.Select(created.Id);
         }
 
-        NotifyConfigChanged();
+        this.NotifyConfigChanged();
     }
 
     private bool MatchesSearch(Tag tag)
     {
-        var search = SearchText.Trim();
+        var search = this.SearchText.Trim();
         return search.Length == 0
                || tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
                || tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
@@ -265,18 +261,18 @@ public class TagComponent : ConfigViewComponent
 
     private void DrawTagList(IEnumerable<TagSection> sections, bool showHiddenTags)
     {
-        if (DrawSections(sections, showHiddenTags))
+        if (this.DrawSections(sections, showHiddenTags))
         {
             return;
         }
 
-        ImGui.TextDisabled(IsSearching ? NoMatchText : NothingHiddenText);
+        ImGui.TextDisabled(this.IsSearching ? NoMatchText : NothingHiddenText);
     }
 
     private bool DrawSections(IEnumerable<TagSection> sections, bool showHiddenTags)
     {
         var shownTags = ServiceContext.TagService.GetAllTags()
-            .Where(tag => tag.IsHidden == showHiddenTags && MatchesSearch(tag))
+            .Where(tag => tag.IsHidden == showHiddenTags && this.MatchesSearch(tag))
             .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
@@ -284,12 +280,12 @@ public class TagComponent : ConfigViewComponent
         foreach (var section in sections)
         {
             var tags = shownTags.Where(section.Includes).ToList();
-            if ((showHiddenTags || IsSearching) && tags.Count == 0)
+            if ((showHiddenTags || this.IsSearching) && tags.Count == 0)
             {
                 continue;
             }
 
-            DrawTagSection(section.Heading, section.Caption, tags);
+            this.DrawTagSection(section.Heading, section.Caption, tags);
             anyDrawn = true;
         }
 
@@ -312,7 +308,7 @@ public class TagComponent : ConfigViewComponent
 
         for (var i = 0; i < tags.Count; i++)
         {
-            DrawTagRow(tags[i], i == 0);
+            this.DrawTagRow(tags[i], i == 0);
         }
 
         Gw.EndCard();
@@ -333,9 +329,9 @@ public class TagComponent : ConfigViewComponent
         }
 
         ImGui.Dummy(new Vector2(rowWidth, rowHeight));
-        if (TagRows.Draw(tag.Id, rowMin, rowWidth, false, tag.Id == EditPanel.SelectedTagId))
+        if (this.TagRows.Draw(tag.Id, rowMin, rowWidth, false, tag.Id == this.EditPanel.SelectedTagId))
         {
-            EditPanel.Select(tag.Id);
+            this.EditPanel.Select(tag.Id);
         }
 
         DrawTagPill(tag, rowMin + new Vector2(padding, padding));

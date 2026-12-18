@@ -1,7 +1,7 @@
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, AgentLookingForGroup.DutyCategory Category, uint DutyId, int Objective, PartyFinderTag Tags, string Message)
 {
@@ -23,23 +23,23 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
 
     public bool IsFor(uint territoryId)
     {
-        if (DutyId == 0)
+        if (this.DutyId == 0)
         {
             return false;
         }
 
-        if (Category == AgentLookingForGroup.DutyCategory.DeepDungeons)
+        if (this.Category == AgentLookingForGroup.DutyCategory.DeepDungeons)
         {
             return IsForDeepDungeon(territoryId);
         }
 
-        return (Category & SingleDutyCategories) != 0 && DutyTerritory() == territoryId;
+        return (this.Category & SingleDutyCategories) != 0 && this.DutyTerritory() == territoryId;
     }
 
     private static bool IsForDeepDungeon(uint territoryId) => DeepDungeonSets.Of(territoryId) != null;
 
     private uint DutyTerritory() =>
-        Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(DutyId)?.TerritoryType.RowId ?? 0;
+        Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(this.DutyId)?.TerritoryType.RowId ?? 0;
 
     #endregion
 }

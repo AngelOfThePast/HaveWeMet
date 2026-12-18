@@ -3,7 +3,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.GameFonts;
 using Dalamud.Interface.ManagedFontAtlas;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public sealed class PluginFonts : IDisposable
 {
@@ -50,17 +50,17 @@ public sealed class PluginFonts : IDisposable
 
     public PluginFonts(IUiBuilder uiBuilder)
     {
-        Heading = DefaultFontAt(uiBuilder, HeadingSizeMultiplier);
-        LargePill = DefaultFontAt(uiBuilder, LargePillSizeMultiplier);
-        RowText = DefaultFontAt(uiBuilder, RowTextSizeMultiplier);
-        PlayerList = DefaultFontAt(uiBuilder, PlayerListSizeMultiplier);
-        Banner = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.TrumpGothic68));
-        BannerTitle = DefaultFontAt(uiBuilder, BannerTitleSizeMultiplier);
-        TieTitle = DefaultFontAt(uiBuilder, TieTitleSizeMultiplier);
-        DrawBanner = uiBuilder.FontAtlas.NewGameFontHandle(ScaledGameFont(GameFontFamilyAndSize.TrumpGothic68, DrawBannerSizeMultiplier));
-        BillText = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.Jupiter20));
-        PartyFinderBox = PartyFinderFonts.Create(uiBuilder, 1f);
-        PartyFinderPage = PartyFinderFonts.Create(uiBuilder, PartyFinderPageSizeMultiplier);
+        this.Heading = DefaultFontAt(uiBuilder, HeadingSizeMultiplier);
+        this.LargePill = DefaultFontAt(uiBuilder, LargePillSizeMultiplier);
+        this.RowText = DefaultFontAt(uiBuilder, RowTextSizeMultiplier);
+        this.PlayerList = DefaultFontAt(uiBuilder, PlayerListSizeMultiplier);
+        this.Banner = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.TrumpGothic68));
+        this.BannerTitle = DefaultFontAt(uiBuilder, BannerTitleSizeMultiplier);
+        this.TieTitle = DefaultFontAt(uiBuilder, TieTitleSizeMultiplier);
+        this.DrawBanner = uiBuilder.FontAtlas.NewGameFontHandle(ScaledGameFont(GameFontFamilyAndSize.TrumpGothic68, DrawBannerSizeMultiplier));
+        this.BillText = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.Jupiter20));
+        this.PartyFinderBox = PartyFinderFonts.Create(uiBuilder, 1f);
+        this.PartyFinderPage = PartyFinderFonts.Create(uiBuilder, PartyFinderPageSizeMultiplier);
     }
 
     #endregion
@@ -73,17 +73,17 @@ public sealed class PluginFonts : IDisposable
 
     public void Dispose()
     {
-        Heading.Dispose();
-        LargePill.Dispose();
-        RowText.Dispose();
-        PlayerList.Dispose();
-        Banner.Dispose();
-        BannerTitle.Dispose();
-        TieTitle.Dispose();
-        DrawBanner.Dispose();
-        BillText.Dispose();
-        PartyFinderBox.Dispose();
-        PartyFinderPage.Dispose();
+        this.Heading.Dispose();
+        this.LargePill.Dispose();
+        this.RowText.Dispose();
+        this.PlayerList.Dispose();
+        this.Banner.Dispose();
+        this.BannerTitle.Dispose();
+        this.TieTitle.Dispose();
+        this.DrawBanner.Dispose();
+        this.BillText.Dispose();
+        this.PartyFinderBox.Dispose();
+        this.PartyFinderPage.Dispose();
     }
 
     private static GameFontStyle ScaledGameFont(GameFontFamilyAndSize font, float multiplier)

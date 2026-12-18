@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Domain;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class MedalToggle
 {

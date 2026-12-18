@@ -1,10 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 using System.Threading.Tasks;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class PlayerCategoryService
 {

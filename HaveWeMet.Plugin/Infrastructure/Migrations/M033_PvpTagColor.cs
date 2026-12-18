@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261227120000)]
 public class M033_PvpTagColor : FluentMigrator.Migration
@@ -18,7 +18,7 @@ public class M033_PvpTagColor : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql($"UPDATE tags SET color = {PvpDutyColor} WHERE type = {DutyTagType} AND game_id IN ({PvpTerritoryIds}) AND is_default = 1 AND color = {OldDutyColor};");
+        this.Execute.Sql($"UPDATE tags SET color = {PvpDutyColor} WHERE type = {DutyTagType} AND game_id IN ({PvpTerritoryIds}) AND is_default = 1 AND color = {OldDutyColor};");
     }
 
     public override void Down()

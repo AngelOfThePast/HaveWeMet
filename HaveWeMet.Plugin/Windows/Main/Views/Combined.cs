@@ -3,13 +3,8 @@ using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Main.Components;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.Views;
 
-namespace HaveWeMet.Windows.Main.Views;
+namespace HaveWeMet;
 
 public class Combined : HaveWeMetView, IViewWithPanel
 {
@@ -34,9 +29,9 @@ public class Combined : HaveWeMetView, IViewWithPanel
     public Combined(string name, PluginConfig config, PlayerComponent playerComponent, AddPlayerComponent addPlayerComponent, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None)
         : base(name, config, flags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
     {
-        Presenter = presenter;
-        PlayerListComponent = new PlayerListComponent(Presenter);
-        PanelComponent = new PanelComponent(playerComponent, addPlayerComponent, presenter.Settings);
+        this.Presenter = presenter;
+        this.PlayerListComponent = new PlayerListComponent(this.Presenter);
+        this.PanelComponent = new PanelComponent(playerComponent, addPlayerComponent, presenter.Settings);
     }
 
     #endregion
@@ -46,77 +41,77 @@ public class Combined : HaveWeMetView, IViewWithPanel
     public override void Draw()
     {
         DrawGlassBackground();
-        var sizeApplied = UpdateWindowSizes();
-        var isAnimating = UpdateCollapseAnimation();
-        var headerActed = DrawHeader();
-        if (headerActed || (IsMinimized && !isAnimating))
+        var sizeApplied = this.UpdateWindowSizes();
+        var isAnimating = this.UpdateCollapseAnimation();
+        var headerActed = this.DrawHeader();
+        if (headerActed || (this.IsMinimized && !isAnimating))
         {
             return;
         }
 
         if (!sizeApplied && !isAnimating)
         {
-            CheckResize();
+            this.CheckResize();
         }
 
-        PlayerListComponent.Draw();
-        PanelDivider.Draw(Config);
-        PanelComponent.Draw();
+        this.PlayerListComponent.Draw();
+        PanelDivider.Draw(this.Config);
+        this.PanelComponent.Draw();
     }
 
     public override void Initialize()
     {
-        SetWindowFlags();
-        IsPendingSizeUpdate = true;
-        UpdateWindowSizes();
-        ValidateWindowConfig();
+        this.SetWindowFlags();
+        this.IsPendingSizeUpdate = true;
+        this.UpdateWindowSizes();
+        this.ValidateWindowConfig();
     }
 
     public void RefreshWindowConfig()
     {
-        Config.PanelType = PanelType.None;
-        Presenter.ClosePlayer();
-        SetWindowFlags();
+        this.Config.PanelType = PanelType.None;
+        this.Presenter.ClosePlayer();
+        this.SetWindowFlags();
     }
 
     public void ShowPanel(PanelType panelType)
     {
-        Config.PanelType = panelType;
-        IsOpen = true;
-        IsMinimized = false;
-        IsPendingSizeUpdate = true;
+        this.Config.PanelType = panelType;
+        this.IsOpen = true;
+        this.IsMinimized = false;
+        this.IsPendingSizeUpdate = true;
     }
 
     public void HidePanel()
     {
-        Config.PanelType = PanelType.None;
-        IsPendingSizeUpdate = true;
+        this.Config.PanelType = PanelType.None;
+        this.IsPendingSizeUpdate = true;
     }
 
     public void TogglePanel(PanelType panelType)
     {
-        if (Config.PanelType == panelType)
+        if (this.Config.PanelType == panelType)
         {
-            HidePanel();
+            this.HidePanel();
         }
         else
         {
-            ShowPanel(panelType);
+            this.ShowPanel(panelType);
         }
     }
 
     private bool DrawHeader()
     {
-        var action = WindowHeader.Draw(HeaderTitle, IsMinimized, out var rowBottom);
-        HeaderBlockHeight = rowBottom + WindowPaddingY;
+        var action = WindowHeader.Draw(HeaderTitle, this.IsMinimized, out var rowBottom);
+        this.HeaderBlockHeight = rowBottom + WindowPaddingY;
         switch (action)
         {
             case HeaderAction.ToggleMinimize:
-                IsMinimized = !IsMinimized;
+                this.IsMinimized = !this.IsMinimized;
                 break;
             case HeaderAction.Close:
-                ResetCollapse();
-                IsOpen = false;
+                this.ResetCollapse();
+                this.IsOpen = false;
                 break;
         }
 
@@ -125,50 +120,50 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
     private void CheckResize()
     {
-        if (ImGui.GetWindowSize() != LastSize || IsPendingSizeUpdate)
+        if (ImGui.GetWindowSize() != this.LastSize || this.IsPendingSizeUpdate)
         {
-            LastSize = ImGui.GetWindowSize();
-            Config.MainWindowWidth = LastSize.X / ImGuiHelpers.GlobalScale;
-            Config.MainWindowHeight = LastSize.Y / ImGuiHelpers.GlobalScale;
-            ServiceContext.ConfigService.SaveConfig(Config);
+            this.LastSize = ImGui.GetWindowSize();
+            this.Config.MainWindowWidth = this.LastSize.X / ImGuiHelpers.GlobalScale;
+            this.Config.MainWindowHeight = this.LastSize.Y / ImGuiHelpers.GlobalScale;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
         }
     }
 
     private void ResetCollapse()
     {
-        IsMinimized = false;
-        CollapseProgress = 0f;
-        IsPendingSizeUpdate = true;
+        this.IsMinimized = false;
+        this.CollapseProgress = 0f;
+        this.IsPendingSizeUpdate = true;
     }
 
     private bool UpdateCollapseAnimation()
     {
-        var target = IsMinimized ? 1f : 0f;
-        if (CollapseProgress == target)
+        var target = this.IsMinimized ? 1f : 0f;
+        if (this.CollapseProgress == target)
         {
             return false;
         }
 
         var step = ImGui.GetIO().DeltaTime / AnimationSeconds;
-        CollapseProgress = target > CollapseProgress ? Math.Min(CollapseProgress + step, target) : Math.Max(CollapseProgress - step, target);
-        ApplyAnimatedSize();
+        this.CollapseProgress = target > this.CollapseProgress ? Math.Min(this.CollapseProgress + step, target) : Math.Max(this.CollapseProgress - step, target);
+        this.ApplyAnimatedSize();
         return true;
     }
 
     private void ApplyAnimatedSize()
     {
         var scale = ImGuiHelpers.GlobalScale;
-        var collapsedHeight = HeaderBlockHeight / scale;
-        var height = collapsedHeight + ((Config.MainWindowHeight - collapsedHeight) * (1f - Ease(CollapseProgress)));
-        var isExpanded = CollapseProgress <= 0f;
-        var isCollapsed = CollapseProgress >= 1f;
-        SizeConstraints = new WindowSizeConstraints
+        var collapsedHeight = this.HeaderBlockHeight / scale;
+        var height = collapsedHeight + ((this.Config.MainWindowHeight - collapsedHeight) * (1f - Ease(this.CollapseProgress)));
+        var isExpanded = this.CollapseProgress <= 0f;
+        var isCollapsed = this.CollapseProgress >= 1f;
+        this.SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(PlayerListLayout.MinimumWindowWidth, isExpanded ? PlayerListLayout.MinimumWindowHeight : collapsedHeight),
             MaximumSize = new Vector2(PlayerListLayout.LargestWindowSize, isCollapsed ? collapsedHeight : PlayerListLayout.LargestWindowSize),
         };
-        Size = new Vector2(ImGui.GetWindowWidth() / scale, height);
-        SizeCondition = ImGuiCond.Always;
+        this.Size = new Vector2(ImGui.GetWindowWidth() / scale, height);
+        this.SizeCondition = ImGuiCond.Always;
     }
 
     private static float Ease(float progress) =>
@@ -176,43 +171,43 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
     private bool UpdateWindowSizes()
     {
-        if (!IsPendingSizeUpdate)
+        if (!this.IsPendingSizeUpdate)
         {
-            SizeCondition = ImGuiCond.FirstUseEver;
+            this.SizeCondition = ImGuiCond.FirstUseEver;
             return false;
         }
 
-        IsPendingSizeUpdate = false;
-        if (IsMinimized || CollapseProgress > 0f)
+        this.IsPendingSizeUpdate = false;
+        if (this.IsMinimized || this.CollapseProgress > 0f)
         {
             return false;
         }
 
-        SizeConstraints = new WindowSizeConstraints
+        this.SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(PlayerListLayout.MinimumWindowWidth, PlayerListLayout.MinimumWindowHeight),
             MaximumSize = new Vector2(PlayerListLayout.LargestWindowSize, PlayerListLayout.LargestWindowSize),
         };
-        Size = new Vector2(Config.MainWindowWidth, Config.MainWindowHeight);
-        SizeCondition = ImGuiCond.Always;
+        this.Size = new Vector2(this.Config.MainWindowWidth, this.Config.MainWindowHeight);
+        this.SizeCondition = ImGuiCond.Always;
         return true;
     }
 
     private void ValidateWindowConfig()
     {
-        if (!Enum.IsDefined(Config.PanelType))
+        if (!Enum.IsDefined(this.Config.PanelType))
         {
-            Config.PanelType = PanelType.None;
+            this.Config.PanelType = PanelType.None;
         }
 
-        if (Config.MainWindowWidth < PlayerListLayout.MinimumWindowWidth)
+        if (this.Config.MainWindowWidth < PlayerListLayout.MinimumWindowWidth)
         {
-            Config.MainWindowWidth = PlayerListLayout.MinimumWindowWidth;
+            this.Config.MainWindowWidth = PlayerListLayout.MinimumWindowWidth;
         }
 
-        if (Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
+        if (this.Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
         {
-            Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
+            this.Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
         }
     }
 

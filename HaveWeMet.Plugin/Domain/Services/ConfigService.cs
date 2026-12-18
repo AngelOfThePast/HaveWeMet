@@ -1,7 +1,5 @@
-﻿using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-
-namespace HaveWeMet.Domain;
+﻿
+namespace HaveWeMet;
 
 public class ConfigService
 {
@@ -15,7 +13,7 @@ public class ConfigService
 
     public ConfigService()
     {
-        ReloadCache();
+        this.ReloadCache();
     }
 
     #endregion
@@ -31,12 +29,12 @@ public class ConfigService
         RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(updatedPluginConfig.PlayerConfig);
         if (RepositoryContext.ConfigRepository.UpdatePluginConfig(updatedPluginConfig))
         {
-            PluginConfig = updatedPluginConfig;
+            this.PluginConfig = updatedPluginConfig;
         }
     }
 
     public PluginConfig GetConfig() =>
-        PluginConfig;
+        this.PluginConfig;
 
     private void ReloadCache()
     {
@@ -45,10 +43,10 @@ public class ConfigService
         if (config == null)
         {
             Plugin.PluginLog.Verbose("Creating default config.");
-            PluginConfig = new PluginConfig();
+            this.PluginConfig = new PluginConfig();
 
-            SaveConfig(PluginConfig);
-            PluginConfig.PlayerConfig.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(PluginConfig.PlayerConfig);
+            this.SaveConfig(this.PluginConfig);
+            this.PluginConfig.PlayerConfig.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(this.PluginConfig.PlayerConfig);
         }
         else
         {
@@ -64,7 +62,7 @@ public class ConfigService
                 config.PlayerConfig = playerConfig;
             }
 
-            PluginConfig = config;
+            this.PluginConfig = config;
         }
     }
 

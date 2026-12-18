@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Models.Structs;
+﻿namespace HaveWeMet;
 
 public struct ExtractedProperty<T>
 {

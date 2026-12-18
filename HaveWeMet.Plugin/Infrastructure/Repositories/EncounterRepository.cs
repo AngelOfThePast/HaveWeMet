@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class EncounterRepository : BaseRepository
 {
@@ -31,8 +30,8 @@ public class EncounterRepository : BaseRepository
                                 WHERE ended = 0
                                 ORDER BY created DESC
                                 LIMIT 1";
-            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>(sql);
-            return encounterDTO == null ? null : Mapper.Map<Encounter>(encounterDTO);
+            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql);
+            return encounterDTO == null ? null : this.Mapper.Map<Encounter>(encounterDTO);
         }
         catch (Exception ex)
         {
@@ -45,8 +44,8 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters WHERE interaction = 0 ORDER BY MAX(ended, created) DESC, id DESC LIMIT 1");
-            return encounterDTO == null ? null : Mapper.Map<Encounter>(encounterDTO);
+            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters WHERE interaction = 0 ORDER BY MAX(ended, created) DESC, id DESC LIMIT 1");
+            return encounterDTO == null ? null : this.Mapper.Map<Encounter>(encounterDTO);
         }
         catch (Exception ex)
         {
@@ -64,8 +63,8 @@ public class EncounterRepository : BaseRepository
                                     SELECT *
                                     FROM encounters
                                     ORDER BY created DESC";
-            var encounterDTOs = Connection.Query<EncounterDTO>(sql).AsList();
-            return Mapper.Map<List<Encounter>>(encounterDTOs);
+            var encounterDTOs = this.Connection.Query<EncounterDTO>(sql).AsList();
+            return this.Mapper.Map<List<Encounter>>(encounterDTOs);
         }
         catch (Exception ex)
         {
@@ -83,7 +82,7 @@ public class EncounterRepository : BaseRepository
                                  FROM encounters
                                  WHERE your_content_id IS NOT NULL
                                  GROUP BY your_content_id, your_jobs, territory_type_id";
-            return Connection.Query<CharacterEncounterRow>(sql).ToList();
+            return this.Connection.Query<CharacterEncounterRow>(sql).ToList();
         }
         catch (Exception ex)
         {
@@ -97,8 +96,8 @@ public class EncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM encounters WHERE your_content_id = @content_id ORDER BY created DESC";
-            var encounterDTOs = Connection.Query<EncounterDTO>(sql, new { content_id = (long)contentId }).AsList();
-            return Mapper.Map<List<Encounter>>(encounterDTOs);
+            var encounterDTOs = this.Connection.Query<EncounterDTO>(sql, new { content_id = (long)contentId }).AsList();
+            return this.Mapper.Map<List<Encounter>>(encounterDTOs);
         }
         catch (Exception ex)
         {
@@ -117,8 +116,8 @@ public class EncounterRepository : BaseRepository
                                 FROM encounters
                                 WHERE ended = 0
                                 ORDER BY created DESC";
-            var encounterDTOs = Connection.Query<EncounterDTO>(sql).AsList();
-            return Mapper.Map<List<Encounter>>(encounterDTOs);
+            var encounterDTOs = this.Connection.Query<EncounterDTO>(sql).AsList();
+            return this.Mapper.Map<List<Encounter>>(encounterDTOs);
         }
         catch (Exception ex)
         {
@@ -136,7 +135,7 @@ public class EncounterRepository : BaseRepository
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";
-            return Connection.Query<EncounterListRow>(sql).ToList();
+            return this.Connection.Query<EncounterListRow>(sql).ToList();
         }
         catch (Exception ex)
         {
@@ -158,7 +157,7 @@ public class EncounterRepository : BaseRepository
                                              AND (pe.in_party = 1 OR NOT EXISTS (SELECT 1 FROM player_encounters other WHERE other.encounter_id = e.id AND other.in_party = 1))) END, '') AS party
                                  FROM encounters e
                                  WHERE e.zone_visit = 0 AND e.hunt_train = 0 AND e.interaction = 0 AND e.fate_farm = 0";
-            return Connection.Query<FarmRunRow>(sql, new { leaderMarker = $"%,{(int)EncounterMarker.PartyFinderLeader},%" }).ToList();
+            return this.Connection.Query<FarmRunRow>(sql, new { leaderMarker = $"%,{(int)EncounterMarker.PartyFinderLeader},%" }).ToList();
         }
         catch (Exception ex)
         {
@@ -168,16 +167,16 @@ public class EncounterRepository : BaseRepository
     }
 
     public void SetRating(int id, EncounterRating rating) =>
-        Run($"save the rating of encounter {id}", () => Connection.Execute("UPDATE encounters SET rating = @rating WHERE id = @id", new { id, rating = rating == EncounterRating.None ? (int?)null : (int)rating }));
+        Run($"save the rating of encounter {id}", () => this.Connection.Execute("UPDATE encounters SET rating = @rating WHERE id = @id", new { id, rating = rating == EncounterRating.None ? (int?)null : (int)rating }));
 
     public void SetNotes(int id, string notes) =>
-        Run($"save the notes of encounter {id}", () => Connection.Execute("UPDATE encounters SET notes = @notes WHERE id = @id", new { id, notes = notes.Length == 0 ? null : notes }));
+        Run($"save the notes of encounter {id}", () => this.Connection.Execute("UPDATE encounters SET notes = @notes WHERE id = @id", new { id, notes = notes.Length == 0 ? null : notes }));
 
     public (EncounterRating Rating, string Notes) GetMemory(int id)
     {
         try
         {
-            var row = Connection.QueryFirstOrDefault<MemoryRow>("SELECT rating AS Rating, notes AS Notes FROM encounters WHERE id = @id", new { id });
+            var row = this.Connection.QueryFirstOrDefault<MemoryRow>("SELECT rating AS Rating, notes AS Notes FROM encounters WHERE id = @id", new { id });
             return ((EncounterRating)(row?.Rating ?? 0), row?.Notes ?? string.Empty);
         }
         catch (Exception ex)
@@ -191,7 +190,7 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            return Connection.Query<(int Id, int Rating)>("SELECT id, rating FROM encounters WHERE rating IS NOT NULL")
+            return this.Connection.Query<(int Id, int Rating)>("SELECT id, rating FROM encounters WHERE rating IS NOT NULL")
                 .ToDictionary(row => row.Id, row => (EncounterRating)row.Rating);
         }
         catch (Exception ex)
@@ -205,7 +204,7 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            Connection.Execute("UPDATE players SET pinned_encounter_id = @encounterId WHERE id = @playerId", new { playerId, encounterId });
+            this.Connection.Execute("UPDATE players SET pinned_encounter_id = @encounterId WHERE id = @playerId", new { playerId, encounterId });
             return true;
         }
         catch (Exception ex)
@@ -219,7 +218,7 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            return Connection.Query<(int PlayerId, int EncounterId)>("SELECT id, pinned_encounter_id FROM players WHERE pinned_encounter_id IS NOT NULL")
+            return this.Connection.Query<(int PlayerId, int EncounterId)>("SELECT id, pinned_encounter_id FROM players WHERE pinned_encounter_id IS NOT NULL")
                 .ToDictionary(row => row.PlayerId, row => row.EncounterId);
         }
         catch (Exception ex)
@@ -247,7 +246,7 @@ public class EncounterRepository : BaseRepository
         {
             const string sql = @"UPDATE encounters SET longest_pull_number = @number, longest_pull_ms = @ms, longest_pull_boss = @boss, longest_pull_hp = @hp
                                  WHERE id = @id AND (longest_pull_ms IS NULL OR longest_pull_ms < @ms)";
-            Connection.Execute(sql, new { id, number = pull.Number, ms = pull.Milliseconds, boss = (long)pull.BossNameId, hp = pull.HpTenths });
+            this.Connection.Execute(sql, new { id, number = pull.Number, ms = pull.Milliseconds, boss = (long)pull.BossNameId, hp = pull.HpTenths });
         }
         catch (Exception ex)
         {
@@ -260,7 +259,7 @@ public class EncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT longest_pull_number AS Number, longest_pull_ms AS Milliseconds, longest_pull_boss AS BossNameId, longest_pull_hp AS HpTenths FROM encounters WHERE id = @id AND longest_pull_ms IS NOT NULL";
-            return Connection.Query<PullRow>(sql, new { id }).Select(row => new LongestPull(row.Number, row.Milliseconds, (uint)row.BossNameId, row.HpTenths)).FirstOrDefault();
+            return this.Connection.Query<PullRow>(sql, new { id }).Select(row => new LongestPull(row.Number, row.Milliseconds, (uint)row.BossNameId, row.HpTenths)).FirstOrDefault();
         }
         catch (Exception ex)
         {
@@ -273,7 +272,7 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            return Connection.Query<int>("SELECT e.id FROM encounters e WHERE e.zone_visit = 1 AND e.ended <> 0 AND NOT EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id)").ToList();
+            return this.Connection.Query<int>("SELECT e.id FROM encounters e WHERE e.zone_visit = 1 AND e.ended <> 0 AND NOT EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id)").ToList();
         }
         catch (Exception ex)
         {
@@ -289,7 +288,7 @@ public class EncounterRepository : BaseRepository
             const string sql = @"SELECT session_started FROM encounters
                                  WHERE session_started IS NOT NULL AND (ended = 0 OR ended >= @since)
                                  ORDER BY created DESC LIMIT 1";
-            return Connection.QueryFirstOrDefault<long?>(sql, new { since });
+            return this.Connection.QueryFirstOrDefault<long?>(sql, new { since });
         }
         catch (Exception ex)
         {
@@ -304,7 +303,7 @@ public class EncounterRepository : BaseRepository
         try
         {
             const string sql = "UPDATE encounters SET cleared = @cleared, updated = @updated WHERE id = @id";
-            Connection.Execute(sql, new { id, cleared = cleared ? 1 : 0, updated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+            this.Connection.Execute(sql, new { id, cleared = cleared ? 1 : 0, updated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
             return true;
         }
         catch (Exception ex)
@@ -319,7 +318,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering EncounterRepository.UpdateEncounter(), encounter: {encounter.Id}");
         try
         {
-            var encounterDTO = Mapper.Map<EncounterDTO>(encounter);
+            var encounterDTO = this.Mapper.Map<EncounterDTO>(encounter);
             SetUpdateTimestamp(encounterDTO);
             const string sql = @"
                                 UPDATE encounters
@@ -349,7 +348,7 @@ public class EncounterRepository : BaseRepository
                                     party_finder_listing_id = @party_finder_listing_id,
                                     updated = @updated
                                 WHERE id = @id";
-            Connection.Execute(sql, encounterDTO);
+            this.Connection.Execute(sql, encounterDTO);
             return true;
         }
         catch (Exception ex)
@@ -368,8 +367,8 @@ public class EncounterRepository : BaseRepository
                                 SELECT *
                                 FROM encounters
                                 WHERE id = @id";
-            var encounterDTO = Connection.QueryFirstOrDefault<EncounterDTO>(sql, new { id = encounterId });
-            return encounterDTO == null ? null : Mapper.Map<Encounter>(encounterDTO);
+            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql, new { id = encounterId });
+            return encounterDTO == null ? null : this.Mapper.Map<Encounter>(encounterDTO);
         }
         catch (Exception ex)
         {
@@ -383,7 +382,7 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.CreateEncounter()");
         try
         {
-            var encounterDTO = Mapper.Map<EncounterDTO>(encounter);
+            var encounterDTO = this.Mapper.Map<EncounterDTO>(encounter);
             SetCreateTimestamp(encounterDTO);
             const string insertSql = @"
         INSERT INTO encounters
@@ -438,7 +437,7 @@ public class EncounterRepository : BaseRepository
             @session_started,
             @roulette_id
         ) RETURNING id";
-            var newId = Connection.ExecuteScalar<int>(insertSql, encounterDTO);
+            var newId = this.Connection.ExecuteScalar<int>(insertSql, encounterDTO);
             return newId;
         }
         catch (Exception ex)
@@ -451,7 +450,7 @@ public class EncounterRepository : BaseRepository
     public bool CreateEncounters(IEnumerable<Encounter> encounters)
     {
         Plugin.PluginLog.Verbose("Entering EncounterRepository.CreateEncounters()");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = @"
@@ -498,8 +497,8 @@ public class EncounterRepository : BaseRepository
                     @ranked
                 )";
 
-            var encounterDTOs = encounters.Select(Mapper.Map<EncounterDTO>).ToList();
-            Connection.Execute(sql, encounterDTOs, transaction);
+            var encounterDTOs = encounters.Select(this.Mapper.Map<EncounterDTO>).ToList();
+            this.Connection.Execute(sql, encounterDTOs, transaction);
             transaction.Commit();
             return true;
         }
@@ -513,7 +512,7 @@ public class EncounterRepository : BaseRepository
 
     public Dictionary<int, List<int>> GetEncounterIdsByPlayer()
     {
-        return Connection
+        return this.Connection
             .Query<(int PlayerId, int EncounterId)>("SELECT player_id, encounter_id FROM player_encounters")
             .GroupBy(p => p.PlayerId)
             .ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId).ToList());
@@ -522,24 +521,24 @@ public class EncounterRepository : BaseRepository
     public bool DeleteEncountersWithRelations(List<int> currentBatch)
     {
         Plugin.PluginLog.Verbose($"Entering EncounterRepository.DeleteEncountersWithRelations(): {string.Join(", ", currentBatch)}");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string unlinkDeepDungeonSavesSql = "UPDATE deep_dungeon_saves SET encounter_id = NULL WHERE encounter_id IN @encounter_ids";
-            Connection.Execute(unlinkDeepDungeonSavesSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(unlinkDeepDungeonSavesSql, new { encounter_ids = currentBatch }, transaction);
 
             const string deleteEventPlayersSql = "DELETE FROM encounter_event_players WHERE event_id IN (SELECT id FROM encounter_events WHERE encounter_id IN @encounter_ids)";
-            Connection.Execute(deleteEventPlayersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteEventPlayersSql, new { encounter_ids = currentBatch }, transaction);
 
             const string deleteHuntTrainMarksSql = "DELETE FROM hunt_train_marks WHERE encounter_id IN @encounter_ids";
-            Connection.Execute(deleteHuntTrainMarksSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteHuntTrainMarksSql, new { encounter_ids = currentBatch }, transaction);
 
-            Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
-            Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
-            Connection.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
 
             const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";
-            Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
 
             const string unseeDeletedEncountersSql = @"UPDATE players SET
                     seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 0 AND e.interaction = 0)),
@@ -551,15 +550,15 @@ public class EncounterRepository : BaseRepository
                              AND NOT EXISTS (SELECT 1 FROM player_encounters passed JOIN encounters visit ON visit.id = passed.encounter_id WHERE passed.player_id = players.id AND visit.zone_visit = 1
                                              AND visit.territory_type_id = e.territory_type_id AND e.created >= visit.created AND (visit.ended = 0 OR e.created <= visit.ended))))
                 WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
-            Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = currentBatch }, transaction);
 
-            Connection.Execute("DELETE FROM interactions WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute("DELETE FROM interactions WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
 
             const string deletePlayerEncountersSql = "DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids";
-            Connection.Execute(deletePlayerEncountersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deletePlayerEncountersSql, new { encounter_ids = currentBatch }, transaction);
 
             const string deleteEncountersSql = "DELETE FROM encounters WHERE id IN @encounter_ids";
-            Connection.Execute(deleteEncountersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteEncountersSql, new { encounter_ids = currentBatch }, transaction);
 
             transaction.Commit();
             return true;

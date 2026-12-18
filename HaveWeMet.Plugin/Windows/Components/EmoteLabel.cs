@@ -3,7 +3,7 @@ using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class EmoteLabel
 {

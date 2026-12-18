@@ -3,13 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
-using static HaveWeMet.Windows.Components.RowTable;
+using static HaveWeMet.RowTable;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class EncounterEventsComponent
 {
@@ -33,41 +29,41 @@ public class EncounterEventsComponent
 
     public EncounterEventsComponent(Action<EncounterEvent> openEvent, Action<bool> onEventDeleted)
     {
-        OpenEvent = openEvent;
-        OnEventDeleted = onEventDeleted;
+        this.OpenEvent = openEvent;
+        this.OnEventDeleted = onEventDeleted;
     }
 
     #endregion
 
     #region Methods
 
-    private string Heading(int count) => IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
+    private string Heading(int count) => this.IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
 
     public void Load(int encounterId, bool isRun)
     {
-        IsRun = isRun;
-        Rows = FieldOpEvents.ForEncounter(encounterId)
+        this.IsRun = isRun;
+        this.Rows = FieldOpEvents.ForEncounter(encounterId)
             .Select(encounterEvent => new EventRow(encounterEvent, FieldOpEvents.Name(encounterEvent), FieldOpEvents.TypeName(encounterEvent.Type)))
             .ToList();
     }
 
     public void Draw()
     {
-        DeletePrompt.Draw();
-        if (Rows.Count == 0)
+        this.DeletePrompt.Draw();
+        if (this.Rows.Count == 0)
         {
-            ImGui.TextDisabled(IsRun ? NoFloorSetsText : NoEventsText);
+            ImGui.TextDisabled(this.IsRun ? NoFloorSetsText : NoEventsText);
             return;
         }
 
-        var layout = LayOut(Columns(), Rows);
+        var layout = LayOut(this.Columns(), this.Rows);
         DrawHeadings(layout);
         ScrollCanvas.RequireLastItem();
 
-        for (var index = 0; index < Rows.Count; index++)
+        for (var index = 0; index < this.Rows.Count; index++)
         {
-            DrawEventRow(index, Rows[index], layout);
-            DrawEventMenu(index, Rows[index].Event);
+            this.DrawEventRow(index, this.Rows[index], layout);
+            this.DrawEventMenu(index, this.Rows[index].Event);
         }
     }
 
@@ -76,9 +72,9 @@ public class EncounterEventsComponent
         var columns = new List<RowColumn<EventRow>>
         {
             TextColumn<EventRow>(TimeHeading, row => EncounterFormat.LocalTime(row.Event.Started)),
-            new(Heading(Rows.Count), row => DefaultTagLabel.EventWidth(row.Event, row.Name), row => DefaultTagLabel.Event(row.Event, row.Name)),
+            new(this.Heading(this.Rows.Count), row => DefaultTagLabel.EventWidth(row.Event, row.Name), row => DefaultTagLabel.Event(row.Event, row.Name)),
         };
-        if (IsRun)
+        if (this.IsRun)
         {
             return columns;
         }
@@ -93,7 +89,7 @@ public class EncounterEventsComponent
         var left = ImGui.GetCursorPosX();
         if (DefaultTagLabel.Row($"###EncounterEvent_{index}"))
         {
-            OpenEvent(row.Event);
+            this.OpenEvent(row.Event);
         }
 
         if (!IsInProgress(row.Event))
@@ -126,23 +122,23 @@ public class EncounterEventsComponent
             return;
         }
 
-        if (IsRun && GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
+        if (this.IsRun && GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(Rows.Count == 1), () => DeleteFloorSet(encounterEvent));
+            this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(this.Rows.Count == 1), () => this.DeleteFloorSet(encounterEvent));
         }
-        else if (!IsRun && GlassMenu.Item(PanelLabels.DeleteEvent, FontAwesomeIcon.Trash))
+        else if (!this.IsRun && GlassMenu.Item(PanelLabels.DeleteEvent, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDelete(PanelLabels.DeleteEventQuestion, () => DeleteEvent(encounterEvent));
+            this.DeletePrompt.AskToDelete(PanelLabels.DeleteEventQuestion, () => this.DeleteEvent(encounterEvent));
         }
     }
 
     private void DeleteFloorSet(EncounterEvent floorSet) =>
-        OnEventDeleted(DeepDungeonRun.DeleteFloorSet(floorSet.EncounterId, floorSet.Id));
+        this.OnEventDeleted(DeepDungeonRun.DeleteFloorSet(floorSet.EncounterId, floorSet.Id));
 
     private void DeleteEvent(EncounterEvent encounterEvent)
     {
         FieldOpEvents.Delete(encounterEvent.Id);
-        OnEventDeleted(true);
+        this.OnEventDeleted(true);
     }
 
     #endregion

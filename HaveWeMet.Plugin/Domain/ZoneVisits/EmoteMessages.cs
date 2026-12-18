@@ -4,7 +4,7 @@ using System.Linq;
 using Dalamud.Game.Chat;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class EmoteMessages
 {

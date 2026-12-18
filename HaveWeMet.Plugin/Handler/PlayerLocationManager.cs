@@ -2,10 +2,8 @@
 using System.Collections.Generic;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.DutyState;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 /// <summary>
 /// Manages player locations based on territory changes and game data.
@@ -29,14 +27,14 @@ public class PlayerLocationManager
     /// </summary>
     public void Start()
     {
-        Plugin.ClientStateHandler.TerritoryChanged += ProcessTerritoryChange;
-        Plugin.ClientStateHandler.Logout += OnLogout;
-        Plugin.ClientStateHandler.Login += OnLogin;
-        Plugin.DutyState.DutyCompleted += OnDutyCompleted;
-        Plugin.DutyState.DutyWiped += OnDutyWiped;
+        Plugin.ClientStateHandler.TerritoryChanged += this.ProcessTerritoryChange;
+        Plugin.ClientStateHandler.Logout += this.OnLogout;
+        Plugin.ClientStateHandler.Login += this.OnLogin;
+        Plugin.DutyState.DutyCompleted += this.OnDutyCompleted;
+        Plugin.DutyState.DutyWiped += this.OnDutyWiped;
         if (Plugin.ClientStateHandler.IsLoggedIn)
         {
-            ProcessTerritoryChange(Plugin.ClientStateHandler.TerritoryType);
+            this.ProcessTerritoryChange(Plugin.ClientStateHandler.TerritoryType);
         }
     }
 
@@ -45,34 +43,34 @@ public class PlayerLocationManager
     /// </summary>
     /// <returns>The current location as a <see cref="LocationData" />.</returns>
     public LocationData? GetCurrentLocation() =>
-        Sheets.Locations.GetValueOrDefault(CurrentTerritoryType);
+        Sheets.Locations.GetValueOrDefault(this.CurrentTerritoryType);
 
     /// <summary>
     /// Disposes the location manager and stops processing territory changes.
     /// </summary>
     public void Dispose()
     {
-        Plugin.ClientStateHandler.TerritoryChanged -= ProcessTerritoryChange;
-        Plugin.ClientStateHandler.Logout -= OnLogout;
-        Plugin.ClientStateHandler.Login -= OnLogin;
-        Plugin.DutyState.DutyCompleted -= OnDutyCompleted;
-        Plugin.DutyState.DutyWiped -= OnDutyWiped;
-        OnLocationStarted = null;
-        OnLocationEnded = null;
-        OnLoggedOut = null;
+        Plugin.ClientStateHandler.TerritoryChanged -= this.ProcessTerritoryChange;
+        Plugin.ClientStateHandler.Logout -= this.OnLogout;
+        Plugin.ClientStateHandler.Login -= this.OnLogin;
+        Plugin.DutyState.DutyCompleted -= this.OnDutyCompleted;
+        Plugin.DutyState.DutyWiped -= this.OnDutyWiped;
+        this.OnLocationStarted = null;
+        this.OnLocationEnded = null;
+        this.OnLoggedOut = null;
     }
 
     private void ProcessTerritoryChange(uint newTerritoryType)
     {
-        if (newTerritoryType == CurrentTerritoryType)
+        if (newTerritoryType == this.CurrentTerritoryType)
         {
             return;
         }
 
         SafeAction.Run(ServiceContext.DeepDungeonService.LeaveSet, "Failed to record leaving a floor set.");
-        EndLocation(CurrentTerritoryType);
-        StartLocation(newTerritoryType);
-        CurrentTerritoryType = newTerritoryType;
+        this.EndLocation(this.CurrentTerritoryType);
+        this.StartLocation(newTerritoryType);
+        this.CurrentTerritoryType = newTerritoryType;
     }
 
     private void EndLocation(uint territoryType)
@@ -82,7 +80,7 @@ public class PlayerLocationManager
             return;
         }
 
-        SafeAction.Run(() => OnLocationEnded?.Invoke(location), $"Failed to end location {territoryType}.");
+        SafeAction.Run(() => this.OnLocationEnded?.Invoke(location), $"Failed to end location {territoryType}.");
     }
 
     private void StartLocation(uint territoryType)
@@ -99,7 +97,7 @@ public class PlayerLocationManager
         }
 
         Plugin.PluginLog.Information($"[Tracking] Location started: territory {territoryType} ({location.LocationType}).");
-        SafeAction.Run(() => OnLocationStarted?.Invoke(location), $"Failed to start location {territoryType}.");
+        SafeAction.Run(() => this.OnLocationStarted?.Invoke(location), $"Failed to start location {territoryType}.");
     }
 
     private void OnDutyCompleted(IDutyStateEventArgs args)
@@ -141,14 +139,14 @@ public class PlayerLocationManager
         var territoryType = (uint)Plugin.ClientStateHandler.TerritoryType;
         if (territoryType != 0)
         {
-            ProcessTerritoryChange(territoryType);
+            this.ProcessTerritoryChange(territoryType);
         }
     }
 
     private void OnLogout(int type, int code)
     {
-        OnLoggedOut?.Invoke();
-        CurrentTerritoryType = 0;
+        this.OnLoggedOut?.Invoke();
+        this.CurrentTerritoryType = 0;
     }
 
     #endregion

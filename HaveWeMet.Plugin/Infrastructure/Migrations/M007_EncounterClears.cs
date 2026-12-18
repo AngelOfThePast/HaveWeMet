@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261124120000)]
 public class M007_EncounterClears : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M007_EncounterClears : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("encounters")
+        this.Alter.Table("encounters")
             .AddColumn("cleared").AsInt32().NotNullable().WithDefaultValue(0);
     }
 

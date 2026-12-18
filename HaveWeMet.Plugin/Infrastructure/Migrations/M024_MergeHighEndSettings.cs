@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261218120000)]
 public class M024_MergeHighEndSettings : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M024_MergeHighEndSettings : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql("DELETE FROM configs WHERE key = 'HighEndContent';");
+        this.Execute.Sql("DELETE FROM configs WHERE key = 'HighEndContent';");
     }
 
     public override void Down()

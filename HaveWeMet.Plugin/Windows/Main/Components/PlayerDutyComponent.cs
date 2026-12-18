@@ -6,18 +6,9 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.ViewModels;
-using static HaveWeMet.Windows.Components.RowTable;
+using static HaveWeMet.RowTable;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class PlayerDutyComponent : ViewComponent
 {
@@ -86,31 +77,31 @@ public class PlayerDutyComponent : ViewComponent
 
     #region Properties
 
-    private string SeenHeading => DutyType == LocationType.Overworld ? PanelLabels.TimesMetInOverworld : PanelLabels.TimesSeenInDuty;
+    private string SeenHeading => this.DutyType == LocationType.Overworld ? PanelLabels.TimesMetInOverworld : PanelLabels.TimesSeenInDuty;
 
-    private bool ListShowsClears => Summaries.Any(ShowsClears);
+    private bool ListShowsClears => this.Summaries.Any(ShowsClears);
 
-    private bool OpenedDutyShowsClears => OpenedDuty is { } duty && ShowsClears(duty);
+    private bool OpenedDutyShowsClears => this.OpenedDuty is { } duty && ShowsClears(duty);
 
-    private uint OpenedTerritoryId => OpenedDuty?.TerritoryId ?? 0;
+    private uint OpenedTerritoryId => this.OpenedDuty?.TerritoryId ?? 0;
 
-    private PvpTrackingSettings? OpenedPvpSettings => OpenedDuty?.Mode is { } mode ? PvpSettings.For(mode) : null;
+    private PvpTrackingSettings? OpenedPvpSettings => this.OpenedDuty?.Mode is { } mode ? PvpSettings.For(mode) : null;
 
-    private bool ShowsMapColumn => OpenedDuty is { Mode: not null } && OpenedMap == null;
+    private bool ShowsMapColumn => this.OpenedDuty is { Mode: not null } && this.OpenedMap == null;
 
-    private bool ShowsMapList => OpenedDuty is { Mode: not null } && OpenedMap == null && PvpSettings.SplitsModesByMap;
+    private bool ShowsMapList => this.OpenedDuty is { Mode: not null } && this.OpenedMap == null && PvpSettings.SplitsModesByMap;
 
-    private bool CanFilterToYourTeam => OpenedDuty is { Mode: not null } && Presenter.GetSelectedPlayer() is { IsYourCharacter: false };
+    private bool CanFilterToYourTeam => this.OpenedDuty is { Mode: not null } && this.Presenter.GetSelectedPlayer() is { IsYourCharacter: false };
 
-    private bool FiltersToYourTeam => ShowsOnlyYourTeam && CanFilterToYourTeam;
+    private bool FiltersToYourTeam => this.ShowsOnlyYourTeam && this.CanFilterToYourTeam;
 
-    private bool HasInteractions => DutyType == LocationType.Overworld && PlayerInteractions.HasRows(LastPlayerId);
+    private bool HasInteractions => this.DutyType == LocationType.Overworld && this.PlayerInteractions.HasRows(this.LastPlayerId);
 
     private static string InteractionsName => DutyCategories.Name(DutyCategory.Interaction);
 
-    public bool HasFooter => OpenedDuty != null || IsInteractionsOpen;
+    public bool HasFooter => this.OpenedDuty != null || this.IsInteractionsOpen;
 
-    private bool ShowsMedals => OpenedDuty is { Mode: not null } duty && MedalToggle.IsAvailable(duty.TerritoryId);
+    private bool ShowsMedals => this.OpenedDuty is { Mode: not null } duty && MedalToggle.IsAvailable(duty.TerritoryId);
 
     #endregion
 
@@ -118,10 +109,10 @@ public class PlayerDutyComponent : ViewComponent
 
     public PlayerDutyComponent(IMainPresenter presenter, LocationType dutyType)
     {
-        Presenter = presenter;
-        DutyType = dutyType;
-        IdPrefix = dutyType.ToString();
-        DeletePrompt = new ConfirmPrompt($"##DutyDeletePrompt_{IdPrefix}");
+        this.Presenter = presenter;
+        this.DutyType = dutyType;
+        this.IdPrefix = dutyType.ToString();
+        this.DeletePrompt = new ConfirmPrompt($"##DutyDeletePrompt_{this.IdPrefix}");
     }
 
     #endregion
@@ -133,62 +124,62 @@ public class PlayerDutyComponent : ViewComponent
 
     public override void Draw()
     {
-        DeletePrompt.Draw();
-        var player = Presenter.GetSelectedPlayer();
+        this.DeletePrompt.Draw();
+        var player = this.Presenter.GetSelectedPlayer();
         if (player == null)
         {
             return;
         }
 
-        ResetWhenPlayerChanged(player);
+        this.ResetWhenPlayerChanged(player);
 
-        using var child = ImRaii.Child($"###PlayerDuty_{IdPrefix}", new Vector2(-1, 0), false);
+        using var child = ImRaii.Child($"###PlayerDuty_{this.IdPrefix}", new Vector2(-1, 0), false);
         if (!child.Success)
         {
             return;
         }
 
-        SummarizeDuties(player);
+        this.SummarizeDuties(player);
 
-        if (IsInteractionsOpen && HasInteractions)
+        if (this.IsInteractionsOpen && this.HasInteractions)
         {
-            DrawInteractions();
+            this.DrawInteractions();
         }
-        else if (OpenedDuty == null)
+        else if (this.OpenedDuty == null)
         {
             this.DrawDutyList(player);
         }
         else
         {
-            DrawDutyDetails(player);
+            this.DrawDutyDetails(player);
         }
     }
 
     private void ResetWhenPlayerChanged(PlayerView player)
     {
-        if (player.Id == LastPlayerId)
+        if (player.Id == this.LastPlayerId)
         {
             return;
         }
 
-        LastPlayerId = player.Id;
-        CloseDuty();
-        RebuildSummaries();
+        this.LastPlayerId = player.Id;
+        this.CloseDuty();
+        this.RebuildSummaries();
     }
 
-    private void RebuildSummaries() => SummarizedEncounterCount = -1;
+    private void RebuildSummaries() => this.SummarizedEncounterCount = -1;
 
     private void SummarizeDuties(PlayerView player)
     {
         var rowCount = player.Encounters.Count + player.FieldOpRaids.Count;
-        if (SummarizedEncounterCount == rowCount)
+        if (this.SummarizedEncounterCount == rowCount)
         {
             return;
         }
 
-        SummarizedEncounterCount = rowCount;
-        Summaries = DutyRows(player)
-            .Where(encounter => encounter.LocationType == DutyType)
+        this.SummarizedEncounterCount = rowCount;
+        this.Summaries = DutyRows(player)
+            .Where(encounter => encounter.LocationType == this.DutyType)
             .GroupBy(KeyOf)
             .Select(Summarize)
             .OrderBy(summary => summary.Category == DutyCategory.Other)
@@ -218,20 +209,20 @@ public class PlayerDutyComponent : ViewComponent
 
     private void CloseDuty()
     {
-        OpenedDuty = null;
-        OpenedMap = null;
-        IsInteractionsOpen = false;
+        this.OpenedDuty = null;
+        this.OpenedMap = null;
+        this.IsInteractionsOpen = false;
     }
 
     private void GoBack()
     {
-        if (OpenedMap != null)
+        if (this.OpenedMap != null)
         {
-            OpenedMap = null;
+            this.OpenedMap = null;
         }
         else
         {
-            CloseDuty();
+            this.CloseDuty();
         }
     }
 
@@ -302,33 +293,33 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawDutyList(PlayerView player)
     {
-        if (Summaries.Count == 0 && !HasInteractions)
+        if (this.Summaries.Count == 0 && !this.HasInteractions)
         {
             ImGui.TextUnformatted(Language.NoEncountersMessage);
             return;
         }
 
-        var columns = CalculateListColumns(ListShowsClears);
-        DrawListHeadings(columns, ListShowsClears);
+        var columns = this.CalculateListColumns(this.ListShowsClears);
+        this.DrawListHeadings(columns, this.ListShowsClears);
 
-        var interactionsIndex = InteractionsIndex();
-        for (var index = 0; index < Summaries.Count; index++)
+        var interactionsIndex = this.InteractionsIndex();
+        for (var index = 0; index < this.Summaries.Count; index++)
         {
             if (index == interactionsIndex)
             {
-                DrawInteractionsRow(columns, index > 0);
+                this.DrawInteractionsRow(columns, index > 0);
             }
 
-            if (StartsNewCategory(index))
+            if (this.StartsNewCategory(index))
             {
-                DrawCategoryLabel(index, index > 0 || index == interactionsIndex);
+                this.DrawCategoryLabel(index, index > 0 || index == interactionsIndex);
             }
 
-            var summary = Summaries[index];
-            var areaMenuId = $"###AreaPopup_{IdPrefix}_{index}";
-            if (this.DrawSummaryRow(summary, $"###DutyRow_{IdPrefix}_{index}", columns, summary.Category == DutyCategory.ZoneVisit ? areaMenuId : null))
+            var summary = this.Summaries[index];
+            var areaMenuId = $"###AreaPopup_{this.IdPrefix}_{index}";
+            if (this.DrawSummaryRow(summary, $"###DutyRow_{this.IdPrefix}_{index}", columns, summary.Category == DutyCategory.ZoneVisit ? areaMenuId : null))
             {
-                OpenedDuty = summary;
+                this.OpenedDuty = summary;
             }
 
             if (summary.Category == DutyCategory.ZoneVisit)
@@ -337,46 +328,46 @@ public class PlayerDutyComponent : ViewComponent
             }
         }
 
-        if (interactionsIndex == Summaries.Count)
+        if (interactionsIndex == this.Summaries.Count)
         {
-            DrawInteractionsRow(columns, Summaries.Count > 0);
+            this.DrawInteractionsRow(columns, this.Summaries.Count > 0);
         }
     }
 
     private int InteractionsIndex()
     {
-        if (!HasInteractions)
+        if (!this.HasInteractions)
         {
             return -1;
         }
 
-        var firstPasserbyIndex = Summaries.FindIndex(summary => summary.Category == DutyCategory.ZoneVisit);
-        return firstPasserbyIndex < 0 ? Summaries.Count : firstPasserbyIndex;
+        var firstPasserbyIndex = this.Summaries.FindIndex(summary => summary.Category == DutyCategory.ZoneVisit);
+        return firstPasserbyIndex < 0 ? this.Summaries.Count : firstPasserbyIndex;
     }
 
     private void DrawInteractionsRow(ListColumns columns, bool hasRowAbove)
     {
         DrawCategoryLabel(InteractionsName, hasRowAbove);
-        if (DefaultTagLabel.Row($"###DutyRow_{IdPrefix}_Interactions"))
+        if (DefaultTagLabel.Row($"###DutyRow_{this.IdPrefix}_Interactions"))
         {
-            IsInteractionsOpen = true;
+            this.IsInteractionsOpen = true;
         }
 
         InteractionLabel.Pill(InteractionsName);
         ImGui.SameLine(columns.SeenX);
-        DefaultTagLabel.TextCenteredUnder(SeenHeading, PlayerInteractions.EncounterCount.ToString());
+        DefaultTagLabel.TextCenteredUnder(this.SeenHeading, this.PlayerInteractions.EncounterCount.ToString());
     }
 
     private void DrawInteractions()
     {
         InteractionLabel.Heading(InteractionsName);
         PanelText.SectionBreak();
-        PlayerInteractions.DrawEncounterList(true, Presenter.OpenEncounterFromPlayer);
+        this.PlayerInteractions.DrawEncounterList(true, this.Presenter.OpenEncounterFromPlayer);
     }
 
-    private bool StartsNewCategory(int index) => index == 0 || Summaries[index].Category != Summaries[index - 1].Category;
+    private bool StartsNewCategory(int index) => index == 0 || this.Summaries[index].Category != this.Summaries[index - 1].Category;
 
-    private void DrawCategoryLabel(int index, bool hasRowAbove) => DrawCategoryLabel(DutyCategories.Name(Summaries[index].Category), hasRowAbove);
+    private void DrawCategoryLabel(int index, bool hasRowAbove) => DrawCategoryLabel(DutyCategories.Name(this.Summaries[index].Category), hasRowAbove);
 
     private static void DrawCategoryLabel(string name, bool hasRowAbove)
     {
@@ -390,7 +381,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private ListColumns CalculateListColumns(bool showsClears)
     {
-        var seenWidth = ColumnWidth(SeenHeading);
+        var seenWidth = ColumnWidth(this.SeenHeading);
         var clearsWidth = ColumnWidth(PanelLabels.DutyCompletions);
         var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
         var clearsX = rightEdge - clearsWidth;
@@ -408,7 +399,7 @@ public class PlayerDutyComponent : ViewComponent
     {
         PanelText.Heading(Language.Location);
         ImGui.SameLine(columns.SeenX);
-        PanelText.Heading(SeenHeading);
+        PanelText.Heading(this.SeenHeading);
 
         if (!showsClears)
         {
@@ -428,7 +419,7 @@ public class PlayerDutyComponent : ViewComponent
         }
         DrawDutyPill(summary);
         ImGui.SameLine(columns.SeenX);
-        DefaultTagLabel.TextCenteredUnder(SeenHeading, summary.Seen.ToString());
+        DefaultTagLabel.TextCenteredUnder(this.SeenHeading, summary.Seen.ToString());
 
         if (ShowsClears(summary))
         {
@@ -446,52 +437,52 @@ public class PlayerDutyComponent : ViewComponent
             : Helper.FooterButtonLeft(PanelLabels.BackToDuties, PanelLabels.BackToDutiesTooltip);
         if (goBack)
         {
-            GoBack();
+            this.GoBack();
         }
 
-        if (!CanFilterToYourTeam)
+        if (!this.CanFilterToYourTeam)
         {
             return;
         }
 
         ImGui.SameLine();
-        if (Helper.FooterButton(ShowsOnlyYourTeam ? AllMatchesLabel : YourTeamOnlyLabel, ShowsOnlyYourTeam ? AllMatchesTooltip : YourTeamOnlyTooltip))
+        if (Helper.FooterButton(this.ShowsOnlyYourTeam ? AllMatchesLabel : YourTeamOnlyLabel, this.ShowsOnlyYourTeam ? AllMatchesTooltip : YourTeamOnlyTooltip))
         {
-            ShowsOnlyYourTeam = !ShowsOnlyYourTeam;
+            this.ShowsOnlyYourTeam = !this.ShowsOnlyYourTeam;
         }
     }
 
     private void DrawDutyDetails(PlayerView player)
     {
-        if (OpenedDuty is not { } duty)
+        if (this.OpenedDuty is not { } duty)
         {
             return;
         }
 
-        DrawDutyHeading(OpenedMap ?? duty);
-        var encounters = EncountersInOpenedDuty(player);
+        DrawDutyHeading(this.OpenedMap ?? duty);
+        var encounters = this.EncountersInOpenedDuty(player);
         PanelText.SectionBreak();
-        DrawTotals(encounters);
-        DrawClasses(encounters);
+        this.DrawTotals(encounters);
+        this.DrawClasses(encounters);
         PanelText.SectionBreak();
-        if (ShowsMapList)
+        if (this.ShowsMapList)
         {
-            DrawMapRows(encounters);
+            this.DrawMapRows(encounters);
         }
         else
         {
-            DrawEncounters(player, encounters);
+            this.DrawEncounters(player, encounters);
         }
     }
 
     private void DrawClasses(List<PlayerEncounterView> encounters)
     {
-        if (DutyType == LocationType.Overworld)
+        if (this.DutyType == LocationType.Overworld)
         {
             return;
         }
 
-        if (OpenedPvpSettings is not { ShowKda: true })
+        if (this.OpenedPvpSettings is not { ShowKda: true })
         {
             ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(encounters));
             return;
@@ -539,22 +530,22 @@ public class PlayerDutyComponent : ViewComponent
     private void DrawEncounters(PlayerView player, List<PlayerEncounterView> runs)
     {
         var encounters = Meetings.Of(runs).ToList();
-        var layout = LayOut(OpenedRowColumns(encounters.Any(encounter => encounter.Farm != null)), encounters);
-        if (ShowsMedals || encounters.Any(HasVisibleMarkers))
+        var layout = LayOut(this.OpenedRowColumns(encounters.Any(encounter => encounter.Farm != null)), encounters);
+        if (this.ShowsMedals || encounters.Any(HasVisibleMarkers))
         {
-            layout = layout with { MarkersX = MarkersX(layout, encounters) };
+            layout = layout with { MarkersX = this.MarkersX(layout, encounters) };
         }
 
         if (layout.MarkersX is { } markersX)
         {
-            DrawHeadings(layout, (layout.EndX, Language.Job), (markersX, ShowsMedals ? MedalsHeading : MarkersHeading));
+            DrawHeadings(layout, (layout.EndX, Language.Job), (markersX, this.ShowsMedals ? MedalsHeading : MarkersHeading));
         }
         else
         {
             DrawHeadings(layout, (layout.EndX, Language.Job));
         }
 
-        DrawEncounterRows(player, encounters, layout);
+        this.DrawEncounterRows(player, encounters, layout);
     }
 
     private static IReadOnlyList<uint> VisibleMarkerIds(PlayerEncounterView encounter) => MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
@@ -562,26 +553,26 @@ public class PlayerDutyComponent : ViewComponent
     private static bool HasVisibleMarkers(PlayerEncounterView encounter) => DefaultTagLabel.HasVisibleMarkers(VisibleMarkerIds(encounter));
 
     private float MarkersX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters) =>
-        layout.EndX + encounters.Select(JobCellWidth).Append(PanelText.HeadingWidth(Language.Job)).Max() + (RowColumnGap * ImGuiHelpers.GlobalScale);
+        layout.EndX + encounters.Select(this.JobCellWidth).Append(PanelText.HeadingWidth(Language.Job)).Max() + (RowColumnGap * ImGuiHelpers.GlobalScale);
 
     private float JobCellWidth(PlayerEncounterView encounter)
     {
         var floorWidth = encounter.FloorReached is { } floor ? ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(string.Format(FloorFormat, floor)) : 0f;
-        var clearedWidth = OpenedDutyShowsClears && encounter.Cleared ? ClearedMark.WidthInPillRow(OpenedTerritoryId) : 0f;
+        var clearedWidth = this.OpenedDutyShowsClears && encounter.Cleared ? ClearedMark.WidthInPillRow(this.OpenedTerritoryId) : 0f;
         return DefaultTagLabel.JobsWidth(encounter.AllJobIds) + floorWidth + clearedWidth;
     }
 
     private void DrawMapRows(List<PlayerEncounterView> encounters)
     {
         var maps = MapRows(encounters);
-        var layout = LayOut(MapColumns(), maps);
+        var layout = LayOut(this.MapColumns(), maps);
         DrawHeadings(layout);
         for (var index = 0; index < maps.Count; index++)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###MapRow_{IdPrefix}_{index}"))
+            if (DefaultTagLabel.Row($"###MapRow_{this.IdPrefix}_{index}"))
             {
-                OpenedMap = new DutySummary(maps[index].TerritoryId, null, maps[index].Name, DutyCategory.PvP, maps[index].Matches, 0, IsRanked: maps[index].IsRanked);
+                this.OpenedMap = new DutySummary(maps[index].TerritoryId, null, maps[index].Name, DutyCategory.PvP, maps[index].Matches, 0, IsRanked: maps[index].IsRanked);
             }
 
             DrawCells(layout, maps[index], left);
@@ -602,7 +593,7 @@ public class PlayerDutyComponent : ViewComponent
             TextColumn<MapRow>(LastPlayedHeading, map => EncounterFormat.LocalTime(map.LastPlayed)),
             TextColumn<MapRow>(MatchesPlayedLabel, map => map.Matches.ToString()),
         };
-        if (OpenedPvpSettings is { ShowKda: true })
+        if (this.OpenedPvpSettings is { ShowKda: true })
         {
             columns.Add(TextColumn<MapRow>(AverageKdaLabel, map => map.AverageKda));
         }
@@ -611,15 +602,15 @@ public class PlayerDutyComponent : ViewComponent
     }
 
     private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player) => DutyRows(player)
-        .Where(encounter => encounter.LocationType == DutyType && IsInOpenedDuty(encounter) && encounter.RaidGameId == OpenedDuty?.RaidGameId && IsShownForTeamFilter(encounter))
+        .Where(encounter => encounter.LocationType == this.DutyType && this.IsInOpenedDuty(encounter) && encounter.RaidGameId == this.OpenedDuty?.RaidGameId && this.IsShownForTeamFilter(encounter))
         .OrderByDescending(encounter => encounter.CreatedAt)
         .ToList();
 
-    private bool IsShownForTeamFilter(PlayerEncounterView encounter) => !FiltersToYourTeam || encounter.Pvp is { OnYourTeam: true };
+    private bool IsShownForTeamFilter(PlayerEncounterView encounter) => !this.FiltersToYourTeam || encounter.Pvp is { OnYourTeam: true };
 
-    private bool IsInOpenedDuty(PlayerEncounterView encounter) => OpenedDuty switch
+    private bool IsInOpenedDuty(PlayerEncounterView encounter) => this.OpenedDuty switch
     {
-        { Mode: { } mode } pvpDuty => PvpModes.Of(encounter.TerritoryTypeId) == mode && encounter.IsRanked == pvpDuty.IsRanked && (OpenedMap is not { } map || encounter.TerritoryTypeId == map.TerritoryId),
+        { Mode: { } mode } pvpDuty => PvpModes.Of(encounter.TerritoryTypeId) == mode && encounter.IsRanked == pvpDuty.IsRanked && (this.OpenedMap is not { } map || encounter.TerritoryTypeId == map.TerritoryId),
         { IsFateFarm: true } => encounter.IsFateFarm,
         { IsHuntTrain: true } duty => encounter.IsHuntTrain && HuntKind(encounter) == duty.Name,
         { } duty => !encounter.IsHuntTrain && !encounter.IsFateFarm && DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
@@ -629,9 +620,9 @@ public class PlayerDutyComponent : ViewComponent
     private void DrawTotals(List<PlayerEncounterView> encounters)
     {
         var start = ImGui.GetCursorPos();
-        var markersBottom = DrawMarkerTotals(encounters);
+        var markersBottom = this.DrawMarkerTotals(encounters);
         ImGui.SetCursorPos(start);
-        DrawCounts(encounters);
+        this.DrawCounts(encounters);
         if (ImGui.GetCursorPosY() >= markersBottom)
         {
             return;
@@ -645,7 +636,7 @@ public class PlayerDutyComponent : ViewComponent
     {
         var start = ImGui.GetCursorPos();
         var bottom = start.Y;
-        if (ShowsMedals && MedalTotals(encounters) is { Count: > 0 } medals)
+        if (this.ShowsMedals && MedalTotals(encounters) is { Count: > 0 } medals)
         {
             bottom = MarkerCounts.DrawRightAligned(TotalMedalsHeading, medals);
         }
@@ -661,15 +652,15 @@ public class PlayerDutyComponent : ViewComponent
 
     private void DrawCounts(List<PlayerEncounterView> encounters)
     {
-        if (OpenedDuty?.Mode is { } mode)
+        if (this.OpenedDuty?.Mode is { } mode)
         {
             DrawPvpTotals(mode, encounters);
             return;
         }
 
-        PanelText.LabelValue(SeenHeading, ClassBreakdown.MeetingCount(encounters).ToString());
+        PanelText.LabelValue(this.SeenHeading, ClassBreakdown.MeetingCount(encounters).ToString());
 
-        if (OpenedDutyShowsClears)
+        if (this.OpenedDutyShowsClears)
         {
             PanelText.LabelValue(PanelLabels.DutyCompletions, encounters.Count(encounter => encounter.Cleared).ToString());
         }
@@ -753,9 +744,9 @@ public class PlayerDutyComponent : ViewComponent
         TextColumn<PlayerEncounterView>(FateZonesHeading, encounter => FateFarms.ZoneNames(encounter.EncounterId));
 
     private RowColumn<PlayerEncounterView> FatesTogetherColumn() =>
-        TextColumn<PlayerEncounterView>(FatesTogetherHeading, encounter => FatesTogether(encounter).ToString());
+        TextColumn<PlayerEncounterView>(FatesTogetherHeading, encounter => this.FatesTogether(encounter).ToString());
 
-    private int FatesTogether(PlayerEncounterView encounter) => FateFarms.BeatenWith(encounter.EncounterId, LastPlayerId);
+    private int FatesTogether(PlayerEncounterView encounter) => FateFarms.BeatenWith(encounter.EncounterId, this.LastPlayerId);
 
     private static RowColumn<PlayerEncounterView> MapColumn() =>
         new(MapHeading, encounter => DefaultTagLabel.MapWidth(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), encounter => DefaultTagLabel.Map(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), HoldsPills: true);
@@ -781,24 +772,24 @@ public class PlayerDutyComponent : ViewComponent
     private List<RowColumn<PlayerEncounterView>> OpenedRowColumns(bool showsGroups)
     {
         var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(PanelLabels.Date, encounter => EncounterFormat.LocalTime(encounter.CreatedAt)) };
-        if (OpenedDuty is { IsHuntTrain: true })
+        if (this.OpenedDuty is { IsHuntTrain: true })
         {
             columns.Add(HuntColumn());
         }
 
-        if (OpenedDuty is { IsFateFarm: true })
+        if (this.OpenedDuty is { IsFateFarm: true })
         {
-            columns.AddRange([FateZonesColumn(), FatesTogetherColumn()]);
+            columns.AddRange([FateZonesColumn(), this.FatesTogetherColumn()]);
         }
 
-        if (OpenedPvpSettings is { } settings)
+        if (this.OpenedPvpSettings is { } settings)
         {
             if (settings.ShowKda)
             {
                 columns.Add(TextColumn<PlayerEncounterView>(KdaHeading, encounter => encounter.Pvp?.Score?.ToString() ?? string.Empty));
             }
 
-            if (ShowsMapColumn)
+            if (this.ShowsMapColumn)
             {
                 columns.Add(MapColumn());
             }
@@ -810,7 +801,7 @@ public class PlayerDutyComponent : ViewComponent
         }
 
         columns.Add(TextColumn<PlayerEncounterView>(PanelLabels.TimeAgo, encounter => encounter.CreatedAt.ToTimeSpan()));
-        if (OpenedDuty is not { IsHuntTrain: true })
+        if (this.OpenedDuty is not { IsHuntTrain: true })
         {
             columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, encounter => encounter.Duration));
         }
@@ -829,27 +820,27 @@ public class PlayerDutyComponent : ViewComponent
 
         foreach (var encounter in encounters)
         {
-            DrawEncounterRow(encounter, layout);
+            this.DrawEncounterRow(encounter, layout);
             if (encounter.Raid == null && encounter.Farm == null)
             {
-                DrawEncounterMenu(player, encounter, encounter.EncounterId == inProgressEncounterId);
+                this.DrawEncounterMenu(player, encounter, encounter.EncounterId == inProgressEncounterId);
             }
         }
     }
 
     private void DrawEncounterRow(PlayerEncounterView encounter, RowLayout<PlayerEncounterView> layout)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(OpenedTerritoryId), OpenedDutyShowsClears && encounter.Cleared);
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(this.OpenedTerritoryId), this.OpenedDutyShowsClears && encounter.Cleared);
 
         var left = ImGui.GetCursorPosX();
-        if (DefaultTagLabel.Row($"###EncounterRow_{IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
+        if (DefaultTagLabel.Row($"###EncounterRow_{this.IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
         {
-            OpenRow(encounter);
+            this.OpenRow(encounter);
         }
 
         if (encounter.Raid == null && encounter.Farm == null)
         {
-            GlassMenu.OpenOnRightClick(MenuId(encounter));
+            GlassMenu.OpenOnRightClick(this.MenuId(encounter));
         }
 
         DrawCells(layout, encounter, left);
@@ -861,9 +852,9 @@ public class PlayerDutyComponent : ViewComponent
             DefaultTagLabel.Text(string.Format(FloorFormat, floor));
         }
 
-        if (OpenedDutyShowsClears && encounter.Cleared)
+        if (this.OpenedDutyShowsClears && encounter.Cleared)
         {
-            ClearedMark.DrawInPillRow(OpenedTerritoryId);
+            ClearedMark.DrawInPillRow(this.OpenedTerritoryId);
         }
 
         var markerIds = VisibleMarkerIds(encounter);
@@ -888,42 +879,42 @@ public class PlayerDutyComponent : ViewComponent
     {
         if (encounter.Raid is { } raid)
         {
-            Presenter.OpenEventFromPlayer(raid);
+            this.Presenter.OpenEventFromPlayer(raid);
         }
         else if (encounter.Farm is { } farm)
         {
-            Presenter.OpenFarmFromPlayer(farm);
+            this.Presenter.OpenFarmFromPlayer(farm);
         }
         else
         {
-            Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
+            this.Presenter.OpenEncounterFromPlayer(encounter.EncounterId);
         }
     }
 
-    private string MenuId(PlayerEncounterView encounter) => $"###EncounterPopup_{IdPrefix}_{encounter.Id}";
+    private string MenuId(PlayerEncounterView encounter) => $"###EncounterPopup_{this.IdPrefix}_{encounter.Id}";
 
     private void DrawEncounterMenu(PlayerView player, PlayerEncounterView encounter, bool isInProgress)
     {
-        using var popup = GlassMenu.Begin(MenuId(encounter));
+        using var popup = GlassMenu.Begin(this.MenuId(encounter));
         if (!popup.Success)
         {
             return;
         }
 
-        if (OpenedDutyShowsClears)
+        if (this.OpenedDutyShowsClears)
         {
-            DrawClearedToggle(player, encounter, isInProgress);
+            this.DrawClearedToggle(player, encounter, isInProgress);
         }
 
         if (!player.IsYourCharacter && GlassMenu.Item(PanelLabels.DeleteForThisPlayer, FontAwesomeIcon.UserMinus))
         {
-            AskToDeleteForThisPlayer(player, encounter);
+            this.AskToDeleteForThisPlayer(player, encounter);
         }
 
         using var disabled = ImRaii.Disabled(isInProgress);
         if (GlassMenu.Item(player.IsYourCharacter ? PanelLabels.DeleteEncounter : PanelLabels.DeleteForEveryone, FontAwesomeIcon.Trash))
         {
-            AskToDeleteForEveryone(player, encounter);
+            this.AskToDeleteForEveryone(player, encounter);
         }
     }
 
@@ -933,7 +924,7 @@ public class PlayerDutyComponent : ViewComponent
         var label = encounter.Cleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
         if (GlassMenu.Item(label, encounter.Cleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
         {
-            SetCleared(player, encounter, !encounter.Cleared);
+            this.SetCleared(player, encounter, !encounter.Cleared);
         }
     }
 
@@ -948,7 +939,7 @@ public class PlayerDutyComponent : ViewComponent
             SetRowsCleared(player.Encounters.Where(e => e.EncounterId == encounter.EncounterId), cleared);
         }
 
-        RebuildSummaries();
+        this.RebuildSummaries();
     }
 
     private static void SetRaidCleared(PlayerView player, int raidId, bool cleared)
@@ -966,16 +957,16 @@ public class PlayerDutyComponent : ViewComponent
     }
 
     private void AskToDeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter) =>
-        DeletePrompt.AskToDeleteOrBatch(string.Format(DeleteForThisPlayerQuestion, player.Name), ConfirmPrompt.EncountersName, () => DeleteForThisPlayer(player, encounter), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+        this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeleteForThisPlayerQuestion, player.Name), ConfirmPrompt.EncountersName, () => this.DeleteForThisPlayer(player, encounter), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
 
     private void AskToDeleteForEveryone(PlayerView player, PlayerEncounterView encounter) =>
-        DeletePrompt.AskToDeleteOrBatch(player.IsYourCharacter ? DeleteEncounterQuestion : DeleteForEveryoneQuestion, ConfirmPrompt.EncountersName, () => DeleteForEveryone(player, encounter), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+        this.DeletePrompt.AskToDeleteOrBatch(player.IsYourCharacter ? DeleteEncounterQuestion : DeleteForEveryoneQuestion, ConfirmPrompt.EncountersName, () => this.DeleteForEveryone(player, encounter), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
 
     private void DeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter)
     {
         if (PlayerEncounterService.DeletePlayerEncounter(encounter.Id))
         {
-            RemoveFromView(player, e => e.Id == encounter.Id);
+            this.RemoveFromView(player, e => e.Id == encounter.Id);
         }
     }
 
@@ -987,7 +978,7 @@ public class PlayerDutyComponent : ViewComponent
         }
 
         player.FieldOpRaids.RemoveAll(raid => raid.EncounterId == encounter.EncounterId);
-        RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
+        this.RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
     }
 
     private void DrawAreaMenu(PlayerView player, DutySummary area, string menu_id)
@@ -1003,12 +994,12 @@ public class PlayerDutyComponent : ViewComponent
                 .ToList();
             if (!player.IsYourCharacter && GlassMenu.Item(DeleteAreaForThisPlayerLabel, FontAwesomeIcon.UserMinus))
             {
-                DeletePrompt.AskToDelete(string.Format(DeleteAreaForThisPlayerQuestion, player.Name, visits.Count, area.Name), () => this.DeleteAreaForThisPlayer(player, visits));
+                this.DeletePrompt.AskToDelete(string.Format(DeleteAreaForThisPlayerQuestion, player.Name, visits.Count, area.Name), () => this.DeleteAreaForThisPlayer(player, visits));
             }
 
             if (GlassMenu.Item(player.IsYourCharacter ? DeleteAreaLabel : DeleteAreaForEveryoneLabel, FontAwesomeIcon.Trash))
             {
-                DeletePrompt.AskToDelete(string.Format(DeleteAreaForEveryoneQuestion, visits.Count, area.Name), () => this.DeleteAreaForEveryone(player, visits));
+                this.DeletePrompt.AskToDelete(string.Format(DeleteAreaForEveryoneQuestion, visits.Count, area.Name), () => this.DeleteAreaForEveryone(player, visits));
             }
         }
     }
@@ -1039,9 +1030,9 @@ public class PlayerDutyComponent : ViewComponent
         ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
         player.Encounters.RemoveAll(isDeleted);
 
-        while (OpenedDuty != null && EncountersInOpenedDuty(player).Count == 0)
+        while (this.OpenedDuty != null && this.EncountersInOpenedDuty(player).Count == 0)
         {
-            GoBack();
+            this.GoBack();
         }
     }
 

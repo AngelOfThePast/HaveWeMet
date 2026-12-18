@@ -1,7 +1,6 @@
 ﻿using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class SocialListMemberDTO : DTO
 {

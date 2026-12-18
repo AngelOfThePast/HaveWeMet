@@ -5,9 +5,8 @@ using System.Linq;
 using AutoMapper;
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerNameWorldHistoryRepository : BaseRepository
 {
@@ -26,10 +25,10 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         VALUES (@created, @updated, @is_migrated, @player_name, @world_id, @player_id)
         RETURNING id";
 
-        var historyDto = Mapper.Map<PlayerNameWorldHistoryDTO>(playerNameWorldHistory);
+        var historyDto = this.Mapper.Map<PlayerNameWorldHistoryDTO>(playerNameWorldHistory);
         SetCreateTimestamp(historyDto);
 
-        var newId = Connection.ExecuteScalar<int>(sql, historyDto);
+        var newId = this.Connection.ExecuteScalar<int>(sql, historyDto);
         return newId;
     }
 
@@ -40,7 +39,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         {
             const string updateSql = "UPDATE player_name_world_histories SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
 
-            var numberOfUpdatedRecords = Connection.Execute(updateSql, new { newPlayerId, originalPlayerId });
+            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId, originalPlayerId });
             return numberOfUpdatedRecords;
         }
         catch (Exception ex)
@@ -56,7 +55,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         try
         {
             const string sql = "SELECT player_name FROM player_name_world_histories WHERE player_id = @player_id ORDER BY updated DESC";
-            return Connection.Query<string>(sql, new { player_id = playerId }).ToArray();
+            return this.Connection.Query<string>(sql, new { player_id = playerId }).ToArray();
         }
         catch (Exception ex)
         {
@@ -71,7 +70,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         try
         {
             const string sql = "SELECT world_id FROM player_name_world_histories WHERE player_id = @player_id ORDER BY updated DESC";
-            return Connection.Query<uint>(sql, new { player_id = playerId }).ToArray();
+            return this.Connection.Query<uint>(sql, new { player_id = playerId }).ToArray();
         }
         catch (Exception ex)
         {
@@ -86,7 +85,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_name_world_histories WHERE player_id = @player_id ORDER BY updated DESC";
-            return Connection.Query<PlayerNameWorldHistoryDTO>(sql, new { player_id = playerId }).Select(x => Mapper.Map<PlayerNameWorldHistory>(x));
+            return this.Connection.Query<PlayerNameWorldHistoryDTO>(sql, new { player_id = playerId }).Select(x => this.Mapper.Map<PlayerNameWorldHistory>(x));
         }
         catch (Exception ex)
         {
@@ -111,7 +110,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
                     whereClause += $" OR player_id = {playerIds[i]}";
                 }
                 string sql = sqlBase + whereClause;
-                var pageResults = Connection.Query<PlayerNameWorldHistoryDTO>(sql).Select(x => Mapper.Map<PlayerNameWorldHistory>(x));
+                var pageResults = this.Connection.Query<PlayerNameWorldHistoryDTO>(sql).Select(x => this.Mapper.Map<PlayerNameWorldHistory>(x));
                 results = results.Concat(pageResults).ToList();
             }
             return results;
@@ -127,7 +126,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerNameWorldHistoryRepository.GetPlayerNameWorldHistories()");
         try {
             const string sql = "SELECT * from player_name_world_histories";
-            return Connection.Query<PlayerNameWorldHistoryDTO>(sql).Select(x => Mapper.Map<PlayerNameWorldHistory>(x));
+            return this.Connection.Query<PlayerNameWorldHistoryDTO>(sql).Select(x => this.Mapper.Map<PlayerNameWorldHistory>(x));
         }
         catch (Exception ex) {
             Plugin.PluginLog.Error(ex, $"Failed to get all player name world histories");
@@ -141,7 +140,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_name_world_histories WHERE player_id = @player_id";
-            Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = playerId });
             return true;
         }
         catch (Exception ex)
@@ -154,7 +153,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
     public bool CreatePlayerNameWorldHistories(IEnumerable<PlayerNameWorldHistory> playerNameWorldHistoriesList)
     {
         Plugin.PluginLog.Verbose("Entering PlayerNameWorldHistoryRepository.CreatePlayerNameWorldHistories()");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = @"
@@ -171,7 +170,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
                 updated = history.Updated,
             }).ToList();
 
-            Connection.Execute(sql, historyDTOs, transaction);
+            this.Connection.Execute(sql, historyDTOs, transaction);
 
             transaction.Commit();
             return true;

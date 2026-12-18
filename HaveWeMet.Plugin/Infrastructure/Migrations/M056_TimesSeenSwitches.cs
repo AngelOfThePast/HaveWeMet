@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270127120000)]
 public class M056_TimesSeenSwitches : FluentMigrator.Migration
@@ -18,9 +18,9 @@ public class M056_TimesSeenSwitches : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql($"UPDATE configs SET value = REPLACE(value, '{AlwaysHide}', '{HighestMinimum}') WHERE key = 'ContentSeenMinimums'");
-        Execute.Sql($"INSERT OR REPLACE INTO configs (key, value) SELECT 'FilterByTimesSeen', 'True' WHERE {HasContentMinimums} OR {HasDefaultMinimum}");
-        Execute.Sql($"INSERT OR REPLACE INTO configs (key, value) SELECT 'FilterTimesSeenByContent', 'True' WHERE {HasContentMinimums}");
+        this.Execute.Sql($"UPDATE configs SET value = REPLACE(value, '{AlwaysHide}', '{HighestMinimum}') WHERE key = 'ContentSeenMinimums'");
+        this.Execute.Sql($"INSERT OR REPLACE INTO configs (key, value) SELECT 'FilterByTimesSeen', 'True' WHERE {HasContentMinimums} OR {HasDefaultMinimum}");
+        this.Execute.Sql($"INSERT OR REPLACE INTO configs (key, value) SELECT 'FilterTimesSeenByContent', 'True' WHERE {HasContentMinimums}");
     }
 
     public override void Down()

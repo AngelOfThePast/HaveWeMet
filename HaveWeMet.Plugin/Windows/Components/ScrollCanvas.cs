@@ -4,7 +4,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public sealed class ScrollCanvas(string id)
 {
@@ -73,17 +73,17 @@ public sealed class ScrollCanvas(string id)
 
     private void DrawBlock(Action content)
     {
-        var index = BlockIndex++;
-        if (index == BlockWidths.Count)
+        var index = this.BlockIndex++;
+        if (index == this.BlockWidths.Count)
         {
-            BlockWidths.Add(0f);
+            this.BlockWidths.Add(0f);
         }
 
-        var shift = StickyLeft(0f, BlockWidths[index]);
-        var outerPending = PendingWidth;
-        PendingWidth = 0f;
-        BlockShift = shift;
-        InBlock = true;
+        var shift = StickyLeft(0f, this.BlockWidths[index]);
+        var outerPending = this.PendingWidth;
+        this.PendingWidth = 0f;
+        this.BlockShift = shift;
+        this.InBlock = true;
         if (shift > 0f)
         {
             ImGui.Indent(shift);
@@ -100,29 +100,29 @@ public sealed class ScrollCanvas(string id)
                 ImGui.Unindent(shift);
             }
 
-            InBlock = false;
-            BlockShift = 0f;
-            BlockWidths[index] = PendingWidth;
-            PendingWidth = Math.Max(outerPending, PendingWidth);
+            this.InBlock = false;
+            this.BlockShift = 0f;
+            this.BlockWidths[index] = this.PendingWidth;
+            this.PendingWidth = Math.Max(outerPending, this.PendingWidth);
         }
     }
 
     public void Draw(Vector2 size, Action content)
     {
-        var visibleWidth = (size.X > 0f ? size.X : ImGui.GetContentRegionAvail().X) - (HadVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0f) - ViewCorrection;
-        var fits = RequiredWidth <= visibleWidth;
-        var usedVerticalScrollbar = HadVerticalScrollbar;
-        ImGui.SetNextWindowContentSize(new Vector2(Math.Max(visibleWidth, RequiredWidth), 0f));
+        var visibleWidth = (size.X > 0f ? size.X : ImGui.GetContentRegionAvail().X) - (this.HadVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0f) - this.ViewCorrection;
+        var fits = this.RequiredWidth <= visibleWidth;
+        var usedVerticalScrollbar = this.HadVerticalScrollbar;
+        ImGui.SetNextWindowContentSize(new Vector2(Math.Max(visibleWidth, this.RequiredWidth), 0f));
         using var child = ImRaii.Child(id, size, false, fits ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
         {
             return;
         }
 
-        BlockIndex = 0;
-        PendingWidth = 0f;
-        ScrollX = ImGui.GetScrollX();
-        ViewWidth = visibleWidth;
+        this.BlockIndex = 0;
+        this.PendingWidth = 0f;
+        this.ScrollX = ImGui.GetScrollX();
+        this.ViewWidth = visibleWidth;
         Active.Push(this);
         try
         {
@@ -133,11 +133,11 @@ public sealed class ScrollCanvas(string id)
             Active.Pop();
         }
 
-        RequiredWidth = PendingWidth;
-        HadVerticalScrollbar = ImGui.GetScrollMaxY() > 0f;
-        if (fits && usedVerticalScrollbar == HadVerticalScrollbar)
+        this.RequiredWidth = this.PendingWidth;
+        this.HadVerticalScrollbar = ImGui.GetScrollMaxY() > 0f;
+        if (fits && usedVerticalScrollbar == this.HadVerticalScrollbar)
         {
-            ViewCorrection = Math.Min(ViewCorrection + ImGui.GetScrollMaxX(), ImGui.GetStyle().ScrollbarSize);
+            this.ViewCorrection = Math.Min(this.ViewCorrection + ImGui.GetScrollMaxX(), ImGui.GetStyle().ScrollbarSize);
         }
     }
 

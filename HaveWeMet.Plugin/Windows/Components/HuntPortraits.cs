@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Dalamud.Interface.Textures.TextureWraps;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class HuntPortraits
 {

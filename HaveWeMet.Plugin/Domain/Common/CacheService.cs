@@ -2,7 +2,7 @@
 using System.Collections.Concurrent;
 using System.Threading;
 
-namespace HaveWeMet.Domain.Common;
+namespace HaveWeMet;
 
 public abstract class CacheService<T> : IDisposable
 {
@@ -18,20 +18,20 @@ public abstract class CacheService<T> : IDisposable
 
     public void Dispose()
     {
-        ResetLock.Dispose();
+        this.ResetLock.Dispose();
         GC.SuppressFinalize(this);
     }
 
     protected void ExecuteReloadCache(Action customAction)
     {
-        if (IsResettingCache)
+        if (this.IsResettingCache)
         {
             Plugin.PluginLog.Verbose("A cache reset is already in progress. Ignoring this request.");
             return;
         }
 
         customAction.Invoke();
-        IsResettingCache = false;
+        this.IsResettingCache = false;
     }
 
     #endregion

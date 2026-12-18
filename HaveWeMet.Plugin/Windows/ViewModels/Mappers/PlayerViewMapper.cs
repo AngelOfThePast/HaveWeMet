@@ -1,17 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Extensions;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Models.Structs;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
 
-namespace HaveWeMet.Windows.ViewModels.Mappers;
+namespace HaveWeMet;
 
 public static class PlayerViewMapper
 {

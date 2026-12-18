@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261223120000)]
 public class M029_PhantomJobs : FluentMigrator.Migration
@@ -9,10 +9,10 @@ public class M029_PhantomJobs : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("player_encounters").AddColumn("job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
-        Alter.Table("encounter_event_players").AddColumn("job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
-        Alter.Table("encounters").AddColumn("your_job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
-        Alter.Table("encounter_events").AddColumn("your_job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
+        this.Alter.Table("player_encounters").AddColumn("job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
+        this.Alter.Table("encounter_event_players").AddColumn("job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
+        this.Alter.Table("encounters").AddColumn("your_job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
+        this.Alter.Table("encounter_events").AddColumn("your_job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
     }
 
     public override void Down()

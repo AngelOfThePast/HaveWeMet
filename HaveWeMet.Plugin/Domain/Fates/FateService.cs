@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class FateService
 {
@@ -20,31 +19,31 @@ public class FateService
 
     public void Dispose()
     {
-        lock (Lock)
+        lock (this.Lock)
         {
-            End(Runs.Values.ToList(), waitForSave: true);
+            this.End(this.Runs.Values.ToList(), waitForSave: true);
         }
     }
 
     public void Update(FateFrame? frame, List<PlayerData> objectPlayers, HashSet<ulong> partyIds, ulong yourContentId)
     {
-        lock (Lock)
+        lock (this.Lock)
         {
-            End(Runs.Values.Where(run => run.IsOver(frame)).ToList(), waitForSave: false);
+            this.End(this.Runs.Values.Where(run => run.IsOver(frame)).ToList(), waitForSave: false);
             if (frame?.Current is not { } current)
             {
                 return;
             }
 
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            if (!Runs.TryGetValue(current.FateId, out var run))
+            if (!this.Runs.TryGetValue(current.FateId, out var run))
             {
                 if (!HaveYouJoined(current, now))
                 {
                     return;
                 }
 
-                Runs[current.FateId] = run = new FateRun(current, frame, now);
+                this.Runs[current.FateId] = run = new FateRun(current, frame, now);
                 Plugin.PluginLog.Information($"[Fate] Joined FATE {current.FateId} by {(current.AreYouFighting ? "fighting" : "interacting")}.");
             }
 
@@ -62,7 +61,7 @@ public class FateService
     {
         foreach (var run in ended)
         {
-            Runs.Remove(run.FateId);
+            this.Runs.Remove(run.FateId);
             var save = Task.Run(() => SafeAction.Run(() => FateSaver.Save(run), "Failed to save a FATE."));
             if (waitForSave)
             {

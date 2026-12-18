@@ -3,15 +3,8 @@ using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Data;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.ViewModels;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class PlayerComponent
 {
@@ -51,28 +44,28 @@ public class PlayerComponent
 
     public PlayerComponent(IMainPresenter presenter)
     {
-        Presenter = presenter;
+        this.Presenter = presenter;
 
-        PlayerSummaryComponent = new PlayerSummaryComponent(presenter);
-        PlayerNotesComponent = new PlayerNotesComponent(presenter);
-        EncounterPage = new EncounterPageComponent(presenter);
-        SessionPage = new SessionPageComponent(presenter);
-        HighEndDutyComponent = new PlayerDutyComponent(presenter, LocationType.HighEndContent);
-        RegularDutyComponent = new PlayerDutyComponent(presenter, LocationType.Content);
-        OverworldComponent = new PlayerDutyComponent(presenter, LocationType.Overworld);
-        PlayerActionComponent = new PlayerActionComponent(presenter);
+        this.PlayerSummaryComponent = new PlayerSummaryComponent(presenter);
+        this.PlayerNotesComponent = new PlayerNotesComponent(presenter);
+        this.EncounterPage = new EncounterPageComponent(presenter);
+        this.SessionPage = new SessionPageComponent(presenter);
+        this.HighEndDutyComponent = new PlayerDutyComponent(presenter, LocationType.HighEndContent);
+        this.RegularDutyComponent = new PlayerDutyComponent(presenter, LocationType.Content);
+        this.OverworldComponent = new PlayerDutyComponent(presenter, LocationType.Overworld);
+        this.PlayerActionComponent = new PlayerActionComponent(presenter);
     }
 
     #endregion
 
     #region Methods
 
-    public void ShowFirstTab() => PlayerTabs.Select(FirstTabIndex);
+    public void ShowFirstTab() => this.PlayerTabs.Select(FirstTabIndex);
 
     public void Draw()
     {
-        var player = Presenter.GetSelectedPlayer();
-        var isLoadingPlayer = Presenter.IsPlayerLoading();
+        var player = this.Presenter.GetSelectedPlayer();
+        var isLoadingPlayer = this.Presenter.IsPlayerLoading();
         if (player == null)
         {
             return;
@@ -86,14 +79,14 @@ public class PlayerComponent
 
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
-        var dutyFooter = OpenDutyComponent(player) is { HasFooter: true } duty ? duty : null;
-        var hasPageFooter = (Presenter.CanReturnToEncounter || dutyFooter != null) && !IsSettingsTabOpen(player);
+        var dutyFooter = this.OpenDutyComponent(player) is { HasFooter: true } duty ? duty : null;
+        var hasPageFooter = (this.Presenter.CanReturnToEncounter || dutyFooter != null) && !this.IsSettingsTabOpen(player);
         var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
         {
             if (content.Success)
             {
-                DrawTabs(player);
+                this.DrawTabs(player);
             }
         }
 
@@ -102,51 +95,51 @@ public class PlayerComponent
             return;
         }
 
-        var hasReturn = DrawReturnToEncounter();
+        var hasReturn = this.DrawReturnToEncounter();
         dutyFooter?.DrawFooter(hasReturn);
     }
 
-    private PlayerDutyComponent? OpenDutyComponent(PlayerView player) => PlayerTabs.CurrentIndex switch
+    private PlayerDutyComponent? OpenDutyComponent(PlayerView player) => this.PlayerTabs.CurrentIndex switch
     {
-        HighEndTabIndex => HighEndDutyComponent,
-        RegularTabIndex => RegularDutyComponent,
-        OverworldTabIndex when !player.IsYourCharacter => OverworldComponent,
+        HighEndTabIndex => this.HighEndDutyComponent,
+        RegularTabIndex => this.RegularDutyComponent,
+        OverworldTabIndex when !player.IsYourCharacter => this.OverworldComponent,
         _ => null,
     };
 
-    private void DrawTabs(PlayerView player) => PlayerTabs.Draw(BuildTabs(player));
+    private void DrawTabs(PlayerView player) => this.PlayerTabs.Draw(this.BuildTabs(player));
 
-    private bool IsSettingsTabOpen(PlayerView player) => PlayerTabs.CurrentIndex == BuildTabs(player).Count - 1;
+    private bool IsSettingsTabOpen(PlayerView player) => this.PlayerTabs.CurrentIndex == this.BuildTabs(player).Count - 1;
 
     private List<PillTab> BuildTabs(PlayerView player)
     {
         List<PillTab> tabs =
         [
-            new(player.IsYourCharacter ? CharacterTabLabel : Language.PlayerInfo, PlayerSummaryComponent.Draw),
-            new("High End Duties", HighEndDutyComponent.Draw),
-            new("Regular Duties", RegularDutyComponent.Draw),
+            new(player.IsYourCharacter ? CharacterTabLabel : Language.PlayerInfo, this.PlayerSummaryComponent.Draw),
+            new("High End Duties", this.HighEndDutyComponent.Draw),
+            new("Regular Duties", this.RegularDutyComponent.Draw),
         ];
 
         if (!player.IsYourCharacter)
         {
-            tabs.Add(new PillTab(Language.Overworld, OverworldComponent.Draw));
+            tabs.Add(new PillTab(Language.Overworld, this.OverworldComponent.Draw));
         }
 
-        tabs.Add(new PillTab(Language.Notes, PlayerNotesComponent.Draw));
-        tabs.Add(new PillTab(Language.Settings, () => DrawSettings(player)));
+        tabs.Add(new PillTab(Language.Notes, this.PlayerNotesComponent.Draw));
+        tabs.Add(new PillTab(Language.Settings, () => this.DrawSettings(player)));
         return tabs;
     }
 
     private bool DrawReturnToEncounter()
     {
-        if (!Presenter.CanReturnToEncounter)
+        if (!this.Presenter.CanReturnToEncounter)
         {
             return false;
         }
 
         if (Helper.FooterButtonLeft(PanelLabels.ReturnToEncounter, PanelLabels.ReturnToEncounterTooltip))
         {
-            Presenter.ReturnToEncounter();
+            this.Presenter.ReturnToEncounter();
         }
 
         return true;
@@ -154,7 +147,7 @@ public class PlayerComponent
 
     private void DrawSettingsFooter(ref bool restoreRequested)
     {
-        if (DrawReturnToEncounter())
+        if (this.DrawReturnToEncounter())
         {
             ImGui.SameLine();
         }
@@ -170,12 +163,12 @@ public class PlayerComponent
         player.PlayerConfig.PlayerConfigType = PlayerConfigType.Player;
         var restoreRequested = false;
         var drawnConfig = player.IsYourCharacter
-            ? PlayerConfigComponent.DrawPlayerConfigTabs(player, SettingsTabs, displayOnly: true)
+            ? PlayerConfigComponent.DrawPlayerConfigTabs(player, this.SettingsTabs, displayOnly: true)
             : PlayerConfigComponent.DrawPlayerConfigTabs(
                 player,
-                SettingsTabs,
-                new PillTab(Language.Actions, PlayerActionComponent.Draw),
-                () => DrawSettingsFooter(ref restoreRequested));
+                this.SettingsTabs,
+                new PillTab(Language.Actions, this.PlayerActionComponent.Draw),
+                () => this.DrawSettingsFooter(ref restoreRequested));
 
         if (restoreRequested)
         {

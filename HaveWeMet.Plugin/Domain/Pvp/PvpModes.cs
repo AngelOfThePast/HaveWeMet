@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using Lumina.Excel.Sheets;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class PvpModes
 {

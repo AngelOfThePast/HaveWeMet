@@ -4,7 +4,7 @@ using Glasswork.Backend;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class PanelText
 {

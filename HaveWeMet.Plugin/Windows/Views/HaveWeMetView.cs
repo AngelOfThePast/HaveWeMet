@@ -1,8 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Main;
 
-namespace HaveWeMet.Windows.Views;
+namespace HaveWeMet;
 
 public abstract class HaveWeMetView : WindowEx
 {
@@ -16,7 +14,7 @@ public abstract class HaveWeMetView : WindowEx
 
     protected HaveWeMetView(string name, PluginConfig config, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags)
     {
-        Config = config;
+        this.Config = config;
     }
 
     #endregion

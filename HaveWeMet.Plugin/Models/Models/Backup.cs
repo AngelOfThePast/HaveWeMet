@@ -1,7 +1,6 @@
 ﻿using System;
-using HaveWeMet.Extensions;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class Backup
 {
@@ -29,12 +28,12 @@ public class Backup
     {
         get
         {
-            if (string.IsNullOrEmpty(Name))
+            if (string.IsNullOrEmpty(this.Name))
             {
-                return Name;
+                return this.Name;
             }
 
-            var nameWithoutExtension = Name.EndsWith(".zip", StringComparison.Ordinal) ? Name[..^4] : Name;
+            var nameWithoutExtension = this.Name.EndsWith(".zip", StringComparison.Ordinal) ? this.Name[..^4] : this.Name;
             return nameWithoutExtension.TruncateWithEllipsis(25);
         }
     }

@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using HaveWeMet.Domain;
 
-namespace HaveWeMet.Models.Comparers;
+namespace HaveWeMet;
 
 public class PlayerComparer(PlayerSortOrder sortOrder) : IComparer<Player>
 {
@@ -27,7 +26,7 @@ public class PlayerComparer(PlayerSortOrder sortOrder) : IComparer<Player>
                 return -1;
             }
 
-            var orderComparison = CompareBySortOrder(x, y);
+            var orderComparison = this.CompareBySortOrder(x, y);
             if (orderComparison != 0)
             {
                 return orderComparison;

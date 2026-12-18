@@ -1,8 +1,5 @@
-﻿using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
-
-namespace HaveWeMet.Windows.Config.Components;
+﻿
+namespace HaveWeMet;
 
 public class PlayerDefaultsComponent : ConfigViewComponent
 {
@@ -20,43 +17,43 @@ public class PlayerDefaultsComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        if (WorkingConfig == null || !HasUnsavedChanges)
+        if (this.WorkingConfig == null || !this.HasUnsavedChanges)
         {
-            WorkingConfig = Config.PlayerConfig.Clone();
+            this.WorkingConfig = this.Config.PlayerConfig.Clone();
         }
 
-        var drawnConfig = PlayerConfigComponent.DrawDefaultConfigTabs(Tabs, WorkingConfig, DrawSaveButton);
+        var drawnConfig = PlayerConfigComponent.DrawDefaultConfigTabs(this.Tabs, this.WorkingConfig, this.DrawSaveButton);
         if (!drawnConfig.IsChanged)
         {
             return;
         }
 
         drawnConfig.IsChanged = false;
-        HasUnsavedChanges = true;
+        this.HasUnsavedChanges = true;
     }
 
     private void DrawSaveButton()
     {
-        if (Helper.FooterButton(SaveLabel, SaveTooltip, HasUnsavedChanges))
+        if (Helper.FooterButton(SaveLabel, SaveTooltip, this.HasUnsavedChanges))
         {
-            Save();
+            this.Save();
         }
     }
 
     private void Save()
     {
-        if (WorkingConfig == null)
+        if (this.WorkingConfig == null)
         {
             return;
         }
 
-        Config.PlayerConfig = WorkingConfig.Clone();
-        ServiceContext.ConfigService.SaveConfig(Config);
+        this.Config.PlayerConfig = this.WorkingConfig.Clone();
+        ServiceContext.ConfigService.SaveConfig(this.Config);
         PlayerConfigService.PruneRedundantCategoryOverrides();
         PlayerConfigService.PruneRedundantPlayerOverrides();
         ServiceContext.PlayerDataService.RefreshAllPlayers();
-        NotifyConfigChanged();
-        HasUnsavedChanges = false;
+        this.NotifyConfigChanged();
+        this.HasUnsavedChanges = false;
     }
 
     #endregion

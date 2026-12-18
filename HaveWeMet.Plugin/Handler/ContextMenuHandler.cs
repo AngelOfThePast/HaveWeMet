@@ -1,11 +1,6 @@
 ﻿using Dalamud.Game.Gui.ContextMenu;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 public static class ContextMenuHandler
 {

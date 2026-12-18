@@ -7,9 +7,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerRepository : BaseRepository
 {
@@ -29,10 +28,10 @@ public class PlayerRepository : BaseRepository
         try
         {
             const string playerSql = "SELECT * FROM players";
-            var playerDTOs = Connection.Query<PlayerDTO>(playerSql);
+            var playerDTOs = this.Connection.Query<PlayerDTO>(playerSql);
             foreach (var dto in playerDTOs)
             {
-                var player = Mapper.Map<Player>(dto);
+                var player = this.Mapper.Map<Player>(dto);
                 player.AssignedTags = new List<Tag>();
                 player.AssignedCategories = new List<Category>();
                 player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player)
@@ -42,14 +41,14 @@ public class PlayerRepository : BaseRepository
                 players.Add(player.Id, player);
             }
 
-            var tagDict = Connection.Query<TagDTO>("SELECT * FROM tags")
-                                         .ToDictionary<TagDTO, int, Tag>(t => t.id, t => Mapper.Map<Tag>(t));
+            var tagDict = this.Connection.Query<TagDTO>("SELECT * FROM tags")
+                                         .ToDictionary<TagDTO, int, Tag>(t => t.id, t => this.Mapper.Map<Tag>(t));
 
-            var categoryDict = Connection.Query<CategoryDTO>("SELECT * FROM categories")
-                                              .ToDictionary<CategoryDTO, int, Category>(c => c.id, c => Mapper.Map<Category>(c));
+            var categoryDict = this.Connection.Query<CategoryDTO>("SELECT * FROM categories")
+                                              .ToDictionary<CategoryDTO, int, Category>(c => c.id, c => this.Mapper.Map<Category>(c));
 
             const string tagSql = "SELECT * FROM player_tags";
-            var playerTagDTOs = Connection.Query<PlayerTagDTO>(tagSql);
+            var playerTagDTOs = this.Connection.Query<PlayerTagDTO>(tagSql);
             foreach (var dto in playerTagDTOs)
             {
                 if (players.TryGetValue(dto.player_id, out var player))
@@ -63,15 +62,15 @@ public class PlayerRepository : BaseRepository
             }
 
             const string categoryConfigSql = "SELECT * FROM player_config WHERE category_id IS NOT NULL";
-            var categoryConfigDTOs = Connection.Query<PlayerConfigDTO>(categoryConfigSql);
+            var categoryConfigDTOs = this.Connection.Query<PlayerConfigDTO>(categoryConfigSql);
             var categoryConfigDict = categoryConfigDTOs
                 .Where(dto => dto.category_id.HasValue)
                 .ToDictionary(
                     dto => dto.category_id!.Value,
-                    dto => Mapper.Map<PlayerConfig>(dto));
+                    dto => this.Mapper.Map<PlayerConfig>(dto));
 
             const string categorySql = "SELECT player_id, category_id, source_type, source_id FROM player_group_sources";
-            var groupSourceDTOs = Connection.Query<PlayerGroupSourceDTO>(categorySql);
+            var groupSourceDTOs = this.Connection.Query<PlayerGroupSourceDTO>(categorySql);
             foreach (var dto in groupSourceDTOs)
             {
                 if (players.TryGetValue(dto.player_id, out var player))
@@ -93,7 +92,7 @@ public class PlayerRepository : BaseRepository
             }
 
             const string configSql = "SELECT * FROM player_config";
-            var playerConfigDTOs = Connection.Query<PlayerConfigDTO>(configSql);
+            var playerConfigDTOs = this.Connection.Query<PlayerConfigDTO>(configSql);
             foreach (var dto in playerConfigDTOs)
             {
                 if (dto.player_id is null or 0)
@@ -103,7 +102,7 @@ public class PlayerRepository : BaseRepository
 
                 if (players.TryGetValue((int)dto.player_id, out var player))
                 {
-                    var config = Mapper.Map<PlayerConfig>(dto);
+                    var config = this.Mapper.Map<PlayerConfig>(dto);
                     player.PlayerConfig = config;
                 }
             }
@@ -122,7 +121,7 @@ public class PlayerRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerRepository.UpdatePlayer(): {player.Id}");
         try
         {
-            var playerDto = Mapper.Map<PlayerDTO>(player);
+            var playerDto = this.Mapper.Map<PlayerDTO>(player);
             SetUpdateTimestamp(playerDto);
             const string sql = @"
         UPDATE players
@@ -144,7 +143,7 @@ public class PlayerRepository : BaseRepository
             content_id = @content_id,
             entity_id = @entity_id
         WHERE id = @id";
-            Connection.Execute(sql, playerDto);
+            this.Connection.Execute(sql, playerDto);
             return true;
         }
         catch (Exception ex)
@@ -160,7 +159,7 @@ public class PlayerRepository : BaseRepository
         try
         {
             const string sql = @"DELETE FROM players WHERE id = @player_id";
-            Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = playerId });
             return true;
         }
         catch (Exception ex)
@@ -180,28 +179,28 @@ public class PlayerRepository : BaseRepository
               AND NOT EXISTS (SELECT 1 FROM player_group_sources g WHERE g.player_id = p.id AND g.source_type <> @location_default)";
         return player_ids
             .Chunk(500)
-            .SelectMany(c => Connection.Query<int>(sql, new { player_ids = c, custom_tag = (int)TagType.Custom, location_default = (int)GroupSourceType.LocationDefault }))
+            .SelectMany(c => this.Connection.Query<int>(sql, new { player_ids = c, custom_tag = (int)TagType.Custom, location_default = (int)GroupSourceType.LocationDefault }))
             .ToList();
     }
 
     public bool DeletePlayersWithRelations(List<int> playerIds)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerRepository.DeletePlayersWithRelations(): {string.Join(", ", playerIds)}");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sqlFormat = "DELETE FROM {0} WHERE player_id IN @player_ids";
 
-            Connection.Execute(string.Format(sqlFormat, "player_customize_histories"), new { player_ids = playerIds }, transaction);
-            Connection.Execute(string.Format(sqlFormat, "player_name_world_histories"), new { player_ids = playerIds }, transaction);
-            Connection.Execute(string.Format(sqlFormat, "player_group_sources"), new { player_ids = playerIds }, transaction);
-            Connection.Execute(string.Format(sqlFormat, "player_config"), new { player_ids = playerIds }, transaction);
-            Connection.Execute(string.Format(sqlFormat, "player_tags"), new { player_ids = playerIds }, transaction);
-            Connection.Execute(string.Format(sqlFormat, "encounter_event_players"), new { player_ids = playerIds }, transaction);
-            Connection.Execute(string.Format(sqlFormat, "player_encounters"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_customize_histories"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_name_world_histories"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_group_sources"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_config"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_tags"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "encounter_event_players"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_encounters"), new { player_ids = playerIds }, transaction);
 
             const string deletePlayersSql = "DELETE FROM players WHERE id IN @player_ids";
-            Connection.Execute(deletePlayersSql, new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(deletePlayersSql, new { player_ids = playerIds }, transaction);
 
             transaction.Commit();
             return true;
@@ -217,14 +216,14 @@ public class PlayerRepository : BaseRepository
     public int CreatePlayer(Player player, ulong contentId, bool setTimestamps = true)
     {
         const string checkExistenceSql = "SELECT id FROM players WHERE key = @key AND content_id = @content_id";
-        var existingId = Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = player.Key, content_id = contentId });
+        var existingId = this.Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = player.Key, content_id = contentId });
 
         if (existingId.HasValue)
         {
             return existingId.Value;
         }
 
-        var playerDto = Mapper.Map<PlayerDTO>(player);
+        var playerDto = this.Mapper.Map<PlayerDTO>(player);
         if (setTimestamps)
         {
             SetCreateTimestamp(playerDto);
@@ -276,18 +275,18 @@ public class PlayerRepository : BaseRepository
             @entity_id)
         RETURNING id";
 
-        var newId = Connection.ExecuteScalar<int>(sql, playerDto);
+        var newId = this.Connection.ExecuteScalar<int>(sql, playerDto);
         return newId;
     }
 
     public Tuple<int, string> CreateExistingPlayer(Player player)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerRepository.CreatePlayer(): {player.Key}");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string checkExistenceSql = "SELECT id FROM players WHERE key = @key";
-            var existingId = Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = player.Key }, transaction);
+            var existingId = this.Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = player.Key }, transaction);
 
             if (existingId.HasValue)
             {
@@ -295,7 +294,7 @@ public class PlayerRepository : BaseRepository
                 return new Tuple<int, string>(existingId.Value, string.Empty);
             }
 
-            var playerDto = Mapper.Map<PlayerDTO>(player);
+            var playerDto = this.Mapper.Map<PlayerDTO>(player);
 
             const string sql = @"
             -- lodestone_* are legacy NOT NULL columns that are no longer used, so they are always 0.
@@ -344,9 +343,9 @@ public class PlayerRepository : BaseRepository
                 @content_id,
                 @entity_id)";
 
-            Connection.Execute(sql, playerDto, transaction);
+            this.Connection.Execute(sql, playerDto, transaction);
 
-            var newId = Connection.ExecuteScalar<int>("SELECT last_insert_rowid()", transaction: transaction);
+            var newId = this.Connection.ExecuteScalar<int>("SELECT last_insert_rowid()", transaction: transaction);
 
             transaction.Commit();
             return new Tuple<int, string>(newId, string.Empty);

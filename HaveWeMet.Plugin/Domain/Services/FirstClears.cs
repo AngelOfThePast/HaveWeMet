@@ -1,9 +1,8 @@
 using System.Linq;
 using Dalamud.Game.Chat;
 using Lumina.Excel.Sheets;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class FirstClears
 {

@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.ViewModels;
+namespace HaveWeMet;
 
 public class PlayerView
 {
@@ -69,36 +68,36 @@ public class PlayerView
 
     public void MarkGroupPlayerAdded(Category category)
     {
-        var pillIndex = GroupPills.FindIndex(pill => pill.Category.Id == category.Id);
+        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == category.Id);
         if (pillIndex >= 0)
         {
-            GroupPills[pillIndex] = GroupPills[pillIndex] with { IsPlayerAdded = true };
+            this.GroupPills[pillIndex] = this.GroupPills[pillIndex] with { IsPlayerAdded = true };
             return;
         }
 
-        GroupPills.Add(new GroupPillView(category, true, string.Empty, true));
-        AssignedCategories.Add(category);
-        UnassignedCategories.RemoveAll(unassigned => unassigned.Id == category.Id);
+        this.GroupPills.Add(new GroupPillView(category, true, string.Empty, true));
+        this.AssignedCategories.Add(category);
+        this.UnassignedCategories.RemoveAll(unassigned => unassigned.Id == category.Id);
     }
 
     public void UnmarkGroupPlayerAdded(int categoryId)
     {
-        var pillIndex = GroupPills.FindIndex(pill => pill.Category.Id == categoryId);
+        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == categoryId);
         if (pillIndex < 0)
         {
             return;
         }
 
-        var pill = GroupPills[pillIndex];
+        var pill = this.GroupPills[pillIndex];
         if (pill.IsInherited)
         {
-            GroupPills[pillIndex] = pill with { IsPlayerAdded = false };
+            this.GroupPills[pillIndex] = pill with { IsPlayerAdded = false };
             return;
         }
 
-        GroupPills.RemoveAt(pillIndex);
-        AssignedCategories.RemoveAll(assigned => assigned.Id == categoryId);
-        UnassignedCategories.Add(pill.Category);
+        this.GroupPills.RemoveAt(pillIndex);
+        this.AssignedCategories.RemoveAll(assigned => assigned.Id == categoryId);
+        this.UnassignedCategories.Add(pill.Category);
     }
 
     #endregion

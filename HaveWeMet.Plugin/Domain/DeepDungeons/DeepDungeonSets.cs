@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct DeepDungeonSet(uint DeepDungeonId, int Index, int FirstFloor, int LastFloor, string FloorWord)
 {
@@ -18,13 +18,13 @@ public readonly record struct DeepDungeonSet(uint DeepDungeonId, int Index, int 
 
     #region Properties
 
-    public int PreviousIndex => Index - 1;
+    public int PreviousIndex => this.Index - 1;
 
-    public string Floors => $"{FirstFloor}-{LastFloor}";
+    public string Floors => $"{this.FirstFloor}-{this.LastFloor}";
 
-    public string FloorRange => $"{FloorWord} {Floors}";
+    public string FloorRange => $"{this.FloorWord} {this.Floors}";
 
-    public bool IsRecoverable => LastFloor <= (DeepDungeonId == PalaceOfTheDead ? PalaceOfTheDeadRecoverableFloors : RecoverableFloors);
+    public bool IsRecoverable => this.LastFloor <= (this.DeepDungeonId == PalaceOfTheDead ? PalaceOfTheDeadRecoverableFloors : RecoverableFloors);
 
     #endregion
 }

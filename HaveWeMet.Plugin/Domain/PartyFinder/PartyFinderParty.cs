@@ -1,8 +1,7 @@
 using System;
 using Dalamud.Game.ClientState.Conditions;
-using HaveWeMet.Extensions;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class PartyFinderParty
 {

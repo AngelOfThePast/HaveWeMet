@@ -3,7 +3,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public readonly struct InheritChoice : IDisposable
 {
@@ -21,8 +21,8 @@ public readonly struct InheritChoice : IDisposable
 
     private InheritChoice(string inheritedLabel, float labelX)
     {
-        InheritedLabel = inheritedLabel;
-        LabelX = labelX;
+        this.InheritedLabel = inheritedLabel;
+        this.LabelX = labelX;
     }
 
     #endregion
@@ -51,7 +51,7 @@ public readonly struct InheritChoice : IDisposable
 
     public void Dispose()
     {
-        if (InheritedLabel == null)
+        if (this.InheritedLabel == null)
         {
             return;
         }
@@ -59,7 +59,7 @@ public readonly struct InheritChoice : IDisposable
         var controlMin = ImGui.GetItemRectMin();
         var controlMax = ImGui.GetItemRectMax();
         var labelY = ((controlMin.Y + controlMax.Y) - ImGui.GetTextLineHeight()) / 2f;
-        ImGui.GetWindowDrawList().AddText(new Vector2(LabelX, labelY), ImGui.GetColorU32(ImGuiCol.TextDisabled), InheritedLabel);
+        ImGui.GetWindowDrawList().AddText(new Vector2(this.LabelX, labelY), ImGui.GetColorU32(ImGuiCol.TextDisabled), this.InheritedLabel);
     }
 
     #endregion

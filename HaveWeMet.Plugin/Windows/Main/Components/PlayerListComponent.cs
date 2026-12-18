@@ -8,15 +8,8 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.ViewModels.Mappers;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class PlayerListComponent : ViewComponent
 {
@@ -87,14 +80,14 @@ public class PlayerListComponent : ViewComponent
     #region Properties
 
     private bool IsListingAllGroups =>
-        Config.PlayerListFilter == PlayerListFilter.PlayersByCategory && Config.FilterCategoryId == PlayerCacheService.AllFilterId;
+        this.Config.PlayerListFilter == PlayerListFilter.PlayersByCategory && this.Config.FilterCategoryId == PlayerCacheService.AllFilterId;
 
     private bool IsAlphabetical =>
-        !IsListingAllGroups && Config.PlayerSortOrder == PlayerSortOrder.Alphabetical && Config.PlayerListFilter is not (PlayerListFilter.RecentPlayers or PlayerListFilter.MostSeenPlayers);
+        !this.IsListingAllGroups && this.Config.PlayerSortOrder == PlayerSortOrder.Alphabetical && this.Config.PlayerListFilter is not (PlayerListFilter.RecentPlayers or PlayerListFilter.MostSeenPlayers);
 
     private static bool ShowsHideToggle => PlayerListHiding.IsConfigured && PlayerListHiding.AppliesToList;
 
-    private float HideToggleReserve => MeasuredHideToggleWidth + ImGui.GetStyle().ItemSpacing.X;
+    private float HideToggleReserve => this.MeasuredHideToggleWidth + ImGui.GetStyle().ItemSpacing.X;
 
     #endregion
 
@@ -102,10 +95,10 @@ public class PlayerListComponent : ViewComponent
 
     public PlayerListComponent(IMainPresenter presenter)
     {
-        Presenter = presenter;
-        EncounterListComponent = new EncounterListComponent(presenter);
-        SessionListComponent = new SessionListComponent(presenter);
-        SideRail = new SideRailComponent(SelectMode, OpenSettings);
+        this.Presenter = presenter;
+        this.EncounterListComponent = new EncounterListComponent(presenter);
+        this.SessionListComponent = new SessionListComponent(presenter);
+        this.SideRail = new SideRailComponent(this.SelectMode, this.OpenSettings);
     }
 
     #endregion
@@ -114,21 +107,21 @@ public class PlayerListComponent : ViewComponent
 
     public override void Draw()
     {
-        DeletePrompt.Draw();
-        SideRail.Draw();
+        this.DeletePrompt.Draw();
+        this.SideRail.Draw();
         ImGui.SameLine();
-        DrawList();
+        this.DrawList();
     }
 
     private void DrawList()
     {
-        if (Config.PanelType == PanelType.Settings)
+        if (this.Config.PanelType == PanelType.Settings)
         {
-            Presenter.Settings.DrawNavigation();
+            this.Presenter.Settings.DrawNavigation();
             return;
         }
 
-        if (Config.MainListMode == MainListMode.Characters)
+        if (this.Config.MainListMode == MainListMode.Characters)
         {
             using var characterPanel = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
             if (!characterPanel.Success)
@@ -139,13 +132,13 @@ public class PlayerListComponent : ViewComponent
             using var characterList = ImRaii.Child("###CharacterList", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
             if (characterList.Success)
             {
-                DrawYourCharacters();
+                this.DrawYourCharacters();
             }
 
             return;
         }
 
-        if (Config.MainListMode is MainListMode.Encounters or MainListMode.Overworld)
+        if (this.Config.MainListMode is MainListMode.Encounters or MainListMode.Overworld)
         {
             using var encounterPanel = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
             if (!encounterPanel.Success)
@@ -153,42 +146,42 @@ public class PlayerListComponent : ViewComponent
                 return;
             }
 
-            if (Config.MainListMode == MainListMode.Overworld)
+            if (this.Config.MainListMode == MainListMode.Overworld)
             {
-                SessionListComponent.Draw();
+                this.SessionListComponent.Draw();
             }
             else
             {
-                EncounterListComponent.Draw();
+                this.EncounterListComponent.Draw();
             }
 
             return;
         }
 
-        if (!PlayerSearchService.IsValidSearch(Config.SearchInput))
+        if (!PlayerSearchService.IsValidSearch(this.Config.SearchInput))
         {
-            Presenter.ClearCache();
+            this.Presenter.ClearCache();
 
             using var leftChild = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
             if (leftChild.Success)
             {
-                DrawControls(0);
+                this.DrawControls(0);
             }
 
             return;
         }
 
-        if (PendingFilterUpdate || (IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - LastInputTime > DebounceTime))
+        if (this.PendingFilterUpdate || (this.IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime))
         {
-            PendingFilterUpdate = false;
-            IsSearchDirty = false;
-            ServiceContext.ConfigService.SaveConfig(Config);
+            this.PendingFilterUpdate = false;
+            this.IsSearchDirty = false;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
             ServiceContext.PlayerCacheService.Resort();
-            Presenter.ClearCache();
-            Pager.GoToFirstPage();
+            this.Presenter.ClearCache();
+            this.Pager.GoToFirstPage();
         }
 
-        var playersCount = Presenter.GetPlayersCount();
+        var playersCount = this.Presenter.GetPlayersCount();
 
         using var panelChild = ImRaii.Child("###LeftPanel", new Vector2(PlayerListLayout.PanelWidth, 0), false, StaticPanelFlags);
         if (!panelChild.Success)
@@ -196,13 +189,13 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        DrawControls(playersCount);
-        TakePendingScrollTarget();
-        Pager.DrawList(playersCount, Config.PlayerListPageSize, DrawPlayerRows, IsAlphabetical ? LettersOnPage : null);
+        this.DrawControls(playersCount);
+        this.TakePendingScrollTarget();
+        this.Pager.DrawList(playersCount, this.Config.PlayerListPageSize, this.DrawPlayerRows, this.IsAlphabetical ? this.LettersOnPage : null);
     }
 
     private string? LettersOnPage(int pageStart, int pageEnd) =>
-        LetterRange.Of(Presenter.GetPlayers(pageStart, pageEnd).Select(player => player.Name).ToList());
+        LetterRange.Of(this.Presenter.GetPlayers(pageStart, pageEnd).Select(player => player.Name).ToList());
 
     private void DrawPlayerRows(int pageStart, int playersCount)
     {
@@ -212,12 +205,12 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        var showsSeparator = Config.ShowCategorySeparator && IsListingAllGroups;
+        var showsSeparator = this.Config.ShowCategorySeparator && this.IsListingAllGroups;
         using var clipper = new ListClipper(playersCount);
         while (clipper.Step())
         {
-            Pager.ApplyPendingScroll(clipper.ItemsHeight);
-            var players = Presenter.GetPlayers(pageStart + clipper.DisplayStart, pageStart + clipper.DisplayEnd);
+            this.Pager.ApplyPendingScroll(clipper.ItemsHeight);
+            var players = this.Presenter.GetPlayers(pageStart + clipper.DisplayStart, pageStart + clipper.DisplayEnd);
             var anyPlayerDrawn = false;
 
             for (var i = 0; i < players.Count; i++)
@@ -233,7 +226,7 @@ public class PlayerListComponent : ViewComponent
                         DrawCategorySeparator();
                     }
 
-                    DrawPlayer(player);
+                    this.DrawPlayer(player);
                     anyPlayerDrawn = true;
                 }
             }
@@ -255,88 +248,88 @@ public class PlayerListComponent : ViewComponent
 
     private void TakePendingScrollTarget()
     {
-        if (!Pager.HasPendingScroll && Presenter.ConsumeScrollTargetIndex() is { } target)
+        if (!this.Pager.HasPendingScroll && this.Presenter.ConsumeScrollTargetIndex() is { } target)
         {
-            Pager.GoToItem(target, Config.PlayerListPageSize);
+            this.Pager.GoToItem(target, this.Config.PlayerListPageSize);
         }
     }
 
     private void OpenSettings()
     {
-        Presenter.RememberOpenItem();
-        Presenter.ShowPanel(PanelType.Settings);
+        this.Presenter.RememberOpenItem();
+        this.Presenter.ShowPanel(PanelType.Settings);
     }
 
     private void SelectMode(MainListMode mode)
     {
-        var isSameMode = Config.MainListMode == mode;
-        if (isSameMode && Config.PanelType != PanelType.Settings)
+        var isSameMode = this.Config.MainListMode == mode;
+        if (isSameMode && this.Config.PanelType != PanelType.Settings)
         {
             return;
         }
 
-        Presenter.RememberOpenItem();
+        this.Presenter.RememberOpenItem();
         if (!isSameMode)
         {
-            SwitchMode(mode);
+            this.SwitchMode(mode);
         }
 
-        Presenter.RestoreOpenItem(mode);
+        this.Presenter.RestoreOpenItem(mode);
     }
 
     private void SwitchMode(MainListMode mode)
     {
-        Config.MainListMode = mode;
-        ServiceContext.ConfigService.SaveConfig(Config);
-        EncounterListComponent.Invalidate();
-        SessionListComponent.Invalidate();
-        CharactersLoadedAt = 0;
-        Presenter.ClearCache();
+        this.Config.MainListMode = mode;
+        ServiceContext.ConfigService.SaveConfig(this.Config);
+        this.EncounterListComponent.Invalidate();
+        this.SessionListComponent.Invalidate();
+        this.CharactersLoadedAt = 0;
+        this.Presenter.ClearCache();
     }
 
     private void OnPlayerFilterSelect(PlayerListFilter playerListFilter)
     {
-        Config.PlayerListFilter = playerListFilter;
+        this.Config.PlayerListFilter = playerListFilter;
         ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
-        PendingFilterUpdate = true;
+        this.PendingFilterUpdate = true;
     }
 
     private void DrawPlayerFilter(int playersCount)
     {
-        if (Config.PlayerListFilter == PlayerListFilter.SelectedPartyFinder)
+        if (this.Config.PlayerListFilter == PlayerListFilter.SelectedPartyFinder)
         {
-            DrawListingFilter();
+            this.DrawListingFilter();
             return;
         }
 
-        var current = PlayerMarks.IsMarkList(Config.PlayerListFilter) ? PlayerListFilter.MarkedPlayers : Config.PlayerListFilter;
+        var current = PlayerMarks.IsMarkList(this.Config.PlayerListFilter) ? PlayerListFilter.MarkedPlayers : this.Config.PlayerListFilter;
         if (!FilterLabels.ContainsKey(current))
         {
-            OnPlayerFilterSelect(PlayerListFilter.AllPlayers);
+            this.OnPlayerFilterSelect(PlayerListFilter.AllPlayers);
         }
 
         var filters = FilterOrder.Where(filter => filter == current || IsFilterAvailable(filter)).ToList();
         var labels = filters.Select(filter => FilterLabels[filter]).ToArray();
         var selected = Math.Max(filters.IndexOf(current), 0);
-        if (Config.ShowPlayerCountInFilter)
+        if (this.Config.ShowPlayerCountInFilter)
         {
             labels[selected] = $"{labels[selected]} ({playersCount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
         }
 
-        if (DrawFilterCombo(ref selected, labels) && filters[selected] != current)
+        if (this.DrawFilterCombo(ref selected, labels) && filters[selected] != current)
         {
-            OnPlayerFilterSelect(filters[selected]);
+            this.OnPlayerFilterSelect(filters[selected]);
         }
     }
 
     private bool DrawFilterCombo(ref int selected, string[] labels)
     {
-        if (!ShowsHideToggle || Config.ShowSearchBox)
+        if (!ShowsHideToggle || this.Config.ShowSearchBox)
         {
             return Helper.PlainCombo("###PlayerList_Filter", ref selected, labels);
         }
 
-        ImGui.SetNextItemWidth(-HideToggleReserve);
+        ImGui.SetNextItemWidth(-this.HideToggleReserve);
         bool changed;
         using (ImRaii.PushId("###PlayerList_Filter"))
         {
@@ -344,7 +337,7 @@ public class PlayerListComponent : ViewComponent
         }
 
         ImGui.SameLine();
-        DrawHideToggle();
+        this.DrawHideToggle();
         return changed;
     }
 
@@ -359,14 +352,14 @@ public class PlayerListComponent : ViewComponent
             clicked = GlassControls.IconButton(FontAwesomeIcon.Filter, style, ButtonSize.Regular, tooltip);
         }
 
-        MeasuredHideToggleWidth = ImGui.GetItemRectSize().X;
+        this.MeasuredHideToggleWidth = ImGui.GetItemRectSize().X;
         if (!clicked)
         {
             return;
         }
 
         PlayerListHiding.IsSuspended = isHiding;
-        PendingFilterUpdate = true;
+        this.PendingFilterUpdate = true;
     }
 
     private static bool IsFilterAvailable(PlayerListFilter filter) => filter switch
@@ -384,7 +377,7 @@ public class PlayerListComponent : ViewComponent
     {
         if (GlassControls.Button(ListingFilterLabel, ImGui.GetContentRegionAvail().X / ImGuiHelpers.GlobalScale))
         {
-            Presenter.RestoreListFilter();
+            this.Presenter.RestoreListFilter();
         }
 
         Gw.TooltipFor(ImGui.IsItemHovered(), ListingFilterHelp);
@@ -398,19 +391,19 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        var categoryIndex = Math.Max(categories.IndexOf(Config.FilterDutyCategory), 0);
+        var categoryIndex = Math.Max(categories.IndexOf(this.Config.FilterDutyCategory), 0);
         Helper.PlainCombo("###PlayerList_ContentTypeFilter", ref categoryIndex, categories.Select(DutyCategories.Name));
         var category = categories[categoryIndex];
-        if (category != Config.FilterDutyCategory)
+        if (category != this.Config.FilterDutyCategory)
         {
-            Config.FilterDutyCategory = category;
-            Config.FilterDutyTerritoryId = AllDutiesId;
-            SaveListFilter();
+            this.Config.FilterDutyCategory = category;
+            this.Config.FilterDutyTerritoryId = AllDutiesId;
+            this.SaveListFilter();
         }
 
         if (DutyCategories.HasSpecificDuties(category))
         {
-            DrawDutyFilter(category);
+            this.DrawDutyFilter(category);
         }
     }
 
@@ -419,41 +412,41 @@ public class PlayerListComponent : ViewComponent
         var duties = ServiceContext.PlayerCacheService.GetContentDuties(category);
         var dutyIds = duties.Prepend(AllDutiesId).ToList();
         var labels = duties.Select(PlayerViewMapper.DutyName).Prepend(AllDutiesLabel);
-        var dutyIndex = Math.Max(dutyIds.IndexOf(Config.FilterDutyTerritoryId), 0);
+        var dutyIndex = Math.Max(dutyIds.IndexOf(this.Config.FilterDutyTerritoryId), 0);
         Helper.PlainCombo("###PlayerList_DutyFilter", ref dutyIndex, labels);
-        if (dutyIds[dutyIndex] == Config.FilterDutyTerritoryId)
+        if (dutyIds[dutyIndex] == this.Config.FilterDutyTerritoryId)
         {
             return;
         }
 
-        Config.FilterDutyTerritoryId = dutyIds[dutyIndex];
-        SaveListFilter();
+        this.Config.FilterDutyTerritoryId = dutyIds[dutyIndex];
+        this.SaveListFilter();
     }
 
     private void DrawSocialListFilter()
     {
         var listTypes = ServiceContext.PlayerCacheService.GetSocialListTypes().Prepend(SocialListType.None).ToList();
         var labels = listTypes.Select(listType => listType == SocialListType.None ? AllSocialListsLabel : listType.ToLocalizedString());
-        var listIndex = Math.Max(listTypes.IndexOf(Config.FilterSocialListType), 0);
+        var listIndex = Math.Max(listTypes.IndexOf(this.Config.FilterSocialListType), 0);
         Helper.PlainCombo("###PlayerList_SocialListFilter", ref listIndex, labels);
-        if (listTypes[listIndex] == Config.FilterSocialListType)
+        if (listTypes[listIndex] == this.Config.FilterSocialListType)
         {
             return;
         }
 
-        Config.FilterSocialListType = listTypes[listIndex];
-        SaveListFilter();
+        this.Config.FilterSocialListType = listTypes[listIndex];
+        this.SaveListFilter();
     }
 
     private void DrawMarkListFilter()
     {
         var usedLists = ServiceContext.PlayerCacheService.GetUsedMarkLists();
-        var lists = PlayerMarks.Lists.Where(list => list is PlayerListFilter.MarkedPlayers || list == Config.PlayerListFilter || usedLists.Contains(list)).ToList();
-        var listIndex = lists.IndexOf(Config.PlayerListFilter);
+        var lists = PlayerMarks.Lists.Where(list => list is PlayerListFilter.MarkedPlayers || list == this.Config.PlayerListFilter || usedLists.Contains(list)).ToList();
+        var listIndex = lists.IndexOf(this.Config.PlayerListFilter);
         Helper.PlainCombo("###PlayerList_MarkListFilter", ref listIndex, lists.Select(list => MarkListLabels[list]));
-        if (lists[listIndex] != Config.PlayerListFilter)
+        if (lists[listIndex] != this.Config.PlayerListFilter)
         {
-            OnPlayerFilterSelect(lists[listIndex]);
+            this.OnPlayerFilterSelect(lists[listIndex]);
         }
     }
 
@@ -461,106 +454,106 @@ public class PlayerListComponent : ViewComponent
     {
         var markerIds = PlayerMarks.UsedMarkerIds().Prepend(PlayerMarks.AllMarkersId).ToList();
         var labels = markerIds.Select(markerId => DefaultTagCatalog.Marker((EncounterMarker)markerId)?.Name ?? AllMarkersLabel);
-        var markerIndex = Math.Max(markerIds.IndexOf(Config.FilterMarkerId), 0);
+        var markerIndex = Math.Max(markerIds.IndexOf(this.Config.FilterMarkerId), 0);
         Helper.PlainCombo("###PlayerList_MarkerFilter", ref markerIndex, labels);
-        if (markerIds[markerIndex] == Config.FilterMarkerId)
+        if (markerIds[markerIndex] == this.Config.FilterMarkerId)
         {
             return;
         }
 
-        Config.FilterMarkerId = markerIds[markerIndex];
-        SaveListFilter();
+        this.Config.FilterMarkerId = markerIds[markerIndex];
+        this.SaveListFilter();
     }
 
     private void SaveListFilter()
     {
-        Pager.GoToFirstPage();
-        ServiceContext.ConfigService.SaveConfig(Config);
-        Presenter.ClearCache();
+        this.Pager.GoToFirstPage();
+        ServiceContext.ConfigService.SaveConfig(this.Config);
+        this.Presenter.ClearCache();
     }
 
     private void DrawControls(int playersCount)
     {
         using (ImRaii.Group())
         {
-            if (Config.ShowPlayerFilter)
+            if (this.Config.ShowPlayerFilter)
             {
-                DrawPlayerFilter(playersCount);
+                this.DrawPlayerFilter(playersCount);
             }
 
-            if (PlayerMarks.IsMarkList(Config.PlayerListFilter))
+            if (PlayerMarks.IsMarkList(this.Config.PlayerListFilter))
             {
-                DrawMarkListFilter();
+                this.DrawMarkListFilter();
             }
 
-            if (Config.PlayerListFilter == PlayerListFilter.PlayersByMarker)
+            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByMarker)
             {
-                DrawMarkerFilter();
+                this.DrawMarkerFilter();
             }
 
             // Category Filter
-            if (Config.PlayerListFilter == PlayerListFilter.PlayersByCategory)
+            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByCategory)
             {
                 var categoryFilters = ServiceContext.CategoryService.GetCategoryFilters();
-                if (!categoryFilters.FilterIds.Contains(Config.FilterCategoryId))
+                if (!categoryFilters.FilterIds.Contains(this.Config.FilterCategoryId))
                 {
-                    Config.FilterCategoryId = 0;
+                    this.Config.FilterCategoryId = 0;
                 }
 
                 using var disabled = ImRaii.Disabled(categoryFilters.TotalFilters == 0);
 
-                var filterCategoryIndex = Math.Max(categoryFilters.FilterIds.IndexOf(Config.FilterCategoryId), 0);
+                var filterCategoryIndex = Math.Max(categoryFilters.FilterIds.IndexOf(this.Config.FilterCategoryId), 0);
                 if (Helper.PlainCombo("###PlayerList_CategoryFilter", ref filterCategoryIndex, categoryFilters.FilterNames))
                 {
-                    Config.FilterCategoryIndex = filterCategoryIndex;
-                    Config.FilterCategoryId = categoryFilters.FilterIds[Config.FilterCategoryIndex];
-                    ServiceContext.ConfigService.SaveConfig(Config);
-                    Presenter.ClearCache();
+                    this.Config.FilterCategoryIndex = filterCategoryIndex;
+                    this.Config.FilterCategoryId = categoryFilters.FilterIds[this.Config.FilterCategoryIndex];
+                    ServiceContext.ConfigService.SaveConfig(this.Config);
+                    this.Presenter.ClearCache();
                 }
             }
 
             // Tag Filter
-            if (Config.PlayerListFilter == PlayerListFilter.PlayersByTag)
+            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByTag)
             {
                 var tagFilters = ServiceContext.TagService.GetTagFilters();
-                if (!tagFilters.FilterIds.Contains(Config.FilterTagId))
+                if (!tagFilters.FilterIds.Contains(this.Config.FilterTagId))
                 {
-                    Config.FilterTagId = 0;
+                    this.Config.FilterTagId = 0;
                 }
 
                 using var disabled = ImRaii.Disabled(tagFilters.TotalFilters == 0);
 
-                var filterTagIndex = Math.Max(tagFilters.FilterIds.IndexOf(Config.FilterTagId), 0);
+                var filterTagIndex = Math.Max(tagFilters.FilterIds.IndexOf(this.Config.FilterTagId), 0);
                 if (Helper.PlainCombo("###PlayerList_TagFilter", ref filterTagIndex, tagFilters.FilterNames))
                 {
-                    Config.FilterTagIndex = filterTagIndex;
-                    Config.FilterTagId = tagFilters.FilterIds[Config.FilterTagIndex];
-                    ServiceContext.ConfigService.SaveConfig(Config);
-                    Presenter.ClearCache();
+                    this.Config.FilterTagIndex = filterTagIndex;
+                    this.Config.FilterTagId = tagFilters.FilterIds[this.Config.FilterTagIndex];
+                    ServiceContext.ConfigService.SaveConfig(this.Config);
+                    this.Presenter.ClearCache();
                 }
             }
 
-            if (Config.PlayerListFilter == PlayerListFilter.PlayersByContentType)
+            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByContentType)
             {
-                DrawContentFilters();
+                this.DrawContentFilters();
             }
 
-            if (Config.PlayerListFilter == PlayerListFilter.PlayersBySocialList)
+            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersBySocialList)
             {
-                DrawSocialListFilter();
+                this.DrawSocialListFilter();
             }
 
             // Search Box
-            if (Config.ShowSearchBox)
+            if (this.Config.ShowSearchBox)
             {
-                var searchInput = Config.SearchInput;
+                var searchInput = this.Config.SearchInput;
 
-                ImGui.SetNextItemWidth(ShowsHideToggle ? -HideToggleReserve : -1);
+                ImGui.SetNextItemWidth(ShowsHideToggle ? -this.HideToggleReserve : -1);
                 var searchChanged = Helper.GlassSearch("###PlayerList_Search", Language.SearchPlayersHint, ref searchInput, 1000);
                 if (ShowsHideToggle)
                 {
                     ImGui.SameLine();
-                    DrawHideToggle();
+                    this.DrawHideToggle();
                 }
 
                 if (searchChanged)
@@ -568,39 +561,39 @@ public class PlayerListComponent : ViewComponent
                     // Reset logic for empty input
                     if (string.IsNullOrWhiteSpace(searchInput))
                     {
-                        Config.SearchInput = string.Empty;
-                        IsSearchDirty = true;
-                        PendingFilterUpdate = true;
-                        Presenter.ClearCache();
+                        this.Config.SearchInput = string.Empty;
+                        this.IsSearchDirty = true;
+                        this.PendingFilterUpdate = true;
+                        this.Presenter.ClearCache();
                     }
                     else if (IsValidInput(searchInput))
                     {
-                        Config.SearchInput = searchInput;
-                        LastInputTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                        this.Config.SearchInput = searchInput;
+                        this.LastInputTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-                        if (PlayerSearchService.IsValidSearch(Config.SearchInput))
+                        if (PlayerSearchService.IsValidSearch(this.Config.SearchInput))
                         {
-                            IsSearchDirty = true;
+                            this.IsSearchDirty = true;
                         }
                         else
                         {
-                            IsSearchDirty = false;
-                            PendingFilterUpdate = false;
+                            this.IsSearchDirty = false;
+                            this.PendingFilterUpdate = false;
                         }
                     }
                 }
 
-                if (IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - LastInputTime > DebounceTime)
+                if (this.IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime)
                 {
-                    IsSearchDirty = false;
-                    PendingFilterUpdate = true;
+                    this.IsSearchDirty = false;
+                    this.PendingFilterUpdate = true;
                 }
             }
 
             // Dummy spacing if nothing available so can still open menu
-            if (Config is { ShowSearchBox: false, ShowPlayerFilter: false })
+            if (this.Config is { ShowSearchBox: false, ShowPlayerFilter: false })
             {
-                ImGuiHelpers.ScaledDummy(new Vector2(Config.MainWindowWidth, 5f));
+                ImGuiHelpers.ScaledDummy(new Vector2(this.Config.MainWindowWidth, 5f));
             }
         }
 
@@ -619,12 +612,12 @@ public class PlayerListComponent : ViewComponent
 
         if (ImGui.MenuItem(Language.AddPlayer))
         {
-            Presenter.TogglePanel(PanelType.AddPlayer);
+            this.Presenter.TogglePanel(PanelType.AddPlayer);
         }
 
         if (ImGui.MenuItem(Language.OpenSettings))
         {
-            OpenSettings();
+            this.OpenSettings();
         }
     }
 
@@ -654,14 +647,14 @@ public class PlayerListComponent : ViewComponent
 
     private void DrawYourCharacters()
     {
-        foreach (var character in YourCharactersByEncounters())
+        foreach (var character in this.YourCharactersByEncounters())
         {
-            var isSelected = Presenter.GetSelectedPlayer()?.Id == character.Id;
-            DrawCharacterRow(character, isSelected);
+            var isSelected = this.Presenter.GetSelectedPlayer()?.Id == character.Id;
+            this.DrawCharacterRow(character, isSelected);
 
             var menuId = $"###CharacterMenu_{character.Id}";
             GlassMenu.OpenOnRightClick(menuId);
-            DrawCharacterMenu(menuId, character, isSelected);
+            this.DrawCharacterMenu(menuId, character, isSelected);
         }
     }
 
@@ -671,10 +664,10 @@ public class PlayerListComponent : ViewComponent
         using var font = Plugin.Fonts.PlayerList.Push();
         if (ImGui.Selectable($"###CharacterSelectable{character.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
         {
-            ToggleOpenPlayer(character, isSelected);
+            this.ToggleOpenPlayer(character, isSelected);
         }
 
-        PlayerNameText.Draw(character, displayName: CharacterNames.GetValueOrDefault(character.Id));
+        PlayerNameText.Draw(character, displayName: this.CharacterNames.GetValueOrDefault(character.Id));
     }
 
     private void DrawCharacterMenu(string menuId, Player character, bool isSelected)
@@ -685,38 +678,38 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        DrawOpenOrClose(character, isSelected);
+        this.DrawOpenOrClose(character, isSelected);
         if (GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDelete(string.Format(DeleteCharacterQuestion, character.Name), () => AskToReallyDeleteCharacter(character), CharacterDeleteDelaySeconds);
+            this.DeletePrompt.AskToDelete(string.Format(DeleteCharacterQuestion, character.Name), () => this.AskToReallyDeleteCharacter(character), CharacterDeleteDelaySeconds);
         }
     }
 
     private void AskToReallyDeleteCharacter(Player character) =>
-        DeletePrompt.AskToDelete(string.Format(ReallyDeleteCharacterQuestion, character.Name), () => DeleteCharacter(character), CharacterDeleteDelaySeconds);
+        this.DeletePrompt.AskToDelete(string.Format(ReallyDeleteCharacterQuestion, character.Name), () => this.DeleteCharacter(character), CharacterDeleteDelaySeconds);
 
     private void DeleteCharacter(Player character)
     {
-        CloseIfOpen(character);
+        this.CloseIfOpen(character);
         LocalPlayerService.DeleteYourCharacter(character);
-        CharactersLoadedAt = 0;
+        this.CharactersLoadedAt = 0;
     }
 
     private List<Player> YourCharactersByEncounters()
     {
-        var isFresh = CharactersLoadedAt != 0 && Environment.TickCount64 - CharactersLoadedAt < CharacterReloadIntervalMs;
+        var isFresh = this.CharactersLoadedAt != 0 && Environment.TickCount64 - this.CharactersLoadedAt < CharacterReloadIntervalMs;
         if (isFresh)
         {
-            return SortedCharacters;
+            return this.SortedCharacters;
         }
 
         var encounterCounts = EncounterService.GetDutyCountsByCharacter();
-        SortedCharacters = ServiceContext.PlayerCacheService.GetYourCharacters()
+        this.SortedCharacters = ServiceContext.PlayerCacheService.GetYourCharacters()
             .OrderByDescending(character => encounterCounts.GetValueOrDefault(character.ContentId))
             .ToList();
-        CharacterNames = SortedCharacters.ToDictionary(character => character.Id, CharacterName);
-        CharactersLoadedAt = Environment.TickCount64;
-        return SortedCharacters;
+        this.CharacterNames = this.SortedCharacters.ToDictionary(character => character.Id, CharacterName);
+        this.CharactersLoadedAt = Environment.TickCount64;
+        return this.SortedCharacters;
     }
 
     private static string CharacterName(Player character)
@@ -727,15 +720,15 @@ public class PlayerListComponent : ViewComponent
 
     private void ToggleOpenPlayer(Player player, bool isSelected)
     {
-        if (isSelected && Config.PanelType == PanelType.Player)
+        if (isSelected && this.Config.PanelType == PanelType.Player)
         {
-            Presenter.ClosePlayer();
-            Presenter.HidePanel();
+            this.Presenter.ClosePlayer();
+            this.Presenter.HidePanel();
             return;
         }
 
-        Presenter.SelectPlayer(player);
-        Presenter.ShowPanel(PanelType.Player);
+        this.Presenter.SelectPlayer(player);
+        this.Presenter.ShowPanel(PanelType.Player);
     }
 
     private void DrawPlayer(Player player)
@@ -744,10 +737,10 @@ public class PlayerListComponent : ViewComponent
         using (ImRaii.Group())
         {
             using var font = Plugin.Fonts.PlayerList.Push();
-            isSelected = Presenter.GetSelectedPlayer()?.Id == player.Id;
+            isSelected = this.Presenter.GetSelectedPlayer()?.Id == player.Id;
             if (ImGui.Selectable($"###PlayerSelectable{player.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
             {
-                ToggleOpenPlayer(player, isSelected);
+                this.ToggleOpenPlayer(player, isSelected);
             }
 
             PlayerNameText.Draw(player);
@@ -755,7 +748,7 @@ public class PlayerListComponent : ViewComponent
 
         var menuId = $"###PlayerList_Popup_{player.Id}";
         GlassMenu.OpenOnRightClick(menuId);
-        DrawPlayerMenu(menuId, player, isSelected);
+        this.DrawPlayerMenu(menuId, player, isSelected);
     }
 
     private void DrawPlayerMenu(string menuId, Player player, bool isSelected)
@@ -766,7 +759,7 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        DrawOpenOrClose(player, isSelected);
+        this.DrawOpenOrClose(player, isSelected);
         if (player.IsCurrent)
         {
             DrawTargetItems(player);
@@ -775,24 +768,24 @@ public class PlayerListComponent : ViewComponent
         PlayerAssignMenus.Draw(player);
         if (!player.IsYourCharacter && GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => DeletePlayer(player), () => Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
+            this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.DeletePlayer(player), () => this.Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
         }
     }
 
     private void CloseIfOpen(Player player)
     {
-        if (Presenter.GetSelectedPlayer()?.Id != player.Id)
+        if (this.Presenter.GetSelectedPlayer()?.Id != player.Id)
         {
             return;
         }
 
-        Presenter.ClosePlayer();
-        Presenter.HidePanel();
+        this.Presenter.ClosePlayer();
+        this.Presenter.HidePanel();
     }
 
     private void DeletePlayer(Player player)
     {
-        CloseIfOpen(player);
+        this.CloseIfOpen(player);
         ServiceContext.PlayerDataService.DeletePlayer(player.Id);
     }
 
@@ -805,8 +798,8 @@ public class PlayerListComponent : ViewComponent
                 return;
             }
 
-            Presenter.ClosePlayer();
-            Presenter.HidePanel();
+            this.Presenter.ClosePlayer();
+            this.Presenter.HidePanel();
             return;
         }
 
@@ -815,8 +808,8 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        Presenter.SelectPlayer(player);
-        Presenter.ShowPanel(PanelType.Player);
+        this.Presenter.SelectPlayer(player);
+        this.Presenter.ShowPanel(PanelType.Player);
     }
 
     private static void DrawTargetItems(Player player)

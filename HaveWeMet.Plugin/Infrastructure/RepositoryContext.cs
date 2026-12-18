@@ -6,10 +6,9 @@ using System.Text.Json;
 using Dalamud.Utility;
 using Dapper;
 using FluentDapperLite.Maintenance;
-using HaveWeMet.Resource;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public static class RepositoryContext
 {

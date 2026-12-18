@@ -1,11 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class FieldOpEvents
 {

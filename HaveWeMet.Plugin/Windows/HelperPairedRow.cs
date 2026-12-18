@@ -7,9 +7,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork;
 using Glasswork.Backend;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static partial class Helper
 {

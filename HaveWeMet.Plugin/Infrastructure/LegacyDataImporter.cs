@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Dalamud.Plugin;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public static class LegacyDataImporter
 {

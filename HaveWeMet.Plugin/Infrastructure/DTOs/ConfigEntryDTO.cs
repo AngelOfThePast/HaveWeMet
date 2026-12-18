@@ -1,6 +1,6 @@
 ﻿using Dapper.Contrib.Extensions;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class ConfigEntryDTO
 {

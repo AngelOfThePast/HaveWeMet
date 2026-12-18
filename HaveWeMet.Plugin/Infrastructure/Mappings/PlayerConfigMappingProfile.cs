@@ -1,10 +1,8 @@
 ﻿using System.Collections.Generic;
 using AutoMapper;
 using Newtonsoft.Json;
-using HaveWeMet.Models;
-using HaveWeMet.Models.Structs;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerConfigMappingProfile : Profile
 {
@@ -12,7 +10,7 @@ public class PlayerConfigMappingProfile : Profile
 
     public PlayerConfigMappingProfile()
     {
-        CreateMap<PlayerConfig, PlayerConfigDTO>()
+        this.CreateMap<PlayerConfig, PlayerConfigDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -35,7 +33,7 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.alert_format_include_category, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AlertFormatIncludeCategory)))
             .ForMember(dest => dest.alert_format_include_custom_title, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.AlertFormatIncludeCustomTitle)));
 
-        CreateMap<PlayerConfigDTO, PlayerConfig>()
+        this.CreateMap<PlayerConfigDTO, PlayerConfig>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

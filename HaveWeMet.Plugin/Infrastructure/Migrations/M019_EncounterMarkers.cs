@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261212120000)]
 public class M019_EncounterMarkers : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M019_EncounterMarkers : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("player_encounters").AddColumn("marker_ids").AsString().NotNullable().WithDefaultValue(string.Empty);
+        this.Alter.Table("player_encounters").AddColumn("marker_ids").AsString().NotNullable().WithDefaultValue(string.Empty);
     }
 
     public override void Down()

@@ -2,9 +2,8 @@
 using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using HaveWeMet.Domain;
 
-namespace HaveWeMet.API;
+namespace HaveWeMet;
 
 /// <inheritdoc cref="IHaveWeMetAPI" />
 [SuppressMessage("Performance", "CA1854:Prefer the \'IDictionary.TryGetValue(TKey, out TValue)\' method")]
@@ -30,7 +29,7 @@ public class HaveWeMetAPI : IHaveWeMetAPI
     /// </summary>
     public HaveWeMetAPI()
     {
-        Initialized = true;
+        this.Initialized = true;
     }
 
     #endregion
@@ -41,7 +40,7 @@ public class HaveWeMetAPI : IHaveWeMetAPI
     public string GetPlayerCurrentNameWorld(string name, uint worldId)
     {
         Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerCurrentNameWorld({name}, {worldId})");
-        CheckInitialized();
+        this.CheckInitialized();
 
         var player = ServiceContext.PlayerDataService.GetPlayer(name, worldId);
         if (player == null)
@@ -57,7 +56,7 @@ public class HaveWeMetAPI : IHaveWeMetAPI
     public string GetPlayerNotes(string name, uint worldId)
     {
         Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerNotes({name}, {worldId})");
-        CheckInitialized();
+        this.CheckInitialized();
         var player = ServiceContext.PlayerDataService.GetPlayer(name, worldId);
         if (player == null)
         {
@@ -72,7 +71,7 @@ public class HaveWeMetAPI : IHaveWeMetAPI
     public ((string, uint), (string, uint)[])[] GetAllPlayerNameWorldHistories()
     {
         Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetAllPlayerNameWorldHistories()");
-        CheckInitialized();
+        this.CheckInitialized();
 
         var playerHistories = PlayerChangeService.GetAllPlayerNameWorldHistories();
         if (playerHistories == null)
@@ -109,7 +108,7 @@ public class HaveWeMetAPI : IHaveWeMetAPI
     private void CheckInitialized()
     {
         Plugin.PluginLog.Verbose("Entering HaveWeMetAPI.CheckInitialized()");
-        if (Initialized)
+        if (this.Initialized)
         {
             return;
         }

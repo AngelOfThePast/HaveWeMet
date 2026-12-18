@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261207120000)]
 public class M014_CheckIcon : FluentMigrator.Migration
@@ -15,7 +15,7 @@ public class M014_CheckIcon : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql($"""
+        this.Execute.Sql($"""
             UPDATE configs
             SET value = CASE WHEN value = '[]' THEN '[{CheckIconCode}]' ELSE '[{CheckIconCode},' || substr(value, 2) END
             WHERE key = 'Icons' AND value LIKE '[%' AND value NOT LIKE '%{CheckIconCode}%'

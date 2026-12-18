@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface;
 using Newtonsoft.Json;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class PluginConfig : IPluginConfig
 {
@@ -229,9 +228,9 @@ public class PluginConfig : IPluginConfig
 
     public void ClearCategoryIds(int categoryId)
     {
-        Overworld.DefaultCategoryIds.Remove(categoryId);
-        Content.DefaultCategoryIds.Remove(categoryId);
-        foreach (var layer in AllDutyLayers())
+        this.Overworld.DefaultCategoryIds.Remove(categoryId);
+        this.Content.DefaultCategoryIds.Remove(categoryId);
+        foreach (var layer in this.AllDutyLayers())
         {
             layer.DefaultCategoryIds?.Remove(categoryId);
             layer.ClearedCategoryIds?.Remove(categoryId);
@@ -240,7 +239,7 @@ public class PluginConfig : IPluginConfig
 
     public void ClearTagIds(int tagId)
     {
-        foreach (var layer in AllDutyLayers())
+        foreach (var layer in this.AllDutyLayers())
         {
             layer.ClearedTagIds?.Remove(tagId);
         }
@@ -249,20 +248,20 @@ public class PluginConfig : IPluginConfig
     public void RestoreDefaultDutySettings()
     {
         var defaults = new PluginConfig();
-        Content = defaults.Content;
-        DutyClearDefaults = defaults.DutyClearDefaults;
+        this.Content = defaults.Content;
+        this.DutyClearDefaults = defaults.DutyClearDefaults;
     }
 
     public void RestoreAllDutySettings()
     {
-        RestoreDefaultDutySettings();
-        DutyTypeSettings = [];
-        DutySettings = [];
-        FieldOpRaidSettings = [];
+        this.RestoreDefaultDutySettings();
+        this.DutyTypeSettings = [];
+        this.DutySettings = [];
+        this.FieldOpRaidSettings = [];
     }
 
     private IEnumerable<DutySettingsLayer> AllDutyLayers() =>
-        DutyTypeSettings.Values.Concat(DutySettings.Values).Concat(FieldOpRaidSettings.Values).Prepend(DutyClearDefaults);
+        this.DutyTypeSettings.Values.Concat(this.DutySettings.Values).Concat(this.FieldOpRaidSettings.Values).Prepend(this.DutyClearDefaults);
 
     #endregion
 }

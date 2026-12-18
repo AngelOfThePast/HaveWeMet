@@ -4,10 +4,8 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public sealed record PartyFinderListingView(string? LeaderName, string DutyName, uint DutyIconId, string? Tags, string? Message, PartyFinderTag Flags)
 {
@@ -92,9 +90,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         return new PartyFinderListingView(leader?.Name, dutyName, iconId, tags, message, (PartyFinderTag)(encounter.PartyFinderTags ?? 0));
     }
 
-    public RightPiece Piece() => new(0f, Box.Scaled(BoxWidth), 1f, left => Draw(left, Box), PushesRowsBelow: true);
+    public RightPiece Piece() => new(0f, Box.Scaled(BoxWidth), 1f, left => this.Draw(left, Box), PushesRowsBelow: true);
 
-    public void DrawPage() => Draw(ImGui.GetCursorPosX(), Page);
+    public void DrawPage() => this.Draw(ImGui.GetCursorPosX(), Page);
 
     private void Draw(float left, Layout layout)
     {
@@ -108,7 +106,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         ImGui.SetCursorPos(ImGui.GetCursorPos() + new Vector2(padding, padding));
         using (ImRaii.Group())
         {
-            DrawContent(width - (padding * 2f), layout);
+            this.DrawContent(width - (padding * 2f), layout);
         }
 
         var end = new Vector2(start.X + width, ImGui.GetItemRectMax().Y + padding);
@@ -124,43 +122,43 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     private void DrawContent(float innerWidth, Layout layout)
     {
         var gap = layout.Scaled(LineGap);
-        if (LeaderName != null)
+        if (this.LeaderName != null)
         {
-            DrawLeader(LeaderName, innerWidth, layout);
+            this.DrawLeader(this.LeaderName, innerWidth, layout);
             ImGui.Dummy(new Vector2(0f, gap));
         }
 
         using (layout.Fonts.Text.Push())
         {
-            DrawDuty(layout);
+            this.DrawDuty(layout);
         }
 
         if (layout.ShowsDetails)
         {
-            DrawConditionSlots(layout);
+            this.DrawConditionSlots(layout);
         }
 
-        if (Tags != null)
+        if (this.Tags != null)
         {
             using (layout.Fonts.Tags.Push())
             {
-                WrappedText(Tags, TagsColor, innerWidth);
+                WrappedText(this.Tags, TagsColor, innerWidth);
             }
         }
 
-        if (Message != null)
+        if (this.Message != null)
         {
             ImGui.Dummy(new Vector2(0f, gap));
             using (layout.Fonts.Tags.Push())
             {
-                DrawMessage(innerWidth, layout);
+                this.DrawMessage(innerWidth, layout);
             }
         }
 
-        if (layout.ShowsDetails && PartyFinderTags.HasLanguages(Flags))
+        if (layout.ShowsDetails && PartyFinderTags.HasLanguages(this.Flags))
         {
             ImGui.Dummy(new Vector2(0f, gap));
-            DrawLanguages(ImGui.GetCursorPosX() + innerWidth, layout);
+            this.DrawLanguages(ImGui.GetCursorPosX() + innerWidth, layout);
         }
     }
 
@@ -197,7 +195,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     private void DrawLanguages(float right, Layout layout)
     {
         using var font = layout.Fonts.Languages.Push();
-        var languages = PartyFinderTags.Languages(Flags);
+        var languages = PartyFinderTags.Languages(this.Flags);
         var gap = layout.Scaled(LanguageGap);
         var width = languages.Sum(language => ImGui.CalcTextSize(language.Letter).X) + (gap * (languages.Length - 1));
         var lineHeight = ImGui.GetTextLineHeight();
@@ -265,15 +263,15 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     {
         var iconSize = ImGui.GetTextLineHeight() * DutyIconShare;
         var top = ImGui.GetCursorPosY();
-        if (DutyIconId != 0)
+        if (this.DutyIconId != 0)
         {
-            Helper.DrawGameIcon(DutyIconId, ImGui.GetCursorScreenPos(), iconSize);
+            Helper.DrawGameIcon(this.DutyIconId, ImGui.GetCursorScreenPos(), iconSize);
             ImGui.Dummy(new Vector2(iconSize, iconSize));
             ImGui.SameLine(0f, layout.Scaled(IconGap));
         }
 
         ImGui.SetCursorPosY(top + TextCentering.TopForCentredCapitals(iconSize));
-        ColoredText(DutyName, DutyColor);
+        ColoredText(this.DutyName, DutyColor);
         ImGui.SetCursorPosY(Math.Max(ImGui.GetCursorPosY(), top + iconSize));
         ImGui.Dummy(Vector2.Zero);
     }
@@ -295,7 +293,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             var max = min + new Vector2(slotSize, slotSize);
             drawList.AddRectFilled(min, max, ImGui.GetColorU32(ConditionSlotFill), layout.Scaled(ConditionSlotRounding));
             drawList.AddRect(min, max, ImGui.GetColorU32(ConditionSlotBorder), layout.Scaled(ConditionSlotRounding));
-            if (ShownCondition(slot) is not { } condition)
+            if (this.ShownCondition(slot) is not { } condition)
             {
                 continue;
             }
@@ -312,7 +310,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
 
     private (uint IconId, string Text)? ShownCondition(int slot)
     {
-        var flags = Flags;
+        var flags = this.Flags;
         return ConditionSlots[slot].Where(condition => flags.HasFlag(condition.Tag)).Select(condition => ((uint IconId, string Text)?)(condition.IconId, condition.Text)).FirstOrDefault();
     }
 
@@ -324,7 +322,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         var textLeft = ImGui.GetCursorPosX() + padding;
         var top = ImGui.GetCursorPosY();
         ImGui.SetCursorPos(new Vector2(textLeft, top + padding));
-        WrappedText(Message!, MessageColor, innerWidth - (padding * 2f));
+        WrappedText(this.Message!, MessageColor, innerWidth - (padding * 2f));
 
         var minBottom = start.Y + (padding * 2f) + (ImGui.GetTextLineHeightWithSpacing() * MessageMinLines);
         var end = new Vector2(start.X + innerWidth, Math.Max(ImGui.GetItemRectMax().Y + padding, minBottom));
@@ -356,7 +354,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     {
         #region Methods
 
-        public float Scaled(float value) => value * Size * ImGuiHelpers.GlobalScale;
+        public float Scaled(float value) => value * this.Size * ImGuiHelpers.GlobalScale;
 
         #endregion
     }

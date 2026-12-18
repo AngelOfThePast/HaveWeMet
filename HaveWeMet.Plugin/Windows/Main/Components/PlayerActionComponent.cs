@@ -4,13 +4,8 @@ using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Main.Presenters;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class PlayerActionComponent : ViewComponent
 {
@@ -27,7 +22,7 @@ public class PlayerActionComponent : ViewComponent
 
     public PlayerActionComponent(IMainPresenter presenter)
     {
-        Presenter = presenter;
+        this.Presenter = presenter;
     }
 
     #endregion
@@ -36,8 +31,8 @@ public class PlayerActionComponent : ViewComponent
 
     public override void Draw()
     {
-        DeletePrompt.Draw();
-        var player = Presenter.GetSelectedPlayer();
+        this.DeletePrompt.Draw();
+        var player = this.Presenter.GetSelectedPlayer();
         if (player == null)
         {
             return;
@@ -69,26 +64,26 @@ public class PlayerActionComponent : ViewComponent
             PlayerConfigService.ResetPlayerConfig(player.Id);
             PlayerCategoryService.RemovePlayerAddedGroups(player.Id);
             PlayerTagService.UnassignTagsFromPlayer(player.Id);
-            Presenter.ClosePlayer();
-            Presenter.HidePanel();
+            this.Presenter.ClosePlayer();
+            this.Presenter.HidePanel();
         }
 
         if (GlassControls.Button(Language.Delete, buttonSize))
         {
-            DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => RunAndClose(() => ServiceContext.PlayerDataService.DeletePlayer(player.Id)), () => Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
+            this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.RunAndClose(() => ServiceContext.PlayerDataService.DeletePlayer(player.Id)), () => this.Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
         }
 
         if (GlassControls.Button(Language.DeleteHistory, buttonSize))
         {
-            DeletePrompt.AskToDelete(string.Format(DeleteHistoryQuestion, player.Name), () => RunAndClose(() => ServiceContext.PlayerDataService.DeleteHistory(player.Id)));
+            this.DeletePrompt.AskToDelete(string.Format(DeleteHistoryQuestion, player.Name), () => this.RunAndClose(() => ServiceContext.PlayerDataService.DeleteHistory(player.Id)));
         }
     }
 
     private void RunAndClose(System.Action action)
     {
         action();
-        Presenter.ClosePlayer();
-        Presenter.HidePanel();
+        this.Presenter.ClosePlayer();
+        this.Presenter.HidePanel();
     }
 
     #endregion

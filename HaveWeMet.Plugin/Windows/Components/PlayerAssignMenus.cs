@@ -2,11 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class PlayerAssignMenus
 {

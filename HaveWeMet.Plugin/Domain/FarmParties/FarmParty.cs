@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record FarmRun(int EncounterId, uint TerritoryId, long Created, long Ended, bool Cleared);
 
@@ -18,30 +18,30 @@ public sealed record FarmParty(IReadOnlyList<FarmRun> Runs, bool IsFromPartyFind
 
     #region Properties
 
-    public int Id => Runs[0].EncounterId;
+    public int Id => this.Runs[0].EncounterId;
 
-    public FarmRun First => Runs[0];
+    public FarmRun First => this.Runs[0];
 
-    public FarmRun Latest => Runs[^1];
+    public FarmRun Latest => this.Runs[^1];
 
-    public uint TerritoryId => Latest.TerritoryId;
+    public uint TerritoryId => this.Latest.TerritoryId;
 
-    public int Clears => Runs.Count(run => run.Cleared);
+    public int Clears => this.Runs.Count(run => run.Cleared);
 
-    public bool IsFocused => !IsFromPartyFinder && !IsUnrealPair;
+    public bool IsFocused => !this.IsFromPartyFinder && !this.IsUnrealPair;
 
     private bool IsUnrealPair =>
-        Runs.Count == UnrealPairSize && Clears == UnrealPairSize && DutyCategories.Of(TerritoryId) == Models.DutyCategory.UnrealTrial;
+        this.Runs.Count == UnrealPairSize && this.Clears == UnrealPairSize && DutyCategories.Of(this.TerritoryId) == HaveWeMet.DutyCategory.UnrealTrial;
 
-    public string Name => IsFocused ? FocusedName : IsUnrealPair ? UnrealPairName : FarmName;
+    public string Name => this.IsFocused ? FocusedName : this.IsUnrealPair ? UnrealPairName : FarmName;
 
     #endregion
 
     #region Methods
 
-    public bool Contains(int encounterId) => Runs.Any(run => run.EncounterId == encounterId);
+    public bool Contains(int encounterId) => this.Runs.Any(run => run.EncounterId == encounterId);
 
-    public string NameWithCount(int runCount) => IsUnrealPair ? Name : $"{Name} x{runCount}";
+    public string NameWithCount(int runCount) => this.IsUnrealPair ? this.Name : $"{this.Name} x{runCount}";
 
     #endregion
 }

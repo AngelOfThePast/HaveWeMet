@@ -1,7 +1,5 @@
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static class SettingHelp
 {

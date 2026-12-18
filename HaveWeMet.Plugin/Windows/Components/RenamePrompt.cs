@@ -4,7 +4,7 @@ using Dalamud.Interface.Utility.Raii;
 using Glasswork;
 using Glasswork.Backend;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public class RenamePrompt(string popupId, string heading, int maxLength)
 {
@@ -23,17 +23,17 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
 
     public void Open(string currentName, Action<string> onSave)
     {
-        Text = currentName;
-        OnSave = onSave;
-        OpenRequested = true;
+        this.Text = currentName;
+        this.OnSave = onSave;
+        this.OpenRequested = true;
     }
 
     public void Draw()
     {
-        if (OpenRequested)
+        if (this.OpenRequested)
         {
             ImGui.OpenPopup(popupId);
-            OpenRequested = false;
+            this.OpenRequested = false;
         }
 
         Helper.CenterNextWindowOnScreen(PromptWidth);
@@ -51,7 +51,7 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
 
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
         ImGui.PushID("RenameText");
-        GlassControls.TextField(ref Text, heading, maxLength);
+        GlassControls.TextField(ref this.Text, heading, maxLength);
         ImGui.PopID();
         var submitted = Helper.EnterPressedOnLastItem();
         ImGui.Separator();
@@ -62,7 +62,7 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
 
         if (save)
         {
-            Save();
+            this.Save();
         }
 
         if (save || cancel)
@@ -73,10 +73,10 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
 
     private void Save()
     {
-        var name = Text.Trim();
+        var name = this.Text.Trim();
         if (name.Length > 0)
         {
-            OnSave?.Invoke(name);
+            this.OnSave?.Invoke(name);
         }
     }
 

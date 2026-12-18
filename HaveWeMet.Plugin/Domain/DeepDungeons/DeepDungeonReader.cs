@@ -4,9 +4,8 @@ using System.Linq;
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record DeepDungeonFrame(DeepDungeonSet Set, ulong YourContentId, string Party, string Poms, bool IsPartyLoaded, FieldOpFrame FloorSet, int Floor);
 

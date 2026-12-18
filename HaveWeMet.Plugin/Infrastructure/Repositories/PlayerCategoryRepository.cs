@@ -5,9 +5,8 @@ using System.Linq;
 using AutoMapper;
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerCategoryRepository : BaseRepository
 {
@@ -30,40 +29,40 @@ public class PlayerCategoryRepository : BaseRepository
         const string sql = @"
             INSERT OR IGNORE INTO player_group_sources (player_id, category_id, source_type, source_id, created)
             VALUES (@playerId, @categoryId, @sourceType, @sourceId, @created)";
-        Connection.Execute(sql, SourceParameters(playerId, categoryId, source));
+        this.Connection.Execute(sql, SourceParameters(playerId, categoryId, source));
     }
 
     public bool RemoveSourceAndCheckMembership(int playerId, int categoryId, GroupSource source)
     {
-        Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(playerId, categoryId, source));
+        this.Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(playerId, categoryId, source));
         const string membershipSql = "SELECT EXISTS (SELECT 1 FROM player_group_sources WHERE player_id = @playerId AND category_id = @categoryId)";
-        return Connection.ExecuteScalar<bool>(membershipSql, new { playerId, categoryId });
+        return this.Connection.ExecuteScalar<bool>(membershipSql, new { playerId, categoryId });
     }
 
     public void ConvertSourceToManual(int categoryId, GroupSource source)
     {
         var parameters = SourceParameters(0, categoryId, source);
-        Connection.Execute($"UPDATE OR IGNORE player_group_sources SET source_type = {(int)GroupSourceType.Manual}, source_id = 0 WHERE {SourceMatch}", parameters);
-        Connection.Execute($"DELETE FROM player_group_sources WHERE {SourceMatch}", parameters);
+        this.Connection.Execute($"UPDATE OR IGNORE player_group_sources SET source_type = {(int)GroupSourceType.Manual}, source_id = 0 WHERE {SourceMatch}", parameters);
+        this.Connection.Execute($"DELETE FROM player_group_sources WHERE {SourceMatch}", parameters);
     }
 
     public List<int> GetPlayerIdsAddedBy(int categoryId, GroupSource source)
     {
         var sql = $"SELECT player_id FROM player_group_sources WHERE {SourceMatch}";
-        return Connection.Query<int>(sql, SourceParameters(0, categoryId, source)).ToList();
+        return this.Connection.Query<int>(sql, SourceParameters(0, categoryId, source)).ToList();
     }
 
     public bool DeletePlayerCategoryByCategoryId(int categoryId) =>
-        TryDelete("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId });
+        this.TryDelete("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId });
 
     public bool DeletePlayerCategoryByPlayerId(int playerId) =>
-        TryDelete("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId });
+        this.TryDelete("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId });
 
     private bool TryDelete(string sql, object parameters)
     {
         try
         {
-            Connection.Execute(sql, parameters);
+            this.Connection.Execute(sql, parameters);
             return true;
         }
         catch (Exception ex)
