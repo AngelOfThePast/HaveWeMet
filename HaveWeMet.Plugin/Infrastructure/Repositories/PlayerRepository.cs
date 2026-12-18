@@ -127,7 +127,6 @@ public class PlayerRepository : BaseRepository
         UPDATE players
         SET
             key = @key,
-            last_alert_sent = @last_alert_sent,
             first_seen = @first_seen,
             last_seen = @last_seen,
             customize = @customize,
@@ -234,7 +233,6 @@ public class PlayerRepository : BaseRepository
         INSERT INTO players (
             created,
             updated,
-            last_alert_sent,
             first_seen,
             last_seen,
             customize,
@@ -255,7 +253,6 @@ public class PlayerRepository : BaseRepository
         VALUES (
             @created,
             @updated,
-            @last_alert_sent,
             @first_seen,
             @last_seen,
             @customize,
@@ -302,7 +299,6 @@ public class PlayerRepository : BaseRepository
                 id,
                 created,
                 updated,
-                last_alert_sent,
                 first_seen,
                 last_seen,
                 customize,
@@ -324,7 +320,6 @@ public class PlayerRepository : BaseRepository
                 @id,
                 @created,
                 @updated,
-                @last_alert_sent,
                 @first_seen,
                 @last_seen,
                 @customize,

@@ -54,66 +54,6 @@ public class PlayerConfigService
                          .ToArray();
     }
 
-    public static bool GetIsProximityAlertEnabled(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetIsProximityAlertEnabled(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.AlertProximity).PropertyValue;
-    }
-
-    public static bool GetIsWorldTransferAlertEnabled(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetIsWorldTransferAlertEnabled(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.AlertWorldTransfer).PropertyValue;
-    }
-
-    public static bool GetIsNameChangeAlertEnabled(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetIsNameChangeAlertEnabled(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.AlertNameChange).PropertyValue;
-    }
-
-    public static bool GetNameplateShowInOverworld(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateShowInOverworld(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateShowInOverworld).PropertyValue;
-    }
-
-    public static bool GetNameplateShowInContent(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateShowInContent(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateShowInContent).PropertyValue;
-    }
-
-    public static bool GetNameplateShowInHighEndContent(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateShowInHighEndContent(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateShowInHighEndContent).PropertyValue;
-    }
-
     public static bool GetNameplateUseColor(Player player)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateColorShowColor(): {player.Name}");
@@ -124,6 +64,24 @@ public class PlayerConfigService
             x => x.NameplateUseColor).PropertyValue;
     }
 
+    public static NameplateMarkShape GetNameplateMark(Player player)
+    {
+        return ExtractPlayerProperty(
+            GetDefaultConfig(),
+            player.PlayerConfig,
+            CategoryConfigs(player),
+            x => x.NameplateMark).PropertyValue;
+    }
+
+    public static NameplateMarkPlacement GetNameplateMarkPlacement(Player player)
+    {
+        return ExtractPlayerProperty(
+            GetDefaultConfig(),
+            player.PlayerConfig,
+            CategoryConfigs(player),
+            x => x.NameplateMarkPlacement).PropertyValue;
+    }
+
     public static uint GetNameplateColor(Player player)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateColor(): {player.Name}");
@@ -132,36 +90,6 @@ public class PlayerConfigService
             player.PlayerConfig,
             CategoryConfigs(player),
             x => x.NameplateColor).PropertyValue;
-    }
-
-    public static bool GetNameplateUseColorIfDead(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateUseColorIfDead(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateUseColorIfDead).PropertyValue;
-    }
-
-    public static NameplateTitleType GetNameplateTitleType(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateTitleType(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateTitleType).PropertyValue;
-    }
-
-    public static string GetNameplateCustomTitle(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateCustomTitle(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateCustomTitle).PropertyValue;
     }
 
     public static uint GetCategoryColor(Category category)
@@ -302,19 +230,10 @@ public class PlayerConfigService
             var changed = false;
             changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
             changed |= PruneListIcons(set, config);
-            changed |= PruneValue(set, x => x.NameplateCustomTitle, ref config.NameplateCustomTitle);
-            changed |= PruneValue(set, x => x.NameplateShowInOverworld, ref config.NameplateShowInOverworld);
-            changed |= PruneValue(set, x => x.NameplateShowInContent, ref config.NameplateShowInContent);
-            changed |= PruneValue(set, x => x.NameplateShowInHighEndContent, ref config.NameplateShowInHighEndContent);
+            changed |= PruneValue(set, x => x.NameplateMark, ref config.NameplateMark);
+            changed |= PruneValue(set, x => x.NameplateMarkPlacement, ref config.NameplateMarkPlacement);
             changed |= PruneValue(set, x => x.NameplateColor, ref config.NameplateColor);
             changed |= PruneValue(set, x => x.NameplateUseColor, ref config.NameplateUseColor);
-            changed |= PruneValue(set, x => x.NameplateUseColorIfDead, ref config.NameplateUseColorIfDead);
-            changed |= PruneValue(set, x => x.NameplateTitleType, ref config.NameplateTitleType);
-            changed |= PruneValue(set, x => x.AlertNameChange, ref config.AlertNameChange);
-            changed |= PruneValue(set, x => x.AlertWorldTransfer, ref config.AlertWorldTransfer);
-            changed |= PruneValue(set, x => x.AlertProximity, ref config.AlertProximity);
-            changed |= PruneValue(set, x => x.AlertFormatIncludeCategory, ref config.AlertFormatIncludeCategory);
-            changed |= PruneValue(set, x => x.AlertFormatIncludeCustomTitle, ref config.AlertFormatIncludeCustomTitle);
 
             if (changed)
             {
@@ -346,19 +265,10 @@ public class PlayerConfigService
             var changed = false;
             changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
             changed |= PruneListIcons(set, config);
-            changed |= PruneValue(set, x => x.NameplateCustomTitle, ref config.NameplateCustomTitle);
-            changed |= PruneValue(set, x => x.NameplateShowInOverworld, ref config.NameplateShowInOverworld);
-            changed |= PruneValue(set, x => x.NameplateShowInContent, ref config.NameplateShowInContent);
-            changed |= PruneValue(set, x => x.NameplateShowInHighEndContent, ref config.NameplateShowInHighEndContent);
+            changed |= PruneValue(set, x => x.NameplateMark, ref config.NameplateMark);
+            changed |= PruneValue(set, x => x.NameplateMarkPlacement, ref config.NameplateMarkPlacement);
             changed |= PruneValue(set, x => x.NameplateColor, ref config.NameplateColor);
             changed |= PruneValue(set, x => x.NameplateUseColor, ref config.NameplateUseColor);
-            changed |= PruneValue(set, x => x.NameplateUseColorIfDead, ref config.NameplateUseColorIfDead);
-            changed |= PruneValue(set, x => x.NameplateTitleType, ref config.NameplateTitleType);
-            changed |= PruneValue(set, x => x.AlertNameChange, ref config.AlertNameChange);
-            changed |= PruneValue(set, x => x.AlertWorldTransfer, ref config.AlertWorldTransfer);
-            changed |= PruneValue(set, x => x.AlertProximity, ref config.AlertProximity);
-            changed |= PruneValue(set, x => x.AlertFormatIncludeCategory, ref config.AlertFormatIncludeCategory);
-            changed |= PruneValue(set, x => x.AlertFormatIncludeCustomTitle, ref config.AlertFormatIncludeCustomTitle);
 
             if (!changed)
             {

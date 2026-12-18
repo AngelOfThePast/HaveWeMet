@@ -31,7 +31,6 @@ Release comes once treasure dungeons and overworld tracking are both finished: t
 ## Before Release
 
 - **Restyle the whole plugin to the code style** (code-style.md), a chunk at a time on leftover tokens, along with the loading refactor (item 3). Needed to feel confident in the code before release.
-- **Strip nameplates and alerts.** HWM is lazy player memory: nothing pushed at you in the moment. Drop their columns in a migration.
 - **Remove the raid status probe** and the dead "Entering X()" log lines.
 - **Work on non-English clients.** Duty types are recognized by English words in duty names ("(Extreme)", "(Savage)", "Delubrum Reginae"), so 97 or 98 duties get the wrong type in Japanese, French and German. Deep dungeon floor sets are read from names like "(Floors 1-10)", which fails for all 50 in Japanese, 30 in French and 15 in German. Not being worked on now, since other languages can't be tested here. Plain game IDs cover only part of it: Delubrum Reginae (territory use 52 and 53) and deep dungeon floor sets (place name plus content ID order) work, Savage raids need a list of `ContentUICategory` IDs that grows every expansion, and nothing marks older Extreme trials. Handle with care.
 - **Translations.** On hold for the same reason. `TRANSLATION.md` lists all player-facing text with its meaning and official FF14 match. Once the wording settles: move the hardcoded text into `Language.resx`, fix the glued-together sentences, then translate Japanese, French and German first and have a native player check each.
@@ -47,6 +46,7 @@ Release comes once treasure dungeons and overworld tracking are both finished: t
 
 ## Needs Testing
 
+- **Nameplate mark:** alerts are gone, and nameplates now only add a small mark to the names of players you know: Hexagon, Crystal, Star or Link (or None), before the name, after it or both, in the name's own color or one you pick (the Nameplate tab of player defaults, groups and players). Default is a hexagon after the name. Nothing changes in PvP. Still to check: the mark shows on known players and not on strangers, each shape and placement, the color, and a group or player override.
 - **Tyfts ending a train:** 5 tyfts and the party disbanding end a train. Tyfts in shout, yell, say, party and alliance chat count, your own included; the log has a line for each one heard.
 - **Gates on hunt trains:** the train maps, teleports and path are done, and gates are caught live both inside a zone (the Tempest) and between zones (the moon gate). Still to check: one showing up by itself on a saved train. During a train, the log has a `[HuntTrain] You came in through` line each time.
 - **FATEs:** fighting FATEs alone, a failed one and one entry across two zones all work. Still to check: someone you know joining a FATE with you (once in Times Seen for the whole entry), a hand-in FATE, the same FATE twice (the count above its marker should go up), standing in the circle without joining in (should save nothing), and a new entry starting after 2 hours without one. The log has `[Fate]` lines for joining and saving.

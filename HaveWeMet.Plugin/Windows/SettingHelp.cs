@@ -205,49 +205,24 @@ public static class SettingHelp
             return "Hide icons that have not been enabled.";
         }
 
-        if (label == Language.NameplateUseColor)
+        if (label == "Mark")
         {
-            return "Color the player's nameplate with their list color.";
+            return "A small mark on the nameplate of a player you know.";
         }
 
-        if (label == Language.NameplateUseColorIfDead)
+        if (label == "Placement")
         {
-            return "Keep the nameplate color while the player is down.";
+            return "Put the mark before the name, after it, or on both sides.";
         }
 
-        if (label == Language.NameplateTitle)
+        if (label == "Color the Mark")
         {
-            return "What the nameplate title shows for this player.";
+            return "Give the mark its own color. Off, it matches the name.";
         }
 
-        if (label == Language.ShowInOverworld)
+        if (label == "Mark Color")
         {
-            return "Show the custom nameplate in the overworld.";
-        }
-
-        if (label == Language.ShowInContent)
-        {
-            return "Show the custom nameplate in duties.";
-        }
-
-        if (label == Language.ShowInHighEndContent)
-        {
-            return "Show the custom nameplate in high end duties.";
-        }
-
-        if (label == Language.NameChangeAlert)
-        {
-            return "Alert you when this player changes their name.";
-        }
-
-        if (label == Language.WorldTransferAlert)
-        {
-            return "Alert you when this player moves to another world.";
-        }
-
-        if (label == Language.ProximityAlert)
-        {
-            return "Alert you when this player comes near you.";
+            return "The color of the mark.";
         }
 
         if (label == ShowEncounterFilterLabel)

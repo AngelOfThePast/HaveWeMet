@@ -1,4 +1,5 @@
-﻿using Dalamud.Game.Text.SeStringHandling;
+﻿using Dalamud.Game.Text;
+using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 
 namespace HaveWeMet;
@@ -7,66 +8,66 @@ public class PlayerNameplateService
 {
     #region Methods
 
-    public static PlayerNameplate GetPlayerNameplate(Player player, LocationType location_type)
+    public static PlayerNameplate GetPlayerNameplate(Player player)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerNameplateService.GetPlayerNameplate(): {player.Id}, {location_type}");
-        var nameplate = new PlayerNameplate
+        var nameplate = new PlayerNameplate();
+        var shape = PlayerConfigService.GetNameplateMark(player);
+        if (shape == NameplateMarkShape.None)
         {
-            CustomizeNameplate = location_type switch
-            {
-                LocationType.Overworld => PlayerConfigService.GetNameplateShowInOverworld(player),
-                LocationType.Content => PlayerConfigService.GetNameplateShowInContent(player),
-                LocationType.HighEndContent => PlayerConfigService.GetNameplateShowInHighEndContent(player),
-                _ => false,
-            },
-        };
-
-        if (!nameplate.CustomizeNameplate)
-        {
-            Plugin.PluginLog.Debug($"CustomizeNameplate is false for {player.Name}");
             return nameplate;
         }
 
-        var isColorEnabled = PlayerConfigService.GetNameplateUseColor(player);
-        ushort color = 0;
-        if (isColorEnabled)
+        var mark = new SeString();
+        var useColor = PlayerConfigService.GetNameplateUseColor(player);
+        if (useColor)
         {
-            color = (ushort)PlayerConfigService.GetNameplateColor(player);
-            nameplate.TitleLeftQuote = new SeString().Append(new UIForegroundPayload(color)).Append("《");
-            nameplate.TitleRightQuote = new SeString().Append("》").Append(UIForegroundPayload.UIForegroundOff);
-            nameplate.NameTextWrap = (new SeString(new UIForegroundPayload(color)), new SeString(UIForegroundPayload.UIForegroundOff));
-            nameplate.FreeCompanyLeftQuote = new SeString().Append(new UIForegroundPayload(color)).Append(" «");
-            nameplate.FreeCompanyRightQuote = new SeString().Append("»").Append(UIForegroundPayload.UIForegroundOff);
+            mark.Append(new UIForegroundPayload((ushort)PlayerConfigService.GetNameplateColor(player)));
         }
 
-        nameplate.NameplateUseColorIfDead = PlayerConfigService.GetNameplateUseColorIfDead(player);
-
-        var nameplateTitleType = PlayerConfigService.GetNameplateTitleType(player);
-
-        var title = nameplateTitleType switch
+        mark.Append(GlyphOf(shape));
+        if (useColor)
         {
-            NameplateTitleType.CustomTitle => PlayerConfigService.GetNameplateCustomTitle(player),
-            NameplateTitleType.CategoryName when player.PrimaryCategoryId != 0 => ServiceContext.CategoryService
-                .GetCategory(player.PrimaryCategoryId)
-                ?.Name ?? string.Empty,
-            _ => string.Empty
-        };
-
-        if (nameplateTitleType != NameplateTitleType.NoChange &&
-            !string.IsNullOrEmpty(title))
-        {
-            nameplate.CustomTitle = title;
-            nameplate.HasCustomTitle = true;
+            mark.Append(UIForegroundPayload.UIForegroundOff);
         }
 
-        if ((!isColorEnabled ||
-             color == 0) &&
-            !nameplate.HasCustomTitle)
+        var placement = PlayerConfigService.GetNameplateMarkPlacement(player);
+        var start = new SeString();
+        var end = new SeString();
+        if (placement != NameplateMarkPlacement.End)
         {
-            nameplate.CustomizeNameplate = false;
+            start.Append(mark).Append(" ");
         }
 
+        if (placement != NameplateMarkPlacement.Start)
+        {
+            end.Append(" ").Append(mark);
+        }
+
+        nameplate.NameTextWrap = (start, end);
         return nameplate;
+    }
+
+    private static string GlyphOf(NameplateMarkShape shape)
+    {
+        switch (shape)
+        {
+            case NameplateMarkShape.Crystal:
+            {
+                return SeIconChar.Hyadelyn.ToIconString();
+            }
+            case NameplateMarkShape.Star:
+            {
+                return SeIconChar.BoxedStar.ToIconString();
+            }
+            case NameplateMarkShape.Link:
+            {
+                return SeIconChar.LinkMarker.ToIconString();
+            }
+            default:
+            {
+                return SeIconChar.Hexagon.ToIconString();
+            }
+        }
     }
 
     #endregion

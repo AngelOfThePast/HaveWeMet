@@ -434,7 +434,6 @@ public class PlayerProcessService
         {
             Plugin.PluginLog.Verbose("Player found, updating existing player.");
             player = this.UpdateExistingPlayer(player, toad_player, is_current, loc);
-            ServiceContext.PlayerAlertService.SendProximityAlert(player);
             if (enc.SaveEncounter)
             {
                 player.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, player);
@@ -573,7 +572,6 @@ public class PlayerProcessService
                 player.WorldId != toad_player.HomeWorld)
             {
                 PlayerChangeService.AddNameWorldHistory(player.Id, player.Name, player.WorldId);
-                ServiceContext.PlayerAlertService.SendPlayerNameWorldChangeAlert(player, player.Name, player.WorldId, toad_player.Name, toad_player.HomeWorld);
             }
 
             var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

@@ -19,7 +19,6 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     public long Updated { get; set; }
 
-    public long LastAlertSent { get; set; }
 
     public long FirstSeen { get; set; }
 

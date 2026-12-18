@@ -17,7 +17,6 @@ public static class NameplateHandler
 
     public static void Start()
     {
-        Plugin.PluginLog.Verbose("Entering NameplateHandler.Start()");
         Plugin.NamePlateGuiHandler.OnNamePlateUpdate += UpdateNameplates;
         ServiceContext.PlayerProcessService.OnCurrentPlayerAdded += player => UpdateNameplate(player.EntityId, player);
         ServiceContext.PlayerProcessService.OnCurrentPlayerRemoved += player => RemoveNameplate(player.EntityId);
@@ -26,21 +25,12 @@ public static class NameplateHandler
 
     public static void UpdateNameplate(uint entity_id, Player player)
     {
-        Plugin.PluginLog.Verbose($"Entering NameplateHandler.UpdateNameplate(): {entity_id}");
-        var currentLocation = Plugin.PlayerLocationManager.GetCurrentLocation();
-        if (currentLocation == null)
-        {
-            Plugin.PluginLog.Verbose("Failed to get current location.");
-            return;
-        }
-
-        var nameplate = PlayerNameplateService.GetPlayerNameplate(player, currentLocation.LocationType);
+        var nameplate = PlayerNameplateService.GetPlayerNameplate(player);
         Nameplates.AddOrUpdate(entity_id, nameplate, (_, _) => nameplate);
     }
 
     public static void RemoveNameplate(uint entity_id)
     {
-        Plugin.PluginLog.Verbose($"Entering NameplateHandler.RemoveNameplate(): {entity_id}");
         Nameplates.TryRemove(entity_id, out _);
     }
 
@@ -53,75 +43,45 @@ public static class NameplateHandler
     {
         Task.Run(() =>
         {
-            Plugin.PluginLog.Debug("Entering NameplateHandler.RefreshNameplates()");
-            var currentLocation = Plugin.PlayerLocationManager.GetCurrentLocation();
-            if (currentLocation == null)
-            {
-                Plugin.PluginLog.Verbose("Failed to get current location.");
-                return;
-            }
-
             foreach (var cachedNameplate in Nameplates)
             {
                 var player = ServiceContext.PlayerDataService.GetPlayer(cachedNameplate.Key);
                 if (player == null)
                 {
-                    Plugin.PluginLog.Verbose($"Failed to get player for {cachedNameplate.Key}.");
                     continue;
                 }
 
-                var nameplate = PlayerNameplateService.GetPlayerNameplate(player, currentLocation.LocationType);
-                Nameplates.AddOrUpdate(cachedNameplate.Key, nameplate, (_, _) => nameplate);
+                UpdateNameplate(cachedNameplate.Key, player);
             }
         });
     }
 
     private static void UpdateNameplates(INamePlateUpdateContext name_plate_update_context, IReadOnlyList<INamePlateUpdateHandler> handlers)
     {
+        if (Plugin.ClientStateHandler.IsPvP)
+        {
+            return;
+        }
+
         foreach (var handler in handlers)
         {
-
-            // only apply to players
-            if (handler is { NamePlateKind: NamePlateKind.PlayerCharacter, PlayerCharacter: not null })
+            if (handler.NamePlateKind != NamePlateKind.PlayerCharacter ||
+                handler.PlayerCharacter == null)
             {
-                // get nameplate from cache
-                var nameplate = Nameplates.GetValueOrDefault(handler.PlayerCharacter.EntityId);
-                if (nameplate is not { CustomizeNameplate: true })
-                {
-                    continue; // if nameplate is not customized, skip
-                }
-
-                // apply title
-                if (nameplate is { HasCustomTitle: true, CustomTitle: not null })
-                {
-                    handler.DisplayTitle = true;
-                    handler.Title = nameplate.CustomTitle;
-                }
-
-                if (handler.PlayerCharacter.IsDead &&
-                    !nameplate.NameplateUseColorIfDead)
-                {
-                    continue; // stop here if dead and not using color
-                }
-
-                // apply color
-                if (!string.IsNullOrEmpty(handler.Title.TextValue))
-                {
-                    handler.TitleParts.LeftQuote = nameplate.TitleLeftQuote;
-                    handler.TitleParts.RightQuote = nameplate.TitleRightQuote;
-                }
-
-                if (!string.IsNullOrEmpty(handler.FreeCompanyTag.TextValue))
-                {
-                    handler.FreeCompanyTagParts.LeftQuote = nameplate.FreeCompanyLeftQuote;
-                    handler.FreeCompanyTagParts.RightQuote = nameplate.FreeCompanyRightQuote;
-                }
-
-                if (nameplate.NameTextWrap is not null)
-                {
-                    handler.NameParts.TextWrap = nameplate.NameTextWrap;
-                }
+                continue;
             }
+
+            if (!Nameplates.TryGetValue(handler.PlayerCharacter.EntityId, out var nameplate))
+            {
+                continue;
+            }
+
+            if (nameplate.NameTextWrap == null)
+            {
+                continue;
+            }
+
+            handler.NameParts.TextWrap = nameplate.NameTextWrap.Value;
         }
     }
 

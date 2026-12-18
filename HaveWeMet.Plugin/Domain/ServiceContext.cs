@@ -28,8 +28,6 @@ public static class ServiceContext
 
     public static PlayerEncounterService PlayerEncounterService { get; set; } = null!;
 
-    public static PlayerAlertService PlayerAlertService { get; set; } = null!;
-
     public static PlayerProcessService PlayerProcessService { get; set; } = null!;
 
     public static FieldOpService FieldOpService { get; set; } = null!;
@@ -67,7 +65,6 @@ public static class ServiceContext
         PlayerCacheService = new PlayerCacheService();
         PlayerDataService = new PlayerDataService();
         PlayerEncounterService = new PlayerEncounterService();
-        PlayerAlertService = new PlayerAlertService();
         PlayerProcessService = new PlayerProcessService();
         FieldOpService = new FieldOpService();
         HuntTrainService = new HuntTrainService();
@@ -88,7 +85,6 @@ public static class ServiceContext
             HuntTrainService.Dispose();
             FateService.Dispose();
             EncounterService.Dispose();
-            PlayerAlertService.Dispose();
         }
         catch (Exception)
         {
