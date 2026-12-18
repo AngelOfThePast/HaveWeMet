@@ -14,10 +14,14 @@ public readonly record struct TrackingSettings(
     IReadOnlyList<int> DefaultGroupIds,
     GroupSource DefaultGroupSource)
 {
+    #region Methods
+
     public TrackingSettings With(DutySettingsLayer? layer, GroupSource layerSource)
     {
         if (layer == null)
+        {
             return this;
+        }
 
         return new TrackingSettings(
             layer.AddPlayers ?? AddPlayers,
@@ -27,6 +31,8 @@ public readonly record struct TrackingSettings(
             layer.DefaultCategoryIds ?? DefaultGroupIds,
             layer.DefaultCategoryIds == null ? DefaultGroupSource : layerSource);
     }
+
+    #endregion
 }
 
 public readonly record struct ClearSettings(
@@ -38,15 +44,22 @@ public readonly record struct ClearSettings(
     uint PlayerColorId,
     IReadOnlyList<TagIconChoice> PlayerIcons)
 {
-    public const uint NoColorId = 0;
+    #region Fields
 
+    public const uint NoColorId = 0;
     public static readonly ClearSettings BuiltIn = new(
         false, [], [], NoColorId, default, NoColorId, new TagIconChoice[PlayerConfig.ListIconSlotCount]);
+
+    #endregion
+
+    #region Methods
 
     public ClearSettings With(DutySettingsLayer? layer)
     {
         if (layer == null)
+        {
             return this;
+        }
 
         return new ClearSettings(
             layer.UseClearSettings ?? Use,
@@ -61,20 +74,32 @@ public readonly record struct ClearSettings(
     private IReadOnlyList<TagIconChoice> MergeIcons(TagIconChoice?[]? ownIcons)
     {
         if (ownIcons == null)
+        {
             return PlayerIcons;
+        }
 
         return PlayerIcons.Select((icon, slot) => slot < ownIcons.Length ? ownIcons[slot] ?? icon : icon).ToArray();
     }
+
+    #endregion
 }
 
 public static class DutySettings
 {
+    #region Properties
+
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
+
+    #endregion
+
+    #region Methods
 
     public static TrackingSettings For(LocationData location)
     {
         if (!location.LocationType.IsDuty())
+        {
             return FromLocation(Config.Overworld, LocationType.Overworld);
+        }
 
         var settings = ForDuty(location.TerritoryId);
         var showClears = DutyCategories.HasClears(location.TerritoryId) && (IsHighEnd(location.TerritoryId) || settings.ShowClears);
@@ -87,9 +112,14 @@ public static class DutySettings
     public static bool ShowsDeaths(uint territoryId)
     {
         if (DutyCategories.IsFieldOpVisit(territoryId))
+        {
             return Config.FieldOps.ShowDeaths;
+        }
+
         if (DutyCategories.Of(territoryId) == DutyCategory.PvP)
+        {
             return PvpSettings.ForTerritory(territoryId).ShowKda;
+        }
 
         return DutyCategories.HasDeaths(DutyCategories.Of(territoryId))
             && Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType.IsDuty() && For(location).ShowDeaths;
@@ -145,38 +175,72 @@ public static class DutySettings
             PruneLayer(layer, inheritedFor(key));
             PruneClears(layer, inheritedClearsFor(key));
             if (layer.IsEmpty)
+            {
                 layers.Remove(key);
+            }
         }
     }
 
     private static void PruneLayer(DutySettingsLayer layer, TrackingSettings inherited)
     {
         if (layer.AddPlayers == inherited.AddPlayers)
+        {
             layer.AddPlayers = null;
+        }
+
         if (layer.AddEncounters == inherited.AddEncounters)
+        {
             layer.AddEncounters = null;
+        }
+
         if (layer.ShowClears == inherited.ShowClears)
+        {
             layer.ShowClears = null;
+        }
+
         if (layer.ShowDeaths == inherited.ShowDeaths)
+        {
             layer.ShowDeaths = null;
+        }
+
         if (layer.DefaultCategoryIds != null && SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
+        {
             layer.DefaultCategoryIds = null;
+        }
     }
 
     private static void PruneClears(DutySettingsLayer layer, ClearSettings inherited)
     {
         if (layer.UseClearSettings == inherited.Use)
+        {
             layer.UseClearSettings = null;
+        }
+
         if (layer.ClearedCategoryIds != null && SameGroups(layer.ClearedCategoryIds, inherited.GroupIds))
+        {
             layer.ClearedCategoryIds = null;
+        }
+
         if (layer.ClearedTagIds != null && SameGroups(layer.ClearedTagIds, inherited.TagIds))
+        {
             layer.ClearedTagIds = null;
+        }
+
         if (layer.ClearedDutyColorId == inherited.DutyColorId)
+        {
             layer.ClearedDutyColorId = null;
+        }
+
         if (layer.ClearedDutyIcon == inherited.DutyIcon)
+        {
             layer.ClearedDutyIcon = null;
+        }
+
         if (layer.ClearedPlayerColorId == inherited.PlayerColorId)
+        {
             layer.ClearedPlayerColorId = null;
+        }
+
         PruneIcons(layer, inherited.PlayerIcons);
     }
 
@@ -184,16 +248,22 @@ public static class DutySettings
     {
         var icons = layer.ClearedPlayerIcons;
         if (icons == null)
+        {
             return;
+        }
 
         for (var slot = 0; slot < icons.Length && slot < inherited.Count; slot++)
         {
             if (icons[slot] == inherited[slot])
+            {
                 icons[slot] = null;
+            }
         }
 
         if (icons.All(icon => icon == null))
+        {
             layer.ClearedPlayerIcons = null;
+        }
     }
 
     private static bool SameGroups(IEnumerable<int> first, IEnumerable<int> second) =>
@@ -201,4 +271,6 @@ public static class DutySettings
 
     private static TrackingSettings FromLocation(TrackingLocationConfig config, LocationType locationType) =>
         new(config.AddPlayers, config.AddEncounters, config.ShowClears, config.ShowDeaths, config.DefaultCategoryIds, GroupSource.LocationDefault(locationType));
+
+    #endregion
 }

@@ -12,12 +12,17 @@ namespace HaveWeMet.Handler;
 
 public static class EventDispatcher
 {
+    #region Fields
+
     private static readonly Channel<Action> EventChannel = Channel.CreateBounded<Action>(new BoundedChannelOptions(100)
     {
         FullMode = BoundedChannelFullMode.Wait,
     });
-
     private static readonly CancellationTokenSource Cts = new();
+
+    #endregion
+
+    #region Methods
 
     public static void Start()
     {
@@ -63,7 +68,9 @@ public static class EventDispatcher
     {
         Plugin.PluginLog.Verbose("Entering EventDispatcher.ProcessChannelAsync()");
         await foreach (var action in reader.ReadAllAsync(token))
+        {
             action();
+        }
     }
 
     private static void OnStartLocation(LocationData location) =>
@@ -137,4 +144,6 @@ public static class EventDispatcher
             Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnFreeCompanyReceived(): {currentPage}/{pageCount}: {members.Count}");
             Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.FreeCompany, members, 0, currentPage, pageCount));
         });
+
+    #endregion
 }

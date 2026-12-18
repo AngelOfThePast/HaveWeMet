@@ -15,12 +15,13 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class TagComponent : ConfigViewComponent
 {
+    #region Fields
+
     private const int MaxNameLength = 20;
     private const string AddTagTooltip = "Add tag";
     private const string EmptyListText = "None";
     private const float SectionSpacing = 2f;
     private const float RowPadding = 4f;
-
     private const string DefaultTabLabel = "Default";
     private const string CustomTabLabel = "Custom";
     private const string HiddenTabLabel = "Hidden";
@@ -41,11 +42,6 @@ public class TagComponent : ConfigViewComponent
     private const string FieldOpRaidsName = "Raids";
     private const string CriticalEngagementsName = "Critical Engagements";
     private const string NotoriousMonstersName = "Notorious Monsters";
-
-    private readonly record struct TagSubtype(uint Order, string Name);
-
-    private readonly record struct TagSection(Func<Tag, bool> Includes, string Heading, string Caption, Func<Tag, TagSubtype>? SubtypeOf = null);
-
     private static readonly TagSection CustomSection = new(tag => tag.Type == TagType.Custom, "Your Tags", "Tags you made and add to players yourself.");
     private static readonly TagSection JobSection = new(tag => tag.Type is TagType.Job or TagType.PhantomJob, "Jobs", "Added when you see a player on a job or phantom job.", JobSubtype);
     private static readonly TagSection DutySection = new(tag => tag.Type == TagType.Duty && !IsFieldOpDuty(tag), "Duties", "Added when you are in a duty with a player.", DutySubtype);
@@ -55,13 +51,44 @@ public class TagComponent : ConfigViewComponent
     private static readonly TagSection MedalSection = new(tag => tag.Type == TagType.Marker && PvpMarkers.IsMedal(tag.GameId), "Medals", "Given to players in PvP matches for their results, like most kills on their team.");
     private static readonly TagSection[] DefaultSections = [JobSection, DutySection, FieldOpSection, AreaSection, MarkerSection, MedalSection];
     private static readonly TagSection[] AllSections = [CustomSection, JobSection, DutySection, FieldOpSection, AreaSection, MarkerSection, MedalSection];
+    private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, string.Empty, MaxNameLength);
+    private readonly PillTabs Tabs = new("TagTabs");
+    private readonly ClickableRows TagRows = new();
+    private readonly TagEditPanel EditPanel;
+    private int ShownTabIndex;
+    private string SearchText = string.Empty;
+    private int TypeFilterIndex;
+    private int SubtypeFilterIndex;
+
+    #endregion
+
+    #region Properties
+
+    private TagSection? ChosenSection => TypeFilterIndex == 0 ? null : DefaultSections[TypeFilterIndex - 1];
+
+    private bool IsSearching => SearchText.Trim().Length > 0;
+
+    #endregion
+
+    #region Constructors
+
+    public TagComponent()
+    {
+        EditPanel = new TagEditPanel(NotifyConfigChanged);
+    }
+
+    #endregion
+
+    #region Methods
 
     private static bool IsFieldOpDuty(Tag tag) => tag.Type == TagType.Duty && DutyCategories.IsFieldOp(tag.GameId);
 
     private static TagSubtype JobSubtype(Tag tag)
     {
         if (tag.Type == TagType.PhantomJob)
+        {
             return new TagSubtype((uint)JobRoleData.DisplayOrder.Length + 2, PhantomJobsName);
+        }
 
         return JobRoleData.RoleOf(tag.GameId) is { } role
             ? new TagSubtype((uint)Array.IndexOf(JobRoleData.DisplayOrder, role), JobRoleData.NameOf(role))
@@ -93,20 +120,6 @@ public class TagComponent : ConfigViewComponent
         _ => new TagSubtype(3, NotoriousMonstersName),
     };
 
-    private readonly NewItemInput NewTagInput = new("AddTagInput", Language.NewTagHint, AddTagTooltip, string.Empty, MaxNameLength);
-    private readonly PillTabs Tabs = new("TagTabs");
-    private readonly ClickableRows TagRows = new();
-    private readonly TagEditPanel EditPanel;
-    private int ShownTabIndex;
-    private string SearchText = string.Empty;
-    private int TypeFilterIndex;
-    private int SubtypeFilterIndex;
-
-    public TagComponent()
-    {
-        EditPanel = new TagEditPanel(NotifyConfigChanged);
-    }
-
     public override void Draw()
     {
         ClearSelectionOnTabChange();
@@ -121,7 +134,9 @@ public class TagComponent : ConfigViewComponent
     private void ClearSelectionOnTabChange()
     {
         if (Tabs.CurrentIndex == ShownTabIndex)
+        {
             return;
+        }
 
         ShownTabIndex = Tabs.CurrentIndex;
         EditPanel.Select(0);
@@ -133,16 +148,18 @@ public class TagComponent : ConfigViewComponent
     {
         ImGui.SameLine();
         if (Helper.Combo("TagTypeFilter", ref TypeFilterIndex, DefaultSections.Select(section => section.Heading).Prepend(AllTypesLabel), TypeFilterWidth, false, false))
+        {
             SubtypeFilterIndex = 0;
+        }
 
         if (ChosenSection is not { SubtypeOf: not null } section)
+        {
             return;
+        }
 
         ImGui.SameLine();
         Helper.Combo("TagSubtypeFilter", ref SubtypeFilterIndex, SubtypesOf(section).Select(subtype => subtype.Name).Prepend(AllSubtypesLabel), SubtypeFilterWidth, false, false);
     }
-
-    private TagSection? ChosenSection => TypeFilterIndex == 0 ? null : DefaultSections[TypeFilterIndex - 1];
 
     private static List<TagSubtype> SubtypesOf(TagSection section) => ServiceContext.TagService.GetAllTags()
         .Where(tag => !tag.IsHidden && section.Includes(tag))
@@ -155,11 +172,15 @@ public class TagComponent : ConfigViewComponent
     private IEnumerable<TagSection> FilteredDefaultSections()
     {
         if (ChosenSection is not { } section)
+        {
             return DefaultSections;
+        }
 
         var subtypes = section.SubtypeOf == null ? [] : SubtypesOf(section);
         if (SubtypeFilterIndex == 0 || SubtypeFilterIndex > subtypes.Count)
+        {
             return [section];
+        }
 
         var subtype = subtypes[SubtypeFilterIndex - 1];
         return [section with { Includes = tag => section.Includes(tag) && section.SubtypeOf!(tag) == subtype, Heading = subtype.Name }];
@@ -175,7 +196,9 @@ public class TagComponent : ConfigViewComponent
     private void DrawHiddenList()
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+        {
             Helper.TextWrapped(HiddenCaption);
+        }
 
         ImGuiHelpers.ScaledDummy(SectionSpacing);
         DrawTagList(AllSections, true);
@@ -198,14 +221,18 @@ public class TagComponent : ConfigViewComponent
         using (var column = ImRaii.Child("TagsColumn", new Vector2(ColumnWidth(), 0f), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
         {
             if (column.Success)
+            {
                 drawTagList();
+            }
         }
 
         ImGui.SameLine();
         using (var editColumn = ImRaii.Child("TagEditColumn", Vector2.Zero, false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
         {
             if (editColumn.Success)
+            {
                 EditPanel.Draw();
+            }
         }
     }
 
@@ -214,17 +241,19 @@ public class TagComponent : ConfigViewComponent
         var rightColumnX = ImGui.GetCursorScreenPos().X + ColumnWidth() + ImGui.GetStyle().ItemSpacing.X;
         var name = NewTagInput.Draw(rightColumnX);
         if (name == null)
+        {
             return;
+        }
 
         ServiceContext.TagService.CreateTag(name);
         var created = ServiceContext.TagService.GetTagByName(name);
         if (created != null)
+        {
             EditPanel.Select(created.Id);
+        }
 
         NotifyConfigChanged();
     }
-
-    private bool IsSearching => SearchText.Trim().Length > 0;
 
     private bool MatchesSearch(Tag tag)
     {
@@ -237,7 +266,9 @@ public class TagComponent : ConfigViewComponent
     private void DrawTagList(IEnumerable<TagSection> sections, bool showHiddenTags)
     {
         if (DrawSections(sections, showHiddenTags))
+        {
             return;
+        }
 
         ImGui.TextDisabled(IsSearching ? NoMatchText : NothingHiddenText);
     }
@@ -254,7 +285,9 @@ public class TagComponent : ConfigViewComponent
         {
             var tags = shownTags.Where(section.Includes).ToList();
             if ((showHiddenTags || IsSearching) && tags.Count == 0)
+            {
                 continue;
+            }
 
             DrawTagSection(section.Heading, section.Caption, tags);
             anyDrawn = true;
@@ -267,14 +300,20 @@ public class TagComponent : ConfigViewComponent
     {
         ImGui.TextUnformatted(heading);
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+        {
             Helper.TextWrapped(caption);
+        }
 
         Gw.BeginCard(0f, null);
         if (tags.Count == 0)
+        {
             ImGui.TextDisabled(EmptyListText);
+        }
 
         for (var i = 0; i < tags.Count; i++)
+        {
             DrawTagRow(tags[i], i == 0);
+        }
 
         Gw.EndCard();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
@@ -289,11 +328,15 @@ public class TagComponent : ConfigViewComponent
         var rowHeight = Pill.Height + (padding * 2f);
 
         if (!isFirst)
+        {
             DrawRowDivider(rowMin, rowWidth);
+        }
 
         ImGui.Dummy(new Vector2(rowWidth, rowHeight));
         if (TagRows.Draw(tag.Id, rowMin, rowWidth, false, tag.Id == EditPanel.SelectedTagId))
+        {
             EditPanel.Select(tag.Id);
+        }
 
         DrawTagPill(tag, rowMin + new Vector2(padding, padding));
         DrawPlayerCount(tag.Id, rowMin, rowWidth, rowHeight, padding);
@@ -320,4 +363,14 @@ public class TagComponent : ConfigViewComponent
         var position = new Vector2(rowMin.X + rowWidth - padding - size.X, rowMin.Y + ((rowHeight - size.Y) / 2f));
         ImGui.GetWindowDrawList().AddText(position, ImGui.GetColorU32(ImGuiCol.TextDisabled), text);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct TagSubtype(uint Order, string Name);
+
+    private readonly record struct TagSection(Func<Tag, bool> Includes, string Heading, string Caption, Func<Tag, TagSubtype>? SubtypeOf = null);
+
+    #endregion
 }

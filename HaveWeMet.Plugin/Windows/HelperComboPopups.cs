@@ -12,14 +12,17 @@ namespace HaveWeMet.Windows;
 
 public static partial class Helper
 {
+    #region Fields
+
     private const int MaxVisibleComboRows = 6;
     private const string IconComboPopupId = "##IconComboPopup";
     private const float FieldIconInset = 8f;
     private const float OptionIconShare = 0.8f;
-
     private static float MeasuredComboRowHeight;
 
-    public readonly record struct IconOption(int Id, string Name, TagIconChoice Icon);
+    #endregion
+
+    #region Methods
 
     public static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selectedId) =>
         IconCombo(id, options, ref selectedId, ImGui.GetContentRegionAvail().X);
@@ -31,7 +34,9 @@ public static partial class Helper
 
         ImGui.PushID(id);
         if (GlassControls.Button($"{selected.Name}##IconComboField", fieldWidth / ImGuiHelpers.GlobalScale))
+        {
             ImGui.OpenPopup(IconComboPopupId);
+        }
 
         var fieldMin = ImGui.GetItemRectMin();
         var fieldMax = ImGui.GetItemRectMax();
@@ -42,7 +47,9 @@ public static partial class Helper
         ImGui.PopID();
 
         if (chosen is not { } chosenId)
+        {
             return false;
+        }
 
         selectedId = chosenId;
         return true;
@@ -51,7 +58,9 @@ public static partial class Helper
     private static void DrawFieldIcon(TagIconChoice icon, Vector2 fieldMin, Vector2 fieldMax)
     {
         if (!TagIcon.Has(icon.Type))
+        {
             return;
+        }
 
         var size = ImGui.GetFrameHeight() * OptionIconShare;
         var top = (fieldMin.Y + fieldMax.Y - size) / 2f;
@@ -62,7 +71,9 @@ public static partial class Helper
     {
         using var popup = BeginCardPopup(IconComboPopupId);
         if (!popup.Success)
+        {
             return null;
+        }
 
         int? chosen = null;
         using (BeginComboRows(options.Count))
@@ -71,14 +82,18 @@ public static partial class Helper
             {
                 var rowTop = ImGui.GetCursorPosY();
                 if (DrawIconOption(option, option.Id == selectedId))
+                {
                     chosen = option.Id;
+                }
 
                 MeasuredComboRowHeight = ImGui.GetCursorPosY() - rowTop;
             }
         }
 
         if (chosen != null)
+        {
             ImGui.CloseCurrentPopup();
+        }
 
         return chosen;
     }
@@ -119,4 +134,12 @@ public static partial class Helper
         var height = Math.Min(rowCount, MaxVisibleComboRows) * rowHeight;
         return ImRaii.Child("##ComboRows", new Vector2(0, height), false);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public readonly record struct IconOption(int Id, string Name, TagIconChoice Icon);
+
+    #endregion
 }

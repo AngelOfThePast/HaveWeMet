@@ -4,6 +4,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerEncounterDTO : DTO
 {
+    #region Properties
+
     public int player_id { get; set; }
 
     public int encounter_id { get; set; }
@@ -43,7 +45,12 @@ public class PlayerEncounterDTO : DTO
     public int? misc_int_10 { get; set; }
 
     public int in_party { get; set; }
+
     public float? x { get; set; }
+
     public float? z { get; set; }
+
     public int? map_id { get; set; }
+
+    #endregion
 }

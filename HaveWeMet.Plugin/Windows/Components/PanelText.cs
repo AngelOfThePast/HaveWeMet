@@ -8,9 +8,15 @@ namespace HaveWeMet.Windows.Components;
 
 public static class PanelText
 {
+    #region Fields
+
     private const float SectionSpacing = 2.8f;
     private const float LabelValueOffset = 145f;
     private const float LargeRowShare = 1.2f;
+
+    #endregion
+
+    #region Methods
 
     public static void SectionBreak() => ImGuiHelpers.ScaledDummy(SectionSpacing);
 
@@ -66,10 +72,14 @@ public static class PanelText
         var isHovered = ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max);
         Gw.TooltipFor(isHovered, tooltip);
         if (!isHovered)
+        {
             return false;
+        }
 
         ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         ImGui.GetWindowDrawList().AddLine(new Vector2(min.X, max.Y), max, ImGui.GetColorU32(ImGuiCol.Text));
         return ImGui.IsMouseClicked(ImGuiMouseButton.Left);
     }
+
+    #endregion
 }

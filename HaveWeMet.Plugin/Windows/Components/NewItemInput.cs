@@ -8,10 +8,15 @@ namespace HaveWeMet.Windows.Components;
 
 public class NewItemInput(string id, string placeholder, string addTooltip, string hint, int maxLength)
 {
+    #region Fields
+
     public const float FieldWidth = 240f;
     private const float DefaultHintGap = 32f;
-
     private string Text = string.Empty;
+
+    #endregion
+
+    #region Methods
 
     public string? Draw(float? hintX = null)
     {
@@ -26,7 +31,9 @@ public class NewItemInput(string id, string placeholder, string addTooltip, stri
         var clicked = GlassControls.IconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, addTooltip);
         DrawHint(hintX ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale), fieldTop, fieldHeight);
         if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(Text))
+        {
             return null;
+        }
 
         var name = Text.Trim();
         Text = string.Empty;
@@ -38,4 +45,6 @@ public class NewItemInput(string id, string placeholder, string addTooltip, stri
         var hintY = fieldTop + ((fieldHeight - ImGui.GetTextLineHeight()) / 2f);
         ImGui.GetWindowDrawList().AddText(new Vector2(hintX, hintY), ImGui.GetColorU32(ImGuiCol.TextDisabled), hint);
     }
+
+    #endregion
 }

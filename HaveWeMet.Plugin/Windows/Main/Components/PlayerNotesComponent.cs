@@ -19,6 +19,8 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerNotesComponent : ViewComponent
 {
+    #region Fields
+
     private const string NotesTabLabel = "Notes";
     private const string NotesHint = "Personal notes about this player";
     private const int MinNotesLines = 4;
@@ -34,7 +36,6 @@ public class PlayerNotesComponent : ViewComponent
     private const string TagsHelp = "Tags are quick ways to recognize a player. Job and duty tags are added for you as you meet them; your own tags are added here.";
     private const string AddTagsLabel = "Add Tags";
     private const string PlayerTagsHelp = "The tags you added to this player yourself.";
-
     private const string CustomTagsHeading = "Added by you";
     private const string JobTagsHeading = "Jobs";
     private const string SectionHeadingFormat = "{0} ({1})";
@@ -51,7 +52,6 @@ public class PlayerNotesComponent : ViewComponent
     private const string UnhideTagLabel = "Unhide";
     private const string DeleteTagLabel = "Delete";
     private const float HelpSpacing = 4f;
-
     private readonly IMainPresenter Presenter;
     private readonly PillTabs Tabs = new("PlayerNotesTabs");
     private readonly PillTabs TagTabs = new("PlayerTagTabs");
@@ -59,20 +59,32 @@ public class PlayerNotesComponent : ViewComponent
     private int MenuTagId;
     private bool MenuOpenRequested;
 
+    #endregion
+
+    #region Constructors
+
     public PlayerNotesComponent(IMainPresenter presenter)
     {
         Presenter = presenter;
     }
 
+    #endregion
+
+    #region Methods
+
     public override void Draw()
     {
         var player = Presenter.GetSelectedPlayer();
         if (player == null)
+        {
             return;
+        }
 
         using var child = ImRaii.Child("###PlayerSummaryNotes", new Vector2(-1, 0), false);
         if (!child.Success)
+        {
             return;
+        }
 
         if (player.IsYourCharacter)
         {
@@ -104,7 +116,9 @@ public class PlayerNotesComponent : ViewComponent
     private static void DrawCategoriesTab(PlayerView player)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+        {
             Helper.TextWrapped(GroupsHelp);
+        }
 
         DrawPlayerGroupsCombo(player);
         DrawGroupPillSection(PlayerAddedHeading, player, player.GroupPills.Where(pill => pill.IsPlayerAdded).ToList());
@@ -121,23 +135,33 @@ public class PlayerNotesComponent : ViewComponent
 
         bool changed;
         using (ImRaii.Disabled(groupOptions.Count == 0))
+        {
             changed = Helper.CheckCombo(PlayerGroupsLabel, groupOptions, playerAddedIds, PlayerGroupsHelp);
+        }
 
         if (!changed)
+        {
             return;
+        }
 
         foreach (var addedId in playerAddedIds.Except(previousIds))
+        {
             AddPlayerGroup(player, addedId);
+        }
 
         foreach (var removedId in previousIds.Except(playerAddedIds))
+        {
             RemovePlayerGroup(player, removedId);
+        }
     }
 
     private static void AddPlayerGroup(PlayerView player, int categoryId)
     {
         var category = ServiceContext.CategoryService.GetCategoryById(categoryId);
         if (category == null)
+        {
             return;
+        }
 
         PlayerCategoryService.AssignCategoryToPlayer(player.Id, categoryId, GroupSource.Manual);
         player.MarkGroupPlayerAdded(category);
@@ -152,14 +176,18 @@ public class PlayerNotesComponent : ViewComponent
     private static void DrawGroupPillSection(string heading, PlayerView player, IReadOnlyList<GroupPillView> pills)
     {
         if (pills.Count == 0)
+        {
             return;
+        }
 
         ImGuiHelpers.ScaledDummy(HelpSpacing);
         ImGui.TextDisabled(heading);
         for (var i = 0; i < pills.Count; i++)
         {
             if (i > 0)
+            {
                 PlaceNextPill(PillWidth(pills[i]));
+            }
 
             DrawGroupPill(player, pills[i]);
         }
@@ -169,7 +197,9 @@ public class PlayerNotesComponent : ViewComponent
     {
         ImGui.SameLine();
         if (ImGui.GetContentRegionAvail().X < pillWidth)
+        {
             ImGui.NewLine();
+        }
     }
 
     private static float PillWidth(GroupPillView pill) => Pill.Width(pill.Category.Name, PillActionFor(pill).HasValue);
@@ -177,7 +207,9 @@ public class PlayerNotesComponent : ViewComponent
     private static PillAction? PillActionFor(GroupPillView pill)
     {
         if (pill.IsPlayerAdded)
+        {
             return RemoveGroupAction;
+        }
 
         return pill.CanBecomePlayerAdded ? MakePlayerAddedAction : null;
     }
@@ -187,18 +219,26 @@ public class PlayerNotesComponent : ViewComponent
         var style = PillStyle.FromUiColor(PlayerConfigService.GetCategoryColor(pill.Category));
         var actionClicked = Pill.Draw($"##GroupPill{pill.Category.Id}", pill.Category.Name, style, PillActionFor(pill), pill.InheritedSourceText);
         if (!actionClicked)
+        {
             return;
+        }
 
         if (pill.IsPlayerAdded)
+        {
             RemovePlayerGroup(player, pill.Category.Id);
+        }
         else
+        {
             AddPlayerGroup(player, pill.Category.Id);
+        }
     }
 
     private void DrawTagsTab(PlayerView player)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+        {
             Helper.TextWrapped(TagsHelp);
+        }
 
         TagTabs.Draw(
         [
@@ -226,7 +266,9 @@ public class PlayerNotesComponent : ViewComponent
         anyDrawn |= DrawTagPillSection(JobTagsHeading, byType[TagType.Job].ToList());
         anyDrawn |= DrawDutyTagSections(byType[TagType.Duty]);
         if (anyDrawn)
+        {
             return;
+        }
 
         ImGuiHelpers.ScaledDummy(HelpSpacing);
         ImGui.TextDisabled(TagSearchText.Trim().Length > 0 ? NoMatchingTagsText : NoTagsText);
@@ -240,7 +282,9 @@ public class PlayerNotesComponent : ViewComponent
 
         var anyDrawn = false;
         foreach (var group in byDutyType)
+        {
             anyDrawn |= DrawTagPillSection(group.Key.Name, group.ToList());
+        }
 
         return anyDrawn;
     }
@@ -248,17 +292,23 @@ public class PlayerNotesComponent : ViewComponent
     private bool DrawTagPillSection(string heading, IReadOnlyList<Tag> tags)
     {
         if (tags.Count == 0)
+        {
             return false;
+        }
 
         ImGuiHelpers.ScaledDummy(HelpSpacing);
         ImGui.TextDisabled(string.Format(SectionHeadingFormat, heading, tags.Count));
         for (var i = 0; i < tags.Count; i++)
         {
             if (i > 0)
+            {
                 PlaceNextPill(TagPill.Width(tags[i]));
+            }
 
             if (!TagPill.DrawClickable($"##TagPill{tags[i].Id}", tags[i]))
+            {
                 continue;
+            }
 
             MenuTagId = tags[i].Id;
             MenuOpenRequested = true;
@@ -278,7 +328,9 @@ public class PlayerNotesComponent : ViewComponent
         ImGui.SetNextWindowSize(new Vector2(TagMenuWidth * ImGuiHelpers.GlobalScale, 0f));
         using var popup = Helper.BeginCardPopup(TagMenuPopupId);
         if (!popup.Success)
+        {
             return;
+        }
 
         var tag = ServiceContext.TagService.GetTagById(MenuTagId);
         if (tag == null)
@@ -289,19 +341,27 @@ public class PlayerNotesComponent : ViewComponent
 
         var isHidden = PlayerTagService.IsHidden(tag, player.TagVisibilities);
         if (Helper.CardMenuItem(isHidden ? UnhideTagLabel : HideTagLabel, isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
+        {
             ToggleTagHidden(player, tag);
+        }
 
         if (!tag.IsDefault && Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
+        {
             RemovePlayerTag(player, tag.Id);
+        }
     }
 
     private static void ToggleTagHidden(PlayerView player, Tag tag)
     {
         var visibility = PlayerTagService.ToggleHidden(player.Id, tag, player.TagVisibilities);
         if (visibility == TagVisibility.Inherit)
+        {
             player.TagVisibilities.Remove(tag.Id);
+        }
         else
+        {
             player.TagVisibilities[tag.Id] = visibility;
+        }
     }
 
     private IEnumerable<Tag> ShownTags(PlayerView player, bool hidden) =>
@@ -333,23 +393,33 @@ public class PlayerNotesComponent : ViewComponent
 
         bool changed;
         using (ImRaii.Disabled(tagOptions.Count == 0))
+        {
             changed = Helper.CheckCombo(AddTagsLabel, tagOptions, assignedIds, PlayerTagsHelp);
+        }
 
         if (!changed)
+        {
             return;
+        }
 
         foreach (var addedId in assignedIds.Except(previousIds))
+        {
             AddPlayerTag(player, addedId);
+        }
 
         foreach (var removedId in previousIds.Except(assignedIds))
+        {
             RemovePlayerTag(player, removedId);
+        }
     }
 
     private static void AddPlayerTag(PlayerView player, int tagId)
     {
         var tag = ServiceContext.TagService.GetTagById(tagId);
         if (tag == null || player.AssignedTags.Any(assigned => assigned.Id == tagId))
+        {
             return;
+        }
 
         PlayerTagService.AssignTag(player.Id, tagId);
         player.AssignedTags.Add(tag);
@@ -360,10 +430,14 @@ public class PlayerNotesComponent : ViewComponent
     {
         var tag = player.AssignedTags.FirstOrDefault(assigned => assigned.Id == tagId);
         if (tag == null)
+        {
             return;
+        }
 
         PlayerTagService.UnassignTagFromPlayer(player.Id, tagId);
         player.AssignedTags.Remove(tag);
         player.UnassignedTags.Add(tag);
     }
+
+    #endregion
 }

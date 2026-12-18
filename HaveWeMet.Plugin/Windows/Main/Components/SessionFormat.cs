@@ -7,7 +7,13 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public static class SessionFormat
 {
+    #region Fields
+
     private const string CurrentSessionLabel = "Current Session";
+
+    #endregion
+
+    #region Methods
 
     public static bool IsCurrent(LoginSession session) => SessionClock.Active == session.Started;
 
@@ -19,4 +25,6 @@ public static class SessionFormat
 
     public static string Clock(long unixMs) =>
         DateTimeOffset.FromUnixTimeMilliseconds(unixMs).ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
+
+    #endregion
 }

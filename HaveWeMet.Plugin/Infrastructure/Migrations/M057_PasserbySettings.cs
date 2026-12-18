@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270128120000)]
 public class M057_PasserbySettings : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Execute.Sql("UPDATE configs SET value = '2' WHERE key = 'OverworldEncounters' AND value = '3'");
@@ -16,4 +18,6 @@ public class M057_PasserbySettings : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

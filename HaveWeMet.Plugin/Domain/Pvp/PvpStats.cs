@@ -10,8 +10,9 @@ namespace HaveWeMet.Domain;
 
 public static class PvpStats
 {
-    public const int NoWinner = 0;
+    #region Fields
 
+    public const int NoWinner = 0;
     private const string OccupationsName = "Occupations";
     private const string CrystalTimeName = "Time on Crystal";
     private const string CeruleumName = "Ceruleum";
@@ -25,7 +26,6 @@ public static class PvpStats
     private const int FirstTeam = 1;
     private const int FrontlineTeams = 3;
     private const int TwoTeams = 2;
-
     private static readonly Dictionary<uint, string> ObjectiveNames = new()
     {
         [OldBorderlandRuins] = OccupationsName,
@@ -33,8 +33,11 @@ public static class PvpStats
         [SealRock] = OccupationsName,
         [WorqorChirteh] = ClaimTimeName,
     };
-
     private static readonly HashSet<uint> TimedObjectiveTerritories = [WorqorChirteh];
+
+    #endregion
+
+    #region Methods
 
     public static bool IsPvpMatch(this Encounter encounter) => DutyCategories.Of(encounter.TerritoryTypeId) == DutyCategory.PvP;
 
@@ -97,7 +100,9 @@ public static class PvpStats
         encounter.IsRanked = encounter.IsRanked || PvpTiers.ShowedRanks(encounter.Id);
         EncounterService.UpdateEncounter(encounter);
         if (yourRow != null)
+        {
             PlayerEncounterService.AddYourCharacter(encounter, yourRow.JobId, Plugin.ObjectCollection.LocalPlayer?.Level ?? 0);
+        }
 
         var markers = PvpMarkers.For(result.Rows);
         foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
@@ -117,7 +122,9 @@ public static class PvpStats
     private static int?[] TierValues(Encounter encounter, PvpResultRow row, PlayerEncounter playerEncounter)
     {
         if (!encounter.IsRanked)
+        {
             return [null, null];
+        }
 
         return PvpTiers.For(encounter.Id, row) is { } tier ? [tier.Tier, tier.Rank] : [playerEncounter.MiscInt9, playerEncounter.MiscInt10];
     }
@@ -125,7 +132,9 @@ public static class PvpStats
     public static void SaveRanks(Encounter encounter)
     {
         if (!PvpTiers.ShowedRanks(encounter.Id))
+        {
             return;
+        }
 
         if (!encounter.IsRanked)
         {
@@ -136,14 +145,18 @@ public static class PvpStats
         foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
         {
             if (ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId) is { } player)
+            {
                 SaveTier(encounter, player, playerEncounter.Id);
+            }
         }
     }
 
     public static void SaveTier(Encounter encounter, Player player, int playerEncounterId)
     {
         if (encounter.IsRanked && PvpTiers.For(encounter.Id, player.Name, player.WorldId) is { } tier)
+        {
             RepositoryContext.PlayerEncounterRepository.SetTier(playerEncounterId, tier.Tier, tier.Rank);
+        }
     }
 
     public static PvpTier? Tier(PlayerEncounter playerEncounter) =>
@@ -161,15 +174,19 @@ public static class PvpStats
     public static PvpPlacing? Placing(Encounter encounter, int team)
     {
         if (WinningTeam(encounter) == null || PvpModes.Of(encounter.TerritoryTypeId) is not { } mode)
+        {
             return null;
+        }
 
         if (mode == PvpMode.RivalWings)
+        {
             return WinningTeam(encounter) switch
             {
                 NoWinner => PvpPlacing.Draw,
                 var winner when winner == team => PvpPlacing.First,
                 _ => PvpPlacing.Second,
             };
+        }
 
         var teams = Enumerable.Range(FirstTeam, TeamCount(mode)).ToList();
         var score = TeamScore(encounter, team) ?? 0;
@@ -199,4 +216,6 @@ public static class PvpStats
 
     private static bool IsRowOf(PvpResultRow row, string name, uint worldId) =>
         row.WorldId == worldId && row.Name.Equals(name, StringComparison.OrdinalIgnoreCase);
+
+    #endregion
 }

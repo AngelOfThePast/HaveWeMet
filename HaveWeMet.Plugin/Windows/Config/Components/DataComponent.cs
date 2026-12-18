@@ -21,6 +21,8 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class DataComponent : ConfigViewComponent
 {
+    #region Fields
+
     private int SelectedActionIndex;
     private int ItemsToDeleteCount;
     private int TotalItemsCount;
@@ -51,7 +53,17 @@ public class DataComponent : ConfigViewComponent
     private readonly PillTabs Tabs = new("DataTabs");
     private const int DeleteTabIndex = 0;
 
+    #endregion
+
+    #region Properties
+
     public Action? DrawBackupsTab { get; set; }
+
+    private DataActionType SelectedAction => (DataActionType)SelectedActionIndex;
+
+    #endregion
+
+    #region Methods
 
     public void ShowDeleteRecords(DataActionType action)
     {
@@ -90,31 +102,38 @@ public class DataComponent : ConfigViewComponent
         DrawRun();
     }
 
-
     private void DrawSqlExecutor()
     {
         ImGuiHelpers.ScaledDummy(1f);
 
         var query = SqlQuery;
         if (ImGui.InputTextMultiline("###SQLInput", ref query, 1000, ImGuiHelpers.ScaledVector2(-1, 90), ImGuiInputTextFlags.None))
+        {
             SqlQuery = query;
+        }
 
         ImGuiHelpers.ScaledDummy(1f);
 
         using (var child = ImRaii.Child("##SQLResultChild", ImGuiHelpers.ScaledVector2(-1, 90), true, ImGuiWindowFlags.None))
         {
             if (child.Success)
+            {
                 ImGui.TextUnformatted(SqlResultDisplay);
+            }
         }
 
         ImGuiHelpers.ScaledDummy(1f);
         if (GlassControls.Button(Language.Execute))
+        {
             ExecuteSql();
+        }
 
         ImGui.SameLine();
 
         if (GlassControls.Button(Language.CopyToClipboard))
+        {
             ImGui.SetClipboardText(SqlResult);
+        }
     }
 
     private void ExecuteSql()
@@ -122,19 +141,21 @@ public class DataComponent : ConfigViewComponent
         SqlResult = string.Empty;
         SqlResultDisplay = string.Empty;
         if (string.IsNullOrEmpty(SqlQuery))
+        {
             return;
+        }
 
         SqlResult = RepositoryContext.ExecuteSqlQuery(SqlQuery);
         SqlResultDisplay = SqlResult.Length > 1000 ? SqlResult[..1000] : SqlResult;
     }
 
-    private DataActionType SelectedAction => (DataActionType)SelectedActionIndex;
-
     private void DrawSelectAction()
     {
         var actions = Enum.GetNames<DataActionType>().Select(Utils.GetLoc);
         if (Helper.Combo(SelectDeleteLabel, ref SelectedActionIndex, actions, ActionPickerWidth))
+        {
             MarkOptionsChanged();
+        }
 
         ImGui.Spacing();
     }
@@ -149,7 +170,9 @@ public class DataComponent : ConfigViewComponent
     {
         using var popup = ImRaii.Popup(Language.Confirmation);
         if (!popup.Success)
+        {
             return;
+        }
 
         ImGui.TextUnformatted(DeleteRecordsTooltip());
         ImGui.TextUnformatted(Language.ConfirmationQuestion);
@@ -163,7 +186,9 @@ public class DataComponent : ConfigViewComponent
         ImGui.SameLine();
 
         if (GlassControls.Button(Language.No))
+        {
             ImGui.CloseCurrentPopup();
+        }
     }
 
     private void StartDelete(DataActionType action)
@@ -222,13 +247,17 @@ public class DataComponent : ConfigViewComponent
 
         var isDisabled = DeleteTask != null || ItemsToDeleteCount == 0 || !string.IsNullOrEmpty(StatusMessage);
         if (Helper.FooterButton(DeleteLabel, DeleteRecordsTooltip(), !isDisabled))
+        {
             ImGui.OpenPopup(Language.Confirmation);
+        }
     }
 
     private string DeleteRecordsTooltip()
     {
         if (ItemsToDeleteCount == 0 || TotalItemsCount == 0)
+        {
             return Language.NoRecordsToDelete;
+        }
 
         var noun = SelectedAction switch
         {
@@ -323,10 +352,14 @@ public class DataComponent : ConfigViewComponent
             var currentValue = (bool)(property.GetValue(options) ?? true);
             bool changed;
             using (ImRaii.Disabled(property.Name == groupKeepOption && SelectedGroupIds.Count > 0))
+            {
                 changed = Helper.Checkbox(Utils.GetLoc(property.Name), ref currentValue);
+            }
 
             if (!changed)
+            {
                 continue;
+            }
 
             property.SetValue(options, currentValue);
             ServiceContext.ConfigService.SaveConfig(Config);
@@ -340,15 +373,23 @@ public class DataComponent : ConfigViewComponent
             .Select(group => new Helper.CheckOption(group.Id, group.Name))
             .ToList();
         if (SelectedGroupIds.RemoveAll(id => groupOptions.All(option => option.Id != id)) > 0)
+        {
             MarkOptionsChanged();
+        }
 
         bool changed;
         using (ImRaii.Disabled(groupOptions.Count == 0))
+        {
             changed = Helper.CheckCombo(GroupFilterLabel, groupOptions, SelectedGroupIds, help, AllGroupsText);
+        }
 
         if (changed)
+        {
             MarkOptionsChanged();
+        }
 
         ImGui.Spacing();
     }
+
+    #endregion
 }

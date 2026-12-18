@@ -9,11 +9,20 @@ public sealed record FateTally(uint FateId, uint TerritoryId, float X, float Z, 
 
 public static class FateFarms
 {
-    private const string ZoneSeparator = ", ";
+    #region Fields
 
+    private const string ZoneSeparator = ", ";
     private static volatile ILookup<int, FateMark>? MarksByFarm;
 
+    #endregion
+
+    #region Properties
+
     public static int Version { get; private set; }
+
+    #endregion
+
+    #region Methods
 
     public static void Changed()
     {
@@ -47,4 +56,6 @@ public static class FateFarms
 
     private static IEnumerable<FateMark> MarksOf(int encounterId) =>
         (MarksByFarm ??= RepositoryContext.FateRepository.GetAllMarks())[encounterId];
+
+    #endregion
 }

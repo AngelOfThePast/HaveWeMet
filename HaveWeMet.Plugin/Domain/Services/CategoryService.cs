@@ -12,6 +12,8 @@ namespace HaveWeMet.Domain;
 
 public class CategoryService : CacheService<Category>
 {
+    #region Fields
+
     private const string AllGroupsLabel = "All groups";
     private PlayerFilter PlayerCategoryFilter = new();
     private List<string> CategoryNames = [];
@@ -19,10 +21,18 @@ public class CategoryService : CacheService<Category>
     private List<string> CategoryNamesExclDynamic = [string.Empty];
     private List<string> CategoryNamesExclDynamicWithBlank  = [string.Empty];
 
+    #endregion
+
+    #region Constructors
+
     public CategoryService()
     {
         ReloadCategoryCache();
     }
+
+    #endregion
+
+    #region Methods
 
     public Category? GetCategory(int id) =>
         Cache.Values.FirstOrDefault(cat => cat.Id == id);
@@ -64,7 +74,9 @@ public class CategoryService : CacheService<Category>
     {
         var category = GetCategoryById(id);
         if (category is not { HasSettings: false })
+        {
             return;
+        }
 
         var settings = GetSettingsCategories();
         category.HasSettings = true;
@@ -75,7 +87,9 @@ public class CategoryService : CacheService<Category>
     {
         var category = GetCategoryById(id);
         if (category is not { HasSettings: true })
+        {
             return;
+        }
 
         PlayerConfigService.DeletePlayerConfigByCategoryId(id);
         category.PlayerConfig = new PlayerConfig(PlayerConfigType.Category);
@@ -147,7 +161,9 @@ public class CategoryService : CacheService<Category>
     public List<string> GetCategoryNames(bool includeBlank = true, bool includeDynamic = true)
     {
         if (includeDynamic)
+        {
             return includeBlank ? CategoryNamesWithBlank : CategoryNames;
+        }
 
         return includeBlank ? CategoryNamesExclDynamicWithBlank : CategoryNamesExclDynamic;
     }
@@ -209,12 +225,16 @@ public class CategoryService : CacheService<Category>
     {
         var categories = RepositoryContext.CategoryRepository.GetAllCategories();
         if (categories == null)
+        {
             Cache = new ConcurrentDictionary<int, Category>();
+        }
 
         var collection = new ConcurrentDictionary<int, Category>(categories!.ToDictionary(cat => cat.Id));
 
         foreach (var category in collection.Values)
+        {
             PopulateDerivedFields(category);
+        }
 
         Cache = collection;
         BuildCategoryFilters();
@@ -226,14 +246,18 @@ public class CategoryService : CacheService<Category>
         Plugin.PluginLog.Verbose($"Entering CategoryService.UpdateCategoryInCacheAndRepository(): {category.Name}");
 
         if (Cache.TryGetValue(category.Id, out var existingValue))
+        {
             Cache.TryUpdate(category.Id, category, existingValue);
+        }
 
         RepositoryContext.CategoryRepository.UpdateCategory(category);
         BuildCategoryFilters();
         BuildCategoryNames();
         var players = ServiceContext.PlayerCacheService.GetCategoryPlayers(category.Id);
         foreach (var player in players)
+        {
             ServiceContext.PlayerCacheService.PopulateDerivedFields(player);
+        }
     }
 
     private void AddCategoryToCacheAndRepository(Category category)
@@ -264,4 +288,6 @@ public class CategoryService : CacheService<Category>
         ServiceContext.PlayerDataService.ClearCategoryFromPlayers(category.Id);
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     }
+
+    #endregion
 }

@@ -5,6 +5,8 @@ namespace HaveWeMet.Windows.Components;
 
 public readonly struct SettingsSection : IDisposable
 {
+    #region Methods
+
     public static SettingsSection Begin(string title)
     {
         Heading(title);
@@ -15,4 +17,6 @@ public readonly struct SettingsSection : IDisposable
     public static void Heading(string title) => Gw.Heading(title);
 
     public void Dispose() => Gw.EndSection();
+
+    #endregion
 }

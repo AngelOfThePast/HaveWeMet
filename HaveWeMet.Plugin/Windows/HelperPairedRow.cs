@@ -13,12 +13,16 @@ namespace HaveWeMet.Windows;
 
 public static partial class Helper
 {
+    #region Fields
+
     private const float PairInset = 14f;
     private const float PairDividerInset = 10f;
     private static readonly TextStyle PairLabelStyle = new(TextRole.Body, null);
     private static readonly Dictionary<uint, float> MeasuredPairWidths = [];
 
-    public readonly record struct PairCell(string Label, Action Draw);
+    #endregion
+
+    #region Methods
 
     public static void PairedRow(string id, PairCell left, PairCell right)
     {
@@ -45,7 +49,9 @@ public static partial class Helper
         var controlTop = cellMin.Y + ((rowHeight - ControlHeight) / 2f);
         ImGui.SetCursorScreenPos(new Vector2(cellMin.X + cellWidth - controlWidth, controlTop));
         using (ImRaii.Group())
+        {
             cell.Draw();
+        }
 
         MeasuredPairWidths[key] = ImGui.GetItemRectSize().X;
         DrawPairLabel(cell.Label, cellMin.X, cellMin.Y + (rowHeight / 2f));
@@ -74,4 +80,12 @@ public static partial class Helper
         using var idScope = ImRaii.PushId(id);
         return DrawCheckComboField(summary, fieldWidth, options, selectedIds);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public readonly record struct PairCell(string Label, Action Draw);
+
+    #endregion
 }

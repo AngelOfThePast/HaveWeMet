@@ -8,11 +8,13 @@ namespace HaveWeMet.Windows.Components;
 
 public static class ClassBreakdown
 {
+    #region Fields
+
     private const float ColumnGap = 16f;
 
-    private sealed record JobCount(uint JobId, int Count);
+    #endregion
 
-    private sealed record RoleColumn(JobRole Role, List<JobCount> Entries);
+    #region Methods
 
     public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters) =>
         encounters.Select(encounter => encounter.MeetingId).Distinct().Count();
@@ -24,7 +26,9 @@ public static class ClassBreakdown
     {
         var columns = BuildColumns(classJobIds);
         if (columns.Count == 0)
+        {
             return;
+        }
 
         PanelText.SectionBreak();
         var columnStarts = ColumnStarts(columns);
@@ -114,6 +118,18 @@ public static class ClassBreakdown
     private static void MoveToColumn(int index, List<float> columnStarts)
     {
         if (index > 0)
+        {
             ImGui.SameLine(columnStarts[index]);
+        }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record JobCount(uint JobId, int Count);
+
+    private sealed record RoleColumn(JobRole Role, List<JobCount> Entries);
+
+    #endregion
 }

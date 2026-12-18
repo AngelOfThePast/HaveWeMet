@@ -6,9 +6,10 @@ namespace HaveWeMet.Domain;
 
 public static class PvpTeams
 {
+    #region Fields
+
     public const int ProgressScale = 10;
     public const int Falcons = 1;
-
     private const uint FirstGrandCompanyIcon = 60567;
     private const int FirstTeam = 1;
     private const string ProgressFormat = "0.0'%'";
@@ -16,6 +17,10 @@ public static class PvpTeams
     private const int RivalWingsTeams = 2;
     private static readonly string[] CrystallineConflictNames = ["Astra", "Umbra"];
     private static readonly string[] RivalWingsNames = ["Falcons", "Ravens"];
+
+    #endregion
+
+    #region Methods
 
     public static string Name(PvpMode mode, int team) => mode switch
     {
@@ -35,4 +40,6 @@ public static class PvpTeams
 
     private static string GrandCompanyName(int grandCompanyId) =>
         Plugin.DataManager.GetExcelSheet<GrandCompany>().GetRowOrDefault((uint)grandCompanyId)?.Name.ExtractText() is { Length: > 0 } name ? name : $"Team {grandCompanyId}";
+
+    #endregion
 }

@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class SocialListMemberMappingProfile : Profile
 {
+    #region Constructors
+
     public SocialListMemberMappingProfile()
     {
         CreateMap<SocialListMember, SocialListMemberDTO>()
@@ -29,4 +31,6 @@ public class SocialListMemberMappingProfile : Profile
             .ForMember(dest => dest.PageNumber, opt => opt.MapFrom(src => src.page_number))
             .ForMember(dest => dest.SocialListId, opt => opt.MapFrom(src => src.social_list_id));
     }
+
+    #endregion
 }

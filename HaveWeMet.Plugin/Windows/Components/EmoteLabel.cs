@@ -7,9 +7,15 @@ namespace HaveWeMet.Windows.Components;
 
 public static class EmoteLabel
 {
+    #region Fields
+
     private const string UnknownFormat = "Emote {0}";
     private const string HiddenMessageTooltip = "Emote message hidden";
     private const uint HiddenMessageIconId = 1042;
+
+    #endregion
+
+    #region Methods
 
     public static float Width(uint emoteId, bool isMessageHidden) =>
         (IconId(emoteId) == 0 ? DefaultTagLabel.TextWidth(Name(emoteId)) : DefaultTagLabel.RowHeight) + (isMessageHidden ? DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.X : 0f);
@@ -17,12 +23,18 @@ public static class EmoteLabel
     public static void Draw(uint emoteId, bool isFromYou, bool isMessageHidden)
     {
         if (IconId(emoteId) is var iconId and not 0)
+        {
             DrawIcon(iconId, Command(emoteId), !isFromYou);
+        }
         else
+        {
             DefaultTagLabel.Text(Name(emoteId));
+        }
 
         if (!isMessageHidden)
+        {
             return;
+        }
 
         ImGui.SameLine();
         DrawIcon(HiddenMessageIconId, HiddenMessageTooltip);
@@ -45,4 +57,6 @@ public static class EmoteLabel
     private static uint IconId(uint emoteId) => Row(emoteId)?.Icon ?? 0;
 
     private static Emote? Row(uint emoteId) => Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emoteId);
+
+    #endregion
 }

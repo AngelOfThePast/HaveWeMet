@@ -12,6 +12,8 @@ namespace HaveWeMet.Windows.Components;
 
 public class TagIconPicker(string popupId)
 {
+    #region Fields
+
     private const float CellSize = 28f;
     private const int Columns = 10;
     private const float GridHeight = 320f;
@@ -22,11 +24,13 @@ public class TagIconPicker(string popupId)
     private const string EnabledIconsHeading = "Icons (enable more on the Icons page)";
     private const string JobsHeading = "Jobs";
     private const string DutiesHeading = "Duties";
-
     private static List<TagIconChoice>? JobChoices;
     private static List<TagIconChoice>? DutyChoices;
-
     private bool OpenRequested;
+
+    #endregion
+
+    #region Methods
 
     public void Open() => OpenRequested = true;
 
@@ -36,9 +40,13 @@ public class TagIconPicker(string popupId)
         var min = ImGui.GetCursorScreenPos();
         var clicked = GlassControls.SquareButton(id, size);
         if (TagIcon.Has(icon.Type))
+        {
             TagIcon.Draw(icon.Type, icon.Id, min, size, symbolColor);
+        }
         else
+        {
             ImGui.GetWindowDrawList().AddText(min + ((new Vector2(size, size) - ImGui.CalcTextSize(NoIconText)) / 2f), ImGui.GetColorU32(ImGuiCol.TextDisabled), NoIconText);
+        }
 
         return clicked;
     }
@@ -53,11 +61,15 @@ public class TagIconPicker(string popupId)
 
         using var popup = Helper.BeginCardPopup(popupId);
         if (!popup.Success)
+        {
             return null;
+        }
 
         var chosen = GlassControls.Button(NoIconLabel) ? new TagIconChoice(TagIconType.None, 0) : DrawGrids();
         if (chosen != null)
+        {
             ImGui.CloseCurrentPopup();
+        }
 
         return chosen;
     }
@@ -73,7 +85,9 @@ public class TagIconPicker(string popupId)
         var gridSize = new Vector2(GridWidth(), GridHeight * ImGuiHelpers.GlobalScale);
         using var grids = ImRaii.Child("##TagIconGrids", gridSize, false, ImGuiWindowFlags.NoBackground);
         if (!grids.Success)
+        {
             return null;
+        }
 
         return DrawGrid(EnabledIconsHeading, EnabledIconChoices()) ?? DrawGrid(JobsHeading, JobChoices) ?? DrawGrid(DutiesHeading, DutyChoices);
     }
@@ -90,10 +104,14 @@ public class TagIconPicker(string popupId)
         for (var i = 0; i < choices.Count; i++)
         {
             if (i % Columns != 0)
+            {
                 ImGui.SameLine();
+            }
 
             if (DrawCell(choices[i]))
+            {
                 chosen = choices[i];
+            }
         }
 
         return chosen;
@@ -117,4 +135,6 @@ public class TagIconPicker(string popupId)
         TagIcon.Draw(choice.Type, choice.Id, min, size);
         return isHovered && ImGui.IsMouseClicked(ImGuiMouseButton.Left);
     }
+
+    #endregion
 }

@@ -16,10 +16,11 @@ namespace HaveWeMet.Windows.Main.Presenters;
 
 public class MainPresenter : IMainPresenter
 {
+    #region Fields
+
     private const int CacheChunkSize = 100;
     private const long CacheTtl = 600000;
     private const int OneSecond = 1000;
-
     private readonly PluginConfig Config;
     private readonly Dictionary<int, List<Player>> PlayerCache = new();
     private readonly Dictionary<string, int> PlayerCountCache = new();
@@ -33,17 +34,22 @@ public class MainPresenter : IMainPresenter
     private long PlayerCacheLastUpdated;
     private long PlayerCountCacheLastUpdated;
     private string LastSearchInput = string.Empty;
-
     private long LastCacheClear = Environment.TickCount64;
     private long LastDelayedCacheClear = Environment.TickCount64;
     private bool PlayerCacheDelayedClear;
+    private readonly Dictionary<MainListMode, OpenItem> OpenItems = [];
+    private int? ScrollTargetPlayerId;
+    private bool IsPlayerFromEncounter;
+    private bool IsEncounterFromPlayer;
+    private bool IsEncounterFromSession;
+    private PlayerListFilter FilterBeforeListing = PlayerListFilter.AllPlayers;
+    private static readonly PlayerListState EveryPlayer = new(PlayerListFilter.AllPlayers, string.Empty);
+    private PlayerListState ListLeftByPlayer = EveryPlayer;
+    private MainListMode LastEncounterMode = MainListMode.Encounters;
 
-    public MainPresenter()
-    {
-        Config = ServiceContext.ConfigService.GetConfig();
-        BuildComponents();
-        BuildViews();
-    }
+    #endregion
+
+    #region Properties
 
     public SettingsComponent Settings { get; private set; } = null!;
 
@@ -52,6 +58,37 @@ public class MainPresenter : IMainPresenter
     public PanelView PanelView { get; set; } = null!;
 
     public PlayerList PlayerList { get; set; } = null!;
+
+    public bool CanReturnToPlayer => IsEncounterFromPlayer && SelectedPlayer != null;
+
+    public bool CanReturnToEncounter => IsPlayerFromEncounter;
+
+    private bool IsPlainList => string.IsNullOrEmpty(Config.SearchInput) && !PlayerListHiding.IsActive;
+
+    public bool IsFarmOpen => PlayerComponent.EncounterPage.IsFarmOpen;
+
+    public long SelectedSessionStarted { get; private set; }
+
+    public bool CanReturnToSession => IsEncounterFromSession && SelectedSessionStarted != 0 && Config.PanelType == PanelType.Encounter;
+
+    public int SelectedEncounterId { get; private set; }
+
+    public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
+
+    #endregion
+
+    #region Constructors
+
+    public MainPresenter()
+    {
+        Config = ServiceContext.ConfigService.GetConfig();
+        BuildComponents();
+        BuildViews();
+    }
+
+    #endregion
+
+    #region Methods
 
     public PlayerView? GetSelectedPlayer() => SelectedPlayer;
 
@@ -67,10 +104,6 @@ public class MainPresenter : IMainPresenter
 
     public bool IsPlayerLoading() => IsPlayerStillLoading;
 
-    public bool CanReturnToPlayer => IsEncounterFromPlayer && SelectedPlayer != null;
-
-    public bool CanReturnToEncounter => IsPlayerFromEncounter;
-
     public int GetPlayersCount()
     {
         CheckDelayedCacheClear();
@@ -83,7 +116,9 @@ public class MainPresenter : IMainPresenter
             $"{filter}_{Config.SearchInput}_{Config.SearchType}_{PlayerListHiding.Key}";
 
         if (PlayerCountCache.TryGetValue(cacheKey, out var cachedCount))
+        {
             return cachedCount;
+        }
 
         int count;
         if (IsPlainList)
@@ -125,8 +160,6 @@ public class MainPresenter : IMainPresenter
         return count;
     }
 
-    private bool IsPlainList => string.IsNullOrEmpty(Config.SearchInput) && !PlayerListHiding.IsActive;
-
     public List<Player> GetPlayersList(int start, int count)
     {
         if (IsPlainList)
@@ -166,7 +199,9 @@ public class MainPresenter : IMainPresenter
     public List<Player> GetPlayers(int displayStart, int displayEnd)
     {
         if (!PlayerSearchService.IsValidSearch(Config.SearchInput))
+        {
             return []; // Return empty if the search input is invalid
+        }
 
         InvalidateCacheIfStale(PlayerCache, ref PlayerCacheLastUpdated, ref IsPlayerCacheStale);
         InvalidateCacheIfSearchChanged();
@@ -199,7 +234,9 @@ public class MainPresenter : IMainPresenter
             var relativeEnd = Math.Min(displayEnd - chunkIndex * CacheChunkSize, cachedChunk.Count);
 
             for (var i = relativeStart; i < relativeEnd; i++)
+            {
                 players.Add(cachedChunk[i]);
+            }
         }
 
         return players;
@@ -209,7 +246,9 @@ public class MainPresenter : IMainPresenter
     {
         SetListMode(MainListMode.Players);
         if (Config.PlayerListFilter != PlayerListFilter.SelectedPartyFinder)
+        {
             FilterBeforeListing = Config.PlayerListFilter;
+        }
 
         ShowPlayerListFilter(PlayerListFilter.SelectedPartyFinder);
     }
@@ -223,7 +262,9 @@ public class MainPresenter : IMainPresenter
     public void RestoreListFilter()
     {
         if (Config.PlayerListFilter == PlayerListFilter.SelectedPartyFinder)
+        {
             ShowPlayerListFilter(FilterBeforeListing);
+        }
     }
 
     public void OpenPlayerInList(Player player, PlayerListFilter listFilter)
@@ -237,7 +278,9 @@ public class MainPresenter : IMainPresenter
     public int? ConsumeScrollTargetIndex()
     {
         if (ScrollTargetPlayerId == null)
+        {
             return null;
+        }
 
         var targetPlayerId = ScrollTargetPlayerId.Value;
         ScrollTargetPlayerId = null;
@@ -274,8 +317,6 @@ public class MainPresenter : IMainPresenter
         IsEncounterFromSession = false;
     }
 
-    public bool IsFarmOpen => PlayerComponent.EncounterPage.IsFarmOpen;
-
     public void OpenFarm(FarmParty farm)
     {
         OpenEncounter(farm.Latest.EncounterId);
@@ -299,10 +340,6 @@ public class MainPresenter : IMainPresenter
         SelectedEncounterId = encounterId;
         PlayerComponent.EncounterPage.Open(encounterId);
     }
-
-    public long SelectedSessionStarted { get; private set; }
-
-    public bool CanReturnToSession => IsEncounterFromSession && SelectedSessionStarted != 0 && Config.PanelType == PanelType.Encounter;
 
     public void OpenSession(long started)
     {
@@ -335,7 +372,9 @@ public class MainPresenter : IMainPresenter
     public void ReturnToSession()
     {
         if (CanReturnToSession)
+        {
             OpenSession(SelectedSessionStarted);
+        }
     }
 
     public void OpenEvent(EncounterEvent encounterEvent)
@@ -370,7 +409,9 @@ public class MainPresenter : IMainPresenter
     public void ReturnToEncounter()
     {
         if (!IsPlayerFromEncounter)
+        {
             return;
+        }
 
         var hasPlayer = SelectedPlayer != null;
         RememberPlayerList();
@@ -424,32 +465,34 @@ public class MainPresenter : IMainPresenter
         PlayerCountCache.Clear();
     }
 
-    public int SelectedEncounterId { get; private set; }
-
-    public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
-
-    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted, PillTabs Tabs, int TabIndex, bool IsFarm);
-
-    private readonly Dictionary<MainListMode, OpenItem> OpenItems = [];
-
     public void RememberOpenItem()
     {
         if (Config.PanelType == PanelType.Settings)
+        {
             return;
+        }
 
         if (CurrentOpenItem() is not { } item)
+        {
             OpenItems.Remove(Config.MainListMode);
+        }
         else if (BelongsTo(item, Config.MainListMode))
+        {
             OpenItems[Config.MainListMode] = item;
+        }
     }
 
     private static bool BelongsTo(OpenItem item, MainListMode mode)
     {
         if (item.SessionStarted != 0)
+        {
             return mode == MainListMode.Overworld;
+        }
 
         if (item.EncounterId != 0)
+        {
             return ListModeForEncounter(item.EncounterId) == mode;
+        }
 
         return ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player && ListModeFor(player.IsYourCharacter) == mode;
     }
@@ -474,15 +517,25 @@ public class MainPresenter : IMainPresenter
         }
 
         if (item.SessionStarted != 0)
+        {
             OpenSession(item.SessionStarted);
+        }
         else if (item.Event is { } encounterEvent && PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
+        {
             OpenEvent(encounterEvent);
+        }
         else if (item.IsFarm && FarmParties.Find(item.EncounterId) is { } farm)
+        {
             OpenFarm(farm);
+        }
         else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
+        {
             OpenEncounter(item.EncounterId);
+        }
         else if (item.PlayerId != 0 && ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
+        {
             OpenPlayer(player);
+        }
         else
         {
             HidePanel();
@@ -491,17 +544,6 @@ public class MainPresenter : IMainPresenter
 
         item.Tabs.Select(item.TabIndex);
     }
-
-    private int? ScrollTargetPlayerId;
-    private bool IsPlayerFromEncounter;
-    private bool IsEncounterFromPlayer;
-    private bool IsEncounterFromSession;
-    private PlayerListFilter FilterBeforeListing = PlayerListFilter.AllPlayers;
-
-    private sealed record PlayerListState(PlayerListFilter Filter, string SearchInput);
-
-    private static readonly PlayerListState EveryPlayer = new(PlayerListFilter.AllPlayers, string.Empty);
-    private PlayerListState ListLeftByPlayer = EveryPlayer;
 
     private void RememberPlayerList() => ListLeftByPlayer = new PlayerListState(Config.PlayerListFilter, Config.SearchInput);
 
@@ -518,8 +560,6 @@ public class MainPresenter : IMainPresenter
         Task.Run(() => LoadPlayer(player));
     }
 
-    private MainListMode LastEncounterMode = MainListMode.Encounters;
-
     private static MainListMode ListModeForEncounter(int encounterId) =>
         PlayerEncounterService.GetEncounter(encounterId) is { } encounter && (encounter.IsZoneVisit || encounter.IsHuntTrain || encounter.IsFateFarm || encounter.IsInteraction)
             ? MainListMode.Overworld
@@ -531,14 +571,20 @@ public class MainPresenter : IMainPresenter
     private bool SetListMode(MainListMode mode, PlayerListState? playerList = null)
     {
         if (Config.MainListMode == mode)
+        {
             return false;
+        }
 
         RememberOpenItem();
         Config.MainListMode = mode;
         if (mode == MainListMode.Players)
+        {
             ShowPlayerList(playerList ?? EveryPlayer);
+        }
         else
+        {
             SaveConfigAndClearCache();
+        }
 
         return true;
     }
@@ -577,11 +623,15 @@ public class MainPresenter : IMainPresenter
         Plugin.PluginLog.Verbose("Entering MainPresenter.ReloadPlayer()");
         ClearCache();
         if (SelectedPlayer == null)
+        {
             return;
+        }
 
         var player = ServiceContext.PlayerDataService.GetPlayer(SelectedPlayer.Id);
         if (player == null)
+        {
             return;
+        }
 
         LoadPlayer(player);
     }
@@ -589,7 +639,9 @@ public class MainPresenter : IMainPresenter
     public void RefreshSelectedPlayer(int playerId)
     {
         if (SelectedPlayerId == playerId && ServiceContext.PlayerDataService.GetPlayer(playerId) is { } player)
+        {
             Task.Run(() => LoadPlayer(player));
+        }
     }
 
     private static void InvalidateCacheIfStale(IDictionary cache, ref long lastUpdated, ref bool isStale)
@@ -618,7 +670,9 @@ public class MainPresenter : IMainPresenter
     {
         var loadedPlayer = PlayerViewMapper.MapPlayer(player);
         if (player.Id != SelectedPlayerId)
+        {
             return;
+        }
 
         SelectedPlayer = loadedPlayer;
         IsPlayerStillLoading = false;
@@ -655,10 +709,14 @@ public class MainPresenter : IMainPresenter
     private void CheckDelayedCacheClear()
     {
         if (!PlayerCacheDelayedClear)
+        {
             return;
+        }
 
         if (Environment.TickCount64 < LastDelayedCacheClear)
+        {
             return;
+        }
 
         PlayerCacheDelayedClear = false;
 
@@ -667,4 +725,14 @@ public class MainPresenter : IMainPresenter
         PlayerCache.Clear();
         PlayerCountCache.Clear();
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted, PillTabs Tabs, int TabIndex, bool IsFarm);
+
+    private sealed record PlayerListState(PlayerListFilter Filter, string SearchInput);
+
+    #endregion
 }

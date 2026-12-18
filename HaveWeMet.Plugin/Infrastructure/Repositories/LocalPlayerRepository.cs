@@ -10,7 +10,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class LocalPlayerRepository : BaseRepository
 {
+    #region Constructors
+
     public LocalPlayerRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public List<LocalPlayer> GetAllLocalPlayers()
     {
@@ -58,4 +64,5 @@ public class LocalPlayerRepository : BaseRepository
         Connection.Execute(sql, new { id });
     }
 
+    #endregion
 }

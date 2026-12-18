@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class EncounterMappingProfile : Profile
 {
+    #region Constructors
+
     public EncounterMappingProfile()
     {
         CreateMap<Encounter, EncounterDTO>()
@@ -75,4 +77,6 @@ public class EncounterMappingProfile : Profile
             .ForMember(dest => dest.PartyFinderListingId, opt => opt.MapFrom(src => src.party_finder_listing_id))
             .ForMember(dest => dest.RouletteId, opt => opt.MapFrom(src => (uint?)src.roulette_id));
     }
+
+    #endregion
 }

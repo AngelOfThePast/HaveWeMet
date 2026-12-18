@@ -13,29 +13,57 @@ namespace HaveWeMet.Infrastructure;
 
 public static class RepositoryContext
 {
+    #region Properties
+
     public static BackupRepository BackupRepository { get; set; } = null!;
+
     public static CategoryRepository CategoryRepository { get; set; } = null!;
+
     public static EncounterRepository EncounterRepository { get; set; } = null!;
+
     public static PlayerRepository PlayerRepository { get; set; } = null!;
+
     public static ConfigRepository ConfigRepository { get; set; } = null!;
+
     public static TagRepository TagRepository { get; set; } = null!;
+
     public static PlayerEncounterRepository PlayerEncounterRepository { get; set; } = null!;
+
     public static PlayerNameWorldHistoryRepository PlayerNameWorldHistoryRepository { get; set; } = null!;
+
     public static PlayerCustomizeHistoryRepository PlayerCustomizeHistoryRepository { get; set; } = null!;
+
     public static PlayerCategoryRepository PlayerCategoryRepository { get; set; } = null!;
+
     public static PlayerTagRepository PlayerTagRepository { get; set; } = null!;
+
     public static PlayerConfigRepository PlayerConfigRepository { get; set; } = null!;
+
     public static ArchiveRecordRepository ArchiveRecordRepository { get; set; } = null!;
+
     public static LocalPlayerRepository LocalPlayerRepository { get; set; } = null!;
+
     public static SocialListRepository SocialListRepository { get; set; } = null!;
+
     public static SocialListMemberRepository SocialListMemberRepository { get; set; } = null!;
+
     public static EncounterEventRepository EncounterEventRepository { get; set; } = null!;
+
     public static DeepDungeonSaveRepository DeepDungeonSaveRepository { get; set; } = null!;
+
     public static HuntTrainRepository HuntTrainRepository { get; set; } = null!;
+
     public static FateRepository FateRepository { get; set; } = null!;
+
     public static InteractionRepository InteractionRepository { get; set; } = null!;
+
     private static IDbConnection Database { get; set; } = null!;
+
     private static IMapper Mapper { get; set; } = null!;
+
+    #endregion
+
+    #region Methods
 
     public static void Initialize(string path)
     {
@@ -85,7 +113,9 @@ public static class RepositoryContext
         var config = ConfigRepository.GetPluginConfig();
 
         if (config == null)
+        {
             return;
+        }
 
         const long weekInMillis = 604800000; // 7 days in milliseconds
         if (currentTime - config.MaintenanceLastRunOn >= weekInMillis || forceCheck)
@@ -123,7 +153,9 @@ public static class RepositoryContext
         try
         {
             if (!sql.StartsWith("PRAGMA", StringComparison.OrdinalIgnoreCase) && !sql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+            {
                 return Language.SQLExecutorRestriction;
+            }
 
             var results = Database.Query<dynamic>(sql).AsList();
             var jsonResults = JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true });
@@ -139,7 +171,9 @@ public static class RepositoryContext
     private static void RunWinePragmas()
     {
         if (!Util.IsWine())
+        {
             return;
+        }
 
         Plugin.PluginLog.Info("Wine detected, running Wine specific pragmas.");
         using var cmd = Database.CreateCommand();
@@ -169,4 +203,6 @@ public static class RepositoryContext
 
         return mapperConfig.CreateMapper();
     }
+
+    #endregion
 }

@@ -12,7 +12,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class CategoryRepository : BaseRepository
 {
+    #region Constructors
+
     public CategoryRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public IEnumerable<Category>? GetAllCategories()
     {
@@ -118,4 +124,6 @@ public class CategoryRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
 }

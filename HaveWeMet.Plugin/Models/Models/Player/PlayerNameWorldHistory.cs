@@ -2,6 +2,8 @@
 
 public class PlayerNameWorldHistory
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public long Created { get; set; }
@@ -9,7 +11,7 @@ public class PlayerNameWorldHistory
     public long Updated { get; set; }
 
     public bool IsMigrated { get; set; }
-    
+
     public PlayerHistorySource Source { get; set; }
 
     public int PlayerId { get; set; }
@@ -17,4 +19,6 @@ public class PlayerNameWorldHistory
     public string PlayerName { get; init; } = string.Empty;
 
     public uint WorldId { get; set; }
+
+    #endregion
 }

@@ -9,8 +9,14 @@ namespace HaveWeMet.Windows;
 
 public static class GlassControls
 {
+    #region Fields
+
     private const float ButtonTextPadding = 32f;
     private const string GrowId = "Grow";
+
+    #endregion
+
+    #region Methods
 
     public static bool Button(string label, float width = 0f)
     {
@@ -19,7 +25,9 @@ public static class GlassControls
         ImGui.PushID(label);
         bool clicked;
         using (HoverGrow.Begin(GrowId, widthPixels))
+        {
             clicked = Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, width, null);
+        }
 
         ImGui.PopID();
         return clicked;
@@ -33,7 +41,9 @@ public static class GlassControls
         ImGui.PushID(iconText);
         bool clicked;
         using (HoverGrow.Begin(GrowId, ImGui.GetFrameHeight()))
+        {
             clicked = Gw.IconButton(iconText, style, size, tooltip);
+        }
 
         ImGui.PopID();
         return clicked;
@@ -74,4 +84,6 @@ public static class GlassControls
         using var grow = HoverGrow.BeginForItemWidth(GrowId);
         return Gw.TextField(ref text, placeholder, default, maxLength);
     }
+
+    #endregion
 }

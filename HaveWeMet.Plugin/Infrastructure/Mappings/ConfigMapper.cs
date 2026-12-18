@@ -9,6 +9,8 @@ namespace HaveWeMet.Infrastructure;
 
 public static class ConfigMapper
 {
+    #region Methods
+
     public static PluginConfig ToModel(ConfigEntryDTO[] configEntryDTOs)
     {
         Plugin.PluginLog.Verbose("Entering ConfigMapper.ToModel()");
@@ -16,12 +18,20 @@ public static class ConfigMapper
         foreach (var property in typeof(PluginConfig).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             var configEntryDTO = configEntryDTOs.FirstOrDefault(dto => dto.key == property.Name);
-            if (configEntryDTO == null) continue;
+            if (configEntryDTO == null)
+            {
+                continue;
+            }
+
             object typedValue;
             if (property.PropertyType.IsPrimitive || property.PropertyType == typeof(string))
+            {
                 typedValue = Convert.ChangeType(configEntryDTO.value, property.PropertyType);
+            }
             else
+            {
                 typedValue = JsonConvert.DeserializeObject(configEntryDTO.value, property.PropertyType) ?? string.Empty;
+            }
 
             property.SetValue(config, typedValue);
         }
@@ -38,21 +48,31 @@ public static class ConfigMapper
         {
             var ignoreAttribute = property.GetCustomAttribute<JsonIgnoreAttribute>();
             if (ignoreAttribute != null)
+            {
                 continue;
+            }
 
             var key = property.Name;
             var propertyValue = property.GetValue(pluginConfig);
 
             string value;
             if (property.PropertyType.IsPrimitive || property.PropertyType == typeof(string))
+            {
                 value = Convert.ToString(propertyValue) ?? string.Empty;
+            }
             else
+            {
                 value = JsonConvert.SerializeObject(propertyValue);
+            }
 
             if (!string.IsNullOrEmpty(value))
+            {
                 configEntryDTOs.Add(new ConfigEntryDTO { key = key, value = value, });
+            }
         }
 
         return configEntryDTOs.ToArray();
     }
+
+    #endregion
 }

@@ -6,15 +6,19 @@ namespace HaveWeMet.Windows;
 
 public static class GlassThemes
 {
+    #region Fields
+
     private const string LightSuffix = "-light";
     private const char NameSeparator = '-';
-
     public static readonly string[] Families = Look.BuiltInNames
         .ToArray()
         .Where(name => !name.EndsWith(LightSuffix, StringComparison.Ordinal))
         .ToArray();
-
     public static readonly string[] FamilyLabels = Families.Select(ToLabel).ToArray();
+
+    #endregion
+
+    #region Methods
 
     public static string NameOf(string family, bool isLight) => isLight ? family + LightSuffix : family;
 
@@ -22,4 +26,6 @@ public static class GlassThemes
 
     private static string ToLabel(string family) =>
         string.Join(' ', family.Split(NameSeparator).Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+
+    #endregion
 }

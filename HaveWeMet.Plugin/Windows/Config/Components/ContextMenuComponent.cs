@@ -6,7 +6,13 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class ContextMenuComponent : ConfigViewComponent
 {
+    #region Fields
+
     public Action? UpdateContextMenu;
+
+    #endregion
+
+    #region Methods
 
     public override void Draw() => DrawControls();
 
@@ -35,4 +41,6 @@ public class ContextMenuComponent : ConfigViewComponent
             ServiceContext.ConfigService.SaveConfig(Config);
         }
     }
+
+    #endregion
 }

@@ -5,10 +5,15 @@ namespace HaveWeMet.Domain;
 
 public static class DeepDungeonPoms
 {
-    public const int MostUsedBeforeSnapshot = 2;
+    #region Fields
 
+    public const int MostUsedBeforeSnapshot = 2;
     private const char EntrySeparator = ',';
     private const char ValueSeparator = ':';
+
+    #endregion
+
+    #region Methods
 
     public static string Format(IEnumerable<(byte ItemId, byte Count)> poms) =>
         string.Join(EntrySeparator, poms.Where(pom => pom.ItemId != 0 && pom.Count != 0).OrderBy(pom => pom.ItemId).Select(pom => $"{pom.ItemId}{ValueSeparator}{pom.Count}"));
@@ -16,7 +21,9 @@ public static class DeepDungeonPoms
     public static bool IsCloseTo(string entered, string saved)
     {
         if (entered == saved)
+        {
             return true;
+        }
 
         var enteredCounts = Parse(entered);
         var savedCounts = Parse(saved);
@@ -28,4 +35,6 @@ public static class DeepDungeonPoms
         poms.Split(EntrySeparator, System.StringSplitOptions.RemoveEmptyEntries)
             .Select(entry => entry.Split(ValueSeparator))
             .ToDictionary(parts => int.Parse(parts[0]), parts => int.Parse(parts[1]));
+
+    #endregion
 }

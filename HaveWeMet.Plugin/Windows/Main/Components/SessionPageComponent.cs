@@ -19,9 +19,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class SessionPageComponent
 {
-    private sealed record ZoneSummary(uint? WorldId, SessionEntry First, List<int> Ids, int People, int NewPeople);
-
-    private sealed record TableRow(int Key, uint? WorldBreak, long Time, Action DrawArea, float AreaWidth, string[] Numbers, Action? Open, List<int>? DeleteIds = null, string DeleteLabel = "");
+    #region Fields
 
     private const string NotFoundLabel = "This session no longer exists.";
     private const string OpenLabel = "Open";
@@ -56,10 +54,8 @@ public class SessionPageComponent
     private static readonly Vector4 CurrentSessionColor = new(0.45f, 0.75f, 0.2f, 1f);
     private static readonly Vector4 PastSessionColor = new(0.7f, 0.22f, 0.2f, 1f);
     private static readonly PillStyle ServerStyle = new(new Vector4(0.05f, 0.05f, 0.05f, 1f), new Vector4(1f, 1f, 1f, 1f));
-
     private readonly IMainPresenter Presenter;
     private readonly ScrollCanvas Canvas = new("###SessionPageContent");
-    public PillTabs Tabs { get; } = new("SessionPageTabs");
     private LoginSession? Session;
     private Dictionary<int, HashSet<int>> PeopleByEntry = [];
     private Dictionary<int, int> NewPeopleByEntry = [];
@@ -70,14 +66,32 @@ public class SessionPageComponent
     private int SRankCount;
     private int SsRankCount;
 
-    public SessionPageComponent(IMainPresenter presenter) => Presenter = presenter;
+    #endregion
+
+    #region Properties
+
+    public PillTabs Tabs { get; } = new("SessionPageTabs");
 
     public long OpenedSessionStarted => Session?.Started ?? 0;
+
+    private static SessionView View => ServiceContext.ConfigService.GetConfig().SessionView;
+
+    #endregion
+
+    #region Constructors
+
+    public SessionPageComponent(IMainPresenter presenter) => Presenter = presenter;
+
+    #endregion
+
+    #region Methods
 
     public void Open(long started)
     {
         if (Session?.Started != started)
+        {
             Tabs.Select(0);
+        }
 
         Session = LoginSessions.Load().FirstOrDefault(session => session.Started == started);
         var meetings = Session?.Entries.ToDictionary(entry => entry.Id, entry => PlayerEncounterService.GetPlayerEncountersByEncounter(entry.Id)) ?? [];
@@ -108,7 +122,9 @@ public class SessionPageComponent
         DeletePrompt.Draw();
         using var child = ImRaii.Child("###SessionPage", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (child.Success)
+        {
             Canvas.Draw(new Vector2(-1, 0), DrawContent);
+        }
     }
 
     private void DrawContent()
@@ -145,15 +161,22 @@ public class SessionPageComponent
         DrawViewCombo();
         PanelText.SectionBreak();
         if (View == SessionView.ByZone)
+        {
             DrawTable([TimeHeading, AreaHeading, VisitsHeading, PeopleHeading, NewPeopleHeading], ZoneRows());
+        }
         else
+        {
             DrawTable([TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading], TimelineRows(session));
+        }
     }
 
     private void DrawAreaStats(LoginSession session)
     {
         if (session.YourContentId is { } contentId)
+        {
             PanelText.LabelValue(CharacterLabel, LocalPlayerService.CharacterDisplayName(contentId));
+        }
+
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(session.Started, session.Ended));
         DrawCountIfAny(HuntTrainsLabel, HuntTrainCount);
         DrawCountIfAny(SRanksLabel, SRankCount);
@@ -170,7 +193,9 @@ public class SessionPageComponent
             PanelText.LabelValue(NewPeopleLabel, NewPeople.ToString());
         });
         if (People.Count == 0)
+        {
             return;
+        }
 
         PanelText.SectionBreak();
         ParticipantList.Draw(PeopleListId, People, false, OpenPlayer, _ => { });
@@ -179,18 +204,20 @@ public class SessionPageComponent
     private static void DrawCountIfAny(string label, int count)
     {
         if (count > 0)
+        {
             PanelText.LabelValue(label, count.ToString());
+        }
     }
 
     private static bool IsDuty(SessionEntry entry) => !entry.IsOverworld;
-
-    private static SessionView View => ServiceContext.ConfigService.GetConfig().SessionView;
 
     private static void DrawViewCombo()
     {
         var selected = (int)View;
         if (!Helper.Combo(ViewComboKey, ref selected, ViewLabels, (int)ViewComboWidth, false, false))
+        {
             return;
+        }
 
         var config = ServiceContext.ConfigService.GetConfig();
         config.SessionView = (SessionView)selected;
@@ -260,7 +287,10 @@ public class SessionPageComponent
         var numberWidths = headings.Skip(2).Select((heading, index) => rows.Where(row => row.Numbers.Length > index).Select(row => DefaultTagLabel.TextWidth(row.Numbers[index])).Append(PanelText.HeadingWidth(heading)).Max()).ToList();
         var columnLefts = new List<float> { 0f, timeWidth + gap };
         foreach (var width in numberWidths.Prepend(areaWidth).SkipLast(1))
+        {
             columnLefts.Add(columnLefts[^1] + width + gap);
+        }
+
         var columnWidths = new List<float> { timeWidth, areaWidth }.Concat(numberWidths).ToList();
 
         var left = ImGui.GetCursorPosX();
@@ -268,9 +298,13 @@ public class SessionPageComponent
         foreach (var row in rows)
         {
             if (row.WorldBreak is { } worldId)
+            {
                 DrawServerRow(worldId, columnLefts[^1] + columnWidths[^1]);
+            }
             else
+            {
                 DrawEntryRow(row, columnLefts, columnWidths, left);
+            }
         }
 
         ScrollCanvas.RequireFrom(left, columnLefts[^1] + columnWidths[^1]);
@@ -298,7 +332,10 @@ public class SessionPageComponent
         var height = DefaultTagLabel.RowHeight;
         var top = ImGui.GetCursorPosY();
         if (ImGui.Selectable($"###SessionRow_{row.Key}", false, ImGuiSelectableFlags.None, new Vector2(0, height)))
+        {
             row.Open?.Invoke();
+        }
+
         GlassMenu.OpenOnRightClick(RowMenuId(row));
         DrawRowMenu(row);
 
@@ -324,57 +361,89 @@ public class SessionPageComponent
     {
         using var popup = GlassMenu.Begin(RowMenuId(row));
         if (!popup.Success)
+        {
             return;
+        }
 
         if (row.Open != null && GlassMenu.Item(OpenLabel, FontAwesomeIcon.FolderOpen))
+        {
             row.Open();
+        }
 
         if (row.DeleteIds is not { Count: > 0 } ids)
+        {
             return;
+        }
 
         using var disabled = ImRaii.Disabled(ids.Contains(ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0) && ids.Count == 1);
         if (GlassMenu.Item(row.DeleteLabel, FontAwesomeIcon.Trash))
+        {
             DeletePrompt.AskToDelete(ids.Count == 1 ? DeleteRowQuestion : DeleteZoneQuestion, () => DeleteRows(ids));
+        }
     }
 
     private void DeleteRows(List<int> ids)
     {
         if (Session is not { } session || !LoginSessions.Delete(ids))
+        {
             return;
+        }
 
         Presenter.OpenSession(session.Started);
         if (Session == null)
+        {
             Presenter.CloseSession();
+        }
     }
 
     private void OpenPlayer(int playerId)
     {
         if (ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player)
+        {
             Presenter.OpenPlayerFromEncounter(player);
+        }
     }
 
     private static void DrawArea(SessionEntry entry)
     {
         if (entry.IsHuntTrain)
+        {
             HuntTrainLabel.Pill(entry.Name);
+        }
         else if (entry.IsFateFarm)
+        {
             FateLabel.AllPill();
+        }
         else if (entry.IsInteraction)
+        {
             InteractionLabel.Pill(entry.Name);
+        }
         else if (entry.IsZoneVisit)
+        {
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
+        }
         else
+        {
             DefaultTagLabel.Duty(entry.TerritoryId, entry.Name);
+        }
     }
 
     private static float AreaWidth(SessionEntry entry)
     {
         if (entry.IsHuntTrain)
+        {
             return HuntTrainLabel.Width(entry.Name);
+        }
+
         if (entry.IsFateFarm)
+        {
             return FateLabel.AllWidth();
+        }
+
         if (entry.IsInteraction)
+        {
             return InteractionLabel.Width(entry.Name);
+        }
 
         return entry.IsZoneVisit ? DefaultTagLabel.AreaWidth(entry.TerritoryId, entry.Name) : DefaultTagLabel.DutyWidth(entry.TerritoryId, entry.Name);
     }
@@ -401,4 +470,14 @@ public class SessionPageComponent
         var jobPairs = meetings.SelectMany(meeting => meeting.JobPairs).Distinct().ToList();
         return Participant.Create(meetings.Key, jobIds, jobPairs, null, []);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record ZoneSummary(uint? WorldId, SessionEntry First, List<int> Ids, int People, int NewPeople);
+
+    private sealed record TableRow(int Key, uint? WorldBreak, long Time, Action DrawArea, float AreaWidth, string[] Numbers, Action? Open, List<int>? DeleteIds = null, string DeleteLabel = "");
+
+    #endregion
 }

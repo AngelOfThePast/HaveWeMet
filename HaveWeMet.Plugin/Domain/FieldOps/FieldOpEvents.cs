@@ -9,8 +9,14 @@ namespace HaveWeMet.Domain;
 
 public static class FieldOpEvents
 {
+    #region Fields
+
     public static readonly EncounterEventType[] RaidTypes = [EncounterEventType.FieldOpRaid];
     public static readonly EncounterEventType[] VisitEventTypes = [EncounterEventType.Fate, EncounterEventType.NotoriousMonster, EncounterEventType.CriticalEngagement];
+
+    #endregion
+
+    #region Methods
 
     public static IEnumerable<(List<uint> JobIds, long Started)> EachRaid<TOwner>(IEnumerable<EventJobs<TOwner>> raids) =>
         raids.Select(raid => (raid.JobIds, raid.Started));
@@ -34,10 +40,14 @@ public static class FieldOpEvents
     public static string Name(EncounterEvent encounterEvent)
     {
         if (encounterEvent.Type == EncounterEventType.DeepDungeonSet)
+        {
             return DeepDungeonSets.Of(encounterEvent.GameId)?.FloorRange ?? TypeName(encounterEvent.Type);
+        }
 
         if (encounterEvent.Type == EncounterEventType.FieldOpRaid)
+        {
             return FieldOpRaids.Name(encounterEvent.GameId);
+        }
 
         var name = encounterEvent.Type switch
         {
@@ -65,7 +75,9 @@ public static class FieldOpEvents
     public static void EnsureTag(EncounterEventType type, uint gameId)
     {
         if (TagTypeOf(type) is { } tagType)
+        {
             ServiceContext.TagService.GetOrCreateDefaultTag(tagType, gameId);
+        }
     }
 
     public static string TypeName(EncounterEventType type) => type switch
@@ -76,4 +88,6 @@ public static class FieldOpEvents
         EncounterEventType.DeepDungeonSet => "Floor Set",
         _ => "Raid",
     };
+
+    #endregion
 }

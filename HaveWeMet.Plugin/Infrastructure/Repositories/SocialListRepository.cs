@@ -10,7 +10,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class SocialListRepository : BaseRepository
 {
+    #region Constructors
+
     public SocialListRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public SocialList? GetSocialList(int id)
     {
@@ -109,4 +115,6 @@ public class SocialListRepository : BaseRepository
             "INSERT INTO social_list_default_groups (social_list_id, category_id) VALUES (@socialListId, @categoryId)",
             categoryIds.Distinct().Select(categoryId => new { socialListId, categoryId }));
     }
+
+    #endregion
 }

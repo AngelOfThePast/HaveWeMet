@@ -5,6 +5,8 @@
 /// </summary>
 public class ClassJobData
 {
+    #region Properties
+
     /// <summary>
     /// Gets or sets class job id.
     /// </summary>
@@ -19,4 +21,6 @@ public class ClassJobData
     /// Gets class job abbreviation.
     /// </summary>
     public string Code { get; init; } = string.Empty;
+
+    #endregion
 }

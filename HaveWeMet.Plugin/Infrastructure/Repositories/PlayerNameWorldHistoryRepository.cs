@@ -11,7 +11,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerNameWorldHistoryRepository : BaseRepository
 {
+    #region Constructors
+
     public PlayerNameWorldHistoryRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public int CreatePlayerNameWorldHistory(PlayerNameWorldHistory playerNameWorldHistory)
     {
@@ -177,4 +183,6 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
 }

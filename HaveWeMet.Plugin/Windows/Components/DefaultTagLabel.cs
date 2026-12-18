@@ -13,9 +13,20 @@ namespace HaveWeMet.Windows.Components;
 
 public static class DefaultTagLabel
 {
+    #region Fields
+
     private const string GivenWhileRoleFormat = "{0} Given to them while they were a {1}.";
+    public const int ClassPillsPerRow = 4;
+
+    #endregion
+
+    #region Properties
 
     public static float RowHeight => Pill.Height;
+
+    #endregion
+
+    #region Methods
 
     public static float JobWidth(uint jobId) => Width(VisibleTag(TagType.Job, jobId), JobRoleData.CodeOf(jobId));
 
@@ -25,13 +36,13 @@ public static class DefaultTagLabel
     {
         var pillCount = ClassPillCount(jobIds, jobPairs);
         if (pillCount == 0)
+        {
             return;
+        }
 
         PanelText.LabelCenteredOn(PanelLabels.YourJobs(pillCount), RowHeight);
         Classes(jobIds, jobPairs);
     }
-
-    public const int ClassPillsPerRow = 4;
 
     public static int ClassRowCount(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
         Math.Max(1, (ClassPillCount(jobIds, jobPairs) + ClassPillsPerRow - 1) / ClassPillsPerRow);
@@ -53,7 +64,9 @@ public static class DefaultTagLabel
         {
             var top = firstTop + (RowsHeight(index / ClassPillsPerRow + 1) - RowHeight);
             if (index % ClassPillsPerRow == 0 && index > 0)
+            {
                 ImGui.SetCursorPos(new Vector2(startX, top));
+            }
             else if (index > 0)
             {
                 ImGui.SameLine();
@@ -72,11 +85,17 @@ public static class DefaultTagLabel
         var jobTag = VisibleTag(TagType.Job, pair.JobId);
         var phantomTag = VisibleTag(TagType.PhantomJob, pair.PhantomJobId);
         if (jobTag != null && phantomTag != null)
+        {
             TagPill.DrawPair(jobTag, phantomTag);
+        }
         else if (jobTag == null && phantomTag != null)
+        {
             Draw(phantomTag, PhantomJobs.Code(pair.PhantomJobId));
+        }
         else
+        {
             Job(pair.JobId);
+        }
     }
 
     public static void Jobs(IReadOnlyList<uint> jobIds)
@@ -106,7 +125,9 @@ public static class DefaultTagLabel
     public static bool ClickableArea(string id, uint territoryId, string label, string tooltip)
     {
         if (VisibleTag(TagType.Area, territoryId) is not { } tag)
+        {
             return GlassControls.Button(label);
+        }
 
         return Pill.DrawClickable(id, label, PillStyle.FromUiColor(tag.Color), tooltip, TagPill.Icon(tag));
     }
@@ -127,7 +148,9 @@ public static class DefaultTagLabel
     {
         var markerCount = VisibleMarkers(markerIds).Count();
         if (markerCount == 0)
+        {
             return;
+        }
 
         PanelText.LabelCenteredOn(PanelLabels.YourMarkers(markerCount), RowHeight);
         Markers(markerIds);
@@ -154,12 +177,16 @@ public static class DefaultTagLabel
     private static Tag? InClassColor(Tag? tag, uint jobId)
     {
         if (tag is not { GameId: (uint)EncounterMarker.StarPlayer } || ServiceContext.TagService.GetDefaultTag(TagType.Job, jobId) is not { } jobTag)
+        {
             return tag;
+        }
 
         var colored = tag.Clone();
         colored.Color = jobTag.Color;
         if (JobRoleData.RoleOf(jobId) is { } role)
+        {
             colored.Description = string.Format(GivenWhileRoleFormat, tag.Description, JobRoleData.NameOf(role)).Trim();
+        }
 
         return colored;
     }
@@ -198,9 +225,13 @@ public static class DefaultTagLabel
     public static void Event(EncounterEvent encounterEvent, string fallbackName)
     {
         if (FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } tagType)
+        {
             Default(tagType, encounterEvent.GameId, fallbackName);
+        }
         else
+        {
             Text(fallbackName);
+        }
     }
 
     public static void EventHeading(EncounterEvent encounterEvent, string fallbackName)
@@ -226,9 +257,13 @@ public static class DefaultTagLabel
         CenterHeading(width);
 
         if (tag == null)
+        {
             PanelText.Heading(heading);
+        }
         else
+        {
             TagPill.DrawStatic(tag, PillSize.Heading, label);
+        }
     }
 
     public static void CenterHeading(float width)
@@ -296,8 +331,14 @@ public static class DefaultTagLabel
     private static void Draw(Tag? tag, string fallback, string? label = null)
     {
         if (tag == null)
+        {
             Text(label ?? fallback);
+        }
         else
+        {
             TagPill.DrawStatic(tag, PillSize.Normal, label);
+        }
     }
+
+    #endregion
 }

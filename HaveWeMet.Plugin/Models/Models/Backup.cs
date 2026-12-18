@@ -5,6 +5,8 @@ namespace HaveWeMet.Models;
 
 public class Backup
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public long Created { get; set; }
@@ -28,10 +30,14 @@ public class Backup
         get
         {
             if (string.IsNullOrEmpty(Name))
+            {
                 return Name;
+            }
 
             var nameWithoutExtension = Name.EndsWith(".zip", StringComparison.Ordinal) ? Name[..^4] : Name;
             return nameWithoutExtension.TruncateWithEllipsis(25);
         }
     }
+
+    #endregion
 }

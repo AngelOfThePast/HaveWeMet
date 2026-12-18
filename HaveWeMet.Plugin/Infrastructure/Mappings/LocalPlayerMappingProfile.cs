@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class LocalPlayerMappingProfile : Profile
 {
+    #region Constructors
+
     public LocalPlayerMappingProfile()
     {
         CreateMap<LocalPlayer, LocalPlayerDTO>()
@@ -27,4 +29,6 @@ public class LocalPlayerMappingProfile : Profile
             .ForMember(dest => dest.Key, opt => opt.MapFrom(src => src.key))
             .ForMember(dest => dest.Customize, opt => opt.MapFrom(src => src.customize));
     }
+
+    #endregion
 }

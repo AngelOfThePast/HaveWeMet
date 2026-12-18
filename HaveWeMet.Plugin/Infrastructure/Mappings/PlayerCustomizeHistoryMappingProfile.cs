@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerCustomizeHistoryMappingProfile : Profile
 {
+    #region Constructors
+
     public PlayerCustomizeHistoryMappingProfile()
     {
         CreateMap<PlayerCustomizeHistory, PlayerCustomizeHistoryDTO>()
@@ -23,4 +25,6 @@ public class PlayerCustomizeHistoryMappingProfile : Profile
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
             .ForMember(dest => dest.Customize, opt => opt.MapFrom(src => src.customize));
     }
+
+    #endregion
 }

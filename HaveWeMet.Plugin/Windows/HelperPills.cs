@@ -9,8 +9,14 @@ namespace HaveWeMet.Windows;
 
 public static partial class Helper
 {
+    #region Fields
+
     private const float PillMinWidth = 200f;
     private const float PillCellPadding = 12f;
+
+    #endregion
+
+    #region Methods
 
     public static bool DrawPillRow(string label, ref int selected, string[] choices, string? help = null)
     {
@@ -24,7 +30,9 @@ public static partial class Helper
     {
         var selected = Convert.ToInt32(value);
         if (!DrawPillRow(label, ref selected, choices, help))
+        {
             return false;
+        }
 
         value = (T)Enum.ToObject(typeof(T), selected);
         return true;
@@ -35,4 +43,6 @@ public static partial class Helper
         var cellWidth = choices.Max(choice => ImGui.CalcTextSize(choice).X) + (PillCellPadding * 2 * ImGuiHelpers.GlobalScale);
         return Math.Max(PillMinWidth * ImGuiHelpers.GlobalScale, cellWidth * choices.Length);
     }
+
+    #endregion
 }

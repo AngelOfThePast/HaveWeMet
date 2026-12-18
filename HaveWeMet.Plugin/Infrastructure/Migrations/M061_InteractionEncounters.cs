@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270201120000)]
 public class M061_InteractionEncounters : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("encounters").AddColumn("interaction").AsBoolean().NotNullable().WithDefaultValue(false);
@@ -26,4 +28,6 @@ public class M061_InteractionEncounters : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

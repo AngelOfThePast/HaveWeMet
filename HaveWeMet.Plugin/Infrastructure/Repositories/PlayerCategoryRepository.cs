@@ -11,9 +11,19 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerCategoryRepository : BaseRepository
 {
+    #region Fields
+
     private const string SourceMatch = "category_id = @categoryId AND source_type = @sourceType AND source_id = @sourceId";
 
+    #endregion
+
+    #region Constructors
+
     public PlayerCategoryRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public void AddSource(int playerId, int categoryId, GroupSource source)
     {
@@ -71,4 +81,6 @@ public class PlayerCategoryRepository : BaseRepository
         sourceId = source.SourceId,
         created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
     };
+
+    #endregion
 }

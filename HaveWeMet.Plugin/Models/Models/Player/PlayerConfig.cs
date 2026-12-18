@@ -5,13 +5,14 @@ namespace HaveWeMet.Models;
 
 public class PlayerConfig
 {
+    #region Fields
+
     public bool IsChanged;
     public int? PlayerId;
     public int? CategoryId;
     public PlayerConfigType PlayerConfigType;
     public ConfigValue<uint> PlayerListNameColor;
     public const int ListIconSlotCount = 5;
-
     public ConfigValue<ListIconSlot>[] ListIcons = CreateListIcons(InheritOverride.Inherit);
     public ConfigValue<string> NameplateCustomTitle;
     public ConfigValue<bool> NameplateShowInOverworld;
@@ -26,6 +27,20 @@ public class PlayerConfig
     public ConfigValue<bool> AlertProximity;
     public ConfigValue<bool> AlertFormatIncludeCategory;
     public ConfigValue<bool> AlertFormatIncludeCustomTitle;
+
+    #endregion
+
+    #region Properties
+
+    public int Id { get; set; }
+
+    public long Created { get; set; }
+
+    public long Updated { get; set; }
+
+    #endregion
+
+    #region Constructors
 
     public PlayerConfig() { }
 
@@ -50,7 +65,9 @@ public class PlayerConfig
         AlertFormatIncludeCustomTitle = new ConfigValue<bool>(inheritOverride, true);
     }
 
-    public int Id { get; set; }
+    #endregion
+
+    #region Methods
 
     public static ConfigValue<ListIconSlot>[] CreateListIcons(InheritOverride inheritOverride)
     {
@@ -84,7 +101,5 @@ public class PlayerConfig
         || AlertFormatIncludeCategory.InheritOverride == InheritOverride.Override
         || AlertFormatIncludeCustomTitle.InheritOverride == InheritOverride.Override;
 
-    public long Created { get; set; }
-
-    public long Updated { get; set; }
+    #endregion
 }

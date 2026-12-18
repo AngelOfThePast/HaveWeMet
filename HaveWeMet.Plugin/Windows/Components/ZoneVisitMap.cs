@@ -20,6 +20,8 @@ public sealed record PinNote(uint IconId, string Text, string Tooltip);
 
 public sealed class ZoneVisitMap
 {
+    #region Fields
+
     private const float TexturePixels = 2048f;
     private const float HalfTexturePixels = 1024f;
     private const float SizeFactorScale = 100f;
@@ -49,15 +51,17 @@ public sealed class ZoneVisitMap
     private static readonly Vector2 MapCenter = new(0.5f, 0.5f);
     private static readonly Vector4 DotColor = new(1f, 0.82f, 0.3f, 1f);
     private static readonly Vector4 DotOutline = new(0f, 0f, 0f, 0.8f);
-
     public const float MapPickerWidth = 220f;
     private const string MapPickerKey = "ZoneVisitMapPicker";
     private static readonly Dictionary<uint, List<Map>> MapsByTerritory = [];
-
     private float Zoom = 1f;
     private uint? SelectedMapId;
     private Vector2 Focus = MapCenter;
     private Vector2 PressedAt;
+
+    #endregion
+
+    #region Methods
 
     public static bool CanDraw(uint territoryId) => MapOf(territoryId) != null;
 
@@ -71,7 +75,9 @@ public sealed class ZoneVisitMap
     {
         var shares = spots.Select(spot => MapShareOf(territoryId, spot.X, spot.Y)).OfType<Vector2>().ToList();
         if (shares.Count == 0)
+        {
             return;
+        }
 
         var min = shares.Aggregate(Vector2.Min);
         var max = shares.Aggregate(Vector2.Max);
@@ -89,7 +95,9 @@ public sealed class ZoneVisitMap
     public static Vector2? MapShareOf(uint territoryId, float x, float z)
     {
         if (MapOf(territoryId) is not { } map || !IsOnMap(map, x, z))
+        {
             return null;
+        }
 
         return Pixel(map, x, z) / TexturePixels;
     }
@@ -97,17 +105,23 @@ public sealed class ZoneVisitMap
     public void Draw(string id, uint territoryId, IReadOnlyList<MapDot> dots, Action<int> openPlayer, IReadOnlyList<MapPin>? pins = null, Action<Vector2, float>? drawStamps = null, IReadOnlyList<RouteLeg>? route = null)
     {
         if (MapOf(territoryId) is not { } defaultMap)
+        {
             return;
+        }
 
         var map = SelectedMap(territoryId, defaultMap, dots);
         var mapDots = dots.Where(dot => MapIdOf(dot, territoryId, defaultMap) == map.RowId).ToList();
         var holder = HolderSize();
         if (holder.X <= 0 || holder.Y <= 0)
+        {
             return;
+        }
 
         using var child = ImRaii.Child(id, holder, false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (!child.Success)
+        {
             return;
+        }
 
         var holderMin = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton($"{id}_Surface", holder);
@@ -121,7 +135,9 @@ public sealed class ZoneVisitMap
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddImage(texture.Handle, mapMin, mapMin + new Vector2(mapSize, mapSize));
         if (map.RowId == defaultMap.RowId)
+        {
             drawStamps?.Invoke(mapMin, mapSize);
+        }
 
         Vector2 PlaceOf(Vector2 spot) => mapMin + (Pixel(map, spot.X, spot.Y) * (mapSize / TexturePixels));
 
@@ -129,11 +145,16 @@ public sealed class ZoneVisitMap
         DrawDots(drawList, positions.Select(entry => entry.Position));
         var pinPositions = (pins ?? []).Where(pin => IsOnMap(map, pin.X, pin.Z)).Select(pin => (Pin: pin, Position: mapMin + Pixel(map, pin.X, pin.Z) * (mapSize / TexturePixels))).ToList();
         if (map.RowId == defaultMap.RowId)
+        {
             DrawRoute(drawList, (route ?? []).Select(leg => leg.Points.Select(PlaceOf).ToList()).ToList());
+        }
+
         DrawPins(pinPositions);
         var notes = pinPositions.Where(entry => entry.Pin.Note != null).Select(entry => (Note: entry.Pin.Note!, Bounds: DrawNote(drawList, entry.Pin.Note!, entry.Position, NoteGoesLeft(Pixel(map, entry.Pin.X, entry.Pin.Z) / TexturePixels)))).ToList();
         if (!isHovered)
+        {
             return;
+        }
 
         var mouse = ImGui.GetMousePos();
         var pinRadius = PinSize * ImGuiHelpers.GlobalScale / 2;
@@ -153,11 +174,15 @@ public sealed class ZoneVisitMap
 
         var hovered = positions.Where(entry => Vector2.Distance(entry.Position, mouse) <= HoverRadius * ImGuiHelpers.GlobalScale).Select(entry => entry.Dot).ToList();
         if (hovered.Count == 0)
+        {
             return;
+        }
 
         DrawTooltip(hovered);
         if (WasClicked())
+        {
             openPlayer(hovered[0].PlayerId);
+        }
     }
 
     public static bool HasMapChoice(uint territoryId) => MapsOf(territoryId).Count > 1;
@@ -165,13 +190,17 @@ public sealed class ZoneVisitMap
     public void DrawMapPicker(uint territoryId, IReadOnlyList<MapDot> dots)
     {
         if (MapOf(territoryId) is not { } defaultMap)
+        {
             return;
+        }
 
         var maps = MapsOf(territoryId);
         var current = SelectedMap(territoryId, defaultMap, dots);
         var selected = Math.Max(0, maps.FindIndex(map => map.RowId == current.RowId));
         if (!Helper.Combo(MapPickerKey, ref selected, maps.Select(MapName), (int)MapPickerWidth, false, false))
+        {
             return;
+        }
 
         SelectedMapId = maps[selected].RowId;
         ResetView();
@@ -186,9 +215,14 @@ public sealed class ZoneVisitMap
     private static uint MapIdOf(MapDot dot, uint territoryId, Map defaultMap)
     {
         if (dot.MapId is { } savedMapId)
+        {
             return savedMapId;
+        }
+
         if (IsOnMap(defaultMap, dot.X, dot.Z))
+        {
             return defaultMap.RowId;
+        }
 
         return MapsOf(territoryId).Where(map => IsOnMap(map, dot.X, dot.Z)).Select(map => map.RowId).DefaultIfEmpty(defaultMap.RowId).First();
     }
@@ -202,7 +236,9 @@ public sealed class ZoneVisitMap
     private static List<Map> MapsOf(uint territoryId)
     {
         if (MapsByTerritory.TryGetValue(territoryId, out var maps))
+        {
             return maps;
+        }
 
         maps = Plugin.DataManager.GetExcelSheet<Map>().Where(map => map.TerritoryType.RowId == territoryId).OrderBy(map => map.RowId).ToList();
         MapsByTerritory[territoryId] = maps;
@@ -241,21 +277,29 @@ public sealed class ZoneVisitMap
     private void Pan(Vector2 holder)
     {
         if (ImGui.IsItemActivated())
+        {
             PressedAt = ImGui.GetMousePos();
+        }
 
         if (!ImGui.IsItemActive())
+        {
             return;
+        }
 
         var delta = ImGui.GetIO().MouseDelta;
         if (delta != Vector2.Zero)
+        {
             Focus -= delta / MapSize(holder);
+        }
     }
 
     private void ZoomAtMouse(Vector2 holder, Vector2 holderMin, bool isHovered)
     {
         var wheel = ImGui.GetIO().MouseWheel;
         if (!isHovered || wheel == 0)
+        {
             return;
+        }
 
         var oldSize = MapSize(holder);
         var oldMin = MapMin(holder, holderMin, oldSize);
@@ -286,12 +330,16 @@ public sealed class ZoneVisitMap
         foreach (var (leg, index) in legs.Select((leg, index) => (leg, index)))
         {
             if (TrimForPins(leg) is not { } path)
+            {
                 continue;
+            }
 
             DrawPath(drawList, path, RouteOutlineWidth, DotOutline);
             DrawPath(drawList, path, 0f, RouteColor);
             if (legs.Count > 1)
+            {
                 DrawLegNumber(drawList, path, index + 1);
+            }
         }
     }
 
@@ -299,7 +347,9 @@ public sealed class ZoneVisitMap
     {
         var clearance = PinSize * ImGuiHelpers.GlobalScale / 2f;
         if (Vector2.Distance(leg[0], leg[^1]) <= clearance * 2f)
+        {
             return null;
+        }
 
         var path = leg.ToList();
         path[0] = Toward(leg[0], leg[1], clearance);
@@ -341,13 +391,17 @@ public sealed class ZoneVisitMap
     {
         var bends = path.Count > 2;
         if (bends)
+        {
             return path[1];
+        }
 
         var length = path.Zip(path.Skip(1)).Sum(line => Vector2.Distance(line.First, line.Second));
         var (middle, direction) = Midway(path, length / 2f);
         var arrowHead = RouteArrowLength * ImGuiHelpers.GlobalScale;
         if (length >= (radius * 2f) + (arrowHead * 2f))
+        {
             return middle;
+        }
 
         var side = new Vector2(-direction.Y, direction.X);
         var upward = side.Y > 0f ? -side : side;
@@ -360,7 +414,10 @@ public sealed class ZoneVisitMap
         {
             var length = Vector2.Distance(from, to);
             if (length > 0f && remaining <= length)
+            {
                 return (Vector2.Lerp(from, to, remaining / length), (to - from) / length);
+            }
+
             remaining -= length;
         }
 
@@ -386,7 +443,9 @@ public sealed class ZoneVisitMap
         {
             Helper.DrawGameIcon(pin.IconId, position - new Vector2(size, size) / 2, size);
             if (pin.Marker != null)
+            {
                 DrawPinMarker(pin.Marker, position - new Vector2(0f, size / 2));
+            }
         }
     }
 
@@ -422,7 +481,10 @@ public sealed class ZoneVisitMap
         var fontSize = ImGui.GetFontSize();
         var outline = ImGui.GetColorU32(DotOutline);
         foreach (var direction in OutlineDirections)
+        {
             drawList.AddText(font, fontSize, position + (direction * PinNumberOutline * ImGuiHelpers.GlobalScale), outline, text);
+        }
+
         drawList.AddText(font, fontSize, position, ImGui.GetColorU32(PinNumberColor), text);
     }
 
@@ -435,11 +497,16 @@ public sealed class ZoneVisitMap
             if (dot.Player is { } player)
             {
                 if (ListIconStrip.Draw(player.ListIcons, player.PlayerListNameColor, lineHeight, lineHeight))
+                {
                     ImGui.SameLine();
+                }
+
                 Helper.TextColored(player.PlayerListNameColor, player.Name);
             }
             else
+            {
                 ImGui.TextUnformatted(dot.Name);
+            }
 
             ImGui.SameLine();
             ImGui.TextDisabled(TimeOf(dot.Seen));
@@ -463,4 +530,6 @@ public sealed class ZoneVisitMap
 
     private static Map? MapOf(uint territoryId) =>
         Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.Map.ValueNullable;
+
+    #endregion
 }

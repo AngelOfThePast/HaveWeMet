@@ -6,6 +6,8 @@ using Models;
 
 public class PlayerConfigDTO : DTO
 {
+    #region Properties
+
     public PlayerConfigType player_config_type { get; set; }
 
     public string player_list_name_color { get; set; } = string.Empty;
@@ -41,4 +43,6 @@ public class PlayerConfigDTO : DTO
     public int? player_id { get; set; }
 
     public int? category_id { get; set; }
+
+    #endregion
 }

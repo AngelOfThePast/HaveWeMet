@@ -17,6 +17,8 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class SessionListComponent : ViewComponent
 {
+    #region Fields
+
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
     private const string SearchPlacesHint = "Search places";
@@ -40,7 +42,6 @@ public class SessionListComponent : ViewComponent
     private const string DeleteSessionQuestion = "Delete this session? Its area visits, hunts and FATEs are deleted for everyone in them. Duties stay in Encounters.";
     private readonly ConfirmPrompt DeletePrompt = new("##SessionListDeletePrompt");
     private int LoadedVersion = -1;
-
     private readonly IMainPresenter Presenter;
     private List<LoginSession> AllSessions = [];
     private long LoadedAt;
@@ -53,7 +54,23 @@ public class SessionListComponent : ViewComponent
     private long LastShownSession;
     private int LastShownEntryId;
 
+    #endregion
+
+    #region Properties
+
+    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
+
+    private float DateLineHeight => ShowsTimeLine ? ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
+
+    #endregion
+
+    #region Constructors
+
     public SessionListComponent(IMainPresenter presenter) => Presenter = presenter;
+
+    #endregion
+
+    #region Methods
 
     public void Invalidate() => LoadedAt = 0;
 
@@ -65,16 +82,22 @@ public class SessionListComponent : ViewComponent
         DrawSearchBox();
         GoToFirstPageWhenChanged();
         if (Config.OverworldFilter == OverworldFilter.Sessions)
+        {
             DrawSessions(VisibleSessions());
+        }
         else
+        {
             DrawEntries(VisibleEntries());
+        }
     }
 
     private void GoToFirstPageWhenChanged()
     {
         var query = $"{Config.OverworldFilter}|{SearchText.Trim()}";
         if (query == PagedQuery)
+        {
             return;
+        }
 
         PagedQuery = query;
         SessionPager.GoToFirstPage();
@@ -85,7 +108,9 @@ public class SessionListComponent : ViewComponent
     {
         var selected = Presenter.SelectedSessionStarted;
         if (selected == LastShownSession)
+        {
             return;
+        }
 
         LastShownSession = selected;
         GoToPageOf(SessionPager, sessions.FindIndex(session => session.Started == selected));
@@ -95,7 +120,9 @@ public class SessionListComponent : ViewComponent
     {
         var selectedId = Presenter.SelectedEncounterId;
         if (selectedId == LastShownEntryId)
+        {
             return;
+        }
 
         LastShownEntryId = selectedId;
         GoToPageOf(EntryPager, entries.FindIndex(entry => entry.Id == selectedId));
@@ -104,13 +131,17 @@ public class SessionListComponent : ViewComponent
     private void GoToPageOf(ListPager pager, int index)
     {
         if (index >= 0 && !pager.IsOnPage(index, Config.EncounterListPageSize))
+        {
             pager.GoToItem(index, Config.EncounterListPageSize);
+        }
     }
 
     private void ReloadWhenStale()
     {
         if (LoadedAt != 0 && LoadedVersion == LoginSessions.Version && Environment.TickCount64 - LoadedAt < ReloadIntervalMs)
+        {
             return;
+        }
 
         LoadedAt = Environment.TickCount64;
         LoadedVersion = LoginSessions.Version;
@@ -126,7 +157,9 @@ public class SessionListComponent : ViewComponent
     private void DrawSearchBox()
     {
         if (!Config.ShowEncounterSearchBox)
+        {
             return;
+        }
 
         ImGui.SetNextItemWidth(-1);
         Helper.GlassSearch("###SessionList_Search", SearchPlacesHint, ref SearchText, MaxSearchLength);
@@ -138,7 +171,9 @@ public class SessionListComponent : ViewComponent
         var filters = FilterLabels.Keys.ToList();
         var selected = Math.Max(filters.IndexOf(Config.OverworldFilter), 0);
         if (!Helper.PlainCombo("###OverworldList_Filter", ref selected, labels))
+        {
             return;
+        }
 
         Config.OverworldFilter = filters[selected];
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -149,7 +184,9 @@ public class SessionListComponent : ViewComponent
         var search = SearchText.Trim();
         var key = $"{Config.OverworldFilter}|{search}|{LoadedAt}";
         if (key == EntriesKey)
+        {
             return Entries;
+        }
 
         EntriesKey = key;
         Entries = AllSessions.SelectMany(session => session.Entries)
@@ -189,7 +226,9 @@ public class SessionListComponent : ViewComponent
         {
             EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
             for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < entries.Count; index++)
+            {
                 DrawEntry(entries[index]);
+            }
         }
     }
 
@@ -198,22 +237,35 @@ public class SessionListComponent : ViewComponent
         var isSelected = Config.PanelType == PanelType.Encounter && Presenter.SelectedEncounterId == entry.Id;
         var rowMin = ImGui.GetCursorScreenPos();
         if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), DateLineHeight + DefaultTagLabel.RowHeight)))
+        {
             ToggleOpen(entry, isSelected);
+        }
+
         GlassMenu.OpenOnRightClick(EntryMenuId(entry));
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         if (ShowsTimeLine)
+        {
             ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), EntryTimeLine(entry));
+        }
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         if (entry.IsHuntTrain)
+        {
             HuntTrainLabel.Pill(entry.Name);
+        }
         else if (entry.IsFateFarm)
+        {
             FateLabel.AllPill();
+        }
         else if (entry.IsInteraction)
+        {
             InteractionLabel.Pill(entry.Name);
+        }
         else
+        {
             DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
+        }
 
         ImGui.SetCursorScreenPos(nextRowStart);
         this.DrawEntryMenu(entry);
@@ -253,26 +305,28 @@ public class SessionListComponent : ViewComponent
     private void ToggleOpen(SessionEntry entry, bool isSelected)
     {
         if (isSelected)
+        {
             Presenter.CloseEncounter();
+        }
         else
+        {
             Presenter.OpenEncounter(entry.Id);
+        }
     }
-
-    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
 
     private string EntryTimeLine(SessionEntry entry)
     {
         var time = TimeLine(entry.Created);
         if (entry.IsFateFarm)
+        {
             return $"{time}  {FateFarms.Summary(entry.Id)}";
+        }
 
         return entry.IsInteraction ? $"{time}  {entry.Place}" : time;
     }
 
     private string TimeLine(long created) =>
         Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
-
-    private float DateLineHeight => ShowsTimeLine ? ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
 
     private void DrawSessions(List<LoginSession> sessions)
     {
@@ -293,7 +347,9 @@ public class SessionListComponent : ViewComponent
         {
             SessionPager.ApplyPendingScroll(clipper.ItemsHeight);
             for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < sessions.Count; index++)
+            {
                 DrawSession(sessions[index]);
+            }
         }
     }
 
@@ -305,14 +361,20 @@ public class SessionListComponent : ViewComponent
         var isCurrent = SessionFormat.IsCurrent(session);
         var lineCount = isCurrent ? 1 : 2;
         if (ImGui.Selectable($"###SessionListRow_{session.Started}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), lineHeight * lineCount)))
+        {
             ToggleOpen(session, isSelected);
+        }
+
         GlassMenu.OpenOnRightClick(MenuId(session));
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), SessionFormat.Title(session));
         if (!isCurrent)
+        {
             drawList.AddText(rowMin + new Vector2(0, lineHeight), ImGui.GetColorU32(ImGuiCol.TextDisabled), SessionFormat.Length(session));
+        }
+
         ImGui.SetCursorScreenPos(nextRowStart);
         DrawSessionMenu(session);
     }
@@ -323,23 +385,33 @@ public class SessionListComponent : ViewComponent
     {
         using var popup = GlassMenu.Begin(MenuId(session));
         if (!popup.Success)
+        {
             return;
+        }
 
         if (GlassMenu.Item(OpenSessionLabel, FontAwesomeIcon.FolderOpen))
+        {
             Presenter.OpenSession(session.Started);
+        }
 
         using var disabled = ImRaii.Disabled(SessionFormat.IsCurrent(session));
         if (GlassMenu.Item(DeleteSessionLabel, FontAwesomeIcon.Trash))
+        {
             DeletePrompt.AskToDelete(DeleteSessionQuestion, () => DeleteSession(session));
+        }
     }
 
     private void DeleteSession(LoginSession session)
     {
         if (!LoginSessions.Delete(LoginSessions.OverworldIds(session)))
+        {
             return;
+        }
 
         if (Presenter.SelectedSessionStarted == session.Started)
+        {
             Presenter.CloseSession();
+        }
     }
 
     private bool IsSelected(LoginSession session) =>
@@ -348,8 +420,14 @@ public class SessionListComponent : ViewComponent
     private void ToggleOpen(LoginSession session, bool isSelected)
     {
         if (isSelected)
+        {
             Presenter.CloseSession();
+        }
         else
+        {
             Presenter.OpenSession(session.Started);
+        }
     }
+
+    #endregion
 }

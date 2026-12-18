@@ -6,6 +6,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20231120015050)]
 public class M002_LocalPlayer : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         CreateLocalPlayerTable();
@@ -89,4 +91,6 @@ public class M002_LocalPlayer : FluentMigrator.Migration
         Alter.Table("categories")
             .AddColumn("social_list_id").AsInt32().NotNullable().WithDefaultValue(0).ForeignKey("fk_categories_social_lists", "social_lists", "id");
     }
+
+    #endregion
 }

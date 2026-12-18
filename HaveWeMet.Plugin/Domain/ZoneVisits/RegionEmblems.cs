@@ -7,9 +7,10 @@ public readonly record struct RegionEmblem(ushort U, ushort V, Vector4 Color, us
 
 public static class RegionEmblems
 {
+    #region Fields
+
     public const string TexturePath = "ui/uld/Teleport_hr1.tex";
     public const ushort Size = 32;
-
     private static readonly RegionEmblem LaNoscea = new(1, 41, new Vector4(0.71f, 0.26f, 0.25f, 1f));
     private static readonly RegionEmblem BlackShroud = new(35, 41, new Vector4(0.92f, 0.69f, 0.15f, 1f));
     private static readonly RegionEmblem Thanalan = new(69, 41, new Vector4(0.45f, 0.36f, 0.18f, 1f));
@@ -26,7 +27,6 @@ public static class RegionEmblems
     private const ushort RowIconSize = 20;
     private static readonly RegionEmblem Crystarium = new(192, 20, new Vector4(0.3f, 0.75f, 0.9f, 1f), RowIconSize);
     private static readonly RegionEmblem Eulmore = new(212, 0, new Vector4(0.85f, 0.25f, 0.6f, 1f), RowIconSize);
-
     private static readonly Dictionary<uint, RegionEmblem> ByArea = new()
     {
         [819] = Crystarium,
@@ -37,7 +37,6 @@ public static class RegionEmblems
         [1186] = SolutionNine,
         [1191] = SolutionNine,
     };
-
     private static readonly Dictionary<uint, RegionEmblem> ByRegion = new()
     {
         [22] = LaNoscea,
@@ -60,7 +59,13 @@ public static class RegionEmblems
         [4502] = Aetheryte,
     };
 
+    #endregion
+
+    #region Methods
+
     public static RegionEmblem? Of(uint regionId) => ByRegion.TryGetValue(regionId, out var emblem) ? emblem : null;
 
     public static RegionEmblem? OfArea(uint territoryId) => ByArea.TryGetValue(territoryId, out var emblem) ? emblem : null;
+
+    #endregion
 }

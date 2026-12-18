@@ -7,19 +7,16 @@ namespace HaveWeMet.Domain;
 
 public readonly record struct RouteLeg(uint TerritoryId, Vector2 From, Vector2 To, uint? LeavesFor = null, Vector2? Via = null)
 {
+    #region Properties
+
     public List<Vector2> Points => Via is { } via ? [From, via, To] : [From, To];
+
+    #endregion
 }
 
 public static class HuntRoute
 {
-    private enum StopKind
-    {
-        Mark,
-        Teleport,
-        Gate,
-    }
-
-    private readonly record struct Stop(uint TerritoryId, Vector2 Position, long At, StopKind Kind, Vector2? Entrance = null);
+    #region Methods
 
     public static List<RouteLeg> Legs(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals)
     {
@@ -35,7 +32,9 @@ public static class HuntRoute
             var nextMarkAt = index + 1 < marks.Count ? marks[index + 1].Started : long.MaxValue;
             var next = arrivals.Where(arrival => arrival.Landed >= mark.Started && arrival.Landed < nextMarkAt).OrderBy(arrival => arrival.Landed).Take(1).ToList();
             if (next is [{ ByGate: false } teleport])
+            {
                 teleports[mark] = teleport;
+            }
         }
 
         return teleports;
@@ -62,12 +61,32 @@ public static class HuntRoute
     private static RouteLeg? LegBetween(Stop from, Stop to)
     {
         if (to.Kind == StopKind.Teleport)
+        {
             return null;
+        }
+
         if (from.TerritoryId == to.TerritoryId)
+        {
             return new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? to.Position, to.Entrance == null ? null : to.TerritoryId, WayOut(from));
+        }
 
         return to.Kind == StopKind.Gate && Aetherytes.GateTo(from.TerritoryId, to.TerritoryId, from.Position) is { } gate
             ? new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? gate, to.TerritoryId, WayOut(from))
             : null;
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private enum StopKind
+    {
+        Mark,
+        Teleport,
+        Gate,
+    }
+
+    private readonly record struct Stop(uint TerritoryId, Vector2 Position, long At, StopKind Kind, Vector2? Entrance = null);
+
+    #endregion
 }

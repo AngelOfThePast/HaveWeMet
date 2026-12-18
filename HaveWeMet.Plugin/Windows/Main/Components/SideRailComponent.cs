@@ -12,20 +12,33 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSettingsSelected) : ViewComponent
 {
+    #region Fields
+
     private const string PlayersTooltip = "Players";
     private const string EncountersTooltip = "Encounters";
     private const string OverworldTooltip = "Overworld";
     private const string CharactersTooltip = "My Characters";
     private const string SettingsTooltip = "Settings";
     private const float DefaultButtonWidth = 34f;
-
     private float ButtonWidth;
+
+    #endregion
+
+    #region Properties
+
+    private bool IsSettingsOpen => Config.PanelType == PanelType.Settings;
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
         using var rail = ImRaii.Child("###SideRail", new Vector2(PlayerListLayout.RailWidth * ImGuiHelpers.GlobalScale, 0), false);
         if (!rail.Success)
+        {
             return;
+        }
 
         DrawModeButton(MainListMode.Players, FontAwesomeIcon.Users, PlayersTooltip);
         DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, EncountersTooltip);
@@ -34,14 +47,14 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
         DrawSettingsButton();
     }
 
-    private bool IsSettingsOpen => Config.PanelType == PanelType.Settings;
-
     private void DrawModeButton(MainListMode mode, FontAwesomeIcon icon, string tooltip)
     {
         var isActive = !IsSettingsOpen && Config.MainListMode == mode;
         CenterInRail();
         if (GlassControls.IconButton(icon, StyleFor(isActive), ButtonSize.Regular, tooltip))
+        {
             onModeSelected(mode);
+        }
 
         ButtonWidth = ImGui.GetItemRectSize().X;
     }
@@ -50,7 +63,9 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
     {
         CenterInRail();
         if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
+        {
             onSettingsSelected();
+        }
 
         ButtonWidth = ImGui.GetItemRectSize().X;
     }
@@ -64,4 +79,6 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
     }
 
     private static ButtonStyle StyleFor(bool isActive) => isActive ? ButtonStyle.Prominent : ButtonStyle.Default;
+
+    #endregion
 }

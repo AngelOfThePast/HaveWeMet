@@ -5,6 +5,8 @@ namespace HaveWeMet.Models;
 
 public class DutySettingsLayer
 {
+    #region Fields
+
     public bool? AddPlayers;
     public bool? AddEncounters;
     public bool? ShowClears;
@@ -18,6 +20,10 @@ public class DutySettingsLayer
     public uint? ClearedPlayerColorId;
     public TagIconChoice?[]? ClearedPlayerIcons;
 
+    #endregion
+
+    #region Properties
+
     [JsonIgnore]
     public bool IsEmpty =>
         AddPlayers == null && AddEncounters == null && ShowClears == null && ShowDeaths == null && DefaultCategoryIds == null && HasNoClearSettings;
@@ -26,4 +32,6 @@ public class DutySettingsLayer
     private bool HasNoClearSettings =>
         UseClearSettings == null && ClearedCategoryIds == null && ClearedTagIds == null && ClearedDutyColorId == null
         && ClearedDutyIcon == null && ClearedPlayerColorId == null && ClearedPlayerIcons == null;
+
+    #endregion
 }

@@ -8,6 +8,8 @@ namespace HaveWeMet.Domain;
 
 public static unsafe class FieldOpReader
 {
+    #region Fields
+
     private const byte EurekaNotoriousMonsterKind = 1;
     private const float CriticalEngagementRadius = 50f;
     private const uint BozjaContentType = 29;
@@ -18,15 +20,20 @@ public static unsafe class FieldOpReader
     private static readonly uint[] BozjaJoinedStatusIds = [DutiesAsAssignedStatusId];
     private static readonly uint[] InsideRaidStatusIds = [HoofingItStatusId];
     private static readonly uint[] BaldesionArsenalStatusIds = [HoofingItStatusId, EurekaResurrectionRestrictedStatusId];
-
     private static uint LastTerritoryId;
     private static bool IsFieldOpTerritory;
     private static bool IsBozjaTerritory;
 
+    #endregion
+
+    #region Methods
+
     public static FieldOpFrame? Read(Vector3 yourPosition, uint[] yourStatusIds)
     {
         if (!IsInFieldOp())
+        {
             return null;
+        }
 
         return new FieldOpFrame(ReadCriticalEngagement(yourPosition) ?? ReadBaldesionArsenal(yourPosition, yourStatusIds) ?? ReadNotoriousMonster(), PartyRoster.ReadCurrentContentIds());
     }
@@ -35,7 +42,9 @@ public static unsafe class FieldOpReader
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         if (territoryId == LastTerritoryId)
+        {
             return IsFieldOpTerritory;
+        }
 
         LastTerritoryId = territoryId;
         IsFieldOpTerritory = DutyCategories.Of(territoryId) == DutyCategory.FieldOperation;
@@ -47,11 +56,15 @@ public static unsafe class FieldOpReader
     {
         var container = DynamicEventContainer.GetInstance();
         if (container == null)
+        {
             return null;
+        }
 
         var engagement = container->GetCurrentEvent();
         if (engagement == null)
+        {
             return null;
+        }
 
         return engagement->EventType == FieldOpRaids.RaidEventType
             ? new FieldOpEvent(EncounterEventType.FieldOpRaid, engagement->DynamicEventId, yourPosition, float.MaxValue, IsBozjaTerritory ? BozjaJoinedStatusIds : InsideRaidStatusIds)
@@ -61,7 +74,9 @@ public static unsafe class FieldOpReader
     private static FieldOpEvent? ReadBaldesionArsenal(Vector3 yourPosition, uint[] yourStatusIds)
     {
         if (LastTerritoryId != HydatosTerritoryId || !yourStatusIds.Any(BaldesionArsenalStatusIds.Contains))
+        {
             return null;
+        }
 
         return new FieldOpEvent(EncounterEventType.FieldOpRaid, FieldOpRaids.BaldesionArsenalId, yourPosition, float.MaxValue, BaldesionArsenalStatusIds);
     }
@@ -70,9 +85,13 @@ public static unsafe class FieldOpReader
     {
         var manager = FateManager.Instance();
         if (manager == null || manager->CurrentFate == null || manager->CurrentFate->EurekaFate != EurekaNotoriousMonsterKind)
+        {
             return null;
+        }
 
         var fate = manager->CurrentFate;
         return new FieldOpEvent(EncounterEventType.NotoriousMonster, fate->FateId, fate->Location, fate->Radius);
     }
+
+    #endregion
 }

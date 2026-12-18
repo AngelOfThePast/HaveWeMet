@@ -7,6 +7,8 @@ namespace HaveWeMet.Windows.ViewModels;
 
 public class PlayerEncounterView
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public string Time { get; init; } = null!;
@@ -18,11 +20,17 @@ public class PlayerEncounterView
     public string Level { get; init; } = null!;
 
     public string Location { get; init; } = null!;
+
     public int EncounterId { get; init; }
+
     public bool Cleared { get; set; }
+
     public uint TerritoryTypeId { get; init; }
+
     public string LocationName { get; init; } = string.Empty;
+
     public LocationType LocationType { get; init; }
+
     public long CreatedAt { get; init; }
 
     public IReadOnlyList<uint> JobIds { get; init; } = [];
@@ -52,4 +60,6 @@ public class PlayerEncounterView
     public bool IsFateFarm { get; init; }
 
     public uint? RaidGameId => Raid?.GameId;
+
+    #endregion
 }

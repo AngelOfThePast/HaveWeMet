@@ -5,6 +5,8 @@ namespace HaveWeMet.Windows.ViewModels;
 
 public class PlayerView
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public bool IsYourCharacter { get; init; }
@@ -20,6 +22,7 @@ public class PlayerView
     public string LastSeen { get; set; } = null!;
 
     public string LastLocation { get; set; } = null!;
+
     public string? LastLocationNote { get; set; }
 
     public string SeenCount { get; set; } = null!;
@@ -46,6 +49,24 @@ public class PlayerView
 
     public List<GroupPillView> GroupPills { get; set; } = [];
 
+    public string Notes { get; set; } = null!;
+
+    public PlayerConfig PlayerConfig { get; set; } = null!;
+
+    public List<PlayerEncounterView> Encounters { get; set; } = [];
+
+    public List<PlayerEncounterView> FieldOpRaids { get; set; } = [];
+
+    public List<IReadOnlyList<uint>> FieldOpVisitJobs { get; set; } = [];
+
+    public List<PlayerNameWorldHistoryView> PlayerNameWorldHistories { get; set; } = [];
+
+    public List<PlayerCustomizeHistoryView> PlayerCustomizeHistories { get; set; } = [];
+
+    #endregion
+
+    #region Methods
+
     public void MarkGroupPlayerAdded(Category category)
     {
         var pillIndex = GroupPills.FindIndex(pill => pill.Category.Id == category.Id);
@@ -64,7 +85,9 @@ public class PlayerView
     {
         var pillIndex = GroupPills.FindIndex(pill => pill.Category.Id == categoryId);
         if (pillIndex < 0)
+        {
             return;
+        }
 
         var pill = GroupPills[pillIndex];
         if (pill.IsInherited)
@@ -78,17 +101,5 @@ public class PlayerView
         UnassignedCategories.Add(pill.Category);
     }
 
-    public string Notes { get; set; } = null!;
-
-    public PlayerConfig PlayerConfig { get; set; } = null!;
-
-    public List<PlayerEncounterView> Encounters { get; set; } = [];
-
-    public List<PlayerEncounterView> FieldOpRaids { get; set; } = [];
-
-    public List<IReadOnlyList<uint>> FieldOpVisitJobs { get; set; } = [];
-
-    public List<PlayerNameWorldHistoryView> PlayerNameWorldHistories { get; set; } = [];
-
-    public List<PlayerCustomizeHistoryView> PlayerCustomizeHistories { get; set; } = [];
+    #endregion
 }

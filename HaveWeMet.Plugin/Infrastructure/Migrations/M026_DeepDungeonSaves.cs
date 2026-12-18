@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261220120000)]
 public class M026_DeepDungeonSaves : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Create.Table("deep_dungeon_saves")
@@ -32,4 +34,6 @@ public class M026_DeepDungeonSaves : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

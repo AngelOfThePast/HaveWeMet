@@ -12,6 +12,8 @@ namespace HaveWeMet.Domain;
 
 public static class Interactions
 {
+    #region Fields
+
     private const int NamesShown = 2;
     private static readonly object LinkLock = new();
     private static readonly HashSet<(ulong, ulong)> LinkedContentIds = [];
@@ -19,7 +21,9 @@ public static class Interactions
     private static readonly List<HeldEmote> HeldEmotes = [];
     private static long ClosedAt;
 
-    private sealed record HeldEmote(SeenEmote Emote, ulong PartnerId);
+    #endregion
+
+    #region Methods
 
     public static void Close()
     {
@@ -35,21 +39,31 @@ public static class Interactions
     public static void Save(EmoteFrame emotes, ulong yourContentId, List<PlayerData> players)
     {
         if (CurrentVisit() is not { } visit)
+        {
             return;
+        }
 
         foreach (var emote in emotes.WithYou)
+        {
             SafeAction.Run(() => Save(emote, visit, yourContentId), "Failed to save an emote.");
+        }
 
         RememberPartners(emotes, yourContentId);
         var groups = ServiceContext.ConfigService.GetConfig().GroupInteractions;
         if (groups)
+        {
             Group(emotes, visit);
+        }
 
         foreach (var emote in emotes.Untargeted)
+        {
             SafeAction.Run(() => SaveUntargeted(emote, visit, yourContentId, players), "Failed to save an untargeted emote.");
+        }
 
         if (groups && HasEmotes(emotes))
+        {
             SafeAction.Run(() => SaveHeldEmotes(visit, yourContentId), "Failed to save held emotes.");
+        }
     }
 
     private static void Group(EmoteFrame emotes, Encounter visit)
@@ -61,7 +75,9 @@ public static class Interactions
         }
 
         foreach (var emote in emotes.WithYou)
+        {
             SafeAction.Run(() => MergeLinked(emote.Player.ContentId, visit), "Failed to group interactions.");
+        }
     }
 
     private static bool HasEmotes(EmoteFrame emotes) =>
@@ -73,10 +89,14 @@ public static class Interactions
     private static void Hold(SeenEmote emote, ulong partnerId, Encounter visit)
     {
         if (OpenInteraction(emote.Player.ContentId, visit) == null && OpenInteraction(partnerId, visit) == null)
+        {
             return;
+        }
 
         lock (LinkLock)
+        {
             HeldEmotes.Add(new HeldEmote(emote, partnerId));
+        }
     }
 
     private static void SaveHeldEmotes(Encounter visit, ulong yourContentId)
@@ -142,7 +162,9 @@ public static class Interactions
     {
         var player = ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) ?? Create(emote);
         if (!IsOpenWith(player, visit) && !WasMetAsPasserby(player, visit))
+        {
             CountMeeting(player, emote, visit);
+        }
 
         var encounterId = RepositoryContext.InteractionRepository.SaveEmote(visit, yourContentId, OpenSince(visit), player.Id, emote);
         LoginSessions.Changed();
@@ -158,13 +180,17 @@ public static class Interactions
         }
 
         foreach (var emote in emotes.BetweenOthers)
+        {
             RememberPartner(emote.From.ContentId, emote.To.ContentId);
+        }
     }
 
     private static void RememberPartner(ulong from, ulong to)
     {
         if (from == 0 || to == 0)
+        {
             return;
+        }
 
         lock (LinkLock)
         {
@@ -176,24 +202,34 @@ public static class Interactions
     private static ulong? LastPartnerOf(ulong contentId)
     {
         lock (LinkLock)
+        {
             return LastPartners.TryGetValue(contentId, out var partner) ? partner : null;
+        }
     }
 
     private static void SaveUntargeted(UntargetedEmote emote, Encounter visit, ulong yourContentId, List<PlayerData> players)
     {
         if (LastPartnerOf(emote.Player?.ContentId ?? yourContentId) is not { } partnerId)
+        {
             return;
+        }
 
         var other = emote.Player ?? players.FirstOrDefault(player => player.ContentId == partnerId && !player.IsOutOfSight);
         if (other == null)
+        {
             return;
+        }
 
         var seen = new SeenEmote(other, emote.EmoteId, emote.Player == null, emote.IsMessageHidden, emote.At, new Vector2(other.Position.X, other.Position.Z), emote.MapId, IsUntargeted: true);
         var isWithYou = emote.Player == null || partnerId == yourContentId;
         if (!isWithYou && ServiceContext.ConfigService.GetConfig().GroupInteractions)
+        {
             Hold(seen, partnerId, visit);
+        }
         else if (isWithYou && OpenInteraction(other.ContentId, visit) != null)
+        {
             Save(seen, visit, yourContentId);
+        }
     }
 
     private static long OpenSince(Encounter visit) => Math.Max(visit.Created, ClosedAt);
@@ -202,10 +238,14 @@ public static class Interactions
     {
         var (first, second) = (emote.From.ContentId, emote.To.ContentId);
         if (first == 0 || second == 0)
+        {
             return;
+        }
 
         lock (LinkLock)
+        {
             LinkedContentIds.Add(first < second ? (first, second) : (second, first));
+        }
 
         Merge(first, second, visit);
     }
@@ -214,16 +254,22 @@ public static class Interactions
     {
         List<(ulong First, ulong Second)> links;
         lock (LinkLock)
+        {
             links = LinkedContentIds.Where(link => link.Item1 == contentId || link.Item2 == contentId).ToList();
+        }
 
         foreach (var (first, second) in links)
+        {
             Merge(first, second, visit);
+        }
     }
 
     private static void Merge(ulong firstContentId, ulong secondContentId, Encounter visit)
     {
         if (OpenInteraction(firstContentId, visit) is not { } first || OpenInteraction(secondContentId, visit) is not { } second || first == second)
+        {
             return;
+        }
 
         var (kept, merged) = (Math.Min(first, second), Math.Max(first, second));
         RepositoryContext.InteractionRepository.Merge(kept, merged);
@@ -245,7 +291,9 @@ public static class Interactions
         player.LastSeen = emote.At;
         player.LastTerritoryType = visit.TerritoryTypeId;
         if (player.FirstSeen == 0)
+        {
             player.FirstSeen = emote.At;
+        }
 
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
@@ -276,4 +324,12 @@ public static class Interactions
         var shown = string.Join(", ", names.Take(NamesShown));
         return names.Count > NamesShown ? $"{shown} +{names.Count - NamesShown}" : shown;
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record HeldEmote(SeenEmote Emote, ulong PartnerId);
+
+    #endregion
 }

@@ -4,6 +4,8 @@ namespace HaveWeMet.Models;
 
 public class PvpTrackingConfig
 {
+    #region Fields
+
     public PvpTracking Tracking = PvpTracking.Match;
     public bool ShowKda = true;
     public bool ShowMatchResult = true;
@@ -12,4 +14,6 @@ public class PvpTrackingConfig
     public bool SplitModesByMap = true;
     public List<int> DefaultGroupIds = [];
     public Dictionary<PvpMode, PvpSettingsLayer> ModeSettings = [];
+
+    #endregion
 }

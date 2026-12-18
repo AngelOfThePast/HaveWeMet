@@ -25,6 +25,8 @@ public enum LocationType
 
 public class LocationData
 {
+    #region Properties
+
     /// <summary>
     /// Gets or sets territoryTypeId.
     /// </summary>
@@ -50,6 +52,10 @@ public class LocationData
     /// </summary>
     public LocationType LocationType { get; set; }
 
+    #endregion
+
+    #region Methods
+
     /// <summary>
     /// Gets or sets a value indicating whether the location is in content.
     /// </summary>
@@ -64,4 +70,6 @@ public class LocationData
     {
         return !InContent() ? TerritoryName : ContentName;
     }
+
+    #endregion
 }

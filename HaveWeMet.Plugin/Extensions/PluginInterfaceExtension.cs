@@ -10,6 +10,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class PluginInterfaceExtension
 {
+    #region Methods
+
     /// <summary>
     /// Get the plugin backup directory for windows (don't use for Wine).
     /// </summary>
@@ -33,7 +35,9 @@ public static class PluginInterfaceExtension
         var configDir = value.ConfigDirectory.Parent;
         var appDir = configDir?.Parent;
         if (appDir == null)
+        {
             return WindowsPluginBackupDirectory(value); // use as a fallback
+        }
 
         var backupsDir = Path.Combine(appDir.FullName, $"{value.InternalName.FirstCharToLower()}Backups");
         Directory.CreateDirectory(backupsDir);
@@ -50,7 +54,9 @@ public static class PluginInterfaceExtension
     {
         var internalName = value.InternalName;
         if (!internalName.EndsWith(version, StringComparison.CurrentCulture))
+        {
             return IsPluginLoaded(value, $"{internalName}{version}");
+        }
 
         var stableName = internalName.Replace(version, string.Empty);
         return IsPluginLoaded(value, stableName);
@@ -61,4 +67,6 @@ public static class PluginInterfaceExtension
         var plugin = pluginInterface.InstalledPlugins.FirstOrDefault(p => p.Name == pluginName);
         return plugin is { IsLoaded: true };
     }
+
+    #endregion
 }

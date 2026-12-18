@@ -2,6 +2,8 @@
 
 public class ArchiveRecord
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public long Created { get; set; }
@@ -11,4 +13,6 @@ public class ArchiveRecord
     public ArchiveType ArchiveType { get; set; }
 
     public string Data { get; set; } = string.Empty;
+
+    #endregion
 }

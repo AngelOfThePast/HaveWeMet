@@ -7,6 +7,8 @@ namespace HaveWeMet.Domain;
 
 public static class PlayerSearchService
 {
+    #region Fields
+
     private static readonly Dictionary<string, (Func<Player, string, bool> match, Func<Player, bool> hasValue)> Handlers =
         new()
         {
@@ -40,10 +42,16 @@ public static class PlayerSearchService
             ),
         };
 
+    #endregion
+
+    #region Methods
+
     public static Func<Player, bool> GetSearchFilter(string searchString, SearchType searchType)
     {
         if (string.IsNullOrWhiteSpace(searchString))
+        {
             return _ => true;
+        }
 
         var tokens = searchString.Split([' '], StringSplitOptions.RemoveEmptyEntries);
         var filters = tokens.Select(token => CreateSingleFilter(token, searchType)).ToList();
@@ -75,13 +83,17 @@ public static class PlayerSearchService
         var normalized = isGloballyNegated ? searchString[1..] : searchString;
         var parts = normalized.Split([':'], 2, StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length != 2)
+        {
             return (isGloballyNegated, "default", normalized);
+        }
 
         var key = parts[0].ToLowerInvariant();
         var value = parts[1];
         var isValueNegated = value.StartsWith('!');
         if (isValueNegated)
+        {
             value = value[1..];
+        }
 
         return (isGloballyNegated || isValueNegated, key, value);
     }
@@ -89,7 +101,9 @@ public static class PlayerSearchService
     private static bool MatchPrefix(string field, string pattern)
     {
         if (string.IsNullOrEmpty(field))
+        {
             return false;
+        }
 
         return pattern switch
         {
@@ -104,7 +118,9 @@ public static class PlayerSearchService
     public static bool Match(string? field, string searchValue, SearchType searchType)
     {
         if (string.IsNullOrEmpty(field))
+        {
             return false;
+        }
 
         return searchType switch
         {
@@ -118,7 +134,9 @@ public static class PlayerSearchService
     public static bool IsValidSearch(string searchString)
     {
         if (string.IsNullOrWhiteSpace(searchString))
+        {
             return true;
+        }
 
         var tokens = searchString.Split([' '], StringSplitOptions.RemoveEmptyEntries);
         return tokens.All(IsValidToken);
@@ -128,15 +146,25 @@ public static class PlayerSearchService
     {
         var colonIndex = token.IndexOf(':');
         if (colonIndex == -1)
+        {
             return !token.Contains('!') && !token.Contains('*');
+        }
 
         if (colonIndex == token.Length - 1)
+        {
             return false;
+        }
 
         for (var i = 0; i < colonIndex; i++)
+        {
             if (token[i] == '!' || token[i] == '*')
+            {
                 return false;
+            }
+        }
 
         return true;
     }
+
+    #endregion
 }

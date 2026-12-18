@@ -9,9 +9,15 @@ namespace HaveWeMet.Domain.Caches;
 
 public class PlayerCategoryCache: IGroupedPlayerCache
 {
+    #region Fields
+
     private readonly ReaderWriterLockSlim CacheLock = new();
     private Dictionary<int, Dictionary<int, Player>> CategoryPlayersDict = null!;
     private Dictionary<int, SortedSet<Player>> CategoryPlayersSortedSet = null!;
+
+    #endregion
+
+    #region Methods
 
     public void Initialize(IComparer<Player> comparer)
     {
@@ -69,8 +75,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
             foreach (var category in CategoryPlayersDict)
             {
                 if (category.Value.ContainsKey(playerToRemove.Id))
+                {
                     if (CategoryPlayersDict[category.Key].Remove(playerToRemove.Id, out _))
+                    {
                         CategoryPlayersSortedSet[category.Key].RemovePlayer(playerToRemove);
+                    }
+                }
             }
         }
         finally
@@ -85,7 +95,9 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         try
         {
             foreach (var id in CategoryPlayersSortedSet.Keys)
+            {
                 CategoryPlayersSortedSet[id] = new SortedSet<Player>(CategoryPlayersSortedSet[id], comparer);
+            }
         }
         finally
         {
@@ -225,4 +237,6 @@ public class PlayerCategoryCache: IGroupedPlayerCache
             CacheLock.ExitReadLock();
         }
     }
+
+    #endregion
 }

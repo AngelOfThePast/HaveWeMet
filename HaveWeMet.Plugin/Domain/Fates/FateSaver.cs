@@ -8,20 +8,29 @@ namespace HaveWeMet.Domain;
 
 public static class FateSaver
 {
-    private const long FarmBreakMilliseconds = 7200000;
+    #region Fields
 
+    private const long FarmBreakMilliseconds = 7200000;
     private static readonly object Lock = new();
+
+    #endregion
+
+    #region Methods
 
     public static void Save(FateRun run)
     {
         lock (Lock)
+        {
             SaveToFarm(run);
+        }
     }
 
     private static void SaveToFarm(FateRun run)
     {
         if (!Sheets.Locations.TryGetValue(run.TerritoryId, out var location))
+        {
             return;
+        }
 
         var admitted = ServiceContext.ConfigService.GetConfig().FateEncounters;
         var people = run.SeenPeople
@@ -29,7 +38,9 @@ public static class FateSaver
             .ToList();
         var farmId = RepositoryContext.FateRepository.FindFarm(run.YourContentId, run.Started - FarmBreakMilliseconds);
         if (people.Count == 0 && !run.IsBeaten && farmId == null)
+        {
             return;
+        }
 
         var alreadyInFarm = farmId is { } id ? RepositoryContext.FateRepository.GetPlayerIds(id) : [];
         var participants = people.Select(player => ToParticipant(player, run, location, alreadyInFarm)).DistinctBy(participant => participant.PlayerId).ToList();
@@ -38,7 +49,9 @@ public static class FateSaver
         var encounterId = RepositoryContext.FateRepository.Save(new FateRecord(mark, run.YourContentId, run.YourJobIds, participants, run.SessionStarted), farmId);
         FateFarms.Changed();
         if (encounterId != 0 && playerIds.Count > 0)
+        {
             OverworldEventPlayers.ReplaceVisitMeetings([run.TerritoryId], playerIds, run.Started, run.LastInsideAt);
+        }
 
         Plugin.PluginLog.Information($"[Fate] Saved FATE {run.FateId} to {(farmId == null ? "new" : "open")} farm {encounterId}: {(run.IsBeaten ? "beaten" : "not beaten")} ({run.Ending}), {people.Count} of {run.SeenPeople.Count} people.");
     }
@@ -65,4 +78,6 @@ public static class FateSaver
         OverworldEventPlayers.AddToGroups(player, ServiceContext.ConfigService.GetConfig().FateDefaultGroupIds, GroupSource.FateDefault);
         return player;
     }
+
+    #endregion
 }

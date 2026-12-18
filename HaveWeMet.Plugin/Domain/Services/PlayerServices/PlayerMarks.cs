@@ -9,8 +9,9 @@ namespace HaveWeMet.Domain;
 
 public static class PlayerMarks
 {
-    public const uint AllMarkersId = 0;
+    #region Fields
 
+    public const uint AllMarkersId = 0;
     private const long LifetimeMs = 30000;
     private static readonly uint[] MarkersSetByHand =
     [
@@ -38,6 +39,10 @@ public static class PlayerMarks
     private static readonly ExpiringValue<Dictionary<uint, HashSet<int>>> PlayerIdsByMarker = new(ReadPlayerIdsByMarker, LifetimeMs);
     private static readonly ExpiringValue<HashSet<int>> FavoriteRunPlayerIds = new(() => ReadRatedPlayerIds(EncounterRating.Favorite), LifetimeMs);
     private static readonly ExpiringValue<HashSet<int>> HatedRunPlayerIds = new(() => ReadRatedPlayerIds(EncounterRating.Hated), LifetimeMs);
+
+    #endregion
+
+    #region Methods
 
     public static bool IsMarkList(PlayerListFilter filter) => Lists.Contains(filter);
 
@@ -100,4 +105,6 @@ public static class PlayerMarks
             .Where(row => MarkersSetByHand.Contains(row.MarkerId))
             .GroupBy(row => row.MarkerId, row => row.PlayerId)
             .ToDictionary(group => group.Key, group => group.ToHashSet());
+
+    #endregion
 }

@@ -11,24 +11,35 @@ namespace HaveWeMet.Domain;
 
 public readonly record struct VisibleMark(ulong ObjectId, HuntMarkInfo Info, uint Hp, uint MaxHp, Vector3 Position)
 {
+    #region Properties
+
     public bool IsEngaged => Hp < MaxHp;
 
     public bool IsDead => Hp == 0;
+
+    #endregion
 }
 
 public sealed record HuntFrame(uint TerritoryId, uint WorldId, bool IsOverworld, bool IsDuty, bool IsCity, uint YourJobId, List<VisibleMark> Marks, TeleportLanding? Landing);
 
 public static class HuntTrainReader
 {
-    private const uint TownIntendedUse = 0;
+    #region Fields
 
+    private const uint TownIntendedUse = 0;
     private static uint LastTerritoryId;
     private static bool IsCityTerritory;
+
+    #endregion
+
+    #region Methods
 
     public static HuntFrame? Read(uint yourJobId)
     {
         if (ServiceContext.ConfigService.GetConfig().TrackHunts == HuntTracking.None)
+        {
             return null;
+        }
 
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         var location = Sheets.Locations.GetValueOrDefault(territoryId);
@@ -53,10 +64,14 @@ public static class HuntTrainReader
     private static bool IsCity(uint territoryId)
     {
         if (territoryId == LastTerritoryId)
+        {
             return IsCityTerritory;
+        }
 
         LastTerritoryId = territoryId;
         IsCityTerritory = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.TerritoryIntendedUse.RowId == TownIntendedUse;
         return IsCityTerritory;
     }
+
+    #endregion
 }

@@ -13,13 +13,16 @@ namespace HaveWeMet.Handler;
 /// </summary>
 public class PlayerLocationManager
 {
+    #region Fields
+
     private uint CurrentTerritoryType;
-
-    public delegate void LocationDelegate(LocationData toadLocation);
-
     public event LocationDelegate? OnLocationStarted;
     public event LocationDelegate? OnLocationEnded;
     public event Action? OnLoggedOut;
+
+    #endregion
+
+    #region Methods
 
     /// <summary>
     /// Starts the location manager and begins processing territory changes.
@@ -32,7 +35,9 @@ public class PlayerLocationManager
         Plugin.DutyState.DutyCompleted += OnDutyCompleted;
         Plugin.DutyState.DutyWiped += OnDutyWiped;
         if (Plugin.ClientStateHandler.IsLoggedIn)
+        {
             ProcessTerritoryChange(Plugin.ClientStateHandler.TerritoryType);
+        }
     }
 
     /// <summary>
@@ -60,7 +65,9 @@ public class PlayerLocationManager
     private void ProcessTerritoryChange(uint newTerritoryType)
     {
         if (newTerritoryType == CurrentTerritoryType)
+        {
             return;
+        }
 
         SafeAction.Run(ServiceContext.DeepDungeonService.LeaveSet, "Failed to record leaving a floor set.");
         EndLocation(CurrentTerritoryType);
@@ -71,7 +78,9 @@ public class PlayerLocationManager
     private void EndLocation(uint territoryType)
     {
         if (territoryType == 0 || !Sheets.Locations.TryGetValue(territoryType, out var location))
+        {
             return;
+        }
 
         SafeAction.Run(() => OnLocationEnded?.Invoke(location), $"Failed to end location {territoryType}.");
     }
@@ -79,7 +88,9 @@ public class PlayerLocationManager
     private void StartLocation(uint territoryType)
     {
         if (territoryType == 0)
+        {
             return;
+        }
 
         if (!Sheets.Locations.TryGetValue(territoryType, out var location))
         {
@@ -114,7 +125,9 @@ public class PlayerLocationManager
     private void OnDutyWiped(IDutyStateEventArgs args)
     {
         if (IsReplayPlaying())
+        {
             return;
+        }
 
         SafeAction.Run(() => PullTracker.EndPull(false), "Failed to record the wiped pull.");
         SafeAction.Run(ServiceContext.EncounterService.RecordWipe, "Failed to record duty wipe.");
@@ -127,7 +140,9 @@ public class PlayerLocationManager
     {
         var territoryType = (uint)Plugin.ClientStateHandler.TerritoryType;
         if (territoryType != 0)
+        {
             ProcessTerritoryChange(territoryType);
+        }
     }
 
     private void OnLogout(int type, int code)
@@ -135,4 +150,12 @@ public class PlayerLocationManager
         OnLoggedOut?.Invoke();
         CurrentTerritoryType = 0;
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public delegate void LocationDelegate(LocationData toadLocation);
+
+    #endregion
 }

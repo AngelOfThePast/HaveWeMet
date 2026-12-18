@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261205120000)]
 public class M008_DefaultGroupLists : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Execute.Sql(@"
@@ -24,4 +26,6 @@ public class M008_DefaultGroupLists : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

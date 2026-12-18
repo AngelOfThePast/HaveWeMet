@@ -17,35 +17,46 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerSummaryComponent : ViewComponent
 {
+    #region Fields
+
     private const float LabelGap = 30f;
     private const float ColumnGap = 60f;
-
-    private readonly record struct InfoRow(string Label, string Value, string? Tooltip = null);
-
     private const string OverworldSeenLabel = "Seen in the overworld";
     private static readonly InfoRow EmptyRow = new(string.Empty, string.Empty);
-
-    private readonly record struct Columns(float InfoValueX, float StatsLabelX, float StatsValueX);
-
     private readonly IMainPresenter Presenter;
+    private const string PinnedRunLabel = "Pinned Run";
+
+    #endregion
+
+    #region Constructors
 
     public PlayerSummaryComponent(IMainPresenter presenter)
     {
         Presenter = presenter;
     }
 
+    #endregion
+
+    #region Methods
+
     public override void Draw()
     {
         var player = Presenter.GetSelectedPlayer();
         if (player == null)
+        {
             return;
+        }
 
         using var child = ImRaii.Child("###PlayerSummaryPlayer", new Vector2(-1, 0), false);
         if (!child.Success)
+        {
             return;
+        }
 
         if (player.IsYourCharacter)
+        {
             DrawCharacterSummary(player);
+        }
         else
         {
             NotMetNotice.Draw(player.Id);
@@ -55,17 +66,25 @@ public class PlayerSummaryComponent : ViewComponent
 
         DrawClassBreakdown(player);
         if (!player.IsYourCharacter)
+        {
             RecentHistory.Draw(player, OpenMeeting);
+        }
     }
 
     private void OpenMeeting(PlayerEncounterView meeting)
     {
         if (meeting.Raid is { } raid)
+        {
             Presenter.OpenEventFromPlayer(raid);
+        }
         else if (meeting.Farm is { } farm)
+        {
             Presenter.OpenFarmFromPlayer(farm);
+        }
         else
+        {
             Presenter.OpenEncounterFromPlayer(meeting.EncounterId);
+        }
     }
 
     private static void DrawCharacterSummary(PlayerView player)
@@ -79,7 +98,9 @@ public class PlayerSummaryComponent : ViewComponent
         var columns = LayOut(info, []);
         PanelText.Heading(Language.PlayerInfo);
         foreach (var row in info)
+        {
             DrawLine(row, null, columns);
+        }
     }
 
     private static void DrawPlayerSummary(PlayerView player)
@@ -99,12 +120,16 @@ public class PlayerSummaryComponent : ViewComponent
             new(Language.SeenCount, player.SeenCount),
         ];
         if (player.OverworldSeenCount.Length > 0)
+        {
             stats.Add(new InfoRow(OverworldSeenLabel, player.OverworldSeenCount));
+        }
 
         var columns = LayOut(info, stats);
         DrawHeadings(columns);
         for (var index = 0; index < Math.Max(info.Count, stats.Count); index++)
+        {
             DrawLine(index < info.Count ? info[index] : EmptyRow, index < stats.Count ? stats[index] : null, columns);
+        }
     }
 
     private static string? PreviousText(string format, string? previous) =>
@@ -135,7 +160,9 @@ public class PlayerSummaryComponent : ViewComponent
         var top = ImGui.GetCursorPosY();
         DrawCell(info, new Vector2(left, top), left + columns.InfoValueX);
         if (stats is not { } statsRow)
+        {
             return;
+        }
 
         ImGui.SameLine();
         DrawCell(statsRow, new Vector2(left + columns.StatsLabelX, top), left + columns.StatsValueX);
@@ -150,16 +177,18 @@ public class PlayerSummaryComponent : ViewComponent
         ImGui.SetCursorPos(new Vector2(valueX, labelPos.Y));
         DefaultTagLabel.Text(row.Value, null, rowHeight);
         if (row.Tooltip is { } tooltip)
+        {
             Gw.Tooltip(tooltip);
+        }
     }
-
-    private const string PinnedRunLabel = "Pinned Run";
 
     private void DrawPinnedRun(PlayerView player)
     {
         var pinnedId = PinnedRuns.Of(player.Id);
         if (pinnedId == null || player.Encounters.FirstOrDefault(encounter => encounter.EncounterId == pinnedId) is not { } run)
+        {
             return;
+        }
 
         var rowHeight = PanelText.LargeRowHeight();
         var top = ImGui.GetCursorPosY();
@@ -180,10 +209,14 @@ public class PlayerSummaryComponent : ViewComponent
         }
 
         if (ImGui.IsItemHovered())
+        {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        }
 
         if (ImGui.IsItemClicked())
+        {
             Presenter.OpenEncounterFromPlayer(run.EncounterId);
+        }
     }
 
     private static void DrawClassBreakdown(PlayerView player)
@@ -193,4 +226,14 @@ public class PlayerSummaryComponent : ViewComponent
             .Concat(player.FieldOpRaids);
         ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(counted).Concat(player.FieldOpVisitJobs.SelectMany(jobIds => jobIds)));
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct InfoRow(string Label, string Value, string? Tooltip = null);
+
+    private readonly record struct Columns(float InfoValueX, float StatsLabelX, float StatsValueX);
+
+    #endregion
 }

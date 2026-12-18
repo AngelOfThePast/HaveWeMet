@@ -8,6 +8,8 @@ namespace HaveWeMet.Domain;
 
 public class PlayerTagService
 {
+    #region Methods
+
     public static void UpdateTags(int playerId, List<Tag> tags)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagService.UpdateTags(), playerId: {playerId}, tags: {tags.Count}");
@@ -64,9 +66,13 @@ public class PlayerTagService
         var visibility = hide == tag.IsHidden ? TagVisibility.Inherit : hide ? TagVisibility.Hide : TagVisibility.Show;
         var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
         if (visibility == TagVisibility.Inherit)
+        {
             player?.TagVisibilities.Remove(tag.Id);
+        }
         else if (player != null)
+        {
             player.TagVisibilities[tag.Id] = visibility;
+        }
 
         RepositoryContext.PlayerTagRepository.UpdateVisibility(playerId, tag.Id, visibility);
         return visibility;
@@ -79,7 +85,9 @@ public class PlayerTagService
         var players = ServiceContext.PlayerCacheService.GetPlayers(player =>
             player.TagVisibilities.TryGetValue(tag.Id, out var visibility) && visibility == redundant);
         foreach (var player in players)
+        {
             player.TagVisibilities.Remove(tag.Id);
+        }
     }
 
     public static void AssignTag(int playerId, int tagId)
@@ -94,7 +102,9 @@ public class PlayerTagService
 
         var tags = ServiceContext.PlayerDataService.GetPlayer(playerId)?.AssignedTags ?? [];
         if (tags.Any(assigned => assigned.Id == tagId))
+        {
             return;
+        }
 
         tags.Add(tag);
         UpdateTags(playerId, tags);
@@ -111,7 +121,9 @@ public class PlayerTagService
     {
         var tag = ServiceContext.TagService.GetOrCreateDefaultTag(type, gameId);
         if (tag != null)
+        {
             AssignTag(playerId, tag.Id);
+        }
     }
 
     public static void DeletePlayerTagsByTagId(int tagId) =>
@@ -119,4 +131,6 @@ public class PlayerTagService
 
     public static void DeletePlayerTagsByPlayerId(int playerId) =>
         RepositoryContext.PlayerTagRepository.DeletePlayerTagByPlayerId(playerId);
+
+    #endregion
 }

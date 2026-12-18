@@ -12,7 +12,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class ArchiveRecordRepository : BaseRepository
 {
+    #region Constructors
+
     public ArchiveRecordRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public bool CreateArchiveRecord(ArchiveRecord archiveRecord)
     {
@@ -62,7 +68,9 @@ public class ArchiveRecordRepository : BaseRepository
                 .ToList();
 
             foreach (var dto in migrationArchiveDTOs)
+            {
                 SetCreateTimestamp(dto);
+            }
 
             Connection.Execute(sql, migrationArchiveDTOs, transaction);
 
@@ -76,4 +84,6 @@ public class ArchiveRecordRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
 }

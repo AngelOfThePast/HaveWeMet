@@ -5,6 +5,8 @@
 /// </summary>
 public class UiColorData
 {
+    #region Properties
+
     /// <summary>
     /// Gets or sets ui color id.
     /// </summary>
@@ -19,4 +21,6 @@ public class UiColorData
     /// Gets or sets ui glow.
     /// </summary>
     public uint Glow { get; set; }
+
+    #endregion
 }

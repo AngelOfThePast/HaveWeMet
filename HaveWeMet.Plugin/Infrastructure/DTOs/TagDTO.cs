@@ -4,6 +4,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class TagDTO : DTO
 {
+    #region Properties
+
     public string name { get; set; } = string.Empty;
 
     public uint color { get; set; } = 5;
@@ -21,4 +23,6 @@ public class TagDTO : DTO
     public bool is_hidden { get; set; }
 
     public bool is_default { get; set; }
+
+    #endregion
 }

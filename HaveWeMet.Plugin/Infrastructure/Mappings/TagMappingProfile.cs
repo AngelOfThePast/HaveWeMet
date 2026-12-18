@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class TagMappingProfile : Profile
 {
+    #region Constructors
+
     public TagMappingProfile()
     {
         CreateMap<Tag, TagDTO>()
@@ -35,4 +37,6 @@ public class TagMappingProfile : Profile
             .ForMember(dest => dest.IsHidden, opt => opt.MapFrom(src => src.is_hidden))
             .ForMember(dest => dest.IsDefault, opt => opt.MapFrom(src => src.is_default));
     }
+
+    #endregion
 }

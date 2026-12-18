@@ -10,20 +10,27 @@ public sealed record PhantomJob(uint Id, uint StatusId, string Name, uint IconId
 
 public static class PhantomJobs
 {
+    #region Fields
+
     private static readonly string[] Codes =
     [
         "pFRL", "pKNT", "pBSK", "pMNK", "pRNG", "pSAM", "pBRD", "pGEO", "pTMG", "pCAN", "pCHM", "pORC",
         "pTHF", "pMKN", "pGLD", "pDNC", "pNIN", "pWHM", "pBLM", "pDRG", "pSMN", "pBLU", "pRDM", "pNEC",
     ];
-
     private static readonly Lazy<Dictionary<uint, PhantomJob>> ByStatusId = new(Build);
+
+    #endregion
+
+    #region Methods
 
     public static uint? Of(IEnumerable<uint> statusIds)
     {
         foreach (var statusId in statusIds)
         {
             if (ByStatusId.Value.TryGetValue(statusId, out var job))
+            {
                 return job.Id;
+            }
         }
 
         return null;
@@ -43,4 +50,6 @@ public static class PhantomJobs
             .Where(entry => jobIdsByName.ContainsKey(entry.Name))
             .ToDictionary(entry => entry.status.RowId, entry => new PhantomJob(jobIdsByName[entry.Name], entry.status.RowId, entry.Name, entry.status.Icon));
     }
+
+    #endregion
 }

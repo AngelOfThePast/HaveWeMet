@@ -15,6 +15,8 @@ public enum SocialListType
 
 public static class SocialListTypeExtension
 {
+    #region Methods
+
     public static string ToLocalizedString(this SocialListType socialListType)
     {
         return socialListType switch
@@ -42,4 +44,6 @@ public static class SocialListTypeExtension
             _ => throw new ArgumentOutOfRangeException(nameof(socialListType), socialListType, null)
         };
     }
+
+    #endregion
 }

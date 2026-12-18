@@ -32,9 +32,10 @@ public readonly record struct PartyFinderLanguage(string Letter, bool IsAllowed,
 
 public static class PartyFinderTags
 {
+    #region Fields
+
     private const int LanguageShift = 10;
     private const int LeaderLanguageShift = 14;
-
     private static readonly (string Letter, PartyFinderTag Allowed, PartyFinderTag Leaders)[] LanguageLetters =
     [
         ("J", PartyFinderTag.Japanese, PartyFinderTag.LeaderJapanese),
@@ -42,7 +43,6 @@ public static class PartyFinderTags
         ("D", PartyFinderTag.German, PartyFinderTag.LeaderGerman),
         ("F", PartyFinderTag.French, PartyFinderTag.LeaderFrench),
     ];
-
     private static readonly (PartyFinderTag Tag, string Name)[] Names =
     [
         (PartyFinderTag.DutyComplete, "Duty Complete"),
@@ -56,6 +56,10 @@ public static class PartyFinderTags
         (PartyFinderTag.MinimumItemLevel, "Minimum IL"),
         (PartyFinderTag.SilenceEcho, "Silence Echo"),
     ];
+
+    #endregion
+
+    #region Methods
 
     public static PartyFinderTag From(AgentLookingForGroup.CompletionStatus completion, AgentLookingForGroup.LootRule lootRule, AgentLookingForGroup.DutyFinderSetting settings, bool beginnersWelcome, bool onePlayerPerJob, AgentLookingForGroup.Language languages, AgentLookingForGroup.Language leaderLanguage) =>
         Completion(completion) | Loot(lootRule) | Settings(settings) |
@@ -94,4 +98,6 @@ public static class PartyFinderTags
         (settings.HasFlag(AgentLookingForGroup.DutyFinderSetting.UnrestrictedParty) ? PartyFinderTag.UnrestrictedParty : PartyFinderTag.None) |
         (settings.HasFlag(AgentLookingForGroup.DutyFinderSetting.MinimumIL) ? PartyFinderTag.MinimumItemLevel : PartyFinderTag.None) |
         (settings.HasFlag(AgentLookingForGroup.DutyFinderSetting.SilenceEcho) ? PartyFinderTag.SilenceEcho : PartyFinderTag.None);
+
+    #endregion
 }

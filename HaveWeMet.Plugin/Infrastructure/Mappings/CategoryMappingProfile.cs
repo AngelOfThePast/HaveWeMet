@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class CategoryMappingProfile : Profile
 {
+    #region Constructors
+
     public CategoryMappingProfile()
     {
         CreateMap<Category, CategoryDTO>()
@@ -25,4 +27,6 @@ public class CategoryMappingProfile : Profile
             .ForMember(dest => dest.SocialListId, opt => opt.MapFrom(src => src.social_list_id))
             .ForMember(dest => dest.HasSettings, opt => opt.MapFrom(src => src.has_settings));
     }
+
+    #endregion
 }

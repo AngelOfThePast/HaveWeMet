@@ -9,6 +9,8 @@ namespace HaveWeMet.Domain;
 
 public static class Aetherytes
 {
+    #region Fields
+
     public const uint IconId = 60453;
     public const uint GateIconId = 60441;
     private const uint GatekeeperIconId = 60467;
@@ -22,6 +24,16 @@ public static class Aetherytes
     private const uint Tertium = 173;
     private static readonly Dictionary<uint, Vector2> WaysOut = new() { [Tertium] = new Vector2(504f, -430f) };
 
+    #endregion
+
+    #region Properties
+
+    public static uint TeleportIconId { get; } = Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(TeleportActionId)?.Icon ?? IconId;
+
+    #endregion
+
+    #region Methods
+
     public static string NearestName(uint territoryId, float x, float z) =>
         Nearest(territoryId, IsAetheryte, x, z) is { } marker ? AetheryteName(marker.Marker.DataKey.RowId) : ZoneVisitNames.Name(territoryId, null);
 
@@ -30,8 +42,6 @@ public static class Aetherytes
 
     public static Vector2? WayOut(uint territoryId, Vector2 landing) =>
         Nearest(territoryId, IsAetheryte, landing.X, landing.Y) is { } marker && WaysOut.TryGetValue(marker.Marker.DataKey.RowId, out var wayOut) ? wayOut : null;
-
-    public static uint TeleportIconId { get; } = Plugin.DataManager.GetExcelSheet<Action>().GetRowOrDefault(TeleportActionId)?.Icon ?? IconId;
 
     public static bool IsAtGate(uint territoryId, float x, float z) =>
         Nearest(territoryId, IsGate, x, z) is { } marker && marker.Distance <= GateReach;
@@ -52,7 +62,9 @@ public static class Aetherytes
     {
         if (Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.Map.ValueNullable is not { } map ||
             Plugin.DataManager.GetSubrowExcelSheet<MapMarker>().GetRowOrDefault(map.MapMarkerRange) is not { } markers)
+        {
             return null;
+        }
 
         var from = new Vector2(x, z);
         return markers
@@ -74,4 +86,6 @@ public static class Aetherytes
 
     private static string MapName(uint mapId) =>
         Plugin.DataManager.GetExcelSheet<Map>().GetRowOrDefault(mapId)?.PlaceName.ValueNullable?.Name.ExtractText() ?? string.Empty;
+
+    #endregion
 }

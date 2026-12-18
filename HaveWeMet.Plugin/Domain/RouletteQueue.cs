@@ -12,10 +12,15 @@ public sealed record QueuedRoulette(uint RouletteId, HashSet<ulong> PartyContent
 
 public static class RouletteQueue
 {
-    private const long EntryWindowMilliseconds = 60000;
+    #region Fields
 
+    private const long EntryWindowMilliseconds = 60000;
     private static volatile QueuedRoulette? Queued;
     private static long LastQueuedAt;
+
+    #endregion
+
+    #region Methods
 
     public static QueuedRoulette? ReadForDuty() =>
         Environment.TickCount64 - LastQueuedAt <= EntryWindowMilliseconds ? Queued : null;
@@ -24,21 +29,27 @@ public static class RouletteQueue
     {
         var finder = ContentsFinder.Instance();
         if (finder == null || finder->QueueInfo.QueueState == ContentsFinderQueueState.None)
+        {
             return;
+        }
 
         LastQueuedAt = Environment.TickCount64;
         var rouletteId = RouletteIdOf(ref finder->QueueInfo);
         if (!Roulettes.IsTracked(rouletteId))
         {
             if (finder->QueueInfo.QueueState <= ContentsFinderQueueState.Queued)
+            {
                 Queued = null;
+            }
 
             return;
         }
 
         var partyIds = IsWaiting(finder->QueueInfo.QueueState) ? PartyRoster.ReadCurrentContentIds() : Queued?.PartyContentIds ?? [];
         if (Queued is { } queued && queued.RouletteId == rouletteId && queued.PartyContentIds.SetEquals(partyIds))
+        {
             return;
+        }
 
         Queued = new QueuedRoulette(rouletteId, partyIds);
         Plugin.PluginLog.Information($"[Roulette] {finder->QueueInfo.QueueState} for roulette {rouletteId} with a party of {Math.Max(partyIds.Count, 1)}.");
@@ -52,4 +63,6 @@ public static class RouletteQueue
     private static bool IsWaiting(ContentsFinderQueueState state) =>
         state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready
         && !Plugin.ConditionHandler.Any(ConditionFlag.BoundByDuty, ConditionFlag.BoundByDuty56, ConditionFlag.BoundByDuty95, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
+
+    #endregion
 }

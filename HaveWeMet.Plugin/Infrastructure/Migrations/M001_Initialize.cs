@@ -7,6 +7,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20230915162000)]
 public class M001_Initialize : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         CreatePlayersTable();
@@ -242,4 +244,6 @@ public class M001_Initialize : FluentMigrator.Migration
             .WithColumn("archive_type").AsInt32()
             .WithColumn("data").AsString();
     }
+
+    #endregion
 }

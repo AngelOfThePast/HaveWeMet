@@ -16,15 +16,25 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class BackupComponent : ConfigViewComponent
 {
+    #region Fields
+
     private readonly List<float> ColumnWidths = [];
     private List<Backup> Backups = null!;
     private Tuple<ActionRequest, Backup>? BackupToDelete;
     private bool ShowError;
 
+    #endregion
+
+    #region Properties
+
     private string[] ColumnsHeaderKeys =>
     [
         Language.Type, Language.Name, Language.Created, Language.Size, Language.Delete
     ];
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
@@ -32,7 +42,9 @@ public class BackupComponent : ConfigViewComponent
 
         using var child = ImRaii.Child("Backup");
         if (!child.Success)
+        {
             return;
+        }
 
         DrawErrorOrBackupList();
         DrawBackupControls();
@@ -68,12 +80,16 @@ public class BackupComponent : ConfigViewComponent
     {
         ImGuiHelpers.ScaledDummy(5f);
         if (GlassControls.Button(Language.RunBackup))
+        {
             ServiceContext.BackupService.RunBackup(BackupType.Manual);
+        }
 
         ImGui.SameLine();
 
         if (GlassControls.Button(Language.RunBackupCleanup))
+        {
             ServiceContext.BackupService.AutoDeleteBackups();
+        }
     }
 
     private void FetchBackups() => Backups = BackupService.GetBackups();
@@ -81,24 +97,34 @@ public class BackupComponent : ConfigViewComponent
     private void DrawErrorOrBackupList()
     {
         if (ShowError)
+        {
             DrawBackupErrorMessage();
+        }
         else if (Backups.Count == 0)
+        {
             DrawNoBackupMessage();
+        }
         else
+        {
             DrawBackupList();
+        }
     }
 
     private void DrawBackupList()
     {
         var headers = ColumnsHeaderKeys;
         if (ColumnWidths.Count == 0)
+        {
             CalcSize();
+        }
 
         using var table = ImRaii.Table("BackupTable", headers.Length, ImGuiTableFlags.None);
         if (table.Success)
         {
             for (var i = 0; i < headers.Length; i++)
+            {
                 ImGui.TableSetupColumn($"Backup_Table_Col_{i + 1}", ImGuiTableColumnFlags.WidthFixed, ColumnWidths[i] * ImGuiHelpers.GlobalScale);
+            }
 
             foreach (var header in headers)
             {
@@ -110,7 +136,9 @@ public class BackupComponent : ConfigViewComponent
             ImGui.TableNextColumn();
 
             foreach (var backup in Backups)
+            {
                 DrawBackupRow(backup);
+            }
         }
     }
 
@@ -133,9 +161,13 @@ public class BackupComponent : ConfigViewComponent
     {
         Helper.Confirm(backup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref BackupToDelete);
         if (BackupToDelete?.Item1 == ActionRequest.Confirmed)
+        {
             DeleteBackup();
+        }
         else if (BackupToDelete?.Item1 == ActionRequest.None)
+        {
             BackupToDelete = null;
+        }
     }
 
     private void DeleteBackup()
@@ -143,8 +175,12 @@ public class BackupComponent : ConfigViewComponent
         var backup = BackupToDelete?.Item2;
         var result = backup != null && ServiceContext.BackupService.DeleteBackup(backup);
         if (!result)
+        {
             ShowError = true;
+        }
 
         BackupToDelete = null;
     }
+
+    #endregion
 }

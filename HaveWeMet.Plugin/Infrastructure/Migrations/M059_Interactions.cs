@@ -6,6 +6,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270130120000)]
 public class M059_Interactions : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Create.Table("interactions")
@@ -27,4 +29,6 @@ public class M059_Interactions : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

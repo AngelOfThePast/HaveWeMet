@@ -7,11 +7,17 @@ namespace HaveWeMet.Windows.Components;
 
 public static class FateLabel
 {
+    #region Fields
+
     public const string AllName = "FATEs";
     private const uint AllFates = 0;
     private const string AllDescription = "FATEs you did in the overworld. They stay together until 2 hours pass without one.";
     private static readonly Vector4 FateColor = new(0.6f, 0.3f, 0.75f, 1f);
     private static readonly Dictionary<uint, Tag> Tags = [];
+
+    #endregion
+
+    #region Methods
 
     public static void Pill(uint fateId) => TagPill.DrawStatic(TagFor(fateId));
 
@@ -28,7 +34,9 @@ public static class FateLabel
     private static Tag TagFor(uint fateId)
     {
         if (Tags.TryGetValue(fateId, out var tag))
+        {
             return tag;
+        }
 
         tag = new Tag
         {
@@ -42,4 +50,6 @@ public static class FateLabel
         Tags[fateId] = tag;
         return tag;
     }
+
+    #endregion
 }

@@ -5,7 +5,13 @@ namespace HaveWeMet.Windows.Components;
 
 public static class FarmPartyLabel
 {
+    #region Fields
+
     private const string TagTooltipFormat = "{0}\nBack to back runs with the same group.";
+
+    #endregion
+
+    #region Methods
 
     public static string Title(FarmParty farm, string dutyName) => Label(farm, dutyName, farm.Name);
 
@@ -27,9 +33,13 @@ public static class FarmPartyLabel
     {
         var name = farm.NameWithCount(runCount);
         if (DutyTag(farm) is { } tag)
+        {
             Components.Pill.DrawStatic(name, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag));
+        }
         else
+        {
             DefaultTagLabel.Text(name);
+        }
     }
 
     public static float NameWidth(FarmParty farm, int runCount)
@@ -54,15 +64,23 @@ public static class FarmPartyLabel
     {
         var label = Label(farm, dutyName, name);
         if (DutyTag(farm) is { } tag)
+        {
             Components.Pill.DrawStatic(label, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), size, TagPill.Icon(tag));
+        }
         else if (size == PillSize.Heading)
+        {
             PanelText.Heading(label);
+        }
         else
+        {
             DefaultTagLabel.Text(label);
+        }
     }
 
     private static string Label(FarmParty farm, string dutyName, string name) => $"{name} - {DutyTag(farm)?.Name ?? dutyName}";
 
     private static Tag? DutyTag(FarmParty farm) =>
         ServiceContext.TagService.GetDefaultTag(TagType.Duty, farm.TerritoryId) is { IsHidden: false } tag ? tag : null;
+
+    #endregion
 }

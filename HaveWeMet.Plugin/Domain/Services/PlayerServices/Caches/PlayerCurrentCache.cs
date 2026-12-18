@@ -9,10 +9,16 @@ namespace HaveWeMet.Domain.Caches;
 
 public class PlayerCurrentCache: IBasicPlayerCache
 {
+    #region Fields
+
     private readonly ReaderWriterLockSlim CacheLock = new();
     private Dictionary<int, Player> CurrentDict = new();
     private SortedSet<Player> CurrentSortedSet = [];
     private HashSet<int> CurrentPlayerIds = [];
+
+    #endregion
+
+    #region Methods
 
     public void Initialize(IComparer<Player> comparer)
     {
@@ -53,7 +59,9 @@ public class PlayerCurrentCache: IBasicPlayerCache
         try
         {
             if (CurrentDict.Remove(playerToRemove.Id, out _))
+            {
                 CurrentSortedSet.RemovePlayer(playerToRemove);
+            }
         }
         finally
         {
@@ -230,8 +238,12 @@ public class PlayerCurrentCache: IBasicPlayerCache
         {
             var ids = new HashSet<int>();
             if (CurrentDict.Count != 0)
+            {
                 foreach (var player in CurrentDict.Keys)
+                {
                     ids.Add(player);
+                }
+            }
 
             return ids.ToArray();
         }
@@ -240,4 +252,6 @@ public class PlayerCurrentCache: IBasicPlayerCache
             CacheLock.ExitReadLock();
         }
     }
+
+    #endregion
 }

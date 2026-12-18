@@ -14,6 +14,7 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20240721120000)]
 public class M005_Cleanup: FluentMigrator.Migration
 {
+    #region Methods
 
     public override void Up()
     {
@@ -23,4 +24,6 @@ public class M005_Cleanup: FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

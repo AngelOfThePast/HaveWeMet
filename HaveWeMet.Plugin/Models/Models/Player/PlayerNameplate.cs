@@ -4,6 +4,8 @@ namespace HaveWeMet.Models;
 
 public class PlayerNameplate
 {
+    #region Properties
+
     public bool CustomizeNameplate { get; set; }
 
     public bool NameplateUseColorIfDead { get; set; }
@@ -21,4 +23,6 @@ public class PlayerNameplate
     public SeString? FreeCompanyLeftQuote { get; set; }
 
     public SeString? FreeCompanyRightQuote { get; set; }
+
+    #endregion
 }

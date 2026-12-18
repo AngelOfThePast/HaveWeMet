@@ -5,7 +5,13 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270129120000)]
 public class M058_PasserbyWithoutNone : FluentMigrator.Migration
 {
+    #region Fields
+
     private const string LimitKeys = "key IN ('OverworldEncounters', 'OverworldAreas')";
+
+    #endregion
+
+    #region Methods
 
     public override void Up()
     {
@@ -16,4 +22,6 @@ public class M058_PasserbyWithoutNone : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

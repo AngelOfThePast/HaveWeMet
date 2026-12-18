@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261206120000)]
 public class M012_DefaultTags : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("tags")
@@ -32,4 +34,6 @@ public class M012_DefaultTags : FluentMigrator.Migration
         Execute.Sql("DROP INDEX IF EXISTS idx_tags_default");
         Delete.Column("description").Column("icon_type").Column("icon_id").Column("type").Column("game_id").Column("is_hidden").Column("is_default").FromTable("tags");
     }
+
+    #endregion
 }

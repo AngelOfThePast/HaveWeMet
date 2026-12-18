@@ -9,9 +9,14 @@ namespace HaveWeMet.Domain;
 
 public class PlayerConfigService
 {
-    private const int DeleteBatchSize = 500;
+    #region Fields
 
+    private const int DeleteBatchSize = 500;
     public static Action<int>? CategoryUpdated;
+
+    #endregion
+
+    #region Methods
 
     public static ExtractedProperty<T> ExtractProperty<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector)
     {
@@ -174,7 +179,9 @@ public class PlayerConfigService
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {categoryId}, {config.Id}");
         var category = ServiceContext.CategoryService.GetCategory(categoryId);
         if (category == null)
+        {
             return;
+        }
 
         if (category.PlayerConfig.Id == 0)
         {
@@ -206,7 +213,9 @@ public class PlayerConfigService
 
         var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
         if (player == null)
+        {
             return;
+        }
 
         if (player.PlayerConfig.Id == 0)
         {
@@ -231,7 +240,9 @@ public class PlayerConfigService
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.ResetPlayerConfig(): {playerId}");
         var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
         if (player == null)
+        {
             return;
+        }
 
         RestorePlayerDefaults(playerId);
     }
@@ -241,10 +252,14 @@ public class PlayerConfigService
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.RestorePlayerDefaults(): {playerId}");
         var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
         if (player == null)
+        {
             return;
+        }
 
         if (player.PlayerConfig.Id != 0)
+        {
             DeletePlayerConfig(playerId);
+        }
 
         player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = playerId, };
         ServiceContext.PlayerDataService.UpdatePlayer(player);
@@ -256,7 +271,9 @@ public class PlayerConfigService
     public static ExtractedProperty<T> GetInheritedProperty<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector)
     {
         if (playerConfigSet.PlayerConfigType == PlayerConfigType.Category)
+        {
             return ExtractDefaultProperty(GetDefaultConfig(), propertySelector);
+        }
 
         var blankPlayerConfig = new PlayerConfig(PlayerConfigType.Player);
         return ExtractPlayerProperty(GetDefaultConfig(), blankPlayerConfig, playerConfigSet.CategoryPlayerConfigs, propertySelector);
@@ -293,7 +310,9 @@ public class PlayerConfigService
             changed |= PruneValue(set, x => x.AlertFormatIncludeCustomTitle, ref config.AlertFormatIncludeCustomTitle);
 
             if (changed)
+            {
                 UpdateCategoryConfig(category.Id, config);
+            }
         }
     }
 
@@ -306,7 +325,9 @@ public class PlayerConfigService
         {
             var config = player.PlayerConfig;
             if (!config.HasOverrides())
+            {
                 continue;
+            }
 
             var set = new PlayerConfigSet
             {
@@ -333,13 +354,19 @@ public class PlayerConfigService
             changed |= PruneValue(set, x => x.AlertFormatIncludeCustomTitle, ref config.AlertFormatIncludeCustomTitle);
 
             if (!changed)
+            {
                 continue;
+            }
 
             prunedPlayers++;
             if (config.HasOverrides())
+            {
                 UpdateConfig(player.Id, config);
+            }
             else
+            {
                 playersToRestore.Add(player);
+            }
         }
 
         RestorePlayersInBatch(playersToRestore);
@@ -350,7 +377,9 @@ public class PlayerConfigService
     {
         var configIds = players.Select(player => player.PlayerConfig.Id).Where(id => id != 0).ToList();
         foreach (var batch in configIds.Chunk(DeleteBatchSize))
+        {
             RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(batch.ToList());
+        }
 
         foreach (var player in players)
         {
@@ -374,10 +403,14 @@ public class PlayerConfigService
     private static bool PruneValue<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector, ref ConfigValue<T> field)
     {
         if (field.InheritOverride != InheritOverride.Override)
+        {
             return false;
+        }
 
         if (!EqualityComparer<T>.Default.Equals(GetInheritedValue(playerConfigSet, propertySelector), field.Value))
+        {
             return false;
+        }
 
         field.InheritOverride = InheritOverride.Inherit;
         return true;
@@ -391,13 +424,17 @@ public class PlayerConfigService
     {
         var playerProperty = propertySelector(playerPlayerConfig);
         if (playerProperty.InheritOverride == InheritOverride.Override)
+        {
             return new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Player, PropertyValue = playerProperty.Value };
+        }
 
         foreach (var categoryPlayerConfig in categoryPlayerConfigs)
         {
             var categoryProperty = propertySelector(categoryPlayerConfig);
             if (categoryProperty.InheritOverride == InheritOverride.Override)
+            {
                 return new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categoryProperty.Value, CategoryId = categoryPlayerConfig.CategoryId ?? 0 };
+            }
         }
 
         return ExtractDefaultProperty(defaultPlayerConfig, propertySelector);
@@ -416,4 +453,6 @@ public class PlayerConfigService
         new() { PlayerConfigType = PlayerConfigType.Default, PropertyValue = propertySelector(defaultPlayerConfig).Value };
 
     private static PlayerConfig GetDefaultConfig() => ServiceContext.ConfigService.GetConfig().PlayerConfig;
+
+    #endregion
 }

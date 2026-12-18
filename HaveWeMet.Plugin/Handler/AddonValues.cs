@@ -6,6 +6,8 @@ namespace HaveWeMet.Handler;
 
 public static unsafe class AddonValues
 {
+    #region Methods
+
     public static List<AddonValue> Read(AtkUnitBase* addon)
     {
         var values = new List<AddonValue>(addon->AtkValuesCount);
@@ -23,4 +25,6 @@ public static unsafe class AddonValues
 
         return values;
     }
+
+    #endregion
 }

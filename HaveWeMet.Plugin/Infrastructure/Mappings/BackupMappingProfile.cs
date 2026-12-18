@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class BackupMappingProfile : Profile
 {
+    #region Constructors
+
     public BackupMappingProfile()
     {
         CreateMap<Backup, BackupDTO>()
@@ -29,4 +31,6 @@ public class BackupMappingProfile : Profile
             .ForMember(dest => dest.IsProtected, opt => opt.MapFrom(src => src.is_protected))
             .ForMember(dest => dest.Notes, opt => opt.MapFrom(src => src.notes));
     }
+
+    #endregion
 }

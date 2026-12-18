@@ -8,9 +8,14 @@ public readonly record struct SeenTally(int Count, long LastSeen);
 
 public class EncounterTallies
 {
+    #region Properties
+
     public Dictionary<uint, SeenTally> Jobs { get; } = [];
+
     public Dictionary<uint, SeenTally> DutyTypes { get; } = [];
+
     public Dictionary<uint, SeenTally> FieldOpJobs { get; } = [];
+
     public Dictionary<uint, SeenTally> PasserbyJobs { get; } = [];
 
     public Dictionary<uint, SeenTally> JobsForIcons
@@ -31,6 +36,10 @@ public class EncounterTallies
         }
     }
 
+    #endregion
+
+    #region Methods
+
     public static void Add(Dictionary<uint, SeenTally> tallies, uint key, int count, long lastSeen)
     {
         var existing = tallies.GetValueOrDefault(key);
@@ -45,4 +54,6 @@ public class EncounterTallies
     public static IEnumerable<uint> ByMostRecent(Dictionary<uint, SeenTally> tallies) => tallies
         .OrderByDescending(entry => entry.Value.LastSeen)
         .Select(entry => entry.Key);
+
+    #endregion
 }

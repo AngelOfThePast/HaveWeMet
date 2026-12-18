@@ -8,8 +8,9 @@ namespace HaveWeMet.Domain;
 
 public class DeepDungeonService
 {
-    private const long PartyWaitMilliseconds = 30000;
+    #region Fields
 
+    private const long PartyWaitMilliseconds = 30000;
     private readonly object Gate = new();
     private int EncounterId;
     private long EnteredAt;
@@ -22,36 +23,58 @@ public class DeepDungeonService
     private string? EnteredPoms;
     private DeepDungeonFrame? LastFrame;
 
+    #endregion
+
+    #region Properties
+
     private static DeepDungeonSaveRepository Saves => RepositoryContext.DeepDungeonSaveRepository;
+
+    #endregion
+
+    #region Methods
 
     public void Sync(DeepDungeonFrame? frame)
     {
         lock (Gate)
         {
             if (frame == null)
+            {
                 return;
+            }
 
             var encounterId = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
             if (encounterId != EncounterId)
+            {
                 Reset(encounterId);
+            }
 
             if (encounterId == 0)
+            {
                 return;
+            }
 
             if (ServiceContext.FieldOpService.OpenFloorSetId is var floorSetId and not 0)
+            {
                 FloorSetId = floorSetId;
+            }
 
             LogPomChange(frame);
             if (IsNextSet(frame))
+            {
                 IsCompleted = false;
+            }
 
             LastFrame = frame;
             EnteredPoms ??= frame.Poms;
             if (!HasLooked && IsReadyToLook(frame))
+            {
                 LookForSave(frame);
+            }
 
             if (HasLooked)
+            {
                 RecordProgress(frame);
+            }
         }
     }
 
@@ -64,19 +87,30 @@ public class DeepDungeonService
         lock (Gate)
         {
             if (LastFrame is not { } frame || IsCompleted)
+            {
                 return;
+            }
 
             if (!HasLooked)
+            {
                 LookForSave(frame);
+            }
 
             IsCompleted = true;
             MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkCleared);
             if (DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType))
+            {
                 SetRunStatus(RunStatus.Cleared);
+            }
+
             if (SaveId == 0)
+            {
                 StartSave(frame);
+            }
             else
+            {
                 Saves.RecordCompletion(SaveId, frame.Set.Index, frame.Party, frame.Poms);
+            }
 
             Log($"Completed {DescribeSet(frame.Set)} on save {SaveId} (party {frame.Party}, poms {frame.Poms}).");
         }
@@ -87,7 +121,9 @@ public class DeepDungeonService
         lock (Gate)
         {
             foreach (var save in Saves.GetActiveSaves(contentId, deepDungeonId).Where(save => !slots.Any(slot => IsShownIn(save, slot))))
+            {
                 Abandon(save);
+            }
         }
     }
 
@@ -96,7 +132,9 @@ public class DeepDungeonService
         lock (Gate)
         {
             foreach (var save in Saves.GetActiveSaves(contentId, deepDungeonId).Where(save => IsShownIn(save, slot)))
+            {
                 Abandon(save);
+            }
         }
     }
 
@@ -105,16 +143,22 @@ public class DeepDungeonService
         lock (Gate)
         {
             if (LastFrame is not { } frame || IsCompleted || HasFailed)
+            {
                 return;
+            }
 
             if (!HasLooked)
+            {
                 LookForSave(frame);
+            }
 
             HasFailed = true;
             MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkWiped);
             SetRunStatus(RunStatus.FloorWipe);
             if (!frame.Set.IsRecoverable && SaveId != 0)
+            {
                 Saves.Deactivate(SaveId);
+            }
 
             var outcome = frame.Set.IsRecoverable ? "the run can still continue from its last cleared set"
                 : SaveId == 0 ? "the run ends here" : $"save {SaveId} can't be continued";
@@ -160,17 +204,25 @@ public class DeepDungeonService
     private void RecordProgress(DeepDungeonFrame frame)
     {
         if (ServiceContext.EncounterService.CurrentEncounter is not { } run)
+        {
             return;
+        }
 
         var isNewFloor = frame.Floor > (DeepDungeonRun.FloorReached(run) ?? 0);
         if (!isNewFloor && HasMarkedOngoing)
+        {
             return;
+        }
 
         if (isNewFloor)
+        {
             DeepDungeonRun.SetFloorReached(run, frame.Floor);
+        }
 
         if (!HasMarkedOngoing)
+        {
             DeepDungeonRun.SetStatus(run, RunStatus.Ongoing);
+        }
 
         HasMarkedOngoing = true;
         EncounterService.UpdateEncounter(run);
@@ -179,7 +231,9 @@ public class DeepDungeonService
     private void SetRunStatus(RunStatus status)
     {
         if (RunEncounter() is not { } run)
+        {
             return;
+        }
 
         DeepDungeonRun.SetStatus(run, status);
         EncounterService.UpdateEncounter(run);
@@ -219,7 +273,9 @@ public class DeepDungeonService
     private void MarkOpenFloorSet(Action<int> mark)
     {
         if (FloorSetId != 0)
+        {
             mark(FloorSetId);
+        }
     }
 
     private DeepDungeonSave? MatchingSave(DeepDungeonFrame frame)
@@ -238,7 +294,9 @@ public class DeepDungeonService
     private void LogPomChange(DeepDungeonFrame frame)
     {
         if (LastFrame is { } last && last.Poms != frame.Poms)
+        {
             Log($"Poms changed in {DescribeSet(frame.Set)}: {last.Poms} -> {frame.Poms}.");
+        }
     }
 
     private static string DescribeSet(DeepDungeonSet set) => $"{DeepDungeonSets.Name(set.DeepDungeonId)} ({set.FloorRange})";
@@ -246,4 +304,6 @@ public class DeepDungeonService
     private static void Log(string message) => Plugin.PluginLog.Information($"[Deep Dungeon] {message}");
 
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    #endregion
 }

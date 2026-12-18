@@ -7,8 +7,14 @@ namespace HaveWeMet.Domain;
 
 public static class PlayerListHiding
 {
+    #region Fields
+
     public const int UsesDefault = 0;
     public const int NoMinimum = 1;
+
+    #endregion
+
+    #region Properties
 
     public static bool IsSuspended { get; set; }
 
@@ -27,10 +33,16 @@ public static class PlayerListHiding
         ? $"{Config.HideSeenFewerThan}_{Config.FilterTimesSeenByContent}_{string.Join(',', Config.ContentSeenMinimums.Select(pair => $"{pair.Key}:{pair.Value}"))}"
         : string.Empty;
 
+    #endregion
+
+    #region Methods
+
     public static Func<Player, bool> Keeps()
     {
         if (!IsActive || !AppliesToList)
+        {
             return _ => true;
+        }
 
         var defaultMinimum = Config.HideSeenFewerThan;
         Dictionary<DutyCategory, int> contentMinimums = Config.FilterTimesSeenByContent ? new(Config.ContentSeenMinimums) : [];
@@ -42,11 +54,15 @@ public static class PlayerListHiding
     {
         var counts = contentCounts.GetValueOrDefault(player.Id) ?? [];
         foreach (var (category, count) in counts)
+        {
             yield return (category, count);
+        }
 
         var onlyPassed = player.OverworldSeenCount - counts.GetValueOrDefault(DutyCategory.Interaction);
         if (onlyPassed > 0)
+        {
             yield return (DutyCategory.ZoneVisit, onlyPassed);
+        }
     }
 
     private static bool IsKept(Player player, IEnumerable<(DutyCategory Category, int Count)> seenCounts, Dictionary<DutyCategory, int> contentMinimums, int defaultMinimum)
@@ -57,11 +73,17 @@ public static class PlayerListHiding
         {
             wasSeen = true;
             if (!contentMinimums.TryGetValue(category, out var minimum))
+            {
                 countTowardDefault += count;
+            }
             else if (count >= minimum)
+            {
                 return true;
+            }
         }
 
         return wasSeen ? countTowardDefault >= defaultMinimum : defaultMinimum <= NoMinimum || TimesSeen.Meetings(player) >= defaultMinimum;
     }
+
+    #endregion
 }

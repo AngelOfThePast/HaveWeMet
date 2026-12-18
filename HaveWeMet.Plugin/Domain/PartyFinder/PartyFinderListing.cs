@@ -5,6 +5,8 @@ namespace HaveWeMet.Domain;
 
 public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, AgentLookingForGroup.DutyCategory Category, uint DutyId, int Objective, PartyFinderTag Tags, string Message)
 {
+    #region Fields
+
     private const AgentLookingForGroup.DutyCategory SingleDutyCategories =
         AgentLookingForGroup.DutyCategory.Dungeons |
         AgentLookingForGroup.DutyCategory.GuildQuests |
@@ -15,13 +17,21 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
         AgentLookingForGroup.DutyCategory.FieldOperations |
         AgentLookingForGroup.DutyCategory.VCDungeonFinder;
 
+    #endregion
+
+    #region Methods
+
     public bool IsFor(uint territoryId)
     {
         if (DutyId == 0)
+        {
             return false;
+        }
 
         if (Category == AgentLookingForGroup.DutyCategory.DeepDungeons)
+        {
             return IsForDeepDungeon(territoryId);
+        }
 
         return (Category & SingleDutyCategories) != 0 && DutyTerritory() == territoryId;
     }
@@ -30,4 +40,6 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
 
     private uint DutyTerritory() =>
         Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(DutyId)?.TerritoryType.RowId ?? 0;
+
+    #endregion
 }

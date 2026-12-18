@@ -7,17 +7,25 @@ namespace HaveWeMet.Domain;
 
 public static class GoatMarks
 {
+    #region Fields
+
     public const uint MarkerId = (uint)EncounterMarker.Goat;
 
-    public readonly record struct DutyGroup(PvpMode? Mode, uint TerritoryId, bool IsHuntTrain, bool IsFateFarm = false);
+    #endregion
+
+    #region Methods
 
     public static DutyGroup GroupOf(uint territoryId, bool isHuntTrain, bool isFateFarm)
     {
         if (isFateFarm)
+        {
             return new DutyGroup(null, 0, false, true);
+        }
 
         if (isHuntTrain)
+        {
             return new DutyGroup(null, 0, true);
+        }
 
         return PvpModes.Of(territoryId) is { } mode
             ? new DutyGroup(mode, 0, false)
@@ -47,4 +55,12 @@ public static class GoatMarks
             .ToDictionary(run => run.Id, run => isGoat ? run.MarkerIds.Where(markerId => markerId != MarkerId).ToList() : With(run.MarkerIds));
         RepositoryContext.PlayerEncounterRepository.SetMarkers(newMarkersById);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public readonly record struct DutyGroup(PvpMode? Mode, uint TerritoryId, bool IsHuntTrain, bool IsFateFarm = false);
+
+    #endregion
 }

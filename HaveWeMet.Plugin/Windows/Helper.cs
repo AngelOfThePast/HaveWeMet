@@ -20,6 +20,8 @@ namespace HaveWeMet.Windows;
 
 public static partial class Helper
 {
+    #region Fields
+
     private const int FillWidth = -1;
     public const float FooterHeight = 44f;
     private const float FooterButtonPadding = 40f;
@@ -36,8 +38,25 @@ public static partial class Helper
     private const float ChevronInset = 16f;
     private const float SwatchInsetShare = 0.2f;
     private const float SwatchRounding = 4f;
-
     private static readonly Dictionary<string, float> MeasuredFooterWidths = [];
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// Color picker with popup.
+    /// </summary>
+    /// <param name="key">primary key.</param>
+    /// <param name="colorId">color id.</param>
+    /// <param name="color">current color.</param>
+    /// <param name="includeLabel">indicator whether to include label.</param>
+    /// <returns>indicator whether color changed.</returns>
+    public static float ControlHeight => Plugin.Glass.Look.ControlHeight * Plugin.Glass.Scale;
+
+    #endregion
+
+    #region Methods
 
     /// <summary>
     /// An unformatted version for ImGui.TextColored
@@ -47,7 +66,9 @@ public static partial class Helper
     public static void TextColored(Vector4 color, string text)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, color))
+        {
             ImGui.TextUnformatted(text);
+        }
     }
 
     /// <summary>
@@ -57,7 +78,9 @@ public static partial class Helper
     public static void TextWrapped(string text)
     {
         using (ImRaii.TextWrapPos(0.0f))
+        {
             ImGui.TextUnformatted(text);
+        }
     }
 
     /// <summary>
@@ -130,11 +153,15 @@ public static partial class Helper
     {
         bool clicked;
         using (ImRaii.Disabled(!enabled))
+        {
             clicked = GlassControls.Button(label);
+        }
 
         var isHovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
         if (!isHovered)
+        {
             MeasuredFooterWidths[label] = ImGui.GetItemRectSize().X;
+        }
 
         Gw.TooltipFor(isHovered, tooltip);
         return clicked && enabled;
@@ -147,16 +174,6 @@ public static partial class Helper
         Gw.BeginRow(title, default, id);
         ImGui.BeginGroup();
         return new SettingRowScope(title, rowMin, rowWidth, help);
-    }
-
-    public readonly struct SettingRowScope(string title, Vector2 rowMin, float rowWidth, string? help) : IDisposable
-    {
-        public void Dispose()
-        {
-            ImGui.EndGroup();
-            Gw.EndRow();
-            ShowRowHelp(title, rowMin, rowWidth, help);
-        }
     }
 
     public static void CenterNextWindowOnScreen(float logicalWidth)
@@ -174,28 +191,11 @@ public static partial class Helper
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
         var isOpen = ImGui.BeginPopup(popupId);
         if (isOpen)
+        {
             Gw.BeginCard(0f, null);
+        }
 
         return new CardPopupScope(isOpen);
-    }
-
-    public readonly struct CardPopupScope(bool isOpen) : IDisposable
-    {
-        private const int PushedColorCount = 2;
-
-        public bool Success => isOpen;
-
-        public void Dispose()
-        {
-            if (isOpen)
-            {
-                Gw.EndCard();
-                ImGui.EndPopup();
-            }
-
-            ImGui.PopStyleVar();
-            ImGui.PopStyleColor(PushedColorCount);
-        }
     }
 
     private static bool ToggleRow(string title, string id, ref bool value, string? help = null)
@@ -213,7 +213,9 @@ public static partial class Helper
     {
         var help = explicitHelp ?? SettingHelp.For(title);
         if (help == null)
+        {
             return;
+        }
 
         var rowMax = new Vector2(rowMin.X + rowWidth, ImGui.GetCursorScreenPos().Y);
         Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax), help);
@@ -252,12 +254,16 @@ public static partial class Helper
         var labels = Enum.GetNames(typeof(T)).Select(Utils.GetLoc).ToArray();
 
         if (padding)
+        {
             ImGuiHelpers.ScaledDummy(1f);
+        }
 
         var label = includeLabel ? key : $"###{key}_Combo";
         var selected = Convert.ToInt32(value);
         if (!GlassCombo(label, ref selected, labels, comboWidth))
+        {
             return false;
+        }
 
         value = (T)(object)selected;
         return true;
@@ -275,7 +281,10 @@ public static partial class Helper
     public static bool Combo(string key, string suffix, ref int value, IEnumerable<string> options, int comboWidth = 100, string? help = null, bool padding = true)
     {
         if (padding)
+        {
             ImGuiHelpers.ScaledDummy(1f);
+        }
+
         return GlassCombo($"{key}###{suffix}_Combo", ref value, options.ToArray(), comboWidth, false, help);
     }
 
@@ -289,22 +298,30 @@ public static partial class Helper
     public static void Confirm<T>(T item, string messageKey, ref Tuple<ActionRequest, T>? request)
     {
         if (request == null)
+        {
             return;
+        }
 
         dynamic newItem = item!;
         dynamic savedItem = request.Item2!;
         if (newItem.Id != savedItem.Id)
+        {
             return;
+        }
 
         ImGui.SameLine();
         TextColored(ImGuiColors.DalamudYellow, messageKey);
         ImGui.SameLine();
         if (GlassControls.Button(Language.Cancel))
+        {
             request = new Tuple<ActionRequest, T>(ActionRequest.None, request.Item2);
+        }
 
         ImGui.SameLine();
         if (GlassControls.Button(Language.OK))
+        {
             request = new Tuple<ActionRequest, T>(ActionRequest.Confirmed, request.Item2);
+        }
 
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (5.0f * ImGuiHelpers.GlobalScale));
     }
@@ -323,7 +340,9 @@ public static partial class Helper
         {
             ImGui.TextUnformatted(icon.ToIconString());
             if (ImGui.IsItemClicked())
+            {
                 request = new Tuple<ActionRequest, T>(ActionRequest.Pending, item);
+            }
         }
 
         if (request != null)
@@ -336,11 +355,15 @@ public static partial class Helper
                 TextColored(ImGuiColors.DalamudYellow, messageKey);
                 ImGui.SameLine();
                 if (GlassControls.Button(Language.Cancel))
+                {
                     request = new Tuple<ActionRequest, T>(ActionRequest.None, request.Item2);
+                }
 
                 ImGui.SameLine();
                 if (GlassControls.Button(Language.OK))
+                {
                     request = new Tuple<ActionRequest, T>(ActionRequest.Confirmed, request.Item2);
+                }
             }
         }
     }
@@ -358,7 +381,9 @@ public static partial class Helper
     public static bool Combo(string key, ref int value, IEnumerable<string> options, int comboWidth = 100, bool padding = true, bool includeLabel = true, bool inline = false)
     {
         if (padding)
+        {
             ImGuiHelpers.ScaledDummy(1f);
+        }
 
         var label = includeLabel ? key : $"###{key}";
         return GlassCombo(label, ref value, options.ToArray(), comboWidth, inline);
@@ -378,7 +403,9 @@ public static partial class Helper
         var selected = Convert.ToInt32(value);
         labels[selected] = $"{labels[selected]} {suffix}";
         if (!GlassCombo($"###{key}_Combo", ref selected, labels, FillWidth))
+        {
             return false;
+        }
 
         value = (T)(object)selected;
         return true;
@@ -407,7 +434,9 @@ public static partial class Helper
 
         ImGui.PopID();
         if (inline)
+        {
             DrawVisibleLabel(label);
+        }
 
         return changed;
     }
@@ -424,8 +453,6 @@ public static partial class Helper
         return changed;
     }
 
-    public readonly record struct CheckOption(int Id, string Name, TagIconChoice Icon = default);
-
     public static bool CheckCombo(string title, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string? help = null, string emptyText = NothingCheckedText, Func<IDisposable?>? beforeField = null)
     {
         var rowMin = ImGui.GetCursorScreenPos();
@@ -439,7 +466,10 @@ public static partial class Helper
         Gw.BeginRow(title, default, $"##{title}_CheckCombo");
         bool changed;
         using (beforeField?.Invoke())
+        {
             changed = DrawCheckComboField(summary, fieldWidth, options, selectedIds);
+        }
+
         Gw.EndRow();
         ImGui.PopID();
 
@@ -450,7 +480,9 @@ public static partial class Helper
     private static bool DrawCheckComboField(string summary, float fieldWidth, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds)
     {
         if (GlassControls.Button($"{summary}##CheckComboField", fieldWidth / ImGuiHelpers.GlobalScale))
+        {
             ImGui.OpenPopup(CheckComboPopupId);
+        }
 
         var fieldMin = ImGui.GetItemRectMin();
         var fieldMax = ImGui.GetItemRectMax();
@@ -487,7 +519,9 @@ public static partial class Helper
     {
         using var popup = BeginCardPopup(CheckComboPopupId);
         if (!popup.Success)
+        {
             return false;
+        }
 
         using var rows = BeginComboRows(options.Count);
         var changed = false;
@@ -508,12 +542,18 @@ public static partial class Helper
         var toggled = TagIcon.Has(option.Icon.Type) ? DrawIconCheckbox(option, ref isChecked) : GlassControls.Checkbox(ref isChecked, option.Name);
         ImGui.PopID();
         if (!toggled)
+        {
             return false;
+        }
 
         if (isChecked)
+        {
             selectedIds.Add(option.Id);
+        }
         else
+        {
             selectedIds.Remove(option.Id);
+        }
 
         return true;
     }
@@ -525,7 +565,9 @@ public static partial class Helper
         ImGui.SameLine();
         DrawOptionLabel(option.Icon, option.Name, rowHeight);
         if (!ImGui.IsItemClicked())
+        {
             return toggled;
+        }
 
         isChecked = !isChecked;
         return true;
@@ -535,7 +577,9 @@ public static partial class Helper
     {
         var selectedNames = options.Where(option => selectedIds.Contains(option.Id)).Select(option => option.Name).ToList();
         if (selectedNames.Count == 0)
+        {
             return emptyText;
+        }
 
         var shownNames = string.Join(", ", selectedNames.Take(SummaryNameCount));
         var hiddenCount = selectedNames.Count - SummaryNameCount;
@@ -545,12 +589,16 @@ public static partial class Helper
     private static float ResolveComboWidth(string[] labels, int comboWidth, string? rowTitle)
     {
         if (comboWidth == FillWidth)
+        {
             return FillWidth;
+        }
 
         var look = Plugin.Glass.Look;
         var widest = 0f;
         foreach (var option in labels)
+        {
             widest = Math.Max(widest, TextPaint.Measure(option, ComboTextStyle, in look, ImGuiHelpers.GlobalScale).X);
+        }
 
         var wanted = Math.Max(CalcScaledComboWidth(comboWidth), widest + (ComboChromeWidth * ImGuiHelpers.GlobalScale));
         var cap = rowTitle != null
@@ -566,21 +614,13 @@ public static partial class Helper
     {
         var visibleText = VisibleText(label);
         if (visibleText.Length == 0)
+        {
             return;
+        }
 
         ImGui.SameLine();
         ImGui.TextUnformatted(visibleText);
     }
-
-    /// <summary>
-    /// Color picker with popup.
-    /// </summary>
-    /// <param name="key">primary key.</param>
-    /// <param name="colorId">color id.</param>
-    /// <param name="color">current color.</param>
-    /// <param name="includeLabel">indicator whether to include label.</param>
-    /// <returns>indicator whether color changed.</returns>
-    public static float ControlHeight => Plugin.Glass.Look.ControlHeight * Plugin.Glass.Scale;
 
     public static bool ColorSwatchButton(string id, Vector4 color)
     {
@@ -598,7 +638,9 @@ public static partial class Helper
         var originalColor = color;
 
         if (ColorSwatchButton($"{id}_UIColorButton", color))
+        {
             ImGui.OpenPopup($"{id}_UIColorButton_Popup");
+        }
 
         if (ImGui.BeginPopup($"{id}_UIColorButton_Popup"))
         {
@@ -619,7 +661,9 @@ public static partial class Helper
     {
         using var popup = BeginCardPopup(popupId);
         if (!popup.Success)
+        {
             return false;
+        }
 
         var cardInset = ImGui.GetCursorScreenPos().X - ImGui.GetWindowPos().X;
         return DrawUiColorChoices(popupId, ref color, cardInset);
@@ -639,7 +683,9 @@ public static partial class Helper
         {
             var buttonColor = Sheets.GetUiColorAsVector4(uiColorPair.Value.Id);
             if (shownColors.Any(existing => Utils.AreColorsSimilar(existing, buttonColor)))
+            {
                 continue;
+            }
 
             if (ImGui.ColorButton($"{id}_UIColorButton_{uiColorPair.Value.Id}", buttonColor))
             {
@@ -649,7 +695,9 @@ public static partial class Helper
             }
 
             if (ImGui.IsItemHovered())
+            {
                 ImGui.SetTooltip($"UIColor #{uiColorPair.Value.Id}");
+            }
 
             shownCount++;
             if (shownCount == itemsPerRow && rightPadding > 0f)
@@ -680,7 +728,9 @@ public static partial class Helper
     private static Vector2 FitInSquare(Vector2 textureSize, float side)
     {
         if (textureSize.X <= 0 || textureSize.Y <= 0)
+        {
             return new Vector2(side, side);
+        }
 
         var scale = side / Math.Max(textureSize.X, textureSize.Y);
         return textureSize * scale;
@@ -692,11 +742,66 @@ public static partial class Helper
     public static bool CardMenuItem(string label, FontAwesomeIcon icon)
     {
         if (!Gw.Row(label, default, default, icon.ToIconString(), null, false, default))
+        {
             return false;
+        }
 
         ImGui.CloseCurrentPopup();
         return true;
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public readonly struct SettingRowScope(string title, Vector2 rowMin, float rowWidth, string? help) : IDisposable
+    {
+        #region Methods
+
+        public void Dispose()
+        {
+            ImGui.EndGroup();
+            Gw.EndRow();
+            ShowRowHelp(title, rowMin, rowWidth, help);
+        }
+
+        #endregion
+    }
+
+    public readonly struct CardPopupScope(bool isOpen) : IDisposable
+    {
+        #region Fields
+
+        private const int PushedColorCount = 2;
+
+        #endregion
+
+        #region Properties
+
+        public bool Success => isOpen;
+
+        #endregion
+
+        #region Methods
+
+        public void Dispose()
+        {
+            if (isOpen)
+            {
+                Gw.EndCard();
+                ImGui.EndPopup();
+            }
+
+            ImGui.PopStyleVar();
+            ImGui.PopStyleColor(PushedColorCount);
+        }
+
+        #endregion
+    }
+
+    public readonly record struct CheckOption(int Id, string Name, TagIconChoice Icon = default);
+
+    #endregion
 }
 
 /// <summary>
@@ -704,6 +809,8 @@ public static partial class Helper
 /// </summary>
 public class FilterComboBox
 {
+    #region Fields
+
     private readonly IReadOnlyList<string> Items;
     private readonly string FilterTextHint;
     private readonly string NoMatchFoundText;
@@ -711,6 +818,10 @@ public class FilterComboBox
     private string Filter;
     private string SelectedItem;
     private bool ComboOpened;
+
+    #endregion
+
+    #region Constructors
 
     /// <summary>
     /// Initializes a new instance of the <see cref="FilterComboBox"/> class.
@@ -727,6 +838,10 @@ public class FilterComboBox
         SelectedItem = string.Empty;
         Filter = string.Empty;
     }
+
+    #endregion
+
+    #region Methods
 
     /// <summary>
     /// Draw the combo box.
@@ -749,7 +864,9 @@ public class FilterComboBox
             if (combo.Success)
             {
                 if (!ComboOpened)
+                {
                     ImGui.SetKeyboardFocusHere();
+                }
 
                 ComboOpened = true;
                 DrawFilter();
@@ -777,7 +894,9 @@ public class FilterComboBox
         using (ImRaii.ItemWidth(ImGui.GetWindowContentRegionMax().X - ImGui.GetWindowContentRegionMin().X))
         {
             if (Helper.GlassSearch("###FilterText", FilterTextHint, ref Filter, 256))
+            {
                 UpdateFilter();
+            }
         }
     }
 
@@ -793,7 +912,9 @@ public class FilterComboBox
 
         using var child = ImRaii.Child("##ItemList", ImGuiHelpers.ScaledVector2(0, childHeight), true, ImGuiWindowFlags.AlwaysVerticalScrollbar);
         if (!child.Success)
+        {
             return null;
+        }
 
         int? selectedIndex = null;
         if (FilteredItems.Count == 0)
@@ -808,10 +929,14 @@ public class FilterComboBox
                 var value = FilteredItems[i];
                 var isSelected = value == SelectedItem;
                 if (ImGui.Selectable(value, isSelected))
+                {
                     selectedIndex = i;
+                }
 
                 if (isSelected)
+                {
                     ImGui.SetItemDefaultFocus();
+                }
             }
         }
 
@@ -825,8 +950,12 @@ public class FilterComboBox
             : Items.Where(item => item.Contains(Filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
 
         if (!FilteredItems.Contains(SelectedItem))
+        {
             SelectedItem = string.Empty;
+        }
     }
+
+    #endregion
 }
 
 /// <summary>
@@ -834,18 +963,26 @@ public class FilterComboBox
 /// </summary>
 public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
 {
+    #region Fields
+
     private ImGuiListClipperPtr Clipper;
     private readonly int CurrentRows;
     private readonly int CurrentColumns;
     private readonly bool TwoDimensional;
     private readonly int ItemRemainder;
 
+    #endregion
+
+    #region Properties
+
     public int FirstRow { get; private set; } = -1;
+
     public int CurrentRow { get; private set; }
 
-    public bool Step() => Clipper.Step();
     public int DisplayStart => Clipper.DisplayStart;
+
     public int DisplayEnd => Clipper.DisplayEnd;
+
     public float ItemsHeight => Clipper.ItemsHeight;
 
     public IEnumerable<int> Rows
@@ -855,7 +992,9 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
             while (Clipper.Step()) // Supposedly this calls End()
             {
                 if (Clipper.ItemsHeight > 0 && FirstRow < 0)
+                {
                     FirstRow = (int)(ImGui.GetScrollY() / Clipper.ItemsHeight);
+                }
 
                 for (var i = Clipper.DisplayStart; i < Clipper.DisplayEnd; i++)
                 {
@@ -872,9 +1011,15 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
         {
             var cols = (ItemRemainder == 0 || CurrentRows != DisplayEnd || CurrentRow != DisplayEnd - 1) ? CurrentColumns : ItemRemainder;
             for (var j = 0; j < cols; j++)
+            {
                 yield return j;
+            }
         }
     }
+
+    #endregion
+
+    #region Constructors
 
     public ListClipper(int items, int cols = 1, bool twoD = false, float itemHeight = 0)
     {
@@ -886,6 +1031,12 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
         Clipper.Begin(CurrentRows, itemHeight);
     }
 
+    #endregion
+
+    #region Methods
+
+    public bool Step() => Clipper.Step();
+
     public IEnumerator<(int, int)> GetEnumerator() => (from i in Rows from j in Columns select (i, j)).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -895,4 +1046,6 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
         Clipper.Destroy(); // This also calls End() but I'm calling it anyway just in case
         GC.SuppressFinalize(this);
     }
+
+    #endregion
 }

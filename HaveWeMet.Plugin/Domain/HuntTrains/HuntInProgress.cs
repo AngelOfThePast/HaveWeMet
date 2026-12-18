@@ -28,10 +28,20 @@ public sealed record HuntInProgressState(long StoredAt, HuntRunState? Train, Hun
 
 public static class HuntInProgress
 {
+    #region Fields
+
     private const string FileName = "hunt-in-progress.json";
     private static readonly JsonSerializerOptions Options = new() { IncludeFields = true };
 
+    #endregion
+
+    #region Properties
+
     private static string FilePath => Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), FileName);
+
+    #endregion
+
+    #region Methods
 
     public static bool Store(HuntInProgressState state)
     {
@@ -52,7 +62,9 @@ public static class HuntInProgress
         try
         {
             if (!File.Exists(FilePath))
+            {
                 return null;
+            }
 
             var state = JsonSerializer.Deserialize<HuntInProgressState>(File.ReadAllText(FilePath), Options);
             File.Delete(FilePath);
@@ -64,4 +76,6 @@ public static class HuntInProgress
             return null;
         }
     }
+
+    #endregion
 }

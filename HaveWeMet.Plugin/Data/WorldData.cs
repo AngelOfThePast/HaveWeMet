@@ -5,6 +5,8 @@
 /// </summary>
 public class WorldData
 {
+    #region Properties
+
     /// <summary>
     /// Gets or sets world id.
     /// </summary>
@@ -19,4 +21,6 @@ public class WorldData
     /// Gets world's data center.
     /// </summary>
     public uint DataCenterId { get; init; }
+
+    #endregion
 }

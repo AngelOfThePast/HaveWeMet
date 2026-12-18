@@ -11,11 +11,16 @@ namespace HaveWeMet.Domain;
 
 public class PlayerAlertService
 {
+    #region Fields
+
     private const long AlertFrequency = 14400000; // 4 hours
     private static readonly Regex ProximityRegex = new(@"^(?<playerName>[A-Z][a-zA-Z'-]*\s[A-Z][a-zA-Z'-]*)(?<worldName>[A-Z][a-zA-Z]*)\s.*", RegexOptions.Compiled);
     private static readonly Regex NameWorldChangeRegex = new(@".*》\s*(?<playerName>[A-Z][a-zA-Z'-]*\s[A-Z][a-zA-Z'-]*)(?<worldName>[A-Z][a-zA-Z]*)$", RegexOptions.Compiled);
-
     private readonly DalamudLinkPayload OpenHaveWeMetChatLinkHandler = Plugin.ChatGuiHandler.AddChatLinkHandler(10001, OnChatLinkClick);
+
+    #endregion
+
+    #region Methods
 
     public void SendPlayerNameWorldChangeAlert(
         Player player,
@@ -27,7 +32,9 @@ public class PlayerAlertService
         var shouldSendNameAlert = previousPlayerName != newPlayerName && IsNameChangeAlertEnabled(player);
         var shouldSendWorldAlert = previousWorldId != newWorldId && IsWorldTransferAlertEnabled(player);
         if (!shouldSendNameAlert && !shouldSendWorldAlert)
+        {
             return;
+        }
 
         Plugin.ChatGuiHandler.PluginPrintNotice([
             OpenHaveWeMetChatLinkHandler,
@@ -47,7 +54,9 @@ public class PlayerAlertService
         if (!IsProximityAlertEnabled(player) ||
             DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - player.LastAlertSent <= AlertFrequency ||
             DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - player.Created <= AlertFrequency)
+        {
             return;
+        }
 
         player.LastAlertSent = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         UpdatePlayerAlert(player.Id, player.LastAlertSent);
@@ -72,7 +81,9 @@ public class PlayerAlertService
         Plugin.PluginLog.Verbose($"Entering ChatHandler.OnChatLinkClick(): {id}, {message}");
         var match = NameWorldChangeRegex.Match(message.TextValue);
         if (!match.Success)
+        {
             match = ProximityRegex.Match(message.TextValue);
+        }
 
         if (match.Success)
         {
@@ -96,9 +107,13 @@ public class PlayerAlertService
     {
         var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
         if (player == null)
+        {
             return;
+        }
 
         player.LastAlertSent = playerLastAlertSent;
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
+
+    #endregion
 }

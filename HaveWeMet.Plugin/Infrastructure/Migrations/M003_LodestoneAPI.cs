@@ -6,6 +6,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20240604015600)]
 public class M003_LodestoneAPI : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("lodestone_lookups")
@@ -48,4 +50,6 @@ public class M003_LodestoneAPI : FluentMigrator.Migration
         Delete.Column("world_id").FromTable("lodestone_lookups");
         Delete.Column("lookup_type").FromTable("lodestone_lookups");
     }
+
+    #endregion
 }

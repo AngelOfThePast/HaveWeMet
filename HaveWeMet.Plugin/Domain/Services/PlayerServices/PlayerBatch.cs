@@ -8,15 +8,21 @@ namespace HaveWeMet.Domain;
 
 public static class PlayerBatch
 {
+    #region Methods
+
     public static void Assign(IEnumerable<int> playerIds, IReadOnlyCollection<int> groupIds, IReadOnlyCollection<int> tagIds, GroupSource groupSource)
     {
         foreach (var playerId in playerIds)
         {
             if (groupIds.Count > 0)
+            {
                 PlayerCategoryService.AssignCategoriesToPlayer(playerId, groupIds.ToList(), groupSource);
+            }
 
             foreach (var tagId in tagIds)
+            {
                 PlayerTagService.AssignTag(playerId, tagId);
+            }
         }
     }
 
@@ -36,11 +42,15 @@ public static class PlayerBatch
         {
             var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
             if (player == null)
+            {
                 continue;
+            }
 
             var config = player.PlayerConfig;
             change(config);
             PlayerConfigService.UpdateConfig(playerId, config);
         }
     }
+
+    #endregion
 }

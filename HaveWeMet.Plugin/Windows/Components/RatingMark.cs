@@ -10,6 +10,8 @@ namespace HaveWeMet.Windows.Components;
 
 public static class RatingMark
 {
+    #region Fields
+
     private const string CycleLabel = "Favorite or hate this run";
     private const string CycleHelp = "Click to cycle between neither, favorite and hated.";
     private const string NeitherText = "Neither favorited nor hated";
@@ -20,10 +22,16 @@ public static class RatingMark
     private static readonly Vector4 FavoriteColor = new(0.95f, 0.45f, 0.65f, 1f);
     private static readonly Vector4 HatedColor = new(0.85f, 0.25f, 0.25f, 1f);
 
+    #endregion
+
+    #region Methods
+
     public static void DrawBefore(EncounterRating rating)
     {
         if (rating == EncounterRating.None)
+        {
             return;
+        }
 
         var top = ImGui.GetCursorPosY();
         ImGui.SetCursorPosY(top + ((DefaultTagLabel.RowHeight - IconHeight()) / 2f));
@@ -38,14 +46,20 @@ public static class RatingMark
         using var row = Helper.BeginSettingRow(CycleLabel, "###RatingCycleRow", CycleHelp);
         var iconPos = ImGui.GetCursorScreenPos();
         if (rating != EncounterRating.None)
+        {
             ImGui.SetCursorScreenPos(iconPos + new Vector2(IconWidth(rating) + ImGui.GetStyle().ItemSpacing.X, 0f));
+        }
 
         var clicked = GlassControls.Button($"{TextOf(rating)}###RatingCycle");
         if (rating != EncounterRating.None)
+        {
             DrawIconCenteredOn(rating, iconPos.X, ImGui.GetItemRectMin().Y, ImGui.GetItemRectSize().Y);
+        }
 
         if (!clicked)
+        {
             return false;
+        }
 
         rating = Next(rating);
         return true;
@@ -54,7 +68,9 @@ public static class RatingMark
     private static void DrawIcon(EncounterRating rating)
     {
         using (ImRaii.PushFont(UiBuilder.IconFont))
+        {
             ImGui.TextColored(ColorOf(rating), IconOf(rating).ToIconString());
+        }
     }
 
     private static void DrawIconCenteredOn(EncounterRating rating, float left, float top, float height)
@@ -69,7 +85,9 @@ public static class RatingMark
     private static float IconWidth(EncounterRating rating)
     {
         using (ImRaii.PushFont(UiBuilder.IconFont))
+        {
             return ImGui.CalcTextSize(IconOf(rating).ToIconString()).X;
+        }
     }
 
     private static FontAwesomeIcon IconOf(EncounterRating rating) =>
@@ -81,7 +99,9 @@ public static class RatingMark
     private static float IconHeight()
     {
         using (ImRaii.PushFont(UiBuilder.IconFont))
+        {
             return ImGui.GetTextLineHeight();
+        }
     }
 
     private static EncounterRating Next(EncounterRating rating) => rating switch
@@ -100,4 +120,6 @@ public static class RatingMark
 
     private static string TooltipOf(EncounterRating rating) =>
         rating == EncounterRating.Favorite ? FavoriteTooltip : HatedTooltip;
+
+    #endregion
 }

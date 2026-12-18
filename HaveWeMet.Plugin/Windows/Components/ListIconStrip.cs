@@ -9,14 +9,21 @@ namespace HaveWeMet.Windows.Components;
 
 public static class ListIconStrip
 {
-    public static readonly string[] SlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount).Select(slot => $"Slot {slot}").ToArray();
+    #region Fields
 
+    public static readonly string[] SlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount).Select(slot => $"Slot {slot}").ToArray();
     private const float IconGap = 2f;
+
+    #endregion
+
+    #region Methods
 
     public static bool Draw(IReadOnlyList<ListIcon> icons, Vector4 symbolColor, float rowHeight, float iconSize)
     {
         if (icons.Count == 0)
+        {
             return false;
+        }
 
         var step = iconSize + (IconGap * ImGuiHelpers.GlobalScale);
         var min = ImGui.GetCursorScreenPos();
@@ -39,6 +46,10 @@ public static class ListIconStrip
     private static void ShowReasonOnHover(string? reason, Vector2 iconMin, float iconSize)
     {
         if (reason != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(iconSize, iconSize)))
+        {
             ImGui.SetTooltip(reason);
+        }
     }
+
+    #endregion
 }

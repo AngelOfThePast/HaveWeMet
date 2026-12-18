@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261205130000)]
 public class M009_SocialListDefaultGroups : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Create.Table("social_list_default_groups")
@@ -27,4 +29,6 @@ public class M009_SocialListDefaultGroups : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

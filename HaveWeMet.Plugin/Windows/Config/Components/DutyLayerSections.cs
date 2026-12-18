@@ -11,6 +11,8 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class DutyLayerSections
 {
+    #region Fields
+
     private const string DutyTypeLabel = "Duty Type";
     private const string DutyLabel = "Specific Duty";
     private const string ChooseDutyType = "Choose a duty type";
@@ -25,7 +27,6 @@ public class DutyLayerSections
     private const string RestoreAllQuestion = "Restore every duty setting on this page to its default? This includes Default Duty Settings, every duty type and every individual duty.";
     private const string RestoreLabel = "Restore";
     private const string RestoreAllTooltip = "Restore Default Duty Settings, every duty type and every individual duty to their defaults.";
-
     private readonly DefaultGroupsRow TypeGroups = new("DutyType");
     private readonly DefaultGroupsRow DutyGroups = new("Duty");
     private readonly ClearSettingsRows DefaultClears = new("Default");
@@ -35,27 +36,36 @@ public class DutyLayerSections
     private readonly DutyCategory[] DutyTypes = DutyCategories.All
         .Where(type => type is not (DutyCategory.FieldOperation or DutyCategory.PvP) && DutySettings.DutiesOf(type).Any())
         .ToArray();
-
     private int SelectedTypeIndex;
     private int SelectedDutyIndex;
     private List<DutyChoice> SelectedTypeDuties = [];
     private bool SelectedTypeIsHighEndOnly;
 
-    private readonly record struct DutyChoice(string Name, LocationData? Duty, uint RaidId);
+    #endregion
+
+    #region Methods
 
     public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
     {
         if (!DrawTypePicker(out var type))
+        {
             return;
+        }
 
         using (SettingsSection.Begin(DutyTypeHeading))
+        {
             DrawLayer(TypeTarget(type), TypeGroups, TypeClears, groupOptions, save);
+        }
 
         if (!DutyCategories.HasSpecificDuties(type) || DrawDutyPicker() is not { } choice)
+        {
             return;
+        }
 
         using (SettingsSection.Begin(DutyHeading))
+        {
             DrawLayer(ChoiceTarget(type, choice), DutyGroups, DutyClears, groupOptions, save);
+        }
     }
 
     public void DrawDefaultClearsAndRestore(IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
@@ -75,7 +85,9 @@ public class DutyLayerSections
     public void DrawRestoreAll(Action save)
     {
         if (Helper.FooterButtonLeft(RestoreAllLabel, RestoreAllTooltip))
+        {
             RestoreAllPrompt.AskToConfirm(RestoreAllQuestion, RestoreLabel, () => RestoreAll(save));
+        }
 
         RestoreAllPrompt.Draw();
     }
@@ -92,7 +104,9 @@ public class DutyLayerSections
     {
         var names = DutyTypes.Select(DutyCategories.Name).Prepend(ChooseDutyType);
         if (Helper.Combo(DutyTypeLabel, nameof(DutyTypeLabel), ref SelectedTypeIndex, names, PickerWidth, DutyTypeHelp))
+        {
             SelectType();
+        }
 
         type = SelectedTypeIndex > 0 ? DutyTypes[SelectedTypeIndex - 1] : default;
         return SelectedTypeIndex > 0;
@@ -102,7 +116,9 @@ public class DutyLayerSections
     {
         SelectedDutyIndex = 0;
         if (SelectedTypeIndex == 0)
+        {
             return;
+        }
 
         var type = DutyTypes[SelectedTypeIndex - 1];
         var duties = DutySettings.DutiesOf(type).ToList();
@@ -174,7 +190,9 @@ public class DutyLayerSections
     private static DutySettingsLayer EditLayer<TKey>(Dictionary<TKey, DutySettingsLayer> layers, TKey key) where TKey : notnull
     {
         if (!layers.TryGetValue(key, out var layer))
+        {
             layers[key] = layer = new DutySettingsLayer();
+        }
 
         return layer;
     }
@@ -184,10 +202,15 @@ public class DutyLayerSections
         target.DrawToggle(Language.AddPlayers, layer => layer.AddPlayers, (layer, value) => layer.AddPlayers = value, target.Inherited.AddPlayers, save);
         target.DrawToggle(Language.AddEncounters, layer => layer.AddEncounters, (layer, value) => layer.AddEncounters = value, target.Inherited.AddEncounters, save);
         if (target.CanShowClears)
+        {
             target.DrawToggle(SettingHelp.ShowClears, layer => layer.ShowClears, (layer, value) => layer.ShowClears = value, target.Inherited.ShowClears, save);
+        }
 
         if (target.CanShowDeaths)
+        {
             target.DrawToggle(SettingHelp.ShowDeaths, layer => layer.ShowDeaths, (layer, value) => layer.ShowDeaths = value, target.Inherited.ShowDeaths, save);
+        }
+
         DrawGroups(target, groups, groupOptions, save);
         clears.Draw(target, groupOptions, save);
         target.DrawRestore(save);
@@ -205,4 +228,12 @@ public class DutyLayerSections
             () => target.Change(layer => layer.DefaultCategoryIds = groupIds, save),
             () => target.BeginChoice($"{target.Key}_Groups", own == null, layer => layer.DefaultCategoryIds, layer => layer.DefaultCategoryIds = null, save));
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct DutyChoice(string Name, LocationData? Duty, uint RaidId);
+
+    #endregion
 }

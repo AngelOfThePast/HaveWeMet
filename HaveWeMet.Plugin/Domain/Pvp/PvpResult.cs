@@ -11,14 +11,22 @@ public sealed record PvpResultRow(string Name, uint WorldId, uint JobId, int Tea
 
 public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
 {
+    #region Fields
+
     private const string AverageFormat = "0.0";
+
+    #endregion
+
+    #region Methods
 
     public override string ToString() => $"{Kills} / {Deaths} / {Assists}";
 
     public static string? AverageText(IReadOnlyCollection<PvpScore> scores)
     {
         if (scores.Count == 0)
+        {
             return null;
+        }
 
         var total = scores.Aggregate((left, right) => left + right);
         return $"{Average(total.Kills, scores.Count)} / {Average(total.Deaths, scores.Count)} / {Average(total.Assists, scores.Count)}";
@@ -28,6 +36,8 @@ public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
 
     public static PvpScore operator +(PvpScore left, PvpScore right) =>
         new(left.Kills + right.Kills, left.Deaths + right.Deaths, left.Assists + right.Assists);
+
+    #endregion
 }
 public readonly record struct PvpStatistics(int DamageDealt, int DamageTaken, int HpRestored, int? Objective, int? DamageToOther);
 

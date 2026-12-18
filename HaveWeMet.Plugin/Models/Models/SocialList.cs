@@ -6,6 +6,14 @@ namespace HaveWeMet.Models;
 
 public class SocialList
 {
+    #region Fields
+
+    public readonly Dictionary<ushort, long> PageLastUpdated = new();
+
+    #endregion
+
+    #region Properties
+
     public int Id { get; set; }
 
     public long Created { get; set; }
@@ -28,14 +36,20 @@ public class SocialList
 
     public List<int> DefaultCategoryIds { get; set; } = [];
 
-    public readonly Dictionary<ushort, long> PageLastUpdated = new();
+    #endregion
+
+    #region Methods
 
     public long GetLastUpdated()
     {
         // only free company uses multiple pages
         if (ListType == SocialListType.FreeCompany)
+        {
             return PageLastUpdated.Count == 0 ? 0 : PageLastUpdated.Values.Min();
+        }
 
         return Updated;
     }
+
+    #endregion
 }

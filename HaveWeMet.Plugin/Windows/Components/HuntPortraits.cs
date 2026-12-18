@@ -8,18 +8,16 @@ namespace HaveWeMet.Windows.Components;
 
 public static class HuntPortraits
 {
+    #region Fields
+
     private const string FolderName = "HuntPortraits";
     private const string Extension = ".png";
     private const long RecheckMs = 2000;
-
-    private sealed class Portrait
-    {
-        public DateTime WrittenAt;
-        public long CheckedAt;
-        public Task<IDalamudTextureWrap>? Texture;
-    }
-
     private static readonly Dictionary<uint, Portrait> ByNameId = [];
+
+    #endregion
+
+    #region Methods
 
     public static IDalamudTextureWrap? Of(uint nameId)
     {
@@ -30,7 +28,9 @@ public static class HuntPortraits
     public static void Dispose()
     {
         foreach (var portrait in ByNameId.Values)
+        {
             Release(portrait);
+        }
 
         ByNameId.Clear();
     }
@@ -38,22 +38,30 @@ public static class HuntPortraits
     private static Portrait Refresh(uint nameId)
     {
         if (!ByNameId.TryGetValue(nameId, out var portrait))
+        {
             ByNameId[nameId] = portrait = new Portrait();
+        }
 
         var now = Environment.TickCount64;
         if (portrait.CheckedAt != 0 && now - portrait.CheckedAt < RecheckMs)
+        {
             return portrait;
+        }
 
         portrait.CheckedAt = now;
         var file = new FileInfo(PathOf(nameId));
         var writtenAt = file.Exists ? file.LastWriteTimeUtc : DateTime.MinValue;
         if (writtenAt == portrait.WrittenAt)
+        {
             return portrait;
+        }
 
         Release(portrait);
         portrait.WrittenAt = writtenAt;
         if (file.Exists)
+        {
             portrait.Texture = Plugin.TextureProvider.CreateFromImageAsync(File.ReadAllBytes(file.FullName));
+        }
 
         return portrait;
     }
@@ -61,11 +69,30 @@ public static class HuntPortraits
     private static void Release(Portrait portrait)
     {
         if (portrait.Texture is { IsCompletedSuccessfully: true } loaded)
+        {
             loaded.Result.Dispose();
+        }
 
         portrait.Texture = null;
     }
 
     private static string PathOf(uint nameId) =>
         Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, FolderName, nameId + Extension);
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class Portrait
+    {
+        #region Fields
+
+        public DateTime WrittenAt;
+        public long CheckedAt;
+        public Task<IDalamudTextureWrap>? Texture;
+
+        #endregion
+    }
+
+    #endregion
 }

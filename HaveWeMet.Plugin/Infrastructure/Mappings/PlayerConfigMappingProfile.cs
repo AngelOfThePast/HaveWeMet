@@ -8,6 +8,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerConfigMappingProfile : Profile
 {
+    #region Constructors
+
     public PlayerConfigMappingProfile()
     {
         CreateMap<PlayerConfig, PlayerConfigDTO>()
@@ -58,11 +60,17 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.AlertFormatIncludeCustomTitle, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<bool>>(src.alert_format_include_custom_title)));
     }
 
+    #endregion
+
+    #region Methods
+
     private static ConfigValue<ListIconSlot>[] ReadListIcons(string? json, PlayerConfigType configType)
     {
         var stored = string.IsNullOrWhiteSpace(json) ? null : TryDeserialize<ConfigValue<ListIconSlot>[]>(json);
         if (stored?.Length == PlayerConfig.ListIconSlotCount)
+        {
             return stored;
+        }
 
         var inheritOverride = configType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
         return PlayerConfig.CreateListIcons(inheritOverride);
@@ -79,4 +87,6 @@ public class PlayerConfigMappingProfile : Profile
             return null;
         }
     }
+
+    #endregion
 }

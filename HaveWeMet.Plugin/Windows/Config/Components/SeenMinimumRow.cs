@@ -16,6 +16,8 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class SeenMinimumRow
 {
+    #region Fields
+
     private const int MaxDigits = 4;
     private const float NumberWidth = 60f;
     private const float NameIndent = 24f;
@@ -26,7 +28,9 @@ public class SeenMinimumRow
     private float NameColumnWidth;
     private float WidestName;
 
-    public readonly record struct ContentRow(DutyCategory Category, string Name, TagIconChoice Icon);
+    #endregion
+
+    #region Methods
 
     public bool Draw(string label, string id, ref int minimum, string help)
     {
@@ -41,7 +45,9 @@ public class SeenMinimumRow
         {
             var minimum = minimumOf(row.Category);
             if (DrawContentRow(row, ref minimum))
+            {
                 apply(row.Category, minimum);
+            }
         }
 
         NameColumnWidth = WidestName;
@@ -92,9 +98,19 @@ public class SeenMinimumRow
         TypedNumbers[id] = text = new string(text.Where(char.IsAsciiDigit).ToArray());
         var number = int.TryParse(text, CultureInfo.InvariantCulture, out var typed) ? Math.Max(typed, lowest) : lowest;
         if (!changed || number == minimum)
+        {
             return false;
+        }
 
         minimum = number;
         return true;
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public readonly record struct ContentRow(DutyCategory Category, string Name, TagIconChoice Icon);
+
+    #endregion
 }

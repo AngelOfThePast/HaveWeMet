@@ -7,6 +7,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class UintExtensions
 {
+    #region Methods
+
     /// <summary>
     /// Convert a UIColor (uint) to a Vector4.
     /// </summary>
@@ -21,4 +23,6 @@ public static class UintExtensions
             (col >> 8 & 255) * inv255,
             (col & 255) * inv255);
     }
+
+    #endregion
 }

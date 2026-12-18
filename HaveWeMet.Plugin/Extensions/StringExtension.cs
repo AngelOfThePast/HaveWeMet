@@ -4,6 +4,8 @@ namespace HaveWeMet.Extensions;
 
 public static class StringExtension
 {
+    #region Methods
+
     /// <summary>
     /// Truncates the string to a specified length and appends an ellipsis if truncated.
     /// </summary>
@@ -13,7 +15,9 @@ public static class StringExtension
     public static string TruncateWithEllipsis(this string value, int lengthLimit)
     {
         if (string.IsNullOrEmpty(value))
+        {
             return string.Empty;
+        }
 
         return value.Length > lengthLimit ? new StringBuilder(value, 0, lengthLimit, lengthLimit + 3).Append("...").ToString() : value;
     }
@@ -26,8 +30,12 @@ public static class StringExtension
     public static string FirstCharToLower(this string input)
     {
         if (string.IsNullOrEmpty(input))
+        {
             return input;
+        }
 
         return char.ToLowerInvariant(input[0]) + input[1..];
     }
+
+    #endregion
 }

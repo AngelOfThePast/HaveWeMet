@@ -1,0 +1,421 @@
+namespace HwmLint;
+
+public class BracesRule : Rule
+{
+    #region Constructors
+
+    public BracesRule() : base("braces", true)
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public static StatementSyntax? EmbeddedStatementOf(SyntaxNode node)
+    {
+        switch (node.Kind())
+        {
+            case SyntaxKind.IfStatement:
+            {
+                return ((IfStatementSyntax)node).Statement;
+            }
+            case SyntaxKind.ElseClause:
+            {
+                var statement = ((ElseClauseSyntax)node).Statement;
+                if (statement.IsKind(SyntaxKind.IfStatement))
+                {
+                    return null;
+                }
+                return statement;
+            }
+            case SyntaxKind.ForEachStatement:
+            case SyntaxKind.ForEachVariableStatement:
+            {
+                return ((CommonForEachStatementSyntax)node).Statement;
+            }
+            case SyntaxKind.ForStatement:
+            {
+                return ((ForStatementSyntax)node).Statement;
+            }
+            case SyntaxKind.WhileStatement:
+            {
+                return ((WhileStatementSyntax)node).Statement;
+            }
+            case SyntaxKind.DoStatement:
+            {
+                return ((DoStatementSyntax)node).Statement;
+            }
+            case SyntaxKind.LockStatement:
+            {
+                return ((LockStatementSyntax)node).Statement;
+            }
+            case SyntaxKind.FixedStatement:
+            {
+                return ((FixedStatementSyntax)node).Statement;
+            }
+            case SyntaxKind.UsingStatement:
+            {
+                var statement = ((UsingStatementSyntax)node).Statement;
+                if (statement.IsKind(SyntaxKind.UsingStatement))
+                {
+                    return null;
+                }
+                return statement;
+            }
+        }
+        return null;
+    }
+
+    public static List<StatementSyntax> FindBraceless(SyntaxNode root)
+    {
+        return root.DescendantNodes()
+                   .Select(n => EmbeddedStatementOf(n))
+                   .Where(s => s != null &&
+                               !s.IsKind(SyntaxKind.Block))
+                   .Select(s => s!)
+                   .ToList();
+    }
+
+    public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        return FindBraceless(file.Root).Select(s => s.Span);
+    }
+
+    public override async Task<SourceText> Fix(FileContext file)
+    {
+        var bracedRoot = file.Root.ReplaceNodes(FindBraceless(file.Root), (original, rewritten) => SyntaxFactory.Block(rewritten).WithAdditionalAnnotations(Formatter.Annotation));
+        var formatted = await Formatter.FormatAsync(file.Source.WithSyntaxRoot(bracedRoot), Formatter.Annotation);
+        return await formatted.GetTextAsync();
+    }
+
+    #endregion
+}
+
+public class RegionsRule : Rule
+{
+    #region Fields
+
+    public static readonly string[] GroupNames = ["Fields", "Properties", "Constructors", "Methods", "Nested Classes"];
+
+    #endregion
+
+    #region Constructors
+
+    public RegionsRule() : base("regions", true)
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public static int GroupOf(MemberDeclarationSyntax member)
+    {
+        switch (member.Kind())
+        {
+            case SyntaxKind.FieldDeclaration:
+            case SyntaxKind.EventFieldDeclaration:
+            {
+                return 0;
+            }
+            case SyntaxKind.PropertyDeclaration:
+            case SyntaxKind.IndexerDeclaration:
+            case SyntaxKind.EventDeclaration:
+            {
+                return 1;
+            }
+            case SyntaxKind.ConstructorDeclaration:
+            case SyntaxKind.DestructorDeclaration:
+            {
+                return 2;
+            }
+            case SyntaxKind.ClassDeclaration:
+            case SyntaxKind.StructDeclaration:
+            case SyntaxKind.RecordDeclaration:
+            case SyntaxKind.RecordStructDeclaration:
+            case SyntaxKind.InterfaceDeclaration:
+            case SyntaxKind.EnumDeclaration:
+            case SyntaxKind.DelegateDeclaration:
+            {
+                return 4;
+            }
+        }
+        return 3;
+    }
+
+    public static bool CanRebuild(TypeDeclarationSyntax type)
+    {
+        return !type.IsKind(SyntaxKind.InterfaceDeclaration) &&
+               !type.OpenBraceToken.IsMissing &&
+               !type.OpenBraceToken.IsKind(SyntaxKind.None) &&
+               type.Members.Count > 0 &&
+               !type.DescendantTrivia().Any(t => t.IsKind(SyntaxKind.IfDirectiveTrivia));
+    }
+
+    public static string Rebuild(TypeDeclarationSyntax type, string indent, string newline, bool rebuild_nested)
+    {
+        var memberIndent = indent + "    ";
+        var builder = new StringBuilder();
+        builder.Append(type.SyntaxTree.GetText().ToString(TextSpan.FromBounds(type.SpanStart, type.OpenBraceToken.Span.End)));
+        builder.Append(newline);
+        var groups = GroupNames.Select((g, i) => (Name: g, Members: type.Members.Where(m => GroupOf(m) == i).ToList()))
+                               .Where(g => g.Members.Count > 0)
+                               .ToList();
+        foreach (var group in groups)
+        {
+            if (group.Name != groups[0].Name)
+            {
+                builder.Append(newline);
+            }
+            builder.Append(memberIndent + "#region " + group.Name + newline + newline);
+            var memberTexts = new List<string>();
+            foreach (var member in group.Members)
+            {
+                var memberText = new StringBuilder();
+                foreach (var trivia in member.GetLeadingTrivia().Where(t => !t.IsKind(SyntaxKind.WhitespaceTrivia) &&
+                                                                            !t.IsKind(SyntaxKind.EndOfLineTrivia) &&
+                                                                            !t.IsKind(SyntaxKind.RegionDirectiveTrivia) &&
+                                                                            !t.IsKind(SyntaxKind.EndRegionDirectiveTrivia)))
+                {
+                    memberText.Append(memberIndent + trivia.ToFullString().TrimEnd() + newline);
+                }
+                var nested = member as TypeDeclarationSyntax;
+                if (rebuild_nested &&
+                    nested != null &&
+                    CanRebuild(nested))
+                {
+                    memberText.Append(memberIndent + Rebuild(nested, memberIndent, newline, true));
+                }
+                else
+                {
+                    memberText.Append(memberIndent + member.ToString());
+                }
+                foreach (var trivia in member.GetTrailingTrivia().Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)))
+                {
+                    memberText.Append(" " + trivia.ToString());
+                }
+                memberTexts.Add(memberText.ToString());
+            }
+            var separator = newline + newline;
+            if (group.Name == "Fields")
+            {
+                separator = newline;
+            }
+            builder.Append(string.Join(separator, memberTexts) + newline + newline);
+            builder.Append(memberIndent + "#endregion" + newline);
+        }
+        builder.Append(indent + "}");
+        if (!type.SemicolonToken.IsKind(SyntaxKind.None))
+        {
+            builder.Append(';');
+        }
+        return builder.ToString();
+    }
+
+    public static string IndentOf(TypeDeclarationSyntax type)
+    {
+        var text = type.SyntaxTree.GetText();
+        var line = text.Lines.GetLineFromPosition(type.SpanStart);
+        return text.ToString(TextSpan.FromBounds(line.Start, type.SpanStart));
+    }
+
+    public static string Squash(string code)
+    {
+        return Regex.Replace(code, "\\s+", "");
+    }
+
+    public static bool NeedsRebuild(TypeDeclarationSyntax type, string newline, bool rebuild_nested)
+    {
+        return CanRebuild(type) &&
+               Squash(Rebuild(type, IndentOf(type), newline, rebuild_nested)) != Squash(type.ToString());
+    }
+
+    public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        return file.Root.DescendantNodes()
+                        .OfType<TypeDeclarationSyntax>()
+                        .Where(t => NeedsRebuild(t, file.NewLine(), false))
+                        .Select(t => t.Identifier.Span);
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var changes = file.Root.DescendantNodes()
+                               .OfType<TypeDeclarationSyntax>()
+                               .Where(t => !t.Parent.IsKind(SyntaxKind.ClassDeclaration) &&
+                                           !t.Parent.IsKind(SyntaxKind.StructDeclaration) &&
+                                           !t.Parent.IsKind(SyntaxKind.RecordDeclaration) &&
+                                           NeedsRebuild(t, file.NewLine(), true))
+                               .Select(t => new TextChange(t.Span, Rebuild(t, IndentOf(t), file.NewLine(), true)));
+        return Task.FromResult(file.Text.WithChanges(changes));
+    }
+
+    #endregion
+}
+
+public class DeclarationRule : Rule
+{
+    #region Constructors
+
+    public DeclarationRule() : base("declaration", false)
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public static SyntaxToken FirstTokenAfterAttributes(SyntaxNode node, SyntaxList<AttributeListSyntax> attribute_lists)
+    {
+        if (attribute_lists.Count > 0)
+        {
+            return attribute_lists.Last().GetLastToken().GetNextToken();
+        }
+        return node.GetFirstToken();
+    }
+
+    public static SyntaxToken LastHeaderToken(SyntaxNode node)
+    {
+        switch (node.Kind())
+        {
+            case SyntaxKind.LocalFunctionStatement:
+            {
+                var function = (LocalFunctionStatementSyntax)node;
+                return (function.Body?.OpenBraceToken ?? function.ExpressionBody?.ArrowToken ?? function.SemicolonToken).GetPreviousToken();
+            }
+            case SyntaxKind.DelegateDeclaration:
+            {
+                return ((DelegateDeclarationSyntax)node).SemicolonToken.GetPreviousToken();
+            }
+        }
+        var type = node as BaseTypeDeclarationSyntax;
+        if (type != null)
+        {
+            if (type.OpenBraceToken.IsKind(SyntaxKind.None))
+            {
+                return type.SemicolonToken.GetPreviousToken();
+            }
+            return type.OpenBraceToken.GetPreviousToken();
+        }
+        var method = (BaseMethodDeclarationSyntax)node;
+        return (method.Body?.OpenBraceToken ?? method.ExpressionBody?.ArrowToken ?? method.SemicolonToken).GetPreviousToken();
+    }
+
+    public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        foreach (var node in file.Root.DescendantNodes().Where(n => n.IsKind(SyntaxKind.LocalFunctionStatement) ||
+                                                                    n.IsKind(SyntaxKind.DelegateDeclaration) ||
+                                                                    typeof(BaseTypeDeclarationSyntax).IsInstanceOfType(n) ||
+                                                                    typeof(BaseMethodDeclarationSyntax).IsInstanceOfType(n)))
+        {
+            var attributeLists = new SyntaxList<AttributeListSyntax>();
+            var member = node as MemberDeclarationSyntax;
+            if (member != null)
+            {
+                attributeLists = member.AttributeLists;
+            }
+            else
+            {
+                attributeLists = ((LocalFunctionStatementSyntax)node).AttributeLists;
+            }
+            var first = FirstTokenAfterAttributes(node, attributeLists);
+            var last = LastHeaderToken(node);
+            if (file.LineOf(first.SpanStart) != file.LineOf(last.SpanStart))
+            {
+                yield return first.Span;
+            }
+        }
+    }
+
+    #endregion
+}
+
+public class ConditionsRule : Rule
+{
+    #region Constructors
+
+    public ConditionsRule() : base("conditions", false)
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public static bool IsLogical(SyntaxNode? node)
+    {
+        return node.IsKind(SyntaxKind.LogicalAndExpression) ||
+               node.IsKind(SyntaxKind.LogicalOrExpression);
+    }
+
+    public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        foreach (var top in file.Root.DescendantNodes().Where(n => IsLogical(n) &&
+                                                                   !IsLogical(n.Parent) &&
+                                                                   !(n.Parent.IsKind(SyntaxKind.ParenthesizedExpression) && IsLogical(n.Parent!.Parent))))
+        {
+            var broken = top.DescendantNodesAndSelf()
+                            .Where(n => IsLogical(n))
+                            .Select(n => (BinaryExpressionSyntax)n)
+                            .Any(b => file.LineOf(b.OperatorToken.SpanStart) == file.LineOf(b.Right.SpanStart) ||
+                                      file.LineOf(b.OperatorToken.SpanStart) != file.LineOf(b.Left.Span.End));
+            if (broken)
+            {
+                yield return top.Span;
+            }
+        }
+    }
+
+    #endregion
+}
+
+public class LinqChainRule : Rule
+{
+    #region Constructors
+
+    public LinqChainRule() : base("linqchain", false)
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public static bool IsLinqCall(SyntaxNode? node, SemanticModel model)
+    {
+        if (!node.IsKind(SyntaxKind.InvocationExpression))
+        {
+            return false;
+        }
+        var symbolInfo = model.GetSymbolInfo(node!);
+        var symbol = symbolInfo.Symbol ?? symbolInfo.CandidateSymbols.FirstOrDefault();
+        if (symbol == null ||
+            symbol.Kind != SymbolKind.Method)
+        {
+            return false;
+        }
+        var method = (IMethodSymbol)symbol;
+        var owner = (method.ReducedFrom ?? method).ContainingType.ToDisplayString();
+        return owner == "System.Linq.Enumerable" ||
+               owner == "System.Linq.Queryable";
+    }
+
+    public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        foreach (var invocation in file.Root.DescendantNodes()
+                                            .OfType<InvocationExpressionSyntax>()
+                                            .Where(i => i.Expression.IsKind(SyntaxKind.SimpleMemberAccessExpression)))
+        {
+            var access = (MemberAccessExpressionSyntax)invocation.Expression;
+            if (IsLinqCall(invocation, file.Model) &&
+                IsLinqCall(access.Expression, file.Model) &&
+                file.LineOf(access.OperatorToken.SpanStart) == file.LineOf(access.Expression.Span.End))
+            {
+                yield return access.OperatorToken.Span;
+            }
+        }
+    }
+
+    #endregion
+}

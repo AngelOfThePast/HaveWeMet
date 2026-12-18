@@ -13,7 +13,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterEventsComponent
 {
-    private readonly record struct EventRow(EncounterEvent Event, string Name, string Type);
+    #region Fields
 
     private const string FloorWipeName = "Floor wipe";
     private const string TypeHeading = "Type";
@@ -21,18 +21,25 @@ public class EncounterEventsComponent
     private const string PlayersHeading = "Players";
     private const string NoEventsText = "No events were recorded on this visit.";
     private const string NoFloorSetsText = "No floor sets were recorded on this run.";
-
     private readonly Action<EncounterEvent> OpenEvent;
     private readonly Action<bool> OnEventDeleted;
     private readonly ConfirmPrompt DeletePrompt = new("##EventDeletePrompt");
     private List<EventRow> Rows = [];
     private bool IsRun;
 
+    #endregion
+
+    #region Constructors
+
     public EncounterEventsComponent(Action<EncounterEvent> openEvent, Action<bool> onEventDeleted)
     {
         OpenEvent = openEvent;
         OnEventDeleted = onEventDeleted;
     }
+
+    #endregion
+
+    #region Methods
 
     private string Heading(int count) => IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
 
@@ -72,7 +79,9 @@ public class EncounterEventsComponent
             new(Heading(Rows.Count), row => DefaultTagLabel.EventWidth(row.Event, row.Name), row => DefaultTagLabel.Event(row.Event, row.Name)),
         };
         if (IsRun)
+        {
             return columns;
+        }
 
         columns.Add(TextColumn<EventRow>(TypeHeading, row => row.Type));
         columns.Add(TextColumn<EventRow>(PlayersHeading, row => row.Event.PlayerCount.ToString()));
@@ -83,14 +92,21 @@ public class EncounterEventsComponent
     {
         var left = ImGui.GetCursorPosX();
         if (DefaultTagLabel.Row($"###EncounterEvent_{index}"))
+        {
             OpenEvent(row.Event);
+        }
+
         if (!IsInProgress(row.Event))
+        {
             GlassMenu.OpenOnRightClick(MenuId(index));
+        }
 
         DrawCells(layout, row, left);
         ScrollCanvas.RequireLastItem();
         if (!row.Event.Wiped)
+        {
             return;
+        }
 
         MoveTo(left, layout.EndX, false);
         DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, FloorWipeName);
@@ -106,12 +122,18 @@ public class EncounterEventsComponent
     {
         using var popup = GlassMenu.Begin(MenuId(index));
         if (!popup.Success)
+        {
             return;
+        }
 
         if (IsRun && GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
+        {
             DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(Rows.Count == 1), () => DeleteFloorSet(encounterEvent));
+        }
         else if (!IsRun && GlassMenu.Item(PanelLabels.DeleteEvent, FontAwesomeIcon.Trash))
+        {
             DeletePrompt.AskToDelete(PanelLabels.DeleteEventQuestion, () => DeleteEvent(encounterEvent));
+        }
     }
 
     private void DeleteFloorSet(EncounterEvent floorSet) =>
@@ -122,4 +144,12 @@ public class EncounterEventsComponent
         FieldOpEvents.Delete(encounterEvent.Id);
         OnEventDeleted(true);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct EventRow(EncounterEvent Event, string Name, string Type);
+
+    #endregion
 }

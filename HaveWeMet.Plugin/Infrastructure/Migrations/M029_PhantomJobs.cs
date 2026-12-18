@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261223120000)]
 public class M029_PhantomJobs : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("player_encounters").AddColumn("job_pairs").AsString().NotNullable().WithDefaultValue(string.Empty);
@@ -16,4 +18,6 @@ public class M029_PhantomJobs : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

@@ -11,7 +11,14 @@ namespace HaveWeMet.Domain;
 
 public class PlayerEncounterService
 {
+    #region Fields
+
     private static readonly ConcurrentDictionary<uint, byte> TerritoriesWithoutLocation = new();
+    private static readonly uint[] RaidOnlyMarkers = [(uint)EncounterMarker.Soup];
+
+    #endregion
+
+    #region Methods
 
     public static void UpdatePlayerId(int originalPlayerId, int newPlayerId)
     {
@@ -37,7 +44,9 @@ public class PlayerEncounterService
     private static bool RefreshPlayersAfter(bool deleted)
     {
         if (deleted)
+        {
             ServiceContext.PlayerDataService.RefreshAllPlayers();
+        }
 
         return deleted;
     }
@@ -54,10 +63,14 @@ public class PlayerEncounterService
     public static bool SetEncounterCleared(int encounterId, bool cleared)
     {
         if (!RepositoryContext.EncounterRepository.SetCleared(encounterId, cleared))
+        {
             return false;
+        }
 
         if (cleared && GetEncounter(encounterId) is { } encounter)
+        {
             ClearRewards.Apply(encounter);
+        }
 
         return true;
     }
@@ -95,7 +108,10 @@ public class PlayerEncounterService
         if (playerEncounter != null)
         {
             if (!encounter!.IsCompleted)
+            {
                 ReopenIfLeft(playerEncounter);
+            }
+
             RepositoryContext.PlayerEncounterRepository.AddJob(playerEncounter.Id, toadPlayer.ClassJob);
             return playerEncounter.Id;
         }
@@ -115,7 +131,9 @@ public class PlayerEncounterService
         var playerEncounterId = RepositoryContext.PlayerEncounterRepository.CreatePlayerEncounter(playerEncounter);
         PvpStats.SaveTier(encounter, player, playerEncounterId);
         if (encounter.QueuedWithContentIds.Contains(toadPlayer.ContentId))
+        {
             AddMarker(encounter.Id, player.Id, EncounterMarker.QueuedTogether);
+        }
 
         if (LocationOf(encounter) is { } location)
         {
@@ -130,10 +148,14 @@ public class PlayerEncounterService
     private static (Vector2 Position, uint MapId)? VisitSpot(Encounter encounter, PlayerData toadPlayer)
     {
         if (!encounter.IsZoneVisit || toadPlayer.IsOutOfSight)
+        {
             return null;
+        }
 
         if (Plugin.ClientStateHandler.TerritoryType == encounter.TerritoryTypeId)
+        {
             return (new Vector2(toadPlayer.Position.X, toadPlayer.Position.Z), Plugin.ClientStateHandler.MapId);
+        }
 
         return ServiceContext.EncounterService.VisitDoor is { } door ? (door, ServiceContext.EncounterService.VisitDoorMap) : null;
     }
@@ -145,7 +167,9 @@ public class PlayerEncounterService
     public static void MarkLeftEarly(int encounterId)
     {
         foreach (var playerEncounter in GetPlayerEncountersByEncounter(encounterId).Where(HasLeft))
+        {
             AddMarker(playerEncounter, EncounterMarker.LeftEarly);
+        }
     }
 
     public static void MarkLeftEarly(PlayerEncounter playerEncounter) => AddMarker(playerEncounter, EncounterMarker.LeftEarly);
@@ -153,7 +177,9 @@ public class PlayerEncounterService
     public static void MarkSoup(int encounterId, int playerId)
     {
         if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, encounterId) is { } playerEncounter)
+        {
             AddMarker(playerEncounter, EncounterMarker.Soup);
+        }
     }
 
     public static bool MarkPartyFinderLeader(Encounter encounter, ulong leaderContentId)
@@ -162,7 +188,9 @@ public class PlayerEncounterService
             ? AddYourCharacter(encounter, encounter.YourJobIds.FirstOrDefault())
             : ServiceContext.PlayerCacheService.GetPlayer(leaderContentId)?.Id;
         if (leaderId is not { } playerId || RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, encounter.Id) is not { } playerEncounter)
+        {
             return false;
+        }
 
         AddMarker(playerEncounter, EncounterMarker.PartyFinderLeader);
         return true;
@@ -171,13 +199,17 @@ public class PlayerEncounterService
     public static void MarkYourselfSoup(Encounter encounter, uint jobId)
     {
         if (AddYourCharacter(encounter, jobId) is { } yourId)
+        {
             MarkSoup(encounter.Id, yourId);
+        }
     }
 
     public static int? AddYourCharacter(Encounter encounter, uint jobId, byte level = 0)
     {
         if (encounter.YourContentId is not { } contentId || ServiceContext.PlayerCacheService.GetPlayer(contentId) is not { IsYourCharacter: true } character)
+        {
             return null;
+        }
 
         if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(character.Id, encounter.Id) == null)
         {
@@ -193,21 +225,27 @@ public class PlayerEncounterService
         return character.Id;
     }
 
-    private static readonly uint[] RaidOnlyMarkers = [(uint)EncounterMarker.Soup];
-
     public static List<uint> VisitMarkers(IEnumerable<uint> markerIds, uint territoryId = 0) =>
         markerIds.Where(markerId => !RaidOnlyMarkers.Contains(markerId) && !(markerId == (uint)EncounterMarker.RaidLead && DutyCategories.IsFieldOpVisit(territoryId))).ToList();
 
     public static IReadOnlyList<uint> RaidMarkers(EncounterEvent raid, int playerId)
     {
         if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, raid.EncounterId) is not { } playerEncounter)
+        {
             return [];
+        }
 
         var markers = new List<uint>();
         if (FieldOpRaids.IsBaldesionArsenal(raid) && HasMarker(playerEncounter, EncounterMarker.Soup))
+        {
             markers.Add((uint)EncounterMarker.Soup);
+        }
+
         if (HasMarker(playerEncounter, EncounterMarker.RaidLead))
+        {
             markers.Add((uint)EncounterMarker.RaidLead);
+        }
+
         return markers;
     }
 
@@ -217,7 +255,9 @@ public class PlayerEncounterService
             .Where(HasLeft)
             .MinBy(playerEncounter => playerEncounter.Ended);
         if (firstToLeave != null)
+        {
             AddMarker(firstToLeave, EncounterMarker.FirstToLeave);
+        }
     }
 
     public static void ToggleMarker(int encounterId, int playerId, EncounterMarker marker)
@@ -226,7 +266,9 @@ public class PlayerEncounterService
         if (marker == EncounterMarker.Goat)
         {
             if (GetEncounter(encounterId) is { } encounter)
+            {
                 GoatMarks.Toggle(encounter, playerId);
+            }
 
             return;
         }
@@ -234,7 +276,9 @@ public class PlayerEncounterService
         var playerEncounters = GetPlayerEncountersByEncounter(encounterId);
         var target = playerEncounters.FirstOrDefault(playerEncounter => playerEncounter.PlayerId == playerId);
         if (target == null)
+        {
             return;
+        }
 
         if (HasMarker(target, marker))
         {
@@ -245,7 +289,9 @@ public class PlayerEncounterService
         if (IsOnePerEncounter(marker))
         {
             foreach (var other in playerEncounters.Where(playerEncounter => playerEncounter != target))
+            {
                 RemoveMarker(other, marker);
+            }
         }
 
         var exclusive = LeadMarkers.ExclusiveWith(marker).Select(other => (uint)other).ToHashSet();
@@ -260,26 +306,34 @@ public class PlayerEncounterService
     private static void RemoveMarker(PlayerEncounter playerEncounter, EncounterMarker marker)
     {
         if (HasMarker(playerEncounter, marker))
+        {
             RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, playerEncounter.MarkerIds.Where(markerId => markerId != (uint)marker));
+        }
     }
 
     public static void AddMarkers(PlayerEncounter playerEncounter, IEnumerable<EncounterMarker> markers)
     {
         var markerIds = playerEncounter.MarkerIds.Union(markers.Select(marker => (uint)marker)).ToList();
         if (markerIds.Count != playerEncounter.MarkerIds.Count)
+        {
             RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, markerIds);
+        }
     }
 
     public static void AddMarker(int encounterId, int playerId, EncounterMarker marker)
     {
         if (RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(playerId, encounterId) is { } playerEncounter)
+        {
             AddMarker(playerEncounter, marker);
+        }
     }
 
     private static void AddMarker(PlayerEncounter playerEncounter, EncounterMarker marker)
     {
         if (!HasMarker(playerEncounter, marker))
+        {
             RepositoryContext.PlayerEncounterRepository.SetMarkers(playerEncounter.Id, playerEncounter.MarkerIds.Append((uint)marker));
+        }
     }
 
     private static bool HasLeft(PlayerEncounter playerEncounter) => playerEncounter.Ended != 0;
@@ -287,7 +341,9 @@ public class PlayerEncounterService
     private static void ReopenIfLeft(PlayerEncounter playerEncounter)
     {
         if (!HasLeft(playerEncounter))
+        {
             return;
+        }
 
         playerEncounter.Ended = 0;
         RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(playerEncounter);
@@ -296,7 +352,9 @@ public class PlayerEncounterService
     public static void AddDeath(Player player)
     {
         if (player.OpenPlayerEncounterId != 0 && ServiceContext.EncounterService.CurrentEncounter is { RecordsDeaths: true })
+        {
             RepositoryContext.PlayerEncounterRepository.AddDeath(player.OpenPlayerEncounterId);
+        }
     }
 
     public static void SetInParty(Player player) =>
@@ -305,7 +363,9 @@ public class PlayerEncounterService
     public static void AddJobPair(Player player, JobPair pair)
     {
         if (player.OpenPlayerEncounterId == 0)
+        {
             return;
+        }
 
         RepositoryContext.PlayerEncounterRepository.AddJobPair(player.OpenPlayerEncounterId, pair);
         PhantomJobs.EnsureTag(pair.PhantomJobId);
@@ -314,7 +374,9 @@ public class PlayerEncounterService
     public static void AddJob(Player player, uint jobId)
     {
         if (player.OpenPlayerEncounterId != 0)
+        {
             RepositoryContext.PlayerEncounterRepository.AddJob(player.OpenPlayerEncounterId, jobId);
+        }
     }
 
     public static LocationData? FindEncounterLocation() =>
@@ -323,10 +385,14 @@ public class PlayerEncounterService
     public static LocationData? LocationOf(Encounter encounter)
     {
         if (Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var location))
+        {
             return location;
+        }
 
         if (TerritoriesWithoutLocation.TryAdd(encounter.TerritoryTypeId, 0))
+        {
             Plugin.PluginLog.Warning($"Encounter {encounter.Id} is in territory {encounter.TerritoryTypeId}, which has no location entry, so players met there are not saved.");
+        }
 
         return null;
     }
@@ -336,13 +402,17 @@ public class PlayerEncounterService
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterService.EndPlayerEncounters(): {encounterId}");
         var playerEncounters = RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounterId);
         if (playerEncounters == null || playerEncounters.Count == 0)
+        {
             return;
+        }
 
         var ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         foreach (var playerEncounter in playerEncounters)
         {
             if (HasLeft(playerEncounter))
+            {
                 continue;
+            }
 
             playerEncounter.Ended = ended;
             RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(playerEncounter);
@@ -372,9 +442,13 @@ public class PlayerEncounterService
 
         var pEnc = RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, encounter.Id);
         if (pEnc == null || HasLeft(pEnc))
+        {
             return;
+        }
 
         pEnc.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(pEnc);
     }
+
+    #endregion
 }

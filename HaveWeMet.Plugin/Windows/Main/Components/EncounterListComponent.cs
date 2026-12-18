@@ -20,24 +20,12 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class EncounterListComponent : ViewComponent
 {
-    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false, bool IsHuntTrain = false, FarmParty? Farm = null, bool IsFateFarm = false)
-    {
-        public string DisplayName => Farm != null ? FarmPartyLabel.Title(Farm, DutyName) + " " + DutyName : PvpModes.WithRanked(DutyName, IsRanked);
-
-        public bool Holds(int encounterId) => Farm?.Contains(encounterId) ?? Id == encounterId;
-
-        public bool IsFloorSet => Event?.Type == EncounterEventType.DeepDungeonSet;
-
-        public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
-    }
-
-    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded, bool ShowsFates, int RatingsVersion);
+    #region Fields
 
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
     private const string OpenEncounterLabel = "Open encounter";
     private const string DeleteEncounterQuestion = "Delete this Encounter? This will delete it for everyone who was in it.";
-
     private readonly IMainPresenter Presenter;
     private readonly ConfirmPrompt DeletePrompt = new("##EncounterListDeletePrompt");
     private List<EncounterListItem> AllItems = [];
@@ -51,10 +39,30 @@ public class EncounterListComponent : ViewComponent
     private ListQuery? PagedQuery;
     private readonly ListPager Pager = new("###EncounterList");
 
+    #endregion
+
+    #region Properties
+
+    private bool IsRaidOpen => Presenter.SelectedEventId != 0 && AllItems.Any(item => item.IsRaid && item.Event!.Id == Presenter.SelectedEventId);
+
+    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
+
+    private float DateLineHeight => ShowsTimeLine ?ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
+
+    private float ItemHeight => DateLineHeight + DefaultTagLabel.RowHeight;
+
+    #endregion
+
+    #region Constructors
+
     public EncounterListComponent(IMainPresenter presenter)
     {
         Presenter = presenter;
     }
+
+    #endregion
+
+    #region Methods
 
     public void Invalidate() => LoadedAt = 0;
 
@@ -75,7 +83,9 @@ public class EncounterListComponent : ViewComponent
     {
         var isFresh = LoadedAt != 0 && Environment.TickCount64 - LoadedAt < ReloadIntervalMs;
         if (!isFresh)
+        {
             Reload();
+        }
     }
 
     private void Reload()
@@ -94,16 +104,29 @@ public class EncounterListComponent : ViewComponent
     {
         var territoryId = (uint)row.territory_type_id;
         if (row.hunt_train != 0)
+        {
             return HuntTrainItem(row, territoryId);
+        }
+
         if (row.fate_farm != 0)
+        {
             return FateItem(row, territoryId);
+        }
+
         if (row.interaction != 0)
+        {
             return null;
+        }
+
         if (row.zone_visit != 0)
+        {
             return ZoneVisitItem(row, territoryId);
+        }
 
         if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
+        {
             return null;
+        }
 
         var dutyName = DeepDungeonSets.RunName(territoryId) ?? location.GetName();
         return new EncounterListItem(
@@ -203,7 +226,9 @@ public class EncounterListComponent : ViewComponent
     private void ResetUnknownFilter()
     {
         if (Enum.IsDefined(Config.EncounterFilter))
+        {
             return;
+        }
 
         Config.EncounterFilter = EncounterFilter.AllEncounters;
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -213,7 +238,9 @@ public class EncounterListComponent : ViewComponent
     {
         var query = CurrentQuery();
         if (query == AppliedQuery)
+        {
             return;
+        }
 
         AppliedQuery = query;
         FilterCategories = DutyCategories.OtherLast(ListedItems().Where(item => item.HasPlayers).Select(item => item.Category).Distinct(), category => category).ToList();
@@ -227,7 +254,9 @@ public class EncounterListComponent : ViewComponent
     {
         var pagedQuery = query with { RatingsVersion = 0 };
         if (pagedQuery == PagedQuery)
+        {
             return;
+        }
 
         PagedQuery = pagedQuery;
         Pager.GoToFirstPage();
@@ -236,7 +265,9 @@ public class EncounterListComponent : ViewComponent
     private IEnumerable<EncounterListItem> CandidateItems(EncounterFilter filter)
     {
         if (filter == EncounterFilter.ByDutyType)
+        {
             return ListedItems();
+        }
 
         var excluded = Config.ExcludedDutyCategories.ToHashSet();
         return ListedItems().Where(item => !excluded.Contains(item.Category));
@@ -290,11 +321,15 @@ public class EncounterListComponent : ViewComponent
     {
         var selectedId = Presenter.SelectedEncounterId;
         if (selectedId == LastShownEncounterId)
+        {
             return;
+        }
 
         LastShownEncounterId = selectedId;
         if (selectedId == 0)
+        {
             return;
+        }
 
         Reload();
         RefreshVisibleItems();
@@ -305,22 +340,30 @@ public class EncounterListComponent : ViewComponent
     private void GoToSelectedPage()
     {
         if (VisibleItems.Where((item, index) => IsSelected(item) && Pager.IsOnPage(index, Config.EncounterListPageSize)).Any())
+        {
             return;
+        }
 
         var selectedIndex = VisibleItems.FindIndex(IsSelected);
         if (selectedIndex >= 0)
+        {
             Pager.GoToItem(selectedIndex, Config.EncounterListPageSize);
+        }
     }
 
     private void ListEncounter(int selectedId)
     {
         if (IsVisible(selectedId) || !IsKnown(selectedId))
+        {
             return;
+        }
 
         SearchText = string.Empty;
         RefreshVisibleItems();
         if (IsVisible(selectedId))
+        {
             return;
+        }
 
         Config.EncounterFilter = IsSolo(selectedId) ? EncounterFilter.SoloEncounters : EncounterFilter.AllEncounters;
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -336,11 +379,15 @@ public class EncounterListComponent : ViewComponent
     private void DrawFilterCombo()
     {
         if (!Config.ShowEncounterFilter)
+        {
             return;
+        }
 
         var filter = Config.EncounterFilter;
         if (!DrawFilterChoices(ref filter))
+        {
             return;
+        }
 
         Config.EncounterFilter = filter;
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -351,10 +398,14 @@ public class EncounterListComponent : ViewComponent
         var labels = FilterOrder.Select(choice => Utils.GetLoc(choice.ToString())).ToArray();
         var selected = Math.Max(Array.IndexOf(FilterOrder, filter), 0);
         if (Config.ShowEncounterCountInFilter)
+        {
             labels[selected] = $"{labels[selected]} ({VisibleItems.Count.ToString("N0", CultureInfo.CurrentCulture)})";
+        }
 
         if (!Helper.Combo("###EncounterList_Filter", ref selected, labels, -1, false))
+        {
             return false;
+        }
 
         filter = FilterOrder[selected];
         return true;
@@ -363,7 +414,9 @@ public class EncounterListComponent : ViewComponent
     private void DrawSearchBox()
     {
         if (!Config.ShowEncounterSearchBox)
+        {
             return;
+        }
 
         ImGui.SetNextItemWidth(-1);
         Helper.GlassSearch("###EncounterList_Search", PanelLabels.SearchEncounters, ref SearchText, MaxSearchLength);
@@ -372,12 +425,16 @@ public class EncounterListComponent : ViewComponent
     private void DrawDutyTypeCombo()
     {
         if (ActiveFilter() != EncounterFilter.ByDutyType || FilterCategories.Count == 0)
+        {
             return;
+        }
 
         var options = FilterCategories.Select(category => new Helper.IconOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
         var selectedId = (int)SelectedCategory();
         if (!Helper.IconCombo("###EncounterList_DutyType", options, ref selectedId))
+        {
             return;
+        }
 
         Config.EncounterDutyCategoryFilter = (DutyCategory)selectedId;
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -413,31 +470,50 @@ public class EncounterListComponent : ViewComponent
         var isSelected = IsSelected(item);
         var rowMin = ImGui.GetCursorScreenPos();
         if (ImGui.Selectable($"###EncounterListRow_{item.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
+        {
             ToggleOpen(item);
+        }
 
         GlassMenu.OpenOnRightClick(MenuId(item));
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         if (ShowsTimeLine)
+        {
             ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
+        }
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
         RatingMark.DrawBefore(RatingOf(item));
 
         if (item.Farm is { } farm)
+        {
             FarmPartyLabel.Pill(farm, item.DutyName);
+        }
         else if (item.IsHuntTrain)
+        {
             HuntTrainLabel.Pill(item.DutyName);
+        }
         else if (item.IsFateFarm)
+        {
             FateLabel.AllPill();
+        }
         else if (item.Event is { } encounterEvent && FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
+        {
             DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
+        }
         else if (item.IsRanked)
+        {
             DefaultTagLabel.Map(item.TerritoryId, item.DutyName, item.IsRanked);
+        }
         else
+        {
             DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
+        }
+
         if (IsShownCleared(item))
+        {
             ClearedMark.DrawInPillRow(item.TerritoryId);
+        }
 
         ImGui.SetCursorScreenPos(nextRowStart);
     }
@@ -448,7 +524,9 @@ public class EncounterListComponent : ViewComponent
     {
         var ratings = farm.Runs.Select(run => EncounterRatings.Of(run.EncounterId)).ToList();
         if (ratings.Contains(EncounterRating.Favorite))
+        {
             return EncounterRating.Favorite;
+        }
 
         return ratings.Contains(EncounterRating.Hated) ? EncounterRating.Hated : EncounterRating.None;
     }
@@ -456,8 +534,6 @@ public class EncounterListComponent : ViewComponent
     private bool IsSelected(EncounterListItem item) => item.IsRaid
         ? Presenter.SelectedEventId == item.Event!.Id
         : item.Holds(Presenter.SelectedEncounterId) && !IsRaidOpen;
-
-    private bool IsRaidOpen => Presenter.SelectedEventId != 0 && AllItems.Any(item => item.IsRaid && item.Event!.Id == Presenter.SelectedEventId);
 
     private void ToggleOpen(EncounterListItem item)
     {
@@ -474,11 +550,17 @@ public class EncounterListComponent : ViewComponent
     private void Open(EncounterListItem item)
     {
         if (item.IsRaid)
+        {
             Presenter.OpenEvent(item.Event!);
+        }
         else if (item.Farm is { } farm)
+        {
             Presenter.OpenFarm(farm);
+        }
         else
+        {
             Presenter.OpenEncounter(item.Id);
+        }
     }
 
     private static string MenuId(EncounterListItem item) => $"###EncounterListMenu_{item.RowKey}";
@@ -487,22 +569,35 @@ public class EncounterListComponent : ViewComponent
     {
         using var popup = GlassMenu.Begin(MenuId(item));
         if (!popup.Success)
+        {
             return;
+        }
 
         if (GlassMenu.Item(OpenEncounterLabel, FontAwesomeIcon.FolderOpen))
+        {
             Open(item);
+        }
 
         if (item.Farm != null)
+        {
             return;
+        }
 
         var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
         using var disabled = ImRaii.Disabled(isInProgress);
         if (!item.IsFloorSet && ShowsClears(item))
+        {
             DrawClearedItem(item);
+        }
+
         if (item.IsFloorSet)
+        {
             DrawDeleteFloorSetItem(item);
+        }
         else if (!item.IsRaid && GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
+        {
             DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => DeleteEncounter(item), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+        }
     }
 
     private static bool IsShownCleared(EncounterListItem item) => item.IsCleared && ShowsClears(item);
@@ -514,20 +609,28 @@ public class EncounterListComponent : ViewComponent
     {
         var label = item.IsCleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
         if (!GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
+        {
             return;
+        }
 
         if (!SetCleared(item, !item.IsCleared))
+        {
             return;
+        }
 
         Invalidate();
         if (IsSelected(item))
+        {
             Open(item);
+        }
     }
 
     private static bool SetCleared(EncounterListItem item, bool cleared)
     {
         if (!item.IsRaid)
+        {
             return PlayerEncounterService.SetEncounterCleared(item.Id, cleared);
+        }
 
         FieldOpEvents.SetCleared(item.Event!.Id, cleared);
         return true;
@@ -536,7 +639,9 @@ public class EncounterListComponent : ViewComponent
     private void DrawDeleteFloorSetItem(EncounterListItem item)
     {
         if (GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
+        {
             DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => DeleteFloorSet(item));
+        }
     }
 
     private void DeleteFloorSet(EncounterListItem item)
@@ -545,9 +650,13 @@ public class EncounterListComponent : ViewComponent
         if (Presenter.SelectedEncounterId == item.Id)
         {
             if (runRemains)
+            {
                 Presenter.OpenEncounter(item.Id);
+            }
             else
+            {
                 Presenter.HidePanel();
+            }
         }
 
         Invalidate();
@@ -556,20 +665,45 @@ public class EncounterListComponent : ViewComponent
     private void DeleteEncounter(EncounterListItem item)
     {
         if (!PlayerEncounterService.DeleteEncounterForEveryone(item.Id))
+        {
             return;
+        }
 
         if (Presenter.SelectedEncounterId == item.Id)
+        {
             Presenter.HidePanel();
+        }
 
         Invalidate();
     }
 
-    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
-
     private string TimeLine(long created) =>
         Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
 
-    private float DateLineHeight => ShowsTimeLine ?ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
+    #endregion
 
-    private float ItemHeight => DateLineHeight + DefaultTagLabel.RowHeight;
+    #region Nested Classes
+
+    private sealed record EncounterListItem(int Id, long Created, uint TerritoryId, DutyCategory Category, string DutyName, LocationType Type, bool IsCleared, bool HasPlayers, string RowKey, EncounterEvent? Event = null, bool IsRanked = false, bool IsHuntTrain = false, FarmParty? Farm = null, bool IsFateFarm = false)
+    {
+        #region Properties
+
+        public string DisplayName => Farm != null ? FarmPartyLabel.Title(Farm, DutyName) + " " + DutyName : PvpModes.WithRanked(DutyName, IsRanked);
+
+        public bool IsFloorSet => Event?.Type == EncounterEventType.DeepDungeonSet;
+
+        public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
+
+        #endregion
+
+        #region Methods
+
+        public bool Holds(int encounterId) => Farm?.Contains(encounterId) ?? Id == encounterId;
+
+        #endregion
+    }
+
+    private readonly record struct ListQuery(EncounterFilter Filter, DutyCategory Category, string Search, SearchType SearchType, EncounterSortOrder SortOrder, string Excluded, bool ShowsFates, int RatingsVersion);
+
+    #endregion
 }

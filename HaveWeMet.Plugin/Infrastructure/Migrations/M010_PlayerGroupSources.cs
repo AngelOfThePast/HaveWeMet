@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261205140000)]
 public class M010_PlayerGroupSources : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Create.Table("player_group_sources")
@@ -40,4 +42,6 @@ public class M010_PlayerGroupSources : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

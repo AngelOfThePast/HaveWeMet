@@ -8,13 +8,18 @@ namespace HaveWeMet.Windows.Components;
 
 public class ClickableRows
 {
+    #region Fields
+
     private const float GrowPixels = 3f;
     private const float HoverSpeed = 14f;
     private const float FillAlpha = 0.18f;
     private const float BorderAlpha = 0.6f;
     private const float Rounding = 8f;
-
     private readonly Dictionary<int, float> HoverAmounts = [];
+
+    #endregion
+
+    #region Methods
 
     public bool Draw(int rowKey, Vector2 rowMin, float rowWidth, bool isBlocked, bool isSelected = false)
     {
@@ -22,10 +27,14 @@ public class ClickableRows
         var isHovered = !isBlocked && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax);
         var amount = Animate(rowKey, isHovered || isSelected);
         if (amount > 0f)
+        {
             DrawHighlight(rowMin, rowMax, amount);
+        }
 
         if (!isHovered)
+        {
             return false;
+        }
 
         ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         return ImGui.IsMouseClicked(ImGuiMouseButton.Left) || ImGui.IsMouseClicked(ImGuiMouseButton.Right);
@@ -52,4 +61,6 @@ public class ClickableRows
         drawList.AddRectFilled(min, max, accent.WithAlpha(FillAlpha * amount).ToAbgr(), rounding);
         drawList.AddRect(min, max, accent.WithAlpha(BorderAlpha * amount).ToAbgr(), rounding);
     }
+
+    #endregion
 }

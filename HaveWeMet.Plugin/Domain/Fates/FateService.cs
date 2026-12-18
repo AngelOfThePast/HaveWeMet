@@ -8,15 +8,22 @@ namespace HaveWeMet.Domain;
 
 public class FateService
 {
-    private const long InteractionFreshMilliseconds = 5000;
+    #region Fields
 
+    private const long InteractionFreshMilliseconds = 5000;
     private readonly Dictionary<uint, FateRun> Runs = [];
     private readonly object Lock = new();
+
+    #endregion
+
+    #region Methods
 
     public void Dispose()
     {
         lock (Lock)
+        {
             End(Runs.Values.ToList(), waitForSave: true);
+        }
     }
 
     public void Update(FateFrame? frame, List<PlayerData> objectPlayers, HashSet<ulong> partyIds, ulong yourContentId)
@@ -25,13 +32,17 @@ public class FateService
         {
             End(Runs.Values.Where(run => run.IsOver(frame)).ToList(), waitForSave: false);
             if (frame?.Current is not { } current)
+            {
                 return;
+            }
 
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (!Runs.TryGetValue(current.FateId, out var run))
             {
                 if (!HaveYouJoined(current, now))
+                {
                     return;
+                }
 
                 Runs[current.FateId] = run = new FateRun(current, frame, now);
                 Plugin.PluginLog.Information($"[Fate] Joined FATE {current.FateId} by {(current.AreYouFighting ? "fighting" : "interacting")}.");
@@ -54,7 +65,11 @@ public class FateService
             Runs.Remove(run.FateId);
             var save = Task.Run(() => SafeAction.Run(() => FateSaver.Save(run), "Failed to save a FATE."));
             if (waitForSave)
+            {
                 save.Wait();
+            }
         }
     }
+
+    #endregion
 }

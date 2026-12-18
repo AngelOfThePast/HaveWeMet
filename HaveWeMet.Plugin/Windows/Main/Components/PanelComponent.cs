@@ -6,9 +6,15 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PanelComponent : ViewComponent
 {
+    #region Fields
+
     private readonly PlayerComponent PlayerComponent;
     private readonly AddPlayerComponent AddPlayerComponent;
     private readonly SettingsComponent SettingsComponent;
+
+    #endregion
+
+    #region Constructors
 
     public PanelComponent(PlayerComponent playerComponent, AddPlayerComponent addPlayerComponent, SettingsComponent settingsComponent)
     {
@@ -16,6 +22,10 @@ public class PanelComponent : ViewComponent
         PlayerComponent = playerComponent;
         AddPlayerComponent = addPlayerComponent;
     }
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
@@ -41,4 +51,6 @@ public class PanelComponent : ViewComponent
                 break;
         }
     }
+
+    #endregion
 }

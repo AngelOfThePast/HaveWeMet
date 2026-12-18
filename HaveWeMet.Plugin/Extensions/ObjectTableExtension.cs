@@ -12,6 +12,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class ObjectTableExtension
 {
+    #region Methods
+
     /// <summary>
     /// Retrieve all players.
     /// </summary>
@@ -33,4 +35,6 @@ public static class ObjectTableExtension
     /// <returns>player if exists.</returns>
     public static PlayerData? GetPlayerByContentId(this IObjectTable objectTable, ulong contentId) =>
         objectTable.OfType<IPlayerCharacter>().FirstOrDefault(playerCharacter => playerCharacter.GetContentId() == contentId)?.ToPlayerData();
+
+    #endregion
 }

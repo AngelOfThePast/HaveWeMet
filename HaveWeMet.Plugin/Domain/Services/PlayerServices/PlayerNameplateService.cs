@@ -7,6 +7,8 @@ namespace HaveWeMet.Domain;
 
 public class PlayerNameplateService
 {
+    #region Methods
+
     public static PlayerNameplate GetPlayerNameplate(Player player, LocationType locationType)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerNameplateService.GetPlayerNameplate(): {player.Id}, {locationType}");
@@ -59,8 +61,12 @@ public class PlayerNameplateService
         }
 
         if ((!isColorEnabled || color == 0) && !nameplate.HasCustomTitle)
+        {
             nameplate.CustomizeNameplate = false;
+        }
 
         return nameplate;
     }
+
+    #endregion
 }

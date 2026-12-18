@@ -5,7 +5,13 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261207120000)]
 public class M014_CheckIcon : FluentMigrator.Migration
 {
+    #region Fields
+
     private const string CheckIconCode = "61452";
+
+    #endregion
+
+    #region Methods
 
     public override void Up()
     {
@@ -19,4 +25,6 @@ public class M014_CheckIcon : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

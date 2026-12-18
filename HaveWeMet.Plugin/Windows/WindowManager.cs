@@ -8,7 +8,19 @@ namespace HaveWeMet.Windows;
 /// </summary>
 public class WindowManager
 {
+    #region Fields
+
     private readonly WindowSystem WindowSystem;
+
+    #endregion
+
+    #region Properties
+
+    private bool IsEnabled { get; set; }
+
+    #endregion
+
+    #region Constructors
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WindowManager" /> class.
@@ -19,7 +31,9 @@ public class WindowManager
         Plugin.PluginInterface.UiBuilder.Draw += Draw;
     }
 
-    private bool IsEnabled { get; set; }
+    #endregion
+
+    #region Methods
 
     /// <summary>
     /// Enable windows.
@@ -47,7 +61,9 @@ public class WindowManager
     public void AddWindows(params Window[] newWindows)
     {
         foreach (var window in newWindows)
+        {
             WindowSystem.AddWindow(window);
+        }
     }
 
     /// <summary>
@@ -57,7 +73,9 @@ public class WindowManager
     public void RemoveWindows(params Window[] windows)
     {
         foreach (var window in windows)
+        {
             WindowSystem.RemoveWindow(window);
+        }
     }
 
     /// <summary>
@@ -73,10 +91,14 @@ public class WindowManager
     private void Draw()
     {
         if (!IsEnabled)
+        {
             return;
+        }
 
         Plugin.Glass.BeginFrame();
         WindowSystem.Draw();
         Plugin.Glass.EndFrame();
     }
+
+    #endregion
 }

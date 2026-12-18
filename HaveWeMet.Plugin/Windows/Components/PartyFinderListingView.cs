@@ -11,6 +11,8 @@ namespace HaveWeMet.Windows.Components;
 
 public sealed record PartyFinderListingView(string? LeaderName, string DutyName, uint DutyIconId, string? Tags, string? Message, PartyFinderTag Flags)
 {
+    #region Fields
+
     private const float BoxWidth = 690f;
     private const float Padding = 12f;
     private const float LineGap = 8f;
@@ -47,7 +49,6 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         [(PartyFinderTag.SilenceEcho, 60647, "Duty Finder Settings: Silence Echo")],
         [(PartyFinderTag.GreedOnly, 60645, "Loot Rule: Greed Only"), (PartyFinderTag.Lootmaster, 60646, "Loot Rule: Lootmaster")],
     ];
-
     private static readonly Vector4 PanelFill = new(0.16f, 0.16f, 0.16f, 0.96f);
     private static readonly Vector4 PanelBorder = new(0.66f, 0.53f, 0.3f, 1f);
     private static readonly Vector4 PanelTopShade = new(0.3f, 0.3f, 0.3f, 0.96f);
@@ -66,25 +67,30 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     private static readonly Vector2 DefaultShadowDirection = Vector2.Normalize(new Vector2(1f, 1f));
     private static readonly Vector4 LeaderMarkGlowColor = new(1f, 0.62f, 0.15f, 1f);
 
-    private sealed record Layout(PartyFinderFonts Fonts, float Size, bool ShowsDetails)
-    {
-        public float Scaled(float value) => value * Size * ImGuiHelpers.GlobalScale;
-    }
+    #endregion
+
+    #region Properties
+
+    private static Layout Box => new(Plugin.Fonts.PartyFinderBox, 1f, false);
+
+    private static Layout Page => new(Plugin.Fonts.PartyFinderPage, PluginFonts.PartyFinderPageSizeMultiplier, true);
+
+    #endregion
+
+    #region Methods
 
     public static PartyFinderListingView? For(Encounter encounter, Player? leader, string dutyName, bool isHighEnd)
     {
         var tags = PartyFinderTags.BracketText(encounter.PartyFinderObjective, encounter.PartyFinderTags);
         var message = string.IsNullOrEmpty(encounter.PartyFinderMessage) ? null : encounter.PartyFinderMessage;
         if (tags == null && message == null)
+        {
             return null;
+        }
 
         var iconId = isHighEnd ? HighEndDutyIconId : DefaultTagCatalog.ContentFinderCondition(encounter.TerritoryTypeId)?.ContentType.ValueNullable?.Icon ?? 0;
         return new PartyFinderListingView(leader?.Name, dutyName, iconId, tags, message, (PartyFinderTag)(encounter.PartyFinderTags ?? 0));
     }
-
-    private static Layout Box => new(Plugin.Fonts.PartyFinderBox, 1f, false);
-
-    private static Layout Page => new(Plugin.Fonts.PartyFinderPage, PluginFonts.PartyFinderPageSizeMultiplier, true);
 
     public RightPiece Piece() => new(0f, Box.Scaled(BoxWidth), 1f, left => Draw(left, Box), PushesRowsBelow: true);
 
@@ -101,7 +107,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         drawList.ChannelsSetCurrent(ContentChannel);
         ImGui.SetCursorPos(ImGui.GetCursorPos() + new Vector2(padding, padding));
         using (ImRaii.Group())
+        {
             DrawContent(width - (padding * 2f), layout);
+        }
 
         var end = new Vector2(start.X + width, ImGui.GetItemRectMax().Y + padding);
         drawList.ChannelsSetCurrent(PanelChannel);
@@ -123,22 +131,30 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         }
 
         using (layout.Fonts.Text.Push())
+        {
             DrawDuty(layout);
+        }
 
         if (layout.ShowsDetails)
+        {
             DrawConditionSlots(layout);
+        }
 
         if (Tags != null)
         {
             using (layout.Fonts.Tags.Push())
+            {
                 WrappedText(Tags, TagsColor, innerWidth);
+            }
         }
 
         if (Message != null)
         {
             ImGui.Dummy(new Vector2(0f, gap));
             using (layout.Fonts.Tags.Push())
+            {
                 DrawMessage(innerWidth, layout);
+            }
         }
 
         if (layout.ShowsDetails && PartyFinderTags.HasLanguages(Flags))
@@ -193,7 +209,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             var letterSize = ImGui.CalcTextSize(language.Letter);
             DrawShadowedLetter(position, letterSize, language.Letter, language.IsAllowed ? AllowedLanguageColor : OtherLanguageColor, light, layout);
             if (language.IsLeaders)
+            {
                 MarkLeaderLanguage(position, letterSize, layout);
+            }
 
             position.X += letterSize.X + gap;
         }
@@ -208,7 +226,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         {
             var letterSize = ImGui.CalcTextSize(language.Letter);
             if (language.IsLeaders)
+            {
                 return new Vector2(x + (letterSize.X / 2f), start.Y + letterSize.Y);
+            }
 
             x += letterSize.X + gap;
         }
@@ -262,7 +282,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     {
         float slotSize;
         using (layout.Fonts.Text.Push())
+        {
             slotSize = ImGui.GetTextLineHeight() * ConditionSlotShare;
+        }
 
         var gap = layout.Scaled(ConditionSlotGap);
         var drawList = ImGui.GetWindowDrawList();
@@ -274,11 +296,15 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             drawList.AddRectFilled(min, max, ImGui.GetColorU32(ConditionSlotFill), layout.Scaled(ConditionSlotRounding));
             drawList.AddRect(min, max, ImGui.GetColorU32(ConditionSlotBorder), layout.Scaled(ConditionSlotRounding));
             if (ShownCondition(slot) is not { } condition)
+            {
                 continue;
+            }
 
             Helper.DrawGameIcon(condition.IconId, min, slotSize);
             if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max))
+            {
                 ImGui.SetTooltip(condition.Text);
+            }
         }
 
         ImGui.Dummy(new Vector2((ConditionSlots.Length * (slotSize + gap)) - gap, slotSize));
@@ -321,4 +347,19 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + width);
         ColoredText(text, color);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record Layout(PartyFinderFonts Fonts, float Size, bool ShowsDetails)
+    {
+        #region Methods
+
+        public float Scaled(float value) => value * Size * ImGuiHelpers.GlobalScale;
+
+        #endregion
+    }
+
+    #endregion
 }

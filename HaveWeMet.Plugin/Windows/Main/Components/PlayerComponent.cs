@@ -15,6 +15,8 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerComponent
 {
+    #region Fields
+
     private const float SettingsIndent = 6f;
     private const float SettingsSpacing = 3f;
     private const string RestoreLabel = "Restore Player Defaults";
@@ -24,19 +26,28 @@ public class PlayerComponent
     private const int RegularTabIndex = 2;
     private const int OverworldTabIndex = 3;
     private const string CharacterTabLabel = "Character";
-
     private readonly IMainPresenter Presenter;
-
     private readonly PlayerSummaryComponent PlayerSummaryComponent;
     private readonly PlayerNotesComponent PlayerNotesComponent;
     private readonly PlayerDutyComponent HighEndDutyComponent;
     private readonly PlayerDutyComponent RegularDutyComponent;
     private readonly PlayerDutyComponent OverworldComponent;
     private readonly PlayerActionComponent PlayerActionComponent;
-    public EncounterPageComponent EncounterPage { get; }
-    public SessionPageComponent SessionPage { get; }
-    public PillTabs PlayerTabs { get; } = new("PlayerPanelTabs");
     private readonly PillTabs SettingsTabs = new("PlayerSettingsTabs");
+
+    #endregion
+
+    #region Properties
+
+    public EncounterPageComponent EncounterPage { get; }
+
+    public SessionPageComponent SessionPage { get; }
+
+    public PillTabs PlayerTabs { get; } = new("PlayerPanelTabs");
+
+    #endregion
+
+    #region Constructors
 
     public PlayerComponent(IMainPresenter presenter)
     {
@@ -52,6 +63,10 @@ public class PlayerComponent
         PlayerActionComponent = new PlayerActionComponent(presenter);
     }
 
+    #endregion
+
+    #region Methods
+
     public void ShowFirstTab() => PlayerTabs.Select(FirstTabIndex);
 
     public void Draw()
@@ -59,11 +74,15 @@ public class PlayerComponent
         var player = Presenter.GetSelectedPlayer();
         var isLoadingPlayer = Presenter.IsPlayerLoading();
         if (player == null)
+        {
             return;
+        }
 
         using var child = ImRaii.Child("###ConfigMenuOption_Player", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (!child.Success)
+        {
             return;
+        }
 
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
@@ -73,11 +92,15 @@ public class PlayerComponent
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
         {
             if (content.Success)
+            {
                 DrawTabs(player);
+            }
         }
 
         if (!hasPageFooter)
+        {
             return;
+        }
 
         var hasReturn = DrawReturnToEncounter();
         dutyFooter?.DrawFooter(hasReturn);
@@ -105,7 +128,9 @@ public class PlayerComponent
         ];
 
         if (!player.IsYourCharacter)
+        {
             tabs.Add(new PillTab(Language.Overworld, OverworldComponent.Draw));
+        }
 
         tabs.Add(new PillTab(Language.Notes, PlayerNotesComponent.Draw));
         tabs.Add(new PillTab(Language.Settings, () => DrawSettings(player)));
@@ -115,10 +140,14 @@ public class PlayerComponent
     private bool DrawReturnToEncounter()
     {
         if (!Presenter.CanReturnToEncounter)
+        {
             return false;
+        }
 
         if (Helper.FooterButtonLeft(PanelLabels.ReturnToEncounter, PanelLabels.ReturnToEncounterTooltip))
+        {
             Presenter.ReturnToEncounter();
+        }
 
         return true;
     }
@@ -126,7 +155,9 @@ public class PlayerComponent
     private void DrawSettingsFooter(ref bool restoreRequested)
     {
         if (DrawReturnToEncounter())
+        {
             ImGui.SameLine();
+        }
 
         restoreRequested = Helper.FooterButton(RestoreLabel, RestoreTooltip);
     }
@@ -155,9 +186,13 @@ public class PlayerComponent
 
         player.PlayerConfig = drawnConfig;
         if (!player.PlayerConfig.IsChanged)
+        {
             return;
+        }
 
         player.PlayerConfig.IsChanged = false;
         PlayerConfigService.UpdateConfig(player.Id, player.PlayerConfig);
     }
+
+    #endregion
 }

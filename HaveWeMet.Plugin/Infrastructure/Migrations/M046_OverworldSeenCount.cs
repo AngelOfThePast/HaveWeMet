@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270113120000)]
 public class M046_OverworldSeenCount : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("players").AddColumn("overworld_seen_count").AsInt32().NotNullable().WithDefaultValue(0);
@@ -16,4 +18,6 @@ public class M046_OverworldSeenCount : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

@@ -11,9 +11,19 @@ public readonly record struct FateInteraction(uint FateId, Vector3 Position, lon
 
 public static class FateInteractions
 {
+    #region Fields
+
     private const float InteractionReach = 7f;
 
+    #endregion
+
+    #region Properties
+
     public static FateInteraction? Last { get; private set; }
+
+    #endregion
+
+    #region Methods
 
     public static void Start() => Plugin.ConditionHandler.ConditionChange += OnConditionChange;
 
@@ -22,7 +32,9 @@ public static class FateInteractions
     private static void OnConditionChange(ConditionFlag flag, bool isOn)
     {
         if (isOn && IsInteracting(flag))
+        {
             SafeAction.Run(Note, "Failed to note an interaction at a FATE.");
+        }
     }
 
     private static bool IsInteracting(ConditionFlag flag) => flag switch
@@ -39,7 +51,9 @@ public static class FateInteractions
     private static void Note()
     {
         if (Plugin.TargetManager.Target is not { } target || !CanJoinWith(target) || !IsInReach(target))
+        {
             return;
+        }
 
         Last = new FateInteraction(FateIdOf(target), target.Position, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
     }
@@ -51,4 +65,6 @@ public static class FateInteractions
         Plugin.ObjectCollection.LocalPlayer is { } you && Vector3.Distance(you.Position, target.Position) <= InteractionReach + target.HitboxRadius;
 
     private static unsafe uint FateIdOf(IGameObject target) => ((GameObject*)target.Address)->FateId;
+
+    #endregion
 }

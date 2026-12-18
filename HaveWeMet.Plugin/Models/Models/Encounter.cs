@@ -5,11 +5,14 @@ namespace HaveWeMet.Models;
 
 public class Encounter
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public uint TerritoryTypeId { get; set; }
 
     public long Ended { get; set; }
+
     public bool Cleared { get; set; }
 
     public List<uint> YourJobIds { get; set; } = [];
@@ -87,5 +90,8 @@ public class Encounter
     [Write(false)] public bool HasEvents => IsFieldOp || IsDeepDungeon;
 
     [Write(false)] public List<int> DefaultCategoryIds { get; set; } = [];
+
     [Write(false)] public GroupSource DefaultGroupSource { get; set; } = GroupSource.Manual;
+
+    #endregion
 }

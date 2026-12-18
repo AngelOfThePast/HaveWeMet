@@ -6,8 +6,14 @@ namespace HaveWeMet.Domain;
 
 public readonly record struct PvpTier(int Tier, int Rank)
 {
+    #region Fields
+
     private const string UnrankedName = "Unranked";
     private static readonly string[] TierNames = [UnrankedName, "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Crystal", "Omega", "Ultima"];
+
+    #endregion
+
+    #region Methods
 
     public override string ToString() => Tier switch
     {
@@ -16,12 +22,15 @@ public readonly record struct PvpTier(int Tier, int Rank)
         > 0 when Tier < TierNames.Length => $"{TierNames[Tier]} {Rank}",
         _ => $"Tier {Tier} {Rank}",
     };
+
+    #endregion
 }
 
 public static class PvpTiers
 {
-    public const string IntroductionAddon = "PvPMKSIntroduction";
+    #region Fields
 
+    public const string IntroductionAddon = "PvPMKSIntroduction";
     private const int FirstPlayerIndex = 5;
     private const int ValuesPerPlayer = 16;
     private const int PlayersPerTeam = 5;
@@ -29,9 +38,12 @@ public static class PvpTiers
     private const int WorldOffset = 7;
     private const int TierOffset = 13;
     private const int RankOffset = 14;
-
     private static readonly Dictionary<(string Name, uint WorldId), PvpTier> Seen = [];
     private static int SeenInEncounterId;
+
+    #endregion
+
+    #region Methods
 
     public static void Remember(int encounterId, IReadOnlyList<AddonValue> values)
     {
@@ -44,7 +56,9 @@ public static class PvpTiers
         foreach (var start in Enumerable.Range(0, PlayersPerTeam).Select(player => FirstPlayerIndex + (player * ValuesPerPlayer)))
         {
             if (start + RankOffset >= values.Count || values[start + NameOffset].Text.Length == 0)
+            {
                 continue;
+            }
 
             var key = KeyOf(PvpRecord.WithoutGlyphs(values[start + NameOffset].Text), Sheets.GetWorldIdByName(PvpRecord.WithoutGlyphs(values[start + WorldOffset].Text)));
             Seen[key] = new PvpTier((int)values[start + TierOffset].Number, (int)values[start + RankOffset].Number);
@@ -61,4 +75,6 @@ public static class PvpTiers
         encounterId == SeenInEncounterId && Seen.TryGetValue(KeyOf(name, worldId), out var tier) ? tier : null;
 
     private static (string Name, uint WorldId) KeyOf(string name, uint worldId) => (name.ToLowerInvariant(), worldId);
+
+    #endregion
 }

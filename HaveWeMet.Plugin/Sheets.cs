@@ -12,6 +12,8 @@ namespace HaveWeMet;
 
 public static class Sheets
 {
+    #region Fields
+
     public static readonly ReadOnlyDictionary<uint, WorldData> Worlds;
     public static readonly ReadOnlyDictionary<uint, DCData> DataCenters;
     public static readonly ReadOnlyDictionary<uint, DCData> PhysicalDataCenters;
@@ -20,7 +22,6 @@ public static class Sheets
     public static readonly ReadOnlyDictionary<uint, UiColorData> UiColor;
     public static readonly ReadOnlyDictionary<uint, ClassJobData> ClassJobs;
     public static readonly ReadOnlyDictionary<uint, LocationData> Locations;
-
     public static readonly ExcelSheet<Race> RaceSheet;
     public static readonly ExcelSheet<Addon> AddonSheet;
     public static readonly ExcelSheet<Tribe> TribeSheet;
@@ -30,6 +31,10 @@ public static class Sheets
     public static readonly ExcelSheet<TerritoryType> TerritoryTypeSheet;
     public static readonly ExcelSheet<WorldDCGroupType> WorldDcGroupTypeSheet;
     public static readonly ExcelSheet<ContentFinderCondition> ContentFinderSheet;
+
+    #endregion
+
+    #region Constructors
 
     static Sheets()
     {
@@ -52,6 +57,10 @@ public static class Sheets
         ClassJobs = new(LoadClassJobs());
     }
 
+    #endregion
+
+    #region Methods
+
     /// <summary>
     /// Validates if the world id is a valid world.
     /// </summary>
@@ -68,7 +77,9 @@ public static class Sheets
     {
         var world = WorldSheet.GetRowOrDefault(worldId);
         if (world == null)
+        {
             return false;
+        }
 
         var region = WorldDcGroupTypeSheet.GetRowOrDefault(world.Value.DataCenter.RowId)?.Region.ValueNullable?.RowId ?? 0;
         return region == 7;
@@ -82,8 +93,12 @@ public static class Sheets
     public static uint GetWorldIdByName(string worldName)
     {
         foreach (var world in Worlds)
+        {
             if (world.Value.Name.Equals(worldName, StringComparison.OrdinalIgnoreCase))
+            {
                 return world.Key;
+            }
+        }
 
         return 0;
     }
@@ -198,7 +213,9 @@ public static class Sheets
         var luminance = 0.299f * backgroundColor.X + 0.587f * backgroundColor.Y + 0.114f * backgroundColor.Z;
 
         if (luminance > 0.5f)
+        {
             return new Vector4(0, 0, 0, 1);
+        }
 
         return new Vector4(1, 1, 1, 1);
     }
@@ -308,4 +325,6 @@ public static class Sheets
                 return location;
             });
     }
+
+    #endregion
 }

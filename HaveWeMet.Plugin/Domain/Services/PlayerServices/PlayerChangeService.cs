@@ -8,6 +8,8 @@ namespace HaveWeMet.Domain;
 
 public class PlayerChangeService
 {
+    #region Methods
+
     public static void UpdatePlayerId(int originalPlayerId, int newPlayerId)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerChangeService.UpdatePlayerId(): {originalPlayerId}, {newPlayerId}");
@@ -41,7 +43,9 @@ public class PlayerChangeService
         Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPreviousNames(): {playerId}, {currentName}");
         var names = RepositoryContext.PlayerNameWorldHistoryRepository.GetHistoricalNames(playerId);
         if (names == null)
+        {
             return string.Empty;
+        }
 
         var uniqueNames = names
             .Distinct()
@@ -56,7 +60,9 @@ public class PlayerChangeService
         Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPreviousWorlds(): {playerId}, {currentWorldName}");
         var worldIds = RepositoryContext.PlayerNameWorldHistoryRepository.GetHistoricalWorlds(playerId);
         if (worldIds == null)
+        {
             return string.Empty;
+        }
 
         var worldNames = worldIds
             .Where(worldId => worldId != 0)
@@ -88,4 +94,6 @@ public class PlayerChangeService
         var customizeHistories = RepositoryContext.PlayerCustomizeHistoryRepository.GetPlayerCustomizeHistories(playerId);
         return customizeHistories == null ? [] : customizeHistories.ToList();
     }
+
+    #endregion
 }

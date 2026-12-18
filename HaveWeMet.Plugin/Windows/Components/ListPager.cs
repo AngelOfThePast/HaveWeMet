@@ -14,6 +14,8 @@ namespace HaveWeMet.Windows.Components;
 
 public class ListPager(string listId)
 {
+    #region Fields
+
     private const string FirstPageTooltip = "First page";
     private const string PreviousPageTooltip = "Previous page";
     private const string NextPageTooltip = "Next page";
@@ -21,7 +23,6 @@ public class ListPager(string listId)
     private const float MaxPageListHeight = 300f;
     private const float PagerHeightGuess = 1.5f;
     private const long DescriptionLifetimeMs = 1000;
-
     private readonly string PageListId = $"{listId}PageList";
     private int PageIndex;
     private int? PendingScrollIndex;
@@ -32,7 +33,15 @@ public class ListPager(string listId)
     private long DescribedAt;
     private Func<int, string?>? DescribePage;
 
+    #endregion
+
+    #region Properties
+
     public bool HasPendingScroll => PendingScrollIndex != null;
+
+    #endregion
+
+    #region Methods
 
     public void GoToFirstPage()
     {
@@ -62,17 +71,23 @@ public class ListPager(string listId)
         using (var listChild = ImRaii.Child(listId, new Vector2(PlayerListLayout.PanelWidth, -pagerHeight), true, ImGuiWindowFlags.HorizontalScrollbar))
         {
             if (listChild.Success)
+            {
                 drawRows(pageStart, pageRows);
+            }
         }
 
         if (isPaged)
+        {
             DrawMeasuredPager(pageCount);
+        }
     }
 
     public void ApplyPendingScroll(float rowHeight)
     {
         if (PendingScrollIndex is not { } rowIndex || rowHeight <= 0)
+        {
             return;
+        }
 
         ImGui.SetScrollY(rowIndex * rowHeight);
         PendingScrollIndex = null;
@@ -99,14 +114,18 @@ public class ListPager(string listId)
         var isFirst = PageIndex == 0;
         var isLast = PageIndex == pageCount - 1;
         if (DrawPagerButton(FontAwesomeIcon.AngleDoubleLeft, FirstPageTooltip, isFirst))
+        {
             GoToPage(0);
+        }
 
         var barMin = ImGui.GetItemRectMin();
 
         var buttonWidth = ImGui.GetItemRectSize().X;
         ImGui.SameLine();
         if (DrawPagerButton(FontAwesomeIcon.AngleLeft, PreviousPageTooltip, isFirst))
+        {
             GoToPage(PageIndex - 1);
+        }
 
         ImGui.SameLine();
         var spacing = ImGui.GetStyle().ItemSpacing.X;
@@ -115,11 +134,15 @@ public class ListPager(string listId)
 
         ImGui.SameLine();
         if (DrawPagerButton(FontAwesomeIcon.AngleRight, NextPageTooltip, isLast))
+        {
             GoToPage(PageIndex + 1);
+        }
 
         ImGui.SameLine();
         if (DrawPagerButton(FontAwesomeIcon.AngleDoubleRight, LastPageTooltip, isLast))
+        {
             GoToPage(pageCount - 1);
+        }
 
         DrawPageList(pageCount, barMin, ImGui.GetItemRectMax());
     }
@@ -128,10 +151,14 @@ public class ListPager(string listId)
     {
         bool clicked;
         using (ImRaii.PushId(PageListId))
+        {
             clicked = GlassControls.Button(PageLabel(PageIndex), width / ImGuiHelpers.GlobalScale);
+        }
 
         if (!clicked)
+        {
             return;
+        }
 
         ImGui.OpenPopup(PageListId);
         IsPageListOpening = true;
@@ -144,13 +171,17 @@ public class ListPager(string listId)
         ImGui.SetNextWindowSize(new Vector2(width, 0f));
         using var popup = Helper.BeginCardPopup(PageListId);
         if (!popup.Success)
+        {
             return;
+        }
 
         var rowHeight = MeasuredPageRowHeight > 0f ? MeasuredPageRowHeight : ImGui.GetFrameHeightWithSpacing();
         var listHeight = Math.Min(pageCount * rowHeight, MaxPageListHeight * ImGuiHelpers.GlobalScale);
         using var list = ImRaii.Child($"{listId}PageRows", new Vector2(-1f, listHeight), false);
         if (!list.Success)
+        {
             return;
+        }
 
         for (var page = 0; page < pageCount; page++)
         {
@@ -163,7 +194,9 @@ public class ListPager(string listId)
 
             MeasuredPageRowHeight = ImGui.GetCursorPosY() - rowTop;
             if (page == PageIndex && IsPageListOpening)
+            {
                 ImGui.SetScrollHereY();
+            }
         }
 
         IsPageListOpening = false;
@@ -175,7 +208,9 @@ public class ListPager(string listId)
     private string? Description(int pageIndex)
     {
         if (DescribePage == null)
+        {
             return null;
+        }
 
         if (Environment.TickCount64 - DescribedAt > DescriptionLifetimeMs)
         {
@@ -184,7 +219,9 @@ public class ListPager(string listId)
         }
 
         if (!PageDescriptions.TryGetValue(pageIndex, out var description))
+        {
             PageDescriptions[pageIndex] = description = DescribePage(pageIndex);
+        }
 
         return description;
     }
@@ -196,4 +233,6 @@ public class ListPager(string listId)
         using var disabled = ImRaii.Disabled(isDisabled);
         return GlassControls.IconButton(icon, ButtonStyle.Default, ButtonSize.Regular, tooltip) && !isDisabled;
     }
+
+    #endregion
 }

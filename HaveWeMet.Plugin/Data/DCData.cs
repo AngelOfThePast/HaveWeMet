@@ -5,6 +5,8 @@
 /// </summary>
 public class DCData
 {
+    #region Properties
+
     /// <summary>
     /// Gets or sets data center id.
     /// </summary>
@@ -14,4 +16,6 @@ public class DCData
     /// Gets data center name.
     /// </summary>
     public string Name { get; init; } = string.Empty;
+
+    #endregion
 }

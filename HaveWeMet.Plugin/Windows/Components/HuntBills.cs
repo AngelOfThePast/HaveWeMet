@@ -12,6 +12,8 @@ namespace HaveWeMet.Windows.Components;
 
 public static class HuntBills
 {
+    #region Fields
+
     private const float BillHeight = 300f;
     private const float BillGap = 14f;
     private const float MapBillWidth = 0.22f;
@@ -29,27 +31,7 @@ public static class HuntBills
     private const string WidestRank = "SS Rank";
     private static readonly Vector4 InkColor = new(0.2f, 0.12f, 0.05f, 1f);
     private static readonly Vector4 RankColor = new(0.55f, 0.07f, 0.05f, 1f);
-
-    private readonly record struct Region(float U, float V, float W, float H);
-
-    private enum Turn
-    {
-        None,
-        Clockwise,
-        CounterClockwise,
-    }
-
-    private readonly record struct Poster(string TexturePath, Region Bill, Region Seal, float RankMiddle, float NameMiddle, float RankWidth, float SealRight = 0.06f, Turn BillTurn = Turn.None, Turn SealTurn = Turn.None, float NameWidth = 0.8f, string FullWidthName = "Agrippa the Mighty", float SealBottom = 0.05f, float SealScale = 1f, float NameShift = 0f, Region? PortraitFrame = null)
-    {
-        public float Aspect => BillTurn == Turn.None ? Bill.W / Bill.H : Bill.H / Bill.W;
-
-        public float SealAspect => SealTurn == Turn.None ? Seal.W / Seal.H : Seal.H / Seal.W;
-
-        public Region Portrait => PortraitFrame ?? DefaultPortraitFrame;
-    }
-
     private static readonly Region DefaultPortraitFrame = new(0.13f, 0.128f, 0.74f, 0.55f);
-
     private static readonly Poster[] Posters =
     [
         new("ui/uld/Mobhunt_hr1.tex", new Region(0, 0, 308, 352), new Region(616, 0, 32, 120), 0.217f, 0.383f, 0.37f, SealRight: 0.14f),
@@ -60,7 +42,9 @@ public static class HuntBills
         new("ui/uld/MobHunt6_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 72, 72), 0.2f, 0.4f, 0.42f),
     ];
 
-    public sealed record MapBill(HuntTrainMark Mark, Vector2 Min, Vector2 Size);
+    #endregion
+
+    #region Methods
 
     public static (List<MapBill> Placed, List<HuntTrainMark> Unplaced) PlaceOnMap(IReadOnlyList<HuntTrainMark> marks, IReadOnlyList<Vector2> markers, IReadOnlyList<Vector2> aetherytes, IReadOnlyList<Vector2> path, Func<HuntTrainMark, Vector2?> spotOf)
     {
@@ -100,7 +84,9 @@ public static class HuntBills
     public static void DrawOnMap(IReadOnlyList<MapBill> bills, Vector2 mapMin, float mapSize)
     {
         foreach (var bill in bills)
+        {
             DrawBill(PosterOf(bill.Mark.TerritoryId), bill.Mark, mapMin + (bill.Min * mapSize), bill.Size * mapSize);
+        }
     }
 
     private static Vector2 MapBillSize(Poster poster)
@@ -130,7 +116,9 @@ public static class HuntBills
     public static void Draw(IReadOnlyList<HuntTrainMark> marks, float scale = 1f)
     {
         if (marks.Count == 0)
+        {
             return;
+        }
 
         var height = BillHeight * scale * ImGuiHelpers.GlobalScale;
         var gap = BillGap * ImGuiHelpers.GlobalScale;
@@ -190,19 +178,26 @@ public static class HuntBills
     {
         DrawBill(poster, HuntMarks.Name(mark.MarkId), HuntMarks.RankOf(mark.MarkId), HuntMarks.NameId(mark.MarkId), min, size);
         if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        {
             ImGui.SetTooltip(HuntDescriptions.Of(mark));
+        }
     }
 
     private static void DrawBill(Poster poster, string name, HuntRank? rank, uint nameId, Vector2 min, Vector2 size)
     {
         var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
         if (texture.Size.X <= 0 || texture.Size.Y <= 0)
+        {
             return;
+        }
 
         var drawList = ImGui.GetWindowDrawList();
         DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
         if (!DrawPortrait(drawList, nameId, min, size, poster))
+        {
             DrawName(drawList, name, min, size, poster);
+        }
+
         DrawRank(drawList, rank, min, size, poster);
         var sealHeight = Math.Min(size.X * SealWidthShare / poster.SealAspect, size.Y * SealMaxHeightShare) * poster.SealScale;
         var sealSize = new Vector2(sealHeight * poster.SealAspect, sealHeight);
@@ -218,17 +213,25 @@ public static class HuntBills
         var topRight = new Vector2(max.X, min.Y);
         var bottomLeft = new Vector2(min.X, max.Y);
         if (turn == Turn.Clockwise)
+        {
             drawList.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMin.X, uvMax.Y), uvMin, new Vector2(uvMax.X, uvMin.Y), uvMax);
+        }
         else if (turn == Turn.CounterClockwise)
+        {
             drawList.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMax.X, uvMin.Y), uvMax, new Vector2(uvMin.X, uvMax.Y), uvMin);
+        }
         else
+        {
             drawList.AddImage(texture.Handle, min, max, uvMin, uvMax);
+        }
     }
 
     private static bool DrawPortrait(ImDrawListPtr drawList, uint nameId, Vector2 min, Vector2 size, Poster poster)
     {
         if (HuntPortraits.Of(nameId) is not { } portrait)
+        {
             return false;
+        }
 
         var box = poster.Portrait;
         var boxMin = min + new Vector2(box.U, box.V) * size;
@@ -243,7 +246,9 @@ public static class HuntBills
     private static void DrawRank(ImDrawListPtr drawList, HuntRank? shownRank, Vector2 min, Vector2 size, Poster poster)
     {
         if (shownRank is not { } rank)
+        {
             return;
+        }
 
         using var handle = Plugin.Fonts.BillText.Push();
         var font = ImGui.GetFont();
@@ -262,10 +267,43 @@ public static class HuntBills
         var referenceWidth = ImGui.CalcTextSize(poster.FullWidthName).X;
         var scale = size.X * poster.NameWidth / referenceWidth;
         if (nameWidth > referenceWidth)
+        {
             scale *= LongNameScale;
+        }
+
         scale = Math.Min(scale, size.X * MaxNameWidthShare / nameWidth);
         var textSize = ImGui.CalcTextSize(name) * scale;
         var position = new Vector2(min.X + ((size.X - textSize.X) / 2f) + (size.X * poster.NameShift), min.Y + (size.Y * poster.NameMiddle) - (textSize.Y / 2f));
         drawList.AddText(font, ImGui.GetFontSize() * scale, position, ImGui.GetColorU32(InkColor), name);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct Region(float U, float V, float W, float H);
+
+    private enum Turn
+    {
+        None,
+        Clockwise,
+        CounterClockwise,
+    }
+
+    private readonly record struct Poster(string TexturePath, Region Bill, Region Seal, float RankMiddle, float NameMiddle, float RankWidth, float SealRight = 0.06f, Turn BillTurn = Turn.None, Turn SealTurn = Turn.None, float NameWidth = 0.8f, string FullWidthName = "Agrippa the Mighty", float SealBottom = 0.05f, float SealScale = 1f, float NameShift = 0f, Region? PortraitFrame = null)
+    {
+        #region Properties
+
+        public float Aspect => BillTurn == Turn.None ? Bill.W / Bill.H : Bill.H / Bill.W;
+
+        public float SealAspect => SealTurn == Turn.None ? Seal.W / Seal.H : Seal.H / Seal.W;
+
+        public Region Portrait => PortraitFrame ?? DefaultPortraitFrame;
+
+        #endregion
+    }
+
+    public sealed record MapBill(HuntTrainMark Mark, Vector2 Min, Vector2 Size);
+
+    #endregion
 }

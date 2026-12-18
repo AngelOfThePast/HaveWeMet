@@ -10,6 +10,8 @@ namespace HaveWeMet.Domain;
 
 public class TagService : CacheService<Tag>
 {
+    #region Fields
+
     private const string AllTagsLabel = "All tags";
     private const string BlacklistedMeName = "Has me blacklisted";
     private const string BlacklistedMeDescription = "This player has you on their blacklist.";
@@ -17,6 +19,10 @@ public class TagService : CacheService<Tag>
     private PlayerFilter PlayerTagFilter = new();
     private List<string> TagNames = [];
     private List<string> TagNamesWithBlank = [string.Empty];
+
+    #endregion
+
+    #region Constructors
 
     public TagService()
     {
@@ -26,6 +32,10 @@ public class TagService : CacheService<Tag>
         SeedStarterTags();
     }
 
+    #endregion
+
+    #region Methods
+
     public Tag? GetDefaultTag(TagType type, uint gameId) =>
         Cache.Values.FirstOrDefault(tag => tag.Type == type && tag.GameId == gameId);
 
@@ -33,11 +43,15 @@ public class TagService : CacheService<Tag>
     {
         var tag = GetDefaultTag(type, gameId);
         if (tag != null)
+        {
             return tag;
+        }
 
         tag = DefaultTagCatalog.Create(type, gameId);
         if (tag != null)
+        {
             AddTagToCacheAndRepository(tag);
+        }
 
         return tag;
     }
@@ -46,7 +60,9 @@ public class TagService : CacheService<Tag>
     {
         var original = DefaultTagCatalog.Create(tag.Type, tag.GameId);
         if (original == null)
+        {
             return;
+        }
 
         tag.Name = original.Name;
         tag.Description = original.Description;
@@ -72,7 +88,9 @@ public class TagService : CacheService<Tag>
                 .Concat(FieldOpEvents.TagsForRecordedEvents())
                 .Where(tag => GetDefaultTag(tag.Type, tag.GameId) == null);
             foreach (var tag in missingTags)
+            {
                 repository.CreateTag(tag);
+            }
 
             repository.LinkPlayersToJobTags();
             repository.LinkPlayersToDutyTags();
@@ -87,10 +105,14 @@ public class TagService : CacheService<Tag>
     {
         var config = ServiceContext.ConfigService.GetConfig();
         if (config.StarterTagsSeeded)
+        {
             return;
+        }
 
         if (GetTagByName(BlacklistedMeName) == null)
+        {
             AddTagToCacheAndRepository(BlacklistedMeTag());
+        }
 
         config.StarterTagsSeeded = true;
         ServiceContext.ConfigService.SaveConfig(config);
@@ -137,7 +159,9 @@ public class TagService : CacheService<Tag>
     {
         Plugin.PluginLog.Verbose($"Entering TagService.DeleteTag(): {tag.Name}");
         if (tag.IsDefault)
+        {
             return;
+        }
 
         PlayerTagService.DeletePlayerTagsByTagId(tag.Id);
         RemoveFromClearSettings(tag.Id);
@@ -147,7 +171,9 @@ public class TagService : CacheService<Tag>
     private void UpdateTagInCacheAndRepository(Tag tag)
     {
         if (Cache.TryGetValue(tag.Id, out var existingValue))
+        {
             Cache.TryUpdate(tag.Id, tag, existingValue);
+        }
 
         RepositoryContext.TagRepository.UpdateTag(tag);
         ServiceContext.PlayerDataService.RefreshAllPlayers();
@@ -215,4 +241,6 @@ public class TagService : CacheService<Tag>
             TotalFilters = totalCategories,
         };
     }
+
+    #endregion
 }

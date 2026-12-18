@@ -2,6 +2,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class EncounterTallyRow
 {
+    #region Properties
+
     public int player_id { get; set; }
 
     public long job_id { get; set; }
@@ -15,4 +17,6 @@ public class EncounterTallyRow
     public int seen { get; set; }
 
     public long last_seen { get; set; }
+
+    #endregion
 }

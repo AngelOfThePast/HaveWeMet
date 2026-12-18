@@ -10,7 +10,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class SocialListMemberRepository : BaseRepository
 {
+    #region Constructors
+
     public SocialListMemberRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public List<SocialListMember> GetSocialListMembers(int socialListId)
     {
@@ -48,4 +54,6 @@ public class SocialListMemberRepository : BaseRepository
         const string sql = "DELETE FROM social_list_members WHERE social_list_id = @id";
         Connection.Execute(sql, new { id = socialListId });
     }
+
+    #endregion
 }

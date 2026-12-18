@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261219120000)]
 public class M025_MoveClearedLookToDutyDefaults : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Execute.Sql("""
@@ -20,4 +22,6 @@ public class M025_MoveClearedLookToDutyDefaults : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

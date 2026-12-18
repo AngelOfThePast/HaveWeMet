@@ -7,6 +7,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class SocialListMappingProfile : Profile
 {
+    #region Constructors
+
     public SocialListMappingProfile()
     {
         CreateMap<SocialList, SocialListDTO>()
@@ -36,4 +38,6 @@ public class SocialListMappingProfile : Profile
             .ForMember(dest => dest.DefaultCategoryIds, opt => opt.Ignore())
             .ForMember(dest => dest.PageLastUpdated, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<Dictionary<ushort, long>>(src.page_last_updated)));
     }
+
+    #endregion
 }

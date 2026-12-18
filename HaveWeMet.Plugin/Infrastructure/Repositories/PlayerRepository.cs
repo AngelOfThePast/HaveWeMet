@@ -13,7 +13,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerRepository : BaseRepository
 {
+    #region Constructors
+
     public PlayerRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public IEnumerable<Player> GetAllPlayersWithRelations()
     {
@@ -50,7 +56,9 @@ public class PlayerRepository : BaseRepository
                 {
                     player.AssignedTags.Add(tagDict[dto.tag_id]);
                     if (dto.visibility != (int)TagVisibility.Inherit)
+                    {
                         player.TagVisibilities[dto.tag_id] = (TagVisibility)dto.visibility;
+                    }
                 }
             }
 
@@ -70,7 +78,9 @@ public class PlayerRepository : BaseRepository
                 {
                     player.GroupLinks.Add(new GroupAssignment(dto.category_id, new GroupSource((GroupSourceType)dto.source_type, dto.source_id)));
                     if (player.AssignedCategories.Any(assigned => assigned.Id == dto.category_id))
+                    {
                         continue;
+                    }
 
                     var category = categoryDict[dto.category_id];
                     if (categoryConfigDict.TryGetValue(category.Id, out var config))
@@ -358,4 +368,6 @@ public class PlayerRepository : BaseRepository
             return new Tuple<int, string>(0, errorMsg);
         }
     }
+
+    #endregion
 }

@@ -11,6 +11,8 @@ namespace HaveWeMet.Domain;
 
 public static class DutyCategories
 {
+    #region Fields
+
     private const uint KeyboundBrawlerId = 1359;
     private const uint DungeonsType = 2;
     private const uint GuildhestsType = 3;
@@ -38,13 +40,11 @@ public static class DutyCategories
     private const string UnrealTag = "(Unreal)";
     private const string SavageTag = "(Savage)";
     private const string ChaoticTag = "(Chaotic)";
-
     private static readonly HashSet<string> FieldOperationRaidNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "Delubrum Reginae",
         "Delubrum Reginae (Savage)",
     };
-
     private static readonly Dictionary<DutyCategory, string> Names = new()
     {
         [DutyCategory.Dungeon] = "Dungeon",
@@ -73,7 +73,15 @@ public static class DutyCategories
         [DutyCategory.Interaction] = "Interactions",
     };
 
+    #endregion
+
+    #region Properties
+
     public static IReadOnlyList<DutyCategory> All { get; } = OtherLast(Enum.GetValues<DutyCategory>(), category => category).ToList();
+
+    #endregion
+
+    #region Methods
 
     public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> categoryOf) =>
         items.OrderBy(item => categoryOf(item) == DutyCategory.Other).ThenBy(categoryOf);
@@ -166,11 +174,15 @@ public static class DutyCategories
     public static DutyCategory Of(uint territoryId)
     {
         if (DefaultTagCatalog.ContentFinderCondition(territoryId) is not { } condition)
+        {
             return DutyCategory.Other;
+        }
 
         var name = condition.Name.ExtractText();
         if (FieldOperationRaidNames.Contains(name))
+        {
             return DutyCategory.FieldOperationRaid;
+        }
 
         return condition.ContentType.RowId switch
         {
@@ -195,7 +207,9 @@ public static class DutyCategories
     private static DutyCategory TrialCategory(string name, bool isHighEnd)
     {
         if (HasTag(name, UnrealTag))
+        {
             return DutyCategory.UnrealTrial;
+        }
 
         return isHighEnd || HasTag(name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
     }
@@ -204,7 +218,9 @@ public static class DutyCategories
     {
         var isAlliance = condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount;
         if (isAlliance)
+        {
             return condition.HighEndDuty || HasTag(name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
+        }
 
         return condition.HighEndDuty || HasTag(name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
     }
@@ -218,4 +234,6 @@ public static class DutyCategories
         };
 
     private static bool HasTag(string name, string tag) => name.Contains(tag, StringComparison.OrdinalIgnoreCase);
+
+    #endregion
 }

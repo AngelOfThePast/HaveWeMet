@@ -8,7 +8,13 @@ namespace HaveWeMet.Windows.Components;
 
 public static class ClearedMark
 {
+    #region Fields
+
     private const float IconShare = 0.7f;
+
+    #endregion
+
+    #region Methods
 
     public static float WidthInPillRow(uint territoryId) =>
         TagIcon.Has(Look(territoryId).DutyIcon.Type) ? ImGui.GetStyle().ItemSpacing.X + ListIconStrip.Width(1, DefaultTagLabel.RowHeight * IconShare) : 0f;
@@ -22,7 +28,9 @@ public static class ClearedMark
     {
         var look = Look(territoryId);
         if (!TagIcon.Has(look.DutyIcon.Type))
+        {
             return;
+        }
 
         ImGui.SameLine();
         var rowHeight = DefaultTagLabel.RowHeight;
@@ -34,4 +42,6 @@ public static class ClearedMark
         var settings = DutySettings.ClearsFor(territoryId);
         return settings.Use ? settings : ClearSettings.BuiltIn;
     }
+
+    #endregion
 }

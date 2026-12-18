@@ -7,16 +7,16 @@ using Dalamud.Game.Command;
 
 public static class CommandHandler
 {
+    #region Fields
+
     private static readonly string[] PlayerWindowCommands = ["/havewemet", "/hwm"];
     private const string CurrentPartyArgument = "pty";
-
-    public delegate void PlayerWindowToggledDelegate();
-
-    public delegate void CurrentPartyRequestedDelegate();
-
     public static event PlayerWindowToggledDelegate? OnPlayerWindowToggled;
-
     public static event CurrentPartyRequestedDelegate? OnCurrentPartyRequested;
+
+    #endregion
+
+    #region Methods
 
     public static void Start()
     {
@@ -35,14 +35,30 @@ public static class CommandHandler
     {
         var isCurrentPartyRequest = arguments.Trim().Equals(CurrentPartyArgument, StringComparison.OrdinalIgnoreCase);
         if (isCurrentPartyRequest)
+        {
             OnCurrentPartyRequested?.Invoke();
+        }
         else
+        {
             OnPlayerWindowToggled?.Invoke();
+        }
     }
 
     public static void Dispose()
     {
         foreach (var command in PlayerWindowCommands)
+        {
             Plugin.CommandManager.RemoveHandler(command);
+        }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public delegate void PlayerWindowToggledDelegate();
+
+    public delegate void CurrentPartyRequestedDelegate();
+
+    #endregion
 }

@@ -6,8 +6,14 @@ namespace HaveWeMet.Infrastructure;
 
 public static class LegacyDataImporter
 {
+    #region Fields
+
     private const string LegacyPluginName = "PlayerTrack";
     private const string DatabaseFileName = "data.db";
+
+    #endregion
+
+    #region Methods
 
     public static void ImportIfNeeded(IDalamudPluginInterface pluginInterface)
     {
@@ -16,15 +22,21 @@ public static class LegacyDataImporter
             var currentDirectory = pluginInterface.GetPluginConfigDirectory();
             var currentDatabase = Path.Combine(currentDirectory, DatabaseFileName);
             if (File.Exists(currentDatabase))
+            {
                 return;
+            }
 
             var configsRoot = Directory.GetParent(currentDirectory)?.FullName;
             if (configsRoot == null)
+            {
                 return;
+            }
 
             var legacyDatabase = Path.Combine(configsRoot, LegacyPluginName, DatabaseFileName);
             if (!File.Exists(legacyDatabase))
+            {
                 return;
+            }
 
             Directory.CreateDirectory(currentDirectory);
             File.Copy(legacyDatabase, currentDatabase);
@@ -35,4 +47,6 @@ public static class LegacyDataImporter
             Plugin.PluginLog.Error(exception, "Failed to import data from the PlayerTrack folder.");
         }
     }
+
+    #endregion
 }

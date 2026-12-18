@@ -13,10 +13,11 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class SettingsComponent : IDisposable
 {
+    #region Fields
+
     private const string IconsTabLabel = "Icons";
     private const string TagsTabLabel = "Tags";
     private const string GroupsTabLabel = "Groups";
-
     private static readonly ConfigMenuOption[] MenuOptions =
     [
         ConfigMenuOption.WhatCountsAsMeeting,
@@ -27,9 +28,7 @@ public class SettingsComponent : IDisposable
         ConfigMenuOption.ContextMenu,
         ConfigMenuOption.Data,
     ];
-
     private readonly PillTabs IdentifierTabs = new("PlayerIdentifierTabs");
-
     private readonly PluginConfig Config = ServiceContext.ConfigService.GetConfig();
     private readonly WindowComponent WindowComponent = new();
     private readonly ContextMenuComponent ContextMenuComponent = new();
@@ -42,6 +41,19 @@ public class SettingsComponent : IDisposable
     private readonly BackupComponent BackupComponent = new();
     private readonly DataComponent DataComponent = new();
     private bool IsLanguageChanged = true;
+    public event WindowConfigChangedDelegate? OnWindowConfigChanged;
+    public event PlayerConfigChangedDelegate? OnPlayerConfigChanged;
+    public event ContextMenuUpdatedDelegate? OnContextMenuUpdated;
+
+    #endregion
+
+    #region Properties
+
+    private ConfigMenuOption SelectedOption => Enum.IsDefined(Config.SelectedConfigOption) ? MapLegacyOption(Config.SelectedConfigOption) : ConfigMenuOption.Window;
+
+    #endregion
+
+    #region Constructors
 
     public SettingsComponent()
     {
@@ -60,13 +72,9 @@ public class SettingsComponent : IDisposable
         Plugin.PluginInterface.LanguageChanged += OnLanguageChanged;
     }
 
-    public delegate void WindowConfigChangedDelegate();
-    public delegate void PlayerConfigChangedDelegate();
-    public delegate void ContextMenuUpdatedDelegate();
+    #endregion
 
-    public event WindowConfigChangedDelegate? OnWindowConfigChanged;
-    public event PlayerConfigChangedDelegate? OnPlayerConfigChanged;
-    public event ContextMenuUpdatedDelegate? OnContextMenuUpdated;
+    #region Methods
 
     public void ShowBatchDelete(DataActionType action)
     {
@@ -84,12 +92,16 @@ public class SettingsComponent : IDisposable
     {
         using var child = ImRaii.Child("###Settings_Navigation", new Vector2(PlayerListLayout.PanelWidth, 0), true, ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
+        {
             return;
+        }
 
         foreach (var option in MenuOptions)
         {
             if (ImGui.Selectable(Utils.GetLoc(option.ToString()), SelectedOption == option))
+            {
                 Select(option);
+            }
 
             Gw.TooltipFor(ImGui.IsItemHovered(), SettingHelp.ForPage(option));
         }
@@ -101,7 +113,9 @@ public class SettingsComponent : IDisposable
 
         using var child = ImRaii.Child("###Settings_Page", new Vector2(-1, 0), false);
         if (!child.Success)
+        {
             return;
+        }
 
         switch (SelectedOption)
         {
@@ -146,7 +160,9 @@ public class SettingsComponent : IDisposable
     private void RefreshSizesAfterLanguageChange()
     {
         if (!IsLanguageChanged)
+        {
             return;
+        }
 
         IsLanguageChanged = false;
         BackupComponent.CalcSize();
@@ -169,5 +185,15 @@ public class SettingsComponent : IDisposable
         _ => option,
     };
 
-    private ConfigMenuOption SelectedOption => Enum.IsDefined(Config.SelectedConfigOption) ? MapLegacyOption(Config.SelectedConfigOption) : ConfigMenuOption.Window;
+    #endregion
+
+    #region Nested Classes
+
+    public delegate void WindowConfigChangedDelegate();
+
+    public delegate void PlayerConfigChangedDelegate();
+
+    public delegate void ContextMenuUpdatedDelegate();
+
+    #endregion
 }

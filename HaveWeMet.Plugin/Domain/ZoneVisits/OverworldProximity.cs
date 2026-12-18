@@ -8,13 +8,21 @@ namespace HaveWeMet.Domain;
 
 public static class OverworldProximity
 {
+    #region Fields
+
     public static readonly string[] Labels = ["5y", "10y", "20y"];
     private static readonly float[] Yalms = [5f, 10f, 20f];
+
+    #endregion
+
+    #region Methods
 
     public static List<PlayerData> Near(List<PlayerData> players, VisitFrame? visit)
     {
         if (visit == null)
+        {
             return players;
+        }
 
         var range = RangeOf(ServiceContext.ConfigService.GetConfig().OverworldProximity);
         var you = new Vector2(visit.YourPosition.X, visit.YourPosition.Z);
@@ -22,4 +30,6 @@ public static class OverworldProximity
     }
 
     private static float RangeOf(int index) => Yalms[Math.Clamp(index, 0, Yalms.Length - 1)];
+
+    #endregion
 }

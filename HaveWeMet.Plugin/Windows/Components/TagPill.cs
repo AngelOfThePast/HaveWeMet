@@ -4,6 +4,8 @@ namespace HaveWeMet.Windows.Components;
 
 public static class TagPill
 {
+    #region Methods
+
     public static TagIconChoice Icon(Tag tag) => new(tag.IconType, tag.IconId);
 
     public static float Width(Tag tag, PillSize pillSize = PillSize.Normal, string? label = null) =>
@@ -22,4 +24,6 @@ public static class TagPill
 
     public static bool DrawClickable(string id, Tag tag, string? label = null) =>
         Pill.DrawClickable(id, label ?? tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag));
+
+    #endregion
 }

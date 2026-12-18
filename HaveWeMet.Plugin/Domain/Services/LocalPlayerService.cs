@@ -10,6 +10,8 @@ namespace HaveWeMet.Domain;
 
 public class LocalPlayerService
 {
+    #region Methods
+
     public static void AddOrUpdateLocalPlayer(LocalPlayerData? localPlayer)
     {
         Plugin.PluginLog.Verbose($"AddOrUpdateLocalPlayer: {localPlayer?.ContentId}");
@@ -48,14 +50,18 @@ public class LocalPlayerService
     public static void EnsureYourCharacterPlayers()
     {
         foreach (var character in GetLocalPlayers())
+        {
             EnsureCharacterPlayer(character.ContentId, character.Name, character.WorldId);
+        }
     }
 
     private static void EnsureCharacterPlayer(ulong contentId, string name, uint worldId)
     {
         ServiceContext.PlayerCacheService.MarkAsYourCharacter(contentId);
         if (ServiceContext.PlayerDataService.GetPlayer(contentId) == null)
+        {
             PlayerProcessService.CreateNewPlayer(name, worldId, contentId, false);
+        }
     }
 
     public static void DeleteYourCharacter(Player character)
@@ -73,13 +79,17 @@ public class LocalPlayerService
             .Where(id => id != currentEncounterId)
             .ToList();
         if (encounterIds.Count > 0)
+        {
             PlayerEncounterService.DeleteEncountersForEveryone(encounterIds);
+        }
     }
 
     private static void DeleteLocalPlayerRecord(ulong contentId)
     {
         if (GetLocalPlayer(contentId) is { } localPlayer)
+        {
             RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(localPlayer.Id);
+        }
     }
 
     public static string CharacterDisplayName(ulong contentId)
@@ -87,7 +97,9 @@ public class LocalPlayerService
         var characters = GetLocalPlayers();
         var character = characters.FirstOrDefault(localPlayer => localPlayer.ContentId == contentId);
         if (character == null)
+        {
             return string.Empty;
+        }
 
         var sharesName = characters.Any(other => other.ContentId != contentId && other.Name == character.Name);
         return sharesName ? $"{character.Name} ({Sheets.GetWorldNameById(character.WorldId)})" : character.Name;
@@ -134,4 +146,6 @@ public class LocalPlayerService
         RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(localPlayer.Id);
         SocialListService.DeleteSocialLists(localPlayer.ContentId);
     }
+
+    #endregion
 }

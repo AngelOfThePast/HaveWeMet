@@ -7,6 +7,8 @@ namespace HaveWeMet.Domain;
 
 public static class FieldOpRaids
 {
+    #region Fields
+
     public const byte RaidEventType = 4;
     public const uint BaldesionArsenalId = 0;
     public const uint CastrumLacusLitoreId = 16;
@@ -20,12 +22,17 @@ public static class FieldOpRaids
     private const uint DawonNameId = 9452;
     private const uint ProtoOzmaNameId = 7981;
     private const string BaldesionArsenalName = "The Baldesion Arsenal";
-
-    public readonly record struct Raid(uint Id, string Name);
-
     private static List<Raid>? LoadedRaids;
 
+    #endregion
+
+    #region Properties
+
     public static IReadOnlyList<Raid> All => LoadedRaids ??= LoadRaids();
+
+    #endregion
+
+    #region Methods
 
     public static bool IsForkedTower(uint raidId) => raidId is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
 
@@ -55,4 +62,12 @@ public static class FieldOpRaids
             .Select(dynamicEvent => new Raid(dynamicEvent.RowId, dynamicEvent.Name.ExtractText()))
             .Prepend(new Raid(BaldesionArsenalId, BaldesionArsenalName))
             .ToList();
+
+    #endregion
+
+    #region Nested Classes
+
+    public readonly record struct Raid(uint Id, string Name);
+
+    #endregion
 }

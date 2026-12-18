@@ -12,7 +12,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerTagRepository : BaseRepository
 {
+    #region Constructors
+
     public PlayerTagRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public bool DeletePlayerTag(int tagId)
     {
@@ -119,4 +125,6 @@ public class PlayerTagRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
 }

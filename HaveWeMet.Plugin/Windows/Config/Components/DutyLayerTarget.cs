@@ -20,16 +20,26 @@ internal readonly record struct DutyLayerTarget(
     Action Restore,
     bool IsRoot = false)
 {
+    #region Fields
+
     private const string RestoreLabel = "Restore Default Settings";
+
+    #endregion
+
+    #region Methods
 
     public IDisposable? BeginChoice(string key, bool isInheriting, Func<DutySettingsLayer, object?> field, Action<DutySettingsLayer> reset, Action save)
     {
         if (IsRoot)
+        {
             return null;
+        }
 
         var choice = InheritChoice.Begin(key, isInheriting, SourceLabel(field), out var resetClicked);
         if (resetClicked)
+        {
             Change(reset, save);
+        }
 
         return choice;
     }
@@ -42,13 +52,17 @@ internal readonly record struct DutyLayerTarget(
         using var row = Helper.BeginSettingRow(label, $"###{key}_Row");
         using var choice = BeginChoice(key, own == null, layer => field(layer), layer => setField(layer, null), save);
         if (Helper.Toggle($"##{key}_Toggle", ref value))
+        {
             Change(layer => setField(layer, value), save);
+        }
     }
 
     public void DrawRestore(Action save)
     {
         if (!GlassControls.Button($"{RestoreLabel}###{Key}_Restore"))
+        {
             return;
+        }
 
         Restore();
         save();
@@ -62,4 +76,6 @@ internal readonly record struct DutyLayerTarget(
 
     private string SourceLabel(Func<DutySettingsLayer, object?> field) =>
         InheritChoice.SourceLabel(ParentLayer != null && field(ParentLayer) != null ? ParentName : null);
+
+    #endregion
 }

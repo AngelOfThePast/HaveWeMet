@@ -11,6 +11,8 @@ namespace HaveWeMet.Domain;
 
 public static class DefaultTagCatalog
 {
+    #region Fields
+
     private const uint JobIconBase = 62100;
     private const byte TankRole = 1;
     private const byte HealerRole = 4;
@@ -43,12 +45,10 @@ public static class DefaultTagCatalog
     private const string NotoriousMonsterName = "Notorious monster";
     private const string CrucibleName = "Crucible of the Unbroken";
     private const string CalloutDescription = "This person calls people out on mechanics, whether justified or not.";
-
     private static readonly Dictionary<uint, string> DutyTypeNames = new()
     {
         [CrucibleContentType] = CrucibleName,
     };
-
     private static readonly Dictionary<uint, uint> DutyTypeUiColors = new()
     {
         [GoldSaucerContentType] = 40,
@@ -58,7 +58,6 @@ public static class DefaultTagCatalog
         [RaidsContentType] = 752,
         [DeepDungeonsContentType] = 543,
     };
-
     private static readonly Vector4 HighEndDutyColor = new(0.65f, 0.35f, 0.85f, 1f);
     private static readonly Vector4 DutyColor = new(0.3f, 0.6f, 0.7f, 1f);
     private static readonly Vector4 SoupColor = new(0.9f, 0.5f, 0.15f, 1f);
@@ -86,6 +85,10 @@ public static class DefaultTagCatalog
     private const uint CosmicExplorationIcon = 61852;
     private const uint CosmicExplorationUiColor = 1;
     private static readonly HashSet<uint> AreaUses = [TownUse, FieldUse, HousingWardUse, FirmamentUse, GoldSaucerUse, CosmicExplorationUse];
+
+    #endregion
+
+    #region Methods
 
     public static IEnumerable<Tag> Jobs() =>
         Sheets.ClassJobs.Keys.Select(Job).OfType<Tag>();
@@ -147,10 +150,14 @@ public static class DefaultTagCatalog
     public static Tag? CriticalEngagement(uint dynamicEventId)
     {
         if (dynamicEventId == FieldOpRaids.BaldesionArsenalId)
+        {
             return FieldOpEventTag(TagType.CriticalEngagement, dynamicEventId, FieldOpRaids.Name(dynamicEventId), FieldOpRaidName, DutyTypeIcon(EurekaContentType));
+        }
 
         if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.DynamicEvent>().GetRowOrDefault(dynamicEventId) is not { } engagement)
+        {
             return null;
+        }
 
         var isRaid = engagement.EventType.RowId == FieldOpRaids.RaidEventType;
         var iconId = isRaid && FieldOpRaids.IsForkedTower(dynamicEventId) ? DutyTypeIcon(OccultCrescentContentType) : engagement.EventType.ValueNullable?.IconObjective0 ?? 0;
@@ -160,7 +167,9 @@ public static class DefaultTagCatalog
     public static Tag? PhantomJob(uint phantomJobId)
     {
         if (PhantomJobs.Get(phantomJobId) is not { } job)
+        {
             return null;
+        }
 
         return new Tag
         {
@@ -179,7 +188,9 @@ public static class DefaultTagCatalog
     {
         var tag = FieldOpEventTag(TagType.NotoriousMonster, fateId, NotoriousMonsters.Name(fateId), NotoriousMonsterName, DutyTypeIcon(EurekaContentType));
         if (tag != null)
+        {
             tag.Description = string.Format(DutyDescriptionFormat, NotoriousMonsterName, NotoriousMonsters.FateName(fateId));
+        }
 
         return tag;
     }
@@ -187,7 +198,9 @@ public static class DefaultTagCatalog
     private static Tag? FieldOpEventTag(TagType type, uint gameId, string? name, string typeName, uint iconId)
     {
         if (string.IsNullOrWhiteSpace(name))
+        {
             return null;
+        }
 
         return new Tag
         {
@@ -261,7 +274,9 @@ public static class DefaultTagCatalog
     public static Tag? Job(uint jobId)
     {
         if (jobId == 0 || !Sheets.ClassJobs.TryGetValue(jobId, out var job) || string.IsNullOrWhiteSpace(job.Code))
+        {
             return null;
+        }
 
         var fullName = TitleCase(job.Name);
         return new Tag
@@ -280,20 +295,28 @@ public static class DefaultTagCatalog
     public static Tag? Area(uint territoryId)
     {
         if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(territoryId) is not { } territory || !AreaUses.Contains(territory.TerritoryIntendedUse.RowId))
+        {
             return null;
+        }
 
         var name = territory.PlaceName.ValueNullable?.Name.ExtractText() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name))
+        {
             return null;
+        }
 
         var regionId = territory.PlaceNameRegion.RowId;
         var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
         var description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name);
         if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse || territoryId == KeyboundSquareId)
+        {
             return IconArea(territoryId, name, description, DutyTypeIcon(GoldSaucerContentType), DutyTypeUiColors[GoldSaucerContentType]);
+        }
 
         if (territory.TerritoryIntendedUse.RowId == CosmicExplorationUse)
+        {
             return IconArea(territoryId, name, description, CosmicExplorationIcon, CosmicExplorationUiColor);
+        }
 
         var areaEmblem = RegionEmblems.OfArea(territoryId);
         var emblem = areaEmblem ?? RegionEmblems.Of(regionId);
@@ -325,7 +348,9 @@ public static class DefaultTagCatalog
     public static Tag? Duty(uint territoryId)
     {
         if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.InContent())
+        {
             return null;
+        }
 
         var name = CapitalizeFirst(location.ContentName);
         var iconId = DutyIcon(location.ContentId);
@@ -391,4 +416,6 @@ public static class DefaultTagCatalog
 
     public static string CapitalizeFirst(string text) =>
         string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text[1..];
+
+    #endregion
 }
