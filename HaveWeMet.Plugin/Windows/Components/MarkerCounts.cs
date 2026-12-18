@@ -11,11 +11,15 @@ public readonly record struct MarkerCount(uint MarkerId, int? Count, uint JobId 
 
 public static class MarkerCounts
 {
+    #region Fields
+
     private const float CountGap = 6f;
     private const float ItemGap = 14f;
     private const int MarkersPerRow = 3;
 
-    private readonly record struct MarkerItem(MarkerCount Marker, string Count, float PillWidth, float Width);
+    #endregion
+
+    #region Methods
 
     public static float DrawRightAligned(string heading, IReadOnlyList<MarkerCount> counts)
     {
@@ -61,4 +65,12 @@ public static class MarkerCounts
     }
 
     private static float Scaled(float value) => value * ImGuiHelpers.GlobalScale;
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct MarkerItem(MarkerCount Marker, string Count, float PillWidth, float Width);
+
+    #endregion
 }

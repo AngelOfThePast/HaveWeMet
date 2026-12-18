@@ -11,26 +11,20 @@ namespace HaveWeMet.Infrastructure;
 
 public class FateRepository : BaseRepository
 {
-    private sealed class MarkRow
-    {
-        public long EncounterId { get; init; }
-        public long FateId { get; init; }
-        public long TerritoryId { get; init; }
-        public long WorldId { get; init; }
-        public double X { get; init; }
-        public double Z { get; init; }
-        public long Started { get; init; }
-        public long Ended { get; init; }
-        public long Beaten { get; init; }
-        public string PlayerIds { get; init; } = string.Empty;
-
-        public FateMark ToMark() => new((uint)FateId, (uint)TerritoryId, (uint)WorldId, (float)X, (float)Z, Started, Ended, Beaten != 0, IdListFormat.Parse(PlayerIds));
-    }
+    #region Fields
 
     private const string SelectMarks = @"SELECT encounter_id AS EncounterId, fate_id AS FateId, territory_type_id AS TerritoryId, world_id AS WorldId, x AS X, z AS Z, started AS Started, ended AS Ended, beaten AS Beaten, player_ids AS PlayerIds
                                          FROM fate_marks";
 
+    #endregion
+
+    #region Constructors
+
     public FateRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public int? FindFarm(ulong yourContentId, long endedSince)
     {
@@ -48,7 +42,9 @@ public class FateRepository : BaseRepository
         {
             var encounterId = farmId ?? CreateFarm(fate, transaction);
             if (farmId != null)
+            {
                 ContinueFarm(encounterId, fate, transaction);
+            }
 
             SaveParticipants(encounterId, fate, transaction);
             InsertMark(encounterId, fate.Mark, transaction);
@@ -152,4 +148,43 @@ public class FateRepository : BaseRepository
             player_ids = IdListFormat.Join(mark.PlayerIds),
         }, transaction);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class MarkRow
+    {
+        #region Properties
+
+        public long EncounterId { get; init; }
+
+        public long FateId { get; init; }
+
+        public long TerritoryId { get; init; }
+
+        public long WorldId { get; init; }
+
+        public double X { get; init; }
+
+        public double Z { get; init; }
+
+        public long Started { get; init; }
+
+        public long Ended { get; init; }
+
+        public long Beaten { get; init; }
+
+        public string PlayerIds { get; init; } = string.Empty;
+
+        #endregion
+
+        #region Methods
+
+        public FateMark ToMark() => new((uint)FateId, (uint)TerritoryId, (uint)WorldId, (float)X, (float)Z, Started, Ended, Beaten != 0, IdListFormat.Parse(PlayerIds));
+
+        #endregion
+    }
+
+    #endregion
 }

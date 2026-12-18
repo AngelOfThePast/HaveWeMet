@@ -6,8 +6,9 @@ namespace HaveWeMet.Domain;
 
 public static class NotoriousMonsters
 {
-    private const string NameSeparator = " & ";
+    #region Fields
 
+    private const string NameSeparator = " & ";
     private static readonly Dictionary<uint, uint[]> NameIdsByFate = new()
     {
         [1328] = [7166], [1329] = [7143], [1331] = [7150], [1332] = [7169], [1333] = [7170],
@@ -26,6 +27,10 @@ public static class NotoriousMonsters
         [1423] = [8061], [1424] = [8060],
     };
 
+    #endregion
+
+    #region Methods
+
     public static uint[]? NameIds(uint fateId) => NameIdsByFate.GetValueOrDefault(fateId);
 
     public static string? Name(uint fateId) =>
@@ -39,4 +44,6 @@ public static class NotoriousMonsters
 
     private static string MonsterName(uint nameId) =>
         DefaultTagCatalog.CapitalizeFirst(Plugin.DataManager.GetExcelSheet<BNpcName>().GetRow(nameId).Singular.ExtractText());
+
+    #endregion
 }

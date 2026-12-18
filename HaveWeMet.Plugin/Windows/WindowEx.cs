@@ -9,16 +9,16 @@ namespace HaveWeMet.Windows;
 /// <inheritdoc />
 public abstract class WindowEx : Window
 {
+    #region Fields
+
     /// <summary>
     /// Plugin Configuration.
     /// </summary>
     protected readonly IPluginConfig Config;
-
     /// <summary>
     /// Default window flags.
     /// </summary>
     protected readonly ImGuiWindowFlags DefaultFlags;
-
     private const float IndentSpacing = 21f;
     private const float ChildBorderSize = 1;
     private const int GlassStyleVarCount = 2;
@@ -31,8 +31,11 @@ public abstract class WindowEx : Window
     private readonly Vector2 ItemInnerSpacing = new(4, 4);
     private readonly Vector2 ItemSpacing = new(8, 4);
     private readonly Vector2 WindowPadding = new(8, 8);
-
     private ImRaii.StyleDisposable Style = null!;
+
+    #endregion
+
+    #region Constructors
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WindowEx" /> class.
@@ -47,6 +50,10 @@ public abstract class WindowEx : Window
         DefaultFlags = flags | ImGuiWindowFlags.NoBackground;
         RespectCloseHotkey = false;
     }
+
+    #endregion
+
+    #region Methods
 
     /// <summary>
     /// Function to invoke on pre-enable.
@@ -122,11 +129,17 @@ public abstract class WindowEx : Window
     {
         var flags = DefaultFlags;
         if (Config.IsWindowSizeLocked)
+        {
             flags |= ImGuiWindowFlags.NoResize;
+        }
 
         if (Config.IsWindowPositionLocked)
+        {
             flags |= ImGuiWindowFlags.NoMove;
+        }
 
         Flags = flags;
     }
+
+    #endregion
 }

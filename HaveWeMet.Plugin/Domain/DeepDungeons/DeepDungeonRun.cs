@@ -14,6 +14,8 @@ public enum RunStatus
 
 public static class DeepDungeonRun
 {
+    #region Methods
+
     public static bool IsDeepDungeonRun(this Encounter encounter) => DeepDungeonSets.IsSet(encounter.TerritoryTypeId);
 
     public static int? FloorReached(Encounter encounter) => encounter.IsDeepDungeonRun() ? encounter.MiscInt1 : null;
@@ -37,7 +39,9 @@ public static class DeepDungeonRun
         RepositoryContext.EncounterEventRepository.DeleteEvent(floorSetId);
         var hasFloorSetsLeft = FloorSetCount(encounterId) > 0;
         if (!hasFloorSetsLeft)
+        {
             PlayerEncounterService.DeleteEncounterForEveryone(encounterId);
+        }
 
         return hasFloorSetsLeft;
     }
@@ -58,4 +62,6 @@ public static class DeepDungeonRun
             .Select(floorSet => floorSet.Ended == 0 ? floorSet.Started : floorSet.Ended)
             .DefaultIfEmpty()
             .Max();
+
+    #endregion
 }

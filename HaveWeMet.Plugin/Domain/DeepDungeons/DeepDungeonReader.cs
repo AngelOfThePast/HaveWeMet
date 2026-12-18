@@ -12,22 +12,32 @@ public sealed record DeepDungeonFrame(DeepDungeonSet Set, ulong YourContentId, s
 
 public static unsafe class DeepDungeonReader
 {
+    #region Fields
+
     private const char EntrySeparator = ',';
     private const char ValueSeparator = ':';
     private const byte NotLoadedFloor = 0;
     private const uint NoEntity = 0;
     private const uint InvalidEntity = 0xE0000000;
 
+    #endregion
+
+    #region Methods
+
     public static DeepDungeonFrame? Read(ulong yourContentId, uint yourJobId)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         if (yourContentId == 0 || DeepDungeonSets.Of(territoryId) is not { } set)
+        {
             return null;
+        }
 
         var framework = EventFramework.Instance();
         var director = framework == null ? null : framework->GetInstanceContentDeepDungeon();
         if (director == null || director->Floor == NotLoadedFloor)
+        {
             return null;
+        }
 
         var lineup = ReadLineup(yourContentId, yourJobId);
         var partySize = CountPartySlots(director->Party);
@@ -53,7 +63,9 @@ public static unsafe class DeepDungeonReader
         foreach (var member in party)
         {
             if (member.EntityId is not (NoEntity or InvalidEntity))
+            {
                 count++;
+            }
         }
 
         return count;
@@ -63,7 +75,9 @@ public static unsafe class DeepDungeonReader
     {
         var poms = new List<(byte, byte)>();
         foreach (var item in items)
+        {
             poms.Add((item.ItemId, item.Count));
+        }
 
         return DeepDungeonPoms.Format(poms);
     }
@@ -76,4 +90,6 @@ public static unsafe class DeepDungeonReader
 
     private static string Join(Dictionary<ulong, uint> lineup) =>
         string.Join(EntrySeparator, lineup.OrderBy(member => member.Key).Select(member => $"{member.Key}{ValueSeparator}{member.Value}"));
+
+    #endregion
 }

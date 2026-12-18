@@ -8,6 +8,8 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public static class Meetings
 {
+    #region Methods
+
     public static IEnumerable<PlayerEncounterView> Of(IEnumerable<PlayerEncounterView> encounters) =>
         encounters.GroupBy(encounter => encounter.MeetingId).Select(AsOneMeeting);
 
@@ -16,7 +18,9 @@ public static class Meetings
         var newestFirst = runs.OrderByDescending(run => run.CreatedAt).ToList();
         var latest = newestFirst[0];
         if (newestFirst.Count == 1 || FarmParties.Find(latest.EncounterId) is not { } farm)
+        {
             return latest;
+        }
 
         return new PlayerEncounterView
         {
@@ -45,4 +49,6 @@ public static class Meetings
         var joinedIds = runs.Select(run => run.EncounterId).ToHashSet();
         return farm.Runs.Where(run => joinedIds.Contains(run.EncounterId)).Sum(run => run.Ended - run.Created).ToDuration();
     }
+
+    #endregion
 }

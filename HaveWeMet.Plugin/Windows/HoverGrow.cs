@@ -10,22 +10,27 @@ namespace HaveWeMet.Windows;
 
 public static class HoverGrow
 {
-    public const float ToggleWidth = 44f;
+    #region Fields
 
+    public const float ToggleWidth = 44f;
     private const float GrowPixels = 6f;
     private const float MinLift = 1.008f;
     private const float MaxLift = 1.05f;
     private const float NoTurnDegrees = 0.01f;
     private const double SettleSeconds = 0.6;
-
     private static readonly Dictionary<uint, Activity> Activities = [];
-
     private static bool IsOpen;
+
+    #endregion
+
+    #region Methods
 
     public static Scope Begin(string id, float widthPixels)
     {
         if (IsOpen)
+        {
             return default;
+        }
 
         var key = ImGui.GetID(id);
         IsOpen = true;
@@ -59,7 +64,9 @@ public static class HoverGrow
         var max = ImGui.GetItemRectMax();
         var lastHovered = Activities.TryGetValue(key, out var previous) ? previous.LastHovered : double.MinValue;
         if (ImGui.IsMouseHoveringRect(min, max))
+        {
             lastHovered = ImGui.GetTime();
+        }
 
         Activities[key] = new Activity(min, max, lastHovered);
     }
@@ -70,22 +77,38 @@ public static class HoverGrow
         return Math.Clamp(1f + (GrowPixels * ImGuiHelpers.GlobalScale / width), MinLift, MaxLift);
     }
 
+    #endregion
+
+    #region Nested Classes
+
     private readonly record struct Activity(Vector2 Min, Vector2 Max, double LastHovered);
 
     public readonly struct Scope(uint key, bool isTilting) : IDisposable
     {
+        #region Methods
+
         public void Dispose()
         {
             if (key == 0)
+            {
                 return;
+            }
 
             if (isTilting)
+            {
                 Gw.EndTilt();
+            }
             else
+            {
                 ImGui.EndGroup();
+            }
 
             Record(key);
             IsOpen = false;
         }
+
+        #endregion
     }
+
+    #endregion
 }

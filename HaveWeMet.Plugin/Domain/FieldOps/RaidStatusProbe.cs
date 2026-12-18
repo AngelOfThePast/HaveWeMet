@@ -8,14 +8,22 @@ namespace HaveWeMet.Domain;
 
 public static class RaidStatusProbe
 {
+    #region Fields
+
     private const long IntervalMilliseconds = 30000;
     private const string LogFileName = "raid-status-probe.log";
     private static long LastLogged;
 
+    #endregion
+
+    #region Methods
+
     public static void Log(List<PlayerData> players, uint[] yourStatusIds, long now)
     {
         if (now - LastLogged < IntervalMilliseconds)
+        {
             return;
+        }
 
         LastLogged = now;
         var counts = players
@@ -27,4 +35,6 @@ public static class RaidStatusProbe
         var line = $"{DateTime.Now:HH:mm:ss.fff} territory {Plugin.ClientStateHandler.TerritoryType} | You: {string.Join(",", yourStatusIds)} | {players.Count} players ({outOfSight} party out of sight): {string.Join(", ", counts)}";
         File.AppendAllText(Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), LogFileName), line + Environment.NewLine);
     }
+
+    #endregion
 }

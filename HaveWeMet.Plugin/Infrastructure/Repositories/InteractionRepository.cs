@@ -12,30 +12,21 @@ namespace HaveWeMet.Infrastructure;
 
 public class InteractionRepository : BaseRepository
 {
+    #region Fields
+
     private const string SelectInteractions = @"SELECT i.id AS Id, i.created AS Created, i.encounter_id AS EncounterId, i.player_id AS PlayerId, i.kind AS Kind, i.emote_id AS EmoteId,
                                                        i.from_you AS FromYou, i.is_message_hidden AS MessageHidden, i.is_untargeted AS Untargeted, i.target_player_id AS TargetPlayerId, e.territory_type_id AS TerritoryId, e.ward AS Ward
                                                 FROM interactions i JOIN encounters e ON e.id = i.encounter_id";
 
-    private sealed class InteractionRow
-    {
-        public long Id { get; init; }
-        public long Created { get; init; }
-        public long EncounterId { get; init; }
-        public long PlayerId { get; init; }
-        public long Kind { get; init; }
-        public long? EmoteId { get; init; }
-        public long FromYou { get; init; }
-        public long MessageHidden { get; init; }
-        public long Untargeted { get; init; }
-        public long? TargetPlayerId { get; init; }
-        public long TerritoryId { get; init; }
-        public long? Ward { get; init; }
+    #endregion
 
-        public Interaction ToInteraction() =>
-            new((int)Id, Created, (int)EncounterId, (int)PlayerId, (InteractionKind)Kind, (uint)(EmoteId ?? 0), FromYou != 0, MessageHidden != 0, Untargeted != 0, (int?)TargetPlayerId, (uint)TerritoryId, (int?)Ward);
-    }
+    #region Constructors
 
     public InteractionRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public int SaveEmote(Encounter visit, ulong yourContentId, long openSince, int playerId, SeenEmote emote)
     {
@@ -51,7 +42,9 @@ public class InteractionRepository : BaseRepository
     {
         var encounterId = FindOpen(visit, openSince, playerId, transaction);
         if (encounterId != null)
+        {
             Connection.Execute("UPDATE encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE id = @id", new { at, id = encounterId }, transaction);
+        }
 
         return encounterId;
     }
@@ -91,7 +84,9 @@ public class InteractionRepository : BaseRepository
     private void SaveParticipant(int encounterId, int playerId, SeenEmote emote, IDbTransaction transaction)
     {
         if (Connection.Execute("UPDATE player_encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE encounter_id = @encounter_id AND player_id = @player_id", new { at = emote.At, encounter_id = encounterId, player_id = playerId }, transaction) > 0)
+        {
             return;
+        }
 
         const string sql = @"INSERT INTO player_encounters (created, updated, ended, job_id, job_lvl, player_id, encounter_id, x, z, map_id)
                              VALUES (@at, @at, @at, @job_id, @job_lvl, @player_id, @encounter_id, @x, @z, @map_id)";
@@ -174,4 +169,48 @@ public class InteractionRepository : BaseRepository
             return [];
         }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class InteractionRow
+    {
+        #region Properties
+
+        public long Id { get; init; }
+
+        public long Created { get; init; }
+
+        public long EncounterId { get; init; }
+
+        public long PlayerId { get; init; }
+
+        public long Kind { get; init; }
+
+        public long? EmoteId { get; init; }
+
+        public long FromYou { get; init; }
+
+        public long MessageHidden { get; init; }
+
+        public long Untargeted { get; init; }
+
+        public long? TargetPlayerId { get; init; }
+
+        public long TerritoryId { get; init; }
+
+        public long? Ward { get; init; }
+
+        #endregion
+
+        #region Methods
+
+        public Interaction ToInteraction() =>
+            new((int)Id, Created, (int)EncounterId, (int)PlayerId, (InteractionKind)Kind, (uint)(EmoteId ?? 0), FromYou != 0, MessageHidden != 0, Untargeted != 0, (int?)TargetPlayerId, (uint)TerritoryId, (int?)Ward);
+
+        #endregion
+    }
+
+    #endregion
 }

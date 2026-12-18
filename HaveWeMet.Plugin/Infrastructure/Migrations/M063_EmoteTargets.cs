@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270203120000)]
 public class M063_EmoteTargets : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Execute.Sql("ALTER TABLE interactions ADD COLUMN target_player_id INTEGER REFERENCES players(id) ON DELETE CASCADE");
@@ -14,4 +16,6 @@ public class M063_EmoteTargets : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

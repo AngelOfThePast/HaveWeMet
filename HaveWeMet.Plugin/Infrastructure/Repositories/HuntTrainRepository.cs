@@ -11,34 +11,19 @@ namespace HaveWeMet.Infrastructure;
 
 public class HuntTrainRepository : BaseRepository
 {
-    private sealed class MarkRow
-    {
-        public long MarkId { get; init; }
-        public long TerritoryId { get; init; }
-        public double X { get; init; }
-        public double Z { get; init; }
-        public long Started { get; init; }
-        public long Ended { get; init; }
-
-        public HuntTrainMark ToMark() => new((uint)MarkId, (uint)TerritoryId, (float)X, (float)Z, Started, Ended);
-    }
-
-    private sealed class TeleportRow
-    {
-        public long TerritoryId { get; init; }
-        public double X { get; init; }
-        public double Z { get; init; }
-        public long Landed { get; init; }
-        public long ByGate { get; init; }
-        public double? FromX { get; init; }
-        public double? FromZ { get; init; }
-
-        public HuntTeleport ToTeleport() => new((uint)TerritoryId, (float)X, (float)Z, Landed, ByGate != 0, (float?)FromX, (float?)FromZ);
-    }
+    #region Fields
 
     private const int MaxIdsPerQuery = 500;
 
+    #endregion
+
+    #region Constructors
+
     public HuntTrainRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public int CreateTrain(HuntTrainRecord train)
     {
@@ -114,7 +99,9 @@ public class HuntTrainRepository : BaseRepository
         try
         {
             foreach (var chunk in ids.Chunk(MaxIdsPerQuery))
+            {
                 Connection.Execute("DELETE FROM player_encounters WHERE id IN @ids", new { ids = chunk });
+            }
         }
         catch (Exception ex)
         {
@@ -188,4 +175,62 @@ public class HuntTrainRepository : BaseRepository
             ended = mark.Ended,
         }), transaction);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class MarkRow
+    {
+        #region Properties
+
+        public long MarkId { get; init; }
+
+        public long TerritoryId { get; init; }
+
+        public double X { get; init; }
+
+        public double Z { get; init; }
+
+        public long Started { get; init; }
+
+        public long Ended { get; init; }
+
+        #endregion
+
+        #region Methods
+
+        public HuntTrainMark ToMark() => new((uint)MarkId, (uint)TerritoryId, (float)X, (float)Z, Started, Ended);
+
+        #endregion
+    }
+
+    private sealed class TeleportRow
+    {
+        #region Properties
+
+        public long TerritoryId { get; init; }
+
+        public double X { get; init; }
+
+        public double Z { get; init; }
+
+        public long Landed { get; init; }
+
+        public long ByGate { get; init; }
+
+        public double? FromX { get; init; }
+
+        public double? FromZ { get; init; }
+
+        #endregion
+
+        #region Methods
+
+        public HuntTeleport ToTeleport() => new((uint)TerritoryId, (float)X, (float)Z, Landed, ByGate != 0, (float?)FromX, (float?)FromZ);
+
+        #endregion
+    }
+
+    #endregion
 }

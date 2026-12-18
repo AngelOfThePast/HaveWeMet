@@ -7,7 +7,13 @@ namespace HaveWeMet.Windows;
 
 public sealed record PartyFinderFonts(IFontHandle Name, IFontHandle Text, IFontHandle Tags, IFontHandle Languages) : IDisposable
 {
+    #region Fields
+
     private const float TagsSizeMultiplier = 1.04f;
+
+    #endregion
+
+    #region Methods
 
     public static PartyFinderFonts Create(IUiBuilder uiBuilder, float multiplier) => new(
         GameFont(uiBuilder, GameFontFamilyAndSize.Jupiter23, multiplier),
@@ -29,4 +35,6 @@ public sealed record PartyFinderFonts(IFontHandle Name, IFontHandle Text, IFontH
         Tags.Dispose();
         Languages.Dispose();
     }
+
+    #endregion
 }

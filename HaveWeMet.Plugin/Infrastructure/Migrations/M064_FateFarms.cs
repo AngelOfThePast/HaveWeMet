@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270204130000)]
 public class M064_FateFarms : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Execute.Sql("ALTER TABLE encounters ADD COLUMN fate_farm INTEGER NOT NULL DEFAULT 0");
@@ -26,4 +28,6 @@ public class M064_FateFarms : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270110120000)]
 public class M043_HuntTrains : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("encounters").AddColumn("hunt_train").AsBoolean().NotNullable().WithDefaultValue(false);
@@ -25,4 +27,6 @@ public class M043_HuntTrains : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

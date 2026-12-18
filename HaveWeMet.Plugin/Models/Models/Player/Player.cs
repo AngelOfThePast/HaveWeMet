@@ -13,6 +13,8 @@ using System.Linq;
 
 public class Player : IComparable<Player>, IEquatable<Player>
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public long Created { get; set; }
@@ -88,12 +90,20 @@ public class Player : IComparable<Player>, IEquatable<Player>
     [Write(false)]
     public EncounterTallies EncounterTallies { get; set; } = new();
 
+    public bool IsFemale => Customize is { Length: > (int)CustomizeIndex.Gender } customize && customize[(int)CustomizeIndex.Gender] == 1;
+
+    #endregion
+
+    #region Methods
+
     public override int GetHashCode() => Key.GetHashCode();
 
     public int CompareTo(Player? other)
     {
         if (other is null)
+        {
             return -1;
+        }
 
         return string.Compare(Name, other.Name, StringComparison.CurrentCultureIgnoreCase);
     }
@@ -101,7 +111,9 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public bool Equals(Player? other)
     {
         if (other is null)
+        {
             return false;
+        }
 
         return GetHashCode() == other.GetHashCode();
     }
@@ -109,11 +121,12 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public override bool Equals(object? obj)
     {
         if (obj is not Player player)
+        {
             return false;
+        }
 
         return GetHashCode() == player.GetHashCode();
     }
-
 
     public string WorldName()
     {
@@ -148,8 +161,6 @@ public class Player : IComparable<Player>, IEquatable<Player>
         return string.Empty;
     }
 
-    public bool IsFemale => Customize is { Length: > (int)CustomizeIndex.Gender } customize && customize[(int)CustomizeIndex.Gender] == 1;
-
     public string GenderName()
     {
         var customizeArr = Customize;
@@ -168,5 +179,5 @@ public class Player : IComparable<Player>, IEquatable<Player>
         return string.Empty;
     }
 
-
+    #endregion
 }

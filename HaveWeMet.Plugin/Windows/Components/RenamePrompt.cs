@@ -8,13 +8,18 @@ namespace HaveWeMet.Windows.Components;
 
 public class RenamePrompt(string popupId, string heading, int maxLength)
 {
+    #region Fields
+
     private const float PromptWidth = 320f;
     private const string SaveLabel = "Save";
     private const string CancelLabel = "Cancel";
-
     private string Text = string.Empty;
     private Action<string>? OnSave;
     private bool OpenRequested;
+
+    #endregion
+
+    #region Methods
 
     public void Open(string currentName, Action<string> onSave)
     {
@@ -34,11 +39,15 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
         Helper.CenterNextWindowOnScreen(PromptWidth);
         using var popup = ImRaii.PopupModal(popupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
         if (!popup.Success)
+        {
             return;
+        }
 
         Gw.TextWrapped(heading, TextRole.Headline, null);
         if (ImGui.IsWindowAppearing())
+        {
             ImGui.SetKeyboardFocusHere();
+        }
 
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
         ImGui.PushID("RenameText");
@@ -52,16 +61,24 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
         var cancel = GlassControls.Button(CancelLabel);
 
         if (save)
+        {
             Save();
+        }
 
         if (save || cancel)
+        {
             ImGui.CloseCurrentPopup();
+        }
     }
 
     private void Save()
     {
         var name = Text.Trim();
         if (name.Length > 0)
+        {
             OnSave?.Invoke(name);
+        }
     }
+
+    #endregion
 }

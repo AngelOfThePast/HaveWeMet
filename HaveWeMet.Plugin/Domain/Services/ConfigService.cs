@@ -5,12 +5,22 @@ namespace HaveWeMet.Domain;
 
 public class ConfigService
 {
+    #region Fields
+
     private PluginConfig PluginConfig = null!;
+
+    #endregion
+
+    #region Constructors
 
     public ConfigService()
     {
         ReloadCache();
     }
+
+    #endregion
+
+    #region Methods
 
     public void SaveConfig(IPluginConfig config)
     {
@@ -20,7 +30,9 @@ public class ConfigService
         Plugin.PluginLog.Verbose($"Saving config with playerConfig of type: {updatedPluginConfig.PlayerConfig.PlayerConfigType}");
         RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(updatedPluginConfig.PlayerConfig);
         if (RepositoryContext.ConfigRepository.UpdatePluginConfig(updatedPluginConfig))
+        {
             PluginConfig = updatedPluginConfig;
+        }
     }
 
     public PluginConfig GetConfig() =>
@@ -55,4 +67,6 @@ public class ConfigService
             PluginConfig = config;
         }
     }
+
+    #endregion
 }

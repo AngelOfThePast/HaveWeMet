@@ -12,7 +12,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class BackupRepository : BaseRepository
 {
+    #region Constructors
+
     public BackupRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public List<Backup>? GetAllBackups()
     {
@@ -53,7 +59,9 @@ public class BackupRepository : BaseRepository
         {
             var backupDTO = Mapper.Map<BackupDTO>(backup);
             if (setTimestamps)
+            {
                 SetCreateTimestamp(backupDTO);
+            }
 
             const string insertSql = @"INSERT INTO backups
                                 (created, updated, backup_type, name, size, is_restorable, is_protected, notes)
@@ -100,4 +108,6 @@ public class BackupRepository : BaseRepository
             return null;
         }
     }
+
+    #endregion
 }

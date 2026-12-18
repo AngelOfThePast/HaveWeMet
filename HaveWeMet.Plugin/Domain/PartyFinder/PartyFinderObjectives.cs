@@ -4,6 +4,8 @@ namespace HaveWeMet.Domain;
 
 public static class PartyFinderObjectives
 {
+    #region Methods
+
     public static string? Name(int? objective) => (AgentLookingForGroup.Objective?)objective switch
     {
         AgentLookingForGroup.Objective.DutyCompletion => "Duty Completion",
@@ -11,4 +13,6 @@ public static class PartyFinderObjectives
         AgentLookingForGroup.Objective.Loot => "Loot",
         _ => null,
     };
+
+    #endregion
 }

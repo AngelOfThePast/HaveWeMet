@@ -4,6 +4,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerNameWorldHistoryMappingProfile : Profile
 {
+    #region Constructors
+
     public PlayerNameWorldHistoryMappingProfile()
     {
         CreateMap<Models.PlayerNameWorldHistory, PlayerNameWorldHistoryDTO>()
@@ -26,4 +28,6 @@ public class PlayerNameWorldHistoryMappingProfile : Profile
             .ForMember(dest => dest.WorldId, opt => opt.MapFrom(src => src.world_id))
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id));
     }
+
+    #endregion
 }

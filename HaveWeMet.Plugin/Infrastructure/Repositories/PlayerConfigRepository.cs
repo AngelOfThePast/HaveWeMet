@@ -13,7 +13,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerConfigRepository : BaseRepository
 {
+    #region Constructors
+
     public PlayerConfigRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public int? GetIdByPlayerId(int playerId)
     {
@@ -297,4 +303,6 @@ public class PlayerConfigRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
 }

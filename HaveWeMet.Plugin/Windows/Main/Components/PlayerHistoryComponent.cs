@@ -11,17 +11,27 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
 {
+    #region Fields
+
     private const float SameLineOffset1 = 120f;
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
         var player = presenter.GetSelectedPlayer();
         if (player == null)
+        {
             return;
+        }
 
         using var child = ImRaii.Child("###PlayerSummary_History", new Vector2(-1, 0), false);
         if (!child.Success)
+        {
             return;
+        }
 
         // Player Name History
         PanelText.Heading(Language.Time);
@@ -60,4 +70,6 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
             }
         }
     }
+
+    #endregion
 }

@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerTagMappingProfile : Profile
 {
+    #region Constructors
+
     public PlayerTagMappingProfile()
     {
         CreateMap<PlayerTag, PlayerTagDTO>()
@@ -21,4 +23,6 @@ public class PlayerTagMappingProfile : Profile
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
             .ForMember(dest => dest.TagId, opt => opt.MapFrom(src => src.tag_id));
     }
+
+    #endregion
 }

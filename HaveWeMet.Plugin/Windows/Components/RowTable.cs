@@ -8,13 +8,13 @@ namespace HaveWeMet.Windows.Components;
 
 public static class RowTable
 {
-    public readonly record struct RowColumn<T>(string Heading, Func<T, float> Width, Action<T> Draw, bool HoldsPills = false);
-
-    public readonly record struct PlacedColumn<T>(RowColumn<T> Column, float X, float Width);
-
-    public readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX, float? MarkersX = null);
+    #region Fields
 
     public const float RowColumnGap = 24f;
+
+    #endregion
+
+    #region Methods
 
     public static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text) =>
         new(heading, item => DefaultTagLabel.TextWidth(text(item)), item => DefaultTagLabel.Text(text(item)));
@@ -37,7 +37,9 @@ public static class RowTable
     public static void MoveTo(float left, float x, bool startsLine)
     {
         if (!startsLine)
+        {
             ImGui.SameLine();
+        }
 
         ImGui.SetCursorPosX(left + x);
     }
@@ -69,4 +71,16 @@ public static class RowTable
 
     private static float AlignmentShift<T>(RowColumn<T> column, float columnWidth, float contentWidth) =>
         column.HoldsPills ? 0f : (columnWidth - contentWidth) / 2f;
+
+    #endregion
+
+    #region Nested Classes
+
+    public readonly record struct RowColumn<T>(string Heading, Func<T, float> Width, Action<T> Draw, bool HoldsPills = false);
+
+    public readonly record struct PlacedColumn<T>(RowColumn<T> Column, float X, float Width);
+
+    public readonly record struct RowLayout<T>(List<PlacedColumn<T>> Columns, float EndX, float? MarkersX = null);
+
+    #endregion
 }

@@ -6,15 +6,23 @@ namespace HaveWeMet.Windows.Components;
 
 public static class PlayerNameText
 {
+    #region Fields
+
     public const float ListOffset = -2f;
     private const float PillRowIconShare = 0.7f;
+
+    #endregion
+
+    #region Methods
 
     public static void Draw(Player player, float offset = ListOffset, string? displayName = null)
     {
         MoveOverSelectable(offset);
         var lineHeight = ImGui.GetTextLineHeight();
         if (ListIconStrip.Draw(player.ListIcons, player.PlayerListNameColor, lineHeight, lineHeight))
+        {
             ImGui.SameLine();
+        }
 
         Helper.TextColored(player.PlayerListNameColor, displayName ?? player.Name);
     }
@@ -56,4 +64,6 @@ public static class PlayerNameText
         LineLayout.SameLineAt(offset / ImGuiHelpers.GlobalScale);
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + centerShift);
     }
+
+    #endregion
 }

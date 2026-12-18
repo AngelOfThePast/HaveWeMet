@@ -9,11 +9,15 @@ namespace HaveWeMet.Windows.Components;
 
 public readonly record struct PillStyle(Vector4 Background, Vector4 Text)
 {
+    #region Methods
+
     public static PillStyle FromUiColor(uint uiColorId)
     {
         var background = Sheets.GetUiColorAsVector4(uiColorId);
         return new PillStyle(background, Sheets.GetLegibleFontColor(background));
     }
+
+    #endregion
 }
 
 public readonly record struct PillAction(FontAwesomeIcon Icon, string Tooltip);
@@ -27,6 +31,8 @@ public enum PillSize
 
 public static class Pill
 {
+    #region Fields
+
     private const float PaddingX = 8f;
     private const float IconShareOfHeight = 0.7f;
     private const float LabelGapAfterIcon = 4f;
@@ -34,13 +40,21 @@ public static class Pill
     private const float ExtraHeight = 10f;
     private const float HeadingScale = 2f;
     private const float LargeScale = 1.7f;
-
-    public static float Height => ImGui.GetFrameHeight() + (ExtraHeight * ImGuiHelpers.GlobalScale);
     private const float IconGap = 2f;
     private const float IconScale = 0.8f;
     private const float IconHoverScale = 1f;
     private const float HoverCircleShare = 0.42f;
     private const float HoverCircleAlpha = 0.2f;
+
+    #endregion
+
+    #region Properties
+
+    public static float Height => ImGui.GetFrameHeight() + (ExtraHeight * ImGuiHelpers.GlobalScale);
+
+    #endregion
+
+    #region Methods
 
     public static float Width(string label, bool hasAction, TagIconChoice? icon = null, PillSize pillSize = PillSize.Normal, TagIconChoice? pairedIcon = null)
     {
@@ -61,7 +75,9 @@ public static class Pill
 
         DrawBody(min, size, label, style, icon);
         if (action.HasValue)
+        {
             DrawActionIcon(ImGui.GetWindowDrawList(), action.Value.Icon, new Vector2(iconLeft + (height * 0.5f), min.Y + (height * 0.5f)), height, style.Text, isOverAction);
+        }
 
         ShowTooltip(hovered, isOverAction, action, labelTooltip);
         return clicked && isOverAction;
@@ -75,7 +91,9 @@ public static class Pill
         var clicked = ImGui.InvisibleButton(id, size, ImGuiButtonFlags.MouseButtonLeft | ImGuiButtonFlags.MouseButtonRight);
         var hovered = ImGui.IsItemHovered();
         if (hovered)
+        {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        }
 
         DrawBody(min, size, label, style, icon);
         ShowTooltip(hovered, false, null, labelTooltip);
@@ -96,7 +114,9 @@ public static class Pill
         ImGui.Dummy(size);
 
         if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        {
             ImGui.SetTooltip(tooltip);
+        }
     }
 
     private static void DrawStaticAt(float width, string label, PillStyle style, string tooltip, TagIconChoice? icon, PillSize pillSize, TagIconChoice? pairedIcon)
@@ -107,7 +127,9 @@ public static class Pill
         ImGui.Dummy(size);
 
         if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        {
             ImGui.SetTooltip(tooltip);
+        }
     }
 
     private static void DrawBody(Vector2 min, Vector2 size, string label, PillStyle style, TagIconChoice? icon, PillSize pillSize = PillSize.Normal, TagIconChoice? pairedIcon = null)
@@ -117,9 +139,14 @@ public static class Pill
         var scale = ScaleOf(pillSize);
         drawList.AddRectFilled(min, min + size, ImGui.GetColorU32(style.Background), size.Y * 0.5f);
         if (HasIcon(icon))
+        {
             DrawLeadingIcon(icon!.Value, min, textColor, scale);
+        }
+
         if (HasPairedIcon(icon, pairedIcon))
+        {
             DrawLeadingIcon(pairedIcon!.Value, min + new Vector2(PairedIconShift() * scale, 0), textColor, scale);
+        }
 
         DrawLabel(drawList, label, new Vector2(min.X + (LeadingWidth(icon, pairedIcon) * scale), min.Y), size.Y, textColor, pillSize);
     }
@@ -137,7 +164,9 @@ public static class Pill
     {
         var scale = ImGuiHelpers.GlobalScale;
         if (!HasIcon(icon))
+        {
             return PaddingX * scale;
+        }
 
         var pairedWidth = HasPairedIcon(icon, pairedIcon) ? PairedIconShift() : 0f;
         return (Height / 2f) + (LeadingIconSize() / 2f) + pairedWidth + (LabelGapAfterIcon * scale);
@@ -203,8 +232,14 @@ public static class Pill
     private static void ShowTooltip(bool hovered, bool isOverAction, PillAction? action, string labelTooltip)
     {
         if (isOverAction && action.HasValue)
+        {
             ImGui.SetTooltip(action.Value.Tooltip);
+        }
         else if (hovered && labelTooltip.Length > 0)
+        {
             ImGui.SetTooltip(labelTooltip);
+        }
     }
+
+    #endregion
 }

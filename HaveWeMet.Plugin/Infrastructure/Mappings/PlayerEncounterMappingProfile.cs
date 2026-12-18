@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerEncounterMappingProfile : Profile
 {
+    #region Constructors
+
     public PlayerEncounterMappingProfile()
     {
         CreateMap<PlayerEncounter, PlayerEncounterDTO>()
@@ -63,4 +65,6 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.Z, opt => opt.MapFrom(src => src.z))
             .ForMember(dest => dest.MapId, opt => opt.MapFrom(src => (uint?)src.map_id));
     }
+
+    #endregion
 }

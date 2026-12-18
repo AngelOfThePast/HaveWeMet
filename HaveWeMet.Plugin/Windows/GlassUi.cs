@@ -10,23 +10,34 @@ namespace HaveWeMet.Windows;
 
 public class GlassUi : IDisposable
 {
-    public const float WindowRadius = 16f;
+    #region Fields
 
+    public const float WindowRadius = 16f;
     private const float FamilyTintStrength = 0.35f;
     private const float MinimumTextSize = 15f;
-
     private readonly GlassworkHost Host;
-
     private string AppliedTheme = string.Empty;
+
+    #endregion
+
+    #region Properties
+
+    public float Scale => Host.Scale;
+
+    public Look Look => Host.Look;
+
+    #endregion
+
+    #region Constructors
 
     public GlassUi(IDalamudPluginInterface pluginInterface, IPluginLog log)
     {
         Host = new GlassworkHost(pluginInterface, log);
     }
 
-    public float Scale => Host.Scale;
+    #endregion
 
-    public Look Look => Host.Look;
+    #region Methods
 
     public void BeginFrame()
     {
@@ -58,7 +69,9 @@ public class GlassUi : IDisposable
         var config = ServiceContext.ConfigService.GetConfig();
         var themeName = GlassThemes.NameOf(config.GlassFamily, config.GlassLight);
         if (themeName == AppliedTheme)
+        {
             return;
+        }
 
         AppliedTheme = themeName;
         Host.Look = WithReadableText(Look.TryFromName(themeName, out var look) ? look : Host.Look);
@@ -68,9 +81,13 @@ public class GlassUi : IDisposable
     {
         var type = look.Type.Clone();
         foreach (var role in Enum.GetValues<TextRole>())
+        {
             type.Set(role, MathF.Max(type.Size(role), MinimumTextSize), FontWeight.Regular);
+        }
 
         look.Type = type;
         return look;
     }
+
+    #endregion
 }

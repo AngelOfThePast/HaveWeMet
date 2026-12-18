@@ -7,13 +7,20 @@ namespace HaveWeMet.Domain;
 
 public static class FieldOpVisits
 {
+    #region Fields
+
     private const long MaxGapMilliseconds = 3600000;
-
-    private sealed record VisitMerge(int LaterId, int EarlierId);
-
     private static volatile VisitMerge? Requested;
 
+    #endregion
+
+    #region Properties
+
     public static bool IsMergePending => Requested != null;
+
+    #endregion
+
+    #region Methods
 
     public static int? EarlierVisit(int encounterId) =>
         FindMergeable(PlayerEncounterService.GetEncounterListRows()).TryGetValue(encounterId, out var earlierId) ? earlierId : null;
@@ -23,7 +30,9 @@ public static class FieldOpVisits
     public static void MergeRequested()
     {
         if (Requested is not { } merge)
+        {
             return;
+        }
 
         try
         {
@@ -44,14 +53,20 @@ public static class FieldOpVisits
             var isVisit = DutyCategories.IsFieldOpVisit((uint)encounter.territory_type_id);
             var place = (encounter.territory_type_id, encounter.your_content_id);
             if (isVisit && lastVisits.TryGetValue(place, out var earlier) && IsShortGap(earlier, encounter))
+            {
                 earlierByLater[encounter.id] = earlier.id;
+            }
 
             var separatesVisits = encounter.has_players != 0;
             if (separatesVisits)
+            {
                 lastVisits.Clear();
+            }
 
             if (isVisit)
+            {
                 lastVisits[place] = encounter;
+            }
         }
 
         return earlierByLater;
@@ -67,7 +82,9 @@ public static class FieldOpVisits
         }
 
         if (EncounterService.GetEncounter(laterId) is not { } later || EncounterService.GetEncounter(earlierId) is not { } earlier)
+        {
             return;
+        }
 
         EncounterFold.Move(laterId, earlierId);
         EncounterFold.AddYourDetails(later, earlier);
@@ -77,4 +94,12 @@ public static class FieldOpVisits
 
     private static bool IsShortGap(EncounterListRow earlier, EncounterListRow later) =>
         earlier.ended != 0 && later.created - earlier.ended < MaxGapMilliseconds;
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record VisitMerge(int LaterId, int EarlierId);
+
+    #endregion
 }

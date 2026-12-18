@@ -7,9 +7,15 @@ namespace HaveWeMet.Windows.Helpers;
 
 public static class EncounterFormat
 {
+    #region Fields
+
     public static readonly string[] YearDisplayLabels = ["Hide year", "Show year", "Show year if not this year"];
     public static readonly string[] DateOrderLabels = ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY/MM/DD"];
     public static readonly string[] TimeDisplayLabels = ["h:mm AM/PM", "HH:mm", "HH"];
+
+    #endregion
+
+    #region Methods
 
     public static string LocalTime(long unixMs)
     {
@@ -24,7 +30,9 @@ public static class EncounterFormat
         var started = LocalTime(startedMs);
         var ended = LocalTime(endedMs);
         if (started == ended)
+        {
             return started;
+        }
 
         var startDate = DateTimeOffset.FromUnixTimeMilliseconds(startedMs).LocalDateTime.Date;
         var end = DateTimeOffset.FromUnixTimeMilliseconds(endedMs).LocalDateTime;
@@ -59,4 +67,6 @@ public static class EncounterFormat
     };
 
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    #endregion
 }

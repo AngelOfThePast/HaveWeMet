@@ -4,6 +4,8 @@ namespace HaveWeMet.Models;
 
 public class EncounterEvent
 {
+    #region Properties
+
     public int Id { get; init; }
 
     public int EncounterId { get; init; }
@@ -27,11 +29,17 @@ public class EncounterEvent
     public bool Cleared { get; init; }
 
     public bool Wiped { get; init; }
+
+    #endregion
 }
 
 public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int? Deaths, List<uint> JobIds, List<JobPair> JobPairs, bool InParty = false)
 {
+    #region Properties
+
     public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
+
+    #endregion
 }
 
 public readonly record struct EventJobs<TOwner>(TOwner Owner, int EncounterId, List<uint> JobIds, long Started);

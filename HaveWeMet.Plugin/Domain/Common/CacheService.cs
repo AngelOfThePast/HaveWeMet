@@ -6,9 +6,15 @@ namespace HaveWeMet.Domain.Common;
 
 public abstract class CacheService<T> : IDisposable
 {
+    #region Fields
+
     private readonly ReaderWriterLockSlim ResetLock = new ();
     private volatile bool IsResettingCache;
     protected ConcurrentDictionary<int, T> Cache = null!;
+
+    #endregion
+
+    #region Methods
 
     public void Dispose()
     {
@@ -27,4 +33,6 @@ public abstract class CacheService<T> : IDisposable
         customAction.Invoke();
         IsResettingCache = false;
     }
+
+    #endregion
 }

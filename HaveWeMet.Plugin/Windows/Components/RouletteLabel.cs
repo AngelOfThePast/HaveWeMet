@@ -9,6 +9,8 @@ namespace HaveWeMet.Windows.Components;
 
 public static class RouletteLabel
 {
+    #region Fields
+
     public const uint IconId = 61807;
     public const string QueuedTogetherText = "You queued for this roulette together.";
     private const string NameFormat = "{0} Roulette";
@@ -16,13 +18,21 @@ public static class RouletteLabel
     private static readonly Vector4 RouletteColor = new(0.2f, 0.45f, 0.75f, 1f);
     private static readonly Dictionary<uint, Tag> Tags = [];
 
+    #endregion
+
+    #region Methods
+
     public static void UnderHeading(uint? rouletteId)
     {
         if (rouletteId is not { } id || Roulettes.Name(id) is not { } name)
+        {
             return;
+        }
 
         if (!Tags.TryGetValue(id, out var tag))
+        {
             Tags[id] = tag = CreateTag(name);
+        }
 
         var left = ImGui.GetCursorPosX();
         var width = TagPill.Width(tag);
@@ -41,4 +51,6 @@ public static class RouletteLabel
         IconId = IconId,
         Color = Sheets.FindClosestUiColor(RouletteColor).Id,
     };
+
+    #endregion
 }

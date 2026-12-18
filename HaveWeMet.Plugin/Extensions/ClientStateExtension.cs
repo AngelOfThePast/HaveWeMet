@@ -8,6 +8,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class ClientStateExtension
 {
+    #region Methods
+
     /// <summary>
     /// Validate if actor is valid player character.
     /// </summary>
@@ -16,7 +18,9 @@ public static class ClientStateExtension
     public static LocalPlayerData? GetLocalPlayer(this IClientState value)
     {
         if (!Plugin.PlayerState.IsLoaded || Plugin.ObjectTable.LocalPlayer == null)
+        {
             return null;
+        }
 
         var localPlayer = new LocalPlayerData
         {
@@ -28,4 +32,6 @@ public static class ClientStateExtension
 
         return localPlayer.IsValid() ? localPlayer : null;
     }
+
+    #endregion
 }

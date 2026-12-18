@@ -12,7 +12,13 @@ namespace HaveWeMet;
 
 public static class Utils
 {
+    #region Fields
+
     public static CultureInfo CurrentCulture = CultureInfo.InvariantCulture;
+
+    #endregion
+
+    #region Methods
 
     /// <summary>
     /// Get the localized string for a resource key.
@@ -58,7 +64,6 @@ public static class Utils
     public static bool AreColorsSimilar(Vector4 a, Vector4 b, float tolerance = 0.05f) =>
         Math.Abs(a.X - b.X) < tolerance && Math.Abs(a.Y - b.Y) < tolerance && Math.Abs(a.Z - b.Z) < tolerance;
 
-
     /// <summary>
     /// Calculates the similarity distance between two colors.
     /// </summary>
@@ -93,14 +98,22 @@ public static class Utils
         var hue = 0f;
 
         if (!(Math.Abs(delta) > float.Epsilon))
+        {
             return hue;
+        }
 
         if (Math.Abs(max - r) < float.Epsilon)
+        {
             hue = (g - b) / delta;
+        }
         else if (Math.Abs(max - g) < float.Epsilon)
+        {
             hue = 2 + ((b - r) / delta);
+        }
         else if (Math.Abs(max - b) < float.Epsilon)
+        {
             hue = 4 + ((r - g) / delta);
+        }
 
         return ((hue * 60) + 360) % 360;
     }
@@ -115,6 +128,8 @@ public static class Utils
         var version = value.IsTesting ? value.Manifest.TestingAssemblyVersion : value.Manifest.AssemblyVersion;
         return (version!.Major * 1000000) + (version.Minor * 10000) + (version.Build * 100) + version.Revision;
     }
+
+    #endregion
 }
 
 /// <summary>
@@ -122,6 +137,8 @@ public static class Utils
 /// </summary>
 public static class FileHelper
 {
+    #region Methods
+
     /// <summary>
     /// Moves the specified file from the source directory to the destination directory and compresses into a zip file.
     /// </summary>
@@ -285,4 +302,6 @@ public static class FileHelper
             return false;
         }
     }
+
+    #endregion
 }

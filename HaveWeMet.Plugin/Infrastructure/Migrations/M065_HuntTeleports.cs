@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20270205120000)]
 public class M065_HuntTeleports : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Execute.Sql(@"CREATE TABLE hunt_train_teleports (
@@ -20,4 +22,6 @@ public class M065_HuntTeleports : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

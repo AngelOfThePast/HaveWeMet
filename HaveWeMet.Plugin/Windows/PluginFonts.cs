@@ -7,6 +7,8 @@ namespace HaveWeMet.Windows;
 
 public sealed class PluginFonts : IDisposable
 {
+    #region Fields
+
     private const float HeadingSizeMultiplier = 2f;
     private const float LargePillSizeMultiplier = 1.7f;
     private const float RowTextSizeMultiplier = 1.2f;
@@ -16,17 +18,35 @@ public sealed class PluginFonts : IDisposable
     private const float DrawBannerSizeMultiplier = 1.5f;
     public const float PartyFinderPageSizeMultiplier = 1.4f;
 
+    #endregion
+
+    #region Properties
+
     public IFontHandle Heading { get; }
+
     public IFontHandle LargePill { get; }
+
     public IFontHandle RowText { get; }
+
     public IFontHandle PlayerList { get; }
+
     public IFontHandle Banner { get; }
+
     public IFontHandle BannerTitle { get; }
+
     public IFontHandle TieTitle { get; }
+
     public IFontHandle DrawBanner { get; }
+
     public IFontHandle BillText { get; }
+
     public PartyFinderFonts PartyFinderBox { get; }
+
     public PartyFinderFonts PartyFinderPage { get; }
+
+    #endregion
+
+    #region Constructors
 
     public PluginFonts(IUiBuilder uiBuilder)
     {
@@ -42,6 +62,10 @@ public sealed class PluginFonts : IDisposable
         PartyFinderBox = PartyFinderFonts.Create(uiBuilder, 1f);
         PartyFinderPage = PartyFinderFonts.Create(uiBuilder, PartyFinderPageSizeMultiplier);
     }
+
+    #endregion
+
+    #region Methods
 
     private static IFontHandle DefaultFontAt(IUiBuilder uiBuilder, float multiplier) =>
         uiBuilder.FontAtlas.NewDelegateFontHandle(handle =>
@@ -68,4 +92,6 @@ public sealed class PluginFonts : IDisposable
         style.SizePt *= multiplier;
         return style;
     }
+
+    #endregion
 }

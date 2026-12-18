@@ -6,11 +6,17 @@ namespace HaveWeMet.Domain;
 
 public static class ListIconResolver
 {
+    #region Fields
+
     private const string CustomReason = "Custom icon";
     private const string MostSeenJobReason = "Most seen job";
     private const string RecentJobReason = "Last seen job";
     private const string MostSeenDutyTypeReason = "Most seen duty type";
     private const string RecentDutyTypeReason = "Last seen duty type";
+
+    #endregion
+
+    #region Methods
 
     public static List<ListIcon> Resolve(Player player) =>
         PlayerConfigService.GetListIcons(player)
@@ -32,7 +38,9 @@ public static class ListIconResolver
     {
         var config = ServiceContext.ConfigService.GetConfig();
         if (!config.MatchIconsToSeenLists)
+        {
             return source;
+        }
 
         return config.PlayerListFilter switch
         {
@@ -65,4 +73,6 @@ public static class ListIconResolver
         .FirstOrDefault();
 
     private static string Explained(string reason, string name) => $"{reason}: {name}";
+
+    #endregion
 }

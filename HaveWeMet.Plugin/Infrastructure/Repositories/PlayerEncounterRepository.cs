@@ -12,7 +12,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerEncounterRepository : BaseRepository
 {
+    #region Constructors
+
     public PlayerEncounterRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public List<int> GetPlayersWithEncounters()
     {
@@ -314,7 +320,9 @@ public class PlayerEncounterRepository : BaseRepository
     public List<(int PlayerId, List<uint> MarkerIds)> GetMarkersBefore(List<int> playerIds, uint territoryId, long before)
     {
         if (playerIds.Count == 0)
+        {
             return [];
+        }
 
         try
         {
@@ -335,7 +343,9 @@ public class PlayerEncounterRepository : BaseRepository
     public List<(int EncounterId, int PlayerId)> GetPlayersInRuns(List<int> encounterIds)
     {
         if (encounterIds.Count == 0)
+        {
             return [];
+        }
 
         try
         {
@@ -386,7 +396,9 @@ public class PlayerEncounterRepository : BaseRepository
     public List<(int Id, int PlayerId, uint TerritoryId, bool IsHuntTrain, bool IsFateFarm, List<uint> MarkerIds)> GetRuns(List<int> playerIds)
     {
         if (playerIds.Count == 0)
+        {
             return [];
+        }
 
         try
         {
@@ -418,35 +430,6 @@ public class PlayerEncounterRepository : BaseRepository
             transaction.Rollback();
             Plugin.PluginLog.Error(ex, "Failed to set markers on several player encounters.");
         }
-    }
-
-    private sealed class RunRow
-    {
-        public int Id { get; set; }
-
-        public int PlayerId { get; set; }
-
-        public long TerritoryId { get; set; }
-
-        public int HuntTrain { get; set; }
-
-        public int FateFarm { get; set; }
-
-        public string MarkerIds { get; set; } = string.Empty;
-    }
-
-    private sealed class RunPlayerRow
-    {
-        public int EncounterId { get; set; }
-
-        public int PlayerId { get; set; }
-    }
-
-    private sealed class MarkerRow
-    {
-        public int PlayerId { get; set; }
-
-        public string MarkerIds { get; set; } = string.Empty;
     }
 
     public bool SetMarkers(int id, IEnumerable<uint> markerIds)
@@ -569,4 +552,51 @@ public class PlayerEncounterRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class RunRow
+    {
+        #region Properties
+
+        public int Id { get; set; }
+
+        public int PlayerId { get; set; }
+
+        public long TerritoryId { get; set; }
+
+        public int HuntTrain { get; set; }
+
+        public int FateFarm { get; set; }
+
+        public string MarkerIds { get; set; } = string.Empty;
+
+        #endregion
+    }
+
+    private sealed class RunPlayerRow
+    {
+        #region Properties
+
+        public int EncounterId { get; set; }
+
+        public int PlayerId { get; set; }
+
+        #endregion
+    }
+
+    private sealed class MarkerRow
+    {
+        #region Properties
+
+        public int PlayerId { get; set; }
+
+        public string MarkerIds { get; set; } = string.Empty;
+
+        #endregion
+    }
+
+    #endregion
 }

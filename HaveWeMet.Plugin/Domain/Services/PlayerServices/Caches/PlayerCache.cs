@@ -9,9 +9,15 @@ namespace HaveWeMet.Domain.Caches;
 
 public class PlayerCache : IBasicPlayerCache
 {
+    #region Fields
+
     private readonly ReaderWriterLockSlim CacheLock = new();
     private Dictionary<int, Player> PlayersDict = null!;
     private SortedSet<Player> PlayersSortedSet = null!;
+
+    #endregion
+
+    #region Methods
 
     public void Initialize(IComparer<Player> comparer)
     {
@@ -171,4 +177,6 @@ public class PlayerCache : IBasicPlayerCache
             CacheLock.ExitReadLock();
         }
     }
+
+    #endregion
 }

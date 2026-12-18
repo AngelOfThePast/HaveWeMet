@@ -2,6 +2,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class FarmRunRow
 {
+    #region Properties
+
     public int id { get; set; }
 
     public long created { get; set; }
@@ -19,4 +21,6 @@ public class FarmRunRow
     public long from_party_finder { get; set; }
 
     public string party { get; set; } = string.Empty;
+
+    #endregion
 }

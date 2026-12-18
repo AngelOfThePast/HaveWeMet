@@ -7,12 +7,22 @@ namespace HaveWeMet.Windows.Components;
 
 public readonly record struct RightPiece(float LeftReach, float RightReach, float AnchorShare, Action<float> DrawAt, bool PushesRowsBelow = false)
 {
+    #region Properties
+
     public float Width => LeftReach + RightReach;
+
+    #endregion
 }
 
 public static class CollisionRow
 {
+    #region Fields
+
     private const float DefaultGap = 20f;
+
+    #endregion
+
+    #region Methods
 
     public static void Draw(Action drawLeft, RightPiece right, float gap = DefaultGap) =>
         ScrollCanvas.Block(() => DrawInBlock(drawLeft, right, gap));
@@ -20,13 +30,17 @@ public static class CollisionRow
     private static void DrawInBlock(Action drawLeft, RightPiece right, float gap)
     {
         using (ImRaii.Group())
+        {
             drawLeft();
+        }
 
         var minLeft = ScrollCanvas.LastItemRight() + (gap * ImGuiHelpers.GlobalScale);
         var leftBottom = ImGui.GetCursorPosY();
         ImGui.SameLine();
         using (ImRaii.Group())
+        {
             DrawRight(right, minLeft);
+        }
 
         ImGui.SetCursorPosY(right.PushesRowsBelow ? Math.Max(leftBottom, ImGui.GetCursorPosY()) : leftBottom);
     }
@@ -40,4 +54,6 @@ public static class CollisionRow
 
     private static float AnchoredLeft(RightPiece right, float visibleWidth) =>
         Math.Min((visibleWidth * right.AnchorShare) - right.LeftReach, visibleWidth - right.Width);
+
+    #endregion
 }

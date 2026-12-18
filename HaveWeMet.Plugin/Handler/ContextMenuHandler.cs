@@ -9,12 +9,17 @@ namespace HaveWeMet.Handler;
 
 public static class ContextMenuHandler
 {
+    #region Fields
+
     private const char PrefixChar = 'H';
     private const string NotMetFormat = "{0} (Not Yet)";
     private const string MetOnceFormat = "{0} (once)";
     private const string MetTimesFormat = "{0} ({1} times)";
-    public delegate void SelectPlayerDelegate(PlayerData player, bool isCurrent, PlayerListFilter listFilter);
     public static event SelectPlayerDelegate? OnSelectPlayer;
+
+    #endregion
+
+    #region Methods
 
     public static void Start()
     {
@@ -35,7 +40,9 @@ public static class ContextMenuHandler
     private static void OnMenuOpen(IMenuOpenedArgs menuOpenedArgs)
     {
         if (!menuOpenedArgs.IsValidPlayerMenu())
+        {
             return;
+        }
 
         if (ServiceContext.ConfigService.GetConfig().ShowOpenInHaveWeMet)
         {
@@ -51,11 +58,15 @@ public static class ContextMenuHandler
     private static string MenuLabel(IMenuOpenedArgs menuOpenedArgs)
     {
         if (menuOpenedArgs.Target is not MenuTargetDefault target)
+        {
             return Language.OpenHaveWeMet;
+        }
 
         var player = ServiceContext.PlayerDataService.GetPlayer(target.TargetContentId, target.TargetName, target.TargetHomeWorld.RowId);
         if (player == null || !TimesSeen.HasMet(player))
+        {
             return string.Format(NotMetFormat, Language.OpenHaveWeMet);
+        }
 
         return TimesSeen.Meetings(player) switch
         {
@@ -69,16 +80,22 @@ public static class ContextMenuHandler
     {
         var selectedPlayer = menuItemClickedArgs.GetPlayer();
         if (selectedPlayer == null)
+        {
             return;
+        }
 
         var listFilter = ListFilterFor(menuItemClickedArgs.AddonName);
         Plugin.GameFramework.RunOnFrameworkThread(() =>
         {
             var currentPlayer = Plugin.ObjectCollection.GetPlayerByContentId(selectedPlayer.ContentId);
             if (currentPlayer != null)
+            {
                 OnSelectPlayer?.Invoke(currentPlayer, true, listFilter);
+            }
             else
+            {
                 OnSelectPlayer?.Invoke(selectedPlayer, false, listFilter);
+            }
         });
     }
 
@@ -89,4 +106,12 @@ public static class ContextMenuHandler
         "LookingForGroupDetail" => PlayerListFilter.SelectedPartyFinder,
         _ => PlayerListFilter.AllPlayers,
     };
+
+    #endregion
+
+    #region Nested Classes
+
+    public delegate void SelectPlayerDelegate(PlayerData player, bool isCurrent, PlayerListFilter listFilter);
+
+    #endregion
 }

@@ -12,7 +12,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerCustomizeHistoryRepository : BaseRepository
 {
+    #region Constructors
+
     public PlayerCustomizeHistoryRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public int UpdatePlayerId(int oldestPlayerId, int newPlayerId)
     {
@@ -111,4 +117,6 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
             return new List<PlayerCustomizeHistory>();
         }
     }
+
+    #endregion
 }

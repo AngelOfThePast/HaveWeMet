@@ -8,9 +8,15 @@ namespace HaveWeMet.Domain;
 
 public readonly record struct DeepDungeonSet(uint DeepDungeonId, int Index, int FirstFloor, int LastFloor, string FloorWord)
 {
+    #region Fields
+
     private const uint PalaceOfTheDead = 1;
     private const int PalaceOfTheDeadRecoverableFloors = 100;
     private const int RecoverableFloors = 30;
+
+    #endregion
+
+    #region Properties
 
     public int PreviousIndex => Index - 1;
 
@@ -19,13 +25,16 @@ public readonly record struct DeepDungeonSet(uint DeepDungeonId, int Index, int 
     public string FloorRange => $"{FloorWord} {Floors}";
 
     public bool IsRecoverable => LastFloor <= (DeepDungeonId == PalaceOfTheDead ? PalaceOfTheDeadRecoverableFloors : RecoverableFloors);
+
+    #endregion
 }
 
 public static partial class DeepDungeonSets
 {
+    #region Fields
+
     private const uint DeepDungeonContentType = 21;
     private const int FloorsPerSet = 10;
-
     private static readonly Dictionary<uint, string> ShortNames = new()
     {
         [1] = "PotD",
@@ -33,9 +42,12 @@ public static partial class DeepDungeonSets
         [3] = "EO",
         [4] = "PT",
     };
-
     private static readonly Lazy<Dictionary<uint, DeepDungeonSet>> ByTerritory = new(BuildSets);
     private static readonly Lazy<Dictionary<uint, string>> Names = new(BuildNames);
+
+    #endregion
+
+    #region Methods
 
     public static DeepDungeonSet? Of(uint territoryId) =>
         ByTerritory.Value.TryGetValue(territoryId, out var set) ? set : null;
@@ -74,7 +86,9 @@ public static partial class DeepDungeonSets
         foreach (var condition in Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().Where(row => row.ContentType.RowId == DeepDungeonContentType))
         {
             if (ToSet(condition) is { } set)
+            {
                 sets[condition.TerritoryType.RowId] = set;
+            }
         }
 
         return sets;
@@ -85,7 +99,9 @@ public static partial class DeepDungeonSets
         var name = condition.Name.ExtractText();
         var floors = FloorPattern().Match(name);
         if (!floors.Success || DeepDungeonIdOf(name) is not { } deepDungeonId)
+        {
             return null;
+        }
 
         var firstFloor = int.Parse(floors.Groups["first"].Value);
         var lastFloor = int.Parse(floors.Groups["last"].Value);
@@ -97,11 +113,15 @@ public static partial class DeepDungeonSets
         foreach (var (id, name) in Names.Value)
         {
             if (dutyName.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+            {
                 return id;
+            }
         }
 
         return null;
     }
 
     private static string Capitalize(string text) => char.ToUpperInvariant(text[0]) + text[1..];
+
+    #endregion
 }

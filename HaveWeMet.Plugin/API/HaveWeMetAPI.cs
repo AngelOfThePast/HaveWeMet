@@ -10,7 +10,20 @@ namespace HaveWeMet.API;
 [SuppressMessage("Performance", "CA1854:Prefer the \'IDictionary.TryGetValue(TKey, out TValue)\' method")]
 public class HaveWeMetAPI : IHaveWeMetAPI
 {
+    #region Fields
+
     private readonly bool Initialized;
+
+    #endregion
+
+    #region Properties
+
+    /// <inheritdoc />
+    public int APIVersion => 1;
+
+    #endregion
+
+    #region Constructors
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HaveWeMetAPI"/> class.
@@ -20,8 +33,9 @@ public class HaveWeMetAPI : IHaveWeMetAPI
         Initialized = true;
     }
 
-    /// <inheritdoc />
-    public int APIVersion => 1;
+    #endregion
+
+    #region Methods
 
     /// <inheritdoc />
     public string GetPlayerCurrentNameWorld(string name, uint worldId)
@@ -71,7 +85,9 @@ public class HaveWeMetAPI : IHaveWeMetAPI
         foreach(var playerHistory in playerHistories)
         {
             if (!combinedResults.ContainsKey(playerHistory.PlayerId))
+            {
                 combinedResults.Add(playerHistory.PlayerId, []);
+            }
 
             combinedResults[playerHistory.PlayerId].Add((playerHistory.PlayerName, playerHistory.WorldId));
         }
@@ -82,7 +98,9 @@ public class HaveWeMetAPI : IHaveWeMetAPI
         {
             var player = playerObjList.FirstOrDefault(player => player.Id == result.Key);
             if(player != null)
+            {
                 toReturn.Add(((player.Name, player.WorldId), result.Value.ToArray()));
+            }
         }
 
         return [.. toReturn];
@@ -92,10 +110,14 @@ public class HaveWeMetAPI : IHaveWeMetAPI
     {
         Plugin.PluginLog.Verbose("Entering HaveWeMetAPI.CheckInitialized()");
         if (Initialized)
+        {
             return;
+        }
 
         const string msg = "API is not initialized.";
         Plugin.PluginLog.Warning(msg);
         throw new InvalidOperationException(msg);
     }
+
+    #endregion
 }

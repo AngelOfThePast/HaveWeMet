@@ -5,6 +5,8 @@
 /// </summary>
 public class TribeData
 {
+    #region Properties
+
     /// <summary>
     /// Gets or sets tribe Id.
     /// </summary>
@@ -19,4 +21,6 @@ public class TribeData
     /// Gets or sets feminine name.
     /// </summary>
     public string FeminineName { get; set; } = string.Empty;
+
+    #endregion
 }

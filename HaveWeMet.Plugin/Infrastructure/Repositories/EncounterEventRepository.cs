@@ -11,6 +11,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class EncounterEventRepository : BaseRepository
 {
+    #region Fields
+
     private const string SelectEvents = @"
         SELECT encounter_events.id AS Id,
                encounter_events.encounter_id AS EncounterId,
@@ -26,39 +28,15 @@ public class EncounterEventRepository : BaseRepository
                encounter_events.wiped AS Wiped
         FROM encounter_events";
 
-    private sealed class EventRow
-    {
-        public int Id { get; init; }
-        public int EncounterId { get; init; }
-        public EncounterEventType Type { get; init; }
-        public uint GameId { get; init; }
-        public long Started { get; init; }
-        public long Ended { get; init; }
-        public int PlayerCount { get; init; }
-        public string YourJobIdsText { get; init; } = string.Empty;
-        public string YourJobPairsText { get; init; } = string.Empty;
-        public int? YourDeaths { get; init; }
-        public bool Cleared { get; init; }
-        public bool Wiped { get; init; }
+    #endregion
 
-        public EncounterEvent ToEvent() => new()
-        {
-            Id = Id,
-            EncounterId = EncounterId,
-            Type = Type,
-            GameId = GameId,
-            Started = Started,
-            Ended = Ended,
-            PlayerCount = PlayerCount,
-            YourJobIds = IdListFormat.Parse(YourJobIdsText),
-            YourJobPairs = JobPairFormat.Parse(YourJobPairsText),
-            YourDeaths = YourDeaths,
-            Cleared = Cleared,
-            Wiped = Wiped,
-        };
-    }
+    #region Constructors
 
     public EncounterEventRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public int CreateEvent(int encounterId, EncounterEventType type, uint gameId, long started, int? yourDeaths)
     {
@@ -112,7 +90,9 @@ public class EncounterEventRepository : BaseRepository
         const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id, job_id, deaths) VALUES (@event_id, @player_id, @job_id, @deaths)";
         var rows = players.Select(player => new { event_id = eventId, player_id = player.PlayerId, job_id = (int)player.JobId, deaths }).ToList();
         if (rows.Count == 0)
+        {
             return;
+        }
 
         Run(sql, rows, $"add players to event {eventId}");
     }
@@ -262,4 +242,61 @@ public class EncounterEventRepository : BaseRepository
             Plugin.PluginLog.Error(ex, $"Failed to {description}.");
         }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class EventRow
+    {
+        #region Properties
+
+        public int Id { get; init; }
+
+        public int EncounterId { get; init; }
+
+        public EncounterEventType Type { get; init; }
+
+        public uint GameId { get; init; }
+
+        public long Started { get; init; }
+
+        public long Ended { get; init; }
+
+        public int PlayerCount { get; init; }
+
+        public string YourJobIdsText { get; init; } = string.Empty;
+
+        public string YourJobPairsText { get; init; } = string.Empty;
+
+        public int? YourDeaths { get; init; }
+
+        public bool Cleared { get; init; }
+
+        public bool Wiped { get; init; }
+
+        #endregion
+
+        #region Methods
+
+        public EncounterEvent ToEvent() => new()
+        {
+            Id = Id,
+            EncounterId = EncounterId,
+            Type = Type,
+            GameId = GameId,
+            Started = Started,
+            Ended = Ended,
+            PlayerCount = PlayerCount,
+            YourJobIds = IdListFormat.Parse(YourJobIdsText),
+            YourJobPairs = JobPairFormat.Parse(YourJobPairsText),
+            YourDeaths = YourDeaths,
+            Cleared = Cleared,
+            Wiped = Wiped,
+        };
+
+        #endregion
+    }
+
+    #endregion
 }

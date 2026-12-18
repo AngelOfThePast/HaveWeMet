@@ -8,11 +8,12 @@ namespace HaveWeMet.Domain;
 
 public static class PvpRecord
 {
+    #region Fields
+
     public const string FrontlineAddon = "FrontlineRecord";
     public const string CrystallineConflictAddon = "MKSRecord";
     public const string RivalWingsAddon = "ManeuversRecord";
     public static readonly string[] AddonNames = [FrontlineAddon, CrystallineConflictAddon, RivalWingsAddon];
-
     private const int PlayerCountIndex = 23;
     private const int FirstPlayerIndex = 24;
     private const int ValuesPerPlayer = 20;
@@ -53,10 +54,16 @@ public static class PvpRecord
     private const char FirstGlyph = (char)0xE000;
     private const char LastGlyph = (char)0xF8FF;
 
+    #endregion
+
+    #region Methods
+
     public static PvpResult? Parse(string addonName, IReadOnlyList<AddonValue> values)
     {
         if (values.Count <= RowsEnd + FrontlineScoresAfterRows + FrontlineTeams || values[PlayerCountIndex].Number == 0)
+        {
             return null;
+        }
 
         return addonName switch
         {
@@ -133,4 +140,6 @@ public static class PvpRecord
             : 0;
 
     public static string WithoutGlyphs(string text) => new string(text.Where(character => character is < FirstGlyph or > LastGlyph).ToArray()).Trim();
+
+    #endregion
 }

@@ -6,7 +6,19 @@ namespace HaveWeMet.Domain;
 
 public static class EncounterRatings
 {
+    #region Fields
+
     private static Dictionary<int, EncounterRating>? ByEncounterId;
+
+    #endregion
+
+    #region Properties
+
+    public static int Version { get; private set; }
+
+    #endregion
+
+    #region Methods
 
     public static EncounterRating Of(int encounterId)
     {
@@ -14,11 +26,11 @@ public static class EncounterRatings
         return ByEncounterId.GetValueOrDefault(encounterId);
     }
 
-    public static int Version { get; private set; }
-
     public static void Forget()
     {
         ByEncounterId = null;
         Version++;
     }
+
+    #endregion
 }

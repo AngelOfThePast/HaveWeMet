@@ -7,18 +7,27 @@ namespace HaveWeMet.Windows.Components;
 
 public readonly struct InheritChoice : IDisposable
 {
+    #region Fields
+
     public const string DefaultLabel = "Default";
     private const string UseDefaultLabel = "Use default";
     private const string UseDefaultTooltip = "Go back to {0}.";
-
     private readonly string? InheritedLabel;
     private readonly float LabelX;
+
+    #endregion
+
+    #region Constructors
 
     private InheritChoice(string inheritedLabel, float labelX)
     {
         InheritedLabel = inheritedLabel;
         LabelX = labelX;
     }
+
+    #endregion
+
+    #region Methods
 
     public static string SourceLabel(string? sourceName) =>
         sourceName == null ? DefaultLabel : $"{DefaultLabel} ({sourceName})";
@@ -43,11 +52,15 @@ public readonly struct InheritChoice : IDisposable
     public void Dispose()
     {
         if (InheritedLabel == null)
+        {
             return;
+        }
 
         var controlMin = ImGui.GetItemRectMin();
         var controlMax = ImGui.GetItemRectMax();
         var labelY = ((controlMin.Y + controlMax.Y) - ImGui.GetTextLineHeight()) / 2f;
         ImGui.GetWindowDrawList().AddText(new Vector2(LabelX, labelY), ImGui.GetColorU32(ImGuiCol.TextDisabled), InheritedLabel);
     }
+
+    #endregion
 }

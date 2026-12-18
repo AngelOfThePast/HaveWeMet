@@ -8,16 +8,24 @@ namespace HaveWeMet.Domain;
 
 public class PlayerCategoryService
 {
+    #region Methods
+
     public static void AssignCategoriesToPlayers(IReadOnlyCollection<Player> players, IReadOnlyCollection<GroupAssignment> assignments) => Task.Run(() =>
     {
         Plugin.PluginLog.Verbose("Entering PlayerCategoryService.AssignCategoriesToPlayers()");
         var anyPlayerJoined = false;
         foreach (var player in players)
-        foreach (var assignment in assignments)
-            anyPlayerJoined |= TryAddToGroup(player.Id, assignment.CategoryId, assignment.Source);
+        {
+            foreach (var assignment in assignments)
+            {
+                anyPlayerJoined |= TryAddToGroup(player.Id, assignment.CategoryId, assignment.Source);
+            }
+        }
 
         if (anyPlayerJoined)
+        {
             ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+        }
     });
 
     public static void AssignCategoryToPlayer(int playerId, int categoryId, GroupSource source) =>
@@ -33,7 +41,9 @@ public class PlayerCategoryService
     {
         Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.RemoveSourceFromAllPlayers(): {categoryId}, {source}");
         foreach (var playerId in RepositoryContext.PlayerCategoryRepository.GetPlayerIdsAddedBy(categoryId, source))
+        {
             RemoveSourceFromPlayerSync(playerId, categoryId, source);
+        }
     });
 
     public static void RemoveSourceFromPlayer(int playerId, int categoryId, GroupSource source) =>
@@ -44,7 +54,9 @@ public class PlayerCategoryService
         Plugin.PluginLog.Verbose($"Entering PlayerCategoryService.RemovePlayerAddedGroups(): {playerId}");
         var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
         if (player == null)
+        {
             return;
+        }
 
         var playerAddedGroupIds = player.GroupLinks
             .Where(link => link.Source == GroupSource.Manual)
@@ -52,7 +64,9 @@ public class PlayerCategoryService
             .ToList();
 
         foreach (var categoryId in playerAddedGroupIds)
+        {
             RemoveSourceFromPlayerSync(playerId, categoryId, GroupSource.Manual);
+        }
     });
 
     public static void ConvertSourceToManual(int categoryId, GroupSource source) => Task.Run(() =>
@@ -67,11 +81,15 @@ public class PlayerCategoryService
         {
             var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
             if (player == null)
+            {
                 continue;
+            }
 
             player.GroupLinks.Remove(convertedLink);
             if (!player.GroupLinks.Contains(playerAddedLink))
+            {
                 player.GroupLinks.Add(playerAddedLink);
+            }
 
             ServiceContext.PlayerDataService.UpdatePlayer(player);
         }
@@ -87,10 +105,14 @@ public class PlayerCategoryService
     {
         var joinedAnyGroup = false;
         foreach (var categoryId in categoryIds)
+        {
             joinedAnyGroup |= TryAddToGroup(playerId, categoryId, source);
+        }
 
         if (joinedAnyGroup)
+        {
             ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+        }
     }
 
     private static bool TryAddToGroup(int playerId, int categoryId, GroupSource source)
@@ -114,12 +136,16 @@ public class PlayerCategoryService
         var link = new GroupAssignment(categoryId, source);
         var isNewLink = !player.GroupLinks.Contains(link);
         if (isNewLink)
+        {
             player.GroupLinks.Add(link);
+        }
 
         if (player.AssignedCategories.Any(c => c.Id == categoryId))
         {
             if (isNewLink)
+            {
                 ServiceContext.PlayerDataService.UpdatePlayer(player);
+            }
 
             return false;
         }
@@ -148,7 +174,9 @@ public class PlayerCategoryService
 
         player.GroupLinks.RemoveAll(link => link.CategoryId == categoryId);
         if (player.AssignedCategories.RemoveAll(c => c.Id == categoryId) > 0)
+        {
             RefreshPlayerGroups(player);
+        }
     }
 
     private static void RefreshPlayerGroups(Player player)
@@ -170,12 +198,22 @@ public class PlayerCategoryService
 
         foreach (var category in player.AssignedCategories)
         {
-            if (!categoryRanks.TryGetValue(category.Id, out var rank)) continue;
-            if (rank >= highestRank) continue;
+            if (!categoryRanks.TryGetValue(category.Id, out var rank))
+            {
+                continue;
+            }
+
+            if (rank >= highestRank)
+            {
+                continue;
+            }
+
             highestRank = rank;
             primaryCategoryId = category.Id;
         }
 
         return primaryCategoryId;
     }
+
+    #endregion
 }

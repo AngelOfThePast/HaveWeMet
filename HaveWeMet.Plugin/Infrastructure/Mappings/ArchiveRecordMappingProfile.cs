@@ -5,6 +5,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class ArchiveRecordMappingProfile : Profile
 {
+    #region Constructors
+
     public ArchiveRecordMappingProfile()
     {
         CreateMap<ArchiveRecord, ArchiveRecordDTO>()
@@ -21,4 +23,6 @@ public class ArchiveRecordMappingProfile : Profile
             .ForMember(dest => dest.ArchiveType, opt => opt.MapFrom(src => src.archive_type))
             .ForMember(dest => dest.Data, opt => opt.MapFrom(src => src.data));
     }
+
+    #endregion
 }

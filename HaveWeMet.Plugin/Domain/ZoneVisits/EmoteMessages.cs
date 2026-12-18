@@ -8,9 +8,15 @@ namespace HaveWeMet.Domain;
 
 public static class EmoteMessages
 {
+    #region Fields
+
     private const long MatchWindowMs = 1000;
     private static readonly Dictionary<(string Name, uint WorldId), long> LastMessages = [];
     private static HashSet<uint> MessageIds = [];
+
+    #endregion
+
+    #region Methods
 
     public static void Start()
     {
@@ -32,15 +38,21 @@ public static class EmoteMessages
     private static void OnLogMessage(ILogMessage message)
     {
         if (MessageIds.Contains(message.LogMessageId) && message.SourceEntity is { IsPlayer: true } source)
+        {
             Remember(source.Name.ExtractText(), source.HomeWorldId);
+        }
     }
 
     private static void Remember(string name, uint worldId)
     {
         var now = Environment.TickCount64;
         foreach (var old in LastMessages.Where(entry => now - entry.Value > MatchWindowMs).Select(entry => entry.Key).ToList())
+        {
             LastMessages.Remove(old);
+        }
 
         LastMessages[(name, worldId)] = now;
     }
+
+    #endregion
 }

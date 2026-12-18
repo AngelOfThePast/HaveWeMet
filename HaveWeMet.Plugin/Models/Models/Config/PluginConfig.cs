@@ -9,6 +9,8 @@ namespace HaveWeMet.Models;
 
 public class PluginConfig : IPluginConfig
 {
+    #region Properties
+
     public int FilterCategoryIndex { get; set; }
 
     public int FilterTagIndex { get; set; }
@@ -58,6 +60,7 @@ public class PluginConfig : IPluginConfig
     public bool ShowEncounterCountInFilter { get; set; }
 
     public bool ShowEncounterSearchBox { get; set; } = true;
+
     public bool ShowYourCharacterOnEncounters { get; set; }
 
     public bool ShowTimesMetOnHover { get; set; } = true;
@@ -84,7 +87,6 @@ public class PluginConfig : IPluginConfig
 
     public bool SaveEmptyZones { get; set; }
 
-
     public EncounterSortOrder EncounterSortOrder { get; set; } = EncounterSortOrder.NewestFirst;
 
     public List<DutyCategory> ExcludedDutyCategories { get; set; } = [];
@@ -96,9 +98,13 @@ public class PluginConfig : IPluginConfig
     [JsonIgnore] public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Default);
 
     public PlayerListFilter PlayerListFilter { get; set; } = PlayerListFilter.AllPlayers;
+
     public MainListMode MainListMode { get; set; } = MainListMode.Players;
+
     public string GlassFamily { get; set; } = "liquid";
+
     public bool GlassLight { get; set; }
+
     public EncounterFilter EncounterFilter { get; set; } = EncounterFilter.AllEncounters;
 
     public SearchType SearchType { get; set; } = SearchType.Contains;
@@ -108,6 +114,7 @@ public class PluginConfig : IPluginConfig
     [JsonIgnore] public string SearchInput { get; set; } = string.Empty;
 
     public bool ShowOpenInHaveWeMet { get; set; } = true;
+
     public bool ShowPartyFinderButton { get; set; } = true;
 
     public bool ShowPlayerFilter { get; set; } = true;
@@ -216,6 +223,10 @@ public class PluginConfig : IPluginConfig
 
     public bool OnlyShowWindowWhenLoggedIn { get; set; }
 
+    #endregion
+
+    #region Methods
+
     public void ClearCategoryIds(int categoryId)
     {
         Overworld.DefaultCategoryIds.Remove(categoryId);
@@ -230,7 +241,9 @@ public class PluginConfig : IPluginConfig
     public void ClearTagIds(int tagId)
     {
         foreach (var layer in AllDutyLayers())
+        {
             layer.ClearedTagIds?.Remove(tagId);
+        }
     }
 
     public void RestoreDefaultDutySettings()
@@ -250,4 +263,6 @@ public class PluginConfig : IPluginConfig
 
     private IEnumerable<DutySettingsLayer> AllDutyLayers() =>
         DutyTypeSettings.Values.Concat(DutySettings.Values).Concat(FieldOpRaidSettings.Values).Prepend(DutyClearDefaults);
+
+    #endregion
 }

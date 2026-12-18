@@ -13,28 +13,40 @@ namespace HaveWeMet.Domain;
 
 public readonly record struct NearbyFate(uint FateId, Vector3 Center, float Radius, bool AreYouFighting)
 {
+    #region Methods
+
     public bool Contains(Vector3 position) =>
         Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(Center.X, Center.Z)) <= Radius;
+
+    #endregion
 }
 
 public readonly record struct FateStatus(FateState State, byte Progress)
 {
+    #region Properties
+
     public bool IsOngoing => State is FateState.Preparing or FateState.Running or FateState.Ending;
 
     public bool HasFailed => State == FateState.Failed;
 
     public bool HasEnded => State == FateState.Ended;
+
+    #endregion
 }
 
 public sealed record FateFrame(uint TerritoryId, uint WorldId, uint YourJobId, NearbyFate? Current, Dictionary<uint, FateStatus> Statuses);
 
 public static unsafe class FateReader
 {
+    #region Methods
+
     public static FateFrame? Read(uint yourJobId)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         if (ServiceContext.ConfigService.GetConfig().FateEncounters == ActivityEncounters.None || !IsOverworld(territoryId))
+        {
             return null;
+        }
 
         var manager = FateManager.Instance();
         return manager == null ? null : new FateFrame(territoryId, Plugin.PlayerState.CurrentWorld.RowId, yourJobId, ReadCurrent(manager), ReadStatuses(manager));
@@ -55,7 +67,9 @@ public static unsafe class FateReader
         foreach (var fate in manager->Fates)
         {
             if (fate.Value != null)
+            {
                 statuses[fate.Value->FateId] = StatusOf(fate.Value);
+            }
         }
         return statuses;
     }
@@ -68,10 +82,14 @@ public static unsafe class FateReader
         var hater = &UIState.Instance()->Hater;
         var enemyIds = new HashSet<uint>();
         for (var i = 0; i < Math.Min(hater->HaterCount, hater->Haters.Length); i++)
+        {
             enemyIds.Add(hater->Haters[i].EntityId);
+        }
 
         return enemyIds.Count > 0 && Plugin.ObjectCollection.OfType<IBattleNpc>().Any(enemy => enemyIds.Contains(enemy.EntityId) && FateIdOf(enemy) == fateId);
     }
 
     private static uint FateIdOf(IGameObject gameObject) => ((GameObject*)gameObject.Address)->FateId;
+
+    #endregion
 }

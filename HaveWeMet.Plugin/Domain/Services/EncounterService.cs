@@ -11,10 +11,11 @@ namespace HaveWeMet.Domain;
 
 public class EncounterService
 {
+    #region Fields
+
     private const long NinetyDaysInMilliseconds = 7776000000;
     private const int MaxBatchSize = 500;
     private const long ResumeWindowMilliseconds = 3600000;
-
     private int MarkedLeaderEncounterId;
     private readonly object VisitLock = new();
     private LocationData? PendingVisitLocation;
@@ -23,6 +24,10 @@ public class EncounterService
     private int LastVisitId;
     private bool WasElsewhere;
 
+    #endregion
+
+    #region Properties
+
     public VisitPlace? LastPlace => LastVisitPlace;
 
     public Vector2? VisitDoor { get; private set; }
@@ -30,7 +35,17 @@ public class EncounterService
     public uint VisitDoorMap { get; private set; }
 
     public Encounter? CurrentEncounter { get; private set;  }
+
     public Encounter? CurrentEncounterSnapshot { get; private set;  }
+
+    private bool IsMidRunFloorSet =>
+        CurrentEncounter is { IsDeepDungeon: true } && !DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType);
+
+    private static FieldOpTrackingConfig FieldOpConfig => ServiceContext.ConfigService.GetConfig().FieldOps;
+
+    #endregion
+
+    #region Methods
 
     public static void UpdateEncounter(Encounter encounter) =>
         RepositoryContext.EncounterRepository.UpdateEncounter(encounter);
@@ -155,7 +170,9 @@ public class EncounterService
     public void SyncVisit(VisitFrame? frame)
     {
         if (frame == null)
+        {
             return;
+        }
 
         lock (VisitLock)
         {
@@ -191,22 +208,30 @@ public class EncounterService
     private void StartVisit(VisitPlace place)
     {
         if (!Sheets.Locations.TryGetValue(place.TerritoryId, out var location))
+        {
             return;
+        }
 
         var continued = ContinueVisit(place);
         CurrentEncounter = continued ?? CreateVisit(place, location);
         if (CurrentEncounter == null)
+        {
             return;
+        }
 
         ApplyTracking(CurrentEncounter, location);
         var saves = SavesVisit(place);
         ApplyTracking(CurrentEncounter, saves, saves, CurrentEncounter.DefaultCategoryIds, CurrentEncounter.DefaultGroupSource);
 
         if (continued == null)
+        {
             VisitDoor = null;
+        }
 
         if (LastVisitPlace != null && LastVisitPlace != place)
+        {
             Interactions.Close();
+        }
 
         CurrentVisitPlace = place;
         LastVisitPlace = place;
@@ -219,7 +244,9 @@ public class EncounterService
         var lastId = LastVisitPlace == place ? LastVisitId : 0;
         var last = lastId != 0 ? GetEncounter(lastId) : RepositoryContext.EncounterRepository.GetLatestEncounter();
         if (last == null || !IsSamePlace(last, place) || (lastId == 0 && !IsWithinResumeWindow(last)))
+        {
             return null;
+        }
 
         last.Ended = 0;
         UpdateEncounter(last);
@@ -238,7 +265,10 @@ public class EncounterService
     {
         var config = ServiceContext.ConfigService.GetConfig();
         if (!config.TrackPassersby)
+        {
             return false;
+        }
+
         return config.OverworldAreas switch
         {
             OverworldAreas.Residences => place.Ward != null,
@@ -251,7 +281,10 @@ public class EncounterService
     {
         var isSaved = SavesVisit(place);
         if (isSaved)
+        {
             ServiceContext.TagService.GetOrCreateDefaultTag(TagType.Area, place.TerritoryId);
+        }
+
         CreateEncounter(new Encounter { TerritoryTypeId = place.TerritoryId, Wipes = 0, IsZoneVisit = isSaved, Ward = place.Ward, WorldId = place.WorldId, SessionStarted = SessionClock.Current() });
         return RepositoryContext.EncounterRepository.GetOpenEncounter();
     }
@@ -288,7 +321,9 @@ public class EncounterService
         CreateEncounter(new Encounter { TerritoryTypeId = territoryId, Wipes = 0, YourDeaths = recordsDeaths ? 0 : null, SessionStarted = SessionClock.Current(), RouletteId = roulette?.RouletteId });
         var encounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
         if (encounter != null && roulette != null)
+        {
             encounter.QueuedWithContentIds = roulette.PartyContentIds;
+        }
 
         return encounter;
     }
@@ -296,7 +331,9 @@ public class EncounterService
     private static Encounter? ResumeEncounter(LocationData location)
     {
         if (!location.LocationType.IsDuty() || RepositoryContext.EncounterRepository.GetLatestEncounter() is not { } latest || !IsResumable(latest, location.TerritoryId))
+        {
             return null;
+        }
 
         latest.Ended = 0;
         latest.WasResumed = true;
@@ -313,7 +350,9 @@ public class EncounterService
     public void FoldInto(int runEncounterId)
     {
         if (CurrentEncounter is not { } current || current.Id == runEncounterId || GetEncounter(runEncounterId) is not { } run)
+        {
             return;
+        }
 
         var replacedIds = EncounterFold.Move(current.Id, runEncounterId);
         run.Ended = 0;
@@ -340,7 +379,9 @@ public class EncounterService
     {
         var encounter = CurrentEncounter;
         if (encounter is not { RecordsDeaths: true })
+        {
             return;
+        }
 
         encounter.YourDeaths = (encounter.YourDeaths ?? 0) + 1;
         UpdateEncounter(encounter);
@@ -350,7 +391,9 @@ public class EncounterService
     {
         var encounter = CurrentEncounter;
         if (encounter == null)
+        {
             return;
+        }
 
         encounter.Wipes = (encounter.Wipes ?? 0) + 1;
         UpdateEncounter(encounter);
@@ -368,7 +411,9 @@ public class EncounterService
         {
             encounter.IsCompleted = true;
             if (DutyCategories.AllowsMarkers(encounter.TerritoryTypeId))
+            {
                 PlayerEncounterService.MarkLeftEarly(encounter.Id);
+            }
 
             PlayerEncounterService.EndPlayerEncounters(encounter.Id);
         }
@@ -379,7 +424,9 @@ public class EncounterService
     public void LeaveCurrentEncounter()
     {
         if (CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter && LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId) && DutyCategories.AllowsMarkers(encounter.TerritoryTypeId))
+        {
             PlayerEncounterService.MarkFirstToLeave(encounter.Id);
+        }
 
         EndCurrentEncounter();
     }
@@ -420,7 +467,9 @@ public class EncounterService
     {
         var encounter = CurrentEncounter;
         if (contentId == 0 || encounter is not { SaveEncounter: true } || encounter.YourContentId != null)
+        {
             return;
+        }
 
         encounter.YourContentId = contentId;
         UpdateEncounter(encounter);
@@ -430,7 +479,9 @@ public class EncounterService
     {
         var encounter = CurrentEncounter;
         if (jobId == 0 || encounter is not { SaveEncounter: true } || encounter.YourJobIds.Contains(jobId))
+        {
             return;
+        }
 
         encounter.YourJobIds.Add(jobId);
         UpdateEncounter(encounter);
@@ -440,7 +491,9 @@ public class EncounterService
     {
         var encounter = CurrentEncounter;
         if (encounter is not { SaveEncounter: true } || encounter.YourJobPairs.Contains(pair))
+        {
             return;
+        }
 
         encounter.YourJobPairs.Add(pair);
         UpdateEncounter(encounter);
@@ -451,10 +504,14 @@ public class EncounterService
     {
         var encounter = CurrentEncounter;
         if (listing == null || encounter is not { SaveEncounter: true } || !listing.IsFor(encounter.TerritoryTypeId))
+        {
             return;
+        }
 
         if (encounter.PartyFinderMessage == null)
+        {
             SavePartyFinderListing(encounter, listing);
+        }
 
         if (MarkedLeaderEncounterId != encounter.Id && PlayerEncounterService.MarkPartyFinderLeader(encounter, listing.LeaderContentId))
         {
@@ -473,9 +530,6 @@ public class EncounterService
         Plugin.PluginLog.Information($"[PartyFinder] Saved listing {listing.ListingId} on encounter {encounter.Id}.");
     }
 
-    private bool IsMidRunFloorSet =>
-        CurrentEncounter is { IsDeepDungeon: true } && !DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType);
-
     private static bool RecordsClears(LocationData location) =>
         location.LocationType.IsDuty() && DutyCategories.HasClears(location.TerritoryId);
 
@@ -487,7 +541,9 @@ public class EncounterService
         if (CurrentEncounter == null)
         {
             if (Plugin.ClientStateHandler.IsLoggedIn)
+            {
                 Plugin.PluginLog.Warning("Failed to end encounter.");
+            }
 
             return;
         }
@@ -495,7 +551,9 @@ public class EncounterService
         lock (VisitLock)
         {
             if (CurrentEncounter == null)
+            {
                 return;
+            }
 
             CurrentEncounter.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             UpdateEncounter(CurrentEncounter);
@@ -503,18 +561,24 @@ public class EncounterService
             var wasVisit = CurrentEncounter.IsZoneVisit;
             CurrentEncounter = null;
             if (wasVisit)
+            {
                 DeleteEmptyVisits();
+            }
         }
     }
 
     public static void DeleteEmptyVisits()
     {
         if (ServiceContext.ConfigService.GetConfig().SaveEmptyZones)
+        {
             return;
+        }
 
         var emptyIds = RepositoryContext.EncounterRepository.GetEmptyZoneVisitIds();
         if (emptyIds.Count == 0 || !RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(emptyIds))
+        {
             return;
+        }
 
         Plugin.PluginLog.Information($"[Visits] Deleted {emptyIds.Count} zone visits with no passersby.");
     }
@@ -546,15 +610,15 @@ public class EncounterService
         ServiceContext.PlayerDataService.RefreshAllPlayers();
     }
 
-    private static FieldOpTrackingConfig FieldOpConfig => ServiceContext.ConfigService.GetConfig().FieldOps;
-
     private static bool TracksFieldOps() => FieldOpConfig.Tracking != FieldOpTracking.DontTrack;
 
     private List<Encounter> GetEncountersForDeletion()
     {
         var allEncounters = RepositoryContext.EncounterRepository.GetAllEncounters();
         if (allEncounters == null)
+        {
             return [];
+        }
 
         var currentTimeUnix = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var options = ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions;
@@ -567,12 +631,18 @@ public class EncounterService
                 !(options.KeepEncountersFromLast90Days && currentTimeUnix - encounter.Created <= NinetyDaysInMilliseconds);
 
             if (shouldDelete)
+            {
                 encountersForDeletion.Add(encounter);
+            }
         }
 
         if (CurrentEncounter != null && encountersForDeletion.Any(encounter => encounter.Id == CurrentEncounter?.Id))
+        {
             encountersForDeletion.Remove(CurrentEncounter);
+        }
 
         return encountersForDeletion;
     }
+
+    #endregion
 }

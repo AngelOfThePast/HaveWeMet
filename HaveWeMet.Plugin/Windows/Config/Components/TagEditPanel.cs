@@ -13,6 +13,8 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class TagEditPanel(Action onTagChanged)
 {
+    #region Fields
+
     private const int MaxNameLength = 20;
     private const int MaxDefaultNameLength = 80;
     private const int MaxDescriptionLength = 200;
@@ -22,7 +24,6 @@ public class TagEditPanel(Action onTagChanged)
     private const float HalfGap = 24f;
     private const float DividerOverhang = 6f;
     private const float HeaderSpacing = 4f;
-
     private const string NoSelectionText = "Select a tag to edit it.";
     private const string NameLabel = "Name";
     private const string NameHelp = "The text shown on the tag.";
@@ -36,7 +37,6 @@ public class TagEditPanel(Action onTagChanged)
     private const string ColorPopupId = "##TagEditColorPalette";
     private const string IconLabel = "Icon";
     private const string IconHelp = "A game icon or symbol shown before the tag.";
-
     private const string CustomCaption = "A tag you made. Add it to players from their Tags tab.";
     private const string JobCaption = "A default tag. It is added when you see a player on this job.";
     private const string DutyCaption = "A default tag. It is added when you are in this duty with a player.";
@@ -46,7 +46,6 @@ public class TagEditPanel(Action onTagChanged)
     private const string MarkerCaption ="A default tag. It is shown on a player's encounter when this happens, not added to the player.";
     private const string PlayerCountFormat = "{0} players";
     private const string OnePlayerText = "1 player";
-
     private const string SaveLabel = "Save";
     private const string SaveTooltip = "Save the changes to this tag.";
     private const string DeleteLabel = "Delete";
@@ -56,13 +55,20 @@ public class TagEditPanel(Action onTagChanged)
     private const string DeleteTagQuestion = "Delete the tag {0}? It will be removed from {1}.";
     private const string CancelLabel = "Cancel";
     private const float FooterButtonGap = 8f;
-
     private readonly ConfirmPrompt Prompt = new("##TagEditPrompt");
     private readonly TagIconPicker IconPicker = new("##TagEditIconPicker");
     private Tag? WorkingTag;
     private bool HasUnsavedChanges;
 
+    #endregion
+
+    #region Properties
+
     public int SelectedTagId { get; private set; }
+
+    #endregion
+
+    #region Methods
 
     public void Select(int tagId)
     {
@@ -85,7 +91,9 @@ public class TagEditPanel(Action onTagChanged)
         }
 
         if (WorkingTag == null || !HasUnsavedChanges)
+        {
             WorkingTag = source.Clone();
+        }
 
         using (var content = ImRaii.Child("###TagEditContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false, ImGuiWindowFlags.NoBackground))
         {
@@ -106,7 +114,9 @@ public class TagEditPanel(Action onTagChanged)
         ImGui.TextDisabled(PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tag.Id)));
         ImGuiHelpers.ScaledDummy(HeaderSpacing);
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+        {
             Helper.TextWrapped(Caption(tag.Type));
+        }
     }
 
     private static string Caption(TagType type) => type switch
@@ -125,17 +135,23 @@ public class TagEditPanel(Action onTagChanged)
         Gw.BeginCard(0f, null);
         var name = tag.Name;
         if (DrawTextRow(NameLabel, NameHelp, ref name, string.Empty, tag.IsDefault ? MaxDefaultNameLength : MaxNameLength) && !string.IsNullOrWhiteSpace(name))
+        {
             Change(() => tag.Name = name.Trim());
+        }
 
         var description = tag.Description;
         if (DrawTextRow(DescriptionLabel, DescriptionHelp, ref description, DescriptionPlaceholder, MaxDescriptionLength))
+        {
             Change(() => tag.Description = description);
+        }
 
         DrawColorAndIconRow(tag);
 
         var isHidden = tag.IsHidden;
         if (Helper.Checkbox(HiddenLabel, "TagEdit", ref isHidden, true, HiddenHelp))
+        {
             Change(() => tag.IsHidden = isHidden);
+        }
 
         Gw.EndCard();
     }
@@ -175,18 +191,26 @@ public class TagEditPanel(Action onTagChanged)
         Gw.EndRow();
 
         if (colorClicked)
+        {
             ImGui.OpenPopup(ColorPopupId);
+        }
 
         if (iconClicked)
+        {
             IconPicker.Open();
+        }
 
         var color = Sheets.GetUiColorAsVector4(tag.Color);
         if (Helper.UiColorPalettePopup(ColorPopupId, ref color))
+        {
             Change(() => tag.Color = Sheets.FindClosestUiColor(color).Id);
+        }
 
         var choice = IconPicker.Draw();
         if (choice.HasValue)
+        {
             Change(() => (tag.IconType, tag.IconId) = (choice.Value.Type, choice.Value.Id));
+        }
     }
 
     private static void DrawHalfLabel(string label, string help, Vector2 halfStart, float halfWidth)
@@ -208,7 +232,6 @@ public class TagEditPanel(Action onTagChanged)
         ImGui.GetWindowDrawList().AddLine(new Vector2(x, top), new Vector2(x, bottom), ImGui.GetColorU32(ImGuiCol.Separator));
     }
 
-
     private void Change(Action apply)
     {
         apply();
@@ -218,25 +241,34 @@ public class TagEditPanel(Action onTagChanged)
     private void DrawFooter(Tag source)
     {
         if (Helper.FooterButton(SaveLabel, SaveTooltip, HasUnsavedChanges))
+        {
             Save();
+        }
 
         ImGui.SameLine();
         var saveInset = Helper.FooterButtonWidth(SaveLabel) + (FooterButtonGap * ImGuiHelpers.GlobalScale);
         if (source.IsDefault)
         {
             if (Helper.FooterButton(ResetLabel, ResetTooltip, true, saveInset))
+            {
                 ResetToDefault(source);
+            }
+
             return;
         }
 
         if (Helper.FooterButton(DeleteLabel, DeleteTooltip, true, saveInset))
+        {
             AskToDelete(source);
+        }
     }
 
     private void Save()
     {
         if (WorkingTag == null)
+        {
             return;
+        }
 
         ServiceContext.TagService.UpdateTag(WorkingTag.Clone());
         HasUnsavedChanges = false;
@@ -271,4 +303,6 @@ public class TagEditPanel(Action onTagChanged)
         Select(0);
         onTagChanged();
     }
+
+    #endregion
 }

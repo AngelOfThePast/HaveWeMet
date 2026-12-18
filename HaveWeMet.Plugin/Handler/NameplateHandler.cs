@@ -9,7 +9,13 @@ namespace HaveWeMet.Handler;
 
 public static class NameplateHandler
 {
+    #region Fields
+
     private static readonly ConcurrentDictionary<uint, PlayerNameplate> Nameplates = new();
+
+    #endregion
+
+    #region Methods
 
     public static void Start()
     {
@@ -81,7 +87,9 @@ public static class NameplateHandler
                 // get nameplate from cache
                 var nameplate = Nameplates.GetValueOrDefault(handler.PlayerCharacter.EntityId);
                 if (nameplate is not { CustomizeNameplate: true })
+                {
                     continue; // if nameplate is not customized, skip
+                }
 
                 // apply title
                 if (nameplate is { HasCustomTitle: true, CustomTitle: not null })
@@ -91,7 +99,9 @@ public static class NameplateHandler
                 }
 
                 if (handler.PlayerCharacter.IsDead && !nameplate.NameplateUseColorIfDead)
+                {
                     continue; // stop here if dead and not using color
+                }
 
                 // apply color
                 if (!string.IsNullOrEmpty(handler.Title.TextValue))
@@ -107,8 +117,12 @@ public static class NameplateHandler
                 }
 
                 if (nameplate.NameTextWrap is not null)
+                {
                     handler.NameParts.TextWrap = nameplate.NameTextWrap;
+                }
             }
         }
     }
+
+    #endregion
 }

@@ -10,6 +10,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class PlayerCharacterExtension
 {
+    #region Methods
+
     /// <summary>
     /// Convert IPlayerCharacter to PlayerData.
     /// </summary>
@@ -51,4 +53,6 @@ public static class PlayerCharacterExtension
     /// <returns>content id.</returns>
     public static unsafe ulong GetContentId(this IPlayerCharacter character) =>
         ((Character*)character.Address)->ContentId;
+
+    #endregion
 }

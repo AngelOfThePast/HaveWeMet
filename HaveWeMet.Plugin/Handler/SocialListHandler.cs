@@ -16,17 +16,26 @@ namespace HaveWeMet.Handler;
 /// </summary>
 public unsafe class SocialListHandler
 {
+    #region Fields
+
     private const int BlackListStringArray = 14;
     private const int BlackListWorldStartIndex = 200;
     private static string UnableToRetrieveMessage = null!;
-
     private Hook<InfoProxyFriendList.Delegates.EndRequest>? InfoProxyFriendListEndRequestHook;
     private Hook<InfoProxyFreeCompanyMember.Delegates.EndRequest>? InfoProxyFreeCompanyEndRequestHook;
     private Hook<InfoProxyLinkshellMember.Delegates.EndRequest>? InfoProxyLinkShellEndRequestHook;
     private Hook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>? InfoProxyCrossWorldLinkShellEndRequestHook;
     private Hook<InfoProxyBlacklist.Delegates.EndRequest>? InfoProxyBlackListEndRequestHook;
-
     private bool IsEnabled;
+    public event FriendListReceivedDelegate? OnFriendListReceived;
+    public event FreeCompanyReceivedDelegate? OnFreeCompanyReceived;
+    public event LinkShellReceivedDelegate? OnLinkShellReceived;
+    public event CrossWorldLinkShellReceivedDelegate? OnCrossWorldLinkShellReceived;
+    public event BlackListReceivedDelegate? OnBlackListReceived;
+
+    #endregion
+
+    #region Constructors
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SocialListHandler" /> class.
@@ -42,17 +51,9 @@ public unsafe class SocialListHandler
         SetupBlackList();
     }
 
-    public delegate void FriendListReceivedDelegate(List<SocialListMemberData> members);
-    public delegate void FreeCompanyReceivedDelegate(byte pageCount, byte currentPage, List<SocialListMemberData> members);
-    public delegate void LinkShellReceivedDelegate(byte index, List<SocialListMemberData> members);
-    public delegate void CrossWorldLinkShellReceivedDelegate(byte index, List<SocialListMemberData> members);
-    public delegate void BlackListReceivedDelegate(List<SocialListMemberData> members);
+    #endregion
 
-    public event FriendListReceivedDelegate? OnFriendListReceived;
-    public event FreeCompanyReceivedDelegate? OnFreeCompanyReceived;
-    public event LinkShellReceivedDelegate? OnLinkShellReceived;
-    public event CrossWorldLinkShellReceivedDelegate? OnCrossWorldLinkShellReceived;
-    public event BlackListReceivedDelegate? OnBlackListReceived;
+    #region Methods
 
     public void Dispose()
     {
@@ -81,10 +82,14 @@ public unsafe class SocialListHandler
             };
 
             if (string.IsNullOrEmpty(member.Name))
+            {
                 member.IsUnableToRetrieve = true;
+            }
 
             if (!member.IsValid())
+            {
                 throw new DataException($"Invalid member: {member.Name} {member.ContentId} {member.HomeWorld}");
+            }
 
             members.Add(member);
         }
@@ -130,7 +135,9 @@ public unsafe class SocialListHandler
     {
         var isUnavailable = Sheets.AddonSheet.GetRowOrDefault(964)?.Text.ExtractText();
         if (string.IsNullOrEmpty(isUnavailable))
+        {
             throw new DataException("Unable to retrieve the message for unavailable players.");
+        }
 
         UnableToRetrieveMessage = isUnavailable;
     }
@@ -174,7 +181,9 @@ public unsafe class SocialListHandler
             Plugin.PluginLog.Verbose("Entering InfoProxyFriendListEndRequestDetour");
             InfoProxyFriendListEndRequestHook?.Original(infoProxyFriendList);
             if (!IsEnabled)
+            {
                 return;
+            }
 
             OnFriendListReceived?.Invoke(ExtractInfoProxyMembers(infoProxyFriendList->InfoProxyCommonList));
         }
@@ -191,7 +200,9 @@ public unsafe class SocialListHandler
             Plugin.PluginLog.Verbose("Entering InfoProxyFreeCompanyEndRequestDetour");
             InfoProxyFreeCompanyEndRequestHook?.Original(infoProxyFreeCompanyMember);
             if (!IsEnabled)
+            {
                 return;
+            }
 
             var infoProxyFreeCompany = InfoProxyFreeCompany.Instance();
             if (infoProxyFreeCompany == null || infoProxyFreeCompany->TotalMembers == 0 || infoProxyFreeCompany->ActiveListItemNum != 1)
@@ -238,7 +249,9 @@ public unsafe class SocialListHandler
             Plugin.PluginLog.Verbose("Entering InfoProxyCrossWorldLinkShellEndRequestDetour");
             InfoProxyCrossWorldLinkShellEndRequestHook?.Original(infoProxyLinkshellMember);
             if (!IsEnabled)
+            {
                 return;
+            }
 
             var agentCrossWorldLinkShell = AgentCrossWorldLinkshell.Instance();
             var index = agentCrossWorldLinkShell != null ? agentCrossWorldLinkShell->SelectedCWLSIndex : (byte)0;
@@ -257,7 +270,9 @@ public unsafe class SocialListHandler
             Plugin.PluginLog.Verbose("Entering InfoProxyLinkShellEndRequestDetour");
             InfoProxyLinkShellEndRequestHook?.Original(infoProxyLinkshellMember);
             if (!IsEnabled)
+            {
                 return;
+            }
 
             var agentLinkShell = AgentLinkshell.Instance();
             var index = agentLinkShell != null ? agentLinkShell->SelectedLSIndex : (byte)0;
@@ -276,7 +291,9 @@ public unsafe class SocialListHandler
             Plugin.PluginLog.Verbose("Entering InfoProxyBlackListEndRequestDetour");
             InfoProxyBlackListEndRequestHook?.Original(infoProxyBlacklist);
             if (!IsEnabled)
+            {
                 return;
+            }
 
             OnBlackListReceived?.Invoke(ExtractInfoProxyBlackListMembers(infoProxyBlacklist));
         }
@@ -285,4 +302,20 @@ public unsafe class SocialListHandler
             Plugin.PluginLog.Error(ex, "Exception in InfoProxyBlackListEndRequestDetour");
         }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public delegate void FriendListReceivedDelegate(List<SocialListMemberData> members);
+
+    public delegate void FreeCompanyReceivedDelegate(byte pageCount, byte currentPage, List<SocialListMemberData> members);
+
+    public delegate void LinkShellReceivedDelegate(byte index, List<SocialListMemberData> members);
+
+    public delegate void CrossWorldLinkShellReceivedDelegate(byte index, List<SocialListMemberData> members);
+
+    public delegate void BlackListReceivedDelegate(List<SocialListMemberData> members);
+
+    #endregion
 }

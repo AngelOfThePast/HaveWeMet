@@ -8,26 +8,38 @@ namespace HaveWeMet.Domain;
 
 public static class HuntTrainSaver
 {
+    #region Fields
+
     private const int HunterMarkCount = 4;
     private const int ConductorShoutCount = 6;
 
-    private sealed record RiderEntry(Player Player, uint JobId, byte Level, List<uint> MarkerIds, bool InParty);
+    #endregion
+
+    #region Properties
+
+    private static HuntTracking Tracking => ServiceContext.ConfigService.GetConfig().TrackHunts;
+
+    #endregion
+
+    #region Methods
 
     public static void SaveTrain(HuntTrainRun run, List<Shouter> shouters)
     {
         var marks = run.FoughtMarks.ToList();
         if (marks.Count > 0 && Tracking is HuntTracking.ATrains or HuntTracking.Both)
+        {
             SaveHunt(run, marks, shouters, HuntNames.TrainOf(marks.Select(mark => mark.TerritoryId)));
+        }
     }
 
     public static void SaveSRank(HuntTrainRun run)
     {
         var marks = run.FoughtMarks.ToList();
         if (marks.Count > 0 && Tracking is HuntTracking.SRanks or HuntTracking.Both)
+        {
             SaveHunt(run, marks, [], HuntNames.SRankOf(marks.Select(mark => (mark.Info.MarkId, mark.Info.Rank))));
+        }
     }
-
-    private static HuntTracking Tracking => ServiceContext.ConfigService.GetConfig().TrackHunts;
 
     private static void SaveHunt(HuntTrainRun run, List<HuntMarkFought> marks, List<Shouter> shouters, string label)
     {
@@ -36,7 +48,9 @@ public static class HuntTrainSaver
         var territoryId = marks[0].TerritoryId;
         var location = Sheets.Locations.GetValueOrDefault(territoryId);
         if (location == null)
+        {
             return;
+        }
 
         var riders = Hunters(run, marks).Select(player => ToRider(player, run, location, ended)).ToList();
         AddConductors(riders, shouters, run, location, ended);
@@ -54,7 +68,10 @@ public static class HuntTrainSaver
 
         var encounterId = RepositoryContext.HuntTrainRepository.CreateTrain(train);
         if (encounterId != 0)
+        {
             OverworldEventPlayers.ReplaceVisitMeetings(train.Marks.Select(mark => mark.TerritoryId).Distinct().ToList(), train.Riders.Select(rider => rider.PlayerId).Distinct().ToList(), train.Started, train.Ended);
+        }
+
         Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {train.Teleports.Count(teleport => !teleport.ByGate)} teleports, {riders.Count} riders, {riders.Count(rider => rider.MarkerIds.Count > 0)} conductors.");
     }
 
@@ -107,4 +124,12 @@ public static class HuntTrainSaver
 
     private static void AddToHuntGroups(Player player) =>
         OverworldEventPlayers.AddToGroups(player, ServiceContext.ConfigService.GetConfig().HuntDefaultGroupIds, GroupSource.HuntDefault);
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record RiderEntry(Player Player, uint JobId, byte Level, List<uint> MarkerIds, bool InParty);
+
+    #endregion
 }

@@ -11,25 +11,21 @@ namespace HaveWeMet.Infrastructure;
 
 public class DeepDungeonSaveRepository : BaseRepository
 {
+    #region Fields
+
     private const string SelectSaves = @"
         SELECT id AS Id, content_id AS ContentId, deep_dungeon_id AS DeepDungeonId, last_set AS LastSet, party AS Party, poms AS Poms, active AS Active, encounter_id AS EncounterId
         FROM deep_dungeon_saves";
 
-    private sealed class SaveRow
-    {
-        public int Id { get; init; }
-        public long ContentId { get; init; }
-        public int DeepDungeonId { get; init; }
-        public int LastSet { get; init; }
-        public string Party { get; init; } = string.Empty;
-        public string Poms { get; init; } = string.Empty;
-        public bool Active { get; init; }
-        public int? EncounterId { get; init; }
+    #endregion
 
-        public DeepDungeonSave ToSave() => new(Id, (ulong)ContentId, (uint)DeepDungeonId, LastSet, Party, Poms, Active, EncounterId ?? 0);
-    }
+    #region Constructors
 
     public DeepDungeonSaveRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public List<DeepDungeonSave> FindCandidates(ulong contentId, uint deepDungeonId, int lastSet, string party) =>
         QuerySaves(
@@ -94,4 +90,39 @@ public class DeepDungeonSaveRepository : BaseRepository
     }
 
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class SaveRow
+    {
+        #region Properties
+
+        public int Id { get; init; }
+
+        public long ContentId { get; init; }
+
+        public int DeepDungeonId { get; init; }
+
+        public int LastSet { get; init; }
+
+        public string Party { get; init; } = string.Empty;
+
+        public string Poms { get; init; } = string.Empty;
+
+        public bool Active { get; init; }
+
+        public int? EncounterId { get; init; }
+
+        #endregion
+
+        #region Methods
+
+        public DeepDungeonSave ToSave() => new(Id, (ulong)ContentId, (uint)DeepDungeonId, LastSet, Party, Poms, Active, EncounterId ?? 0);
+
+        #endregion
+    }
+
+    #endregion
 }

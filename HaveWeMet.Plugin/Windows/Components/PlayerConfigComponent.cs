@@ -18,21 +18,29 @@ namespace HaveWeMet.Windows.Components;
 
 public static class PlayerConfigComponent
 {
+    #region Fields
+
     private const string ListIconLabel = "Icon {0}";
     private const string ListIconHelp = "Shown before the player's name in the list.";
     private const int ListIconSourceWidth = 150;
-
     private static readonly string[] ListIconSourceNames = ["Empty", "Custom icon", "Most seen job", "Most seen duty type", "Recent job", "Recent duty type"];
-
     private static readonly TagIconPicker[] ListIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
         .Select(index => new TagIconPicker($"##ListIconPicker{index}"))
         .ToArray();
+
+    #endregion
+
+    #region Properties
 
     public static string[] InheritOrOverride { get; } =
     {
         InheritOverride.Inherit.ToString(),
         InheritOverride.Override.ToString(),
     };
+
+    #endregion
+
+    #region Methods
 
     public static PlayerConfig DrawPlayerConfigTabs(PlayerView player, PillTabs tabs, PillTab? extraTab = null, Action? footer = null, bool displayOnly = false)
     {
@@ -82,7 +90,9 @@ public static class PlayerConfigComponent
         }
 
         if (extraTab is { } extra)
+        {
             pills.Add(new PillTab(extra.Label, () => DrawTabContent(extra.Label, extra.Content, footer)));
+        }
 
         tabs.Draw(pills);
 
@@ -100,7 +110,9 @@ public static class PlayerConfigComponent
         using (var child = ImRaii.Child($"###ConfigTab_{id}", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
             if (child.Success)
+            {
                 content();
+            }
         }
 
         footer();
@@ -140,11 +152,15 @@ public static class PlayerConfigComponent
         ref bool isChanged)
     {
         if (!CanInherit(playerConfigSet))
+        {
             return null;
+        }
 
         var choice = InheritChoice.Begin(key, IsUsingDefault(playerConfigSet, propertySelector), DefaultSourceLabel(playerConfigSet, propertySelector), out var resetClicked);
         if (resetClicked)
+        {
             ResetToDefault(playerConfigSet, propertySelector, ref config, ref isChanged);
+        }
 
         return choice;
     }
@@ -165,7 +181,9 @@ public static class PlayerConfigComponent
                         ref playerConfigSet.CurrentPlayerConfig.IsChanged);
 
         for (var index = 0; index < PlayerConfig.ListIconSlotCount; index++)
+        {
             DrawListIconSlot(playerConfigSet, index);
+        }
     }
 
     private static void DrawListIconSlot(PlayerConfigSet playerConfigSet, int index)
@@ -181,21 +199,31 @@ public static class PlayerConfigComponent
         if (Helper.Combo($"###ListIcon{index}_Source", ref choiceIndex, choices, ListIconSourceWidth, false, false))
         {
             if (choiceIndex < firstSourceIndex)
+            {
                 ResetToDefault(playerConfigSet, selector, ref playerConfigSet.CurrentPlayerConfig.ListIcons[index], ref playerConfigSet.CurrentPlayerConfig.IsChanged);
+            }
             else
+            {
                 SetListIconSlot(playerConfigSet, index, WithSource(slot, (ListIconSource)(choiceIndex - firstSourceIndex)));
+            }
         }
 
         if (slot.Source != ListIconSource.Custom)
+        {
             return;
+        }
 
         ImGui.SameLine();
         var picker = ListIconPickers[index];
         if (TagIconPicker.DrawButton($"##ListIcon{index}_Button", slot.CustomIcon))
+        {
             picker.Open();
+        }
 
         if (picker.Draw() is { } choice)
+        {
             SetListIconSlot(playerConfigSet, index, slot with { CustomIcon = choice });
+        }
     }
 
     private static string[] ListIconChoicesWithDefault(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<ListIconSlot>> selector)
@@ -219,13 +247,19 @@ public static class PlayerConfigComponent
     private static void DrawNameplateTab(PlayerConfigSet playerConfigSet)
     {
         using (SettingsSection.Begin(Language.NameplateColors))
+        {
             DrawNameplateColorRows(playerConfigSet);
+        }
 
         using (SettingsSection.Begin(Language.NameplateTitle))
+        {
             DrawNameplateTitleRows(playerConfigSet);
+        }
 
         using (SettingsSection.Begin(Language.NameplateConditions))
+        {
             DrawNameplateConditionRows(playerConfigSet);
+        }
     }
 
     private static void DrawNameplateColorRows(PlayerConfigSet playerConfigSet)
@@ -238,7 +272,9 @@ public static class PlayerConfigComponent
                      ref playerConfigSet.CurrentPlayerConfig.IsChanged);
 
         if (!playerConfigSet.CurrentPlayerConfig.NameplateUseColor.Value)
+        {
             return;
+        }
 
         DrawColorPicker(Language.NameplateColor, playerConfigSet, pc => pc.NameplateColor,
                         ref playerConfigSet.CurrentPlayerConfig.NameplateColor,
@@ -251,7 +287,9 @@ public static class PlayerConfigComponent
                   ref playerConfigSet.CurrentPlayerConfig.NameplateTitleType,
                   ref playerConfigSet.CurrentPlayerConfig.IsChanged);
         if (playerConfigSet.CurrentPlayerConfig.NameplateTitleType.Value != NameplateTitleType.CustomTitle)
+        {
             return;
+        }
 
         DrawTextConfig(Language.CustomTitle, playerConfigSet, pc => pc.NameplateCustomTitle,
                        ref playerConfigSet.CurrentPlayerConfig.NameplateCustomTitle,
@@ -367,4 +405,6 @@ public static class PlayerConfigComponent
             isChanged = true;
         }
     }
+
+    #endregion
 }

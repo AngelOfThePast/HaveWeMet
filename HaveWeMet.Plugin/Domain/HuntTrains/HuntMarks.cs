@@ -14,17 +14,26 @@ public enum HuntRank : byte
 
 public readonly record struct HuntMarkInfo(uint MarkId, HuntRank Rank)
 {
+    #region Properties
+
     public bool IsSRankFamily => Rank is HuntRank.S or HuntRank.SS or HuntRank.Minion;
+
+    #endregion
 }
 
 public static class HuntMarks
 {
+    #region Fields
+
     private const byte SheetB = 1;
     private const byte SheetA = 2;
     private const byte SheetS = 3;
-
     private static Dictionary<uint, HuntMarkInfo>? MarksByBaseId;
     private static Dictionary<uint, HuntRank>? RanksByMarkId;
+
+    #endregion
+
+    #region Methods
 
     public static HuntMarkInfo? Of(uint baseId) =>
         Load().TryGetValue(baseId, out var mark) ? mark : null;
@@ -46,7 +55,9 @@ public static class HuntMarks
     private static Dictionary<uint, HuntMarkInfo> Load()
     {
         if (MarksByBaseId != null)
+        {
             return MarksByBaseId;
+        }
 
         var rows = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(mark => mark.RowId).ToList();
         RanksByMarkId = Classify(rows);
@@ -64,9 +75,13 @@ public static class HuntMarks
         {
             var rank = rows[index].Rank;
             if (rank == SheetA)
+            {
                 ranks[rows[index].RowId] = HuntRank.A;
+            }
             else if (rank == SheetS)
+            {
                 ranks[rows[index].RowId] = MarkMinionsBefore(rows, index, ranks) ? HuntRank.SS : HuntRank.S;
+            }
         }
 
         return ranks;
@@ -83,4 +98,6 @@ public static class HuntMarks
 
         return hasMinions;
     }
+
+    #endregion
 }

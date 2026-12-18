@@ -13,6 +13,8 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class IconComponent : ConfigViewComponent
 {
+    #region Fields
+
     private readonly List<FontAwesomeIcon> Icons;
     private readonly Dictionary<string, List<FontAwesomeIcon>> CategorizedIcons;
     private readonly string[] IconCategories;
@@ -20,6 +22,10 @@ public class IconComponent : ConfigViewComponent
     private int SelectedIconCategory;
     private string IconSearchInput = string.Empty;
     private bool OnlyShowEnabledIcons;
+
+    #endregion
+
+    #region Constructors
 
     public IconComponent()
     {
@@ -29,6 +35,10 @@ public class IconComponent : ConfigViewComponent
         EnabledIcons = Config.Icons;
         CategorizedIcons = SetupCategorizedIcons(Icons, IconCategories);
     }
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
@@ -41,8 +51,12 @@ public class IconComponent : ConfigViewComponent
         var iconsDict = categories.ToDictionary(category => category, _ => new List<FontAwesomeIcon>());
 
         foreach (var icon in iconsToCategorize)
+        {
             foreach (var category in icon.GetCategories())
+            {
                 iconsDict[category].Add(icon);
+            }
+        }
 
         return iconsDict;
     }
@@ -64,7 +78,9 @@ public class IconComponent : ConfigViewComponent
 
         using var table = ImRaii.Table("IconTable", 3, ImGuiTableFlags.None);
         if (!table.Success)
+        {
             return;
+        }
 
         foreach (var icon in filteredIcons)
         {
@@ -88,7 +104,9 @@ public class IconComponent : ConfigViewComponent
         using (ImRaii.Group())
         {
             using (ImRaii.PushFont(UiBuilder.IconFont))
+            {
                 ImGui.TextUnformatted(icon.ToIconString());
+            }
 
             ImGui.SameLine();
 
@@ -96,16 +114,22 @@ public class IconComponent : ConfigViewComponent
         }
 
         if (ImGui.IsItemClicked())
+        {
             ToggleIcon(icon);
+        }
     }
 
     private void ToggleIcon(FontAwesomeIcon icon)
     {
         if (!EnabledIcons.Remove(icon))
+        {
             EnabledIcons.Add(icon);
+        }
 
         Config.Icons = EnabledIcons;
         ServiceContext.ConfigService.SaveConfig(Config);
         NotifyConfigChanged();
     }
+
+    #endregion
 }

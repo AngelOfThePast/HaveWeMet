@@ -9,6 +9,8 @@ namespace HaveWeMet.Domain;
 
 public static class EncounterTallyService
 {
+    #region Methods
+
     public static void LoadAll(IEnumerable<Player> players)
     {
         var rowsByPlayer = RepositoryContext.PlayerEncounterRepository.GetEncounterTallies().ToLookup(row => row.player_id);
@@ -23,7 +25,9 @@ public static class EncounterTallyService
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachRaid(raidsByPlayer[player.Id]));
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachVisit(visitEventsByPlayer[player.Id]));
             if (player.ContentId == 0)
+            {
                 continue;
+            }
 
             AddCharacterRows(player.EncounterTallies, rowsByCharacter[player.ContentId]);
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachRaid(raidsByCharacter[player.ContentId]));
@@ -52,8 +56,12 @@ public static class EncounterTallyService
     private static void AddJobLists(EncounterTallies tallies, IEnumerable<(List<uint> JobIds, long Started)> jobLists)
     {
         foreach (var (jobIds, started) in jobLists)
+        {
             foreach (var jobId in jobIds)
+            {
                 AddJobTo(tallies.Jobs, jobId, 1, started);
+            }
+        }
     }
 
     private static EncounterTallies Build(IEnumerable<EncounterTallyRow> rows)
@@ -62,11 +70,17 @@ public static class EncounterTallyService
         foreach (var row in rows)
         {
             if (row.hunt_train != 0)
+            {
                 AddOverworldEvent(tallies, DefaultTagCatalog.HuntDutyTypeId, (uint)row.job_id, row.seen, row.last_seen);
+            }
             else if (row.fate_farm != 0)
+            {
                 AddOverworldEvent(tallies, DefaultTagCatalog.FateDutyTypeId, (uint)row.job_id, row.seen, row.last_seen);
+            }
             else
+            {
                 Add(tallies, (uint)row.job_id, (uint)row.territory_type_id, row.seen, row.last_seen);
+            }
         }
 
         return tallies;
@@ -79,7 +93,9 @@ public static class EncounterTallyService
             var territoryId = (uint)row.territory_type_id;
             AddDutyType(tallies, territoryId, row.count, row.last_played);
             foreach (var jobId in row.JobIds)
+            {
                 AddJob(tallies, jobId, territoryId, row.count, row.last_played);
+            }
         }
     }
 
@@ -108,12 +124,18 @@ public static class EncounterTallyService
     private static void AddJobTo(Dictionary<uint, SeenTally> jobs, uint jobId, int count, long lastSeen)
     {
         if (jobId != 0)
+        {
             EncounterTallies.Add(jobs, JobRoleData.ResolveJob(jobId), count, lastSeen);
+        }
     }
 
     private static void AddDutyType(EncounterTallies tallies, uint territoryId, int count, long lastSeen)
     {
         if (DefaultTagCatalog.DutyTypeId(territoryId) is { } dutyTypeId)
+        {
             EncounterTallies.Add(tallies.DutyTypes, dutyTypeId, count, lastSeen);
+        }
     }
+
+    #endregion
 }

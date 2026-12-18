@@ -12,11 +12,7 @@ namespace HaveWeMet.Windows.Main.Components;
 
 public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, IReadOnlyList<JobPair> JobPairs, int? Deaths, IReadOnlyList<uint> MarkerIds, int? Team = null, PvpScore? Score = null, PvpStatistics? Statistics = null, PvpTier? Tier = null, bool InParty = false, int? BrawlerScore = null)
 {
-    public static Participant Create(int playerId, IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs, int? deaths, IReadOnlyList<uint> markerIds)
-    {
-        var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
-        return new Participant(playerId, player, player?.Name ?? $"Player {playerId}", jobIds, jobPairs, deaths, markerIds);
-    }
+    #region Properties
 
     public float RowHeight => DefaultTagLabel.RowsHeight(DefaultTagLabel.ClassRowCount(JobIds, JobPairs));
 
@@ -24,12 +20,26 @@ public readonly record struct Participant(int PlayerId, Player? Player, string N
 
     public int RoleOrder =>
         JobRoleData.RoleOf(JobIds[0]) is { } role ? Array.IndexOf(JobRoleData.DisplayOrder, role) : int.MaxValue;
+
+    #endregion
+
+    #region Methods
+
+    public static Participant Create(int playerId, IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs, int? deaths, IReadOnlyList<uint> markerIds)
+    {
+        var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
+        return new Participant(playerId, player, player?.Name ?? $"Player {playerId}", jobIds, jobPairs, deaths, markerIds);
+    }
+
+    #endregion
 }
 
 public readonly record struct StatColumn(string Heading, Func<Participant, string> Text);
 
 public static class ParticipantList
 {
+    #region Fields
+
     private const float MinNameColumnWidth = 220f;
     private const float NameColumnGap = 12f;
     private const float DeathsColumnWidth = 80f;
@@ -49,6 +59,10 @@ public static class ParticipantList
     private const string MedalsHeading = "Medals";
     private const string MetOnceText = "You've met this player once";
     private const string MetTimesFormat = "You've met this player {0} times";
+
+    #endregion
+
+    #region Methods
 
     public static List<Participant> Sort(IEnumerable<Participant> participants) =>
         participants
@@ -97,13 +111,19 @@ public static class ParticipantList
             var rowStart = ImGui.GetCursorPos();
             var hasMarkers = DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds);
             if (ImGui.Selectable($"###{idPrefix}_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, participant.RowHeight + (hasMarkers ? MarkerLineHeight() : 0f))))
+            {
                 openPlayer(participant.PlayerId);
+            }
 
             if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
+            {
                 openMenu(participant.PlayerId);
+            }
 
             if (drawTeam != null)
+            {
                 DrawTeam(participant, drawTeam);
+            }
 
             DrawName(participant, layout.Lead);
             DrawIconsAfterName(participant, layout.MarksParty);
@@ -124,24 +144,9 @@ public static class ParticipantList
             DefaultTagLabel.Classes(participant.JobIds, participant.JobPairs);
             ScrollCanvas.RequireLastItem();
             if (hasMarkers)
+            {
                 DrawMarkerLine(participant, rowStart, layout.Lead);
-        }
-    }
-
-    private readonly record struct ColumnLayout(bool HasTeam, bool ShowsScores, bool ShowsStat, IReadOnlyList<StatColumn> Columns, float Lead, float StatOffset, float ColumnsOffset, bool MarksParty)
-    {
-        public float ClassOffset => ColumnsOffset + (Columns.Count * StatColumnWidth);
-
-        public float ColumnOffset(int column) => ColumnsOffset + (column * StatColumnWidth);
-
-        public static ColumnLayout For(IReadOnlyList<Participant> participants, bool allowDeaths, bool hasTeam, IReadOnlyList<StatColumn> columns, bool marksParty)
-        {
-            var showsScores = allowDeaths && participants.Any(participant => participant.Score != null);
-            var showsDeaths = allowDeaths && !showsScores && participants.Any(participant => participant.Deaths != null);
-            var lead = hasTeam ? TeamColumnWidth : 0f;
-            var statOffset = lead + NameColumnWidth(participants, marksParty);
-            var columnsOffset = statOffset + (showsScores ? ScoreColumnWidth : showsDeaths ? DeathsColumnWidth : 0f);
-            return new ColumnLayout(hasTeam, showsScores, showsScores || showsDeaths, columns, lead, statOffset, columnsOffset, marksParty);
+            }
         }
     }
 
@@ -190,12 +195,18 @@ public static class ParticipantList
     {
         var offset = NameOffset + (lead * ImGuiHelpers.GlobalScale);
         if (participant.Player == null)
+        {
             PlayerNameText.DrawUnknownInPillRow(participant.Name, offset, participant.CenterShift);
+        }
         else
+        {
             PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
+        }
 
         if (participant.Player is { SeenCount: > 0 } player && ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover && ImGui.IsItemHovered())
+        {
             ImGui.SetTooltip(MetText(TimesSeen.Meetings(player)));
+        }
     }
 
     private static bool IsPartyFinderLeader(Participant participant) =>
@@ -225,7 +236,9 @@ public static class ParticipantList
         }
 
         if (IsPartyFinderLeader(participant))
+        {
             DrawInsetIcon(PartyFinderListingView.RecruitingIconId, iconMin, iconSize, PartyFinderLeaderText);
+        }
     }
 
     private static void DrawInsetIcon(uint iconId, Vector2 iconMin, float iconSize, string hoverText)
@@ -238,9 +251,42 @@ public static class ParticipantList
     private static void ShowOnHover(Vector2 iconMin, float iconSize, string text)
     {
         if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(iconSize, iconSize)))
+        {
             ImGui.SetTooltip(text);
+        }
     }
 
     private static string MetText(int timesMet) =>
         timesMet == 1 ? MetOnceText : string.Format(MetTimesFormat, timesMet);
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct ColumnLayout(bool HasTeam, bool ShowsScores, bool ShowsStat, IReadOnlyList<StatColumn> Columns, float Lead, float StatOffset, float ColumnsOffset, bool MarksParty)
+    {
+        #region Properties
+
+        public float ClassOffset => ColumnsOffset + (Columns.Count * StatColumnWidth);
+
+        #endregion
+
+        #region Methods
+
+        public float ColumnOffset(int column) => ColumnsOffset + (column * StatColumnWidth);
+
+        public static ColumnLayout For(IReadOnlyList<Participant> participants, bool allowDeaths, bool hasTeam, IReadOnlyList<StatColumn> columns, bool marksParty)
+        {
+            var showsScores = allowDeaths && participants.Any(participant => participant.Score != null);
+            var showsDeaths = allowDeaths && !showsScores && participants.Any(participant => participant.Deaths != null);
+            var lead = hasTeam ? TeamColumnWidth : 0f;
+            var statOffset = lead + NameColumnWidth(participants, marksParty);
+            var columnsOffset = statOffset + (showsScores ? ScoreColumnWidth : showsDeaths ? DeathsColumnWidth : 0f);
+            return new ColumnLayout(hasTeam, showsScores, showsScores || showsDeaths, columns, lead, statOffset, columnsOffset, marksParty);
+        }
+
+        #endregion
+    }
+
+    #endregion
 }

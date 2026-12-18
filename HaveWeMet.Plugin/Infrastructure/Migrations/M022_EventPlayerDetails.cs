@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261216120000)]
 public class M022_EventPlayerDetails : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("encounter_event_players").AddColumn("job_id").AsInt32().NotNullable().WithDefaultValue(0);
@@ -15,4 +17,6 @@ public class M022_EventPlayerDetails : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

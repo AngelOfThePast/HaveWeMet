@@ -6,6 +6,8 @@ namespace HaveWeMet.Windows.Helpers;
 
 public static class FormatHelper
 {
+    #region Methods
+
     public static string FormatFileSize(this long value)
     {
         string[] sizes =
@@ -31,7 +33,9 @@ public static class FormatHelper
         void Add(int val, string unit)
         {
             if (val > 0)
+            {
                 parts.Add($"{val}{unit}");
+            }
         }
 
         var t = TimeSpan.FromMilliseconds(value);
@@ -60,14 +64,22 @@ public static class FormatHelper
     {
         var timeSpan = TimeSpan.FromMilliseconds(value);
         if (timeSpan.Days > 0)
+        {
             return timeSpan.Hours > 0 ? $"{timeSpan.Days}{Language.Day} {timeSpan.Hours}{Language.Hour}" : $"{timeSpan.Days}{Language.Day}";
+        }
 
         if (timeSpan.Hours > 0)
+        {
             return $"{timeSpan.Hours}{Language.Hour}";
+        }
 
         if (timeSpan.Minutes > 0)
+        {
             return $"{timeSpan.Minutes}{Language.Minute}";
+        }
 
         return string.Empty;
     }
+
+    #endregion
 }

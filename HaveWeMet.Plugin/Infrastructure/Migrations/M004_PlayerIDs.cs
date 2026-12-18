@@ -6,6 +6,7 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20240709120000)]
 public class M004_PlayerIDs: FluentMigrator.Migration
 {
+    #region Methods
 
     public override void Up()
     {
@@ -76,4 +77,6 @@ public class M004_PlayerIDs: FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

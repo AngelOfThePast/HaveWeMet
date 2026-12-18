@@ -21,37 +21,73 @@ namespace HaveWeMet;
 
 public class Plugin : IDalamudPlugin
 {
+    #region Properties
+
     [PluginService] public static ICommandManager CommandManager { get; private set; } = null!;
+
     [PluginService] public static ICondition ConditionHandler { get; private set; } = null!;
+
     [PluginService] public static IObjectTable ObjectCollection { get; private set; } = null!;
+
     [PluginService] public static IClientState ClientStateHandler { get; private set; } = null!;
+
     [PluginService] public static IPlayerState PlayerState { get; private set; } = null!;
+
     [PluginService] public static IObjectTable ObjectTable { get; private set; } = null!;
+
     [PluginService] public static IChatGui ChatGuiHandler { get; private set; } = null!;
+
     [PluginService] public static ISeStringEvaluator SeStringEvaluator { get; private set; } = null!;
+
     [PluginService] public static IFramework GameFramework { get; private set; } = null!;
+
     [PluginService] public static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
+
     [PluginService] public static IPluginLog PluginLog { get; set; } = null!;
+
     [PluginService] public static IGameInteropProvider HookManager { get; set; } = null!;
+
     [PluginService] public static IContextMenu ContextMenu { get; set; } = null!;
+
     [PluginService] public static INamePlateGui NamePlateGuiHandler { get; set; } = null!;
+
     [PluginService] public static IDataManager DataManager { get; set; } = null!;
+
     [PluginService] public static ITargetManager TargetManager { get; set; } = null!;
+
     [PluginService] public static IDutyState DutyState { get; private set; } = null!;
+
     [PluginService] public static IPartyList PartyList { get; private set; } = null!;
+
     [PluginService] public static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
+
     [PluginService] public static IGameGui GameGui { get; private set; } = null!;
+
     [PluginService] public static ITextureProvider TextureProvider { get; private set; } = null!;
 
     public static GlassUi Glass { get; set; } = null!;
+
     public static PluginFonts Fonts { get; set; } = null!;
+
     public static WindowManager WindowManager { get; set; } = null!;
 
     public static SocialListHandler SocialListHandler { get; set; } = null!;
+
     public static PlayerLocationManager PlayerLocationManager { get; set; } = null!;
+
     public static PartyFinderWatcher PartyFinderWatcher { get; set; } = null!;
+
     public static DeepDungeonSaveMenuWatcher DeepDungeonSaveMenuWatcher { get; set; } = null!;
+
     public static PvpResultsWatcher PvpResultsWatcher { get; set; } = null!;
+
+    private HaveWeMetProvider? HaveWeMetProvider { get; set; }
+
+    private PartyFinderButton? PartyFinderButton { get; set; }
+
+    #endregion
+
+    #region Constructors
 
     public Plugin(IDalamudPluginInterface pluginInterface)
     {
@@ -65,7 +101,9 @@ public class Plugin : IDalamudPlugin
 
         var isDatabaseLoadedSuccessfully = LoadDatabase();
         if (!isDatabaseLoadedSuccessfully)
+        {
             return;
+        }
 
         LanguageChanged(PluginInterface.UiLanguage);
 
@@ -85,8 +123,9 @@ public class Plugin : IDalamudPlugin
         PluginInterface.LanguageChanged += LanguageChanged;
     }
 
-    private HaveWeMetProvider? HaveWeMetProvider { get; set; }
-    private PartyFinderButton? PartyFinderButton { get; set; }
+    #endregion
+
+    #region Methods
 
     public void Dispose()
     {
@@ -192,4 +231,6 @@ public class Plugin : IDalamudPlugin
         PartyFinderButton = new PartyFinderButton();
         await PartyFinderButton.EnableAsync();
     });
+
+    #endregion
 }

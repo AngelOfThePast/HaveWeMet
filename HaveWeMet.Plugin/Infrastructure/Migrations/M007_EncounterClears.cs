@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261124120000)]
 public class M007_EncounterClears : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("encounters")
@@ -14,4 +16,6 @@ public class M007_EncounterClears : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

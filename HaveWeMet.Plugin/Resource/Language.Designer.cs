@@ -22,15 +22,15 @@ namespace HaveWeMet.Resource {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Language {
-        
+        #region Fields
+
         private static global::System.Resources.ResourceManager resourceMan;
-        
         private static global::System.Globalization.CultureInfo resourceCulture;
-        
-        [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Language() {
-        }
-        
+
+        #endregion
+
+        #region Properties
+
         /// <summary>
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
@@ -44,7 +44,7 @@ namespace HaveWeMet.Resource {
                 return resourceMan;
             }
         }
-        
+
         /// <summary>
         ///   Overrides the current thread's CurrentUICulture property for all
         ///   resource lookups using this strongly typed resource class.
@@ -58,7 +58,7 @@ namespace HaveWeMet.Resource {
                 resourceCulture = value;
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to About.
         /// </summary>
@@ -67,7 +67,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("About", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Author:.
         /// </summary>
@@ -76,7 +76,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AboutAuthor", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Discord:.
         /// </summary>
@@ -85,7 +85,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AboutDiscord", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Discord Thread.
         /// </summary>
@@ -94,7 +94,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AboutDiscordThread", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Issues.
         /// </summary>
@@ -103,7 +103,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AboutIssues", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Ko-Fi Tip.
         /// </summary>
@@ -112,7 +112,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AboutKoFi", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Version:.
         /// </summary>
@@ -121,7 +121,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AboutVersion", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Actions.
         /// </summary>
@@ -130,7 +130,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Actions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Add Encounters.
         /// </summary>
@@ -139,7 +139,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AddEncounters", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Add Player.
         /// </summary>
@@ -148,7 +148,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AddPlayer", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Add player manually to your list..
         /// </summary>
@@ -157,7 +157,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AddPlayerInstructions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Add Players.
         /// </summary>
@@ -166,7 +166,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AddPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Use these symbols to refine your search:.
         /// </summary>
@@ -175,7 +175,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AdvancedMatchingExplanation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to *text*: Match anything containing &apos;text&apos;..
         /// </summary>
@@ -184,7 +184,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AdvancedMatchingExplanationContains", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to *text: Match anything ending with &apos;text&apos;..
         /// </summary>
@@ -193,7 +193,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AdvancedMatchingExplanationEnd", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to text: Match exactly..
         /// </summary>
@@ -202,7 +202,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AdvancedMatchingExplanationExact", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to !text: Exclude matches with &apos;text&apos;..
         /// </summary>
@@ -211,7 +211,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AdvancedMatchingExplanationExclude", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to text*: Match anything starting with &apos;text&apos;..
         /// </summary>
@@ -220,7 +220,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AdvancedMatchingExplanationStart", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Advanced Matching for Special Commands.
         /// </summary>
@@ -229,7 +229,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AdvancedMatchingTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to ago.
         /// </summary>
@@ -238,7 +238,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Ago", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Alerts.
         /// </summary>
@@ -247,7 +247,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Alerts", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to All Players.
         /// </summary>
@@ -256,7 +256,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AllPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Appearance.
         /// </summary>
@@ -265,7 +265,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Appearance", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Assign Category.
         /// </summary>
@@ -274,7 +274,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("AssignPlayerCategory", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Automatic.
         /// </summary>
@@ -283,7 +283,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Automatic", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Something went wrong. Restart your computer and try again..
         /// </summary>
@@ -292,7 +292,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("BackupErrorMessage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Backups.
         /// </summary>
@@ -301,7 +301,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Backups", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Banned.
         /// </summary>
@@ -310,7 +310,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Banned", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Blacklist.
         /// </summary>
@@ -319,7 +319,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("BlackList", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to BL.
         /// </summary>
@@ -328,7 +328,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("BlackList_Abbreviation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Blocked.
         /// </summary>
@@ -337,7 +337,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Blocked", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Bottom.
         /// </summary>
@@ -346,7 +346,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Bottom", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to B.
         /// </summary>
@@ -355,7 +355,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Byte", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Cancel.
         /// </summary>
@@ -364,7 +364,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Cancel", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Cancelled.
         /// </summary>
@@ -373,7 +373,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Cancelled", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Categories.
         /// </summary>
@@ -382,7 +382,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Categories", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Category Name.
         /// </summary>
@@ -391,7 +391,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CategoryName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Inherited from the category {0}.
         /// </summary>
@@ -427,7 +427,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ClosePlayer", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Combine Windows.
         /// </summary>
@@ -436,7 +436,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CombineWindows", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Confirmation.
         /// </summary>
@@ -445,7 +445,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Confirmation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Are you sure you want to proceed?.
         /// </summary>
@@ -454,7 +454,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ConfirmationQuestion", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Delete?.
         /// </summary>
@@ -463,7 +463,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ConfirmDelete", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to This will delete synced category. OK?.
         /// </summary>
@@ -472,7 +472,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ConfirmUnsync", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Contains.
         /// </summary>
@@ -481,7 +481,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Contains", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Content.
         /// </summary>
@@ -490,7 +490,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Content", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Context Menu.
         /// </summary>
@@ -499,7 +499,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ContextMenu", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Contribute.
         /// </summary>
@@ -508,7 +508,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Contribute", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Most contributions will go towards covering server and coffee costs..
         /// </summary>
@@ -517,7 +517,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ContributionUsage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Copy to Clipboard.
         /// </summary>
@@ -526,7 +526,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CopyToClipboard", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Created.
         /// </summary>
@@ -535,7 +535,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Created", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Cross-world Linkshell.
         /// </summary>
@@ -544,7 +544,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CrossWorldLinkShell", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to CWLS.
         /// </summary>
@@ -553,7 +553,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CrossWorldLinkShell_Abbreviation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to I&apos;ve set up a project on Crowdin for anyone interested..
         /// </summary>
@@ -562,7 +562,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CrowdinProject", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Current Party.
         /// </summary>
@@ -571,7 +571,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CurrentParty", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Custom Title.
         /// </summary>
@@ -580,7 +580,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CustomTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to CWLS.
         /// </summary>
@@ -589,7 +589,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("CWLS", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Data.
         /// </summary>
@@ -598,7 +598,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Data", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to d.
         /// </summary>
@@ -607,7 +607,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Day", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Default Category.
         /// </summary>
@@ -616,7 +616,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DefaultCategory", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Inherited from Player Settings Defaults.
         /// </summary>
@@ -625,7 +625,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DefaultSetting", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Delete.
         /// </summary>
@@ -634,7 +634,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Delete", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Delete Encounters.
         /// </summary>
@@ -643,7 +643,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DeleteEncounters", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Delete History.
         /// </summary>
@@ -652,7 +652,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DeleteHistory", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Delete Players.
         /// </summary>
@@ -661,7 +661,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DeletePlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Delete Player Settings.
         /// </summary>
@@ -670,7 +670,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DeletePlayerSettings", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Deleting records now....
         /// </summary>
@@ -679,7 +679,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DeleteRecordsInProgress", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Deleted records successfully..
         /// </summary>
@@ -688,7 +688,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DeleteRecordsSuccess", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Join Discord and choose the &apos;Translator&apos; role to learn more..
         /// </summary>
@@ -697,7 +697,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DiscordRoleInfo", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Display.
         /// </summary>
@@ -706,7 +706,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Display", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Donations are always appreciated but never required..
         /// </summary>
@@ -715,7 +715,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DonationsAppreciated", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player already exists..
         /// </summary>
@@ -724,7 +724,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("DuplicatePlayerError", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Duration.
         /// </summary>
@@ -733,7 +733,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Duration", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Encounters.
         /// </summary>
@@ -742,7 +742,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Encounters", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Exact.
         /// </summary>
@@ -751,7 +751,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Exact", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Examine Player.
         /// </summary>
@@ -760,7 +760,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ExaminePlayer", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Here are some examples to help you get started:.
         /// </summary>
@@ -769,7 +769,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ExamplesExplanation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to notes:! =&gt; Find players without any notes..
         /// </summary>
@@ -778,7 +778,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ExamplesExplanation1", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to notes:* =&gt; Find players with any notes..
         /// </summary>
@@ -787,7 +787,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ExamplesExplanation2", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to fc:uwu =&gt; Find players in the Free Company &apos;uwu&apos;..
         /// </summary>
@@ -796,7 +796,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ExamplesExplanation3", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Examples.
         /// </summary>
@@ -805,7 +805,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ExamplesTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Execute.
         /// </summary>
@@ -814,7 +814,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Execute", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Failed.
         /// </summary>
@@ -823,7 +823,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Failed", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Female.
         /// </summary>
@@ -832,7 +832,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Female", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to First Seen.
         /// </summary>
@@ -841,7 +841,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FirstSeen", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to FL/BL/FC.
         /// </summary>
@@ -850,7 +850,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FL_BL_FC", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Focus Target Player.
         /// </summary>
@@ -859,7 +859,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FocusTargetPlayer", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to For Developers.
         /// </summary>
@@ -868,7 +868,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ForDevelopersTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to For Everyone.
         /// </summary>
@@ -877,7 +877,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ForEveryoneTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to For Translators.
         /// </summary>
@@ -886,7 +886,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ForTranslatorsTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Free Company.
         /// </summary>
@@ -895,7 +895,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FreeCompany", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to FC.
         /// </summary>
@@ -904,7 +904,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FreeCompany_Abbreviation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Friend List.
         /// </summary>
@@ -913,7 +913,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FriendList", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to FL.
         /// </summary>
@@ -922,7 +922,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FriendList_Abbreviation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to from now.
         /// </summary>
@@ -931,7 +931,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("FromNow", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to General.
         /// </summary>
@@ -940,7 +940,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("General", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to GB.
         /// </summary>
@@ -949,7 +949,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Gigabyte", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Help.
         /// </summary>
@@ -958,7 +958,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Help", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to You can help submit or proofread translations for HaveWeMet..
         /// </summary>
@@ -967,7 +967,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("HelpWithTranslation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to High-End Content.
         /// </summary>
@@ -976,7 +976,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("HighEndContent", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to History.
         /// </summary>
@@ -985,7 +985,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("History", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Homeworld.
         /// </summary>
@@ -994,7 +994,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Homeworld", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to h.
         /// </summary>
@@ -1003,7 +1003,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Hour", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to You can search by name or using special commands..
         /// </summary>
@@ -1012,7 +1012,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("HowToSearchExplanation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to How to Search.
         /// </summary>
@@ -1021,7 +1021,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("HowToSearchTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Icon.
         /// </summary>
@@ -1030,7 +1030,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Icon", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Icons.
         /// </summary>
@@ -1039,7 +1039,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Icons", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Inherit.
         /// </summary>
@@ -1048,7 +1048,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Inherit", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Integrations.
         /// </summary>
@@ -1057,7 +1057,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Integrations", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Please enter a valid name..
         /// </summary>
@@ -1066,7 +1066,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("InvalidNameError", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Job.
         /// </summary>
@@ -1075,7 +1075,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Job", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Keep Encounters.
         /// </summary>
@@ -1084,7 +1084,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepEncounters", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to from last 90 days.
         /// </summary>
@@ -1093,7 +1093,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepEncountersFromLast90Days", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to in high-end content.
         /// </summary>
@@ -1102,7 +1102,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepEncountersInHighEndContent", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to in normal content.
         /// </summary>
@@ -1111,7 +1111,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepEncountersInNormalContent", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to in overworld.
         /// </summary>
@@ -1120,7 +1120,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepEncountersInOverworld", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Keep Players.
         /// </summary>
@@ -1129,7 +1129,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Keep Settings for Players.
         /// </summary>
@@ -1138,7 +1138,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepPlayerSettings", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to seen in last 90 days.
         /// </summary>
@@ -1147,7 +1147,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepPlayersSeenInLast90Days", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to with any settings.
         /// </summary>
@@ -1156,7 +1156,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepPlayersWithAnySettings", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to with categories.
         /// </summary>
@@ -1165,7 +1165,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepPlayersWithCategories", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to with encounters.
         /// </summary>
@@ -1174,7 +1174,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepPlayersWithEncounters", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to with notes.
         /// </summary>
@@ -1183,7 +1183,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepPlayersWithNotes", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to seen in last 90 days.
         /// </summary>
@@ -1192,7 +1192,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepSettingsForPlayersSeenInLast90Days", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to with categories.
         /// </summary>
@@ -1201,7 +1201,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepSettingsForPlayersWithCategories", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to with encounters.
         /// </summary>
@@ -1210,7 +1210,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepSettingsForPlayersWithEncounters", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to with notes.
         /// </summary>
@@ -1219,7 +1219,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("KeepSettingsForPlayersWithNotes", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to KB.
         /// </summary>
@@ -1228,7 +1228,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Kilobyte", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to If you&apos;re considering a larger feature, please reach out beforehand to discuss..
         /// </summary>
@@ -1237,7 +1237,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LargeFeatureDiscussion", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Last Location.
         /// </summary>
@@ -1246,7 +1246,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LastLocation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Last Seen.
         /// </summary>
@@ -1255,7 +1255,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LastSeen", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Last Updated.
         /// </summary>
@@ -1264,7 +1264,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LastUpdated", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Never.
         /// </summary>
@@ -1273,7 +1273,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LastUpdatedNever", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Lvl.
         /// </summary>
@@ -1282,7 +1282,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Level", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Linkshell.
         /// </summary>
@@ -1291,7 +1291,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LinkShell", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to LS.
         /// </summary>
@@ -1300,7 +1300,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LinkShell_Abbreviation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Your Characters.
         /// </summary>
@@ -1309,7 +1309,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LocalPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Location.
         /// </summary>
@@ -1318,7 +1318,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Location", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to What Counts as Meeting People.
         /// </summary>
@@ -1327,7 +1327,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("WhatCountsAsMeeting", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Lock Window Position.
         /// </summary>
@@ -1336,7 +1336,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LockWindowPosition", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Lock Window Size.
         /// </summary>
@@ -1345,7 +1345,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LockWindowSize", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Lodestone.
         /// </summary>
@@ -1354,7 +1354,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Lodestone", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Lodestone Locale.
         /// </summary>
@@ -1363,7 +1363,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LodestoneLocale", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to LS.
         /// </summary>
@@ -1372,7 +1372,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("LS", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Male.
         /// </summary>
@@ -1381,7 +1381,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Male", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Manual.
         /// </summary>
@@ -1390,7 +1390,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Manual", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to MB.
         /// </summary>
@@ -1399,7 +1399,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Megabyte", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Merge.
         /// </summary>
@@ -1408,7 +1408,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Merge", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Merge Players.
         /// </summary>
@@ -1417,7 +1417,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("MergePlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to You can&apos;t merge a player with themselves..
         /// </summary>
@@ -1426,7 +1426,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("MergePlayersDupe", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Select players to merge. This will copy over notes, encounters, and history..
         /// </summary>
@@ -1435,7 +1435,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("MergePlayersInstructions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to m.
         /// </summary>
@@ -1444,7 +1444,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Minute", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Name.
         /// </summary>
@@ -1453,7 +1453,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Name", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Name Change Alert.
         /// </summary>
@@ -1462,7 +1462,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameChangeAlert", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Name Color.
         /// </summary>
@@ -1471,7 +1471,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameColor", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Nameplate.
         /// </summary>
@@ -1480,7 +1480,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Nameplate", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Nameplate Color.
         /// </summary>
@@ -1489,7 +1489,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameplateColor", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Nameplate Colors.
         /// </summary>
@@ -1498,7 +1498,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameplateColors", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Nameplate Conditions.
         /// </summary>
@@ -1507,7 +1507,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameplateConditions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Nameplate Title.
         /// </summary>
@@ -1516,7 +1516,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameplateTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Use Nameplate Color.
         /// </summary>
@@ -1525,7 +1525,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameplateUseColor", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Use Nameplate Color if Dead.
         /// </summary>
@@ -1534,7 +1534,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameplateUseColorIfDead", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Name@World.
         /// </summary>
@@ -1543,7 +1543,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NameWorld", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to enter a new category.
         /// </summary>
@@ -1552,7 +1552,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NewCategoryHint", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to enter a new tag.
         /// </summary>
@@ -1561,7 +1561,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NewTagHint", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No.
         /// </summary>
@@ -1570,7 +1570,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("No", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No backups found..
         /// </summary>
@@ -1579,7 +1579,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoBackupsMessage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No Change.
         /// </summary>
@@ -1588,7 +1588,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoChange", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No encounters found..
         /// </summary>
@@ -1597,7 +1597,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoEncountersMessage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No history found..
         /// </summary>
@@ -1606,7 +1606,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoHistoryMessage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No icons enabled..
         /// </summary>
@@ -1615,7 +1615,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoIconsEnabledMessage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No player characters found..
         /// </summary>
@@ -1624,7 +1624,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoLocalPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to None.
         /// </summary>
@@ -1633,7 +1633,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("None", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No players found..
         /// </summary>
@@ -1642,7 +1642,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoPlayersFound", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to No records to delete..
         /// </summary>
@@ -1651,7 +1651,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoRecordsToDelete", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to There are no special perks for donating, except my gratitude..
         /// </summary>
@@ -1660,7 +1660,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoSpecialPerks", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to N/A.
         /// </summary>
@@ -1669,7 +1669,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NotApplicable", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to N/A.
         /// </summary>
@@ -1678,7 +1678,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NotAvailable", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Notes.
         /// </summary>
@@ -1687,7 +1687,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Notes", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Now.
         /// </summary>
@@ -1696,7 +1696,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Now", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Please enter a world..
         /// </summary>
@@ -1705,7 +1705,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NoWorldError", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Records to delete: {0}/{1} ({2}%).
         /// </summary>
@@ -1714,7 +1714,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("NumberOfRecordsToBeDeleted", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to OK.
         /// </summary>
@@ -1723,7 +1723,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OK", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Only Show Enabled Icons.
         /// </summary>
@@ -1732,7 +1732,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OnlyShowEnabledIcons", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Only Show Logged In.
         /// </summary>
@@ -1741,7 +1741,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OnlyShowLoggedIn", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to I&apos;m always open for help with development..
         /// </summary>
@@ -1750,7 +1750,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OpenForDevHelp", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Open Lodestone.
         /// </summary>
@@ -1759,7 +1759,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OpenLodestone", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Open Player.
         /// </summary>
@@ -1768,7 +1768,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OpenPlayer", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Open Player Plate.
         /// </summary>
@@ -1777,7 +1777,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OpenPlayerPlate", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Open HaveWeMet.
         /// </summary>
@@ -1786,7 +1786,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OpenHaveWeMet", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Open Settings.
         /// </summary>
@@ -1795,7 +1795,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OpenSettings", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Use CTRL + Enter For Newline.
         /// </summary>
@@ -1804,7 +1804,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("OptionCtrlNewline", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Override.
         /// </summary>
@@ -1813,7 +1813,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Override", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Overworld.
         /// </summary>
@@ -1822,7 +1822,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Overworld", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Looking to pitch in? Here are a couple of ways you can help out..
         /// </summary>
@@ -1831,7 +1831,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PitchInIntro", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player.
         /// </summary>
@@ -1840,7 +1840,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Player", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player added successfully..
         /// </summary>
@@ -1849,7 +1849,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerAddedSuccessfully", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player Settings Defaults.
         /// </summary>
@@ -1858,7 +1858,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerDefaults", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player Info.
         /// </summary>
@@ -1867,7 +1867,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerInfo", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player List.
         /// </summary>
@@ -1876,7 +1876,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerList", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player Name.
         /// </summary>
@@ -1885,7 +1885,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Players.
         /// </summary>
@@ -1894,7 +1894,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Players", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Players by Category.
         /// </summary>
@@ -1903,7 +1903,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayersByCategory", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Players by Tag.
         /// </summary>
@@ -1912,7 +1912,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayersByTag", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player Stats.
         /// </summary>
@@ -1921,7 +1921,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerStats", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player Summary.
         /// </summary>
@@ -1930,7 +1930,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerSummary", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Player World.
         /// </summary>
@@ -1939,7 +1939,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PlayerWorld", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Preserve Config Window State on Next Load.
         /// </summary>
@@ -1948,7 +1948,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PreserveConfigState", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Preserve Main Window State on Next Load.
         /// </summary>
@@ -1957,7 +1957,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PreserveMainWindowState", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Previously known as {0}.
         /// </summary>
@@ -1966,7 +1966,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PreviouslyKnownAs", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Previously on {0}.
         /// </summary>
@@ -1975,7 +1975,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("PreviouslyOn", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Proximity Alert.
         /// </summary>
@@ -1984,7 +1984,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ProximityAlert", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to is nearby..
         /// </summary>
@@ -1993,7 +1993,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ProximityAlertMessage", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Purge.
         /// </summary>
@@ -2002,7 +2002,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Purge", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Recent Players.
         /// </summary>
@@ -2011,7 +2011,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("RecentPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Recent Players Threshold (in Minutes).
         /// </summary>
@@ -2020,7 +2020,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("RecentPlayersThreshold", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Replace Game Title with Category Name.
         /// </summary>
@@ -2029,7 +2029,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ReplaceGameTitleWithCategoryName", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Replace Game Title with Custom Title.
         /// </summary>
@@ -2038,7 +2038,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ReplaceGameTitleWithCustomTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to You can report any findings through feedback, Discord, or GitHub..
         /// </summary>
@@ -2047,7 +2047,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ReportFindings", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Reset.
         /// </summary>
@@ -2056,7 +2056,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Reset", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Reset category name to {0}.
         /// </summary>
@@ -2065,7 +2065,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ResetCategoryTooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Reset Lodestone.
         /// </summary>
@@ -2074,7 +2074,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ResetLodestone", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Reset Players.
         /// </summary>
@@ -2083,7 +2083,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ResetPlayers", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Review the GitHub issues for any bugs or features you want to work on..
         /// </summary>
@@ -2092,7 +2092,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ReviewGitHub", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Run Action.
         /// </summary>
@@ -2101,7 +2101,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("RunAction", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Run Backup.
         /// </summary>
@@ -2110,7 +2110,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("RunBackup", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Run Backup Before.
         /// </summary>
@@ -2119,7 +2119,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("RunBackupBeforeDataActions", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Cleanup Backups.
         /// </summary>
@@ -2128,7 +2128,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("RunBackupCleanup", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Search.
         /// </summary>
@@ -2137,7 +2137,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Search", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to search icons.
         /// </summary>
@@ -2146,7 +2146,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchIconsHint", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Use these options to narrow your search:.
         /// </summary>
@@ -2155,7 +2155,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanation", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to dc: Find players by their data center..
         /// </summary>
@@ -2164,7 +2164,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationDC", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to (default): Search by name if no option is provided..
         /// </summary>
@@ -2173,7 +2173,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationDefault", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to fc: Find players in a specific Free Company..
         /// </summary>
@@ -2182,7 +2182,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationFC", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to gender: Search for players by character gender..
         /// </summary>
@@ -2191,7 +2191,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationGender", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to notes: Look for players with specific notes..
         /// </summary>
@@ -2200,7 +2200,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationNotes", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to race: Search for players with by character race..
         /// </summary>
@@ -2209,7 +2209,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationRace", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to tags: Search for players with specific tags..
         /// </summary>
@@ -2218,7 +2218,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationTags", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to world: Find players by their home world..
         /// </summary>
@@ -2227,7 +2227,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsExplanationWorld", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Search Options.
         /// </summary>
@@ -2236,7 +2236,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchOptionsTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to search players.
         /// </summary>
@@ -2245,7 +2245,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchPlayersHint", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Start typing....
         /// </summary>
@@ -2254,7 +2254,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchPlayersInputHint", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Search Type.
         /// </summary>
@@ -2263,7 +2263,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SearchType", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Seen Count.
         /// </summary>
@@ -2272,7 +2272,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SeenCount", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Select Category.
         /// </summary>
@@ -2281,7 +2281,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SelectCategory", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Select player to delete.
         /// </summary>
@@ -2290,7 +2290,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SelectPlayerToDelete", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Select player to update.
         /// </summary>
@@ -2299,7 +2299,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SelectPlayerToUpdate", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
@@ -2308,7 +2308,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Settings", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show Categories.
         /// </summary>
@@ -2317,7 +2317,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowCategories", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show/Hide HaveWeMet.
         /// </summary>
@@ -2326,7 +2326,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowHideHaveWeMet", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show/Hide HaveWeMet Settings.
         /// </summary>
@@ -2335,7 +2335,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowHideHaveWeMetConfig", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show in Content.
         /// </summary>
@@ -2344,7 +2344,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowInContent", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show in High End Content.
         /// </summary>
@@ -2353,7 +2353,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowInHighEndContent", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show in Overworld.
         /// </summary>
@@ -2362,7 +2362,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowInOverworld", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show Open Lodestone.
         /// </summary>
@@ -2371,7 +2371,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowOpenLodestone", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show Open HaveWeMet.
         /// </summary>
@@ -2380,7 +2380,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowOpenHaveWeMet", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show Player Count in Filter.
         /// </summary>
@@ -2389,7 +2389,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowPlayerCountInFilter", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show Player Filter.
         /// </summary>
@@ -2398,7 +2398,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowPlayerFilter", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show Search Box.
         /// </summary>
@@ -2407,7 +2407,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowSearchBox", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Show Tags.
         /// </summary>
@@ -2416,7 +2416,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("ShowTags", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Sign up for test releases to help find bugs before they go live..
         /// </summary>
@@ -2425,7 +2425,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SignUpTest", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Size.
         /// </summary>
@@ -2434,7 +2434,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Size", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to This will add players found on social lists to HaveWeMet. With this unchecked, only players already in your list will be updated..
         /// </summary>
@@ -2443,7 +2443,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SocialListAddPlayersHelpText", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Assign a category of your choosing when a new player is added to a social list. The player won&apos;t be automatically removed if they leave the social list..
         /// </summary>
@@ -2452,7 +2452,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SocialListDefaultCategoryHelpText", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Social Lists.
         /// </summary>
@@ -2461,7 +2461,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SocialLists", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Keep list automatically synced with a category. These are special categories that you can&apos;t add/remove from manually..
         /// </summary>
@@ -2470,7 +2470,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SocialListSyncCategoryHelpText", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Social Lists update at specific times. All lists will refresh when you open their respective screen. In addition, the Friends and Blacklist will update on login. For large Free Companies, ensure you open and fully load each of the three pages in the bottom right to update the list..
         /// </summary>
@@ -2479,7 +2479,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SocialListWarning", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to SQL Executor.
         /// </summary>
@@ -2488,7 +2488,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SQLExecutor", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Only PRAGMA and SELECT statements are allowed..
         /// </summary>
@@ -2497,7 +2497,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SQLExecutorRestriction", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to This helps ensure a stable experience for everyone..
         /// </summary>
@@ -2506,7 +2506,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("StableExperience", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Starts With.
         /// </summary>
@@ -2515,7 +2515,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("StartsWith", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Status.
         /// </summary>
@@ -2524,7 +2524,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Status", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Want to Support Further?.
         /// </summary>
@@ -2533,7 +2533,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SupportFurtherTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Sync with Dynamic Category.
         /// </summary>
@@ -2542,7 +2542,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SyncWithCategory", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Sync with Visibility.
         /// </summary>
@@ -2551,7 +2551,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("SyncWithVisibility", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Tags.
         /// </summary>
@@ -2560,7 +2560,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Tags", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Target Player.
         /// </summary>
@@ -2569,7 +2569,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("TargetPlayer", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to TB.
         /// </summary>
@@ -2578,7 +2578,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Terabyte", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Time.
         /// </summary>
@@ -2587,7 +2587,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Time", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Top.
         /// </summary>
@@ -2596,7 +2596,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Top", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Type.
         /// </summary>
@@ -2605,7 +2605,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Type", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to click to remove category from this player.
         /// </summary>
@@ -2614,7 +2614,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("UnassignCategoryTooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to This is a dynamic category and can&apos;t be manually unassigned..
         /// </summary>
@@ -2623,7 +2623,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("UnassignDynamicCategoryTooltip", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Unavailable.
         /// </summary>
@@ -2632,7 +2632,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Unavailable", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Unknown.
         /// </summary>
@@ -2641,7 +2641,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Unknown", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Unverified.
         /// </summary>
@@ -2650,7 +2650,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Unverified", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Upgrade.
         /// </summary>
@@ -2677,7 +2677,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Verified", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Visibility.
         /// </summary>
@@ -2686,7 +2686,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Visibility", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Visibility Type.
         /// </summary>
@@ -2695,7 +2695,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("VisibilityType", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Voidlist.
         /// </summary>
@@ -2704,7 +2704,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Voidlist", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Warning: This is the danger zone. These actions cannot be undone!.
         /// </summary>
@@ -2713,7 +2713,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("WarningZone", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Whitelist.
         /// </summary>
@@ -2722,7 +2722,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Whitelist", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Window.
         /// </summary>
@@ -2731,7 +2731,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Window", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to World Transfer Alert.
         /// </summary>
@@ -2740,7 +2740,7 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("WorldTransferAlert", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   Looks up a localized string similar to Yes.
         /// </summary>
@@ -2749,5 +2749,15 @@ namespace HaveWeMet.Resource {
                 return ResourceManager.GetString("Yes", resourceCulture);
             }
         }
+
+        #endregion
+
+        #region Constructors
+
+        [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
+        internal Language() {
+        }
+
+        #endregion
     }
 }

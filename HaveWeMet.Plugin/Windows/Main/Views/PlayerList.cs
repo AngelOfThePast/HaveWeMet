@@ -13,10 +13,17 @@ namespace HaveWeMet.Windows.Main.Views;
 
 public class PlayerList : HaveWeMetView, IViewWithPanel
 {
+    #region Fields
+
     private readonly IMainPresenter Presenter;
     private readonly PlayerListComponent PlayerListComponent;
     private bool IsPendingSizeUpdate;
     private Vector2 LastSize;
+    public event OpenPanelViewDelegate? OnOpenPanelView;
+
+    #endregion
+
+    #region Constructors
 
     public PlayerList(string name, PluginConfig config, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags)
     {
@@ -24,9 +31,9 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
         PlayerListComponent = new PlayerListComponent(presenter);
     }
 
-    public delegate void OpenPanelViewDelegate();
+    #endregion
 
-    public event OpenPanelViewDelegate? OnOpenPanelView;
+    #region Methods
 
     public override void Draw()
     {
@@ -68,9 +75,13 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
     public void TogglePanel(PanelType panelType)
     {
         if (Config.PanelType == panelType)
+        {
             HidePanel();
+        }
         else
+        {
             ShowPanel(panelType);
+        }
     }
 
     private void CheckResize()
@@ -104,9 +115,21 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
     private void ValidateWindowConfig()
     {
         if (!Enum.IsDefined(Config.PanelType))
+        {
             Config.PanelType = PanelType.None;
+        }
 
         if (Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
+        {
             Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
+        }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public delegate void OpenPanelViewDelegate();
+
+    #endregion
 }

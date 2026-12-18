@@ -11,6 +11,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class TargetManagerExtension
 {
+    #region Methods
+
     /// <summary>
     /// Sets the target to the specified object ID. If the object ID is already targeted, it will clear the target.
     /// </summary>
@@ -20,7 +22,9 @@ public static class TargetManagerExtension
     {
         var obj = Plugin.ObjectCollection.SearchById(objectId);
         if (obj == null)
+        {
             return;
+        }
 
         if (manager.Target?.EntityId == obj.EntityId)
         {
@@ -41,7 +45,9 @@ public static class TargetManagerExtension
     {
         var obj = Plugin.ObjectCollection.SearchById(objectId);
         if (obj == null)
+        {
             return;
+        }
 
         if (manager.FocusTarget?.EntityId == obj.EntityId)
         {
@@ -61,7 +67,9 @@ public static class TargetManagerExtension
     {
         var obj = Plugin.ObjectCollection.FirstOrDefault(i => i.EntityId == objectId);
         if (obj == null)
+        {
             return;
+        }
 
         try
         {
@@ -82,7 +90,9 @@ public static class TargetManagerExtension
     {
         var obj = Plugin.ObjectCollection.FirstOrDefault(i => i.EntityId == objectId);
         if (obj == null)
+        {
             return;
+        }
 
         try
         {
@@ -93,4 +103,6 @@ public static class TargetManagerExtension
             Plugin.PluginLog.Error(ex, "Failed to examine target.");
         }
     }
+
+    #endregion
 }

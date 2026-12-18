@@ -6,6 +6,8 @@ namespace HaveWeMet.Domain;
 
 public static class HuntNames
 {
+    #region Fields
+
     public const string SRank = "S Rank";
     public const string Train = "Hunt Train";
     public const string Trains = "Hunt Trains";
@@ -15,6 +17,10 @@ public static class HuntNames
     private const string MarkJoiner = " and ";
     private const string TrainFormat = "{0} Train";
     private static readonly string[] Expansions = ["ARR", "HW", "SB", "ShB", "EW", "DT"];
+
+    #endregion
+
+    #region Methods
 
     public static bool IsTrain(string? label) => string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix) || label == Trains;
 
@@ -28,7 +34,9 @@ public static class HuntNames
     {
         var expansions = markTerritoryIds.Select(ExpansionOf).Distinct().ToList();
         if (expansions.Count != 1)
+        {
             return expansions.Count == 0 ? Train : ComboTrain;
+        }
 
         var expansion = expansions[0];
         return expansion < Expansions.Length ? string.Format(TrainFormat, Expansions[expansion]) : Train;
@@ -36,4 +44,6 @@ public static class HuntNames
 
     private static int ExpansionOf(uint territoryId) =>
         (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.ExVersion.RowId ?? 0);
+
+    #endregion
 }

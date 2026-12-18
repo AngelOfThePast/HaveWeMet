@@ -9,6 +9,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class MenuItemClickedArgsExtension
 {
+    #region Methods
+
     /// <summary>
     /// Gets the player from the menu item clicked arguments.
     /// </summary>
@@ -41,4 +43,6 @@ public static class MenuItemClickedArgsExtension
         Plugin.PluginLog.Warning($"ContextMenu: Invalid player {playerName} {worldId} {contentId} {objectId}");
         return null;
     }
+
+    #endregion
 }

@@ -8,11 +8,17 @@ namespace HaveWeMet.Domain;
 
 public sealed record SaveSlot(int Index, int LastSet, HashSet<uint> JobIds)
 {
+    #region Methods
+
     public override string ToString() => $"slot {Index}: set {LastSet} with jobs {string.Join("/", JobIds)}";
+
+    #endregion
 }
 
 public static partial class DeepDungeonSaveSlots
 {
+    #region Fields
+
     private const int FloorsPerSet = 10;
     private const uint ClearedFlag = 1;
     private const int ClearedFlagOffset = 1;
@@ -26,7 +32,6 @@ public static partial class DeepDungeonSaveSlots
     private const uint MorDhona = 156;
     private const uint RubySea = 613;
     private const uint IlMheg = 816;
-
     private static readonly Dictionary<uint, uint> DeepDungeonByEntrance = new()
     {
         [SouthShroud] = PalaceOfTheDead,
@@ -34,9 +39,12 @@ public static partial class DeepDungeonSaveSlots
         [MorDhona] = EurekaOrthos,
         [IlMheg] = PilgrimsTraverse,
     };
-
     private static readonly Lazy<Dictionary<string, uint>> JobIdsByName = new(BuildJobNames);
     private static readonly Lazy<string> EntranceText = new(() => Plugin.DataManager.GetExcelSheet<Addon>().GetRow(EntranceAddonId).Text.ExtractText());
+
+    #endregion
+
+    #region Methods
 
     [GeneratedRegex(@"^Save Slot \d+$")]
     private static partial Regex SlotNamePattern();
@@ -51,7 +59,9 @@ public static partial class DeepDungeonSaveSlots
     {
         var slotStarts = Enumerable.Range(0, values.Count).Where(index => SlotNamePattern().IsMatch(values[index].Text)).ToList();
         if (slotStarts.Count == 0)
+        {
             return null;
+        }
 
         var slots = new List<SaveSlot>();
         for (var order = 0; order < slotStarts.Count; order++)
@@ -59,14 +69,20 @@ public static partial class DeepDungeonSaveSlots
             var end = order + 1 < slotStarts.Count ? slotStarts[order + 1] : values.Count;
             var block = values.Skip(slotStarts[order]).Take(end - slotStarts[order]).ToList();
             if (block.Count <= FloorOffset)
+            {
                 return null;
+            }
 
             var floorText = block[FloorOffset].Text.Trim();
             if (floorText == EntranceText.Value)
+            {
                 continue;
+            }
 
             if (FloorPattern().Match(floorText) is not { Success: true } floor)
+            {
                 return null;
+            }
 
             slots.Add(ToSlot(order, block, int.Parse(floor.Groups["floor"].Value)));
         }
@@ -93,4 +109,6 @@ public static partial class DeepDungeonSaveSlots
             .Where(job => job.RowId != 0 && job.Name.Length > 0)
             .GroupBy(job => job.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Max(job => job.RowId), StringComparer.OrdinalIgnoreCase);
+
+    #endregion
 }

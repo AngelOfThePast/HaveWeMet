@@ -7,7 +7,13 @@ namespace HaveWeMet.Windows.Components;
 
 public static class TagIcon
 {
+    #region Fields
+
     private const float SymbolShare = 0.8f;
+
+    #endregion
+
+    #region Methods
 
     public static bool Has(TagIconType iconType) => iconType != TagIconType.None;
 
@@ -45,4 +51,6 @@ public static class TagIcon
         var position = min + ((new Vector2(size, size) - textSize) / 2f);
         ImGui.GetWindowDrawList().AddText(font, fontSize, position, color, text);
     }
+
+    #endregion
 }

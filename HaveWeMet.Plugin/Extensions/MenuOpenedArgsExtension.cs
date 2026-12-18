@@ -7,6 +7,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class MenuOpenedArgsExtensions
 {
+    #region Methods
+
     /// <summary>
     /// Determines whether the context menu is a valid player menu.
     /// </summary>
@@ -16,7 +18,9 @@ public static class MenuOpenedArgsExtensions
     public static bool IsValidPlayerMenu(this IMenuOpenedArgs menuOpenedArgs, bool includeSelf = false)
     {
         if (!Plugin.PluginInterface.UiBuilder.ShouldModifyUi || menuOpenedArgs.Target is not MenuTargetDefault menuTargetDefault)
+        {
             return false;
+        }
 
         switch (menuOpenedArgs.AddonName)
         {
@@ -55,4 +59,6 @@ public static class MenuOpenedArgsExtensions
 
         return false;
     }
+
+    #endregion
 }

@@ -5,6 +5,8 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261205150000)]
 public class M011_GroupSettingsFlag : FluentMigrator.Migration
 {
+    #region Methods
+
     public override void Up()
     {
         Alter.Table("categories")
@@ -17,4 +19,6 @@ public class M011_GroupSettingsFlag : FluentMigrator.Migration
     {
         Delete.Column("has_settings").FromTable("categories");
     }
+
+    #endregion
 }

@@ -9,14 +9,19 @@ namespace HaveWeMet.Handler;
 
 public static class GuiController
 {
+    #region Fields
+
     private const string Name = "Have We Met";
     private static PluginConfig Config = null!;
-
     private static MainPresenter Presenter = null!;
     private static Combined? CombinedView;
     private static PlayerList? PlayerListView;
     private static PanelView? PanelView;
     private static bool IsCombinedView = true;
+
+    #endregion
+
+    #region Methods
 
     public static void Start()
     {
@@ -78,7 +83,9 @@ public static class GuiController
     {
         Plugin.PluginLog.Verbose("Entering GuiController.CloseCombinedWindow()");
         if (CombinedView == null)
+        {
             return;
+        }
 
         Plugin.WindowManager.RemoveWindows(CombinedView);
     }
@@ -95,7 +102,9 @@ public static class GuiController
     {
         Plugin.PluginLog.Verbose("Entering GuiController.CloseSeparateWindows()");
         if (PlayerListView == null || PanelView == null)
+        {
             return;
+        }
 
         Plugin.WindowManager.RemoveWindows(PlayerListView, PanelView);
     }
@@ -164,9 +173,13 @@ public static class GuiController
     private static void OpenPlayerWindow()
     {
         if (IsCombinedView && CombinedView != null)
+        {
             CombinedView.IsOpen = true;
+        }
         else if (PlayerListView != null)
+        {
             PlayerListView.IsOpen = true;
+        }
     }
 
     private static void OnPlayerWindowToggled()
@@ -182,4 +195,6 @@ public static class GuiController
             PanelView?.Toggle();
         }
     }
+
+    #endregion
 }

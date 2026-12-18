@@ -6,6 +6,8 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerMappingProfile : Profile
 {
+    #region Constructors
+
     public PlayerMappingProfile()
     {
         CreateMap<Player, PlayerDTO>()
@@ -47,4 +49,6 @@ public class PlayerMappingProfile : Profile
             .ForMember(dest => dest.LastTerritoryType, opt => opt.MapFrom(src => src.last_territory_type))
             .ForMember(dest => dest.ContentId, opt => opt.MapFrom(src => src.content_id));
     }
+
+    #endregion
 }

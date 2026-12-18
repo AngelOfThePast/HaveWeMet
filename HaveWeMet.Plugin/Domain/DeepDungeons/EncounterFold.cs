@@ -7,6 +7,8 @@ namespace HaveWeMet.Domain;
 
 public static class EncounterFold
 {
+    #region Methods
+
     public static Dictionary<int, int> Move(int fromEncounterId, int intoEncounterId)
     {
         var players = RepositoryContext.PlayerEncounterRepository;
@@ -21,15 +23,21 @@ public static class EncounterFold
             }
 
             foreach (var jobId in moving.AllJobIds)
+            {
                 players.AddJob(keep.Id, jobId);
+            }
 
             foreach (var pair in moving.JobPairs)
+            {
                 players.AddJobPair(keep.Id, pair);
+            }
 
             players.SetMarkers(keep.Id, keep.MarkerIds.Union(moving.MarkerIds));
             players.MergeInto(moving.Id, keep.Id);
             if (ServiceContext.PlayerCacheService.GetPlayer(moving.PlayerId) is { SeenCount: > 0 } player)
+            {
                 player.SeenCount -= 1;
+            }
 
             replacedIds[moving.Id] = keep.Id;
         }
@@ -51,4 +59,6 @@ public static class EncounterFold
         into.YourDeaths = into.YourDeaths is null && from.YourDeaths is null ? null : (into.YourDeaths ?? 0) + (from.YourDeaths ?? 0);
         into.Wipes = (into.Wipes ?? 0) + (from.Wipes ?? 0);
     }
+
+    #endregion
 }

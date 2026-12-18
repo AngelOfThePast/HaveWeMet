@@ -4,9 +4,12 @@ namespace HaveWeMet.Infrastructure;
 
 public class EncounterDTO : DTO
 {
+    #region Properties
+
     public ushort territory_type_id { get; set; }
 
     public long ended { get; set; }
+
     public int cleared { get; set; }
 
     public string your_jobs { get; set; } = string.Empty;
@@ -36,6 +39,7 @@ public class EncounterDTO : DTO
     public int ranked { get; set; }
 
     public int hunt_train { get; set; }
+
     public string? hunt_label { get; set; }
 
     public int fate_farm { get; set; }
@@ -59,4 +63,6 @@ public class EncounterDTO : DTO
     public long? party_finder_listing_id { get; set; }
 
     public int? roulette_id { get; set; }
+
+    #endregion
 }

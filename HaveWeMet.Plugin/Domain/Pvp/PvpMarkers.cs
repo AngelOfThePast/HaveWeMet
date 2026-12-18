@@ -7,7 +7,7 @@ namespace HaveWeMet.Domain;
 
 public static class PvpMarkers
 {
-    private readonly record struct Award(Func<PvpResultRow, double> Value, EncounterMarker TeamMarker, EncounterMarker? TopMarker);
+    #region Fields
 
     private static readonly Award[] Awards =
     [
@@ -18,7 +18,6 @@ public static class PvpMarkers
         new(row => row.Assists, EncounterMarker.Assistant, EncounterMarker.TopAssistant),
         new(row => row.Objective, EncounterMarker.ObjectiveLeader, null),
     ];
-
     public static readonly EncounterMarker[] Medals =
     [
         EncounterMarker.PvpGod,
@@ -26,8 +25,11 @@ public static class PvpMarkers
         EncounterMarker.MatchMvp, EncounterMarker.TopBattleMedic, EncounterMarker.Invincible, EncounterMarker.TopKiller, EncounterMarker.TopAssistant,
         EncounterMarker.Mvp, EncounterMarker.BattleMedic, EncounterMarker.Sturdy, EncounterMarker.Killer, EncounterMarker.Assistant, EncounterMarker.ObjectiveLeader,
     ];
-
     private static readonly HashSet<uint> MedalIds = Medals.Select(marker => (uint)marker).ToHashSet();
+
+    #endregion
+
+    #region Methods
 
     public static bool IsMedal(uint markerId) => MedalIds.Contains(markerId);
 
@@ -35,13 +37,19 @@ public static class PvpMarkers
     {
         var markers = rows.ToDictionary(row => row, _ => new List<EncounterMarker>());
         if (rows.Count == 0)
+        {
             return markers;
+        }
 
         foreach (var award in Awards)
+        {
             Give(award, rows, markers);
+        }
 
         foreach (var angel in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.TopBattleMedic)))
+        {
             Promote(markers[angel], EncounterMarker.TopBattleMedic, EncounterMarker.GuardianAngel);
+        }
 
         foreach (var immortal in Immortals(rows, markers).ToList())
         {
@@ -50,10 +58,14 @@ public static class PvpMarkers
         }
 
         foreach (var legend in rows.Where(row => row.Deaths == 0 && markers[row].Contains(EncounterMarker.MatchMvp)))
+        {
             Promote(markers[legend], EncounterMarker.MatchMvp, EncounterMarker.PvpLegend);
+        }
 
         foreach (var god in Gods(rows))
+        {
             Promote(markers[god], EncounterMarker.PvpLegend, EncounterMarker.PvpGod);
+        }
 
         return markers;
     }
@@ -69,11 +81,15 @@ public static class PvpMarkers
         {
             var teamBest = team.Max(award.Value);
             if (teamBest <= 0)
+            {
                 continue;
+            }
 
             var marker = award.TopMarker is { } topMarker && teamBest == matchBest ? topMarker : award.TeamMarker;
             foreach (var row in team.Where(row => award.Value(row) == teamBest))
+            {
                 markers[row].Add(marker);
+            }
         }
     }
 
@@ -95,4 +111,12 @@ public static class PvpMarkers
         markers.Remove(from);
         markers.Add(to);
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct Award(Func<PvpResultRow, double> Value, EncounterMarker TeamMarker, EncounterMarker? TopMarker);
+
+    #endregion
 }

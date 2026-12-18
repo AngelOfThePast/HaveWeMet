@@ -13,6 +13,8 @@ namespace HaveWeMet.Windows.Main.Views;
 
 public class Combined : HaveWeMetView, IViewWithPanel
 {
+    #region Fields
+
     private readonly PlayerListComponent PlayerListComponent;
     private readonly PanelComponent PanelComponent;
     private readonly IMainPresenter Presenter;
@@ -25,6 +27,10 @@ public class Combined : HaveWeMetView, IViewWithPanel
     private float HeaderBlockHeight;
     private Vector2 LastSize;
 
+    #endregion
+
+    #region Constructors
+
     public Combined(string name, PluginConfig config, PlayerComponent playerComponent, AddPlayerComponent addPlayerComponent, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None)
         : base(name, config, flags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
     {
@@ -33,6 +39,10 @@ public class Combined : HaveWeMetView, IViewWithPanel
         PanelComponent = new PanelComponent(playerComponent, addPlayerComponent, presenter.Settings);
     }
 
+    #endregion
+
+    #region Methods
+
     public override void Draw()
     {
         DrawGlassBackground();
@@ -40,10 +50,14 @@ public class Combined : HaveWeMetView, IViewWithPanel
         var isAnimating = UpdateCollapseAnimation();
         var headerActed = DrawHeader();
         if (headerActed || (IsMinimized && !isAnimating))
+        {
             return;
+        }
 
         if (!sizeApplied && !isAnimating)
+        {
             CheckResize();
+        }
 
         PlayerListComponent.Draw();
         PanelDivider.Draw(Config);
@@ -82,9 +96,13 @@ public class Combined : HaveWeMetView, IViewWithPanel
     public void TogglePanel(PanelType panelType)
     {
         if (Config.PanelType == panelType)
+        {
             HidePanel();
+        }
         else
+        {
             ShowPanel(panelType);
+        }
     }
 
     private bool DrawHeader()
@@ -127,7 +145,9 @@ public class Combined : HaveWeMetView, IViewWithPanel
     {
         var target = IsMinimized ? 1f : 0f;
         if (CollapseProgress == target)
+        {
             return false;
+        }
 
         var step = ImGui.GetIO().DeltaTime / AnimationSeconds;
         CollapseProgress = target > CollapseProgress ? Math.Min(CollapseProgress + step, target) : Math.Max(CollapseProgress - step, target);
@@ -164,7 +184,9 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
         IsPendingSizeUpdate = false;
         if (IsMinimized || CollapseProgress > 0f)
+        {
             return false;
+        }
 
         SizeConstraints = new WindowSizeConstraints
         {
@@ -179,12 +201,20 @@ public class Combined : HaveWeMetView, IViewWithPanel
     private void ValidateWindowConfig()
     {
         if (!Enum.IsDefined(Config.PanelType))
+        {
             Config.PanelType = PanelType.None;
+        }
 
         if (Config.MainWindowWidth < PlayerListLayout.MinimumWindowWidth)
+        {
             Config.MainWindowWidth = PlayerListLayout.MinimumWindowWidth;
+        }
 
         if (Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
+        {
             Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
+        }
     }
+
+    #endregion
 }

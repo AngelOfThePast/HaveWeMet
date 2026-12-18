@@ -5,6 +5,8 @@ namespace HaveWeMet.Domain.Common;
 
 public static class PlayerFCHelper
 {
+    #region Methods
+
     public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, bool inContent) =>
         DetermineFCState(tag, inContent);
 
@@ -15,9 +17,13 @@ public static class PlayerFCHelper
     {
         Plugin.PluginLog.Verbose($"Entering PlayerFCHelper.DetermineFCState(): {tag}, {inContent}");
         if (inContent)
+        {
             return new KeyValuePair<FreeCompanyState, string>(FreeCompanyState.Unknown, tag);
+        }
 
         var state = string.IsNullOrEmpty(tag) ? FreeCompanyState.NotInFC : FreeCompanyState.InFC;
         return new KeyValuePair<FreeCompanyState, string>(state, tag);
     }
+
+    #endregion
 }

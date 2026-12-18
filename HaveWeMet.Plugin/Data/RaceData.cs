@@ -5,6 +5,8 @@
 /// </summary>
 public class RaceData
 {
+    #region Properties
+
     /// <summary>
     /// Gets or sets race Id.
     /// </summary>
@@ -19,4 +21,6 @@ public class RaceData
     /// Gets or sets feminine name.
     /// </summary>
     public string FeminineName { get; set; } = string.Empty;
+
+    #endregion
 }

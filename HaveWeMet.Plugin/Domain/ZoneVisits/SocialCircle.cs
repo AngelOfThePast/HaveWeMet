@@ -7,6 +7,8 @@ namespace HaveWeMet.Domain;
 
 public sealed record SocialCircle(HashSet<ulong> FriendIds, string FreeCompanyTag, uint HomeWorldId)
 {
+    #region Methods
+
     public bool Includes(PlayerData player) =>
         FriendIds.Contains(player.ContentId) || IsFreeCompanyMate(player);
 
@@ -20,9 +22,13 @@ public sealed record SocialCircle(HashSet<ulong> FriendIds, string FreeCompanyTa
         if (friendList != null)
         {
             foreach (var friend in friendList->CharDataSpan)
+            {
                 friendIds.Add(friend.ContentId);
+            }
         }
 
         return new SocialCircle(friendIds, you?.CompanyTag.TextValue ?? string.Empty, you?.HomeWorld.RowId ?? 0);
     }
+
+    #endregion
 }

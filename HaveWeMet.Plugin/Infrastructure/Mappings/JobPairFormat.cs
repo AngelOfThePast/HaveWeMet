@@ -7,8 +7,14 @@ namespace HaveWeMet.Infrastructure;
 
 public static class JobPairFormat
 {
+    #region Fields
+
     private const char Separator = ',';
     private const char PairSeparator = ':';
+
+    #endregion
+
+    #region Methods
 
     public static string Format(JobPair pair) => $"{pair.JobId}{PairSeparator}{pair.PhantomJobId}";
 
@@ -28,4 +34,6 @@ public static class JobPairFormat
             ? new JobPair(jobId, phantomJobId)
             : null;
     }
+
+    #endregion
 }

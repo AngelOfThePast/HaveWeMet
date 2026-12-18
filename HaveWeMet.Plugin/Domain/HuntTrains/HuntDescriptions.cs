@@ -5,7 +5,13 @@ namespace HaveWeMet.Domain;
 
 public static class HuntDescriptions
 {
+    #region Fields
+
     private static readonly string[] Associations = ["the Grand Companies", "Clan Centurio", "Clan Centurio", "Clan Nutsy", "the Guildship", "the Dawn Hunt"];
+
+    #endregion
+
+    #region Methods
 
     public static string Of(HuntTrainMark mark)
     {
@@ -25,4 +31,6 @@ public static class HuntDescriptions
         var expansion = (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.ExVersion.RowId ?? 0);
         return Associations[System.Math.Min(expansion, Associations.Length - 1)];
     }
+
+    #endregion
 }

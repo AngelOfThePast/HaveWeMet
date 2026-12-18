@@ -10,24 +10,29 @@ public readonly record struct RepeatMeetings(int PlayerId, uint TerritoryId, int
 
 public static class FarmParties
 {
+    #region Fields
+
     private const long CacheMs = 10000;
     private const long LongestClearMs = 60 * 60 * 1000;
     private const int FewestRuns = 2;
     private const char PlayerSeparator = ',';
-
     private static readonly ExpiringValue<FarmIndex> Index = new(ReadIndex, CacheMs);
 
-    private sealed record FarmIndex(Dictionary<int, FarmParty> ByRun, List<RepeatMeetings> Repeats, Dictionary<int, int> RepeatsByPlayer);
+    #endregion
 
-    private readonly record struct GroupKey(long TerritoryId, long LeaderId, string Party);
+    #region Properties
+
+    public static IReadOnlyList<RepeatMeetings> AllRepeats => Index.Get().Repeats;
+
+    #endregion
+
+    #region Methods
 
     public static FarmParty? Find(int encounterId) => Index.Get().ByRun.GetValueOrDefault(encounterId);
 
     public static int MeetingId(int encounterId) => Find(encounterId)?.Id ?? encounterId;
 
     public static int RepeatsWith(int playerId) => Index.Get().RepeatsByPlayer.GetValueOrDefault(playerId);
-
-    public static IReadOnlyList<RepeatMeetings> AllRepeats => Index.Get().Repeats;
 
     private static FarmIndex ReadIndex()
     {
@@ -57,9 +62,13 @@ public static class FarmParties
         {
             var key = KeyOf(duty);
             if (key != null && key == previousKey)
+            {
                 streaks[^1].Add(duty);
+            }
             else
+            {
                 streaks.Add([duty]);
+            }
 
             previousKey = key;
         }
@@ -72,7 +81,9 @@ public static class FarmParties
     private static GroupKey? KeyOf(FarmRunRow duty)
     {
         if (duty.ended == 0 || IsNeverGrouped((uint)duty.territory_type_id))
+        {
             return null;
+        }
 
         return duty.from_party_finder != 0 ? PartyFinderKey(duty) : SamePartyKey(duty);
     }
@@ -93,4 +104,14 @@ public static class FarmParties
         PvpModes.Of(territoryId) != null || DeepDungeonSets.IsSet(territoryId) || DutyCategories.IsFieldOp(territoryId);
 
     private static FarmRun ToRun(FarmRunRow duty) => new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed record FarmIndex(Dictionary<int, FarmParty> ByRun, List<RepeatMeetings> Repeats, Dictionary<int, int> RepeatsByPlayer);
+
+    private readonly record struct GroupKey(long TerritoryId, long LeaderId, string Party);
+
+    #endregion
 }

@@ -18,6 +18,8 @@ public enum HeaderAction
 
 public static class WindowHeader
 {
+    #region Fields
+
     private const float DefaultButtonWidth = 34f;
     private const float ButtonGap = 8f;
     private const float TitleSpacing = 10f;
@@ -29,11 +31,14 @@ public static class WindowHeader
     private const string MinimizeTooltip = "Minimize";
     private const string ExpandTooltip = "Expand";
     private const string CloseTooltip = "Close";
-
     private static float MeasuredTitleHeight;
     private static float MeasuredButtonHeight;
     private static float MeasuredButtonWidth;
     private static float MeasuredRowBottom;
+
+    #endregion
+
+    #region Methods
 
     public static HeaderAction Draw(string title, bool isMinimized, out float rowBottom)
     {
@@ -46,7 +51,9 @@ public static class WindowHeader
         MeasuredRowBottom = rowBottom;
 
         if (!isMinimized)
+        {
             DrawSeparator();
+        }
 
         return action;
     }
@@ -91,11 +98,15 @@ public static class WindowHeader
         var chevron = isMinimized ? FontAwesomeIcon.ChevronDown : FontAwesomeIcon.ChevronUp;
         var tooltip = isMinimized ? ExpandTooltip : MinimizeTooltip;
         if (GlassControls.IconButton(chevron, ButtonStyle.Default, ButtonSize.Regular, tooltip))
+        {
             action = HeaderAction.ToggleMinimize;
+        }
 
         ImGui.SetCursorPos(new Vector2(closeX, buttonY));
         if (GlassControls.IconButton(FontAwesomeIcon.Times, ButtonStyle.Default, ButtonSize.Regular, CloseTooltip))
+        {
             action = HeaderAction.Close;
+        }
 
         var size = ImGui.GetItemRectSize();
         MeasuredButtonWidth = size.X;
@@ -111,4 +122,6 @@ public static class WindowHeader
         ImGui.GetWindowDrawList().AddLine(start, end, color, 1f);
         ImGuiHelpers.ScaledDummy(BottomSpacing);
     }
+
+    #endregion
 }

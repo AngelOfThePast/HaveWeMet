@@ -8,7 +8,13 @@ namespace HaveWeMet.Domain;
 
 public static class PartyRoster
 {
+    #region Fields
+
     private const ulong UnknownContentId = 0;
+
+    #endregion
+
+    #region Methods
 
     public static HashSet<ulong> ReadCurrentContentIds()
     {
@@ -59,8 +65,12 @@ public static class PartyRoster
         var crossRealm = InfoProxyCrossRealm.Instance();
         ref var group = ref crossRealm->CrossRealmGroups[crossRealm->LocalPlayerGroupIndex];
         foreach (ref var member in group.GroupMembers[..group.GroupMemberCount])
+        {
             contentIds.Add(member.ContentId);
+        }
 
         return contentIds;
     }
+
+    #endregion
 }

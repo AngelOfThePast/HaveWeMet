@@ -14,8 +14,64 @@ public enum JobRole
 
 public static class JobRoleData
 {
+    #region Fields
+
+    public static readonly JobRole[] DisplayOrder =
+        [JobRole.Tank, JobRole.Healer, JobRole.Melee, JobRole.Caster, JobRole.PhysicalRanged];
+    private static readonly Dictionary<uint, uint> JobByBaseClass = new()
+    {
+        [JobId.Gladiator] = JobId.Paladin,
+        [JobId.Pugilist] = JobId.Monk,
+        [JobId.Marauder] = JobId.Warrior,
+        [JobId.Lancer] = JobId.Dragoon,
+        [JobId.Archer] = JobId.Bard,
+        [JobId.Conjurer] = JobId.WhiteMage,
+        [JobId.Thaumaturge] = JobId.BlackMage,
+        [JobId.Arcanist] = JobId.Summoner,
+        [JobId.Rogue] = JobId.Ninja,
+    };
+    private static readonly Dictionary<JobRole, uint[]> JobsByRole = new()
+    {
+        [JobRole.Tank] = [JobId.Paladin, JobId.Warrior, JobId.DarkKnight, JobId.Gunbreaker],
+        [JobRole.Healer] = [JobId.WhiteMage, JobId.Scholar, JobId.Astrologian, JobId.Sage],
+        [JobRole.Melee] = [JobId.Monk, JobId.Dragoon, JobId.Ninja, JobId.Samurai, JobId.Reaper, JobId.Viper, JobId.Beastmaster],
+        [JobRole.Caster] = [JobId.BlackMage, JobId.Summoner, JobId.RedMage, JobId.BlueMage, JobId.Pictomancer],
+        [JobRole.PhysicalRanged] = [JobId.Bard, JobId.Machinist, JobId.Dancer],
+    };
+    private static readonly Dictionary<uint, JobRole> RoleByJob = JobsByRole
+        .SelectMany(entry => entry.Value.Select(jobId => (jobId, role: entry.Key)))
+        .ToDictionary(pair => pair.jobId, pair => pair.role);
+
+    #endregion
+
+    #region Methods
+
+    public static string NameOf(JobRole role) => role switch
+    {
+        JobRole.Tank => "Tank",
+        JobRole.Healer => "Healer",
+        JobRole.Melee => "Melee",
+        JobRole.Caster => "Caster",
+        JobRole.PhysicalRanged => "Phys Ranged",
+        _ => string.Empty,
+    };
+
+    public static uint ResolveJob(uint classJobId) => JobByBaseClass.GetValueOrDefault(classJobId, classJobId);
+
+    public static JobRole? RoleOf(uint classJobId) =>
+        RoleByJob.TryGetValue(ResolveJob(classJobId), out var role) ? role : null;
+
+    public static string CodeOf(uint classJobId) =>
+        Sheets.ClassJobs.TryGetValue(classJobId, out var job) ? job.Code : classJobId.ToString();
+
+    #endregion
+
+    #region Nested Classes
+
     private static class JobId
     {
+        #region Fields
+
         public const uint Gladiator = 1;
         public const uint Pugilist = 2;
         public const uint Marauder = 3;
@@ -48,52 +104,9 @@ public static class JobRoleData
         public const uint Viper = 41;
         public const uint Pictomancer = 42;
         public const uint Beastmaster = 43;
+
+        #endregion
     }
 
-    public static readonly JobRole[] DisplayOrder =
-        [JobRole.Tank, JobRole.Healer, JobRole.Melee, JobRole.Caster, JobRole.PhysicalRanged];
-
-    private static readonly Dictionary<uint, uint> JobByBaseClass = new()
-    {
-        [JobId.Gladiator] = JobId.Paladin,
-        [JobId.Pugilist] = JobId.Monk,
-        [JobId.Marauder] = JobId.Warrior,
-        [JobId.Lancer] = JobId.Dragoon,
-        [JobId.Archer] = JobId.Bard,
-        [JobId.Conjurer] = JobId.WhiteMage,
-        [JobId.Thaumaturge] = JobId.BlackMage,
-        [JobId.Arcanist] = JobId.Summoner,
-        [JobId.Rogue] = JobId.Ninja,
-    };
-
-    private static readonly Dictionary<JobRole, uint[]> JobsByRole = new()
-    {
-        [JobRole.Tank] = [JobId.Paladin, JobId.Warrior, JobId.DarkKnight, JobId.Gunbreaker],
-        [JobRole.Healer] = [JobId.WhiteMage, JobId.Scholar, JobId.Astrologian, JobId.Sage],
-        [JobRole.Melee] = [JobId.Monk, JobId.Dragoon, JobId.Ninja, JobId.Samurai, JobId.Reaper, JobId.Viper, JobId.Beastmaster],
-        [JobRole.Caster] = [JobId.BlackMage, JobId.Summoner, JobId.RedMage, JobId.BlueMage, JobId.Pictomancer],
-        [JobRole.PhysicalRanged] = [JobId.Bard, JobId.Machinist, JobId.Dancer],
-    };
-
-    private static readonly Dictionary<uint, JobRole> RoleByJob = JobsByRole
-        .SelectMany(entry => entry.Value.Select(jobId => (jobId, role: entry.Key)))
-        .ToDictionary(pair => pair.jobId, pair => pair.role);
-
-    public static string NameOf(JobRole role) => role switch
-    {
-        JobRole.Tank => "Tank",
-        JobRole.Healer => "Healer",
-        JobRole.Melee => "Melee",
-        JobRole.Caster => "Caster",
-        JobRole.PhysicalRanged => "Phys Ranged",
-        _ => string.Empty,
-    };
-
-    public static uint ResolveJob(uint classJobId) => JobByBaseClass.GetValueOrDefault(classJobId, classJobId);
-
-    public static JobRole? RoleOf(uint classJobId) =>
-        RoleByJob.TryGetValue(ResolveJob(classJobId), out var role) ? role : null;
-
-    public static string CodeOf(uint classJobId) =>
-        Sheets.ClassJobs.TryGetValue(classJobId, out var job) ? job.Code : classJobId.ToString();
+    #endregion
 }

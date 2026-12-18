@@ -8,8 +8,9 @@ namespace HaveWeMet.Windows.Components;
 
 public sealed class ScrollCanvas(string id)
 {
-    private static readonly Stack<ScrollCanvas> Active = new();
+    #region Fields
 
+    private static readonly Stack<ScrollCanvas> Active = new();
     private float RequiredWidth;
     private float PendingWidth;
     private bool HadVerticalScrollbar;
@@ -21,10 +22,16 @@ public sealed class ScrollCanvas(string id)
     private float BlockShift;
     private bool InBlock;
 
+    #endregion
+
+    #region Methods
+
     public static void Require(float right)
     {
         if (Active.TryPeek(out var canvas))
+        {
             canvas.PendingWidth = Math.Max(canvas.PendingWidth, right);
+        }
     }
 
     public static void RequireFrom(float left, float width) => Require(left + width);
@@ -40,10 +47,14 @@ public sealed class ScrollCanvas(string id)
     public static float StickyLeft(float naturalLeft, float width)
     {
         if (!Active.TryPeek(out var canvas))
+        {
             return naturalLeft;
+        }
 
         if (canvas.InBlock)
+        {
             return naturalLeft + canvas.BlockShift;
+        }
 
         var overflow = Math.Max(0f, naturalLeft + width - canvas.ViewWidth);
         return naturalLeft + Math.Max(0f, canvas.ScrollX - overflow);
@@ -64,7 +75,9 @@ public sealed class ScrollCanvas(string id)
     {
         var index = BlockIndex++;
         if (index == BlockWidths.Count)
+        {
             BlockWidths.Add(0f);
+        }
 
         var shift = StickyLeft(0f, BlockWidths[index]);
         var outerPending = PendingWidth;
@@ -72,7 +85,9 @@ public sealed class ScrollCanvas(string id)
         BlockShift = shift;
         InBlock = true;
         if (shift > 0f)
+        {
             ImGui.Indent(shift);
+        }
 
         try
         {
@@ -81,7 +96,9 @@ public sealed class ScrollCanvas(string id)
         finally
         {
             if (shift > 0f)
+            {
                 ImGui.Unindent(shift);
+            }
 
             InBlock = false;
             BlockShift = 0f;
@@ -98,7 +115,9 @@ public sealed class ScrollCanvas(string id)
         ImGui.SetNextWindowContentSize(new Vector2(Math.Max(visibleWidth, RequiredWidth), 0f));
         using var child = ImRaii.Child(id, size, false, fits ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
+        {
             return;
+        }
 
         BlockIndex = 0;
         PendingWidth = 0f;
@@ -117,6 +136,10 @@ public sealed class ScrollCanvas(string id)
         RequiredWidth = PendingWidth;
         HadVerticalScrollbar = ImGui.GetScrollMaxY() > 0f;
         if (fits && usedVerticalScrollbar == HadVerticalScrollbar)
+        {
             ViewCorrection = Math.Min(ViewCorrection + ImGui.GetScrollMaxX(), ImGui.GetStyle().ScrollbarSize);
+        }
     }
+
+    #endregion
 }

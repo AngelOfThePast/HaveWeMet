@@ -2,6 +2,8 @@ namespace HaveWeMet.Models;
 
 public class Tag
 {
+    #region Properties
+
     public int Id { get; set; }
 
     public string Name { get; set; } = string.Empty;
@@ -26,5 +28,11 @@ public class Tag
 
     public bool IsDefault { get; set; }
 
+    #endregion
+
+    #region Methods
+
     public Tag Clone() => (Tag)MemberwiseClone();
+
+    #endregion
 }

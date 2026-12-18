@@ -12,10 +12,16 @@ namespace HaveWeMet.Domain;
 
 public class BackupService
 {
+    #region Fields
+
     private string PluginDir = null!;
     private string BackupDir = null!;
     private int PluginVersion;
     private int LastVersionBackup;
+
+    #endregion
+
+    #region Methods
 
     public static List<Backup> GetBackups() =>
         RepositoryContext.BackupRepository.GetAllBackups()?.OrderByDescending(bk => bk.Created).ToList() ?? [];
@@ -40,7 +46,9 @@ public class BackupService
         Plugin.PluginLog.Verbose("Entering BackupService.AutoDeleteBackups()");
         var unprotectedBackups = GetUnprotectedBackups();
         if (unprotectedBackups is not { Count: > MaxBackups })
+        {
             return;
+        }
 
         while (unprotectedBackups.Count > MaxBackups)
         {
@@ -70,7 +78,9 @@ public class BackupService
         Plugin.PluginLog.Verbose($"Entering BackupService.RunBackup(): {backupType}");
         var backup = CreateBackupEntry(backupType);
         if (!File.Exists(Path.Combine(BackupDir, "data.db")))
+        {
             File.Copy(Path.Combine(PluginDir, "data.db"), Path.Combine(BackupDir, "data.db"));
+        }
 
         FileHelper.CompressFile(Path.Combine(BackupDir, "data.db"), backup.Name);
         var fileInfo = new FileInfo(Path.Combine(BackupDir, backup.Name));
@@ -116,10 +126,14 @@ public class BackupService
             if (Directory.Exists(oldBackupDir))
             {
                 foreach (var file in Directory.GetFiles(oldBackupDir))
+                {
                     File.Move(file, Path.Combine(BackupDir, Path.GetFileName(file)));
+                }
 
                 if (!Directory.EnumerateFileSystemEntries(oldBackupDir).Any())
+                {
                     Directory.Delete(oldBackupDir);
+                }
             }
         }
         catch (Exception ex)
@@ -138,7 +152,9 @@ public class BackupService
         // move files in old backup dir to new one
         MigrateBackups(Path.Combine(PluginDir, "backups"));
         if (Util.IsWine())
+        {
             MigrateBackups(Plugin.PluginInterface.WindowsPluginBackupDirectory());
+        }
 
         // create backup records for discovered files
         var files = Directory.GetFiles(BackupDir);
@@ -153,7 +169,9 @@ public class BackupService
 
             var backup = GetBackups().FirstOrDefault(bk => bk.Name.Equals(fileInfo.Name, StringComparison.Ordinal));
             if (backup != null)
+            {
                 continue;
+            }
 
             DateTimeOffset creationTime = fileInfo.CreationTimeUtc;
             DateTimeOffset modificationTime = fileInfo.LastWriteTimeUtc;
@@ -224,4 +242,6 @@ public class BackupService
         // delete old backups
         AutoDeleteBackups();
     }
+
+    #endregion
 }

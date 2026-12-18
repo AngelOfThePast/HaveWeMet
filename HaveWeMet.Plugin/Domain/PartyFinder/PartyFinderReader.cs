@@ -7,10 +7,15 @@ namespace HaveWeMet.Domain;
 
 public static class PartyFinderReader
 {
-    private const byte TextEnd = 0;
+    #region Fields
 
+    private const byte TextEnd = 0;
     private static readonly string PhraseStart = $"{(char)SeIconChar.AutoTranslateOpen} ";
     private static readonly string PhraseEnd = $" {(char)SeIconChar.AutoTranslateClose}";
+
+    #endregion
+
+    #region Methods
 
     public static unsafe PartyFinderListing? ReadLastViewed()
     {
@@ -24,7 +29,9 @@ public static class PartyFinderReader
     {
         var agent = AgentLookingForGroup.Instance();
         if (agent->OwnListingId == 0 || yourContentId == 0)
+        {
             return null;
+        }
 
         ref var recruitment = ref agent->StoredRecruitmentInfo;
         return new PartyFinderListing(agent->OwnListingId, yourContentId, recruitment.SelectedCategory, recruitment.SelectedDutyId, (int)recruitment.Objective, ReadTags(recruitment), ReadMessage(recruitment.Comment));
@@ -45,4 +52,6 @@ public static class PartyFinderReader
         var text = SeString.Parse(length < 0 ? comment : comment[..length]).TextValue;
         return text.Replace(PhraseStart, string.Empty).Replace(PhraseEnd, string.Empty).Trim();
     }
+
+    #endregion
 }

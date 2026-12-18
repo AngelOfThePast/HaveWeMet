@@ -12,7 +12,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class EncounterRepository : BaseRepository
 {
+    #region Constructors
+
     public EncounterRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public Encounter? GetOpenEncounter()
     {
@@ -235,13 +241,6 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    private sealed class MemoryRow
-    {
-        public int? Rating { get; set; }
-
-        public string? Notes { get; set; }
-    }
-
     public void KeepLongestPull(int id, LongestPull pull)
     {
         try
@@ -268,17 +267,6 @@ public class EncounterRepository : BaseRepository
             Plugin.PluginLog.Error(ex, $"Failed to get the longest pull for encounter {id}.");
             return null;
         }
-    }
-
-    private sealed class PullRow
-    {
-        public int? Number { get; set; }
-
-        public long Milliseconds { get; set; }
-
-        public long BossNameId { get; set; }
-
-        public int HpTenths { get; set; }
     }
 
     public List<int> GetEmptyZoneVisitIds()
@@ -583,4 +571,36 @@ public class EncounterRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private sealed class MemoryRow
+    {
+        #region Properties
+
+        public int? Rating { get; set; }
+
+        public string? Notes { get; set; }
+
+        #endregion
+    }
+
+    private sealed class PullRow
+    {
+        #region Properties
+
+        public int? Number { get; set; }
+
+        public long Milliseconds { get; set; }
+
+        public long BossNameId { get; set; }
+
+        public int HpTenths { get; set; }
+
+        #endregion
+    }
+
+    #endregion
 }

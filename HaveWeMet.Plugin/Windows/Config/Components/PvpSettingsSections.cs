@@ -14,6 +14,8 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class PvpSettingsSections
 {
+    #region Fields
+
     private const string Explanation = "PvP matches use the default PvP settings. A mode can have its own settings on top of that, and its own setting wins. A setting that ends up matching the default goes back to it.";
     private const string DefaultHeading = "Default PvP Settings";
     private const string ModeHeading = "Mode Settings";
@@ -23,29 +25,43 @@ public class PvpSettingsSections
     private const string DefaultGroupsHelp = "The groups new players met in PvP are placed in.";
     private const string RestoreLabel = "Restore Default Settings";
     private const int PickerWidth = 250;
-
     private static readonly string[] TrackingChoices = ["Never", "Party", "Team", "Match"];
-
     private readonly DefaultGroupsRow DefaultGroups = new("PvpDefault");
     private readonly DefaultGroupsRow ModeGroups = new("PvpMode");
     private int SelectedModeIndex;
 
+    #endregion
+
+    #region Properties
+
     private static PvpTrackingConfig Config => ServiceContext.ConfigService.GetConfig().Pvp;
+
+    #endregion
+
+    #region Methods
 
     public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         ImGuiHelpers.ScaledDummy(1f);
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+        {
             Helper.TextWrapped(Explanation);
+        }
 
         using (SettingsSection.Begin(DefaultHeading))
+        {
             DrawDefaults(groupOptions);
+        }
 
         if (DrawModePicker() is not { } mode)
+        {
             return;
+        }
 
         using (SettingsSection.Begin(ModeHeading))
+        {
             DrawMode(mode, groupOptions);
+        }
     }
 
     private void DrawDefaults(IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -53,27 +69,39 @@ public class PvpSettingsSections
         var config = Config;
         var tracking = config.Tracking;
         if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, TrackingChoices, SettingHelp.PvpTrackingHelp))
+        {
             Change(() => config.Tracking = tracking);
+        }
 
         var showKda = config.ShowKda;
         if (Helper.Checkbox(SettingHelp.ShowKda, ref showKda))
+        {
             Change(() => config.ShowKda = showKda);
+        }
 
         var showMatchResult = config.ShowMatchResult;
         if (Helper.Checkbox(SettingHelp.ShowMatchResult, ref showMatchResult))
+        {
             Change(() => config.ShowMatchResult = showMatchResult);
+        }
 
         var showMatchStatistics = config.ShowMatchStatistics;
         if (Helper.Checkbox(SettingHelp.ShowMatchStatistics, ref showMatchStatistics))
+        {
             Change(() => config.ShowMatchStatistics = showMatchStatistics);
+        }
 
         var showMedals = config.ShowMedals;
         if (Helper.Checkbox(SettingHelp.ShowMedals, ref showMedals))
+        {
             Change(() => config.ShowMedals = showMedals);
+        }
 
         var splitModesByMap = config.SplitModesByMap;
         if (Helper.Checkbox(SettingHelp.SplitModesByMap, ref splitModesByMap))
+        {
             Change(() => config.SplitModesByMap = splitModesByMap);
+        }
 
         DefaultGroups.Draw(groupOptions, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
     }
@@ -97,7 +125,9 @@ public class PvpSettingsSections
         DrawToggleRow(key, SettingHelp.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
         DrawModeGroups(mode, key, layer?.DefaultGroupIds, inherited.DefaultGroupIds, groupOptions);
         if (GlassControls.Button($"{RestoreLabel}###{key}_Restore"))
+        {
             Change(() => Config.ModeSettings.Remove(mode));
+        }
     }
 
     private static void DrawTrackingRow(string key, PvpTracking? own, PvpTracking inherited, Action<PvpTracking?> set)
@@ -108,7 +138,9 @@ public class PvpSettingsSections
         using var choice = BeginChoice(rowKey, own == null, () => set(null));
         ImGui.SetNextItemWidth(Helper.PillWidth(TrackingChoices));
         if (GlassControls.Segmented(ref selected, TrackingChoices))
+        {
             Change(() => set((PvpTracking)selected));
+        }
     }
 
     private static void DrawToggleRow(string key, string label, bool? own, bool inherited, Action<bool?> set)
@@ -118,7 +150,9 @@ public class PvpSettingsSections
         using var row = Helper.BeginSettingRow(label, $"###{rowKey}_Row");
         using var choice = BeginChoice(rowKey, own == null, () => set(null));
         if (Helper.Toggle($"##{rowKey}_Toggle", ref value))
+        {
             Change(() => set(value));
+        }
     }
 
     private void DrawModeGroups(PvpMode mode, string key, List<int>? own, IReadOnlyList<int> inherited, IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -137,7 +171,9 @@ public class PvpSettingsSections
     {
         var choice = InheritChoice.Begin(key, isInheriting, InheritChoice.SourceLabel(null), out var resetClicked);
         if (resetClicked)
+        {
             Change(reset);
+        }
 
         return choice;
     }
@@ -153,4 +189,6 @@ public class PvpSettingsSections
         PvpSettings.Prune();
         ServiceContext.ConfigService.SaveConfig(ServiceContext.ConfigService.GetConfig());
     }
+
+    #endregion
 }

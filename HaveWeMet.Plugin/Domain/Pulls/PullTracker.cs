@@ -10,13 +10,18 @@ namespace HaveWeMet.Domain;
 
 public static class PullTracker
 {
+    #region Fields
+
     private const int TenthsPerWhole = 1000;
     private const byte EnemySubKind = 5;
-
     private static long PullStartedAt;
     private static long LastInCombatAt;
     private static uint BossNameId;
     private static int BossHpTenths;
+
+    #endregion
+
+    #region Methods
 
     public static void Watch()
     {
@@ -27,11 +32,15 @@ public static class PullTracker
         }
 
         if (!Plugin.ConditionHandler[ConditionFlag.InCombat])
+        {
             return;
+        }
 
         var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         if (PullStartedAt == 0)
+        {
             PullStartedAt = now;
+        }
 
         LastInCombatAt = now;
         WatchBoss();
@@ -57,7 +66,9 @@ public static class PullTracker
             .Where(npc => npc.SubKind == EnemySubKind && npc.IsTargetable && npc.MaxHp > 0 && npc.CurrentHp > 0)
             .MaxBy(npc => npc.MaxHp);
         if (boss == null)
+        {
             return;
+        }
 
         BossNameId = boss.NameId;
         BossHpTenths = (int)Math.Ceiling((double)boss.CurrentHp * TenthsPerWhole / boss.MaxHp);
@@ -73,4 +84,6 @@ public static class PullTracker
         BossNameId = 0;
         BossHpTenths = 0;
     }
+
+    #endregion
 }

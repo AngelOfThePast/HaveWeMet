@@ -11,6 +11,8 @@ namespace HaveWeMet.Windows.Components;
 
 public static partial class EmoteSentence
 {
+    #region Fields
+
     private const string YouMarker = "You";
     private const int NamesCount = 3;
     private const int ParameterCount = 20;
@@ -21,9 +23,9 @@ public static partial class EmoteSentence
     private const string OtherUntargetedFormat = "{1} uses {0}.";
     private static readonly Dictionary<EmoteUse, string> Sentences = [];
 
-    private readonly record struct EmoteUse(uint EmoteId, bool IsFromYou, bool IsUntargeted, string PlayerName, string? TargetName);
+    #endregion
 
-    private readonly record struct SentencePart(string Text, Player? Player);
+    #region Methods
 
     public static float Width(Interaction row, Player player, Player? target) =>
         PartsOf(row, player, target).Sum(part => DefaultTagLabel.TextWidth(part.Text));
@@ -34,13 +36,19 @@ public static partial class EmoteSentence
         foreach (var part in PartsOf(row, player, target))
         {
             if (!isFirst)
+            {
                 ImGui.SameLine(0f, 0f);
+            }
 
             isFirst = false;
             if (part.Player is { } named)
+            {
                 DefaultTagLabel.Text(part.Text, named.PlayerListNameColor);
+            }
             else
+            {
                 DefaultTagLabel.Text(part.Text);
+            }
         }
     }
 
@@ -49,7 +57,9 @@ public static partial class EmoteSentence
         var use = new EmoteUse(row.EmoteId, row.IsFromYou, row.IsUntargeted, player.Name, target?.Name);
         var named = NamedPlayers(row, player, target);
         if (!Sentences.TryGetValue(use, out var sentence))
+        {
             Sentences[use] = sentence = GameSentence(use, named) ?? string.Format(FallbackFormat(use), EmoteLabel.Name(use.EmoteId), use.PlayerName, use.TargetName);
+        }
 
         return SplitAtNames(sentence, named);
     }
@@ -57,7 +67,9 @@ public static partial class EmoteSentence
     private static List<Player> NamedPlayers(Interaction row, Player player, Player? target)
     {
         if (target != null)
+        {
             return [player, target];
+        }
 
         return row is { IsFromYou: true, IsUntargeted: true } ? [] : [player];
     }
@@ -71,7 +83,9 @@ public static partial class EmoteSentence
         {
             var nameStart = sentence.IndexOf(next.Name, position, StringComparison.Ordinal);
             if (nameStart > position)
+            {
                 parts.Add(new SentencePart(sentence[position..nameStart], null));
+            }
 
             parts.Add(new SentencePart(next.Name, next));
             position = nameStart + next.Name.Length;
@@ -79,7 +93,9 @@ public static partial class EmoteSentence
         }
 
         if (position < sentence.Length)
+        {
             parts.Add(new SentencePart(sentence[position..], null));
+        }
 
         return parts;
     }
@@ -98,7 +114,9 @@ public static partial class EmoteSentence
         var emote = Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(use.EmoteId);
         var message = use.IsUntargeted ? emote?.LogMessageUntargeted.ValueNullable : emote?.LogMessageTargeted.ValueNullable;
         if (message == null)
+        {
             return null;
+        }
 
         try
         {
@@ -122,4 +140,14 @@ public static partial class EmoteSentence
 
     [GeneratedRegex(@"\bgnum(\d+)")]
     private static partial Regex GlobalNumber();
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct EmoteUse(uint EmoteId, bool IsFromYou, bool IsUntargeted, string PlayerName, string? TargetName);
+
+    private readonly record struct SentencePart(string Text, Player? Player);
+
+    #endregion
 }

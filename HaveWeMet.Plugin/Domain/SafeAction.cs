@@ -4,6 +4,8 @@ namespace HaveWeMet.Domain;
 
 public static class SafeAction
 {
+    #region Methods
+
     public static void Run(Action action, string failureMessage)
     {
         try
@@ -15,4 +17,6 @@ public static class SafeAction
             Plugin.PluginLog.Error(ex, failureMessage);
         }
     }
+
+    #endregion
 }

@@ -11,19 +11,30 @@ public readonly record struct PillTab(string Label, Action Content);
 
 public class PillTabs(string id)
 {
+    #region Fields
+
     private const float SpacingBelow = 4f;
     private const float SegmentPadding = 32f;
-
     private int SelectedIndex;
 
+    #endregion
+
+    #region Properties
+
     public int CurrentIndex => SelectedIndex;
+
+    #endregion
+
+    #region Methods
 
     public void Select(int index) => SelectedIndex = index;
 
     public void Draw(IReadOnlyList<PillTab> tabs, bool showSingleTab = false)
     {
         if (tabs.Count == 0)
+        {
             return;
+        }
 
         SelectedIndex = Math.Clamp(SelectedIndex, 0, tabs.Count - 1);
         if (tabs.Count > 1 || showSingleTab)
@@ -52,4 +63,6 @@ public class PillTabs(string id)
 
         ImGui.PopID();
     }
+
+    #endregion
 }

@@ -11,50 +11,48 @@ namespace HaveWeMet.API;
 /// </summary>
 public class HaveWeMetProvider
 {
+    #region Fields
+
     /// <summary>
     /// API Version.
     /// </summary>
     public const string LabelProviderApiVersion = "HaveWeMet.APIVersion";
-
     /// <summary>
     /// GetPlayerCurrentNameWorld.
     /// </summary>
     public const string LabelProviderGetPlayerCurrentNameWorld = "HaveWeMet.GetPlayerCurrentNameWorld";
-
     /// <summary>
     /// GetPlayerNotes.
     /// </summary>
     public const string LabelProviderGetPlayerNotes = "HaveWeMet.GetPlayerNotes";
-
     /// <summary>
     /// GetAllPlayerNameWorldHistories.
     /// </summary>
     public const string LabelProviderGetAllPlayerNameWorldHistories = "HaveWeMet.GetAllPlayerNameWorldHistories";
-
     /// <summary>
     /// API.
     /// </summary>
     public readonly IHaveWeMetAPI API;
-
     /// <summary>
     /// ProviderAPIVersion.
     /// </summary>
     public readonly ICallGateProvider<int>? ProviderAPIVersion;
-
     /// <summary>
     /// GetPlayerCurrentNameWorld.
     /// </summary>
     public readonly ICallGateProvider<string, uint, string>? ProviderGetPlayerCurrentNameWorld;
-
     /// <summary>
     /// GetPlayerNotes.
     /// </summary>
     public readonly ICallGateProvider<string, uint, string>? ProviderGetPlayerNotes;
-
     /// <summary>
     /// ProviderGetAllPlayerNameWorldHistories.
     /// </summary>
     public readonly ICallGateProvider<((string, uint), (string, uint)[])[]>? ProviderGetAllPlayerNameWorldHistories;
+
+    #endregion
+
+    #region Constructors
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HaveWeMetProvider"/> class.
@@ -107,6 +105,10 @@ public class HaveWeMetProvider
         }
     }
 
+    #endregion
+
+    #region Methods
+
     /// <summary>
     /// Dispose IPC.
     /// </summary>
@@ -118,4 +120,6 @@ public class HaveWeMetProvider
         ProviderGetPlayerNotes?.UnregisterFunc();
         ProviderGetAllPlayerNameWorldHistories?.UnregisterFunc();
     }
+
+    #endregion
 }

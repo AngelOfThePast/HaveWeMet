@@ -12,31 +12,44 @@ public readonly record struct VisitPlace(uint TerritoryId, int? Ward, uint World
 
 public sealed record VisitFrame(uint TerritoryId, VisitPlace Place, Vector3 YourPosition)
 {
+    #region Properties
+
     public bool IsInside => TerritoryId != Place.TerritoryId;
+
+    #endregion
 }
 
 public static unsafe class ZoneVisitPlaces
 {
+    #region Fields
+
     private const uint TownUse = 0;
     private const uint InnUse = 2;
     private const uint HousingWardUse = 13;
     private const uint HousingInteriorUse = 14;
     private const uint FirmamentUse = 21;
     private const int FirstWardNumber = 1;
-
     private static readonly Dictionary<uint, uint?> OutdoorByZone = [];
+
+    #endregion
+
+    #region Methods
 
     public static VisitFrame? Read(Vector3 yourPosition, VisitPlace? lastPlace)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         var worldId = Plugin.PlayerState.CurrentWorld.RowId;
         if (worldId == 0 || IsBetweenAreas() || Sheets.Locations.GetValueOrDefault(territoryId)?.LocationType != LocationType.Overworld)
+        {
             return null;
+        }
 
         var use = IntendedUse(territoryId);
         var ward = IsHousingUse(use) ? CurrentWard() : null;
         if (IsHousingUse(use) && ward == null)
+        {
             return null;
+        }
 
         return OutdoorTerritory(territoryId, use, worldId, lastPlace) is { } outdoorId
             ? new VisitFrame(territoryId, new VisitPlace(outdoorId, ward, worldId), yourPosition)
@@ -73,7 +86,9 @@ public static unsafe class ZoneVisitPlaces
         var zoneId = Territory(territoryId)?.PlaceNameZone.RowId ?? 0;
         var key = zoneId * 100 + outdoorUse;
         if (OutdoorByZone.TryGetValue(key, out var cached))
+        {
             return cached;
+        }
 
         var outdoor = Plugin.DataManager.GetExcelSheet<TerritoryType>()
             .Where(row => row.PlaceNameZone.RowId == zoneId && row.TerritoryIntendedUse.RowId == outdoorUse && row.PlaceName.RowId != 0)
@@ -94,4 +109,6 @@ public static unsafe class ZoneVisitPlaces
 
     private static bool IsBetweenAreas() =>
         Plugin.ConditionHandler[ConditionFlag.BetweenAreas] || Plugin.ConditionHandler[ConditionFlag.BetweenAreas51];
+
+    #endregion
 }

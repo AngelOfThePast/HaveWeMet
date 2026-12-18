@@ -6,10 +6,12 @@ namespace HaveWeMet.Infrastructure;
 
 public class PlayerDTO : DTO
 {
+    #region Properties
+
     public long last_alert_sent { get; set; }
 
     public long last_seen { get; set; }
-    
+
     public long first_seen { get; set; }
 
     public byte[]? customize { get; set; }
@@ -33,6 +35,8 @@ public class PlayerDTO : DTO
     public uint world_id { get; set; }
 
     public ushort last_territory_type { get; set; }
-    
+
     public ulong content_id { get; set; }
+
+    #endregion
 }

@@ -18,12 +18,14 @@ public sealed record EmoteFrame(List<SeenEmote> WithYou, List<EmoteBetweenOthers
 
 public static unsafe class EmoteWatcher
 {
+    #region Fields
+
     private const ulong NoTarget = 0xE0000000;
     private static readonly Dictionary<ulong, CurrentEmote> LastEmotes = [];
 
-    private readonly record struct CurrentEmote(uint EmoteId, ulong TargetId);
+    #endregion
 
-    private readonly record struct NewEmote(uint EmoteId, ulong TargetId, bool IsSameEmote);
+    #region Methods
 
     public static EmoteFrame Read(IPlayerCharacter? you, List<PlayerData> players, VisitFrame? visit)
     {
@@ -41,21 +43,31 @@ public static unsafe class EmoteWatcher
         {
             presentIds.Add(character.GameObjectId);
             if (StartedEmote(character) is not { } emote)
+            {
                 continue;
+            }
 
             var isFromYou = character.GameObjectId == you.GameObjectId;
             var isMessageHidden = !EmoteMessages.WasShown(character.Name.TextValue, character.HomeWorld.RowId);
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (OtherPlayer(character, emote, you, players) is { } other)
+            {
                 seen.Add(new SeenEmote(other, emote.EmoteId, isFromYou, isMessageHidden, now, new Vector2(other.Position.X, other.Position.Z), Plugin.ClientStateHandler.MapId));
+            }
             else if (!isFromYou && emote.TargetId != character.GameObjectId && PlayerWith(character.GameObjectId, players) is { } from && PlayerWith(emote.TargetId, players) is { } to)
+            {
                 betweenOthers.Add(new EmoteBetweenOthers(from, to, emote.EmoteId, isMessageHidden, now, Plugin.ClientStateHandler.MapId));
+            }
             else if (!emote.IsSameEmote && IsUntargeted(character, emote) && (isFromYou || PlayerWith(character.GameObjectId, players) != null))
+            {
                 untargeted.Add(new UntargetedEmote(isFromYou ? null : PlayerWith(character.GameObjectId, players), emote.EmoteId, isMessageHidden, now, Plugin.ClientStateHandler.MapId));
+            }
         }
 
         foreach (var goneId in LastEmotes.Keys.Where(id => !presentIds.Contains(id)).ToList())
+        {
             LastEmotes.Remove(goneId);
+        }
 
         return new EmoteFrame(seen, betweenOthers, untargeted);
     }
@@ -78,8 +90,20 @@ public static unsafe class EmoteWatcher
     private static PlayerData? OtherPlayer(IPlayerCharacter character, NewEmote emote, IPlayerCharacter you, List<PlayerData> players)
     {
         if (character.GameObjectId == you.GameObjectId)
+        {
             return players.FirstOrDefault(player => player.GameObjectId == emote.TargetId);
+        }
 
         return emote.TargetId == you.GameObjectId ? players.FirstOrDefault(player => player.GameObjectId == character.GameObjectId) : null;
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private readonly record struct CurrentEmote(uint EmoteId, ulong TargetId);
+
+    private readonly record struct NewEmote(uint EmoteId, ulong TargetId, bool IsSameEmote);
+
+    #endregion
 }

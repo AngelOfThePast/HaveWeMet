@@ -11,7 +11,13 @@ namespace HaveWeMet.Infrastructure;
 
 public class ConfigRepository : BaseRepository
 {
+    #region Constructors
+
     public ConfigRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public PluginConfig? GetPluginConfig()
     {
@@ -53,4 +59,6 @@ public class ConfigRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
 }

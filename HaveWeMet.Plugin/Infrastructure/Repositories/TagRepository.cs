@@ -12,10 +12,20 @@ namespace HaveWeMet.Infrastructure;
 
 public class TagRepository : BaseRepository
 {
+    #region Fields
+
     private const string InsertColumns = "name, color, description, icon_type, icon_id, type, game_id, is_hidden, is_default";
     private const string InsertValues = "@name, @color, @description, @icon_type, @icon_id, @type, @game_id, @is_hidden, @is_default";
 
+    #endregion
+
+    #region Constructors
+
     public TagRepository(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Methods
 
     public void LinkPlayersToJobTags()
     {
@@ -130,4 +140,6 @@ public class TagRepository : BaseRepository
             return false;
         }
     }
+
+    #endregion
 }

@@ -9,6 +9,8 @@ namespace HaveWeMet.Domain;
 
 public static class OverworldEventPlayers
 {
+    #region Methods
+
     public static bool IsAdmitted(PlayerData player, bool wasInParty, ActivityEncounters admitted) => admitted switch
     {
         ActivityEncounters.All => true,
@@ -31,9 +33,14 @@ public static class OverworldEventPlayers
         player.LastSeen = ended;
         player.LastTerritoryType = location.TerritoryId;
         if (player.FirstSeen == 0)
+        {
             player.FirstSeen = ended;
+        }
+
         if (seen is { ContentId: not 0 } && player.ContentId == 0)
+        {
             player.ContentId = seen.ContentId;
+        }
 
         return player;
     }
@@ -62,20 +69,26 @@ public static class OverworldEventPlayers
     public static void AddToGroups(Player player, List<int> groupIds, GroupSource source)
     {
         if (groupIds.Count > 0)
+        {
             PlayerCategoryService.AssignCategoriesToPlayer(player.Id, groupIds.ToList(), source);
+        }
     }
 
     public static void ReplaceVisitMeetings(List<uint> territoryIds, List<int> playerIds, long started, long ended)
     {
         var meetings = RepositoryContext.HuntTrainRepository.GetVisitMeetingsDuring(territoryIds, playerIds, started, ended);
         if (meetings.Count == 0)
+        {
             return;
+        }
 
         RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetings.Select(meeting => meeting.Id).ToList());
         foreach (var group in meetings.GroupBy(meeting => meeting.PlayerId))
         {
             if (ServiceContext.PlayerDataService.GetPlayer(group.Key) is not { } player)
+            {
                 continue;
+            }
 
             player.OverworldSeenCount = System.Math.Max(0, player.OverworldSeenCount - group.Count());
             ServiceContext.PlayerDataService.UpdatePlayer(player);
@@ -83,4 +96,6 @@ public static class OverworldEventPlayers
 
         Plugin.PluginLog.Information($"[Overworld] Replaced {meetings.Count} zone visit meetings with the event they were at.");
     }
+
+    #endregion
 }

@@ -11,6 +11,8 @@ namespace HaveWeMet.Extensions;
 /// </summary>
 public static class ChatGuiExtensions
 {
+    #region Methods
+
     /// <summary>
     /// Print message with plugin name to the configured chat channel
     /// (defaults to <see cref="XivChatType.Notice"/>).
@@ -36,4 +38,6 @@ public static class ChatGuiExtensions
 
         return builder.BuiltString;
     }
+
+    #endregion
 }

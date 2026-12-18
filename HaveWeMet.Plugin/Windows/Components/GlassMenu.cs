@@ -8,12 +8,20 @@ namespace HaveWeMet.Windows.Components;
 
 public static class GlassMenu
 {
+    #region Fields
+
     private const float Width = 220f;
+
+    #endregion
+
+    #region Methods
 
     public static void OpenOnRightClick(string popupId)
     {
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
+        {
             ImGui.OpenPopup(popupId);
+        }
     }
 
     public static Helper.CardPopupScope Begin(string popupId)
@@ -28,11 +36,15 @@ public static class GlassMenu
     {
         var clicked = Gw.Row(label, default, default, icon.ToIconString(), null, true, default);
         if (clicked)
+        {
             ImGui.OpenPopup(popupId);
+        }
 
         return clicked;
     }
 
     public static bool CheckItem(string label, bool isChecked) =>
         Gw.Row(label, default, default, (isChecked ? FontAwesomeIcon.CheckSquare : FontAwesomeIcon.Square).ToIconString(), null, false, default);
+
+    #endregion
 }

@@ -15,6 +15,8 @@ namespace HaveWeMet.Windows.Config.Components;
 
 public class WindowComponent : ConfigViewComponent
 {
+    #region Fields
+
     private const string PlayerSortLabel = "Sort Players";
     private const string PlayerSortHelp = "How the player list is ordered. Marked Players goes group by group when it shows all groups. The Recently Seen and Most Seen lists keep their own order.";
     private static readonly string[] PlayerSortChoices = ["A to Z", "Recently seen", "Most seen"];
@@ -45,29 +47,33 @@ public class WindowComponent : ConfigViewComponent
     private const float ThemeControlWidth = 200f;
     private const int DarkIndex = 0;
     private const int LightIndex = 1;
-
     private const string EncounterListTabLabel = "Encounter/Overworld List";
     private const string FilterHeading = "Filter";
     private const string SearchHeading = "Search";
     private const string ListHeading = "List";
     private const string RowsHeading = "Rows";
     private const string EncounterPageHeading = "Encounter page";
-
     private const string WindowHeading = "Window";
     private const string StyleHeading = "Style";
     private const string DatesHeading = "Dates and times";
     private const string HoverHeading = "Hover text";
     private const int DateChoiceWidth = 200;
-
     private readonly PillTabs Tabs = new("WindowTabs");
-
     private static readonly string[] AppearanceChoices = ["Dark", "Light"];
     private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical", "Favorites first", "Hated first"];
     private static readonly string[] EncounterTimeLabels = ["Hidden", "Date and time", "Time ago"];
-
-    public delegate void WindowConfigComponent_WindowConfigChangedDelegate();
-
     public event WindowConfigComponent_WindowConfigChangedDelegate? WindowConfigComponent_WindowConfigChanged;
+
+    #endregion
+
+    #region Properties
+
+    private static IEnumerable<SeenMinimumRow.ContentRow> ContentRows => FilterableCategories()
+        .Select(category => new SeenMinimumRow.ContentRow(category, HideCategoryName(category), DutyCategories.Icon(category)));
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
@@ -93,7 +99,9 @@ public class WindowComponent : ConfigViewComponent
         Helper.ShowRowHelp(SettingHelp.ThemeLabel, rowMin, rowWidth);
 
         if (!changed)
+        {
             return;
+        }
 
         Config.GlassFamily = GlassThemes.Families[selected];
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -103,7 +111,9 @@ public class WindowComponent : ConfigViewComponent
     {
         var selected = Config.GlassLight ? LightIndex : DarkIndex;
         if (Helper.DrawPillRow(SettingHelp.AppearanceLabel, ref selected, AppearanceChoices))
+        {
             SaveSetting(() => Config.GlassLight = selected == LightIndex);
+        }
     }
 
     private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum =>
@@ -112,10 +122,14 @@ public class WindowComponent : ConfigViewComponent
     private void DrawGeneralTab()
     {
         using (SettingsSection.Begin(WindowHeading))
+        {
             DrawWindowLockRows();
+        }
 
         using (SettingsSection.Begin(HoverHeading))
+        {
             DrawSettingToggle(SettingHelp.ShowTimesMetLabel, Config.ShowTimesMetOnHover, value => Config.ShowTimesMetOnHover = value);
+        }
 
         using (SettingsSection.Begin(StyleHeading))
         {
@@ -124,7 +138,9 @@ public class WindowComponent : ConfigViewComponent
         }
 
         using (SettingsSection.Begin(DatesHeading))
+        {
             DrawDateRows();
+        }
     }
 
     private void DrawWindowLockRows()
@@ -151,7 +167,9 @@ public class WindowComponent : ConfigViewComponent
     private void DrawSettingToggle(string label, bool value, Action<bool> apply)
     {
         if (!Helper.Checkbox(label, ref value))
+        {
             return;
+        }
 
         apply(value);
         ServiceContext.ConfigService.SaveConfig(Config);
@@ -161,15 +179,21 @@ public class WindowComponent : ConfigViewComponent
     {
         var yearDisplay = (int)Config.DateYearDisplay;
         if (DrawChoiceRow(SettingHelp.YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
+        {
             SaveSetting(() => Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
+        }
 
         var dateOrder = (int)Config.DateOrder;
         if (DrawChoiceRow(SettingHelp.DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
+        {
             SaveSetting(() => Config.DateOrder = (DateOrder)dateOrder);
+        }
 
         var timeDisplay = (int)Config.TimeDisplay;
         if (DrawChoiceRow(SettingHelp.TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
+        {
             SaveSetting(() => Config.TimeDisplay = (TimeDisplay)timeDisplay);
+        }
     }
 
     private static bool DrawChoiceRow(string label, string id, ref int selected, string[] choices)
@@ -183,7 +207,6 @@ public class WindowComponent : ConfigViewComponent
         apply();
         ServiceContext.ConfigService.SaveConfig(Config);
     }
-
 
     private void DrawPlayerListTab()
     {
@@ -208,14 +231,18 @@ public class WindowComponent : ConfigViewComponent
         }
 
         using (SettingsSection.Begin(TimesSeenHeading))
+        {
             DrawTimesSeenFilter();
+        }
     }
 
     private void DrawPlayerSearchType()
     {
         var searchType = Config.SearchType;
         if (DrawEnumPillRow(Language.SearchType, ref searchType))
+        {
             SaveSetting(() => Config.SearchType = searchType);
+        }
     }
 
     private void DrawEncounterListTab()
@@ -241,7 +268,9 @@ public class WindowComponent : ConfigViewComponent
         }
 
         using (SettingsSection.Begin(EncounterPageHeading))
+        {
             DrawSettingToggle(SettingHelp.ShowYourCharacterLabel, Config.ShowYourCharacterOnEncounters, value => Config.ShowYourCharacterOnEncounters = value);
+        }
     }
 
     private void DrawExcludedDutyTypes()
@@ -249,35 +278,45 @@ public class WindowComponent : ConfigViewComponent
         var options = DutyCategories.All.Where(category => category != DutyCategory.Interaction).Select(category => new Helper.CheckOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
         var excludedIds = Config.ExcludedDutyCategories.Select(category => (int)category).ToList();
         if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
+        {
             SaveSetting(() => Config.ExcludedDutyCategories = excludedIds.Select(id => (DutyCategory)id).ToList());
+        }
     }
 
     private void DrawEncounterSortOrder()
     {
         var sortOrder = (int)Config.EncounterSortOrder;
         if (Helper.DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
+        {
             SaveSetting(() => Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
+        }
     }
 
     private void DrawEncounterTimeDisplay()
     {
         var timeDisplay = (int)Config.EncounterTimeDisplay;
         if (Helper.DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
+        {
             SaveSetting(() => Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
+        }
     }
 
     private void DrawEncounterSearchType()
     {
         var searchType = Config.EncounterSearchType;
         if (DrawEnumPillRow(SettingHelp.EncounterSearchTypeLabel, ref searchType))
+        {
             SaveSetting(() => Config.EncounterSearchType = searchType);
+        }
     }
 
     private void DrawPlayerSortOrder()
     {
         var sortOrder = Config.PlayerSortOrder;
         if (!Helper.DrawEnumPillRow(PlayerSortLabel, ref sortOrder, PlayerSortChoices, PlayerSortHelp))
+        {
             return;
+        }
 
         SaveSetting(() => Config.PlayerSortOrder = sortOrder);
         ServiceContext.PlayerCacheService.Resort();
@@ -287,7 +326,9 @@ public class WindowComponent : ConfigViewComponent
     {
         var value = Config.MatchIconsToSeenLists;
         if (!Helper.Checkbox(OverrideSeenIconsLabel, "OverrideSeenIcons", ref value, true, OverrideSeenIconsHelp))
+        {
             return;
+        }
 
         SaveSetting(() => Config.MatchIconsToSeenLists = value);
         ServiceContext.PlayerCacheService.Resort();
@@ -297,12 +338,16 @@ public class WindowComponent : ConfigViewComponent
     {
         DrawTimesSeenSwitch(FilterByTimesSeenLabel, nameof(Config.FilterByTimesSeen), Config.FilterByTimesSeen, value => Config.FilterByTimesSeen = value, FilterByTimesSeenHelp);
         if (!Config.FilterByTimesSeen)
+        {
             return;
+        }
 
         DrawTimesSeenNeeded();
         DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), Config.FilterTimesSeenByContent, value => Config.FilterTimesSeenByContent = value, FilterByContentHelp);
         if (!Config.FilterTimesSeenByContent)
+        {
             return;
+        }
 
         Helper.TextWrapped(ThresholdsNote);
         SeenMinimum.DrawContentRows(ContentRows, SavedMinimum, SaveMinimum);
@@ -311,7 +356,9 @@ public class WindowComponent : ConfigViewComponent
     private void DrawTimesSeenSwitch(string label, string id, bool value, Action<bool> apply, string help)
     {
         if (Helper.Checkbox(label, id, ref value, true, help))
+        {
             SaveContentFilter(() => apply(value));
+        }
     }
 
     private int SavedMinimum(DutyCategory category) => Config.ContentSeenMinimums.GetValueOrDefault(category, PlayerListHiding.UsesDefault);
@@ -319,9 +366,13 @@ public class WindowComponent : ConfigViewComponent
     private void SaveMinimum(DutyCategory category, int minimum)
     {
         if (minimum == PlayerListHiding.UsesDefault)
+        {
             SaveContentFilter(() => Config.ContentSeenMinimums.Remove(category));
+        }
         else
+        {
             SaveContentFilter(() => Config.ContentSeenMinimums[category] = minimum);
+        }
     }
 
     private void SaveContentFilter(Action apply)
@@ -329,9 +380,6 @@ public class WindowComponent : ConfigViewComponent
         SaveSetting(apply);
         ServiceContext.PlayerCacheService.Resort();
     }
-
-    private static IEnumerable<SeenMinimumRow.ContentRow> ContentRows => FilterableCategories()
-        .Select(category => new SeenMinimumRow.ContentRow(category, HideCategoryName(category), DutyCategories.Icon(category)));
 
     private static IEnumerable<DutyCategory> FilterableCategories() => DutyCategories.All
         .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
@@ -348,20 +396,34 @@ public class WindowComponent : ConfigViewComponent
     {
         var minimum = Config.HideSeenFewerThan;
         if (SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
+        {
             SaveContentFilter(() => Config.HideSeenFewerThan = minimum);
+        }
     }
 
     private void DrawPageSize()
     {
         var selected = Math.Max(Array.IndexOf(PageSizes, Config.PlayerListPageSize), 0);
         if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
+        {
             SaveSetting(() => Config.PlayerListPageSize = PageSizes[selected]);
+        }
     }
 
     private void DrawEncounterPageSize()
     {
         var selected = Math.Max(Array.IndexOf(EncounterPageSizes, Config.EncounterListPageSize), 0);
         if (Helper.DrawPillRow(EncounterPageSizeLabel, ref selected, EncounterPageSizeChoices, EncounterPageSizeHelp))
+        {
             SaveSetting(() => Config.EncounterListPageSize = EncounterPageSizes[selected]);
+        }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    public delegate void WindowConfigComponent_WindowConfigChangedDelegate();
+
+    #endregion
 }

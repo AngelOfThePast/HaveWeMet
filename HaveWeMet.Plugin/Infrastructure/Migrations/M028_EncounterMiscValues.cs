@@ -5,8 +5,14 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261222120000)]
 public class M028_EncounterMiscValues : FluentMigrator.Migration
 {
+    #region Fields
+
     private const int DeepDungeonSetEventType = 5;
     private const int OngoingRunStatus = 1;
+
+    #endregion
+
+    #region Methods
 
     public override void Up()
     {
@@ -18,4 +24,6 @@ public class M028_EncounterMiscValues : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

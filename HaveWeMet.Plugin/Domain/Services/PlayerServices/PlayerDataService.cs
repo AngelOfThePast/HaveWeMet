@@ -10,8 +10,14 @@ namespace HaveWeMet.Domain;
 
 public class PlayerDataService
 {
+    #region Fields
+
     public Action<Player>? PlayerUpdated;
     private const int MaxBatchSize = 500;
+
+    #endregion
+
+    #region Methods
 
     public IEnumerable<Player> GetAllPlayers() => ServiceContext.PlayerCacheService.GetPlayers();
 
@@ -44,7 +50,9 @@ public class PlayerDataService
         {
             var playerFromContentId = GetPlayer(contentId);
             if (playerFromContentId != null)
+            {
                 return playerFromContentId;
+            }
 
             var playerFromNameWorldId = GetPlayer(name, worldId);
             return playerFromNameWorldId?.ContentId == 0 ? playerFromNameWorldId : null;
@@ -81,9 +89,13 @@ public class PlayerDataService
         player.PlayerConfig.PlayerId = player.Id;
         ServiceContext.PlayerCacheService.AddPlayer(player);
         if (player.PrimaryCategoryId != 0)
+        {
             PlayerCategoryService.AssignCategoryToPlayer(player.Id, player.PrimaryCategoryId, GroupSource.Manual);
+        }
         else
+        {
             Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): No category assigned to player: {player.Id}");
+        }
     }
 
     public void ClearCategoryFromPlayers(int categoryId)
@@ -118,7 +130,9 @@ public class PlayerDataService
         var playerIds = ServiceContext.PlayerCacheService.GetPlayersForDeletion(groupIds).Select(p => p.Id).ToList();
 
         for (var i = 0; i < playerIds.Count; i += MaxBatchSize)
+        {
             RepositoryContext.PlayerRepository.DeletePlayersWithRelations(playerIds.Skip(i).Take(MaxBatchSize).ToList());
+        }
 
         RepositoryContext.RunMaintenanceChecks(true);
         RefreshAllPlayers();
@@ -130,7 +144,9 @@ public class PlayerDataService
         var playerConfigIds = playerConfigs.Select(p => p.Id).ToList();
 
         for (var i = 0; i < playerConfigIds.Count; i += MaxBatchSize)
+        {
             RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(playerConfigIds.Skip(i).Take(MaxBatchSize).ToList());
+        }
 
         RepositoryContext.RunMaintenanceChecks(true);
         RefreshAllPlayers();
@@ -141,7 +157,9 @@ public class PlayerDataService
         Plugin.PluginLog.Verbose($"PlayerDataService.UpdatePlayerNotes(): {playerId}");
         var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
         if (player == null)
+        {
             return;
+        }
 
         player.Notes = notes;
         RepositoryContext.PlayerRepository.UpdatePlayer(player);
@@ -154,4 +172,6 @@ public class PlayerDataService
         PlayerChangeService.DeleteNameWorldHistory(playerId);
         RefreshAllPlayers();
     }
+
+    #endregion
 }

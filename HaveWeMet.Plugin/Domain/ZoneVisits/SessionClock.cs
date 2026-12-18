@@ -5,19 +5,31 @@ namespace HaveWeMet.Domain;
 
 public static class SessionClock
 {
+    #region Fields
+
     private const long ResumeGapMilliseconds = 15 * 60 * 1000;
     private static readonly object Lock = new();
     private static long? Started;
     private static bool StartsFresh;
+
+    #endregion
+
+    #region Properties
 
     public static long? Active
     {
         get
         {
             lock (Lock)
+            {
                 return Started;
+            }
         }
     }
+
+    #endregion
+
+    #region Methods
 
     public static long Current()
     {
@@ -41,4 +53,6 @@ public static class SessionClock
     private static long? ResumedSession() => RepositoryContext.EncounterRepository.LatestSessionSince(Now() - ResumeGapMilliseconds);
 
     private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    #endregion
 }

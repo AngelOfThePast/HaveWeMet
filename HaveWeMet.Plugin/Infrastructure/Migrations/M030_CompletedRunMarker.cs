@@ -5,8 +5,14 @@ namespace HaveWeMet.Repositories.Migrations;
 [Migration(20261224120000)]
 public class M030_CompletedRunMarker : FluentMigrator.Migration
 {
+    #region Fields
+
     private const int MarkerTagType = 3;
     private const int RunClearedMarker = 5;
+
+    #endregion
+
+    #region Methods
 
     public override void Up()
     {
@@ -16,4 +22,6 @@ public class M030_CompletedRunMarker : FluentMigrator.Migration
     public override void Down()
     {
     }
+
+    #endregion
 }

@@ -15,6 +15,8 @@ namespace HaveWeMet.Windows.ViewModels.Mappers;
 
 public static class PlayerViewMapper
 {
+    #region Fields
+
     private const char MaleSymbol = '\u2642';
     private const char FemaleSymbol = '\u2640';
     private static string Na = string.Empty;
@@ -27,6 +29,11 @@ public static class PlayerViewMapper
     private const string HuntDefaultName = "Hunts default";
     private const string FateDefaultName = "FATEs default";
     private const string UnknownSocialListName = "A social list";
+    private const LocationType HuntTrainLocationType = LocationType.Overworld;
+
+    #endregion
+
+    #region Methods
 
     public static PlayerView MapPlayer(Player player)
     {
@@ -77,7 +84,9 @@ public static class PlayerViewMapper
     private static string? LastLocationNote(Player player)
     {
         if (GetLastLocation(player.LastTerritoryType) != Na)
+        {
             return null;
+        }
 
         return TimesSeen.HasMet(player) ? NoLocationNote : NotMetYetNote;
     }
@@ -128,14 +137,20 @@ public static class PlayerViewMapper
     {
         var tags = ServiceContext.TagService.GetAllTags();
         if (tags.Count == 0)
+        {
             return;
+        }
 
         foreach (var tag in tags)
         {
             if (assignedTags.Any(t => t.Id == tag.Id))
+            {
                 playerView.AssignedTags.Add(tag);
+            }
             else
+            {
                 playerView.UnassignedTags.Add(tag);
+            }
         }
     }
 
@@ -152,7 +167,9 @@ public static class PlayerViewMapper
             if (!isAssigned)
             {
                 if (!cat.IsDynamicCategory())
+                {
                     playerView.UnassignedCategories.Add(cat);
+                }
 
                 continue;
             }
@@ -189,8 +206,6 @@ public static class PlayerViewMapper
         _ => string.Empty,
     };
 
-    private const LocationType HuntTrainLocationType = LocationType.Overworld;
-
     private static string LocationName(LocationType locationType) => locationType switch
     {
         LocationType.Overworld => Language.Overworld,
@@ -205,7 +220,9 @@ public static class PlayerViewMapper
     {
         var socialList = RepositoryContext.SocialListRepository.GetSocialList(socialListId);
         if (socialList == null)
+        {
             return UnknownSocialListName;
+        }
 
         var typeName = socialList.ListType.ToLocalizedString();
         var hasNumberedLists = socialList.ListType is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell;
@@ -217,16 +234,22 @@ public static class PlayerViewMapper
         playerView.Encounters = [];
         var pEncs = PlayerEncounterService.GetPlayerEncountersByPlayer(playerId);
         if (pEncs == null)
+        {
             return;
+        }
 
         if (pEncs.Count == 0)
+        {
             return;
+        }
 
         foreach (var pEnc in pEncs)
         {
             var enc = EncounterService.GetEncounter(pEnc.EncounterId);
             if (enc == null || enc.IsInteraction)
+            {
                 continue;
+            }
 
             var locationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId);
 
@@ -261,7 +284,9 @@ public static class PlayerViewMapper
     {
         var goatGroups = playerView.Encounters.Where(encounter => encounter.MarkerIds.Contains(GoatMarks.MarkerId)).Select(GroupOf).ToHashSet();
         foreach (var encounter in playerView.Encounters.Where(encounter => goatGroups.Contains(GroupOf(encounter))))
+        {
             encounter.MarkerIds = GoatMarks.With(encounter.MarkerIds);
+        }
     }
 
     private static GoatMarks.DutyGroup GroupOf(PlayerEncounterView encounter) => GoatMarks.GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
@@ -269,7 +294,9 @@ public static class PlayerViewMapper
     private static string PlayerDuration(Encounter encounter, PlayerEncounter playerEncounter)
     {
         if (encounter.IsDeepDungeonRun())
+        {
             return DeepDungeonRun.TotalDuration(encounter.Id).ToDuration();
+        }
 
         var ended = playerEncounter.Ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : playerEncounter.Ended;
         return (ended - playerEncounter.Created).ToDuration();
@@ -311,7 +338,9 @@ public static class PlayerViewMapper
     {
         var visit = EncounterService.GetEncounter(raid.EncounterId);
         if (visit == null)
+        {
             return null;
+        }
 
         var name = FieldOpEvents.Name(raid);
         return new PlayerEncounterView
@@ -384,9 +413,13 @@ public static class PlayerViewMapper
                 if (nameWorldHistory.IsMigrated)
                 {
                     if (nameWorldHistory.WorldId == 0)
+                    {
                         playerHistory.NameWorld = $"{nameWorldHistory.PlayerName}@{Language.NotAvailable}";
+                    }
                     else if (string.IsNullOrEmpty(nameWorldHistory.PlayerName))
+                    {
                         playerHistory.NameWorld = $"{Language.NotAvailable}@{GetHomeWorld(nameWorldHistory.WorldId)}";
+                    }
                 }
                 else
                 {
@@ -416,11 +449,15 @@ public static class PlayerViewMapper
                 {
                     var lastAppearance = playerView.PlayerCustomizeHistories.Last();
                     if (lastAppearance.Appearance == playerHistory.Appearance)
+                    {
                         continue;
+                    }
                 }
 
                 playerView.PlayerCustomizeHistories.Add(playerHistory);
             }
         }
     }
+
+    #endregion
 }

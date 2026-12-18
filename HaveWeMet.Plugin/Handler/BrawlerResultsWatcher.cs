@@ -7,6 +7,8 @@ namespace HaveWeMet.Handler;
 
 public static unsafe class BrawlerResultsWatcher
 {
+    #region Methods
+
     public static void Start()
     {
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, BrawlerScores.ResultsAddon, OnResults);
@@ -21,9 +23,15 @@ public static unsafe class BrawlerResultsWatcher
     private static void Record(AtkUnitBase* addon)
     {
         if (addon == null || addon->AtkValuesCount == 0)
+        {
             return;
+        }
 
         if (ServiceContext.EncounterService.CurrentEncounter is { SaveEncounter: true } encounter && DutyCategories.IsKeyboundBrawler(encounter.TerritoryTypeId))
+        {
             BrawlerScores.Record(encounter, AddonValues.Read(addon));
+        }
     }
+
+    #endregion
 }

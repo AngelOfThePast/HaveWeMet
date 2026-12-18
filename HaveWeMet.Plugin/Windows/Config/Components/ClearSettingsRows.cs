@@ -12,21 +12,31 @@ namespace HaveWeMet.Windows.Config.Components;
 
 internal class ClearSettingsRows(string id)
 {
+    #region Fields
+
     private readonly TagIconPicker DutyIconPicker = new($"##{id}_ClearedDutyIconPicker");
     private readonly TagIconPicker[] PlayerIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
         .Select(slot => new TagIconPicker($"##{id}_ClearedPlayerIconPicker{slot}"))
         .ToArray();
 
+    #endregion
+
+    #region Methods
+
     public void Draw(DutyLayerTarget target, IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
     {
         if (!target.CanUseClears)
+        {
             return;
+        }
 
         using var idScope = ImRaii.PushId(target.Key);
         target.DrawToggle(SettingHelp.UseClearSettings, layer => layer.UseClearSettings, (layer, value) => layer.UseClearSettings = value, target.InheritedClears.Use, save);
         var clears = target.InheritedClears.With(target.Layer);
         if (!clears.Use)
+        {
             return;
+        }
 
         Helper.PairedRow("ClearedAssignments",
             IdListCell(target, SettingHelp.ClearedGroups, groupOptions, layer => layer.ClearedCategoryIds, (layer, ids) => layer.ClearedCategoryIds = ids, target.InheritedClears.GroupIds, save),
@@ -51,7 +61,9 @@ internal class ClearSettingsRows(string id)
             var ids = (own ?? inherited).ToList();
             using var choice = target.BeginChoice(label, own == null, layer => field(layer), layer => setField(layer, null), save);
             if (Helper.CheckComboField(label, options, ids))
+            {
                 target.Change(layer => setField(layer, ids), save);
+            }
         });
 
     private static Helper.PairCell ColorCell(DutyLayerTarget target, string label, Vector4 color, Func<DutySettingsLayer, uint?> field, Action<DutySettingsLayer, uint?> setField, Action save) =>
@@ -60,7 +72,9 @@ internal class ClearSettingsRows(string id)
             using var choice = target.BeginChoice(label, target.Layer == null || field(target.Layer) == null, layer => field(layer), layer => setField(layer, null), save);
             var chosen = color;
             if (!Helper.SimpleUiColorPicker(label, ref chosen, false))
+            {
                 return;
+            }
 
             var chosenId = Sheets.FindClosestUiColor(chosen).Id;
             target.Change(layer => setField(layer, chosenId), save);
@@ -71,10 +85,14 @@ internal class ClearSettingsRows(string id)
         {
             using var choice = target.BeginChoice(SettingHelp.ClearedDutyIcon, target.Layer?.ClearedDutyIcon == null, layer => layer.ClearedDutyIcon, layer => layer.ClearedDutyIcon = null, save);
             if (TagIconPicker.DrawButton("##ClearedDutyIcon", clears.DutyIcon, ImGui.GetColorU32(ClearedMark.ColorOf(clears.DutyColorId))))
+            {
                 DutyIconPicker.Open();
+            }
 
             if (DutyIconPicker.Draw() is { } icon)
+            {
                 target.Change(layer => layer.ClearedDutyIcon = icon, save);
+            }
         });
 
     private Helper.PairCell PlayerIconsCell(DutyLayerTarget target, ClearSettings clears, Action save) =>
@@ -84,7 +102,9 @@ internal class ClearSettingsRows(string id)
             for (var slot = 0; slot < PlayerConfig.ListIconSlotCount; slot++)
             {
                 if (slot > 0)
+                {
                     ImGui.SameLine();
+                }
 
                 DrawPlayerIcon(target, clears, slot, save);
             }
@@ -93,10 +113,14 @@ internal class ClearSettingsRows(string id)
     private void DrawPlayerIcon(DutyLayerTarget target, ClearSettings clears, int slot, Action save)
     {
         if (TagIconPicker.DrawButton($"##ClearedPlayerIcon{slot}", clears.PlayerIcons[slot]))
+        {
             PlayerIconPickers[slot].Open();
+        }
 
         if (PlayerIconPickers[slot].Draw() is { } icon)
+        {
             target.Change(layer => SetIcon(layer, slot, icon), save);
+        }
     }
 
     private static void SetIcon(DutySettingsLayer layer, int slot, TagIconChoice icon)
@@ -104,4 +128,6 @@ internal class ClearSettingsRows(string id)
         layer.ClearedPlayerIcons ??= new TagIconChoice?[PlayerConfig.ListIconSlotCount];
         layer.ClearedPlayerIcons[slot] = icon;
     }
+
+    #endregion
 }
