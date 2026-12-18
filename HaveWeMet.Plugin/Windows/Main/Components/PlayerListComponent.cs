@@ -194,23 +194,25 @@ public class PlayerListComponent : ViewComponent
         this.Pager.DrawList(playersCount, this.Config.PlayerListPageSize, this.DrawPlayerRows, this.IsAlphabetical ? this.LettersOnPage : null);
     }
 
-    private string? LettersOnPage(int pageStart, int pageEnd) =>
-        LetterRange.Of(this.Presenter.GetPlayers(pageStart, pageEnd).Select(player => player.Name).ToList());
-
-    private void DrawPlayerRows(int pageStart, int playersCount)
+    private string? LettersOnPage(int page_start, int page_end)
     {
-        if (playersCount == 0)
+        return LetterRange.Of(this.Presenter.GetPlayers(page_start, page_end).Select(player => player.Name).ToList());
+    }
+
+    private void DrawPlayerRows(int page_start, int players_count)
+    {
+        if (players_count == 0)
         {
             ImGui.TextUnformatted("");
             return;
         }
 
         var showsSeparator = this.Config.ShowCategorySeparator && this.IsListingAllGroups;
-        using var clipper = new ListClipper(playersCount);
+        using var clipper = new ListClipper(players_count);
         while (clipper.Step())
         {
             this.Pager.ApplyPendingScroll(clipper.ItemsHeight);
-            var players = this.Presenter.GetPlayers(pageStart + clipper.DisplayStart, pageStart + clipper.DisplayEnd);
+            var players = this.Presenter.GetPlayers(page_start + clipper.DisplayStart, page_start + clipper.DisplayEnd);
             var anyPlayerDrawn = false;
 
             for (var i = 0; i < players.Count; i++)
@@ -287,14 +289,14 @@ public class PlayerListComponent : ViewComponent
         this.Presenter.ClearCache();
     }
 
-    private void OnPlayerFilterSelect(PlayerListFilter playerListFilter)
+    private void OnPlayerFilterSelect(PlayerListFilter player_list_filter)
     {
-        this.Config.PlayerListFilter = playerListFilter;
+        this.Config.PlayerListFilter = player_list_filter;
         ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
         this.PendingFilterUpdate = true;
     }
 
-    private void DrawPlayerFilter(int playersCount)
+    private void DrawPlayerFilter(int players_count)
     {
         if (this.Config.PlayerListFilter == PlayerListFilter.SelectedPartyFinder)
         {
@@ -313,7 +315,7 @@ public class PlayerListComponent : ViewComponent
         var selected = Math.Max(filters.IndexOf(current), 0);
         if (this.Config.ShowPlayerCountInFilter)
         {
-            labels[selected] = $"{labels[selected]} ({playersCount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
+            labels[selected] = $"{labels[selected]} ({players_count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
         }
 
         if (this.DrawFilterCombo(ref selected, labels) && filters[selected] != current)
@@ -362,16 +364,19 @@ public class PlayerListComponent : ViewComponent
         this.PendingFilterUpdate = true;
     }
 
-    private static bool IsFilterAvailable(PlayerListFilter filter) => filter switch
+    private static bool IsFilterAvailable(PlayerListFilter filter)
     {
-        PlayerListFilter.RecentPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.Recent,
-        PlayerListFilter.MostSeenPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.MostSeen,
-        PlayerListFilter.CurrentParty => PartyRoster.ReadCurrentContentIds().Count > 1,
-        PlayerListFilter.MarkedPlayers => ServiceContext.PlayerCacheService.GetUsedMarkLists().Count > 0,
-        PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentCategories().Count > 0,
-        PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListTypes().Count > 0,
-        _ => true,
-    };
+        return filter switch
+        {
+            PlayerListFilter.RecentPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.Recent,
+            PlayerListFilter.MostSeenPlayers => ServiceContext.ConfigService.GetConfig().PlayerSortOrder != PlayerSortOrder.MostSeen,
+            PlayerListFilter.CurrentParty => PartyRoster.ReadCurrentContentIds().Count > 1,
+            PlayerListFilter.MarkedPlayers => ServiceContext.PlayerCacheService.GetUsedMarkLists().Count > 0,
+            PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentCategories().Count > 0,
+            PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListTypes().Count > 0,
+            _ => true,
+        };
+    }
 
     private void DrawListingFilter()
     {
@@ -472,13 +477,13 @@ public class PlayerListComponent : ViewComponent
         this.Presenter.ClearCache();
     }
 
-    private void DrawControls(int playersCount)
+    private void DrawControls(int players_count)
     {
         using (ImRaii.Group())
         {
             if (this.Config.ShowPlayerFilter)
             {
-                this.DrawPlayerFilter(playersCount);
+                this.DrawPlayerFilter(players_count);
             }
 
             if (PlayerMarks.IsMarkList(this.Config.PlayerListFilter))
@@ -658,27 +663,27 @@ public class PlayerListComponent : ViewComponent
         }
     }
 
-    private void DrawCharacterRow(Player character, bool isSelected)
+    private void DrawCharacterRow(Player character, bool is_selected)
     {
         using var group = ImRaii.Group();
         using var font = Plugin.Fonts.PlayerList.Push();
-        if (ImGui.Selectable($"###CharacterSelectable{character.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
+        if (ImGui.Selectable($"###CharacterSelectable{character.Id}", is_selected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
         {
-            this.ToggleOpenPlayer(character, isSelected);
+            this.ToggleOpenPlayer(character, is_selected);
         }
 
-        PlayerNameText.Draw(character, displayName: this.CharacterNames.GetValueOrDefault(character.Id));
+        PlayerNameText.Draw(character, display_name: this.CharacterNames.GetValueOrDefault(character.Id));
     }
 
-    private void DrawCharacterMenu(string menuId, Player character, bool isSelected)
+    private void DrawCharacterMenu(string menu_id, Player character, bool is_selected)
     {
-        using var popup = GlassMenu.Begin(menuId);
+        using var popup = GlassMenu.Begin(menu_id);
         if (!popup.Success)
         {
             return;
         }
 
-        this.DrawOpenOrClose(character, isSelected);
+        this.DrawOpenOrClose(character, is_selected);
         if (GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDelete(string.Format(DeleteCharacterQuestion, character.Name), () => this.AskToReallyDeleteCharacter(character), CharacterDeleteDelaySeconds);
@@ -718,9 +723,9 @@ public class PlayerListComponent : ViewComponent
         return displayName.Length > 0 ? displayName : character.Name;
     }
 
-    private void ToggleOpenPlayer(Player player, bool isSelected)
+    private void ToggleOpenPlayer(Player player, bool is_selected)
     {
-        if (isSelected && this.Config.PanelType == PanelType.Player)
+        if (is_selected && this.Config.PanelType == PanelType.Player)
         {
             this.Presenter.ClosePlayer();
             this.Presenter.HidePanel();
@@ -751,15 +756,15 @@ public class PlayerListComponent : ViewComponent
         this.DrawPlayerMenu(menuId, player, isSelected);
     }
 
-    private void DrawPlayerMenu(string menuId, Player player, bool isSelected)
+    private void DrawPlayerMenu(string menu_id, Player player, bool is_selected)
     {
-        using var popup = GlassMenu.Begin(menuId);
+        using var popup = GlassMenu.Begin(menu_id);
         if (!popup.Success)
         {
             return;
         }
 
-        this.DrawOpenOrClose(player, isSelected);
+        this.DrawOpenOrClose(player, is_selected);
         if (player.IsCurrent)
         {
             DrawTargetItems(player);
@@ -789,9 +794,9 @@ public class PlayerListComponent : ViewComponent
         ServiceContext.PlayerDataService.DeletePlayer(player.Id);
     }
 
-    private void DrawOpenOrClose(Player player, bool isSelected)
+    private void DrawOpenOrClose(Player player, bool is_selected)
     {
-        if (isSelected)
+        if (is_selected)
         {
             if (!GlassMenu.Item(Language.ClosePlayer, FontAwesomeIcon.Times))
             {

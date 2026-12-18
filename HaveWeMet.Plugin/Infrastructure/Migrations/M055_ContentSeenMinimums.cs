@@ -26,11 +26,15 @@ public class M055_ContentSeenMinimums : FluentMigrator.Migration
     {
     }
 
-    private static string ReplacingMinimum(string source, int minimum) =>
-        Replacing(Replacing(source, true, minimum.ToString(), AlwaysHide), false, minimum.ToString(), minimum);
+    private static string ReplacingMinimum(string source, int minimum)
+    {
+        return Replacing(Replacing(source, true, minimum.ToString(), AlwaysHide), false, minimum.ToString(), minimum);
+    }
 
-    private static string Replacing(string source, bool hidesSeenOnlyHere, string oldMinimum, int newMinimum) =>
-        $"REPLACE({source}, '{{\"HideSeenOnlyHere\":{(hidesSeenOnlyHere ? "true" : "false")},\"SeenMinimum\":{oldMinimum},\"HasSettings\":true}}', '{newMinimum}')";
+    private static string Replacing(string source, bool hides_seen_only_here, string old_minimum, int new_minimum)
+    {
+        return $"REPLACE({source}, '{{\"HideSeenOnlyHere\":{(hides_seen_only_here ? "true" : "false")},\"SeenMinimum\":{old_minimum},\"HasSettings\":true}}', '{new_minimum}')";
+    }
 
     #endregion
 }

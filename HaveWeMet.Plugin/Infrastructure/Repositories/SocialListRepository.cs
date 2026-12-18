@@ -24,49 +24,49 @@ public class SocialListRepository : BaseRepository
         return socialListDTO == null ? null : this.ToModel(socialListDTO);
     }
 
-    public SocialList? GetSocialList(ulong contentId, SocialListType socialListType)
+    public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id AND list_type = @list_type";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = contentId, list_type = socialListType });
+        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type });
         return socialListDTO == null ? null : this.ToModel(socialListDTO);
     }
 
-    public List<SocialList> GetSocialLists(ulong contentId)
+    public List<SocialList> GetSocialLists(ulong content_id)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id";
-        var socialListDTOs = this.Connection.Query<SocialListDTO>(sql, new { content_id = contentId }).ToList();
+        var socialListDTOs = this.Connection.Query<SocialListDTO>(sql, new { content_id = content_id }).ToList();
         return socialListDTOs.Select(this.ToModel).ToList();
     }
 
-    public SocialList? GetSocialList(ulong contentId, SocialListType socialListType, ushort listNumber, uint dataCenterId)
+    public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type, ushort list_number, uint data_center_id)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id AND list_type = @list_type AND data_center_id = @data_center_id AND list_number = @list_number";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = contentId, list_type = socialListType, data_center_id = dataCenterId, list_number = listNumber });
+        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type, data_center_id = data_center_id, list_number = list_number });
         return socialListDTO == null ? null : this.ToModel(socialListDTO);
     }
 
-    public SocialList? GetSocialList(ulong contentId, SocialListType socialListType, ushort listNumber)
+    public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type, ushort list_number)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id AND list_type = @list_type AND list_number = @list_number";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = contentId, list_type = socialListType, list_number = listNumber });
+        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type, list_number = list_number });
         return socialListDTO == null ? null : this.ToModel(socialListDTO);
     }
 
-    public int CreateSocialList(SocialList socialList)
+    public int CreateSocialList(SocialList social_list)
     {
-        var socialListDTO = this.Mapper.Map<SocialListDTO>(socialList);
+        var socialListDTO = this.Mapper.Map<SocialListDTO>(social_list);
         SetCreateTimestamp(socialListDTO);
         const string sql = @"
             INSERT INTO social_lists (content_id, list_type, data_center_id, list_number, page_count, add_players, sync_with_category, page_last_updated, created, updated)
             VALUES (@content_id, @list_type, @data_center_id, @list_number, @page_count, @add_players, @sync_with_category, @page_last_updated, @created, @updated) RETURNING id";
         var id = this.Connection.ExecuteScalar<int>(sql, socialListDTO);
-        this.ReplaceDefaultCategoryIds(id, socialList.DefaultCategoryIds);
+        this.ReplaceDefaultCategoryIds(id, social_list.DefaultCategoryIds);
         return id;
     }
 
-    public void UpdateSocialList(SocialList socialList)
+    public void UpdateSocialList(SocialList social_list)
     {
-        var socialListDTO = this.Mapper.Map<SocialListDTO>(socialList);
+        var socialListDTO = this.Mapper.Map<SocialListDTO>(social_list);
         SetUpdateTimestamp(socialListDTO);
         const string sql = @"
             UPDATE social_lists
@@ -79,7 +79,7 @@ public class SocialListRepository : BaseRepository
                 updated = @updated
             WHERE id = @id;";
         this.Connection.Execute(sql, socialListDTO);
-        this.ReplaceDefaultCategoryIds(socialList.Id, socialList.DefaultCategoryIds);
+        this.ReplaceDefaultCategoryIds(social_list.Id, social_list.DefaultCategoryIds);
     }
 
     public void DeleteSocialList(int id)
@@ -88,31 +88,31 @@ public class SocialListRepository : BaseRepository
         this.Connection.Execute("DELETE FROM social_lists WHERE id = @id", new { id });
     }
 
-    public void RemoveDefaultCategory(int categoryId)
+    public void RemoveDefaultCategory(int category_id)
     {
         const string sql = "DELETE FROM social_list_default_groups WHERE category_id = @categoryId";
-        this.Connection.Execute(sql, new { categoryId });
+        this.Connection.Execute(sql, new { categoryId = category_id });
     }
 
-    private SocialList ToModel(SocialListDTO socialListDTO)
+    private SocialList ToModel(SocialListDTO social_list_dto)
     {
-        var socialList = this.Mapper.Map<SocialList>(socialListDTO);
+        var socialList = this.Mapper.Map<SocialList>(social_list_dto);
         socialList.DefaultCategoryIds = this.GetDefaultCategoryIds(socialList.Id);
         return socialList;
     }
 
-    private List<int> GetDefaultCategoryIds(int socialListId)
+    private List<int> GetDefaultCategoryIds(int social_list_id)
     {
         const string sql = "SELECT category_id FROM social_list_default_groups WHERE social_list_id = @socialListId";
-        return this.Connection.Query<int>(sql, new { socialListId }).ToList();
+        return this.Connection.Query<int>(sql, new { socialListId = social_list_id }).ToList();
     }
 
-    private void ReplaceDefaultCategoryIds(int socialListId, IEnumerable<int> categoryIds)
+    private void ReplaceDefaultCategoryIds(int social_list_id, IEnumerable<int> category_ids)
     {
-        this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @socialListId", new { socialListId });
+        this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @socialListId", new { socialListId = social_list_id });
         this.Connection.Execute(
             "INSERT INTO social_list_default_groups (social_list_id, category_id) VALUES (@socialListId, @categoryId)",
-            categoryIds.Distinct().Select(categoryId => new { socialListId, categoryId }));
+            category_ids.Distinct().Select(categoryId => new { socialListId = social_list_id, categoryId }));
     }
 
     #endregion

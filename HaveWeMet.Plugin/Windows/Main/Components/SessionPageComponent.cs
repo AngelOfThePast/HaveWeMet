@@ -72,7 +72,10 @@ public class SessionPageComponent
 
     #region Constructors
 
-    public SessionPageComponent(IMainPresenter presenter) => this.Presenter = presenter;
+    public SessionPageComponent(IMainPresenter presenter)
+    {
+        this.Presenter = presenter;
+    }
 
     #endregion
 
@@ -107,7 +110,10 @@ public class SessionPageComponent
         this.SsRankCount = sRankRanks.Count(rank => rank == HuntRank.SS);
     }
 
-    public void Close() => this.Session = null;
+    public void Close()
+    {
+        this.Session = null;
+    }
 
     public void Draw()
     {
@@ -201,7 +207,10 @@ public class SessionPageComponent
         }
     }
 
-    private static bool IsDuty(SessionEntry entry) => !entry.IsOverworld;
+    private static bool IsDuty(SessionEntry entry)
+    {
+        return !entry.IsOverworld;
+    }
 
     private static void DrawViewCombo()
     {
@@ -216,7 +225,10 @@ public class SessionPageComponent
         ServiceContext.ConfigService.SaveConfig(config);
     }
 
-    private static IEnumerable<T> InSortOrder<T>(IEnumerable<T> oldestFirst) => View == SessionView.TimelineNewestFirst ? oldestFirst.Reverse() : oldestFirst;
+    private static IEnumerable<T> InSortOrder<T>(IEnumerable<T> oldest_first)
+    {
+        return View == SessionView.TimelineNewestFirst ? oldest_first.Reverse() : oldest_first;
+    }
 
     private static List<(SessionEntry Entry, uint? World)> EntriesWithWorlds(LoginSession session)
     {
@@ -268,7 +280,10 @@ public class SessionPageComponent
         return rows;
     }
 
-    private static TableRow WorldRow(uint worldId) => new(-(int)worldId, worldId, 0, () => { }, 0f, [], null);
+    private static TableRow WorldRow(uint world_id)
+    {
+        return new(-(int)world_id, world_id, 0, () => { }, 0f, [], null);
+    }
 
     private void DrawTable(string[] headings, List<TableRow> rows)
     {
@@ -302,24 +317,24 @@ public class SessionPageComponent
         ScrollCanvas.RequireFrom(left, columnLefts[^1] + columnWidths[^1]);
     }
 
-    private static void DrawHeadings(string[] headings, List<float> columnLefts, List<float> columnWidths, float left)
+    private static void DrawHeadings(string[] headings, List<float> column_lefts, List<float> column_widths, float left)
     {
         var top = ImGui.GetCursorPosY();
         for (var index = 0; index < headings.Length; index++)
         {
-            var shift = index >= 1 ? (columnWidths[index] - PanelText.HeadingWidth(headings[index])) / 2f : 0f;
-            ImGui.SetCursorPos(new Vector2(left + columnLefts[index] + shift, top));
+            var shift = index >= 1 ? (column_widths[index] - PanelText.HeadingWidth(headings[index])) / 2f : 0f;
+            ImGui.SetCursorPos(new Vector2(left + column_lefts[index] + shift, top));
             PanelText.Heading(headings[index]);
         }
     }
 
-    private static void DrawServerRow(uint worldId, float width)
+    private static void DrawServerRow(uint world_id, float width)
     {
         ImGuiHelpers.ScaledDummy(2f);
-        Pill.DrawStaticSpanning(width, string.Format(ServerFormat, Sheets.GetWorldNameById(worldId)), ServerStyle, ServerDescription);
+        Pill.DrawStaticSpanning(width, string.Format(ServerFormat, Sheets.GetWorldNameById(world_id)), ServerStyle, ServerDescription);
     }
 
-    private void DrawEntryRow(TableRow row, List<float> columnLefts, List<float> columnWidths, float left)
+    private void DrawEntryRow(TableRow row, List<float> column_lefts, List<float> column_widths, float left)
     {
         var height = DefaultTagLabel.RowHeight;
         var top = ImGui.GetCursorPosY();
@@ -332,22 +347,25 @@ public class SessionPageComponent
         this.DrawRowMenu(row);
 
         var next = ImGui.GetCursorPos();
-        ImGui.SetCursorPos(new Vector2(left + columnLefts[0], top));
+        ImGui.SetCursorPos(new Vector2(left + column_lefts[0], top));
         DefaultTagLabel.Text(SessionFormat.Clock(row.Time));
-        ImGui.SetCursorPos(new Vector2(left + columnLefts[1] + ((columnWidths[1] - row.AreaWidth) / 2f), top));
+        ImGui.SetCursorPos(new Vector2(left + column_lefts[1] + ((column_widths[1] - row.AreaWidth) / 2f), top));
         row.DrawArea();
         for (var index = 0; index < row.Numbers.Length; index++)
         {
             var column = index + 2;
-            var shift = (columnWidths[column] - DefaultTagLabel.TextWidth(row.Numbers[index])) / 2f;
-            ImGui.SetCursorPos(new Vector2(left + columnLefts[column] + shift, top));
+            var shift = (column_widths[column] - DefaultTagLabel.TextWidth(row.Numbers[index])) / 2f;
+            ImGui.SetCursorPos(new Vector2(left + column_lefts[column] + shift, top));
             DefaultTagLabel.Text(row.Numbers[index]);
         }
 
         ImGui.SetCursorPos(next);
     }
 
-    private static string RowMenuId(TableRow row) => $"###SessionRowMenu_{row.Key}";
+    private static string RowMenuId(TableRow row)
+    {
+        return $"###SessionRowMenu_{row.Key}";
+    }
 
     private void DrawRowMenu(TableRow row)
     {
@@ -388,9 +406,9 @@ public class SessionPageComponent
         }
     }
 
-    private void OpenPlayer(int playerId)
+    private void OpenPlayer(int player_id)
     {
-        if (ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player)
+        if (ServiceContext.PlayerCacheService.GetPlayer(player_id) is { } player)
         {
             this.Presenter.OpenPlayerFromEncounter(player);
         }
@@ -440,13 +458,19 @@ public class SessionPageComponent
         return entry.IsZoneVisit ? DefaultTagLabel.AreaWidth(entry.TerritoryId, entry.Name) : DefaultTagLabel.DutyWidth(entry.TerritoryId, entry.Name);
     }
 
-    private HashSet<int> PeopleIn(SessionEntry entry) => this.PeopleByEntry.TryGetValue(entry.Id, out var people) ? people : [];
+    private HashSet<int> PeopleIn(SessionEntry entry)
+    {
+        return this.PeopleByEntry.TryGetValue(entry.Id, out var people) ? people : [];
+    }
 
-    private static int FirstMetDuring(IEnumerable<int> playerIds, long started, long ended) =>
-        playerIds.Count(playerId => ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player && player.FirstSeen >= started && player.FirstSeen <= ended);
+    private static int FirstMetDuring(IEnumerable<int> player_ids, long started, long ended)
+    {
+        return player_ids.Count(playerId => ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player && player.FirstSeen >= started && player.FirstSeen <= ended);
+    }
 
-    private List<ZoneSummary> SummarizeZones(LoginSession session) =>
-        session.Entries.Where(entry => entry.IsZoneVisit)
+    private List<ZoneSummary> SummarizeZones(LoginSession session)
+    {
+        return session.Entries.Where(entry => entry.IsZoneVisit)
             .GroupBy(entry => (entry.WorldId, entry.Name))
             .Select(group => new ZoneSummary(
                 group.Key.WorldId,
@@ -455,6 +479,7 @@ public class SessionPageComponent
                 group.SelectMany(this.PeopleIn).Distinct().Count(),
                 group.Sum(entry => this.NewPeopleByEntry.GetValueOrDefault(entry.Id))))
             .ToList();
+    }
 
     private static Participant ToParticipant(IGrouping<int, PlayerEncounter> meetings)
     {

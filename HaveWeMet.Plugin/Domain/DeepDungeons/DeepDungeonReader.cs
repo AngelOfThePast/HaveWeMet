@@ -23,10 +23,10 @@ public static unsafe class DeepDungeonReader
 
     #region Methods
 
-    public static DeepDungeonFrame? Read(ulong yourContentId, uint yourJobId)
+    public static DeepDungeonFrame? Read(ulong your_content_id, uint your_job_id)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
-        if (yourContentId == 0 || DeepDungeonSets.Of(territoryId) is not { } set)
+        if (your_content_id == 0 || DeepDungeonSets.Of(territoryId) is not { } set)
         {
             return null;
         }
@@ -38,21 +38,23 @@ public static unsafe class DeepDungeonReader
             return null;
         }
 
-        var lineup = ReadLineup(yourContentId, yourJobId);
+        var lineup = ReadLineup(your_content_id, your_job_id);
         var partySize = CountPartySlots(director->Party);
         var isPartyLoaded = lineup.Count == partySize && lineup.All(member => member.Value != 0);
-        return new DeepDungeonFrame(set, yourContentId, Join(lineup), ReadPoms(director->Items), isPartyLoaded, FloorSetFrame(territoryId, lineup), director->Floor);
+        return new DeepDungeonFrame(set, your_content_id, Join(lineup), ReadPoms(director->Items), isPartyLoaded, FloorSetFrame(territoryId, lineup), director->Floor);
     }
 
-    private static FieldOpFrame FloorSetFrame(uint territoryId, Dictionary<ulong, uint> lineup) =>
-        new(new FieldOpEvent(EncounterEventType.DeepDungeonSet, territoryId, Vector3.Zero, float.MaxValue), lineup.Keys.ToHashSet());
+    private static FieldOpFrame FloorSetFrame(uint territory_id, Dictionary<ulong, uint> lineup)
+    {
+        return new(new FieldOpEvent(EncounterEventType.DeepDungeonSet, territory_id, Vector3.Zero, float.MaxValue), lineup.Keys.ToHashSet());
+    }
 
-    private static Dictionary<ulong, uint> ReadLineup(ulong yourContentId, uint yourJobId)
+    private static Dictionary<ulong, uint> ReadLineup(ulong your_content_id, uint your_job_id)
     {
         var lineup = Plugin.PartyList
             .Where(member => member.ContentId != 0)
             .ToDictionary(member => (ulong)member.ContentId, member => member.ClassJob.RowId);
-        lineup[yourContentId] = yourJobId;
+        lineup[your_content_id] = your_job_id;
         return lineup;
     }
 
@@ -81,14 +83,18 @@ public static unsafe class DeepDungeonReader
         return DeepDungeonPoms.Format(poms);
     }
 
-    public static HashSet<uint> PartyJobs(string party) =>
-        party.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries)
+    public static HashSet<uint> PartyJobs(string party)
+    {
+        return party.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries)
             .Select(member => uint.TryParse(member.Split(ValueSeparator).Last(), out var jobId) ? jobId : 0)
             .Where(jobId => jobId != 0)
             .ToHashSet();
+    }
 
-    private static string Join(Dictionary<ulong, uint> lineup) =>
-        string.Join(EntrySeparator, lineup.OrderBy(member => member.Key).Select(member => $"{member.Key}{ValueSeparator}{member.Value}"));
+    private static string Join(Dictionary<ulong, uint> lineup)
+    {
+        return string.Join(EntrySeparator, lineup.OrderBy(member => member.Key).Select(member => $"{member.Key}{ValueSeparator}{member.Value}"));
+    }
 
     #endregion
 }

@@ -28,32 +28,47 @@ public static class FateFarms
         Version++;
     }
 
-    public static List<FateTally> Tallies(int encounterId) => MarksOf(encounterId)
+    public static List<FateTally> Tallies(int encounter_id)
+    {
+        return MarksOf(encounter_id)
         .Where(mark => mark.IsBeaten)
         .GroupBy(mark => (mark.FateId, mark.TerritoryId))
         .Select(group => new FateTally(group.Key.FateId, group.Key.TerritoryId, group.Last().X, group.Last().Z, group.Count()))
         .ToList();
+    }
 
-    public static string ZoneNames(int encounterId) =>
-        string.Join(ZoneSeparator, ZonesOf(encounterId).Select(territoryId => ZoneVisitNames.Name(territoryId, null)));
-
-    public static string Summary(int encounterId)
+    public static string ZoneNames(int encounter_id)
     {
-        var beaten = Beaten(encounterId);
-        var zones = ZonesOf(encounterId);
+        return string.Join(ZoneSeparator, ZonesOf(encounter_id).Select(territoryId => ZoneVisitNames.Name(territoryId, null)));
+    }
+
+    public static string Summary(int encounter_id)
+    {
+        var beaten = Beaten(encounter_id);
+        var zones = ZonesOf(encounter_id);
         var place = zones.Count == 1 ? ZoneVisitNames.Name(zones[0], null) : $"{zones.Count} zones";
         return $"{beaten} beaten, {place}";
     }
 
-    public static int Beaten(int encounterId) => MarksOf(encounterId).Count(mark => mark.IsBeaten);
+    public static int Beaten(int encounter_id)
+    {
+        return MarksOf(encounter_id).Count(mark => mark.IsBeaten);
+    }
 
-    public static int BeatenWith(int encounterId, int playerId) =>
-        MarksOf(encounterId).Count(mark => mark.IsBeaten && mark.PlayerIds.Contains((uint)playerId));
+    public static int BeatenWith(int encounter_id, int player_id)
+    {
+        return MarksOf(encounter_id).Count(mark => mark.IsBeaten && mark.PlayerIds.Contains((uint)player_id));
+    }
 
-    private static List<uint> ZonesOf(int encounterId) => MarksOf(encounterId).Select(mark => mark.TerritoryId).Distinct().ToList();
+    private static List<uint> ZonesOf(int encounter_id)
+    {
+        return MarksOf(encounter_id).Select(mark => mark.TerritoryId).Distinct().ToList();
+    }
 
-    private static IEnumerable<FateMark> MarksOf(int encounterId) =>
-        (MarksByFarm ??= RepositoryContext.FateRepository.GetAllMarks())[encounterId];
+    private static IEnumerable<FateMark> MarksOf(int encounter_id)
+    {
+        return (MarksByFarm ??= RepositoryContext.FateRepository.GetAllMarks())[encounter_id];
+    }
 
     #endregion
 }

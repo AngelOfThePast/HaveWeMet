@@ -21,13 +21,14 @@ public class PlayerAlertService
 
     public void SendPlayerNameWorldChangeAlert(
         Player player,
-        string previousPlayerName, uint previousWorldId,
-        string newPlayerName, uint newWorldId) =>
+        string previous_player_name, uint previous_world_id,
+        string new_player_name, uint new_world_id)
+    {
         Task.Run(() =>
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerAlertService.SendPlayerNameWorldChangeAlert(): {previousPlayerName}, {previousWorldId}");
-        var shouldSendNameAlert = previousPlayerName != newPlayerName && IsNameChangeAlertEnabled(player);
-        var shouldSendWorldAlert = previousWorldId != newWorldId && IsWorldTransferAlertEnabled(player);
+        Plugin.PluginLog.Verbose($"Entering PlayerAlertService.SendPlayerNameWorldChangeAlert(): {previous_player_name}, {previous_world_id}");
+        var shouldSendNameAlert = previous_player_name != new_player_name && IsNameChangeAlertEnabled(player);
+        var shouldSendWorldAlert = previous_world_id != new_world_id && IsWorldTransferAlertEnabled(player);
         if (!shouldSendNameAlert && !shouldSendWorldAlert)
         {
             return;
@@ -35,18 +36,21 @@ public class PlayerAlertService
 
         Plugin.ChatGuiHandler.PluginPrintNotice([
             this.OpenHaveWeMetChatLinkHandler,
-            new TextPayload(previousPlayerName),
+            new TextPayload(previous_player_name),
             new IconPayload(BitmapFontIcon.CrossWorld),
-            new TextPayload(Sheets.GetWorldNameById(previousWorldId)),
+            new TextPayload(Sheets.GetWorldNameById(previous_world_id)),
             new TextPayload(" 》 "),
-            new TextPayload(newPlayerName),
+            new TextPayload(new_player_name),
             new IconPayload(BitmapFontIcon.CrossWorld),
-            new TextPayload(Sheets.GetWorldNameById(newWorldId)),
+            new TextPayload(Sheets.GetWorldNameById(new_world_id)),
             RawPayload.LinkTerminator
         ]);
     });
+    }
 
-    public void SendProximityAlert(Player player) => Task.Run(() =>
+    public void SendProximityAlert(Player player)
+    {
+        Task.Run(() =>
     {
         if (!IsProximityAlertEnabled(player) ||
             DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - player.LastAlertSent <= AlertFrequency ||
@@ -67,6 +71,7 @@ public class PlayerAlertService
             RawPayload.LinkTerminator
         ]);
     });
+    }
 
     public void Dispose()
     {
@@ -94,21 +99,30 @@ public class PlayerAlertService
         }
     }
 
-    private static bool IsProximityAlertEnabled(Player player) => PlayerConfigService.GetIsProximityAlertEnabled(player);
-
-    private static bool IsWorldTransferAlertEnabled(Player player) => PlayerConfigService.GetIsWorldTransferAlertEnabled(player);
-
-    private static bool IsNameChangeAlertEnabled(Player player) => PlayerConfigService.GetIsNameChangeAlertEnabled(player);
-
-    private static void UpdatePlayerAlert(int playerId, long playerLastAlertSent)
+    private static bool IsProximityAlertEnabled(Player player)
     {
-        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+        return PlayerConfigService.GetIsProximityAlertEnabled(player);
+    }
+
+    private static bool IsWorldTransferAlertEnabled(Player player)
+    {
+        return PlayerConfigService.GetIsWorldTransferAlertEnabled(player);
+    }
+
+    private static bool IsNameChangeAlertEnabled(Player player)
+    {
+        return PlayerConfigService.GetIsNameChangeAlertEnabled(player);
+    }
+
+    private static void UpdatePlayerAlert(int player_id, long player_last_alert_sent)
+    {
+        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
         if (player == null)
         {
             return;
         }
 
-        player.LastAlertSent = playerLastAlertSent;
+        player.LastAlertSent = player_last_alert_sent;
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
 

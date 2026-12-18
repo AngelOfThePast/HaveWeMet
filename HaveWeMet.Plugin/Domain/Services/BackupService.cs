@@ -20,11 +20,15 @@ public class BackupService
 
     #region Methods
 
-    public static List<Backup> GetBackups() =>
-        RepositoryContext.BackupRepository.GetAllBackups()?.OrderByDescending(bk => bk.Created).ToList() ?? [];
+    public static List<Backup> GetBackups()
+    {
+        return RepositoryContext.BackupRepository.GetAllBackups()?.OrderByDescending(bk => bk.Created).ToList() ?? [];
+    }
 
-    public static List<Backup> GetUnprotectedBackups() =>
-        RepositoryContext.BackupRepository.GetAllUnprotectedBackups() ?? new List<Backup>();
+    public static List<Backup> GetUnprotectedBackups()
+    {
+        return RepositoryContext.BackupRepository.GetAllUnprotectedBackups() ?? new List<Backup>();
+    }
 
     public void Startup()
     {
@@ -38,16 +42,16 @@ public class BackupService
 
     public void AutoDeleteBackups()
     {
-        const int MaxBackups = 5;
+        const int maxBackups = 5;
 
         Plugin.PluginLog.Verbose("Entering BackupService.AutoDeleteBackups()");
         var unprotectedBackups = GetUnprotectedBackups();
-        if (unprotectedBackups is not { Count: > MaxBackups })
+        if (unprotectedBackups is not { Count: > maxBackups })
         {
             return;
         }
 
-        while (unprotectedBackups.Count > MaxBackups)
+        while (unprotectedBackups.Count > maxBackups)
         {
             this.DeleteBackup(unprotectedBackups[0]);
             unprotectedBackups.RemoveAt(0);
@@ -70,10 +74,10 @@ public class BackupService
         }
     }
 
-    public void RunBackup(BackupType backupType)
+    public void RunBackup(BackupType backup_type)
     {
-        Plugin.PluginLog.Verbose($"Entering BackupService.RunBackup(): {backupType}");
-        var backup = this.CreateBackupEntry(backupType);
+        Plugin.PluginLog.Verbose($"Entering BackupService.RunBackup(): {backup_type}");
+        var backup = this.CreateBackupEntry(backup_type);
         if (!File.Exists(Path.Combine(this.BackupDir, "data.db")))
         {
             File.Copy(Path.Combine(this.PluginDir, "data.db"), Path.Combine(this.BackupDir, "data.db"));
@@ -116,20 +120,20 @@ public class BackupService
         return backup;
     }
 
-    private void MigrateBackups(string oldBackupDir)
+    private void MigrateBackups(string old_backup_dir)
     {
         try
         {
-            if (Directory.Exists(oldBackupDir))
+            if (Directory.Exists(old_backup_dir))
             {
-                foreach (var file in Directory.GetFiles(oldBackupDir))
+                foreach (var file in Directory.GetFiles(old_backup_dir))
                 {
                     File.Move(file, Path.Combine(this.BackupDir, Path.GetFileName(file)));
                 }
 
-                if (!Directory.EnumerateFileSystemEntries(oldBackupDir).Any())
+                if (!Directory.EnumerateFileSystemEntries(old_backup_dir).Any())
                 {
-                    Directory.Delete(oldBackupDir);
+                    Directory.Delete(old_backup_dir);
                 }
             }
         }

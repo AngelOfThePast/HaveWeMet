@@ -33,12 +33,17 @@ public unsafe class DeepDungeonSaveMenuWatcher
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostReceiveEvent, ConfirmDialogName, OnConfirmClicked);
     }
 
-    public void Dispose() => Plugin.AddonLifecycle.UnregisterListener(OnSaveMenuShown, OnSaveMenuClicked, OnConfirmClicked);
+    public void Dispose()
+    {
+        Plugin.AddonLifecycle.UnregisterListener(OnSaveMenuShown, OnSaveMenuClicked, OnConfirmClicked);
+    }
 
-    private static void OnSaveMenuShown(AddonEvent eventType, AddonArgs args) =>
+    private static void OnSaveMenuShown(AddonEvent event_type, AddonArgs args)
+    {
         SafeAction.Run(() => ReconcileSaves((AtkUnitBase*)args.Addon.Address), "reconcile deep dungeon saves");
+    }
 
-    private static void OnSaveMenuClicked(AddonEvent eventType, AddonArgs args)
+    private static void OnSaveMenuClicked(AddonEvent event_type, AddonArgs args)
     {
         if (args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.ListItemClick } click || click.AtkEventData == 0 || Menu is not { IsResetMenu: true } menu)
         {
@@ -50,7 +55,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
         Plugin.PluginLog.Information($"[Deep Dungeon] Picked save slot {index} to delete ({PickedSlot?.ToString() ?? "empty"}).");
     }
 
-    private static void OnConfirmClicked(AddonEvent eventType, AddonArgs args)
+    private static void OnConfirmClicked(AddonEvent event_type, AddonArgs args)
     {
         if (args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.ButtonClick } click || !IsSaveMenuOpen())
         {
@@ -65,7 +70,10 @@ public unsafe class DeepDungeonSaveMenuWatcher
         PickedSlot = null;
     }
 
-    private static bool IsSaveMenuOpen() => !Plugin.GameGui.GetAddonByName(SaveMenuName).IsNull;
+    private static bool IsSaveMenuOpen()
+    {
+        return !Plugin.GameGui.GetAddonByName(SaveMenuName).IsNull;
+    }
 
     private static void ReconcileSaves(AtkUnitBase* addon)
     {

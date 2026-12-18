@@ -60,7 +60,10 @@ public class LocationData
     /// Gets or sets a value indicating whether the location is in content.
     /// </summary>
     /// <returns>indicator whether in content.</returns>
-    public bool InContent() => this.ContentId != 0;
+    public bool InContent()
+    {
+        return this.ContentId != 0;
+    }
 
     /// <summary>
     /// Get content name if available otherwise place name.

@@ -27,13 +27,20 @@ public static class EmoteMessages
         Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
     }
 
-    public static void Dispose() => Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+    public static void Dispose()
+    {
+        Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+    }
 
-    public static bool WasShown(string name, uint worldId) =>
-        LastMessages.TryGetValue((name, worldId), out var shownAt) && Environment.TickCount64 - shownAt <= MatchWindowMs;
+    public static bool WasShown(string name, uint world_id)
+    {
+        return LastMessages.TryGetValue((name, world_id), out var shownAt) && Environment.TickCount64 - shownAt <= MatchWindowMs;
+    }
 
-    public static bool HasUntargetedMessage(uint emoteId) =>
-        Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emoteId) is { LogMessageUntargeted.RowId: not 0 };
+    public static bool HasUntargetedMessage(uint emote_id)
+    {
+        return Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emote_id) is { LogMessageUntargeted.RowId: not 0 };
+    }
 
     private static void OnLogMessage(ILogMessage message)
     {
@@ -43,7 +50,7 @@ public static class EmoteMessages
         }
     }
 
-    private static void Remember(string name, uint worldId)
+    private static void Remember(string name, uint world_id)
     {
         var now = Environment.TickCount64;
         foreach (var old in LastMessages.Where(entry => now - entry.Value > MatchWindowMs).Select(entry => entry.Key).ToList())
@@ -51,7 +58,7 @@ public static class EmoteMessages
             LastMessages.Remove(old);
         }
 
-        LastMessages[(name, worldId)] = now;
+        LastMessages[(name, world_id)] = now;
     }
 
     #endregion

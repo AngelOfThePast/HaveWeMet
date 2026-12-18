@@ -60,7 +60,10 @@ public class PlayerComponent
 
     #region Methods
 
-    public void ShowFirstTab() => this.PlayerTabs.Select(FirstTabIndex);
+    public void ShowFirstTab()
+    {
+        this.PlayerTabs.Select(FirstTabIndex);
+    }
 
     public void Draw()
     {
@@ -99,17 +102,26 @@ public class PlayerComponent
         dutyFooter?.DrawFooter(hasReturn);
     }
 
-    private PlayerDutyComponent? OpenDutyComponent(PlayerView player) => this.PlayerTabs.CurrentIndex switch
+    private PlayerDutyComponent? OpenDutyComponent(PlayerView player)
     {
-        HighEndTabIndex => this.HighEndDutyComponent,
-        RegularTabIndex => this.RegularDutyComponent,
-        OverworldTabIndex when !player.IsYourCharacter => this.OverworldComponent,
-        _ => null,
-    };
+        return this.PlayerTabs.CurrentIndex switch
+        {
+            HighEndTabIndex => this.HighEndDutyComponent,
+            RegularTabIndex => this.RegularDutyComponent,
+            OverworldTabIndex when !player.IsYourCharacter => this.OverworldComponent,
+            _ => null,
+        };
+    }
 
-    private void DrawTabs(PlayerView player) => this.PlayerTabs.Draw(this.BuildTabs(player));
+    private void DrawTabs(PlayerView player)
+    {
+        this.PlayerTabs.Draw(this.BuildTabs(player));
+    }
 
-    private bool IsSettingsTabOpen(PlayerView player) => this.PlayerTabs.CurrentIndex == this.BuildTabs(player).Count - 1;
+    private bool IsSettingsTabOpen(PlayerView player)
+    {
+        return this.PlayerTabs.CurrentIndex == this.BuildTabs(player).Count - 1;
+    }
 
     private List<PillTab> BuildTabs(PlayerView player)
     {
@@ -145,14 +157,14 @@ public class PlayerComponent
         return true;
     }
 
-    private void DrawSettingsFooter(ref bool restoreRequested)
+    private void DrawSettingsFooter(ref bool restore_requested)
     {
         if (this.DrawReturnToEncounter())
         {
             ImGui.SameLine();
         }
 
-        restoreRequested = Helper.FooterButton(RestoreLabel, RestoreTooltip);
+        restore_requested = Helper.FooterButton(RestoreLabel, RestoreTooltip);
     }
 
     private void DrawSettings(PlayerView player)
@@ -163,7 +175,7 @@ public class PlayerComponent
         player.PlayerConfig.PlayerConfigType = PlayerConfigType.Player;
         var restoreRequested = false;
         var drawnConfig = player.IsYourCharacter
-            ? PlayerConfigComponent.DrawPlayerConfigTabs(player, this.SettingsTabs, displayOnly: true)
+            ? PlayerConfigComponent.DrawPlayerConfigTabs(player, this.SettingsTabs, display_only: true)
             : PlayerConfigComponent.DrawPlayerConfigTabs(
                 player,
                 this.SettingsTabs,

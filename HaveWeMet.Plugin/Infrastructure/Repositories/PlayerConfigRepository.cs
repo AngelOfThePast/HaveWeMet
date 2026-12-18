@@ -19,19 +19,19 @@ public class PlayerConfigRepository : BaseRepository
 
     #region Methods
 
-    public int? GetIdByPlayerId(int playerId)
+    public int? GetIdByPlayerId(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetIdByPlayerId(): {playerId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetIdByPlayerId(): {player_id}");
         try
         {
             const string sql = "SELECT id FROM player_config WHERE player_id = @player_id";
-            var id = this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = playerId });
+            var id = this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = player_id });
 
             return id;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get player config id by player id {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get player config id by player id {player_id}.");
             return null;
         }
     }
@@ -142,34 +142,34 @@ public class PlayerConfigRepository : BaseRepository
         }
     }
 
-    public PlayerConfig? GetPlayerConfigByCategoryId(int categoryId)
+    public PlayerConfig? GetPlayerConfigByCategoryId(int category_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetPlayerConfigByCategoryId(): {categoryId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetPlayerConfigByCategoryId(): {category_id}");
         try
         {
             const string sql = "SELECT * FROM player_config WHERE category_id = @category_id";
-            var configDTO = this.Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql, new { category_id = categoryId });
+            var configDTO = this.Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql, new { category_id = category_id });
 
             return this.Mapper.Map<PlayerConfig>(configDTO);
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get player config by category id {categoryId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get player config by category id {category_id}.");
             return null;
         }
     }
 
-    public void DeletePlayerConfigByCategoryId(int categoryId)
+    public void DeletePlayerConfigByCategoryId(int category_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByCategoryId(): {categoryId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByCategoryId(): {category_id}");
         try
         {
             const string sql = "DELETE FROM player_config WHERE category_id = @category_id";
-            this.Connection.Execute(sql, new { category_id = categoryId });
+            this.Connection.Execute(sql, new { category_id = category_id });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player config by category id {categoryId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete player config by category id {category_id}.");
         }
     }
 
@@ -190,39 +190,39 @@ public class PlayerConfigRepository : BaseRepository
         }
     }
 
-    public void DeletePlayerConfigByPlayerId(int playerId)
+    public void DeletePlayerConfigByPlayerId(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByPlayerId(): {playerId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByPlayerId(): {player_id}");
         try
         {
             const string sql = "DELETE FROM player_config WHERE player_id = @playerId";
-            this.Connection.Execute(sql, new { playerId });
+            this.Connection.Execute(sql, new { playerId = player_id });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player config by player id {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete player config by player id {player_id}.");
         }
     }
 
-    public void DeletePlayerConfigs(List<int> configIds)
+    public void DeletePlayerConfigs(List<int> config_ids)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigs(): {string.Join(", ", configIds)}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigs(): {string.Join(", ", config_ids)}");
         try
         {
             const string sql = "DELETE FROM player_config WHERE id IN @configIds";
-            this.Connection.Execute(sql, new { configIds });
+            this.Connection.Execute(sql, new { configIds = config_ids });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player configs for player config ids {string.Join(", ", configIds)}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete player configs for player config ids {string.Join(", ", config_ids)}.");
         }
     }
 
-    public bool CreatePlayerConfigs(List<PlayerConfig> playerConfigs)
+    public bool CreatePlayerConfigs(List<PlayerConfig> player_configs)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.CreatePlayerConfigs(): {playerConfigs.Count}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.CreatePlayerConfigs(): {player_configs.Count}");
         var uniqueCategoryIds = new HashSet<int?>();
-        foreach (var config in playerConfigs)
+        foreach (var config in player_configs)
         {
             if (config.CategoryId.HasValue && !uniqueCategoryIds.Add(config.CategoryId.Value))
             {
@@ -282,7 +282,7 @@ public class PlayerConfigRepository : BaseRepository
                     @category_id
                 )";
 
-            var playerConfigDTOs = playerConfigs.Select(config => this.Mapper.Map<PlayerConfigDTO>(config)).ToList();
+            var playerConfigDTOs = player_configs.Select(config => this.Mapper.Map<PlayerConfigDTO>(config)).ToList();
             foreach (var configDTO in playerConfigDTOs)
             {
                 SetCreateTimestamp(configDTO);

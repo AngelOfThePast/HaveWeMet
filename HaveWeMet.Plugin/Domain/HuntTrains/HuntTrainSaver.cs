@@ -119,8 +119,10 @@ public static class HuntTrainSaver
         }
     }
 
-    private static void AddToHuntGroups(Player player) =>
+    private static void AddToHuntGroups(Player player)
+    {
         OverworldEventPlayers.AddToGroups(player, ServiceContext.ConfigService.GetConfig().HuntDefaultGroupIds, GroupSource.HuntDefault);
+    }
 
     #endregion
 

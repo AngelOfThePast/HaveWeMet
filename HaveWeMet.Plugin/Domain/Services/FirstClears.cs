@@ -17,9 +17,15 @@ public static class FirstClears
 
     #region Methods
 
-    public static void Start() => Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
+    public static void Start()
+    {
+        Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
+    }
 
-    public static void Dispose() => Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+    public static void Dispose()
+    {
+        Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+    }
 
     private static void OnLogMessage(ILogMessage message)
     {
@@ -50,9 +56,11 @@ public static class FirstClears
         }
     }
 
-    private static bool IsFirstClear(uint achievementId) =>
-        Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(achievementId) is { } achievement
+    private static bool IsFirstClear(uint achievement_id)
+    {
+        return Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(achievement_id) is { } achievement
         && (achievement.Type == DutyAchievementType || (achievement.Type == CountAchievementType && achievement.Data[0].RowId == FirstCount));
+    }
 
     #endregion
 }

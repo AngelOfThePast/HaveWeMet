@@ -62,7 +62,7 @@ public class PlayerConfigMappingProfile : Profile
 
     #region Methods
 
-    private static ConfigValue<ListIconSlot>[] ReadListIcons(string? json, PlayerConfigType configType)
+    private static ConfigValue<ListIconSlot>[] ReadListIcons(string? json, PlayerConfigType config_type)
     {
         var stored = string.IsNullOrWhiteSpace(json) ? null : TryDeserialize<ConfigValue<ListIconSlot>[]>(json);
         if (stored?.Length == PlayerConfig.ListIconSlotCount)
@@ -70,7 +70,7 @@ public class PlayerConfigMappingProfile : Profile
             return stored;
         }
 
-        var inheritOverride = configType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
+        var inheritOverride = config_type == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
         return PlayerConfig.CreateListIcons(inheritOverride);
     }
 

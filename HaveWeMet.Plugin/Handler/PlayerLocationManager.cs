@@ -42,8 +42,10 @@ public class PlayerLocationManager
     /// Retrieves the current location based on the territory type.
     /// </summary>
     /// <returns>The current location as a <see cref="LocationData" />.</returns>
-    public LocationData? GetCurrentLocation() =>
-        Sheets.Locations.GetValueOrDefault(this.CurrentTerritoryType);
+    public LocationData? GetCurrentLocation()
+    {
+        return Sheets.Locations.GetValueOrDefault(this.CurrentTerritoryType);
+    }
 
     /// <summary>
     /// Disposes the location manager and stops processing territory changes.
@@ -60,44 +62,44 @@ public class PlayerLocationManager
         this.OnLoggedOut = null;
     }
 
-    private void ProcessTerritoryChange(uint newTerritoryType)
+    private void ProcessTerritoryChange(uint new_territory_type)
     {
-        if (newTerritoryType == this.CurrentTerritoryType)
+        if (new_territory_type == this.CurrentTerritoryType)
         {
             return;
         }
 
         SafeAction.Run(ServiceContext.DeepDungeonService.LeaveSet, "Failed to record leaving a floor set.");
         this.EndLocation(this.CurrentTerritoryType);
-        this.StartLocation(newTerritoryType);
-        this.CurrentTerritoryType = newTerritoryType;
+        this.StartLocation(new_territory_type);
+        this.CurrentTerritoryType = new_territory_type;
     }
 
-    private void EndLocation(uint territoryType)
+    private void EndLocation(uint territory_type)
     {
-        if (territoryType == 0 || !Sheets.Locations.TryGetValue(territoryType, out var location))
+        if (territory_type == 0 || !Sheets.Locations.TryGetValue(territory_type, out var location))
         {
             return;
         }
 
-        SafeAction.Run(() => this.OnLocationEnded?.Invoke(location), $"Failed to end location {territoryType}.");
+        SafeAction.Run(() => this.OnLocationEnded?.Invoke(location), $"Failed to end location {territory_type}.");
     }
 
-    private void StartLocation(uint territoryType)
+    private void StartLocation(uint territory_type)
     {
-        if (territoryType == 0)
+        if (territory_type == 0)
         {
             return;
         }
 
-        if (!Sheets.Locations.TryGetValue(territoryType, out var location))
+        if (!Sheets.Locations.TryGetValue(territory_type, out var location))
         {
-            Plugin.PluginLog.Warning($"[Tracking] Territory {territoryType} is not in the location sheet, so no encounter was started.");
+            Plugin.PluginLog.Warning($"[Tracking] Territory {territory_type} is not in the location sheet, so no encounter was started.");
             return;
         }
 
-        Plugin.PluginLog.Information($"[Tracking] Location started: territory {territoryType} ({location.LocationType}).");
-        SafeAction.Run(() => this.OnLocationStarted?.Invoke(location), $"Failed to start location {territoryType}.");
+        Plugin.PluginLog.Information($"[Tracking] Location started: territory {territory_type} ({location.LocationType}).");
+        SafeAction.Run(() => this.OnLocationStarted?.Invoke(location), $"Failed to start location {territory_type}.");
     }
 
     private void OnDutyCompleted(IDutyStateEventArgs args)
@@ -132,7 +134,10 @@ public class PlayerLocationManager
         SafeAction.Run(ServiceContext.DeepDungeonService.RecordWipe, "Failed to record a floor set wipe.");
     }
 
-    private static bool IsReplayPlaying() => Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback);
+    private static bool IsReplayPlaying()
+    {
+        return Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback);
+    }
 
     private void OnLogin()
     {
@@ -153,7 +158,7 @@ public class PlayerLocationManager
 
     #region Nested Classes
 
-    public delegate void LocationDelegate(LocationData toadLocation);
+    public delegate void LocationDelegate(LocationData toad_location);
 
     #endregion
 }

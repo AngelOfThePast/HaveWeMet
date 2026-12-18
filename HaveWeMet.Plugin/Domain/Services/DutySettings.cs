@@ -13,7 +13,7 @@ public readonly record struct TrackingSettings(
 {
     #region Methods
 
-    public TrackingSettings With(DutySettingsLayer? layer, GroupSource layerSource)
+    public TrackingSettings With(DutySettingsLayer? layer, GroupSource layer_source)
     {
         if (layer == null)
         {
@@ -26,7 +26,7 @@ public readonly record struct TrackingSettings(
             layer.ShowClears ?? this.ShowClears,
             layer.ShowDeaths ?? this.ShowDeaths,
             layer.DefaultCategoryIds ?? this.DefaultGroupIds,
-            layer.DefaultCategoryIds == null ? this.DefaultGroupSource : layerSource);
+            layer.DefaultCategoryIds == null ? this.DefaultGroupSource : layer_source);
     }
 
     #endregion
@@ -68,14 +68,14 @@ public readonly record struct ClearSettings(
             this.MergeIcons(layer.ClearedPlayerIcons));
     }
 
-    private IReadOnlyList<TagIconChoice> MergeIcons(TagIconChoice?[]? ownIcons)
+    private IReadOnlyList<TagIconChoice> MergeIcons(TagIconChoice?[]? own_icons)
     {
-        if (ownIcons == null)
+        if (own_icons == null)
         {
             return this.PlayerIcons;
         }
 
-        return this.PlayerIcons.Select((icon, slot) => slot < ownIcons.Length ? ownIcons[slot] ?? icon : icon).ToArray();
+        return this.PlayerIcons.Select((icon, slot) => slot < own_icons.Length ? own_icons[slot] ?? icon : icon).ToArray();
     }
 
     #endregion
@@ -103,58 +103,90 @@ public static class DutySettings
         return settings with { ShowClears = showClears };
     }
 
-    public static bool ShowsClears(uint territoryId) =>
-        Sheets.Locations.TryGetValue(territoryId, out var location) && For(location).ShowClears;
-
-    public static bool ShowsDeaths(uint territoryId)
+    public static bool ShowsClears(uint territory_id)
     {
-        if (DutyCategories.IsFieldOpVisit(territoryId))
+        return Sheets.Locations.TryGetValue(territory_id, out var location) && For(location).ShowClears;
+    }
+
+    public static bool ShowsDeaths(uint territory_id)
+    {
+        if (DutyCategories.IsFieldOpVisit(territory_id))
         {
             return Config.FieldOps.ShowDeaths;
         }
 
-        if (DutyCategories.Of(territoryId) == DutyCategory.PvP)
+        if (DutyCategories.Of(territory_id) == DutyCategory.PvP)
         {
-            return PvpSettings.ForTerritory(territoryId).ShowKda;
+            return PvpSettings.ForTerritory(territory_id).ShowKda;
         }
 
-        return DutyCategories.HasDeaths(DutyCategories.Of(territoryId))
-            && Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType.IsDuty() && For(location).ShowDeaths;
+        return DutyCategories.HasDeaths(DutyCategories.Of(territory_id))
+            && Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType.IsDuty() && For(location).ShowDeaths;
     }
 
-    public static TrackingSettings Defaults() => FromLocation(Config.Content, LocationType.Content);
+    public static TrackingSettings Defaults()
+    {
+        return FromLocation(Config.Content, LocationType.Content);
+    }
 
-    public static TrackingSettings ForType(DutyCategory type) =>
-        Defaults().With(TypeLayer(type), GroupSource.DutyTypeDefault(type));
+    public static TrackingSettings ForType(DutyCategory type)
+    {
+        return Defaults().With(TypeLayer(type), GroupSource.DutyTypeDefault(type));
+    }
 
-    public static TrackingSettings ForDuty(uint territoryId) =>
-        ForType(DutyCategories.Of(territoryId)).With(DutyLayer(territoryId), GroupSource.DutyDefault(DeepDungeonSets.DutyTerritory(territoryId)));
+    public static TrackingSettings ForDuty(uint territory_id)
+    {
+        return ForType(DutyCategories.Of(territory_id)).With(DutyLayer(territory_id), GroupSource.DutyDefault(DeepDungeonSets.DutyTerritory(territory_id)));
+    }
 
-    public static ClearSettings ClearDefaults() => ClearSettings.BuiltIn.With(Config.DutyClearDefaults);
+    public static ClearSettings ClearDefaults()
+    {
+        return ClearSettings.BuiltIn.With(Config.DutyClearDefaults);
+    }
 
-    public static ClearSettings ClearsForType(DutyCategory type) => ClearDefaults().With(TypeLayer(type));
+    public static ClearSettings ClearsForType(DutyCategory type)
+    {
+        return ClearDefaults().With(TypeLayer(type));
+    }
 
-    public static ClearSettings ClearsFor(uint territoryId) =>
-        ClearsForType(DutyCategories.Of(territoryId)).With(DutyLayer(territoryId));
+    public static ClearSettings ClearsFor(uint territory_id)
+    {
+        return ClearsForType(DutyCategories.Of(territory_id)).With(DutyLayer(territory_id));
+    }
 
-    public static TrackingSettings ForRaid(uint raidId) =>
-        ForType(DutyCategory.FieldOperationRaid).With(RaidLayer(raidId), GroupSource.FieldOpRaidDefault(raidId));
+    public static TrackingSettings ForRaid(uint raid_id)
+    {
+        return ForType(DutyCategory.FieldOperationRaid).With(RaidLayer(raid_id), GroupSource.FieldOpRaidDefault(raid_id));
+    }
 
-    public static DutySettingsLayer? TypeLayer(DutyCategory type) => Config.DutyTypeSettings.GetValueOrDefault(type);
+    public static DutySettingsLayer? TypeLayer(DutyCategory type)
+    {
+        return Config.DutyTypeSettings.GetValueOrDefault(type);
+    }
 
-    public static DutySettingsLayer? DutyLayer(uint territoryId) => Config.DutySettings.GetValueOrDefault(DeepDungeonSets.DutyTerritory(territoryId));
+    public static DutySettingsLayer? DutyLayer(uint territory_id)
+    {
+        return Config.DutySettings.GetValueOrDefault(DeepDungeonSets.DutyTerritory(territory_id));
+    }
 
-    public static DutySettingsLayer? RaidLayer(uint raidId) => Config.FieldOpRaidSettings.GetValueOrDefault(raidId);
+    public static DutySettingsLayer? RaidLayer(uint raid_id)
+    {
+        return Config.FieldOpRaidSettings.GetValueOrDefault(raid_id);
+    }
 
-    public static bool IsHighEnd(uint territoryId) =>
-        Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType == LocationType.HighEndContent;
+    public static bool IsHighEnd(uint territory_id)
+    {
+        return Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType == LocationType.HighEndContent;
+    }
 
-    public static IEnumerable<LocationData> DutiesOf(DutyCategory type) =>
-        Sheets.Locations.Values
+    public static IEnumerable<LocationData> DutiesOf(DutyCategory type)
+    {
+        return Sheets.Locations.Values
             .Where(location => location.InContent() && DutyCategories.Of(location.TerritoryId) == type)
             .DistinctBy(location => location.ContentId)
             .DistinctBy(location => DeepDungeonSets.DutyTerritory(location.TerritoryId))
             .OrderBy(location => DutyCategories.FinderOrder(location.TerritoryId));
+    }
 
     public static void Prune()
     {
@@ -165,12 +197,12 @@ public static class DutySettings
         PruneLayers(config.FieldOpRaidSettings, _ => ForType(DutyCategory.FieldOperationRaid), _ => ClearsForType(DutyCategory.FieldOperationRaid));
     }
 
-    private static void PruneLayers<TKey>(Dictionary<TKey, DutySettingsLayer> layers, System.Func<TKey, TrackingSettings> inheritedFor, System.Func<TKey, ClearSettings> inheritedClearsFor) where TKey : notnull
+    private static void PruneLayers<TKey>(Dictionary<TKey, DutySettingsLayer> layers, System.Func<TKey, TrackingSettings> inherited_for, System.Func<TKey, ClearSettings> inherited_clears_for) where TKey : notnull
     {
         foreach (var (key, layer) in layers.ToList())
         {
-            PruneLayer(layer, inheritedFor(key));
-            PruneClears(layer, inheritedClearsFor(key));
+            PruneLayer(layer, inherited_for(key));
+            PruneClears(layer, inherited_clears_for(key));
             if (layer.IsEmpty)
             {
                 layers.Remove(key);
@@ -263,11 +295,15 @@ public static class DutySettings
         }
     }
 
-    private static bool SameGroups(IEnumerable<int> first, IEnumerable<int> second) =>
-        first.Order().SequenceEqual(second.Order());
+    private static bool SameGroups(IEnumerable<int> first, IEnumerable<int> second)
+    {
+        return first.Order().SequenceEqual(second.Order());
+    }
 
-    private static TrackingSettings FromLocation(TrackingLocationConfig config, LocationType locationType) =>
-        new(config.AddPlayers, config.AddEncounters, config.ShowClears, config.ShowDeaths, config.DefaultCategoryIds, GroupSource.LocationDefault(locationType));
+    private static TrackingSettings FromLocation(TrackingLocationConfig config, LocationType location_type)
+    {
+        return new(config.AddPlayers, config.AddEncounters, config.ShowClears, config.ShowDeaths, config.DefaultCategoryIds, GroupSource.LocationDefault(location_type));
+    }
 
     #endregion
 }

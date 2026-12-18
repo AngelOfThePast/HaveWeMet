@@ -17,20 +17,24 @@ public static class MedalToggle
 
     #region Methods
 
-    public static bool IsAvailable(uint territoryId) =>
-        PvpModes.Of(territoryId) != null && PvpSettings.ForTerritory(territoryId).ShowMedals;
-
-    public static IReadOnlyList<uint> Visible(IReadOnlyList<uint> markerIds, uint territoryId, bool isHidden = false) =>
-        IsAvailable(territoryId) && !isHidden ? markerIds : markerIds.Where(markerId => !PvpMarkers.IsMedal(markerId)).ToList();
-
-    public static bool DrawFooterButton(bool besideOtherButton, bool isHidden)
+    public static bool IsAvailable(uint territory_id)
     {
-        if (besideOtherButton)
+        return PvpModes.Of(territory_id) != null && PvpSettings.ForTerritory(territory_id).ShowMedals;
+    }
+
+    public static IReadOnlyList<uint> Visible(IReadOnlyList<uint> marker_ids, uint territory_id, bool is_hidden = false)
+    {
+        return IsAvailable(territory_id) && !is_hidden ? marker_ids : marker_ids.Where(markerId => !PvpMarkers.IsMedal(markerId)).ToList();
+    }
+
+    public static bool DrawFooterButton(bool beside_other_button, bool is_hidden)
+    {
+        if (beside_other_button)
         {
             ImGui.SameLine();
         }
 
-        return Helper.FooterButton(isHidden ? ShowLabel : HideLabel, isHidden ? ShowTooltip : HideTooltip);
+        return Helper.FooterButton(is_hidden ? ShowLabel : HideLabel, is_hidden ? ShowTooltip : HideTooltip);
     }
 
     #endregion

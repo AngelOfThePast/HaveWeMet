@@ -33,34 +33,52 @@ public static class FieldOpRaids
 
     #region Methods
 
-    public static bool IsForkedTower(uint raidId) => raidId is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
-
-    public static bool IsBaldesionArsenal(EncounterEvent encounterEvent) =>
-        encounterEvent is { Type: EncounterEventType.FieldOpRaid, GameId: BaldesionArsenalId };
-
-    public static bool IsBozjaRaid(uint raidId) => raidId is CastrumLacusLitoreId or DalriadaId;
-
-    public static bool HasClearSignal(uint raidId) => FinalBossNameId(raidId) != null;
-
-    public static uint? FinalBossNameId(uint raidId) => raidId switch
+    public static bool IsForkedTower(uint raid_id)
     {
-        ForkedTowerBloodId => MagitaurNameId,
-        ForkedTowerMagicId or ForkedTowerMagicExtremeId => IndexNameId,
-        DalriadaId => DiabloArmamentNameId,
-        CastrumLacusLitoreId => DawonNameId,
-        BaldesionArsenalId => ProtoOzmaNameId,
-        _ => null,
-    };
+        return raid_id is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
+    }
 
-    public static string Name(uint raidId) =>
-        All.FirstOrDefault(raid => raid.Id == raidId).Name ?? raidId.ToString();
+    public static bool IsBaldesionArsenal(EncounterEvent encounter_event)
+    {
+        return encounter_event is { Type: EncounterEventType.FieldOpRaid, GameId: BaldesionArsenalId };
+    }
 
-    private static List<Raid> LoadRaids() =>
-        Plugin.DataManager.GetExcelSheet<DynamicEvent>()
+    public static bool IsBozjaRaid(uint raid_id)
+    {
+        return raid_id is CastrumLacusLitoreId or DalriadaId;
+    }
+
+    public static bool HasClearSignal(uint raid_id)
+    {
+        return FinalBossNameId(raid_id) != null;
+    }
+
+    public static uint? FinalBossNameId(uint raid_id)
+    {
+        return raid_id switch
+        {
+            ForkedTowerBloodId => MagitaurNameId,
+            ForkedTowerMagicId or ForkedTowerMagicExtremeId => IndexNameId,
+            DalriadaId => DiabloArmamentNameId,
+            CastrumLacusLitoreId => DawonNameId,
+            BaldesionArsenalId => ProtoOzmaNameId,
+            _ => null,
+        };
+    }
+
+    public static string Name(uint raid_id)
+    {
+        return All.FirstOrDefault(raid => raid.Id == raid_id).Name ?? raid_id.ToString();
+    }
+
+    private static List<Raid> LoadRaids()
+    {
+        return Plugin.DataManager.GetExcelSheet<DynamicEvent>()
             .Where(dynamicEvent => dynamicEvent.EventType.RowId == RaidEventType)
             .Select(dynamicEvent => new Raid(dynamicEvent.RowId, dynamicEvent.Name.ExtractText()))
             .Prepend(new Raid(BaldesionArsenalId, BaldesionArsenalName))
             .ToList();
+    }
 
     #endregion
 

@@ -69,21 +69,26 @@ public static class EventDispatcher
         }
     }
 
-    private static void OnStartLocation(LocationData location) =>
+    private static void OnStartLocation(LocationData location)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnStartLocation(): {location.GetName()}");
             ServiceContext.EncounterService.StartCurrentEncounter(location);
         });
+    }
 
-    private static void OnEndLocation(LocationData location) =>
+    private static void OnEndLocation(LocationData location)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {location.GetName()}");
             ServiceContext.EncounterService.LeaveCurrentEncounter();
         });
+    }
 
-    private static void OnLoggedOut() =>
+    private static void OnLoggedOut()
+    {
         EventChannel.Writer.TryWrite(() =>
         {
             ServiceContext.EncounterService.EndCurrentEncounter();
@@ -91,55 +96,71 @@ public static class EventDispatcher
             ServiceContext.EncounterService.ForgetVisit();
             SessionClock.End();
         });
+    }
 
-    private static void OnSelectPlayer(PlayerData toadPlayer, bool isCurrent, PlayerListFilter listFilter) =>
+    private static void OnSelectPlayer(PlayerData toad_player, bool is_current, PlayerListFilter list_filter)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnSelectPlayer(): {toadPlayer.Name}");
-            ServiceContext.PlayerProcessService.AddOrUpdatePlayer(toadPlayer, isCurrent, true, listFilter);
+            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnSelectPlayer(): {toad_player.Name}");
+            ServiceContext.PlayerProcessService.AddOrUpdatePlayer(toad_player, is_current, true, list_filter);
         });
+    }
 
-    private static void OnLogin() => EventChannel.Writer.TryWrite(() =>
+    private static void OnLogin()
+    {
+        EventChannel.Writer.TryWrite(() =>
     {
         Plugin.PluginLog.Verbose("Entering EventDispatcher.OnLogin()");
         Plugin.GameFramework.RunOnFrameworkThread(Plugin.ClientStateHandler.GetLocalPlayer);
         Plugin.GameFramework.RunOnTick(() => LocalPlayerService.AddOrUpdateLocalPlayer(Plugin.ClientStateHandler.GetLocalPlayer()));
     });
+    }
 
-    private static void OnFriendListReceived(List<SocialListMemberData> members) =>
+    private static void OnFriendListReceived(List<SocialListMemberData> members)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose("Entering EventDispatcher.OnFriendListReceived()");
             Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.FriendList, members));
         });
+    }
 
-    private static void OnCrossWorldLinkShellReceived(byte index, List<SocialListMemberData> members) =>
+    private static void OnCrossWorldLinkShellReceived(byte index, List<SocialListMemberData> members)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose("Entering EventDispatcher.OnCrossWorldLinkShellReceived()");
             Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.CrossWorldLinkShell, members, (ushort)(index + 1)));
         });
+    }
 
-    private static void OnLinkShellReceived(byte index, List<SocialListMemberData> members) =>
+    private static void OnLinkShellReceived(byte index, List<SocialListMemberData> members)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose("Entering EventDispatcher.OnLinkShellReceived()");
             Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.LinkShell, members, (ushort)(index + 1)));
         });
+    }
 
-    private static void OnBlackListReceived(List<SocialListMemberData> members) =>
+    private static void OnBlackListReceived(List<SocialListMemberData> members)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose("Entering EventDispatcher.OnBlackListReceived()");
             Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.BlackList, members));
         });
+    }
 
-    private static void OnFreeCompanyReceived(byte pageCount, byte currentPage, List<SocialListMemberData> members) =>
+    private static void OnFreeCompanyReceived(byte page_count, byte current_page, List<SocialListMemberData> members)
+    {
         EventChannel.Writer.TryWrite(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnFreeCompanyReceived(): {currentPage}/{pageCount}: {members.Count}");
-            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.FreeCompany, members, 0, currentPage, pageCount));
+            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnFreeCompanyReceived(): {current_page}/{page_count}: {members.Count}");
+            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.FreeCompany, members, 0, current_page, page_count));
         });
+    }
 
     #endregion
 }

@@ -80,10 +80,15 @@ public static class DutyCategories
 
     #region Methods
 
-    public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> categoryOf) =>
-        items.OrderBy(item => categoryOf(item) == DutyCategory.Other).ThenBy(categoryOf);
+    public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> category_of)
+    {
+        return items.OrderBy(item => category_of(item) == DutyCategory.Other).ThenBy(category_of);
+    }
 
-    public static string Name(DutyCategory category) => Names[category];
+    public static string Name(DutyCategory category)
+    {
+        return Names[category];
+    }
 
     public static DutyCategory OfEncounter(Encounter encounter)
     {
@@ -110,15 +115,18 @@ public static class DutyCategories
         return Of(encounter.TerritoryTypeId);
     }
 
-    public static TagIconChoice Icon(DutyCategory category) => category switch
+    public static TagIconChoice Icon(DutyCategory category)
     {
-        DutyCategory.HuntTrain => new TagIconChoice(TagIconType.Game, HuntTrainLabel.HuntIconId),
-        DutyCategory.Fate => new TagIconChoice(TagIconType.Game, FateIconId),
-        DutyCategory.Interaction => new TagIconChoice(TagIconType.Game, EmoteIconId),
-        DutyCategory.ZoneVisit => new TagIconChoice(TagIconType.Uld, UldIcon.Travel),
-        DutyCategory.Other => new TagIconChoice(TagIconType.FontAwesome, (uint)FontAwesomeIcon.EllipsisH),
-        _ => DutyTypeIcon(category),
-    };
+        return category switch
+        {
+            DutyCategory.HuntTrain => new TagIconChoice(TagIconType.Game, HuntTrainLabel.HuntIconId),
+            DutyCategory.Fate => new TagIconChoice(TagIconType.Game, FateIconId),
+            DutyCategory.Interaction => new TagIconChoice(TagIconType.Game, EmoteIconId),
+            DutyCategory.ZoneVisit => new TagIconChoice(TagIconType.Uld, UldIcon.Travel),
+            DutyCategory.Other => new TagIconChoice(TagIconType.FontAwesome, (uint)FontAwesomeIcon.EllipsisH),
+            _ => DutyTypeIcon(category),
+        };
+    }
 
     private static TagIconChoice DutyTypeIcon(DutyCategory category)
     {
@@ -126,51 +134,76 @@ public static class DutyCategories
         return iconId == 0 ? default : new TagIconChoice(TagIconType.Game, iconId);
     }
 
-    private static uint? IconContentType(DutyCategory category) => category switch
+    private static uint? IconContentType(DutyCategory category)
     {
-        DutyCategory.Dungeon => DungeonsType,
-        DutyCategory.Guildhest => GuildhestsType,
-        DutyCategory.Trial or DutyCategory.ExtremeTrial or DutyCategory.UnrealTrial => TrialsType,
-        DutyCategory.NormalRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid => RaidsType,
-        DutyCategory.UltimateRaid => UltimateRaidsType,
-        DutyCategory.DeepDungeon => DeepDungeonsType,
-        DutyCategory.VariantCriterion => VariantCriterionType,
-        DutyCategory.TreasureDungeon => TreasureHuntType,
-        DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => EurekaType,
-        DutyCategory.PvP => PvPType,
-        DutyCategory.GoldSaucer => GoldSaucerType,
-        DutyCategory.OceanFishing => OceanFishingType,
-        DutyCategory.Diadem => DisciplesOfTheLandType,
-        _ => null,
-    };
+        return category switch
+        {
+            DutyCategory.Dungeon => DungeonsType,
+            DutyCategory.Guildhest => GuildhestsType,
+            DutyCategory.Trial or DutyCategory.ExtremeTrial or DutyCategory.UnrealTrial => TrialsType,
+            DutyCategory.NormalRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid => RaidsType,
+            DutyCategory.UltimateRaid => UltimateRaidsType,
+            DutyCategory.DeepDungeon => DeepDungeonsType,
+            DutyCategory.VariantCriterion => VariantCriterionType,
+            DutyCategory.TreasureDungeon => TreasureHuntType,
+            DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => EurekaType,
+            DutyCategory.PvP => PvPType,
+            DutyCategory.GoldSaucer => GoldSaucerType,
+            DutyCategory.OceanFishing => OceanFishingType,
+            DutyCategory.Diadem => DisciplesOfTheLandType,
+            _ => null,
+        };
+    }
 
-    public static bool AllowsMarkers(uint territoryId) =>
-        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.Diadem or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);
+    public static bool AllowsMarkers(uint territory_id)
+    {
+        return Of(territory_id) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.Diadem or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);
+    }
 
-    public static bool IsFieldOpVisit(uint territoryId) => Of(territoryId) == DutyCategory.FieldOperation;
+    public static bool IsFieldOpVisit(uint territory_id)
+    {
+        return Of(territory_id) == DutyCategory.FieldOperation;
+    }
 
-    public static bool IsFieldOp(uint territoryId) => Of(territoryId) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
+    public static bool IsFieldOp(uint territory_id)
+    {
+        return Of(territory_id) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
+    }
 
-    public static bool HasSpecificDuties(DutyCategory category) =>
-        category is not (DutyCategory.Diadem or DutyCategory.OceanFishing or DutyCategory.Other);
+    public static bool HasSpecificDuties(DutyCategory category)
+    {
+        return category is not (DutyCategory.Diadem or DutyCategory.OceanFishing or DutyCategory.Other);
+    }
 
-    public static (ushort SortKey, uint RowId) FinderOrder(uint territoryId) =>
-        DefaultTagCatalog.ContentFinderCondition(territoryId) is { } condition ? (condition.SortKey, condition.RowId) : (ushort.MaxValue, uint.MaxValue);
+    public static (ushort SortKey, uint RowId) FinderOrder(uint territory_id)
+    {
+        return DefaultTagCatalog.ContentFinderCondition(territory_id) is { } condition ? (condition.SortKey, condition.RowId) : (ushort.MaxValue, uint.MaxValue);
+    }
 
-    public static bool HasDeaths(DutyCategory category) =>
-        category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
+    public static bool HasDeaths(DutyCategory category)
+    {
+        return category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
+    }
 
-    public static bool IsKeyboundBrawler(uint territoryId) => territoryId == KeyboundBrawlerId;
+    public static bool IsKeyboundBrawler(uint territory_id)
+    {
+        return territory_id == KeyboundBrawlerId;
+    }
 
-    public static bool HasClears(uint territoryId) => IsKeyboundBrawler(territoryId) || HasClears(Of(territoryId));
+    public static bool HasClears(uint territory_id)
+    {
+        return IsKeyboundBrawler(territory_id) || HasClears(Of(territory_id));
+    }
 
-    public static bool HasClears(DutyCategory category) =>
-        category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing or DutyCategory.Diadem or DutyCategory.FieldOperation
+    public static bool HasClears(DutyCategory category)
+    {
+        return category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing or DutyCategory.Diadem or DutyCategory.FieldOperation
             or DutyCategory.TreasureDungeon or DutyCategory.PvP or DutyCategory.Other);
+    }
 
-    public static DutyCategory Of(uint territoryId)
+    public static DutyCategory Of(uint territory_id)
     {
-        if (DefaultTagCatalog.ContentFinderCondition(territoryId) is not { } condition)
+        if (DefaultTagCatalog.ContentFinderCondition(territory_id) is not { } condition)
         {
             return DutyCategory.Other;
         }
@@ -201,14 +234,14 @@ public static class DutyCategories
         };
     }
 
-    private static DutyCategory TrialCategory(string name, bool isHighEnd)
+    private static DutyCategory TrialCategory(string name, bool is_high_end)
     {
         if (HasTag(name, UnrealTag))
         {
             return DutyCategory.UnrealTrial;
         }
 
-        return isHighEnd || HasTag(name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
+        return is_high_end || HasTag(name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
     }
 
     private static DutyCategory RaidCategory(string name, ContentFinderCondition condition)
@@ -222,15 +255,20 @@ public static class DutyCategories
         return condition.HighEndDuty || HasTag(name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
     }
 
-    private static DutyCategory GatheringCategory(ContentFinderCondition condition) =>
-        condition.TerritoryType.ValueNullable?.TerritoryIntendedUse.RowId switch
+    private static DutyCategory GatheringCategory(ContentFinderCondition condition)
+    {
+        return condition.TerritoryType.ValueNullable?.TerritoryIntendedUse.RowId switch
         {
             OceanFishingUse => DutyCategory.OceanFishing,
             DiademUse => DutyCategory.Diadem,
             _ => DutyCategory.Other,
         };
+    }
 
-    private static bool HasTag(string name, string tag) => name.Contains(tag, StringComparison.OrdinalIgnoreCase);
+    private static bool HasTag(string name, string tag)
+    {
+        return name.Contains(tag, StringComparison.OrdinalIgnoreCase);
+    }
 
     #endregion
 }

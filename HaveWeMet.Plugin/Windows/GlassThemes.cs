@@ -20,12 +20,20 @@ public static class GlassThemes
 
     #region Methods
 
-    public static string NameOf(string family, bool isLight) => isLight ? family + LightSuffix : family;
+    public static string NameOf(string family, bool is_light)
+    {
+        return is_light ? family + LightSuffix : family;
+    }
 
-    public static int IndexOf(string family) => Math.Max(0, Array.IndexOf(Families, family));
+    public static int IndexOf(string family)
+    {
+        return Math.Max(0, Array.IndexOf(Families, family));
+    }
 
-    private static string ToLabel(string family) =>
-        string.Join(' ', family.Split(NameSeparator).Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+    private static string ToLabel(string family)
+    {
+        return string.Join(' ', family.Split(NameSeparator).Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+    }
 
     #endregion
 }

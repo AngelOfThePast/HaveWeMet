@@ -64,9 +64,9 @@ public readonly struct CharaCustomizeData
 
     #region Methods
 
-    public static CharaCustomizeData MapCustomizeData(byte[] customizeIndex)
+    public static CharaCustomizeData MapCustomizeData(byte[] customize_index)
     {
-        var handle = GCHandle.Alloc(customizeIndex, GCHandleType.Pinned);
+        var handle = GCHandle.Alloc(customize_index, GCHandleType.Pinned);
         CharaCustomizeData charaCustomizeData;
         try
         {

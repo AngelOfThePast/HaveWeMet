@@ -14,10 +14,15 @@ public static class IdListFormat
 
     #region Methods
 
-    public static string Join(IEnumerable<uint> ids) => string.Join(Separator, ids);
+    public static string Join(IEnumerable<uint> ids)
+    {
+        return string.Join(Separator, ids);
+    }
 
-    public static List<uint> Parse(string ids) =>
-        ids.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(uint.Parse).ToList();
+    public static List<uint> Parse(string ids)
+    {
+        return ids.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(uint.Parse).ToList();
+    }
 
     #endregion
 }

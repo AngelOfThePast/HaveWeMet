@@ -14,26 +14,29 @@ public static class TagIcon
 
     #region Methods
 
-    public static bool Has(TagIconType iconType) => iconType != TagIconType.None;
-
-    public static void Draw(TagIconType iconType, uint iconId, Vector2 min, float size, uint? symbolColor = null)
+    public static bool Has(TagIconType icon_type)
     {
-        switch (iconType)
+        return icon_type != TagIconType.None;
+    }
+
+    public static void Draw(TagIconType icon_type, uint icon_id, Vector2 min, float size, uint? symbol_color = null)
+    {
+        switch (icon_type)
         {
             case TagIconType.Game:
-                Helper.DrawGameIcon(iconId, min, size);
+                Helper.DrawGameIcon(icon_id, min, size);
                 break;
             case TagIconType.Region:
-                UldIcon.DrawRegion(iconId, min, size);
+                UldIcon.DrawRegion(icon_id, min, size);
                 break;
             case TagIconType.Area:
-                UldIcon.DrawArea(iconId, min, size);
+                UldIcon.DrawArea(icon_id, min, size);
                 break;
             case TagIconType.Uld:
-                UldIcon.Draw(iconId, min, size);
+                UldIcon.Draw(icon_id, min, size);
                 break;
             case TagIconType.FontAwesome:
-                DrawSymbol((FontAwesomeIcon)iconId, min, size, symbolColor ?? ImGui.GetColorU32(ImGuiCol.Text));
+                DrawSymbol((FontAwesomeIcon)icon_id, min, size, symbol_color ?? ImGui.GetColorU32(ImGuiCol.Text));
                 break;
         }
     }

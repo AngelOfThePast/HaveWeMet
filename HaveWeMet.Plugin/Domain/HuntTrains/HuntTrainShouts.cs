@@ -63,7 +63,10 @@ public static class HuntTrainShouts
         }
     }
 
-    public static bool SsSpawnedSince(long since) => Interlocked.Read(ref LastSsSpawnAt) >= since;
+    public static bool SsSpawnedSince(long since)
+    {
+        return Interlocked.Read(ref LastSsSpawnAt) >= since;
+    }
 
     private static void OnLogMessage(ILogMessage message)
     {
@@ -96,8 +99,10 @@ public static class HuntTrainShouts
         }
     }
 
-    private static void OnChat(IChatMessage message) =>
+    private static void OnChat(IChatMessage message)
+    {
         SafeAction.Run(() => Record(message), "record a hunt shout");
+    }
 
     private static void Record(IChatMessage message)
     {

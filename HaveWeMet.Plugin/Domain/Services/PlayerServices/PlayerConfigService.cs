@@ -15,23 +15,25 @@ public class PlayerConfigService
 
     #region Methods
 
-    public static ExtractedProperty<T> ExtractProperty<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector)
+    public static ExtractedProperty<T> ExtractProperty<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
     {
-        return playerConfigSet.PlayerConfigType switch
+        return player_config_set.PlayerConfigType switch
         {
             PlayerConfigType.Default => new ExtractedProperty<T>
             {
                 PlayerConfigType = PlayerConfigType.Default,
-                PropertyValue = ExtractDefaultProperty(playerConfigSet.CurrentPlayerConfig, propertySelector).PropertyValue,
+                PropertyValue = ExtractDefaultProperty(player_config_set.CurrentPlayerConfig, property_selector).PropertyValue,
             },
-            PlayerConfigType.Category => ExtractCategoryProperty(GetDefaultConfig(), playerConfigSet.CurrentPlayerConfig, propertySelector),
-            PlayerConfigType.Player => ExtractPlayerProperty(GetDefaultConfig(), playerConfigSet.CurrentPlayerConfig, playerConfigSet.CategoryPlayerConfigs, propertySelector),
-            _ => throw new ArgumentOutOfRangeException(nameof(playerConfigSet.PlayerConfigType), "Invalid player configuration type.")
+            PlayerConfigType.Category => ExtractCategoryProperty(GetDefaultConfig(), player_config_set.CurrentPlayerConfig, property_selector),
+            PlayerConfigType.Player => ExtractPlayerProperty(GetDefaultConfig(), player_config_set.CurrentPlayerConfig, player_config_set.CategoryPlayerConfigs, property_selector),
+            _ => throw new ArgumentOutOfRangeException(nameof(player_config_set.PlayerConfigType), "Invalid player configuration type.")
         };
     }
 
-    private static List<PlayerConfig> CategoryConfigs(Player player) =>
-        ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(category => category.Id));
+    private static List<PlayerConfig> CategoryConfigs(Player player)
+    {
+        return ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(category => category.Id));
+    }
 
     public static uint GetNameColor(Player player)
     {
@@ -171,10 +173,10 @@ public class PlayerConfigService
             x => x.PlayerListNameColor).PropertyValue;
     }
 
-    public static void UpdateCategoryConfig(int categoryId, PlayerConfig config)
+    public static void UpdateCategoryConfig(int category_id, PlayerConfig config)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {categoryId}, {config.Id}");
-        var category = ServiceContext.CategoryService.GetCategory(categoryId);
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {category_id}, {config.Id}");
+        var category = ServiceContext.CategoryService.GetCategory(category_id);
         if (category == null)
         {
             return;
@@ -197,18 +199,21 @@ public class PlayerConfigService
 
     }
 
-    public static void DeletePlayerConfig(int playerId) => RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByPlayerId(playerId);
-
-    public static void UpdateConfig(int playerId, PlayerConfig config)
+    public static void DeletePlayerConfig(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {playerId}, {config.Id}");
+        RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByPlayerId(player_id);
+    }
+
+    public static void UpdateConfig(int player_id, PlayerConfig config)
+    {
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {player_id}, {config.Id}");
         if (!config.HasOverrides())
         {
-            RestorePlayerDefaults(playerId);
+            RestorePlayerDefaults(player_id);
             return;
         }
 
-        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
         if (player == null)
         {
             return;
@@ -216,9 +221,9 @@ public class PlayerConfigService
 
         if (player.PlayerConfig.Id == 0)
         {
-            config.PlayerId = playerId;
+            config.PlayerId = player_id;
             RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(config);
-            config.Id = RepositoryContext.PlayerConfigRepository.GetIdByPlayerId(playerId) ?? 0;
+            config.Id = RepositoryContext.PlayerConfigRepository.GetIdByPlayerId(player_id) ?? 0;
         }
         else
         {
@@ -230,24 +235,27 @@ public class PlayerConfigService
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
 
-    public static void DeletePlayerConfigByCategoryId(int categoryId) => RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByCategoryId(categoryId);
-
-    public static void ResetPlayerConfig(int playerId)
+    public static void DeletePlayerConfigByCategoryId(int category_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.ResetPlayerConfig(): {playerId}");
-        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+        RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByCategoryId(category_id);
+    }
+
+    public static void ResetPlayerConfig(int player_id)
+    {
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.ResetPlayerConfig(): {player_id}");
+        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
         if (player == null)
         {
             return;
         }
 
-        RestorePlayerDefaults(playerId);
+        RestorePlayerDefaults(player_id);
     }
 
-    public static void RestorePlayerDefaults(int playerId)
+    public static void RestorePlayerDefaults(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.RestorePlayerDefaults(): {playerId}");
-        var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.RestorePlayerDefaults(): {player_id}");
+        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
         if (player == null)
         {
             return;
@@ -255,25 +263,27 @@ public class PlayerConfigService
 
         if (player.PlayerConfig.Id != 0)
         {
-            DeletePlayerConfig(playerId);
+            DeletePlayerConfig(player_id);
         }
 
-        player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = playerId, };
+        player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = player_id, };
         ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
 
-    public static T GetInheritedValue<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector) =>
-        GetInheritedProperty(playerConfigSet, propertySelector).PropertyValue;
-
-    public static ExtractedProperty<T> GetInheritedProperty<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector)
+    public static T GetInheritedValue<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
     {
-        if (playerConfigSet.PlayerConfigType == PlayerConfigType.Category)
+        return GetInheritedProperty(player_config_set, property_selector).PropertyValue;
+    }
+
+    public static ExtractedProperty<T> GetInheritedProperty<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    {
+        if (player_config_set.PlayerConfigType == PlayerConfigType.Category)
         {
-            return ExtractDefaultProperty(GetDefaultConfig(), propertySelector);
+            return ExtractDefaultProperty(GetDefaultConfig(), property_selector);
         }
 
         var blankPlayerConfig = new PlayerConfig(PlayerConfigType.Player);
-        return ExtractPlayerProperty(GetDefaultConfig(), blankPlayerConfig, playerConfigSet.CategoryPlayerConfigs, propertySelector);
+        return ExtractPlayerProperty(GetDefaultConfig(), blankPlayerConfig, player_config_set.CategoryPlayerConfigs, property_selector);
     }
 
     public static void PruneRedundantCategoryOverrides()
@@ -385,26 +395,26 @@ public class PlayerConfigService
         }
     }
 
-    private static bool PruneListIcons(PlayerConfigSet playerConfigSet, PlayerConfig config)
+    private static bool PruneListIcons(PlayerConfigSet player_config_set, PlayerConfig config)
     {
         var changed = false;
         for (var index = 0; index < PlayerConfig.ListIconSlotCount; index++)
         {
             var slotIndex = index;
-            changed |= PruneValue(playerConfigSet, x => x.ListIcons[slotIndex], ref config.ListIcons[slotIndex]);
+            changed |= PruneValue(player_config_set, x => x.ListIcons[slotIndex], ref config.ListIcons[slotIndex]);
         }
 
         return changed;
     }
 
-    private static bool PruneValue<T>(PlayerConfigSet playerConfigSet, Func<PlayerConfig, ConfigValue<T>> propertySelector, ref ConfigValue<T> field)
+    private static bool PruneValue<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector, ref ConfigValue<T> field)
     {
         if (field.InheritOverride != InheritOverride.Override)
         {
             return false;
         }
 
-        if (!EqualityComparer<T>.Default.Equals(GetInheritedValue(playerConfigSet, propertySelector), field.Value))
+        if (!EqualityComparer<T>.Default.Equals(GetInheritedValue(player_config_set, property_selector), field.Value))
         {
             return false;
         }
@@ -414,42 +424,47 @@ public class PlayerConfigService
     }
 
     private static ExtractedProperty<T> ExtractPlayerProperty<T>(
-        PlayerConfig defaultPlayerConfig,
-        PlayerConfig playerPlayerConfig,
-        List<PlayerConfig> categoryPlayerConfigs,
-        Func<PlayerConfig, ConfigValue<T>> propertySelector)
+        PlayerConfig default_player_config,
+        PlayerConfig player_player_config,
+        List<PlayerConfig> category_player_configs,
+        Func<PlayerConfig, ConfigValue<T>> property_selector)
     {
-        var playerProperty = propertySelector(playerPlayerConfig);
+        var playerProperty = property_selector(player_player_config);
         if (playerProperty.InheritOverride == InheritOverride.Override)
         {
             return new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Player, PropertyValue = playerProperty.Value };
         }
 
-        foreach (var categoryPlayerConfig in categoryPlayerConfigs)
+        foreach (var categoryPlayerConfig in category_player_configs)
         {
-            var categoryProperty = propertySelector(categoryPlayerConfig);
+            var categoryProperty = property_selector(categoryPlayerConfig);
             if (categoryProperty.InheritOverride == InheritOverride.Override)
             {
                 return new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categoryProperty.Value, CategoryId = categoryPlayerConfig.CategoryId ?? 0 };
             }
         }
 
-        return ExtractDefaultProperty(defaultPlayerConfig, propertySelector);
+        return ExtractDefaultProperty(default_player_config, property_selector);
     }
 
     private static ExtractedProperty<T> ExtractCategoryProperty<T>(
-        PlayerConfig defaultPlayerConfig,
-        PlayerConfig categoryPlayerConfig,
-        Func<PlayerConfig, ConfigValue<T>> propertySelector)
+        PlayerConfig default_player_config,
+        PlayerConfig category_player_config,
+        Func<PlayerConfig, ConfigValue<T>> property_selector)
     {
-        var categoryProperty = propertySelector(categoryPlayerConfig);
-        return categoryProperty.InheritOverride == InheritOverride.Override ? new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categoryProperty.Value, CategoryId = categoryPlayerConfig.CategoryId ?? 0 } : ExtractDefaultProperty(defaultPlayerConfig, propertySelector);
+        var categoryProperty = property_selector(category_player_config);
+        return categoryProperty.InheritOverride == InheritOverride.Override ? new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categoryProperty.Value, CategoryId = category_player_config.CategoryId ?? 0 } : ExtractDefaultProperty(default_player_config, property_selector);
     }
 
-    private static ExtractedProperty<T> ExtractDefaultProperty<T>(PlayerConfig defaultPlayerConfig, Func<PlayerConfig, ConfigValue<T>> propertySelector) =>
-        new() { PlayerConfigType = PlayerConfigType.Default, PropertyValue = propertySelector(defaultPlayerConfig).Value };
+    private static ExtractedProperty<T> ExtractDefaultProperty<T>(PlayerConfig default_player_config, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    {
+        return new() { PlayerConfigType = PlayerConfigType.Default, PropertyValue = property_selector(default_player_config).Value };
+    }
 
-    private static PlayerConfig GetDefaultConfig() => ServiceContext.ConfigService.GetConfig().PlayerConfig;
+    private static PlayerConfig GetDefaultConfig()
+    {
+        return ServiceContext.ConfigService.GetConfig().PlayerConfig;
+    }
 
     #endregion
 }

@@ -35,12 +35,12 @@ public class SeenMinimumRow
         return this.DrawNumber(id, ref minimum, PlayerListHiding.NoMinimum);
     }
 
-    public void DrawContentRows(IEnumerable<ContentRow> rows, Func<DutyCategory, int> minimumOf, Action<DutyCategory, int> apply)
+    public void DrawContentRows(IEnumerable<ContentRow> rows, Func<DutyCategory, int> minimum_of, Action<DutyCategory, int> apply)
     {
         this.WidestName = 0f;
         foreach (var row in rows)
         {
-            var minimum = minimumOf(row.Category);
+            var minimum = minimum_of(row.Category);
             if (this.DrawContentRow(row, ref minimum))
             {
                 apply(row.Category, minimum);
@@ -75,10 +75,10 @@ public class SeenMinimumRow
         return changed;
     }
 
-    private void DrawName(string name, float left, float centerY)
+    private void DrawName(string name, float left, float center_y)
     {
         var nameHeight = this.NameHeight > 0f ? this.NameHeight : ImGui.GetTextLineHeight();
-        ImGui.SetCursorScreenPos(new Vector2(left, centerY - (nameHeight / 2f)));
+        ImGui.SetCursorScreenPos(new Vector2(left, center_y - (nameHeight / 2f)));
         Gw.Text(name, TextRole.Body, null);
         var size = ImGui.GetItemRectSize();
         this.NameHeight = size.Y;

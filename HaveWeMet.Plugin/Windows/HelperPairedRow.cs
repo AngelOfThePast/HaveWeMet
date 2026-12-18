@@ -41,27 +41,27 @@ public static partial class Helper
         ShowRowHelp(right.Label, rowMin with { X = rowMin.X + halfWidth }, halfWidth);
     }
 
-    private static void DrawCell(string id, PairCell cell, Vector2 cellMin, float cellWidth, float rowHeight)
+    private static void DrawCell(string id, PairCell cell, Vector2 cell_min, float cell_width, float row_height)
     {
         var key = ImGui.GetID($"{id}_{cell.Label}");
         var controlWidth = MeasuredPairWidths.GetValueOrDefault(key);
-        var controlTop = cellMin.Y + ((rowHeight - ControlHeight) / 2f);
-        ImGui.SetCursorScreenPos(new Vector2(cellMin.X + cellWidth - controlWidth, controlTop));
+        var controlTop = cell_min.Y + ((row_height - ControlHeight) / 2f);
+        ImGui.SetCursorScreenPos(new Vector2(cell_min.X + cell_width - controlWidth, controlTop));
         using (ImRaii.Group())
         {
             cell.Draw();
         }
 
         MeasuredPairWidths[key] = ImGui.GetItemRectSize().X;
-        DrawPairLabel(cell.Label, cellMin.X, cellMin.Y + (rowHeight / 2f));
+        DrawPairLabel(cell.Label, cell_min.X, cell_min.Y + (row_height / 2f));
     }
 
-    private static void DrawPairLabel(string label, float x, float centerY)
+    private static void DrawPairLabel(string label, float x, float center_y)
     {
         var look = Plugin.Glass.Look;
         var scale = Plugin.Glass.Scale;
         var lineHeight = TextPaint.LineHeight(PairLabelStyle, in look, scale);
-        TextPaint.Draw(ImGui.GetWindowDrawList(), new Vector2(x, centerY - (lineHeight / 2f)), label, PairLabelStyle, look.Label, in look, scale);
+        TextPaint.Draw(ImGui.GetWindowDrawList(), new Vector2(x, center_y - (lineHeight / 2f)), label, PairLabelStyle, look.Label, in look, scale);
     }
 
     private static void DrawPairDivider(float x, float top, float bottom)
@@ -70,14 +70,14 @@ public static partial class Helper
         ImGui.GetWindowDrawList().AddLine(new Vector2(x, top + inset), new Vector2(x, bottom - inset), Plugin.Glass.Look.Separator.ToAbgr());
     }
 
-    public static bool CheckComboField(string id, IReadOnlyList<CheckOption> options, ICollection<int> selectedIds, string emptyText = NothingCheckedText)
+    public static bool CheckComboField(string id, IReadOnlyList<CheckOption> options, ICollection<int> selected_ids, string empty_text = NothingCheckedText)
     {
-        var summary = CheckComboSummary(options, selectedIds, emptyText);
+        var summary = CheckComboSummary(options, selected_ids, empty_text);
         var widthTexts = options.Select(option => option.Name).Append(summary).ToArray();
         var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, null) + ComboRowExtraWidth(options.Any(option => TagIcon.Has(option.Icon.Type)), options.Count);
 
         using var idScope = ImRaii.PushId(id);
-        return DrawCheckComboField(summary, fieldWidth, options, selectedIds);
+        return DrawCheckComboField(summary, fieldWidth, options, selected_ids);
     }
 
     #endregion

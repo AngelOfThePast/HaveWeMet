@@ -62,9 +62,9 @@ public static class PluginInterfaceExtension
         return IsPluginLoaded(value, stableName);
     }
 
-    private static bool IsPluginLoaded(IDalamudPluginInterface pluginInterface, string pluginName)
+    private static bool IsPluginLoaded(IDalamudPluginInterface plugin_interface, string plugin_name)
     {
-        var plugin = pluginInterface.InstalledPlugins.FirstOrDefault(p => p.Name == pluginName);
+        var plugin = plugin_interface.InstalledPlugins.FirstOrDefault(p => p.Name == plugin_name);
         return plugin is { IsLoaded: true };
     }
 

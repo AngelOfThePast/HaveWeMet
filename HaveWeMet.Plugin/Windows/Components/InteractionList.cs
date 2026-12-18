@@ -21,10 +21,10 @@ public static class InteractionList
 
     #region Methods
 
-    public static void Draw(IEnumerable<Interaction> sortedRows, bool showsArea, Action<int> openEncounter)
+    public static void Draw(IEnumerable<Interaction> sorted_rows, bool shows_area, Action<int> open_encounter)
     {
-        var entries = sortedRows.GroupBy(row => row.EncounterId).Select(ToEntry).ToList();
-        var layout = LayOut(showsArea ? ColumnsWithArea : Columns, entries);
+        var entries = sorted_rows.GroupBy(row => row.EncounterId).Select(ToEntry).ToList();
+        var layout = LayOut(shows_area ? ColumnsWithArea : Columns, entries);
         DrawHeadings(layout);
         Entry? clicked = null;
         foreach (var entry in entries)
@@ -40,7 +40,7 @@ public static class InteractionList
 
         if (clicked != null)
         {
-            openEncounter(clicked.EncounterId);
+            open_encounter(clicked.EncounterId);
         }
     }
 

@@ -5,8 +5,8 @@ namespace HaveWeMet;
 public interface IPlayerCache
 {
     void Initialize(IComparer<Player> comparer);
-    void Add(Player playerToAdd);
-    void Remove(Player playerToRemove);
+    void Add(Player player_to_add);
+    void Remove(Player player_to_remove);
     void Resort(IComparer<Player> comparer);
-    Player? Get(int playerId);
+    Player? Get(int player_id);
 }

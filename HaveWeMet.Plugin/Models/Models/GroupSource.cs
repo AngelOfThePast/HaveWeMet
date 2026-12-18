@@ -15,21 +15,45 @@ public readonly record struct GroupSource(GroupSourceType Type, int SourceId)
 
     #region Methods
 
-    public static GroupSource LocationDefault(LocationType locationType) => new(GroupSourceType.LocationDefault, (int)locationType);
+    public static GroupSource LocationDefault(LocationType location_type)
+    {
+        return new(GroupSourceType.LocationDefault, (int)location_type);
+    }
 
-    public static GroupSource DutyTypeDefault(DutyCategory type) => new(GroupSourceType.DutyTypeDefault, (int)type);
+    public static GroupSource DutyTypeDefault(DutyCategory type)
+    {
+        return new(GroupSourceType.DutyTypeDefault, (int)type);
+    }
 
-    public static GroupSource DutyDefault(uint territoryId) => new(GroupSourceType.DutyDefault, (int)territoryId);
+    public static GroupSource DutyDefault(uint territory_id)
+    {
+        return new(GroupSourceType.DutyDefault, (int)territory_id);
+    }
 
-    public static GroupSource FieldOpRaidDefault(uint raidId) => new(GroupSourceType.FieldOpRaidDefault, (int)raidId);
+    public static GroupSource FieldOpRaidDefault(uint raid_id)
+    {
+        return new(GroupSourceType.FieldOpRaidDefault, (int)raid_id);
+    }
 
-    public static GroupSource PvpModeDefault(PvpMode mode) => new(GroupSourceType.PvpModeDefault, (int)mode);
+    public static GroupSource PvpModeDefault(PvpMode mode)
+    {
+        return new(GroupSourceType.PvpModeDefault, (int)mode);
+    }
 
-    public static GroupSource ClearedDuty(uint territoryId) => new(GroupSourceType.ClearedDuty, (int)territoryId);
+    public static GroupSource ClearedDuty(uint territory_id)
+    {
+        return new(GroupSourceType.ClearedDuty, (int)territory_id);
+    }
 
-    public static GroupSource SocialListDefault(int socialListId) => new(GroupSourceType.SocialListDefault, socialListId);
+    public static GroupSource SocialListDefault(int social_list_id)
+    {
+        return new(GroupSourceType.SocialListDefault, social_list_id);
+    }
 
-    public static GroupSource SocialListSync(int socialListId) => new(GroupSourceType.SocialListSync, socialListId);
+    public static GroupSource SocialListSync(int social_list_id)
+    {
+        return new(GroupSourceType.SocialListSync, social_list_id);
+    }
 
     #endregion
 }

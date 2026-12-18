@@ -62,7 +62,7 @@ public class SettingsComponent : IDisposable
         this.TagComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.WhatCountsAsMeetingComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.SocialListComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.WindowComponent.WindowConfigComponent_WindowConfigChanged += () => this.OnWindowConfigChanged?.Invoke();
+        this.WindowComponent.WindowConfigComponentWindowConfigChanged += () => this.OnWindowConfigChanged?.Invoke();
         this.WindowComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.DataComponent.DrawBackupsTab = this.BackupComponent.Draw;
         Plugin.PluginInterface.LanguageChanged += this.OnLanguageChanged;
@@ -151,7 +151,10 @@ public class SettingsComponent : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private void OnLanguageChanged(string languageCode) => this.IsLanguageChanged = true;
+    private void OnLanguageChanged(string language_code)
+    {
+        this.IsLanguageChanged = true;
+    }
 
     private void RefreshSizesAfterLanguageChange()
     {
@@ -174,12 +177,15 @@ public class SettingsComponent : IDisposable
         ]);
     }
 
-    private static ConfigMenuOption MapLegacyOption(ConfigMenuOption option) => option switch
+    private static ConfigMenuOption MapLegacyOption(ConfigMenuOption option)
     {
-        ConfigMenuOption.Icons or ConfigMenuOption.Tags or ConfigMenuOption.Categories => ConfigMenuOption.PlayerIdentifiers,
-        ConfigMenuOption.Backups => ConfigMenuOption.Data,
-        _ => option,
-    };
+        return option switch
+        {
+            ConfigMenuOption.Icons or ConfigMenuOption.Tags or ConfigMenuOption.Categories => ConfigMenuOption.PlayerIdentifiers,
+            ConfigMenuOption.Backups => ConfigMenuOption.Data,
+            _ => option,
+        };
+    }
 
     #endregion
 

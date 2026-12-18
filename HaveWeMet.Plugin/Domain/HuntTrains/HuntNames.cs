@@ -22,7 +22,10 @@ public static class HuntNames
 
     #region Methods
 
-    public static bool IsTrain(string? label) => string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix) || label == Trains;
+    public static bool IsTrain(string? label)
+    {
+        return string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix) || label == Trains;
+    }
 
     public static string SRankOf(IEnumerable<(uint MarkId, HuntRank Rank)> marks)
     {
@@ -30,9 +33,9 @@ public static class HuntNames
         return names.Count == 0 ? SRank : string.Join(MarkJoiner, names);
     }
 
-    public static string TrainOf(IEnumerable<uint> markTerritoryIds)
+    public static string TrainOf(IEnumerable<uint> mark_territory_ids)
     {
-        var expansions = markTerritoryIds.Select(ExpansionOf).Distinct().ToList();
+        var expansions = mark_territory_ids.Select(ExpansionOf).Distinct().ToList();
         if (expansions.Count != 1)
         {
             return expansions.Count == 0 ? Train : ComboTrain;
@@ -42,8 +45,10 @@ public static class HuntNames
         return expansion < Expansions.Length ? string.Format(TrainFormat, Expansions[expansion]) : Train;
     }
 
-    private static int ExpansionOf(uint territoryId) =>
-        (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.ExVersion.RowId ?? 0);
+    private static int ExpansionOf(uint territory_id)
+    {
+        return (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.ExVersion.RowId ?? 0);
+    }
 
     #endregion
 }

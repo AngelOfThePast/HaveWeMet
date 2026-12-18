@@ -25,9 +25,12 @@ public static class PvpTeamStyle
 
     #region Methods
 
-    public static bool HasFlag(PvpMode mode) => mode == PvpMode.Frontline;
+    public static bool HasFlag(PvpMode mode)
+    {
+        return mode == PvpMode.Frontline;
+    }
 
-    public static void Crest(PvpMode mode, int team, float size, string? scoreText = null)
+    public static void Crest(PvpMode mode, int team, float size, string? score_text = null)
     {
         var min = ImGui.GetCursorScreenPos();
         if (PvpTeams.Icon(mode, team) is { } iconId)
@@ -42,13 +45,16 @@ public static class PvpTeamStyle
         ImGui.Dummy(new Vector2(size, size));
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip(HoverText(mode, team, scoreText));
+            ImGui.SetTooltip(HoverText(mode, team, score_text));
         }
     }
 
-    public static float BannerWidth(float height) => height * BannerPixels.X / BannerPixels.Y;
+    public static float BannerWidth(float height)
+    {
+        return height * BannerPixels.X / BannerPixels.Y;
+    }
 
-    public static void Banner(PvpMode mode, int team, float width, string? scoreText = null, float? height = null, Vector4? tint = null)
+    public static void Banner(PvpMode mode, int team, float width, string? score_text = null, float? height = null, Vector4? tint = null)
     {
         var min = ImGui.GetCursorScreenPos();
         var fullSize = BannerSize(width);
@@ -61,7 +67,7 @@ public static class PvpTeamStyle
         ImGui.Dummy(size);
         if (ImGui.IsItemHovered())
         {
-            ImGui.SetTooltip(HoverText(mode, team, scoreText));
+            ImGui.SetTooltip(HoverText(mode, team, score_text));
         }
     }
 
@@ -85,11 +91,17 @@ public static class PvpTeamStyle
         }
     }
 
-    private static Vector2 BannerSize(float width) => new(width, width * BannerPixels.Y / BannerPixels.X);
+    private static Vector2 BannerSize(float width)
+    {
+        return new(width, width * BannerPixels.Y / BannerPixels.X);
+    }
 
-    public static float FlagWidth(float height) => height * FlagAspect();
+    public static float FlagWidth(float height)
+    {
+        return height * FlagAspect();
+    }
 
-    public static void Flag(int team, float height, float layoutHeight, string? scoreText = null)
+    public static void Flag(int team, float height, float layout_height, string? score_text = null)
     {
         var texture = Texture(FrontlineFlagsPath);
         var size = new Vector2(FlagWidth(height), height);
@@ -97,14 +109,17 @@ public static class PvpTeamStyle
         var share = 1f / FrontlineFlagCount;
         var left = (team - FirstTeam) * share;
         ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + size, new Vector2(left, 0f), new Vector2(left + share, 1f));
-        ImGui.Dummy(new Vector2(size.X, layoutHeight));
+        ImGui.Dummy(new Vector2(size.X, layout_height));
         if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
         {
-            ImGui.SetTooltip(HoverText(PvpMode.Frontline, team, scoreText));
+            ImGui.SetTooltip(HoverText(PvpMode.Frontline, team, score_text));
         }
     }
 
-    public static void RowCrest(PvpMode mode, int team) => Crest(mode, team, DefaultTagLabel.RowHeight);
+    public static void RowCrest(PvpMode mode, int team)
+    {
+        Crest(mode, team, DefaultTagLabel.RowHeight);
+    }
 
     public static void CrestAndName(PvpMode mode, int team)
     {
@@ -115,8 +130,10 @@ public static class PvpTeamStyle
         DefaultTagLabel.Text(PvpTeams.Name(mode, team));
     }
 
-    private static TeamArt? ArtFor(PvpMode mode, int team) =>
-        Arts.TryGetValue(mode, out var art) && team >= FirstTeam && team - FirstTeam < art.SpriteOrigins.Length ? art : null;
+    private static TeamArt? ArtFor(PvpMode mode, int team)
+    {
+        return Arts.TryGetValue(mode, out var art) && team >= FirstTeam && team - FirstTeam < art.SpriteOrigins.Length ? art : null;
+    }
 
     private static void DrawSprite(TeamArt art, int team, Vector2 min, float size)
     {
@@ -132,7 +149,7 @@ public static class PvpTeamStyle
         ImGui.GetWindowDrawList().AddImage(texture.Handle, topLeft, topLeft + new Vector2(width, size), origin / texture.Size, (origin + art.SpritePixels) / texture.Size);
     }
 
-    private static void DrawBannerArt(TeamArt art, int team, Vector2 min, Vector2 size, float shownShare = 1f, Vector4? tint = null)
+    private static void DrawBannerArt(TeamArt art, int team, Vector2 min, Vector2 size, float shown_share = 1f, Vector4? tint = null)
     {
         var texture = Texture(art.Path);
         if (texture.Size.X <= 0f || texture.Size.Y <= 0f)
@@ -140,13 +157,16 @@ public static class PvpTeamStyle
             return;
         }
 
-        var shownPixels = new Vector2(BannerPixels.X, BannerPixels.Y * shownShare);
+        var shownPixels = new Vector2(BannerPixels.X, BannerPixels.Y * shown_share);
         var origin = art.BannerOrigins[team - FirstTeam] + new Vector2(0f, (BannerPixels.Y - shownPixels.Y) / 2f);
         var shifted = min + new Vector2(art.BannerShifts[team - FirstTeam] * ImGuiHelpers.GlobalScale, 0f);
         ImGui.GetWindowDrawList().AddImage(texture.Handle, shifted, shifted + size, origin / texture.Size, (origin + shownPixels) / texture.Size, ImGui.GetColorU32(tint ?? Vector4.One));
     }
 
-    private static IDalamudTextureWrap Texture(string path) => Plugin.TextureProvider.GetFromGame(path).GetWrapOrEmpty();
+    private static IDalamudTextureWrap Texture(string path)
+    {
+        return Plugin.TextureProvider.GetFromGame(path).GetWrapOrEmpty();
+    }
 
     private static float FlagAspect()
     {
@@ -154,8 +174,10 @@ public static class PvpTeamStyle
         return size.Y <= 0 ? 1f : size.X / FrontlineFlagCount / size.Y;
     }
 
-    private static string HoverText(PvpMode mode, int team, string? scoreText) =>
-        scoreText is { } score ? $"{PvpTeams.Name(mode, team)}: {score}" : PvpTeams.Name(mode, team);
+    private static string HoverText(PvpMode mode, int team, string? score_text)
+    {
+        return score_text is { } score ? $"{PvpTeams.Name(mode, team)}: {score}" : PvpTeams.Name(mode, team);
+    }
 
     #endregion
 

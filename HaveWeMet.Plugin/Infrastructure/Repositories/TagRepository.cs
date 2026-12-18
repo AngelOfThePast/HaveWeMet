@@ -49,8 +49,10 @@ public class TagRepository : BaseRepository
         this.Connection.Execute(sql, new { type = (int)TagType.Duty });
     }
 
-    public List<uint> GetEncounterTerritoryIds() =>
-        this.Connection.Query<uint>("SELECT DISTINCT territory_type_id FROM encounters").ToList();
+    public List<uint> GetEncounterTerritoryIds()
+    {
+        return this.Connection.Query<uint>("SELECT DISTINCT territory_type_id FROM encounters").ToList();
+    }
 
     public IEnumerable<Tag>? GetAllTags()
     {

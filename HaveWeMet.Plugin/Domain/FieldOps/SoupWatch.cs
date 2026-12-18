@@ -30,12 +30,12 @@ public class SoupWatch
 
     #region Methods
 
-    public void Start(Encounter encounter, bool wasResumed)
+    public void Start(Encounter encounter, bool was_resumed)
     {
         this.EncounterId = encounter.Id;
         this.SawRaidenAlive = false;
         this.SawVirtueAlive = false;
-        this.IsRaidenDead = wasResumed;
+        this.IsRaidenDead = was_resumed;
         this.IsVirtueDead = false;
         this.JoinWithSupportGroup(encounter);
     }
@@ -50,9 +50,9 @@ public class SoupWatch
         this.IsVirtueDead |= this.SawVirtueAlive && virtue is { CurrentHp: 0 };
     }
 
-    public void MarkLateArrivals(IEnumerable<Player> newPlayers)
+    public void MarkLateArrivals(IEnumerable<Player> new_players)
     {
-        foreach (var player in newPlayers.Where(player => this.IsBetweenRaidenAndVirtueDeaths || this.SupportPlayerIds.Contains(player.Id)))
+        foreach (var player in new_players.Where(player => this.IsBetweenRaidenAndVirtueDeaths || this.SupportPlayerIds.Contains(player.Id)))
         {
             PlayerEncounterService.MarkSoup(this.EncounterId, player.Id);
         }
@@ -68,11 +68,16 @@ public class SoupWatch
         }
     }
 
-    private static bool IsRecentSupportFate(EncounterEvent encounterEvent) =>
-        encounterEvent is { Type: EncounterEventType.NotoriousMonster, GameId: SupportFateId }
-        && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounterEvent.Ended <= SupportEntryWindowMilliseconds;
+    private static bool IsRecentSupportFate(EncounterEvent encounter_event)
+    {
+        return encounter_event is { Type: EncounterEventType.NotoriousMonster, GameId: SupportFateId }
+        && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter_event.Ended <= SupportEntryWindowMilliseconds;
+    }
 
-    private static bool IsAlive(IBattleNpc? npc) => npc is { CurrentHp: > 0 };
+    private static bool IsAlive(IBattleNpc? npc)
+    {
+        return npc is { CurrentHp: > 0 };
+    }
 
     #endregion
 }

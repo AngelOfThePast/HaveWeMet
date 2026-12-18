@@ -59,23 +59,23 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
         this.IsPendingSizeUpdate = true;
     }
 
-    public void ShowPanel(PanelType panelType)
+    public void ShowPanel(PanelType panel_type)
     {
-        this.Config.PanelType = panelType;
+        this.Config.PanelType = panel_type;
         this.OnOpenPanelView?.Invoke();
         this.IsOpen = true;
         this.IsPendingSizeUpdate = true;
     }
 
-    public void TogglePanel(PanelType panelType)
+    public void TogglePanel(PanelType panel_type)
     {
-        if (this.Config.PanelType == panelType)
+        if (this.Config.PanelType == panel_type)
         {
             this.HidePanel();
         }
         else
         {
-            this.ShowPanel(panelType);
+            this.ShowPanel(panel_type);
         }
     }
 

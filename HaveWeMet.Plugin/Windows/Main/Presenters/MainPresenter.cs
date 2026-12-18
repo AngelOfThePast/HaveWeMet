@@ -81,7 +81,10 @@ public class MainPresenter : IMainPresenter
 
     #region Methods
 
-    public PlayerView? GetSelectedPlayer() => this.SelectedPlayer;
+    public PlayerView? GetSelectedPlayer()
+    {
+        return this.SelectedPlayer;
+    }
 
     public void ClosePlayer()
     {
@@ -93,7 +96,10 @@ public class MainPresenter : IMainPresenter
         this.Config.PanelType = PanelType.None;
     }
 
-    public bool IsPlayerLoading() => this.IsPlayerStillLoading;
+    public bool IsPlayerLoading()
+    {
+        return this.IsPlayerStillLoading;
+    }
 
     public int GetPlayersCount()
     {
@@ -187,7 +193,7 @@ public class MainPresenter : IMainPresenter
         };
     }
 
-    public List<Player> GetPlayers(int displayStart, int displayEnd)
+    public List<Player> GetPlayers(int display_start, int display_end)
     {
         if (!PlayerSearchService.IsValidSearch(this.Config.SearchInput))
         {
@@ -205,11 +211,11 @@ public class MainPresenter : IMainPresenter
             this.PlayerCacheLastUpdated = currentTime;
         }
 
-        var playersCount = displayEnd - displayStart;
+        var playersCount = display_end - display_start;
         var players = new List<Player>(playersCount);
 
-        var startChunkIndex = displayStart / CacheChunkSize;
-        var endChunkIndex = (displayEnd - 1) / CacheChunkSize;
+        var startChunkIndex = display_start / CacheChunkSize;
+        var endChunkIndex = (display_end - 1) / CacheChunkSize;
 
         for (var chunkIndex = startChunkIndex; chunkIndex <= endChunkIndex; chunkIndex++)
         {
@@ -221,8 +227,8 @@ public class MainPresenter : IMainPresenter
                 this.PlayerCache[chunkIndex] = cachedChunk;
             }
 
-            var relativeStart = Math.Max(displayStart - chunkIndex * CacheChunkSize, 0);
-            var relativeEnd = Math.Min(displayEnd - chunkIndex * CacheChunkSize, cachedChunk.Count);
+            var relativeStart = Math.Max(display_start - chunkIndex * CacheChunkSize, 0);
+            var relativeEnd = Math.Min(display_end - chunkIndex * CacheChunkSize, cachedChunk.Count);
 
             for (var i = relativeStart; i < relativeEnd; i++)
             {
@@ -258,10 +264,10 @@ public class MainPresenter : IMainPresenter
         }
     }
 
-    public void OpenPlayerInList(Player player, PlayerListFilter listFilter)
+    public void OpenPlayerInList(Player player, PlayerListFilter list_filter)
     {
         this.SelectPlayer(player);
-        this.ShowPlayerListFilter(listFilter);
+        this.ShowPlayerListFilter(list_filter);
         this.ScrollTargetPlayerId = player.Id;
         this.ShowPanel(PanelType.Player);
     }
@@ -291,19 +297,19 @@ public class MainPresenter : IMainPresenter
         this.IsPlayerFromEncounter = true;
     }
 
-    public void OpenEncounter(int encounterId)
+    public void OpenEncounter(int encounter_id)
     {
         this.IsEncounterFromPlayer = false;
         this.IsEncounterFromSession = false;
         this.IsPlayerFromEncounter = false;
-        this.ShowEncounter(encounterId);
+        this.ShowEncounter(encounter_id);
     }
 
-    public void OpenEncounterFromPlayer(int encounterId)
+    public void OpenEncounterFromPlayer(int encounter_id)
     {
         var hasPlayer = this.SelectedPlayer != null;
         this.RememberPlayerList();
-        this.ShowEncounter(encounterId);
+        this.ShowEncounter(encounter_id);
         this.IsEncounterFromPlayer = hasPlayer;
         this.IsEncounterFromSession = false;
     }
@@ -326,10 +332,10 @@ public class MainPresenter : IMainPresenter
         this.PlayerComponent.EncounterPage.OpenFarm(farm);
     }
 
-    public void ShowEncounterInPlace(int encounterId)
+    public void ShowEncounterInPlace(int encounter_id)
     {
-        this.SelectedEncounterId = encounterId;
-        this.PlayerComponent.EncounterPage.Open(encounterId);
+        this.SelectedEncounterId = encounter_id;
+        this.PlayerComponent.EncounterPage.Open(encounter_id);
     }
 
     public void OpenSession(long started)
@@ -352,9 +358,9 @@ public class MainPresenter : IMainPresenter
         this.HidePanel();
     }
 
-    public void OpenEncounterFromSession(int encounterId)
+    public void OpenEncounterFromSession(int encounter_id)
     {
-        this.ShowEncounter(encounterId);
+        this.ShowEncounter(encounter_id);
         this.IsEncounterFromPlayer = false;
         this.IsPlayerFromEncounter = false;
         this.IsEncounterFromSession = true;
@@ -368,16 +374,16 @@ public class MainPresenter : IMainPresenter
         }
     }
 
-    public void OpenEvent(EncounterEvent encounterEvent)
+    public void OpenEvent(EncounterEvent encounter_event)
     {
-        this.OpenEncounter(encounterEvent.EncounterId);
-        this.PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
+        this.OpenEncounter(encounter_event.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenEvent(encounter_event);
     }
 
-    public void OpenEventFromPlayer(EncounterEvent encounterEvent)
+    public void OpenEventFromPlayer(EncounterEvent encounter_event)
     {
-        this.OpenEncounterFromPlayer(encounterEvent.EncounterId);
-        this.PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
+        this.OpenEncounterFromPlayer(encounter_event.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenEvent(encounter_event);
     }
 
     public void CloseEncounter()
@@ -412,20 +418,29 @@ public class MainPresenter : IMainPresenter
         this.IsPlayerFromEncounter = hasPlayer;
     }
 
-    private void ShowEncounter(int encounterId)
+    private void ShowEncounter(int encounter_id)
     {
-        this.LastEncounterMode = ListModeForEncounter(encounterId);
+        this.LastEncounterMode = ListModeForEncounter(encounter_id);
         this.SetListMode(this.LastEncounterMode);
-        this.SelectedEncounterId = encounterId;
-        this.PlayerComponent.EncounterPage.Open(encounterId);
+        this.SelectedEncounterId = encounter_id;
+        this.PlayerComponent.EncounterPage.Open(encounter_id);
         this.ShowPanel(PanelType.Encounter);
     }
 
-    public void TogglePanel(PanelType panelType) => this.CurrentPanelView().TogglePanel(panelType);
+    public void TogglePanel(PanelType panel_type)
+    {
+        this.CurrentPanelView().TogglePanel(panel_type);
+    }
 
-    public void HidePanel() => this.CurrentPanelView().HidePanel();
+    public void HidePanel()
+    {
+        this.CurrentPanelView().HidePanel();
+    }
 
-    public void ShowPanel(PanelType panelType) => this.CurrentPanelView().ShowPanel(panelType);
+    public void ShowPanel(PanelType panel_type)
+    {
+        this.CurrentPanelView().ShowPanel(panel_type);
+    }
 
     /// <summary>
     /// Clears the cache and triggers a rebuild.
@@ -488,16 +503,21 @@ public class MainPresenter : IMainPresenter
         return ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player && ListModeFor(player.IsYourCharacter) == mode;
     }
 
-    private OpenItem? CurrentOpenItem() => this.Config.PanelType switch
+    private OpenItem? CurrentOpenItem()
     {
-        PanelType.Player when this.SelectedPlayerId != 0 => ItemOn(this.PlayerComponent.PlayerTabs, playerId: this.SelectedPlayerId),
-        PanelType.Encounter when this.SelectedEncounterId != 0 => ItemOn(this.PlayerComponent.EncounterPage.Tabs, encounterId: this.SelectedEncounterId, openEvent: this.PlayerComponent.EncounterPage.CurrentEvent, isFarm: this.IsFarmOpen),
-        PanelType.Session when this.SelectedSessionStarted != 0 => ItemOn(this.PlayerComponent.SessionPage.Tabs, sessionStarted: this.SelectedSessionStarted),
-        _ => null,
-    };
+        return this.Config.PanelType switch
+        {
+            PanelType.Player when this.SelectedPlayerId != 0 => ItemOn(this.PlayerComponent.PlayerTabs, player_id: this.SelectedPlayerId),
+            PanelType.Encounter when this.SelectedEncounterId != 0 => ItemOn(this.PlayerComponent.EncounterPage.Tabs, encounter_id: this.SelectedEncounterId, open_event: this.PlayerComponent.EncounterPage.CurrentEvent, is_farm: this.IsFarmOpen),
+            PanelType.Session when this.SelectedSessionStarted != 0 => ItemOn(this.PlayerComponent.SessionPage.Tabs, session_started: this.SelectedSessionStarted),
+            _ => null,
+        };
+    }
 
-    private static OpenItem ItemOn(PillTabs tabs, int playerId = 0, int encounterId = 0, EncounterEvent? openEvent = null, long sessionStarted = 0, bool isFarm = false) =>
-        new(playerId, encounterId, openEvent, sessionStarted, tabs, tabs.CurrentIndex, isFarm);
+    private static OpenItem ItemOn(PillTabs tabs, int player_id = 0, int encounter_id = 0, EncounterEvent? open_event = null, long session_started = 0, bool is_farm = false)
+    {
+        return new(player_id, encounter_id, open_event, session_started, tabs, tabs.CurrentIndex, is_farm);
+    }
 
     public void RestoreOpenItem(MainListMode mode)
     {
@@ -536,7 +556,10 @@ public class MainPresenter : IMainPresenter
         item.Tabs.Select(item.TabIndex);
     }
 
-    private void RememberPlayerList() => this.ListLeftByPlayer = new PlayerListState(this.Config.PlayerListFilter, this.Config.SearchInput);
+    private void RememberPlayerList()
+    {
+        this.ListLeftByPlayer = new PlayerListState(this.Config.PlayerListFilter, this.Config.SearchInput);
+    }
 
     public void SelectPlayer(Player player)
     {
@@ -551,15 +574,19 @@ public class MainPresenter : IMainPresenter
         Task.Run(() => this.LoadPlayer(player));
     }
 
-    private static MainListMode ListModeForEncounter(int encounterId) =>
-        PlayerEncounterService.GetEncounter(encounterId) is { } encounter && (encounter.IsZoneVisit || encounter.IsHuntTrain || encounter.IsFateFarm || encounter.IsInteraction)
+    private static MainListMode ListModeForEncounter(int encounter_id)
+    {
+        return PlayerEncounterService.GetEncounter(encounter_id) is { } encounter && (encounter.IsZoneVisit || encounter.IsHuntTrain || encounter.IsFateFarm || encounter.IsInteraction)
             ? MainListMode.Overworld
             : MainListMode.Encounters;
+    }
 
-    private static MainListMode ListModeFor(bool isYourCharacter) =>
-        isYourCharacter ? MainListMode.Characters : MainListMode.Players;
+    private static MainListMode ListModeFor(bool is_your_character)
+    {
+        return is_your_character ? MainListMode.Characters : MainListMode.Players;
+    }
 
-    private bool SetListMode(MainListMode mode, PlayerListState? playerList = null)
+    private bool SetListMode(MainListMode mode, PlayerListState? player_list = null)
     {
         if (this.Config.MainListMode == mode)
         {
@@ -570,7 +597,7 @@ public class MainPresenter : IMainPresenter
         this.Config.MainListMode = mode;
         if (mode == MainListMode.Players)
         {
-            this.ShowPlayerList(playerList ?? EveryPlayer);
+            this.ShowPlayerList(player_list ?? EveryPlayer);
         }
         else
         {
@@ -580,12 +607,15 @@ public class MainPresenter : IMainPresenter
         return true;
     }
 
-    private void ShowPlayerListFilter(PlayerListFilter listFilter) => this.ShowPlayerList(new PlayerListState(listFilter, string.Empty));
-
-    private void ShowPlayerList(PlayerListState playerList)
+    private void ShowPlayerListFilter(PlayerListFilter list_filter)
     {
-        this.Config.PlayerListFilter = playerList.Filter;
-        this.Config.SearchInput = playerList.SearchInput;
+        this.ShowPlayerList(new PlayerListState(list_filter, string.Empty));
+    }
+
+    private void ShowPlayerList(PlayerListState player_list)
+    {
+        this.Config.PlayerListFilter = player_list.Filter;
+        this.Config.SearchInput = player_list.SearchInput;
         ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
         ServiceContext.PlayerCacheService.Resort();
         this.SaveConfigAndClearCache();
@@ -597,9 +627,9 @@ public class MainPresenter : IMainPresenter
         this.ClearCache();
     }
 
-    public void OpenConfig(ConfigMenuOption configMenuOption)
+    public void OpenConfig(ConfigMenuOption config_menu_option)
     {
-        this.Settings.Select(configMenuOption);
+        this.Settings.Select(config_menu_option);
         this.ShowPanel(PanelType.Settings);
     }
 
@@ -627,22 +657,22 @@ public class MainPresenter : IMainPresenter
         this.LoadPlayer(player);
     }
 
-    public void RefreshSelectedPlayer(int playerId)
+    public void RefreshSelectedPlayer(int player_id)
     {
-        if (this.SelectedPlayerId == playerId && ServiceContext.PlayerDataService.GetPlayer(playerId) is { } player)
+        if (this.SelectedPlayerId == player_id && ServiceContext.PlayerDataService.GetPlayer(player_id) is { } player)
         {
             Task.Run(() => this.LoadPlayer(player));
         }
     }
 
-    private static void InvalidateCacheIfStale(IDictionary cache, ref long lastUpdated, ref bool isStale)
+    private static void InvalidateCacheIfStale(IDictionary cache, ref long last_updated, ref bool is_stale)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (isStale && currentTime - lastUpdated > CacheTtl)
+        if (is_stale && currentTime - last_updated > CacheTtl)
         {
             cache.Clear();
-            lastUpdated = currentTime;
-            isStale = false;
+            last_updated = currentTime;
+            is_stale = false;
         }
     }
 
@@ -655,7 +685,10 @@ public class MainPresenter : IMainPresenter
         }
     }
 
-    private IViewWithPanel CurrentPanelView() => this.Config.IsWindowCombined ? this.Combined : this.PlayerList;
+    private IViewWithPanel CurrentPanelView()
+    {
+        return this.Config.IsWindowCombined ? this.Combined : this.PlayerList;
+    }
 
     private void LoadPlayer(Player player)
     {

@@ -19,29 +19,29 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
 
     #region Methods
 
-    public int UpdatePlayerId(int oldestPlayerId, int newPlayerId)
+    public int UpdatePlayerId(int oldest_player_id, int new_player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.UpdatePlayerId(): {oldestPlayerId}, {newPlayerId}.");
+        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.UpdatePlayerId(): {oldest_player_id}, {new_player_id}.");
         try
         {
             const string updateSql = "UPDATE player_customize_histories SET player_id = @newPlayerId WHERE player_id = @oldestPlayerId";
 
-            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId, oldestPlayerId });
+            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, oldestPlayerId = oldest_player_id });
             return numberOfUpdatedRecords;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to update playerIds from {oldestPlayerId} to {newPlayerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to update playerIds from {oldest_player_id} to {new_player_id}.");
             return 0;
         }
     }
 
-    public bool CreatePlayerCustomizeHistory(PlayerCustomizeHistory playerCustomizeHistory)
+    public bool CreatePlayerCustomizeHistory(PlayerCustomizeHistory player_customize_history)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistory(): {playerCustomizeHistory}.");
+        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistory(): {player_customize_history}.");
         try
         {
-            var historyDto = this.Mapper.Map<PlayerCustomizeHistoryDTO>(playerCustomizeHistory);
+            var historyDto = this.Mapper.Map<PlayerCustomizeHistoryDTO>(player_customize_history);
             SetCreateTimestamp(historyDto);
             const string sql = @"
                     INSERT INTO player_customize_histories (is_migrated, player_id, customize, created, updated)
@@ -51,28 +51,28 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to create player customize history.", playerCustomizeHistory);
+            Plugin.PluginLog.Error(ex, "Failed to create player customize history.", player_customize_history);
             return false;
         }
     }
 
-    public void DeleteCustomizeHistory(int playerId)
+    public void DeleteCustomizeHistory(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.DeleteCustomizeHistory(): {playerId}.");
+        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.DeleteCustomizeHistory(): {player_id}.");
         try
         {
             const string sql = "DELETE FROM player_customize_histories WHERE player_id = @player_id";
-            this.Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = player_id });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete customize history for player id {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete customize history for player id {player_id}.");
         }
     }
 
-    public bool CreatePlayerCustomizeHistories(List<PlayerCustomizeHistory> playerCustomizeHistories)
+    public bool CreatePlayerCustomizeHistories(List<PlayerCustomizeHistory> player_customize_histories)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistories(): {playerCustomizeHistories}.");
+        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistories(): {player_customize_histories}.");
         using var transaction = this.Connection.BeginTransaction();
         try
         {
@@ -80,7 +80,7 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
                 INSERT INTO player_customize_histories (player_id, customize, is_migrated, created, updated)
                 VALUES (@player_id, @customize, @is_migrated, @created, @updated)";
 
-            var playerCustomizeHistoryDTOs = playerCustomizeHistories.Select(history => new PlayerCustomizeHistoryDTO
+            var playerCustomizeHistoryDTOs = player_customize_histories.Select(history => new PlayerCustomizeHistoryDTO
             {
                 player_id = history.PlayerId,
                 customize = history.Customize,
@@ -101,18 +101,18 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         }
     }
 
-    public List<PlayerCustomizeHistory> GetPlayerCustomizeHistories(int playerId)
+    public List<PlayerCustomizeHistory> GetPlayerCustomizeHistories(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.GetPlayerCustomizeHistories(): {playerId}.");
+        Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.GetPlayerCustomizeHistories(): {player_id}.");
         try
         {
             const string sql = "SELECT * FROM player_customize_histories WHERE player_id = @player_id";
-            var playerCustomizeHistories = this.Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = playerId });
+            var playerCustomizeHistories = this.Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = player_id });
             return playerCustomizeHistories.Select(history => this.Mapper.Map<PlayerCustomizeHistory>(history)).ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get player customize histories for player id {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get player customize histories for player id {player_id}.");
             return new List<PlayerCustomizeHistory>();
         }
     }

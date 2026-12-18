@@ -15,11 +15,11 @@ public static class LegacyDataImporter
 
     #region Methods
 
-    public static void ImportIfNeeded(IDalamudPluginInterface pluginInterface)
+    public static void ImportIfNeeded(IDalamudPluginInterface plugin_interface)
     {
         try
         {
-            var currentDirectory = pluginInterface.GetPluginConfigDirectory();
+            var currentDirectory = plugin_interface.GetPluginConfigDirectory();
             var currentDatabase = Path.Combine(currentDirectory, DatabaseFileName);
             if (File.Exists(currentDatabase))
             {

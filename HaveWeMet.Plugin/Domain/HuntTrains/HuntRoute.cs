@@ -45,17 +45,23 @@ public static class HuntRoute
         return Stops(marks, arrivals).Select(stop => stop.TerritoryId).Distinct().Where(shown.Contains).ToList();
     }
 
-    private static List<Stop> Stops(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals) =>
-        marks.Select(mark => new Stop(mark.TerritoryId, new Vector2(mark.X, mark.Z), mark.Started, StopKind.Mark))
+    private static List<Stop> Stops(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals)
+    {
+        return marks.Select(mark => new Stop(mark.TerritoryId, new Vector2(mark.X, mark.Z), mark.Started, StopKind.Mark))
             .Concat(arrivals.Select(arrival => new Stop(arrival.TerritoryId, new Vector2(arrival.X, arrival.Z), arrival.Landed, arrival.ByGate ? StopKind.Gate : StopKind.Teleport, EntranceOf(arrival))))
             .OrderBy(stop => stop.At)
             .ToList();
+    }
 
-    private static Vector2? EntranceOf(HuntTeleport arrival) =>
-        arrival is { ByGate: true, FromX: { } x, FromZ: { } z } ? new Vector2(x, z) : null;
+    private static Vector2? EntranceOf(HuntTeleport arrival)
+    {
+        return arrival is { ByGate: true, FromX: { } x, FromZ: { } z } ? new Vector2(x, z) : null;
+    }
 
-    private static Vector2? WayOut(Stop from) =>
-        from.Kind == StopKind.Teleport ? Aetherytes.WayOut(from.TerritoryId, from.Position) : null;
+    private static Vector2? WayOut(Stop from)
+    {
+        return from.Kind == StopKind.Teleport ? Aetherytes.WayOut(from.TerritoryId, from.Position) : null;
+    }
 
     private static RouteLeg? LegBetween(Stop from, Stop to)
     {

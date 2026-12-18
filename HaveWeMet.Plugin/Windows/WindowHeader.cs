@@ -40,17 +40,17 @@ public static class WindowHeader
 
     #region Methods
 
-    public static HeaderAction Draw(string title, bool isMinimized, out float rowBottom)
+    public static HeaderAction Draw(string title, bool is_minimized, out float row_bottom)
     {
         var rowTop = ImGui.GetCursorPosY();
         var rowHeight = Math.Max(MeasuredTitleHeight, MeasuredButtonHeight);
 
         DrawTitle(title, rowTop, rowHeight);
-        var action = DrawButtons(isMinimized, rowTop, rowHeight);
-        rowBottom = ImGui.GetCursorPosY();
-        MeasuredRowBottom = rowBottom;
+        var action = DrawButtons(is_minimized, rowTop, rowHeight);
+        row_bottom = ImGui.GetCursorPosY();
+        MeasuredRowBottom = row_bottom;
 
-        if (!isMinimized)
+        if (!is_minimized)
         {
             DrawSeparator();
         }
@@ -58,7 +58,7 @@ public static class WindowHeader
         return action;
     }
 
-    private static void DrawTitle(string title, float rowTop, float rowHeight)
+    private static void DrawTitle(string title, float row_top, float row_height)
     {
         var scale = ImGuiHelpers.GlobalScale;
         var margin = IconMargin * scale;
@@ -66,7 +66,7 @@ public static class WindowHeader
         DrawIcon(margin, iconSize);
 
         var titleX = margin + iconSize + (TitleSpacing * scale);
-        ImGui.SetCursorPos(new Vector2(titleX, rowTop + ((rowHeight - MeasuredTitleHeight) / 2f)));
+        ImGui.SetCursorPos(new Vector2(titleX, row_top + ((row_height - MeasuredTitleHeight) / 2f)));
         Gw.Text(title, TextRole.LargeTitle);
         MeasuredTitleHeight = ImGui.GetItemRectSize().Y;
     }
@@ -85,18 +85,18 @@ public static class WindowHeader
         drawList.PopClipRect();
     }
 
-    private static HeaderAction DrawButtons(bool isMinimized, float rowTop, float rowHeight)
+    private static HeaderAction DrawButtons(bool is_minimized, float row_top, float row_height)
     {
         var scale = ImGuiHelpers.GlobalScale;
         var buttonWidth = MeasuredButtonWidth > 0f ? MeasuredButtonWidth : DefaultButtonWidth * scale;
-        var buttonY = rowTop + ((rowHeight - MeasuredButtonHeight) / 2f);
+        var buttonY = row_top + ((row_height - MeasuredButtonHeight) / 2f);
         var closeX = ImGui.GetContentRegionMax().X - buttonWidth;
         var minimizeX = closeX - (ButtonGap * scale) - buttonWidth;
         var action = HeaderAction.None;
 
         ImGui.SetCursorPos(new Vector2(minimizeX, buttonY));
-        var chevron = isMinimized ? FontAwesomeIcon.ChevronDown : FontAwesomeIcon.ChevronUp;
-        var tooltip = isMinimized ? ExpandTooltip : MinimizeTooltip;
+        var chevron = is_minimized ? FontAwesomeIcon.ChevronDown : FontAwesomeIcon.ChevronUp;
+        var tooltip = is_minimized ? ExpandTooltip : MinimizeTooltip;
         if (GlassControls.IconButton(chevron, ButtonStyle.Default, ButtonSize.Regular, tooltip))
         {
             action = HeaderAction.ToggleMinimize;

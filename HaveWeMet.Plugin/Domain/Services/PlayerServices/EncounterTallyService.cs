@@ -31,27 +31,35 @@ public static class EncounterTallyService
         }
     }
 
-    public static void Record(Player player, uint jobId, uint territoryId, long seenAt) =>
-        Add(player.EncounterTallies, jobId, territoryId, 1, seenAt);
-
-    public static void RecordHunt(Player player, uint jobId, long seenAt) =>
-        AddOverworldEvent(player.EncounterTallies, DefaultTagCatalog.HuntDutyTypeId, jobId, 1, seenAt);
-
-    public static void RecordFate(Player player, uint jobId, long seenAt) =>
-        AddOverworldEvent(player.EncounterTallies, DefaultTagCatalog.FateDutyTypeId, jobId, 1, seenAt);
-
-    private static void AddOverworldEvent(EncounterTallies tallies, uint dutyTypeId, uint jobId, int count, long lastSeen)
+    public static void Record(Player player, uint job_id, uint territory_id, long seen_at)
     {
-        EncounterTallies.Add(tallies.DutyTypes, dutyTypeId, count, lastSeen);
-        AddJobTo(tallies.FieldOpJobs, jobId, count, lastSeen);
+        Add(player.EncounterTallies, job_id, territory_id, 1, seen_at);
     }
 
-    public static void RecordEventJob(Player player, uint jobId, long seenAt) =>
-        AddJobTo(player.EncounterTallies.Jobs, jobId, 1, seenAt);
-
-    private static void AddJobLists(EncounterTallies tallies, IEnumerable<(List<uint> JobIds, long Started)> jobLists)
+    public static void RecordHunt(Player player, uint job_id, long seen_at)
     {
-        foreach (var (jobIds, started) in jobLists)
+        AddOverworldEvent(player.EncounterTallies, DefaultTagCatalog.HuntDutyTypeId, job_id, 1, seen_at);
+    }
+
+    public static void RecordFate(Player player, uint job_id, long seen_at)
+    {
+        AddOverworldEvent(player.EncounterTallies, DefaultTagCatalog.FateDutyTypeId, job_id, 1, seen_at);
+    }
+
+    private static void AddOverworldEvent(EncounterTallies tallies, uint duty_type_id, uint job_id, int count, long last_seen)
+    {
+        EncounterTallies.Add(tallies.DutyTypes, duty_type_id, count, last_seen);
+        AddJobTo(tallies.FieldOpJobs, job_id, count, last_seen);
+    }
+
+    public static void RecordEventJob(Player player, uint job_id, long seen_at)
+    {
+        AddJobTo(player.EncounterTallies.Jobs, job_id, 1, seen_at);
+    }
+
+    private static void AddJobLists(EncounterTallies tallies, IEnumerable<(List<uint> JobIds, long Started)> job_lists)
+    {
+        foreach (var (jobIds, started) in job_lists)
         {
             foreach (var jobId in jobIds)
             {
@@ -95,41 +103,41 @@ public static class EncounterTallyService
         }
     }
 
-    private static void Add(EncounterTallies tallies, uint jobId, uint territoryId, int count, long lastSeen)
+    private static void Add(EncounterTallies tallies, uint job_id, uint territory_id, int count, long last_seen)
     {
-        AddJob(tallies, jobId, territoryId, count, lastSeen);
-        AddDutyType(tallies, territoryId, count, lastSeen);
+        AddJob(tallies, job_id, territory_id, count, last_seen);
+        AddDutyType(tallies, territory_id, count, last_seen);
     }
 
-    private static void AddJob(EncounterTallies tallies, uint jobId, uint territoryId, int count, long lastSeen)
+    private static void AddJob(EncounterTallies tallies, uint job_id, uint territory_id, int count, long last_seen)
     {
-        if (DutyCategories.IsFieldOpVisit(territoryId))
+        if (DutyCategories.IsFieldOpVisit(territory_id))
         {
-            AddJobTo(tallies.FieldOpJobs, jobId, count, lastSeen);
+            AddJobTo(tallies.FieldOpJobs, job_id, count, last_seen);
         }
-        else if (Sheets.Locations.GetValueOrDefault(territoryId)?.LocationType == LocationType.Overworld)
+        else if (Sheets.Locations.GetValueOrDefault(territory_id)?.LocationType == LocationType.Overworld)
         {
-            AddJobTo(tallies.PasserbyJobs, jobId, count, lastSeen);
+            AddJobTo(tallies.PasserbyJobs, job_id, count, last_seen);
         }
         else
         {
-            AddJobTo(tallies.Jobs, jobId, count, lastSeen);
+            AddJobTo(tallies.Jobs, job_id, count, last_seen);
         }
     }
 
-    private static void AddJobTo(Dictionary<uint, SeenTally> jobs, uint jobId, int count, long lastSeen)
+    private static void AddJobTo(Dictionary<uint, SeenTally> jobs, uint job_id, int count, long last_seen)
     {
-        if (jobId != 0)
+        if (job_id != 0)
         {
-            EncounterTallies.Add(jobs, JobRoleData.ResolveJob(jobId), count, lastSeen);
+            EncounterTallies.Add(jobs, JobRoleData.ResolveJob(job_id), count, last_seen);
         }
     }
 
-    private static void AddDutyType(EncounterTallies tallies, uint territoryId, int count, long lastSeen)
+    private static void AddDutyType(EncounterTallies tallies, uint territory_id, int count, long last_seen)
     {
-        if (DefaultTagCatalog.DutyTypeId(territoryId) is { } dutyTypeId)
+        if (DefaultTagCatalog.DutyTypeId(territory_id) is { } dutyTypeId)
         {
-            EncounterTallies.Add(tallies.DutyTypes, dutyTypeId, count, lastSeen);
+            EncounterTallies.Add(tallies.DutyTypes, dutyTypeId, count, last_seen);
         }
     }
 

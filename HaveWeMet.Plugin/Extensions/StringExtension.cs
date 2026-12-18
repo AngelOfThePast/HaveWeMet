@@ -12,14 +12,14 @@ public static class StringExtension
     /// <param name="value">string to truncate.</param>
     /// <param name="lengthLimit">maximum length of the string.</param>
     /// <returns>truncated string.</returns>
-    public static string TruncateWithEllipsis(this string value, int lengthLimit)
+    public static string TruncateWithEllipsis(this string value, int length_limit)
     {
         if (string.IsNullOrEmpty(value))
         {
             return string.Empty;
         }
 
-        return value.Length > lengthLimit ? new StringBuilder(value, 0, lengthLimit, lengthLimit + 3).Append("...").ToString() : value;
+        return value.Length > length_limit ? new StringBuilder(value, 0, length_limit, length_limit + 3).Append("...").ToString() : value;
     }
 
     /// <summary>

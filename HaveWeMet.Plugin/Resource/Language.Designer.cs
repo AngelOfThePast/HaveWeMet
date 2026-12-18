@@ -24,8 +24,8 @@ namespace HaveWeMet {
     internal class Language {
         #region Fields
 
-        private static global::System.Resources.ResourceManager resourceMan;
-        private static global::System.Globalization.CultureInfo resourceCulture;
+        private static global::System.Resources.ResourceManager ResourceMan;
+        private static global::System.Globalization.CultureInfo ResourceCulture;
 
         #endregion
 
@@ -37,11 +37,11 @@ namespace HaveWeMet {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
         internal static global::System.Resources.ResourceManager ResourceManager {
             get {
-                if (object.ReferenceEquals(resourceMan, null)) {
+                if (object.ReferenceEquals(ResourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("HaveWeMet.Resource.Language", typeof(Language).Assembly);
-                    resourceMan = temp;
+                    ResourceMan = temp;
                 }
-                return resourceMan;
+                return ResourceMan;
             }
         }
 
@@ -52,10 +52,10 @@ namespace HaveWeMet {
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
         internal static global::System.Globalization.CultureInfo Culture {
             get {
-                return resourceCulture;
+                return ResourceCulture;
             }
             set {
-                resourceCulture = value;
+                ResourceCulture = value;
             }
         }
 
@@ -64,7 +64,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string About {
             get {
-                return ResourceManager.GetString("About", resourceCulture);
+                return ResourceManager.GetString("About", ResourceCulture);
             }
         }
 
@@ -73,7 +73,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AboutAuthor {
             get {
-                return ResourceManager.GetString("AboutAuthor", resourceCulture);
+                return ResourceManager.GetString("AboutAuthor", ResourceCulture);
             }
         }
 
@@ -82,7 +82,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AboutDiscord {
             get {
-                return ResourceManager.GetString("AboutDiscord", resourceCulture);
+                return ResourceManager.GetString("AboutDiscord", ResourceCulture);
             }
         }
 
@@ -91,7 +91,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AboutDiscordThread {
             get {
-                return ResourceManager.GetString("AboutDiscordThread", resourceCulture);
+                return ResourceManager.GetString("AboutDiscordThread", ResourceCulture);
             }
         }
 
@@ -100,7 +100,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AboutIssues {
             get {
-                return ResourceManager.GetString("AboutIssues", resourceCulture);
+                return ResourceManager.GetString("AboutIssues", ResourceCulture);
             }
         }
 
@@ -109,7 +109,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AboutKoFi {
             get {
-                return ResourceManager.GetString("AboutKoFi", resourceCulture);
+                return ResourceManager.GetString("AboutKoFi", ResourceCulture);
             }
         }
 
@@ -118,7 +118,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AboutVersion {
             get {
-                return ResourceManager.GetString("AboutVersion", resourceCulture);
+                return ResourceManager.GetString("AboutVersion", ResourceCulture);
             }
         }
 
@@ -127,7 +127,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Actions {
             get {
-                return ResourceManager.GetString("Actions", resourceCulture);
+                return ResourceManager.GetString("Actions", ResourceCulture);
             }
         }
 
@@ -136,7 +136,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AddEncounters {
             get {
-                return ResourceManager.GetString("AddEncounters", resourceCulture);
+                return ResourceManager.GetString("AddEncounters", ResourceCulture);
             }
         }
 
@@ -145,7 +145,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AddPlayer {
             get {
-                return ResourceManager.GetString("AddPlayer", resourceCulture);
+                return ResourceManager.GetString("AddPlayer", ResourceCulture);
             }
         }
 
@@ -154,7 +154,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AddPlayerInstructions {
             get {
-                return ResourceManager.GetString("AddPlayerInstructions", resourceCulture);
+                return ResourceManager.GetString("AddPlayerInstructions", ResourceCulture);
             }
         }
 
@@ -163,7 +163,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AddPlayers {
             get {
-                return ResourceManager.GetString("AddPlayers", resourceCulture);
+                return ResourceManager.GetString("AddPlayers", ResourceCulture);
             }
         }
 
@@ -172,7 +172,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AdvancedMatchingExplanation {
             get {
-                return ResourceManager.GetString("AdvancedMatchingExplanation", resourceCulture);
+                return ResourceManager.GetString("AdvancedMatchingExplanation", ResourceCulture);
             }
         }
 
@@ -181,7 +181,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AdvancedMatchingExplanationContains {
             get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationContains", resourceCulture);
+                return ResourceManager.GetString("AdvancedMatchingExplanationContains", ResourceCulture);
             }
         }
 
@@ -190,7 +190,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AdvancedMatchingExplanationEnd {
             get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationEnd", resourceCulture);
+                return ResourceManager.GetString("AdvancedMatchingExplanationEnd", ResourceCulture);
             }
         }
 
@@ -199,7 +199,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AdvancedMatchingExplanationExact {
             get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationExact", resourceCulture);
+                return ResourceManager.GetString("AdvancedMatchingExplanationExact", ResourceCulture);
             }
         }
 
@@ -208,7 +208,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AdvancedMatchingExplanationExclude {
             get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationExclude", resourceCulture);
+                return ResourceManager.GetString("AdvancedMatchingExplanationExclude", ResourceCulture);
             }
         }
 
@@ -217,7 +217,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AdvancedMatchingExplanationStart {
             get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationStart", resourceCulture);
+                return ResourceManager.GetString("AdvancedMatchingExplanationStart", ResourceCulture);
             }
         }
 
@@ -226,7 +226,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AdvancedMatchingTitle {
             get {
-                return ResourceManager.GetString("AdvancedMatchingTitle", resourceCulture);
+                return ResourceManager.GetString("AdvancedMatchingTitle", ResourceCulture);
             }
         }
 
@@ -235,7 +235,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Ago {
             get {
-                return ResourceManager.GetString("Ago", resourceCulture);
+                return ResourceManager.GetString("Ago", ResourceCulture);
             }
         }
 
@@ -244,7 +244,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Alerts {
             get {
-                return ResourceManager.GetString("Alerts", resourceCulture);
+                return ResourceManager.GetString("Alerts", ResourceCulture);
             }
         }
 
@@ -253,7 +253,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AllPlayers {
             get {
-                return ResourceManager.GetString("AllPlayers", resourceCulture);
+                return ResourceManager.GetString("AllPlayers", ResourceCulture);
             }
         }
 
@@ -262,7 +262,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Appearance {
             get {
-                return ResourceManager.GetString("Appearance", resourceCulture);
+                return ResourceManager.GetString("Appearance", ResourceCulture);
             }
         }
 
@@ -271,7 +271,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string AssignPlayerCategory {
             get {
-                return ResourceManager.GetString("AssignPlayerCategory", resourceCulture);
+                return ResourceManager.GetString("AssignPlayerCategory", ResourceCulture);
             }
         }
 
@@ -280,7 +280,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Automatic {
             get {
-                return ResourceManager.GetString("Automatic", resourceCulture);
+                return ResourceManager.GetString("Automatic", ResourceCulture);
             }
         }
 
@@ -289,7 +289,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string BackupErrorMessage {
             get {
-                return ResourceManager.GetString("BackupErrorMessage", resourceCulture);
+                return ResourceManager.GetString("BackupErrorMessage", ResourceCulture);
             }
         }
 
@@ -298,7 +298,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Backups {
             get {
-                return ResourceManager.GetString("Backups", resourceCulture);
+                return ResourceManager.GetString("Backups", ResourceCulture);
             }
         }
 
@@ -307,7 +307,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Banned {
             get {
-                return ResourceManager.GetString("Banned", resourceCulture);
+                return ResourceManager.GetString("Banned", ResourceCulture);
             }
         }
 
@@ -316,16 +316,16 @@ namespace HaveWeMet {
         /// </summary>
         internal static string BlackList {
             get {
-                return ResourceManager.GetString("BlackList", resourceCulture);
+                return ResourceManager.GetString("BlackList", ResourceCulture);
             }
         }
 
         /// <summary>
         ///   Looks up a localized string similar to BL.
         /// </summary>
-        internal static string BlackList_Abbreviation {
+        internal static string BlackListAbbreviation {
             get {
-                return ResourceManager.GetString("BlackList_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("BlackList_Abbreviation", ResourceCulture);
             }
         }
 
@@ -334,7 +334,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Blocked {
             get {
-                return ResourceManager.GetString("Blocked", resourceCulture);
+                return ResourceManager.GetString("Blocked", ResourceCulture);
             }
         }
 
@@ -343,7 +343,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Bottom {
             get {
-                return ResourceManager.GetString("Bottom", resourceCulture);
+                return ResourceManager.GetString("Bottom", ResourceCulture);
             }
         }
 
@@ -352,7 +352,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Byte {
             get {
-                return ResourceManager.GetString("Byte", resourceCulture);
+                return ResourceManager.GetString("Byte", ResourceCulture);
             }
         }
 
@@ -361,7 +361,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Cancel {
             get {
-                return ResourceManager.GetString("Cancel", resourceCulture);
+                return ResourceManager.GetString("Cancel", ResourceCulture);
             }
         }
 
@@ -370,7 +370,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Cancelled {
             get {
-                return ResourceManager.GetString("Cancelled", resourceCulture);
+                return ResourceManager.GetString("Cancelled", ResourceCulture);
             }
         }
 
@@ -379,7 +379,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Categories {
             get {
-                return ResourceManager.GetString("Categories", resourceCulture);
+                return ResourceManager.GetString("Categories", ResourceCulture);
             }
         }
 
@@ -388,7 +388,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CategoryName {
             get {
-                return ResourceManager.GetString("CategoryName", resourceCulture);
+                return ResourceManager.GetString("CategoryName", ResourceCulture);
             }
         }
 
@@ -397,7 +397,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CategorySpecificSetting {
             get {
-                return ResourceManager.GetString("CategorySpecificSetting", resourceCulture);
+                return ResourceManager.GetString("CategorySpecificSetting", ResourceCulture);
             }
         }
 
@@ -406,7 +406,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Chat {
             get {
-                return ResourceManager.GetString("Chat", resourceCulture);
+                return ResourceManager.GetString("Chat", ResourceCulture);
             }
         }
 
@@ -415,7 +415,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ChatChannel {
             get {
-                return ResourceManager.GetString("ChatChannel", resourceCulture);
+                return ResourceManager.GetString("ChatChannel", ResourceCulture);
             }
         }
 
@@ -424,7 +424,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ClosePlayer {
             get {
-                return ResourceManager.GetString("ClosePlayer", resourceCulture);
+                return ResourceManager.GetString("ClosePlayer", ResourceCulture);
             }
         }
 
@@ -433,7 +433,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CombineWindows {
             get {
-                return ResourceManager.GetString("CombineWindows", resourceCulture);
+                return ResourceManager.GetString("CombineWindows", ResourceCulture);
             }
         }
 
@@ -442,7 +442,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Confirmation {
             get {
-                return ResourceManager.GetString("Confirmation", resourceCulture);
+                return ResourceManager.GetString("Confirmation", ResourceCulture);
             }
         }
 
@@ -451,7 +451,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ConfirmationQuestion {
             get {
-                return ResourceManager.GetString("ConfirmationQuestion", resourceCulture);
+                return ResourceManager.GetString("ConfirmationQuestion", ResourceCulture);
             }
         }
 
@@ -460,7 +460,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ConfirmDelete {
             get {
-                return ResourceManager.GetString("ConfirmDelete", resourceCulture);
+                return ResourceManager.GetString("ConfirmDelete", ResourceCulture);
             }
         }
 
@@ -469,7 +469,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ConfirmUnsync {
             get {
-                return ResourceManager.GetString("ConfirmUnsync", resourceCulture);
+                return ResourceManager.GetString("ConfirmUnsync", ResourceCulture);
             }
         }
 
@@ -478,7 +478,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Contains {
             get {
-                return ResourceManager.GetString("Contains", resourceCulture);
+                return ResourceManager.GetString("Contains", ResourceCulture);
             }
         }
 
@@ -487,7 +487,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Content {
             get {
-                return ResourceManager.GetString("Content", resourceCulture);
+                return ResourceManager.GetString("Content", ResourceCulture);
             }
         }
 
@@ -496,7 +496,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ContextMenu {
             get {
-                return ResourceManager.GetString("ContextMenu", resourceCulture);
+                return ResourceManager.GetString("ContextMenu", ResourceCulture);
             }
         }
 
@@ -505,7 +505,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Contribute {
             get {
-                return ResourceManager.GetString("Contribute", resourceCulture);
+                return ResourceManager.GetString("Contribute", ResourceCulture);
             }
         }
 
@@ -514,7 +514,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ContributionUsage {
             get {
-                return ResourceManager.GetString("ContributionUsage", resourceCulture);
+                return ResourceManager.GetString("ContributionUsage", ResourceCulture);
             }
         }
 
@@ -523,7 +523,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CopyToClipboard {
             get {
-                return ResourceManager.GetString("CopyToClipboard", resourceCulture);
+                return ResourceManager.GetString("CopyToClipboard", ResourceCulture);
             }
         }
 
@@ -532,7 +532,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Created {
             get {
-                return ResourceManager.GetString("Created", resourceCulture);
+                return ResourceManager.GetString("Created", ResourceCulture);
             }
         }
 
@@ -541,16 +541,16 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CrossWorldLinkShell {
             get {
-                return ResourceManager.GetString("CrossWorldLinkShell", resourceCulture);
+                return ResourceManager.GetString("CrossWorldLinkShell", ResourceCulture);
             }
         }
 
         /// <summary>
         ///   Looks up a localized string similar to CWLS.
         /// </summary>
-        internal static string CrossWorldLinkShell_Abbreviation {
+        internal static string CrossWorldLinkShellAbbreviation {
             get {
-                return ResourceManager.GetString("CrossWorldLinkShell_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("CrossWorldLinkShell_Abbreviation", ResourceCulture);
             }
         }
 
@@ -559,7 +559,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CrowdinProject {
             get {
-                return ResourceManager.GetString("CrowdinProject", resourceCulture);
+                return ResourceManager.GetString("CrowdinProject", ResourceCulture);
             }
         }
 
@@ -568,7 +568,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CurrentParty {
             get {
-                return ResourceManager.GetString("CurrentParty", resourceCulture);
+                return ResourceManager.GetString("CurrentParty", ResourceCulture);
             }
         }
 
@@ -577,7 +577,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CustomTitle {
             get {
-                return ResourceManager.GetString("CustomTitle", resourceCulture);
+                return ResourceManager.GetString("CustomTitle", ResourceCulture);
             }
         }
 
@@ -586,7 +586,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string CWLS {
             get {
-                return ResourceManager.GetString("CWLS", resourceCulture);
+                return ResourceManager.GetString("CWLS", ResourceCulture);
             }
         }
 
@@ -595,7 +595,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Data {
             get {
-                return ResourceManager.GetString("Data", resourceCulture);
+                return ResourceManager.GetString("Data", ResourceCulture);
             }
         }
 
@@ -604,7 +604,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Day {
             get {
-                return ResourceManager.GetString("Day", resourceCulture);
+                return ResourceManager.GetString("Day", ResourceCulture);
             }
         }
 
@@ -613,7 +613,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DefaultCategory {
             get {
-                return ResourceManager.GetString("DefaultCategory", resourceCulture);
+                return ResourceManager.GetString("DefaultCategory", ResourceCulture);
             }
         }
 
@@ -622,7 +622,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DefaultSetting {
             get {
-                return ResourceManager.GetString("DefaultSetting", resourceCulture);
+                return ResourceManager.GetString("DefaultSetting", ResourceCulture);
             }
         }
 
@@ -631,7 +631,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Delete {
             get {
-                return ResourceManager.GetString("Delete", resourceCulture);
+                return ResourceManager.GetString("Delete", ResourceCulture);
             }
         }
 
@@ -640,7 +640,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DeleteEncounters {
             get {
-                return ResourceManager.GetString("DeleteEncounters", resourceCulture);
+                return ResourceManager.GetString("DeleteEncounters", ResourceCulture);
             }
         }
 
@@ -649,7 +649,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DeleteHistory {
             get {
-                return ResourceManager.GetString("DeleteHistory", resourceCulture);
+                return ResourceManager.GetString("DeleteHistory", ResourceCulture);
             }
         }
 
@@ -658,7 +658,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DeletePlayers {
             get {
-                return ResourceManager.GetString("DeletePlayers", resourceCulture);
+                return ResourceManager.GetString("DeletePlayers", ResourceCulture);
             }
         }
 
@@ -667,7 +667,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DeletePlayerSettings {
             get {
-                return ResourceManager.GetString("DeletePlayerSettings", resourceCulture);
+                return ResourceManager.GetString("DeletePlayerSettings", ResourceCulture);
             }
         }
 
@@ -676,7 +676,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DeleteRecordsInProgress {
             get {
-                return ResourceManager.GetString("DeleteRecordsInProgress", resourceCulture);
+                return ResourceManager.GetString("DeleteRecordsInProgress", ResourceCulture);
             }
         }
 
@@ -685,7 +685,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DeleteRecordsSuccess {
             get {
-                return ResourceManager.GetString("DeleteRecordsSuccess", resourceCulture);
+                return ResourceManager.GetString("DeleteRecordsSuccess", ResourceCulture);
             }
         }
 
@@ -694,7 +694,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DiscordRoleInfo {
             get {
-                return ResourceManager.GetString("DiscordRoleInfo", resourceCulture);
+                return ResourceManager.GetString("DiscordRoleInfo", ResourceCulture);
             }
         }
 
@@ -703,7 +703,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Display {
             get {
-                return ResourceManager.GetString("Display", resourceCulture);
+                return ResourceManager.GetString("Display", ResourceCulture);
             }
         }
 
@@ -712,7 +712,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DonationsAppreciated {
             get {
-                return ResourceManager.GetString("DonationsAppreciated", resourceCulture);
+                return ResourceManager.GetString("DonationsAppreciated", ResourceCulture);
             }
         }
 
@@ -721,7 +721,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string DuplicatePlayerError {
             get {
-                return ResourceManager.GetString("DuplicatePlayerError", resourceCulture);
+                return ResourceManager.GetString("DuplicatePlayerError", ResourceCulture);
             }
         }
 
@@ -730,7 +730,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Duration {
             get {
-                return ResourceManager.GetString("Duration", resourceCulture);
+                return ResourceManager.GetString("Duration", ResourceCulture);
             }
         }
 
@@ -739,7 +739,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Encounters {
             get {
-                return ResourceManager.GetString("Encounters", resourceCulture);
+                return ResourceManager.GetString("Encounters", ResourceCulture);
             }
         }
 
@@ -748,7 +748,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Exact {
             get {
-                return ResourceManager.GetString("Exact", resourceCulture);
+                return ResourceManager.GetString("Exact", ResourceCulture);
             }
         }
 
@@ -757,7 +757,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ExaminePlayer {
             get {
-                return ResourceManager.GetString("ExaminePlayer", resourceCulture);
+                return ResourceManager.GetString("ExaminePlayer", ResourceCulture);
             }
         }
 
@@ -766,7 +766,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ExamplesExplanation {
             get {
-                return ResourceManager.GetString("ExamplesExplanation", resourceCulture);
+                return ResourceManager.GetString("ExamplesExplanation", ResourceCulture);
             }
         }
 
@@ -775,7 +775,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ExamplesExplanation1 {
             get {
-                return ResourceManager.GetString("ExamplesExplanation1", resourceCulture);
+                return ResourceManager.GetString("ExamplesExplanation1", ResourceCulture);
             }
         }
 
@@ -784,7 +784,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ExamplesExplanation2 {
             get {
-                return ResourceManager.GetString("ExamplesExplanation2", resourceCulture);
+                return ResourceManager.GetString("ExamplesExplanation2", ResourceCulture);
             }
         }
 
@@ -793,7 +793,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ExamplesExplanation3 {
             get {
-                return ResourceManager.GetString("ExamplesExplanation3", resourceCulture);
+                return ResourceManager.GetString("ExamplesExplanation3", ResourceCulture);
             }
         }
 
@@ -802,7 +802,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ExamplesTitle {
             get {
-                return ResourceManager.GetString("ExamplesTitle", resourceCulture);
+                return ResourceManager.GetString("ExamplesTitle", ResourceCulture);
             }
         }
 
@@ -811,7 +811,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Execute {
             get {
-                return ResourceManager.GetString("Execute", resourceCulture);
+                return ResourceManager.GetString("Execute", ResourceCulture);
             }
         }
 
@@ -820,7 +820,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Failed {
             get {
-                return ResourceManager.GetString("Failed", resourceCulture);
+                return ResourceManager.GetString("Failed", ResourceCulture);
             }
         }
 
@@ -829,7 +829,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Female {
             get {
-                return ResourceManager.GetString("Female", resourceCulture);
+                return ResourceManager.GetString("Female", ResourceCulture);
             }
         }
 
@@ -838,16 +838,16 @@ namespace HaveWeMet {
         /// </summary>
         internal static string FirstSeen {
             get {
-                return ResourceManager.GetString("FirstSeen", resourceCulture);
+                return ResourceManager.GetString("FirstSeen", ResourceCulture);
             }
         }
 
         /// <summary>
         ///   Looks up a localized string similar to FL/BL/FC.
         /// </summary>
-        internal static string FL_BL_FC {
+        internal static string FlBlFc {
             get {
-                return ResourceManager.GetString("FL_BL_FC", resourceCulture);
+                return ResourceManager.GetString("FL_BL_FC", ResourceCulture);
             }
         }
 
@@ -856,7 +856,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string FocusTargetPlayer {
             get {
-                return ResourceManager.GetString("FocusTargetPlayer", resourceCulture);
+                return ResourceManager.GetString("FocusTargetPlayer", ResourceCulture);
             }
         }
 
@@ -865,7 +865,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ForDevelopersTitle {
             get {
-                return ResourceManager.GetString("ForDevelopersTitle", resourceCulture);
+                return ResourceManager.GetString("ForDevelopersTitle", ResourceCulture);
             }
         }
 
@@ -874,7 +874,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ForEveryoneTitle {
             get {
-                return ResourceManager.GetString("ForEveryoneTitle", resourceCulture);
+                return ResourceManager.GetString("ForEveryoneTitle", ResourceCulture);
             }
         }
 
@@ -883,7 +883,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ForTranslatorsTitle {
             get {
-                return ResourceManager.GetString("ForTranslatorsTitle", resourceCulture);
+                return ResourceManager.GetString("ForTranslatorsTitle", ResourceCulture);
             }
         }
 
@@ -892,16 +892,16 @@ namespace HaveWeMet {
         /// </summary>
         internal static string FreeCompany {
             get {
-                return ResourceManager.GetString("FreeCompany", resourceCulture);
+                return ResourceManager.GetString("FreeCompany", ResourceCulture);
             }
         }
 
         /// <summary>
         ///   Looks up a localized string similar to FC.
         /// </summary>
-        internal static string FreeCompany_Abbreviation {
+        internal static string FreeCompanyAbbreviation {
             get {
-                return ResourceManager.GetString("FreeCompany_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("FreeCompany_Abbreviation", ResourceCulture);
             }
         }
 
@@ -910,16 +910,16 @@ namespace HaveWeMet {
         /// </summary>
         internal static string FriendList {
             get {
-                return ResourceManager.GetString("FriendList", resourceCulture);
+                return ResourceManager.GetString("FriendList", ResourceCulture);
             }
         }
 
         /// <summary>
         ///   Looks up a localized string similar to FL.
         /// </summary>
-        internal static string FriendList_Abbreviation {
+        internal static string FriendListAbbreviation {
             get {
-                return ResourceManager.GetString("FriendList_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("FriendList_Abbreviation", ResourceCulture);
             }
         }
 
@@ -928,7 +928,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string FromNow {
             get {
-                return ResourceManager.GetString("FromNow", resourceCulture);
+                return ResourceManager.GetString("FromNow", ResourceCulture);
             }
         }
 
@@ -937,7 +937,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string General {
             get {
-                return ResourceManager.GetString("General", resourceCulture);
+                return ResourceManager.GetString("General", ResourceCulture);
             }
         }
 
@@ -946,7 +946,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Gigabyte {
             get {
-                return ResourceManager.GetString("Gigabyte", resourceCulture);
+                return ResourceManager.GetString("Gigabyte", ResourceCulture);
             }
         }
 
@@ -955,7 +955,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Help {
             get {
-                return ResourceManager.GetString("Help", resourceCulture);
+                return ResourceManager.GetString("Help", ResourceCulture);
             }
         }
 
@@ -964,7 +964,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string HelpWithTranslation {
             get {
-                return ResourceManager.GetString("HelpWithTranslation", resourceCulture);
+                return ResourceManager.GetString("HelpWithTranslation", ResourceCulture);
             }
         }
 
@@ -973,7 +973,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string HighEndContent {
             get {
-                return ResourceManager.GetString("HighEndContent", resourceCulture);
+                return ResourceManager.GetString("HighEndContent", ResourceCulture);
             }
         }
 
@@ -982,7 +982,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string History {
             get {
-                return ResourceManager.GetString("History", resourceCulture);
+                return ResourceManager.GetString("History", ResourceCulture);
             }
         }
 
@@ -991,7 +991,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Homeworld {
             get {
-                return ResourceManager.GetString("Homeworld", resourceCulture);
+                return ResourceManager.GetString("Homeworld", ResourceCulture);
             }
         }
 
@@ -1000,7 +1000,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Hour {
             get {
-                return ResourceManager.GetString("Hour", resourceCulture);
+                return ResourceManager.GetString("Hour", ResourceCulture);
             }
         }
 
@@ -1009,7 +1009,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string HowToSearchExplanation {
             get {
-                return ResourceManager.GetString("HowToSearchExplanation", resourceCulture);
+                return ResourceManager.GetString("HowToSearchExplanation", ResourceCulture);
             }
         }
 
@@ -1018,7 +1018,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string HowToSearchTitle {
             get {
-                return ResourceManager.GetString("HowToSearchTitle", resourceCulture);
+                return ResourceManager.GetString("HowToSearchTitle", ResourceCulture);
             }
         }
 
@@ -1027,7 +1027,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Icon {
             get {
-                return ResourceManager.GetString("Icon", resourceCulture);
+                return ResourceManager.GetString("Icon", ResourceCulture);
             }
         }
 
@@ -1036,7 +1036,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Icons {
             get {
-                return ResourceManager.GetString("Icons", resourceCulture);
+                return ResourceManager.GetString("Icons", ResourceCulture);
             }
         }
 
@@ -1045,7 +1045,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Inherit {
             get {
-                return ResourceManager.GetString("Inherit", resourceCulture);
+                return ResourceManager.GetString("Inherit", ResourceCulture);
             }
         }
 
@@ -1054,7 +1054,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Integrations {
             get {
-                return ResourceManager.GetString("Integrations", resourceCulture);
+                return ResourceManager.GetString("Integrations", ResourceCulture);
             }
         }
 
@@ -1063,7 +1063,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string InvalidNameError {
             get {
-                return ResourceManager.GetString("InvalidNameError", resourceCulture);
+                return ResourceManager.GetString("InvalidNameError", ResourceCulture);
             }
         }
 
@@ -1072,7 +1072,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Job {
             get {
-                return ResourceManager.GetString("Job", resourceCulture);
+                return ResourceManager.GetString("Job", ResourceCulture);
             }
         }
 
@@ -1081,7 +1081,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepEncounters {
             get {
-                return ResourceManager.GetString("KeepEncounters", resourceCulture);
+                return ResourceManager.GetString("KeepEncounters", ResourceCulture);
             }
         }
 
@@ -1090,7 +1090,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepEncountersFromLast90Days {
             get {
-                return ResourceManager.GetString("KeepEncountersFromLast90Days", resourceCulture);
+                return ResourceManager.GetString("KeepEncountersFromLast90Days", ResourceCulture);
             }
         }
 
@@ -1099,7 +1099,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepEncountersInHighEndContent {
             get {
-                return ResourceManager.GetString("KeepEncountersInHighEndContent", resourceCulture);
+                return ResourceManager.GetString("KeepEncountersInHighEndContent", ResourceCulture);
             }
         }
 
@@ -1108,7 +1108,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepEncountersInNormalContent {
             get {
-                return ResourceManager.GetString("KeepEncountersInNormalContent", resourceCulture);
+                return ResourceManager.GetString("KeepEncountersInNormalContent", ResourceCulture);
             }
         }
 
@@ -1117,7 +1117,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepEncountersInOverworld {
             get {
-                return ResourceManager.GetString("KeepEncountersInOverworld", resourceCulture);
+                return ResourceManager.GetString("KeepEncountersInOverworld", ResourceCulture);
             }
         }
 
@@ -1126,7 +1126,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepPlayers {
             get {
-                return ResourceManager.GetString("KeepPlayers", resourceCulture);
+                return ResourceManager.GetString("KeepPlayers", ResourceCulture);
             }
         }
 
@@ -1135,7 +1135,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepPlayerSettings {
             get {
-                return ResourceManager.GetString("KeepPlayerSettings", resourceCulture);
+                return ResourceManager.GetString("KeepPlayerSettings", ResourceCulture);
             }
         }
 
@@ -1144,7 +1144,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepPlayersSeenInLast90Days {
             get {
-                return ResourceManager.GetString("KeepPlayersSeenInLast90Days", resourceCulture);
+                return ResourceManager.GetString("KeepPlayersSeenInLast90Days", ResourceCulture);
             }
         }
 
@@ -1153,7 +1153,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepPlayersWithAnySettings {
             get {
-                return ResourceManager.GetString("KeepPlayersWithAnySettings", resourceCulture);
+                return ResourceManager.GetString("KeepPlayersWithAnySettings", ResourceCulture);
             }
         }
 
@@ -1162,7 +1162,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepPlayersWithCategories {
             get {
-                return ResourceManager.GetString("KeepPlayersWithCategories", resourceCulture);
+                return ResourceManager.GetString("KeepPlayersWithCategories", ResourceCulture);
             }
         }
 
@@ -1171,7 +1171,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepPlayersWithEncounters {
             get {
-                return ResourceManager.GetString("KeepPlayersWithEncounters", resourceCulture);
+                return ResourceManager.GetString("KeepPlayersWithEncounters", ResourceCulture);
             }
         }
 
@@ -1180,7 +1180,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepPlayersWithNotes {
             get {
-                return ResourceManager.GetString("KeepPlayersWithNotes", resourceCulture);
+                return ResourceManager.GetString("KeepPlayersWithNotes", ResourceCulture);
             }
         }
 
@@ -1189,7 +1189,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepSettingsForPlayersSeenInLast90Days {
             get {
-                return ResourceManager.GetString("KeepSettingsForPlayersSeenInLast90Days", resourceCulture);
+                return ResourceManager.GetString("KeepSettingsForPlayersSeenInLast90Days", ResourceCulture);
             }
         }
 
@@ -1198,7 +1198,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepSettingsForPlayersWithCategories {
             get {
-                return ResourceManager.GetString("KeepSettingsForPlayersWithCategories", resourceCulture);
+                return ResourceManager.GetString("KeepSettingsForPlayersWithCategories", ResourceCulture);
             }
         }
 
@@ -1207,7 +1207,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepSettingsForPlayersWithEncounters {
             get {
-                return ResourceManager.GetString("KeepSettingsForPlayersWithEncounters", resourceCulture);
+                return ResourceManager.GetString("KeepSettingsForPlayersWithEncounters", ResourceCulture);
             }
         }
 
@@ -1216,7 +1216,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string KeepSettingsForPlayersWithNotes {
             get {
-                return ResourceManager.GetString("KeepSettingsForPlayersWithNotes", resourceCulture);
+                return ResourceManager.GetString("KeepSettingsForPlayersWithNotes", ResourceCulture);
             }
         }
 
@@ -1225,7 +1225,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Kilobyte {
             get {
-                return ResourceManager.GetString("Kilobyte", resourceCulture);
+                return ResourceManager.GetString("Kilobyte", ResourceCulture);
             }
         }
 
@@ -1234,7 +1234,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LargeFeatureDiscussion {
             get {
-                return ResourceManager.GetString("LargeFeatureDiscussion", resourceCulture);
+                return ResourceManager.GetString("LargeFeatureDiscussion", ResourceCulture);
             }
         }
 
@@ -1243,7 +1243,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LastLocation {
             get {
-                return ResourceManager.GetString("LastLocation", resourceCulture);
+                return ResourceManager.GetString("LastLocation", ResourceCulture);
             }
         }
 
@@ -1252,7 +1252,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LastSeen {
             get {
-                return ResourceManager.GetString("LastSeen", resourceCulture);
+                return ResourceManager.GetString("LastSeen", ResourceCulture);
             }
         }
 
@@ -1261,7 +1261,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LastUpdated {
             get {
-                return ResourceManager.GetString("LastUpdated", resourceCulture);
+                return ResourceManager.GetString("LastUpdated", ResourceCulture);
             }
         }
 
@@ -1270,7 +1270,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LastUpdatedNever {
             get {
-                return ResourceManager.GetString("LastUpdatedNever", resourceCulture);
+                return ResourceManager.GetString("LastUpdatedNever", ResourceCulture);
             }
         }
 
@@ -1279,7 +1279,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Level {
             get {
-                return ResourceManager.GetString("Level", resourceCulture);
+                return ResourceManager.GetString("Level", ResourceCulture);
             }
         }
 
@@ -1288,16 +1288,16 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LinkShell {
             get {
-                return ResourceManager.GetString("LinkShell", resourceCulture);
+                return ResourceManager.GetString("LinkShell", ResourceCulture);
             }
         }
 
         /// <summary>
         ///   Looks up a localized string similar to LS.
         /// </summary>
-        internal static string LinkShell_Abbreviation {
+        internal static string LinkShellAbbreviation {
             get {
-                return ResourceManager.GetString("LinkShell_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("LinkShell_Abbreviation", ResourceCulture);
             }
         }
 
@@ -1306,7 +1306,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LocalPlayers {
             get {
-                return ResourceManager.GetString("LocalPlayers", resourceCulture);
+                return ResourceManager.GetString("LocalPlayers", ResourceCulture);
             }
         }
 
@@ -1315,7 +1315,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Location {
             get {
-                return ResourceManager.GetString("Location", resourceCulture);
+                return ResourceManager.GetString("Location", ResourceCulture);
             }
         }
 
@@ -1324,7 +1324,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string WhatCountsAsMeeting {
             get {
-                return ResourceManager.GetString("WhatCountsAsMeeting", resourceCulture);
+                return ResourceManager.GetString("WhatCountsAsMeeting", ResourceCulture);
             }
         }
 
@@ -1333,7 +1333,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LockWindowPosition {
             get {
-                return ResourceManager.GetString("LockWindowPosition", resourceCulture);
+                return ResourceManager.GetString("LockWindowPosition", ResourceCulture);
             }
         }
 
@@ -1342,7 +1342,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LockWindowSize {
             get {
-                return ResourceManager.GetString("LockWindowSize", resourceCulture);
+                return ResourceManager.GetString("LockWindowSize", ResourceCulture);
             }
         }
 
@@ -1351,7 +1351,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Lodestone {
             get {
-                return ResourceManager.GetString("Lodestone", resourceCulture);
+                return ResourceManager.GetString("Lodestone", ResourceCulture);
             }
         }
 
@@ -1360,7 +1360,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LodestoneLocale {
             get {
-                return ResourceManager.GetString("LodestoneLocale", resourceCulture);
+                return ResourceManager.GetString("LodestoneLocale", ResourceCulture);
             }
         }
 
@@ -1369,7 +1369,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string LS {
             get {
-                return ResourceManager.GetString("LS", resourceCulture);
+                return ResourceManager.GetString("LS", ResourceCulture);
             }
         }
 
@@ -1378,7 +1378,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Male {
             get {
-                return ResourceManager.GetString("Male", resourceCulture);
+                return ResourceManager.GetString("Male", ResourceCulture);
             }
         }
 
@@ -1387,7 +1387,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Manual {
             get {
-                return ResourceManager.GetString("Manual", resourceCulture);
+                return ResourceManager.GetString("Manual", ResourceCulture);
             }
         }
 
@@ -1396,7 +1396,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Megabyte {
             get {
-                return ResourceManager.GetString("Megabyte", resourceCulture);
+                return ResourceManager.GetString("Megabyte", ResourceCulture);
             }
         }
 
@@ -1405,7 +1405,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Merge {
             get {
-                return ResourceManager.GetString("Merge", resourceCulture);
+                return ResourceManager.GetString("Merge", ResourceCulture);
             }
         }
 
@@ -1414,7 +1414,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string MergePlayers {
             get {
-                return ResourceManager.GetString("MergePlayers", resourceCulture);
+                return ResourceManager.GetString("MergePlayers", ResourceCulture);
             }
         }
 
@@ -1423,7 +1423,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string MergePlayersDupe {
             get {
-                return ResourceManager.GetString("MergePlayersDupe", resourceCulture);
+                return ResourceManager.GetString("MergePlayersDupe", ResourceCulture);
             }
         }
 
@@ -1432,7 +1432,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string MergePlayersInstructions {
             get {
-                return ResourceManager.GetString("MergePlayersInstructions", resourceCulture);
+                return ResourceManager.GetString("MergePlayersInstructions", ResourceCulture);
             }
         }
 
@@ -1441,7 +1441,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Minute {
             get {
-                return ResourceManager.GetString("Minute", resourceCulture);
+                return ResourceManager.GetString("Minute", ResourceCulture);
             }
         }
 
@@ -1450,7 +1450,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Name {
             get {
-                return ResourceManager.GetString("Name", resourceCulture);
+                return ResourceManager.GetString("Name", ResourceCulture);
             }
         }
 
@@ -1459,7 +1459,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameChangeAlert {
             get {
-                return ResourceManager.GetString("NameChangeAlert", resourceCulture);
+                return ResourceManager.GetString("NameChangeAlert", ResourceCulture);
             }
         }
 
@@ -1468,7 +1468,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameColor {
             get {
-                return ResourceManager.GetString("NameColor", resourceCulture);
+                return ResourceManager.GetString("NameColor", ResourceCulture);
             }
         }
 
@@ -1477,7 +1477,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Nameplate {
             get {
-                return ResourceManager.GetString("Nameplate", resourceCulture);
+                return ResourceManager.GetString("Nameplate", ResourceCulture);
             }
         }
 
@@ -1486,7 +1486,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameplateColor {
             get {
-                return ResourceManager.GetString("NameplateColor", resourceCulture);
+                return ResourceManager.GetString("NameplateColor", ResourceCulture);
             }
         }
 
@@ -1495,7 +1495,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameplateColors {
             get {
-                return ResourceManager.GetString("NameplateColors", resourceCulture);
+                return ResourceManager.GetString("NameplateColors", ResourceCulture);
             }
         }
 
@@ -1504,7 +1504,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameplateConditions {
             get {
-                return ResourceManager.GetString("NameplateConditions", resourceCulture);
+                return ResourceManager.GetString("NameplateConditions", ResourceCulture);
             }
         }
 
@@ -1513,7 +1513,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameplateTitle {
             get {
-                return ResourceManager.GetString("NameplateTitle", resourceCulture);
+                return ResourceManager.GetString("NameplateTitle", ResourceCulture);
             }
         }
 
@@ -1522,7 +1522,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameplateUseColor {
             get {
-                return ResourceManager.GetString("NameplateUseColor", resourceCulture);
+                return ResourceManager.GetString("NameplateUseColor", ResourceCulture);
             }
         }
 
@@ -1531,7 +1531,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameplateUseColorIfDead {
             get {
-                return ResourceManager.GetString("NameplateUseColorIfDead", resourceCulture);
+                return ResourceManager.GetString("NameplateUseColorIfDead", ResourceCulture);
             }
         }
 
@@ -1540,7 +1540,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NameWorld {
             get {
-                return ResourceManager.GetString("NameWorld", resourceCulture);
+                return ResourceManager.GetString("NameWorld", ResourceCulture);
             }
         }
 
@@ -1549,7 +1549,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NewCategoryHint {
             get {
-                return ResourceManager.GetString("NewCategoryHint", resourceCulture);
+                return ResourceManager.GetString("NewCategoryHint", ResourceCulture);
             }
         }
 
@@ -1558,7 +1558,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NewTagHint {
             get {
-                return ResourceManager.GetString("NewTagHint", resourceCulture);
+                return ResourceManager.GetString("NewTagHint", ResourceCulture);
             }
         }
 
@@ -1567,7 +1567,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string No {
             get {
-                return ResourceManager.GetString("No", resourceCulture);
+                return ResourceManager.GetString("No", ResourceCulture);
             }
         }
 
@@ -1576,7 +1576,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoBackupsMessage {
             get {
-                return ResourceManager.GetString("NoBackupsMessage", resourceCulture);
+                return ResourceManager.GetString("NoBackupsMessage", ResourceCulture);
             }
         }
 
@@ -1585,7 +1585,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoChange {
             get {
-                return ResourceManager.GetString("NoChange", resourceCulture);
+                return ResourceManager.GetString("NoChange", ResourceCulture);
             }
         }
 
@@ -1594,7 +1594,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoEncountersMessage {
             get {
-                return ResourceManager.GetString("NoEncountersMessage", resourceCulture);
+                return ResourceManager.GetString("NoEncountersMessage", ResourceCulture);
             }
         }
 
@@ -1603,7 +1603,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoHistoryMessage {
             get {
-                return ResourceManager.GetString("NoHistoryMessage", resourceCulture);
+                return ResourceManager.GetString("NoHistoryMessage", ResourceCulture);
             }
         }
 
@@ -1612,7 +1612,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoIconsEnabledMessage {
             get {
-                return ResourceManager.GetString("NoIconsEnabledMessage", resourceCulture);
+                return ResourceManager.GetString("NoIconsEnabledMessage", ResourceCulture);
             }
         }
 
@@ -1621,7 +1621,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoLocalPlayers {
             get {
-                return ResourceManager.GetString("NoLocalPlayers", resourceCulture);
+                return ResourceManager.GetString("NoLocalPlayers", ResourceCulture);
             }
         }
 
@@ -1630,7 +1630,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string None {
             get {
-                return ResourceManager.GetString("None", resourceCulture);
+                return ResourceManager.GetString("None", ResourceCulture);
             }
         }
 
@@ -1639,7 +1639,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoPlayersFound {
             get {
-                return ResourceManager.GetString("NoPlayersFound", resourceCulture);
+                return ResourceManager.GetString("NoPlayersFound", ResourceCulture);
             }
         }
 
@@ -1648,7 +1648,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoRecordsToDelete {
             get {
-                return ResourceManager.GetString("NoRecordsToDelete", resourceCulture);
+                return ResourceManager.GetString("NoRecordsToDelete", ResourceCulture);
             }
         }
 
@@ -1657,7 +1657,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoSpecialPerks {
             get {
-                return ResourceManager.GetString("NoSpecialPerks", resourceCulture);
+                return ResourceManager.GetString("NoSpecialPerks", ResourceCulture);
             }
         }
 
@@ -1666,7 +1666,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NotApplicable {
             get {
-                return ResourceManager.GetString("NotApplicable", resourceCulture);
+                return ResourceManager.GetString("NotApplicable", ResourceCulture);
             }
         }
 
@@ -1675,7 +1675,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NotAvailable {
             get {
-                return ResourceManager.GetString("NotAvailable", resourceCulture);
+                return ResourceManager.GetString("NotAvailable", ResourceCulture);
             }
         }
 
@@ -1684,7 +1684,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Notes {
             get {
-                return ResourceManager.GetString("Notes", resourceCulture);
+                return ResourceManager.GetString("Notes", ResourceCulture);
             }
         }
 
@@ -1693,7 +1693,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Now {
             get {
-                return ResourceManager.GetString("Now", resourceCulture);
+                return ResourceManager.GetString("Now", ResourceCulture);
             }
         }
 
@@ -1702,7 +1702,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NoWorldError {
             get {
-                return ResourceManager.GetString("NoWorldError", resourceCulture);
+                return ResourceManager.GetString("NoWorldError", ResourceCulture);
             }
         }
 
@@ -1711,7 +1711,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string NumberOfRecordsToBeDeleted {
             get {
-                return ResourceManager.GetString("NumberOfRecordsToBeDeleted", resourceCulture);
+                return ResourceManager.GetString("NumberOfRecordsToBeDeleted", ResourceCulture);
             }
         }
 
@@ -1720,7 +1720,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OK {
             get {
-                return ResourceManager.GetString("OK", resourceCulture);
+                return ResourceManager.GetString("OK", ResourceCulture);
             }
         }
 
@@ -1729,7 +1729,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OnlyShowEnabledIcons {
             get {
-                return ResourceManager.GetString("OnlyShowEnabledIcons", resourceCulture);
+                return ResourceManager.GetString("OnlyShowEnabledIcons", ResourceCulture);
             }
         }
 
@@ -1738,7 +1738,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OnlyShowLoggedIn {
             get {
-                return ResourceManager.GetString("OnlyShowLoggedIn", resourceCulture);
+                return ResourceManager.GetString("OnlyShowLoggedIn", ResourceCulture);
             }
         }
 
@@ -1747,7 +1747,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OpenForDevHelp {
             get {
-                return ResourceManager.GetString("OpenForDevHelp", resourceCulture);
+                return ResourceManager.GetString("OpenForDevHelp", ResourceCulture);
             }
         }
 
@@ -1756,7 +1756,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OpenLodestone {
             get {
-                return ResourceManager.GetString("OpenLodestone", resourceCulture);
+                return ResourceManager.GetString("OpenLodestone", ResourceCulture);
             }
         }
 
@@ -1765,7 +1765,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OpenPlayer {
             get {
-                return ResourceManager.GetString("OpenPlayer", resourceCulture);
+                return ResourceManager.GetString("OpenPlayer", ResourceCulture);
             }
         }
 
@@ -1774,7 +1774,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OpenPlayerPlate {
             get {
-                return ResourceManager.GetString("OpenPlayerPlate", resourceCulture);
+                return ResourceManager.GetString("OpenPlayerPlate", ResourceCulture);
             }
         }
 
@@ -1783,7 +1783,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OpenHaveWeMet {
             get {
-                return ResourceManager.GetString("OpenHaveWeMet", resourceCulture);
+                return ResourceManager.GetString("OpenHaveWeMet", ResourceCulture);
             }
         }
 
@@ -1792,7 +1792,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OpenSettings {
             get {
-                return ResourceManager.GetString("OpenSettings", resourceCulture);
+                return ResourceManager.GetString("OpenSettings", ResourceCulture);
             }
         }
 
@@ -1801,7 +1801,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string OptionCtrlNewline {
             get {
-                return ResourceManager.GetString("OptionCtrlNewline", resourceCulture);
+                return ResourceManager.GetString("OptionCtrlNewline", ResourceCulture);
             }
         }
 
@@ -1810,7 +1810,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Override {
             get {
-                return ResourceManager.GetString("Override", resourceCulture);
+                return ResourceManager.GetString("Override", ResourceCulture);
             }
         }
 
@@ -1819,7 +1819,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Overworld {
             get {
-                return ResourceManager.GetString("Overworld", resourceCulture);
+                return ResourceManager.GetString("Overworld", ResourceCulture);
             }
         }
 
@@ -1828,7 +1828,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PitchInIntro {
             get {
-                return ResourceManager.GetString("PitchInIntro", resourceCulture);
+                return ResourceManager.GetString("PitchInIntro", ResourceCulture);
             }
         }
 
@@ -1837,7 +1837,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Player {
             get {
-                return ResourceManager.GetString("Player", resourceCulture);
+                return ResourceManager.GetString("Player", ResourceCulture);
             }
         }
 
@@ -1846,7 +1846,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerAddedSuccessfully {
             get {
-                return ResourceManager.GetString("PlayerAddedSuccessfully", resourceCulture);
+                return ResourceManager.GetString("PlayerAddedSuccessfully", ResourceCulture);
             }
         }
 
@@ -1855,7 +1855,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerDefaults {
             get {
-                return ResourceManager.GetString("PlayerDefaults", resourceCulture);
+                return ResourceManager.GetString("PlayerDefaults", ResourceCulture);
             }
         }
 
@@ -1864,7 +1864,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerInfo {
             get {
-                return ResourceManager.GetString("PlayerInfo", resourceCulture);
+                return ResourceManager.GetString("PlayerInfo", ResourceCulture);
             }
         }
 
@@ -1873,7 +1873,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerList {
             get {
-                return ResourceManager.GetString("PlayerList", resourceCulture);
+                return ResourceManager.GetString("PlayerList", ResourceCulture);
             }
         }
 
@@ -1882,7 +1882,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerName {
             get {
-                return ResourceManager.GetString("PlayerName", resourceCulture);
+                return ResourceManager.GetString("PlayerName", ResourceCulture);
             }
         }
 
@@ -1891,7 +1891,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Players {
             get {
-                return ResourceManager.GetString("Players", resourceCulture);
+                return ResourceManager.GetString("Players", ResourceCulture);
             }
         }
 
@@ -1900,7 +1900,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayersByCategory {
             get {
-                return ResourceManager.GetString("PlayersByCategory", resourceCulture);
+                return ResourceManager.GetString("PlayersByCategory", ResourceCulture);
             }
         }
 
@@ -1909,7 +1909,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayersByTag {
             get {
-                return ResourceManager.GetString("PlayersByTag", resourceCulture);
+                return ResourceManager.GetString("PlayersByTag", ResourceCulture);
             }
         }
 
@@ -1918,7 +1918,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerStats {
             get {
-                return ResourceManager.GetString("PlayerStats", resourceCulture);
+                return ResourceManager.GetString("PlayerStats", ResourceCulture);
             }
         }
 
@@ -1927,7 +1927,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerSummary {
             get {
-                return ResourceManager.GetString("PlayerSummary", resourceCulture);
+                return ResourceManager.GetString("PlayerSummary", ResourceCulture);
             }
         }
 
@@ -1936,7 +1936,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PlayerWorld {
             get {
-                return ResourceManager.GetString("PlayerWorld", resourceCulture);
+                return ResourceManager.GetString("PlayerWorld", ResourceCulture);
             }
         }
 
@@ -1945,7 +1945,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PreserveConfigState {
             get {
-                return ResourceManager.GetString("PreserveConfigState", resourceCulture);
+                return ResourceManager.GetString("PreserveConfigState", ResourceCulture);
             }
         }
 
@@ -1954,7 +1954,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PreserveMainWindowState {
             get {
-                return ResourceManager.GetString("PreserveMainWindowState", resourceCulture);
+                return ResourceManager.GetString("PreserveMainWindowState", ResourceCulture);
             }
         }
 
@@ -1963,7 +1963,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PreviouslyKnownAs {
             get {
-                return ResourceManager.GetString("PreviouslyKnownAs", resourceCulture);
+                return ResourceManager.GetString("PreviouslyKnownAs", ResourceCulture);
             }
         }
 
@@ -1972,7 +1972,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string PreviouslyOn {
             get {
-                return ResourceManager.GetString("PreviouslyOn", resourceCulture);
+                return ResourceManager.GetString("PreviouslyOn", ResourceCulture);
             }
         }
 
@@ -1981,7 +1981,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ProximityAlert {
             get {
-                return ResourceManager.GetString("ProximityAlert", resourceCulture);
+                return ResourceManager.GetString("ProximityAlert", ResourceCulture);
             }
         }
 
@@ -1990,7 +1990,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ProximityAlertMessage {
             get {
-                return ResourceManager.GetString("ProximityAlertMessage", resourceCulture);
+                return ResourceManager.GetString("ProximityAlertMessage", ResourceCulture);
             }
         }
 
@@ -1999,7 +1999,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Purge {
             get {
-                return ResourceManager.GetString("Purge", resourceCulture);
+                return ResourceManager.GetString("Purge", ResourceCulture);
             }
         }
 
@@ -2008,7 +2008,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string RecentPlayers {
             get {
-                return ResourceManager.GetString("RecentPlayers", resourceCulture);
+                return ResourceManager.GetString("RecentPlayers", ResourceCulture);
             }
         }
 
@@ -2017,7 +2017,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string RecentPlayersThreshold {
             get {
-                return ResourceManager.GetString("RecentPlayersThreshold", resourceCulture);
+                return ResourceManager.GetString("RecentPlayersThreshold", ResourceCulture);
             }
         }
 
@@ -2026,7 +2026,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ReplaceGameTitleWithCategoryName {
             get {
-                return ResourceManager.GetString("ReplaceGameTitleWithCategoryName", resourceCulture);
+                return ResourceManager.GetString("ReplaceGameTitleWithCategoryName", ResourceCulture);
             }
         }
 
@@ -2035,7 +2035,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ReplaceGameTitleWithCustomTitle {
             get {
-                return ResourceManager.GetString("ReplaceGameTitleWithCustomTitle", resourceCulture);
+                return ResourceManager.GetString("ReplaceGameTitleWithCustomTitle", ResourceCulture);
             }
         }
 
@@ -2044,7 +2044,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ReportFindings {
             get {
-                return ResourceManager.GetString("ReportFindings", resourceCulture);
+                return ResourceManager.GetString("ReportFindings", ResourceCulture);
             }
         }
 
@@ -2053,7 +2053,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Reset {
             get {
-                return ResourceManager.GetString("Reset", resourceCulture);
+                return ResourceManager.GetString("Reset", ResourceCulture);
             }
         }
 
@@ -2062,7 +2062,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ResetCategoryTooltip {
             get {
-                return ResourceManager.GetString("ResetCategoryTooltip", resourceCulture);
+                return ResourceManager.GetString("ResetCategoryTooltip", ResourceCulture);
             }
         }
 
@@ -2071,7 +2071,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ResetLodestone {
             get {
-                return ResourceManager.GetString("ResetLodestone", resourceCulture);
+                return ResourceManager.GetString("ResetLodestone", ResourceCulture);
             }
         }
 
@@ -2080,7 +2080,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ResetPlayers {
             get {
-                return ResourceManager.GetString("ResetPlayers", resourceCulture);
+                return ResourceManager.GetString("ResetPlayers", ResourceCulture);
             }
         }
 
@@ -2089,7 +2089,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ReviewGitHub {
             get {
-                return ResourceManager.GetString("ReviewGitHub", resourceCulture);
+                return ResourceManager.GetString("ReviewGitHub", ResourceCulture);
             }
         }
 
@@ -2098,7 +2098,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string RunAction {
             get {
-                return ResourceManager.GetString("RunAction", resourceCulture);
+                return ResourceManager.GetString("RunAction", ResourceCulture);
             }
         }
 
@@ -2107,7 +2107,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string RunBackup {
             get {
-                return ResourceManager.GetString("RunBackup", resourceCulture);
+                return ResourceManager.GetString("RunBackup", ResourceCulture);
             }
         }
 
@@ -2116,7 +2116,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string RunBackupBeforeDataActions {
             get {
-                return ResourceManager.GetString("RunBackupBeforeDataActions", resourceCulture);
+                return ResourceManager.GetString("RunBackupBeforeDataActions", ResourceCulture);
             }
         }
 
@@ -2125,7 +2125,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string RunBackupCleanup {
             get {
-                return ResourceManager.GetString("RunBackupCleanup", resourceCulture);
+                return ResourceManager.GetString("RunBackupCleanup", ResourceCulture);
             }
         }
 
@@ -2134,7 +2134,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Search {
             get {
-                return ResourceManager.GetString("Search", resourceCulture);
+                return ResourceManager.GetString("Search", ResourceCulture);
             }
         }
 
@@ -2143,7 +2143,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchIconsHint {
             get {
-                return ResourceManager.GetString("SearchIconsHint", resourceCulture);
+                return ResourceManager.GetString("SearchIconsHint", ResourceCulture);
             }
         }
 
@@ -2152,7 +2152,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanation {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanation", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanation", ResourceCulture);
             }
         }
 
@@ -2161,7 +2161,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationDC {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationDC", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationDC", ResourceCulture);
             }
         }
 
@@ -2170,7 +2170,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationDefault {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationDefault", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationDefault", ResourceCulture);
             }
         }
 
@@ -2179,7 +2179,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationFC {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationFC", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationFC", ResourceCulture);
             }
         }
 
@@ -2188,7 +2188,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationGender {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationGender", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationGender", ResourceCulture);
             }
         }
 
@@ -2197,7 +2197,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationNotes {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationNotes", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationNotes", ResourceCulture);
             }
         }
 
@@ -2206,7 +2206,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationRace {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationRace", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationRace", ResourceCulture);
             }
         }
 
@@ -2215,7 +2215,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationTags {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationTags", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationTags", ResourceCulture);
             }
         }
 
@@ -2224,7 +2224,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsExplanationWorld {
             get {
-                return ResourceManager.GetString("SearchOptionsExplanationWorld", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsExplanationWorld", ResourceCulture);
             }
         }
 
@@ -2233,7 +2233,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchOptionsTitle {
             get {
-                return ResourceManager.GetString("SearchOptionsTitle", resourceCulture);
+                return ResourceManager.GetString("SearchOptionsTitle", ResourceCulture);
             }
         }
 
@@ -2242,7 +2242,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchPlayersHint {
             get {
-                return ResourceManager.GetString("SearchPlayersHint", resourceCulture);
+                return ResourceManager.GetString("SearchPlayersHint", ResourceCulture);
             }
         }
 
@@ -2251,7 +2251,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchPlayersInputHint {
             get {
-                return ResourceManager.GetString("SearchPlayersInputHint", resourceCulture);
+                return ResourceManager.GetString("SearchPlayersInputHint", ResourceCulture);
             }
         }
 
@@ -2260,7 +2260,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SearchType {
             get {
-                return ResourceManager.GetString("SearchType", resourceCulture);
+                return ResourceManager.GetString("SearchType", ResourceCulture);
             }
         }
 
@@ -2269,7 +2269,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SeenCount {
             get {
-                return ResourceManager.GetString("SeenCount", resourceCulture);
+                return ResourceManager.GetString("SeenCount", ResourceCulture);
             }
         }
 
@@ -2278,7 +2278,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SelectCategory {
             get {
-                return ResourceManager.GetString("SelectCategory", resourceCulture);
+                return ResourceManager.GetString("SelectCategory", ResourceCulture);
             }
         }
 
@@ -2287,7 +2287,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SelectPlayerToDelete {
             get {
-                return ResourceManager.GetString("SelectPlayerToDelete", resourceCulture);
+                return ResourceManager.GetString("SelectPlayerToDelete", ResourceCulture);
             }
         }
 
@@ -2296,7 +2296,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SelectPlayerToUpdate {
             get {
-                return ResourceManager.GetString("SelectPlayerToUpdate", resourceCulture);
+                return ResourceManager.GetString("SelectPlayerToUpdate", ResourceCulture);
             }
         }
 
@@ -2305,7 +2305,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Settings {
             get {
-                return ResourceManager.GetString("Settings", resourceCulture);
+                return ResourceManager.GetString("Settings", ResourceCulture);
             }
         }
 
@@ -2314,7 +2314,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowCategories {
             get {
-                return ResourceManager.GetString("ShowCategories", resourceCulture);
+                return ResourceManager.GetString("ShowCategories", ResourceCulture);
             }
         }
 
@@ -2323,7 +2323,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowHideHaveWeMet {
             get {
-                return ResourceManager.GetString("ShowHideHaveWeMet", resourceCulture);
+                return ResourceManager.GetString("ShowHideHaveWeMet", ResourceCulture);
             }
         }
 
@@ -2332,7 +2332,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowHideHaveWeMetConfig {
             get {
-                return ResourceManager.GetString("ShowHideHaveWeMetConfig", resourceCulture);
+                return ResourceManager.GetString("ShowHideHaveWeMetConfig", ResourceCulture);
             }
         }
 
@@ -2341,7 +2341,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowInContent {
             get {
-                return ResourceManager.GetString("ShowInContent", resourceCulture);
+                return ResourceManager.GetString("ShowInContent", ResourceCulture);
             }
         }
 
@@ -2350,7 +2350,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowInHighEndContent {
             get {
-                return ResourceManager.GetString("ShowInHighEndContent", resourceCulture);
+                return ResourceManager.GetString("ShowInHighEndContent", ResourceCulture);
             }
         }
 
@@ -2359,7 +2359,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowInOverworld {
             get {
-                return ResourceManager.GetString("ShowInOverworld", resourceCulture);
+                return ResourceManager.GetString("ShowInOverworld", ResourceCulture);
             }
         }
 
@@ -2368,7 +2368,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowOpenLodestone {
             get {
-                return ResourceManager.GetString("ShowOpenLodestone", resourceCulture);
+                return ResourceManager.GetString("ShowOpenLodestone", ResourceCulture);
             }
         }
 
@@ -2377,7 +2377,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowOpenHaveWeMet {
             get {
-                return ResourceManager.GetString("ShowOpenHaveWeMet", resourceCulture);
+                return ResourceManager.GetString("ShowOpenHaveWeMet", ResourceCulture);
             }
         }
 
@@ -2386,7 +2386,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowPlayerCountInFilter {
             get {
-                return ResourceManager.GetString("ShowPlayerCountInFilter", resourceCulture);
+                return ResourceManager.GetString("ShowPlayerCountInFilter", ResourceCulture);
             }
         }
 
@@ -2395,7 +2395,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowPlayerFilter {
             get {
-                return ResourceManager.GetString("ShowPlayerFilter", resourceCulture);
+                return ResourceManager.GetString("ShowPlayerFilter", ResourceCulture);
             }
         }
 
@@ -2404,7 +2404,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowSearchBox {
             get {
-                return ResourceManager.GetString("ShowSearchBox", resourceCulture);
+                return ResourceManager.GetString("ShowSearchBox", ResourceCulture);
             }
         }
 
@@ -2413,7 +2413,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string ShowTags {
             get {
-                return ResourceManager.GetString("ShowTags", resourceCulture);
+                return ResourceManager.GetString("ShowTags", ResourceCulture);
             }
         }
 
@@ -2422,7 +2422,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SignUpTest {
             get {
-                return ResourceManager.GetString("SignUpTest", resourceCulture);
+                return ResourceManager.GetString("SignUpTest", ResourceCulture);
             }
         }
 
@@ -2431,7 +2431,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Size {
             get {
-                return ResourceManager.GetString("Size", resourceCulture);
+                return ResourceManager.GetString("Size", ResourceCulture);
             }
         }
 
@@ -2440,7 +2440,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SocialListAddPlayersHelpText {
             get {
-                return ResourceManager.GetString("SocialListAddPlayersHelpText", resourceCulture);
+                return ResourceManager.GetString("SocialListAddPlayersHelpText", ResourceCulture);
             }
         }
 
@@ -2449,7 +2449,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SocialListDefaultCategoryHelpText {
             get {
-                return ResourceManager.GetString("SocialListDefaultCategoryHelpText", resourceCulture);
+                return ResourceManager.GetString("SocialListDefaultCategoryHelpText", ResourceCulture);
             }
         }
 
@@ -2458,7 +2458,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SocialLists {
             get {
-                return ResourceManager.GetString("SocialLists", resourceCulture);
+                return ResourceManager.GetString("SocialLists", ResourceCulture);
             }
         }
 
@@ -2467,7 +2467,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SocialListSyncCategoryHelpText {
             get {
-                return ResourceManager.GetString("SocialListSyncCategoryHelpText", resourceCulture);
+                return ResourceManager.GetString("SocialListSyncCategoryHelpText", ResourceCulture);
             }
         }
 
@@ -2476,7 +2476,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SocialListWarning {
             get {
-                return ResourceManager.GetString("SocialListWarning", resourceCulture);
+                return ResourceManager.GetString("SocialListWarning", ResourceCulture);
             }
         }
 
@@ -2485,7 +2485,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SQLExecutor {
             get {
-                return ResourceManager.GetString("SQLExecutor", resourceCulture);
+                return ResourceManager.GetString("SQLExecutor", ResourceCulture);
             }
         }
 
@@ -2494,7 +2494,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SQLExecutorRestriction {
             get {
-                return ResourceManager.GetString("SQLExecutorRestriction", resourceCulture);
+                return ResourceManager.GetString("SQLExecutorRestriction", ResourceCulture);
             }
         }
 
@@ -2503,7 +2503,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string StableExperience {
             get {
-                return ResourceManager.GetString("StableExperience", resourceCulture);
+                return ResourceManager.GetString("StableExperience", ResourceCulture);
             }
         }
 
@@ -2512,7 +2512,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string StartsWith {
             get {
-                return ResourceManager.GetString("StartsWith", resourceCulture);
+                return ResourceManager.GetString("StartsWith", ResourceCulture);
             }
         }
 
@@ -2521,7 +2521,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Status {
             get {
-                return ResourceManager.GetString("Status", resourceCulture);
+                return ResourceManager.GetString("Status", ResourceCulture);
             }
         }
 
@@ -2530,7 +2530,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SupportFurtherTitle {
             get {
-                return ResourceManager.GetString("SupportFurtherTitle", resourceCulture);
+                return ResourceManager.GetString("SupportFurtherTitle", ResourceCulture);
             }
         }
 
@@ -2539,7 +2539,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SyncWithCategory {
             get {
-                return ResourceManager.GetString("SyncWithCategory", resourceCulture);
+                return ResourceManager.GetString("SyncWithCategory", ResourceCulture);
             }
         }
 
@@ -2548,7 +2548,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string SyncWithVisibility {
             get {
-                return ResourceManager.GetString("SyncWithVisibility", resourceCulture);
+                return ResourceManager.GetString("SyncWithVisibility", ResourceCulture);
             }
         }
 
@@ -2557,7 +2557,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Tags {
             get {
-                return ResourceManager.GetString("Tags", resourceCulture);
+                return ResourceManager.GetString("Tags", ResourceCulture);
             }
         }
 
@@ -2566,7 +2566,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string TargetPlayer {
             get {
-                return ResourceManager.GetString("TargetPlayer", resourceCulture);
+                return ResourceManager.GetString("TargetPlayer", ResourceCulture);
             }
         }
 
@@ -2575,7 +2575,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Terabyte {
             get {
-                return ResourceManager.GetString("Terabyte", resourceCulture);
+                return ResourceManager.GetString("Terabyte", ResourceCulture);
             }
         }
 
@@ -2584,7 +2584,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Time {
             get {
-                return ResourceManager.GetString("Time", resourceCulture);
+                return ResourceManager.GetString("Time", ResourceCulture);
             }
         }
 
@@ -2593,7 +2593,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Top {
             get {
-                return ResourceManager.GetString("Top", resourceCulture);
+                return ResourceManager.GetString("Top", ResourceCulture);
             }
         }
 
@@ -2602,7 +2602,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Type {
             get {
-                return ResourceManager.GetString("Type", resourceCulture);
+                return ResourceManager.GetString("Type", ResourceCulture);
             }
         }
 
@@ -2611,7 +2611,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string UnassignCategoryTooltip {
             get {
-                return ResourceManager.GetString("UnassignCategoryTooltip", resourceCulture);
+                return ResourceManager.GetString("UnassignCategoryTooltip", ResourceCulture);
             }
         }
 
@@ -2620,7 +2620,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string UnassignDynamicCategoryTooltip {
             get {
-                return ResourceManager.GetString("UnassignDynamicCategoryTooltip", resourceCulture);
+                return ResourceManager.GetString("UnassignDynamicCategoryTooltip", ResourceCulture);
             }
         }
 
@@ -2629,7 +2629,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Unavailable {
             get {
-                return ResourceManager.GetString("Unavailable", resourceCulture);
+                return ResourceManager.GetString("Unavailable", ResourceCulture);
             }
         }
 
@@ -2638,7 +2638,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Unknown {
             get {
-                return ResourceManager.GetString("Unknown", resourceCulture);
+                return ResourceManager.GetString("Unknown", ResourceCulture);
             }
         }
 
@@ -2647,7 +2647,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Unverified {
             get {
-                return ResourceManager.GetString("Unverified", resourceCulture);
+                return ResourceManager.GetString("Unverified", ResourceCulture);
             }
         }
 
@@ -2656,7 +2656,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Upgrade {
             get {
-                return ResourceManager.GetString("Upgrade", resourceCulture);
+                return ResourceManager.GetString("Upgrade", ResourceCulture);
             }
         }
 
@@ -2665,7 +2665,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string UseCustomChatChannel {
             get {
-                return ResourceManager.GetString("UseCustomChatChannel", resourceCulture);
+                return ResourceManager.GetString("UseCustomChatChannel", ResourceCulture);
             }
         }
 
@@ -2674,7 +2674,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Verified {
             get {
-                return ResourceManager.GetString("Verified", resourceCulture);
+                return ResourceManager.GetString("Verified", ResourceCulture);
             }
         }
 
@@ -2683,7 +2683,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Visibility {
             get {
-                return ResourceManager.GetString("Visibility", resourceCulture);
+                return ResourceManager.GetString("Visibility", ResourceCulture);
             }
         }
 
@@ -2692,7 +2692,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string VisibilityType {
             get {
-                return ResourceManager.GetString("VisibilityType", resourceCulture);
+                return ResourceManager.GetString("VisibilityType", ResourceCulture);
             }
         }
 
@@ -2701,7 +2701,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Voidlist {
             get {
-                return ResourceManager.GetString("Voidlist", resourceCulture);
+                return ResourceManager.GetString("Voidlist", ResourceCulture);
             }
         }
 
@@ -2710,7 +2710,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string WarningZone {
             get {
-                return ResourceManager.GetString("WarningZone", resourceCulture);
+                return ResourceManager.GetString("WarningZone", ResourceCulture);
             }
         }
 
@@ -2719,7 +2719,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Whitelist {
             get {
-                return ResourceManager.GetString("Whitelist", resourceCulture);
+                return ResourceManager.GetString("Whitelist", ResourceCulture);
             }
         }
 
@@ -2728,7 +2728,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Window {
             get {
-                return ResourceManager.GetString("Window", resourceCulture);
+                return ResourceManager.GetString("Window", ResourceCulture);
             }
         }
 
@@ -2737,7 +2737,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string WorldTransferAlert {
             get {
-                return ResourceManager.GetString("WorldTransferAlert", resourceCulture);
+                return ResourceManager.GetString("WorldTransferAlert", ResourceCulture);
             }
         }
 
@@ -2746,7 +2746,7 @@ namespace HaveWeMet {
         /// </summary>
         internal static string Yes {
             get {
-                return ResourceManager.GetString("Yes", resourceCulture);
+                return ResourceManager.GetString("Yes", ResourceCulture);
             }
         }
 

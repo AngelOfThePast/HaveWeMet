@@ -198,9 +198,13 @@ public class Linter : IDisposable
         }
 
         var fixedFiles = 0;
-        foreach (var file in this.Files.Where(f => rule.Find(f).Any()))
+        foreach (var file in this.Files)
         {
             var fixedText = await rule.Fix(file);
+            if (fixedText.ContentEquals(file.Text))
+            {
+                continue;
+            }
             var path = file.Source.FilePath!;
             var hasMark = File.ReadAllBytes(path).Take(3).SequenceEqual(new byte[] { 0xEF, 0xBB, 0xBF });
             var output = fixedText.ToString();

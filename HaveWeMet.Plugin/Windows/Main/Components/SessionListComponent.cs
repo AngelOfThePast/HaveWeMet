@@ -59,13 +59,19 @@ public class SessionListComponent : ViewComponent
 
     #region Constructors
 
-    public SessionListComponent(IMainPresenter presenter) => this.Presenter = presenter;
+    public SessionListComponent(IMainPresenter presenter)
+    {
+        this.Presenter = presenter;
+    }
 
     #endregion
 
     #region Methods
 
-    public void Invalidate() => this.LoadedAt = 0;
+    public void Invalidate()
+    {
+        this.LoadedAt = 0;
+    }
 
     public override void Draw()
     {
@@ -190,15 +196,18 @@ public class SessionListComponent : ViewComponent
         return this.Entries;
     }
 
-    private static bool IsShown(SessionEntry entry, OverworldFilter filter) => filter switch
+    private static bool IsShown(SessionEntry entry, OverworldFilter filter)
     {
-        OverworldFilter.Locations => entry.IsZoneVisit,
-        OverworldFilter.Interactions => entry.IsInteraction,
-        OverworldFilter.Fates => entry.IsFateFarm,
-        OverworldFilter.ATrains => entry.IsHuntTrain && HuntNames.IsTrain(entry.Name),
-        OverworldFilter.SRanks => entry.IsHuntTrain && !HuntNames.IsTrain(entry.Name),
-        _ => entry.IsOverworld,
-    };
+        return filter switch
+        {
+            OverworldFilter.Locations => entry.IsZoneVisit,
+            OverworldFilter.Interactions => entry.IsInteraction,
+            OverworldFilter.Fates => entry.IsFateFarm,
+            OverworldFilter.ATrains => entry.IsHuntTrain && HuntNames.IsTrain(entry.Name),
+            OverworldFilter.SRanks => entry.IsHuntTrain && !HuntNames.IsTrain(entry.Name),
+            _ => entry.IsOverworld,
+        };
+    }
 
     private void DrawEntries(List<SessionEntry> entries)
     {
@@ -206,7 +215,7 @@ public class SessionListComponent : ViewComponent
         this.EntryPager.DrawList(entries.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawEntryRows(entries, pageStart, rowCount));
     }
 
-    private void DrawEntryRows(List<SessionEntry> entries, int pageStart, int rowCount)
+    private void DrawEntryRows(List<SessionEntry> entries, int page_start, int row_count)
     {
         if (entries.Count == 0)
         {
@@ -214,11 +223,11 @@ public class SessionListComponent : ViewComponent
             return;
         }
 
-        using var clipper = new ListClipper(rowCount);
+        using var clipper = new ListClipper(row_count);
         while (clipper.Step())
         {
             this.EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < entries.Count; index++)
+            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd && index < entries.Count; index++)
             {
                 this.DrawEntry(entries[index]);
             }
@@ -295,9 +304,9 @@ public class SessionListComponent : ViewComponent
         }
     }
 
-    private void ToggleOpen(SessionEntry entry, bool isSelected)
+    private void ToggleOpen(SessionEntry entry, bool is_selected)
     {
-        if (isSelected)
+        if (is_selected)
         {
             this.Presenter.CloseEncounter();
         }
@@ -318,8 +327,10 @@ public class SessionListComponent : ViewComponent
         return entry.IsInteraction ? $"{time}  {entry.Place}" : time;
     }
 
-    private string TimeLine(long created) =>
-        this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+    private string TimeLine(long created)
+    {
+        return this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+    }
 
     private void DrawSessions(List<LoginSession> sessions)
     {
@@ -327,7 +338,7 @@ public class SessionListComponent : ViewComponent
         this.SessionPager.DrawList(sessions.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawSessionRows(sessions, pageStart, rowCount));
     }
 
-    private void DrawSessionRows(List<LoginSession> sessions, int pageStart, int rowCount)
+    private void DrawSessionRows(List<LoginSession> sessions, int page_start, int row_count)
     {
         if (sessions.Count == 0)
         {
@@ -335,11 +346,11 @@ public class SessionListComponent : ViewComponent
             return;
         }
 
-        using var clipper = new ListClipper(rowCount);
+        using var clipper = new ListClipper(row_count);
         while (clipper.Step())
         {
             this.SessionPager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < sessions.Count; index++)
+            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd && index < sessions.Count; index++)
             {
                 this.DrawSession(sessions[index]);
             }
@@ -372,7 +383,10 @@ public class SessionListComponent : ViewComponent
         this.DrawSessionMenu(session);
     }
 
-    private static string MenuId(LoginSession session) => $"###SessionListMenu_{session.Started}";
+    private static string MenuId(LoginSession session)
+    {
+        return $"###SessionListMenu_{session.Started}";
+    }
 
     private void DrawSessionMenu(LoginSession session)
     {
@@ -407,12 +421,14 @@ public class SessionListComponent : ViewComponent
         }
     }
 
-    private bool IsSelected(LoginSession session) =>
-        this.Config.PanelType == PanelType.Session && this.Presenter.SelectedSessionStarted == session.Started;
-
-    private void ToggleOpen(LoginSession session, bool isSelected)
+    private bool IsSelected(LoginSession session)
     {
-        if (isSelected)
+        return this.Config.PanelType == PanelType.Session && this.Presenter.SelectedSessionStarted == session.Started;
+    }
+
+    private void ToggleOpen(LoginSession session, bool is_selected)
+    {
+        if (is_selected)
         {
             this.Presenter.CloseSession();
         }

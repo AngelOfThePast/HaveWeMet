@@ -49,9 +49,15 @@ public static class SessionClock
         }
     }
 
-    private static long? ResumedSession() => RepositoryContext.EncounterRepository.LatestSessionSince(Now() - ResumeGapMilliseconds);
+    private static long? ResumedSession()
+    {
+        return RepositoryContext.EncounterRepository.LatestSessionSince(Now() - ResumeGapMilliseconds);
+    }
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now()
+    {
+        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    }
 
     #endregion
 }

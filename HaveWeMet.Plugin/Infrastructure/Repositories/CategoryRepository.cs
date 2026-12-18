@@ -71,18 +71,18 @@ public class CategoryRepository : BaseRepository
         }
     }
 
-    public bool DeleteCategory(int categoryId)
+    public bool DeleteCategory(int category_id)
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryRepository.DeleteCategory(): {categoryId}");
+        Plugin.PluginLog.Verbose($"Entering CategoryRepository.DeleteCategory(): {category_id}");
         try
         {
             const string sql = "DELETE FROM categories WHERE id = @id";
-            this.Connection.Execute(sql, new { id = categoryId });
+            this.Connection.Execute(sql, new { id = category_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"DeleteCategory: Failed to delete category by id {categoryId}.");
+            Plugin.PluginLog.Error(ex, $"DeleteCategory: Failed to delete category by id {category_id}.");
             return false;
         }
     }

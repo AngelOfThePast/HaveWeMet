@@ -51,13 +51,13 @@ public class BackupRepository : BaseRepository
         }
     }
 
-    public int CreateBackup(Backup backup, bool setTimestamps = true)
+    public int CreateBackup(Backup backup, bool set_timestamps = true)
     {
         Plugin.PluginLog.Verbose($"Entering BackupRepository.CreateBackup(), backup: {backup.Name}");
         try
         {
             var backupDTO = this.Mapper.Map<BackupDTO>(backup);
-            if (setTimestamps)
+            if (set_timestamps)
             {
                 SetCreateTimestamp(backupDTO);
             }
@@ -76,18 +76,18 @@ public class BackupRepository : BaseRepository
         }
     }
 
-    public bool DeleteBackup(int backupId)
+    public bool DeleteBackup(int backup_id)
     {
-        Plugin.PluginLog.Verbose($"Entering BackupRepository.DeleteBackup(): {backupId}");
+        Plugin.PluginLog.Verbose($"Entering BackupRepository.DeleteBackup(): {backup_id}");
         try
         {
             const string sql = @"DELETE FROM backups WHERE id = @id";
-            this.Connection.Execute(sql, new { id = backupId });
+            this.Connection.Execute(sql, new { id = backup_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete backup with ID {backupId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete backup with ID {backup_id}.");
             return false;
         }
     }

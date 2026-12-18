@@ -25,11 +25,20 @@ public static class FarmParties
 
     #region Methods
 
-    public static FarmParty? Find(int encounterId) => Index.Get().ByRun.GetValueOrDefault(encounterId);
+    public static FarmParty? Find(int encounter_id)
+    {
+        return Index.Get().ByRun.GetValueOrDefault(encounter_id);
+    }
 
-    public static int MeetingId(int encounterId) => Find(encounterId)?.Id ?? encounterId;
+    public static int MeetingId(int encounter_id)
+    {
+        return Find(encounter_id)?.Id ?? encounter_id;
+    }
 
-    public static int RepeatsWith(int playerId) => Index.Get().RepeatsByPlayer.GetValueOrDefault(playerId);
+    public static int RepeatsWith(int player_id)
+    {
+        return Index.Get().RepeatsByPlayer.GetValueOrDefault(player_id);
+    }
 
     private static FarmIndex ReadIndex()
     {
@@ -43,13 +52,15 @@ public static class FarmParties
         return new FarmIndex(farmsByRun, repeats, repeatsByPlayer);
     }
 
-    private static Dictionary<int, FarmParty> ReadFarms() =>
-        RepositoryContext.EncounterRepository.GetFarmRunRows()
+    private static Dictionary<int, FarmParty> ReadFarms()
+    {
+        return RepositoryContext.EncounterRepository.GetFarmRunRows()
             .Where(row => LocationTypeExtension.IsDutyTerritory((uint)row.territory_type_id))
             .GroupBy(row => row.your_content_id)
             .SelectMany(FarmsIn)
             .SelectMany(farm => farm.Runs.Select(run => (run.EncounterId, Farm: farm)))
             .ToDictionary(entry => entry.EncounterId, entry => entry.Farm);
+    }
 
     private static List<FarmParty> FarmsIn(IEnumerable<FarmRunRow> duties)
     {
@@ -97,10 +108,15 @@ public static class FarmParties
         return new GroupKey(duty.territory_type_id, 0, party);
     }
 
-    private static bool IsNeverGrouped(uint territoryId) =>
-        PvpModes.Of(territoryId) != null || DeepDungeonSets.IsSet(territoryId) || DutyCategories.IsFieldOp(territoryId);
+    private static bool IsNeverGrouped(uint territory_id)
+    {
+        return PvpModes.Of(territory_id) != null || DeepDungeonSets.IsSet(territory_id) || DutyCategories.IsFieldOp(territory_id);
+    }
 
-    private static FarmRun ToRun(FarmRunRow duty) => new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);
+    private static FarmRun ToRun(FarmRunRow duty)
+    {
+        return new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);
+    }
 
     #endregion
 

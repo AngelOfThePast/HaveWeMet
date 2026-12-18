@@ -27,11 +27,20 @@ public abstract class ConfigViewComponent : ViewComponent, IDisposable
         this.DebounceTimer = new Timer(this.DebounceCallback, null, this.DebounceDelay, Timeout.InfiniteTimeSpan);
     }
 
-    private void DisposeDebounceTimer() => this.DebounceTimer?.Dispose();
+    private void DisposeDebounceTimer()
+    {
+        this.DebounceTimer?.Dispose();
+    }
 
-    private void ResetDebounceTimer() => this.DisposeDebounceTimer();
+    private void ResetDebounceTimer()
+    {
+        this.DisposeDebounceTimer();
+    }
 
-    private void DebounceCallback(object? state) => this.OnPlayerConfigChanged();
+    private void DebounceCallback(object? state)
+    {
+        this.OnPlayerConfigChanged();
+    }
 
     #endregion
 }

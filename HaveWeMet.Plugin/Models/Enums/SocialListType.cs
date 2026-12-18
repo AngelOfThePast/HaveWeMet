@@ -16,9 +16,9 @@ public static class SocialListTypeExtension
 {
     #region Methods
 
-    public static string ToLocalizedString(this SocialListType socialListType)
+    public static string ToLocalizedString(this SocialListType social_list_type)
     {
-        return socialListType switch
+        return social_list_type switch
         {
             SocialListType.None => Language.None,
             SocialListType.FriendList => Language.FriendList,
@@ -26,21 +26,21 @@ public static class SocialListTypeExtension
             SocialListType.FreeCompany => Language.FreeCompany,
             SocialListType.LinkShell => Language.LinkShell,
             SocialListType.CrossWorldLinkShell => Language.CrossWorldLinkShell,
-            _ => throw new ArgumentOutOfRangeException(nameof(socialListType), socialListType, null)
+            _ => throw new ArgumentOutOfRangeException(nameof(social_list_type), social_list_type, null)
         };
     }
 
-    public static string ToAbrLocalizedString(this SocialListType socialListType)
+    public static string ToAbrLocalizedString(this SocialListType social_list_type)
     {
-        return socialListType switch
+        return social_list_type switch
         {
             SocialListType.None => Language.None,
-            SocialListType.FriendList => Language.FriendList_Abbreviation,
-            SocialListType.BlackList => Language.BlackList_Abbreviation,
-            SocialListType.FreeCompany => Language.FreeCompany_Abbreviation,
-            SocialListType.LinkShell => Language.LinkShell_Abbreviation,
-            SocialListType.CrossWorldLinkShell => Language.CrossWorldLinkShell_Abbreviation,
-            _ => throw new ArgumentOutOfRangeException(nameof(socialListType), socialListType, null)
+            SocialListType.FriendList => Language.FriendListAbbreviation,
+            SocialListType.BlackList => Language.BlackListAbbreviation,
+            SocialListType.FreeCompany => Language.FreeCompanyAbbreviation,
+            SocialListType.LinkShell => Language.LinkShellAbbreviation,
+            SocialListType.CrossWorldLinkShell => Language.CrossWorldLinkShellAbbreviation,
+            _ => throw new ArgumentOutOfRangeException(nameof(social_list_type), social_list_type, null)
         };
     }
 

@@ -8,7 +8,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-public class TagIconPicker(string popupId)
+public class TagIconPicker(string popup_id)
 {
     #region Fields
 
@@ -30,16 +30,19 @@ public class TagIconPicker(string popupId)
 
     #region Methods
 
-    public void Open() => this.OpenRequested = true;
+    public void Open()
+    {
+        this.OpenRequested = true;
+    }
 
-    public static bool DrawButton(string id, TagIconChoice icon, uint? symbolColor = null)
+    public static bool DrawButton(string id, TagIconChoice icon, uint? symbol_color = null)
     {
         var size = Helper.ControlHeight;
         var min = ImGui.GetCursorScreenPos();
         var clicked = GlassControls.SquareButton(id, size);
         if (TagIcon.Has(icon.Type))
         {
-            TagIcon.Draw(icon.Type, icon.Id, min, size, symbolColor);
+            TagIcon.Draw(icon.Type, icon.Id, min, size, symbol_color);
         }
         else
         {
@@ -53,11 +56,11 @@ public class TagIconPicker(string popupId)
     {
         if (this.OpenRequested)
         {
-            ImGui.OpenPopup(popupId);
+            ImGui.OpenPopup(popup_id);
             this.OpenRequested = false;
         }
 
-        using var popup = Helper.BeginCardPopup(popupId);
+        using var popup = Helper.BeginCardPopup(popup_id);
         if (!popup.Success)
         {
             return null;
@@ -72,8 +75,10 @@ public class TagIconPicker(string popupId)
         return chosen;
     }
 
-    private static float GridWidth() =>
-        (Columns * ((CellSize * ImGuiHelpers.GlobalScale) + ImGui.GetStyle().ItemSpacing.X)) + ImGui.GetStyle().ScrollbarSize;
+    private static float GridWidth()
+    {
+        return (Columns * ((CellSize * ImGuiHelpers.GlobalScale) + ImGui.GetStyle().ItemSpacing.X)) + ImGui.GetStyle().ScrollbarSize;
+    }
 
     private static TagIconChoice? DrawGrids()
     {
@@ -90,10 +95,12 @@ public class TagIconPicker(string popupId)
         return DrawGrid(EnabledIconsHeading, EnabledIconChoices()) ?? DrawGrid(JobsHeading, JobChoices) ?? DrawGrid(DutiesHeading, DutyChoices);
     }
 
-    private static List<TagIconChoice> EnabledIconChoices() =>
-        ServiceContext.ConfigService.GetConfig().Icons
+    private static List<TagIconChoice> EnabledIconChoices()
+    {
+        return ServiceContext.ConfigService.GetConfig().Icons
             .Select(icon => new TagIconChoice(TagIconType.FontAwesome, (uint)icon))
             .ToList();
+    }
 
     private static TagIconChoice? DrawGrid(string heading, IReadOnlyList<TagIconChoice> choices)
     {

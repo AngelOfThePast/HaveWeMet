@@ -25,22 +25,24 @@ public class FateRepository : BaseRepository
 
     #region Methods
 
-    public int? FindFarm(ulong yourContentId, long endedSince)
+    public int? FindFarm(ulong your_content_id, long ended_since)
     {
         const string sql = "SELECT id FROM encounters WHERE fate_farm = 1 AND your_content_id = @your_content_id AND ended >= @ended_since ORDER BY ended DESC LIMIT 1";
-        return this.Connection.QueryFirstOrDefault<int?>(sql, new { your_content_id = (long)yourContentId, ended_since = endedSince });
+        return this.Connection.QueryFirstOrDefault<int?>(sql, new { your_content_id = (long)your_content_id, ended_since = ended_since });
     }
 
-    public HashSet<int> GetPlayerIds(int encounterId) =>
-        this.Connection.Query<int>("SELECT player_id FROM player_encounters WHERE encounter_id = @id", new { id = encounterId }).ToHashSet();
+    public HashSet<int> GetPlayerIds(int encounter_id)
+    {
+        return this.Connection.Query<int>("SELECT player_id FROM player_encounters WHERE encounter_id = @id", new { id = encounter_id }).ToHashSet();
+    }
 
-    public int Save(FateRecord fate, int? farmId)
+    public int Save(FateRecord fate, int? farm_id)
     {
         using var transaction = this.Connection.BeginTransaction();
         try
         {
-            var encounterId = farmId ?? this.CreateFarm(fate, transaction);
-            if (farmId != null)
+            var encounterId = farm_id ?? this.CreateFarm(fate, transaction);
+            if (farm_id != null)
             {
                 this.ContinueFarm(encounterId, fate, transaction);
             }
@@ -58,8 +60,10 @@ public class FateRepository : BaseRepository
         }
     }
 
-    public ILookup<int, FateMark> GetAllMarks() =>
-        this.Query($"{SelectMarks} ORDER BY started", null).ToLookup(row => (int)row.EncounterId, row => row.ToMark());
+    public ILookup<int, FateMark> GetAllMarks()
+    {
+        return this.Query($"{SelectMarks} ORDER BY started", null).ToLookup(row => (int)row.EncounterId, row => row.ToMark());
+    }
 
     private List<MarkRow> Query(string sql, object? parameters)
     {
@@ -90,18 +94,18 @@ public class FateRepository : BaseRepository
         }, transaction);
     }
 
-    private void ContinueFarm(int encounterId, FateRecord fate, IDbTransaction transaction)
+    private void ContinueFarm(int encounter_id, FateRecord fate, IDbTransaction transaction)
     {
-        var yourJobs = this.Connection.ExecuteScalar<string?>("SELECT your_jobs FROM encounters WHERE id = @id", new { id = encounterId }, transaction);
+        var yourJobs = this.Connection.ExecuteScalar<string?>("SELECT your_jobs FROM encounters WHERE id = @id", new { id = encounter_id }, transaction);
         this.Connection.Execute("UPDATE encounters SET ended = MAX(ended, @ended), updated = MAX(updated, @ended), your_jobs = @your_jobs WHERE id = @id", new
         {
-            id = encounterId,
+            id = encounter_id,
             ended = fate.Mark.Ended,
             your_jobs = IdListFormat.Join(IdListFormat.Parse(yourJobs ?? string.Empty).Union(fate.YourJobIds).ToList()),
         }, transaction);
     }
 
-    private void SaveParticipants(int encounterId, FateRecord fate, IDbTransaction transaction)
+    private void SaveParticipants(int encounter_id, FateRecord fate, IDbTransaction transaction)
     {
         foreach (var participant in fate.Participants)
         {
@@ -110,7 +114,7 @@ public class FateRepository : BaseRepository
                 job = (long)participant.JobId,
                 job_lvl = (int)participant.Level,
                 player_id = participant.PlayerId,
-                encounter_id = encounterId,
+                encounter_id = encounter_id,
                 started = fate.Mark.Started,
                 ended = fate.Mark.Ended,
                 in_party = participant.InParty ? 1 : 0,
@@ -129,13 +133,13 @@ public class FateRepository : BaseRepository
         }
     }
 
-    private void InsertMark(int encounterId, FateMark mark, IDbTransaction transaction)
+    private void InsertMark(int encounter_id, FateMark mark, IDbTransaction transaction)
     {
         const string sql = @"INSERT INTO fate_marks (encounter_id, fate_id, territory_type_id, world_id, x, z, started, ended, beaten, player_ids)
                              VALUES (@encounter_id, @fate_id, @territory_type_id, @world_id, @x, @z, @started, @ended, @beaten, @player_ids)";
         this.Connection.Execute(sql, new
         {
-            encounter_id = encounterId,
+            encounter_id = encounter_id,
             fate_id = (int)mark.FateId,
             territory_type_id = (int)mark.TerritoryId,
             world_id = (int)mark.WorldId,
@@ -180,7 +184,10 @@ public class FateRepository : BaseRepository
 
         #region Methods
 
-        public FateMark ToMark() => new((uint)this.FateId, (uint)this.TerritoryId, (uint)this.WorldId, (float)this.X, (float)this.Z, this.Started, this.Ended, this.Beaten != 0, IdListFormat.Parse(this.PlayerIds));
+        public FateMark ToMark()
+        {
+            return new((uint)this.FateId, (uint)this.TerritoryId, (uint)this.WorldId, (float)this.X, (float)this.Z, this.Started, this.Ended, this.Beaten != 0, IdListFormat.Parse(this.PlayerIds));
+        }
 
         #endregion
     }

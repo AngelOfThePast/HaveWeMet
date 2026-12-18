@@ -18,7 +18,10 @@ public static class PanelText
 
     #region Methods
 
-    public static void SectionBreak() => ImGuiHelpers.ScaledDummy(SectionSpacing);
+    public static void SectionBreak()
+    {
+        ImGuiHelpers.ScaledDummy(SectionSpacing);
+    }
 
     public static void Heading(string text)
     {
@@ -39,10 +42,10 @@ public static class PanelText
         LineLayout.SameLineAt(LabelValueOffset);
     }
 
-    public static void LabelCenteredOn(string label, float rowHeight)
+    public static void LabelCenteredOn(string label, float row_height)
     {
         var top = ImGui.GetCursorPosY();
-        ImGui.SetCursorPosY(top + ((rowHeight - HeadingHeight()) / 2f));
+        ImGui.SetCursorPosY(top + ((row_height - HeadingHeight()) / 2f));
         Label(label);
         ImGui.SetCursorPosY(top);
     }
@@ -53,9 +56,15 @@ public static class PanelText
         return ImGui.GetTextLineHeight();
     }
 
-    public static float LargeRowHeight() => HeadingHeight() * LargeRowShare;
+    public static float LargeRowHeight()
+    {
+        return HeadingHeight() * LargeRowShare;
+    }
 
-    public static void LargeRowSpace() => ImGui.Dummy(new Vector2(0f, LargeRowHeight()));
+    public static void LargeRowSpace()
+    {
+        ImGui.Dummy(new Vector2(0f, LargeRowHeight()));
+    }
 
     public static void LabelValue(string label, string value, Vector4? color = null)
     {

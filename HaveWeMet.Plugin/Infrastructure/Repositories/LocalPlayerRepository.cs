@@ -24,16 +24,16 @@ public class LocalPlayerRepository : BaseRepository
         return localPlayerDTOs.Select(dto => this.Mapper.Map<LocalPlayer>(dto)).ToList();
     }
 
-    public LocalPlayer? GetLocalPlayer(ulong contentId)
+    public LocalPlayer? GetLocalPlayer(ulong content_id)
     {
         const string sql = "SELECT * FROM local_players WHERE content_id = @contentId";
-        var localPlayerDTO = this.Connection.QuerySingleOrDefault<LocalPlayerDTO>(sql, new { contentId });
+        var localPlayerDTO = this.Connection.QuerySingleOrDefault<LocalPlayerDTO>(sql, new { contentId = content_id });
         return localPlayerDTO == null ? null : this.Mapper.Map<LocalPlayer>(localPlayerDTO);
     }
 
-    public int CreateLocalPlayer(LocalPlayer localPlayer)
+    public int CreateLocalPlayer(LocalPlayer local_player)
     {
-        var localPlayerDTO = this.Mapper.Map<LocalPlayerDTO>(localPlayer);
+        var localPlayerDTO = this.Mapper.Map<LocalPlayerDTO>(local_player);
         SetCreateTimestamp(localPlayerDTO);
         const string sql = @"
             INSERT INTO local_players (content_id, name, world_id, customize, key, created, updated)
@@ -42,9 +42,9 @@ public class LocalPlayerRepository : BaseRepository
         return this.Connection.ExecuteScalar<int>(sql, localPlayerDTO);
     }
 
-    public void UpdateLocalPlayer(LocalPlayer localPlayer)
+    public void UpdateLocalPlayer(LocalPlayer local_player)
     {
-        var localPlayerDTO = this.Mapper.Map<LocalPlayerDTO>(localPlayer);
+        var localPlayerDTO = this.Mapper.Map<LocalPlayerDTO>(local_player);
         SetUpdateTimestamp(localPlayerDTO);
         const string sql = @"
             UPDATE local_players

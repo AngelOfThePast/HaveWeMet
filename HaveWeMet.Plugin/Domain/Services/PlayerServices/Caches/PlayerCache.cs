@@ -31,13 +31,13 @@ public class PlayerCache : IBasicPlayerCache
         }
     }
 
-    public void Add(Player playerToAdd)
+    public void Add(Player player_to_add)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
-            this.PlayersDict.TryAdd(playerToAdd.Id, playerToAdd);
-            this.PlayersSortedSet.Add(playerToAdd);
+            this.PlayersDict.TryAdd(player_to_add.Id, player_to_add);
+            this.PlayersSortedSet.Add(player_to_add);
         }
         finally
         {
@@ -45,13 +45,13 @@ public class PlayerCache : IBasicPlayerCache
         }
     }
 
-    public void Remove(Player playerToRemove)
+    public void Remove(Player player_to_remove)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
-            this.PlayersDict.Remove(playerToRemove.Id, out _);
-            this.PlayersSortedSet.RemovePlayer(playerToRemove);
+            this.PlayersDict.Remove(player_to_remove.Id, out _);
+            this.PlayersSortedSet.RemovePlayer(player_to_remove);
         }
         finally
         {
@@ -72,12 +72,12 @@ public class PlayerCache : IBasicPlayerCache
         }
     }
 
-    public Player? Get(int playerId)
+    public Player? Get(int player_id)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.PlayersDict.TryGetValue(playerId, out var player) ? player : null;
+            return this.PlayersDict.TryGetValue(player_id, out var player) ? player : null;
         }
         finally
         {

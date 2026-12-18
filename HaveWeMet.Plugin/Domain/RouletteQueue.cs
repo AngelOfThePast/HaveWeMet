@@ -22,8 +22,10 @@ public static class RouletteQueue
 
     #region Methods
 
-    public static QueuedRoulette? ReadForDuty() =>
-        Environment.TickCount64 - LastQueuedAt <= EntryWindowMilliseconds ? Queued : null;
+    public static QueuedRoulette? ReadForDuty()
+    {
+        return Environment.TickCount64 - LastQueuedAt <= EntryWindowMilliseconds ? Queued : null;
+    }
 
     public static unsafe void Watch()
     {
@@ -55,14 +57,18 @@ public static class RouletteQueue
         Plugin.PluginLog.Information($"[Roulette] {finder->QueueInfo.QueueState} for roulette {rouletteId} with a party of {Math.Max(partyIds.Count, 1)}.");
     }
 
-    private static uint RouletteIdOf(ref ContentsFinderQueueInfo queue) =>
-        queue.PoppedQueueEntry.ContentType == ContentsType.Roulette && queue.QueueState >= ContentsFinderQueueState.Ready
+    private static uint RouletteIdOf(ref ContentsFinderQueueInfo queue)
+    {
+        return queue.PoppedQueueEntry.ContentType == ContentsType.Roulette && queue.QueueState >= ContentsFinderQueueState.Ready
             ? queue.PoppedQueueEntry.Id
             : queue.QueuedContentRouletteId;
+    }
 
-    private static bool IsWaiting(ContentsFinderQueueState state) =>
-        state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready
+    private static bool IsWaiting(ContentsFinderQueueState state)
+    {
+        return state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready
         && !Plugin.ConditionHandler.Any(ConditionFlag.BoundByDuty, ConditionFlag.BoundByDuty56, ConditionFlag.BoundByDuty95, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
+    }
 
     #endregion
 }

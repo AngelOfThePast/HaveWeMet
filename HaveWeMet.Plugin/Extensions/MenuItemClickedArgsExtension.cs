@@ -15,9 +15,9 @@ public static class MenuItemClickedArgsExtension
     /// </summary>
     /// <param name="menuOpenedArgs">The menu item clicked arguments.</param>
     /// <returns>The player or <see langword="null" /> if the player is invalid.</returns>
-    public static PlayerData? GetPlayer(this IMenuItemClickedArgs menuOpenedArgs)
+    public static PlayerData? GetPlayer(this IMenuItemClickedArgs menu_opened_args)
     {
-        if (menuOpenedArgs.Target is not MenuTargetDefault menuTargetDefault)
+        if (menu_opened_args.Target is not MenuTargetDefault menuTargetDefault)
         {
             Plugin.PluginLog.Warning("ContextMenu: Invalid target");
             return null;

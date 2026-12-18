@@ -149,22 +149,22 @@ public class PlayerNotesComponent : ViewComponent
         }
     }
 
-    private static void AddPlayerGroup(PlayerView player, int categoryId)
+    private static void AddPlayerGroup(PlayerView player, int category_id)
     {
-        var category = ServiceContext.CategoryService.GetCategoryById(categoryId);
+        var category = ServiceContext.CategoryService.GetCategoryById(category_id);
         if (category == null)
         {
             return;
         }
 
-        PlayerCategoryService.AssignCategoryToPlayer(player.Id, categoryId, GroupSource.Manual);
+        PlayerCategoryService.AssignCategoryToPlayer(player.Id, category_id, GroupSource.Manual);
         player.MarkGroupPlayerAdded(category);
     }
 
-    private static void RemovePlayerGroup(PlayerView player, int categoryId)
+    private static void RemovePlayerGroup(PlayerView player, int category_id)
     {
-        PlayerCategoryService.RemoveSourceFromPlayer(player.Id, categoryId, GroupSource.Manual);
-        player.UnmarkGroupPlayerAdded(categoryId);
+        PlayerCategoryService.RemoveSourceFromPlayer(player.Id, category_id, GroupSource.Manual);
+        player.UnmarkGroupPlayerAdded(category_id);
     }
 
     private static void DrawGroupPillSection(string heading, PlayerView player, IReadOnlyList<GroupPillView> pills)
@@ -187,16 +187,19 @@ public class PlayerNotesComponent : ViewComponent
         }
     }
 
-    private static void PlaceNextPill(float pillWidth)
+    private static void PlaceNextPill(float pill_width)
     {
         ImGui.SameLine();
-        if (ImGui.GetContentRegionAvail().X < pillWidth)
+        if (ImGui.GetContentRegionAvail().X < pill_width)
         {
             ImGui.NewLine();
         }
     }
 
-    private static float PillWidth(GroupPillView pill) => Pill.Width(pill.Category.Name, PillActionFor(pill).HasValue);
+    private static float PillWidth(GroupPillView pill)
+    {
+        return Pill.Width(pill.Category.Name, PillActionFor(pill).HasValue);
+    }
 
     private static PillAction? PillActionFor(GroupPillView pill)
     {
@@ -268,9 +271,9 @@ public class PlayerNotesComponent : ViewComponent
         ImGui.TextDisabled(this.TagSearchText.Trim().Length > 0 ? NoMatchingTagsText : NoTagsText);
     }
 
-    private bool DrawDutyTagSections(IEnumerable<Tag> dutyTags)
+    private bool DrawDutyTagSections(IEnumerable<Tag> duty_tags)
     {
-        var byDutyType = dutyTags
+        var byDutyType = duty_tags
             .GroupBy(tag => DefaultTagCatalog.DutyType(tag.GameId))
             .OrderBy(group => group.Key.Order);
 
@@ -358,8 +361,10 @@ public class PlayerNotesComponent : ViewComponent
         }
     }
 
-    private IEnumerable<Tag> ShownTags(PlayerView player, bool hidden) =>
-        CurrentTags(player).Where(tag => PlayerTagService.IsHidden(tag, player.TagVisibilities) == hidden && this.MatchesTagSearch(tag));
+    private IEnumerable<Tag> ShownTags(PlayerView player, bool hidden)
+    {
+        return CurrentTags(player).Where(tag => PlayerTagService.IsHidden(tag, player.TagVisibilities) == hidden && this.MatchesTagSearch(tag));
+    }
 
     private bool MatchesTagSearch(Tag tag)
     {
@@ -369,11 +374,13 @@ public class PlayerNotesComponent : ViewComponent
                || tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static List<Tag> CurrentTags(PlayerView player) =>
-        player.AssignedTags
+    private static List<Tag> CurrentTags(PlayerView player)
+    {
+        return player.AssignedTags
             .Select(tag => ServiceContext.TagService.GetTagById(tag.Id) ?? tag)
             .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
 
     private static void DrawPlayerTagsCombo(PlayerView player)
     {
@@ -407,28 +414,28 @@ public class PlayerNotesComponent : ViewComponent
         }
     }
 
-    private static void AddPlayerTag(PlayerView player, int tagId)
+    private static void AddPlayerTag(PlayerView player, int tag_id)
     {
-        var tag = ServiceContext.TagService.GetTagById(tagId);
-        if (tag == null || player.AssignedTags.Any(assigned => assigned.Id == tagId))
+        var tag = ServiceContext.TagService.GetTagById(tag_id);
+        if (tag == null || player.AssignedTags.Any(assigned => assigned.Id == tag_id))
         {
             return;
         }
 
-        PlayerTagService.AssignTag(player.Id, tagId);
+        PlayerTagService.AssignTag(player.Id, tag_id);
         player.AssignedTags.Add(tag);
-        player.UnassignedTags.RemoveAll(unassigned => unassigned.Id == tagId);
+        player.UnassignedTags.RemoveAll(unassigned => unassigned.Id == tag_id);
     }
 
-    private static void RemovePlayerTag(PlayerView player, int tagId)
+    private static void RemovePlayerTag(PlayerView player, int tag_id)
     {
-        var tag = player.AssignedTags.FirstOrDefault(assigned => assigned.Id == tagId);
+        var tag = player.AssignedTags.FirstOrDefault(assigned => assigned.Id == tag_id);
         if (tag == null)
         {
             return;
         }
 
-        PlayerTagService.UnassignTagFromPlayer(player.Id, tagId);
+        PlayerTagService.UnassignTagFromPlayer(player.Id, tag_id);
         player.AssignedTags.Remove(tag);
         player.UnassignedTags.Add(tag);
     }

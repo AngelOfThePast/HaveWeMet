@@ -15,8 +15,10 @@ public static class DeepDungeonPoms
 
     #region Methods
 
-    public static string Format(IEnumerable<(byte ItemId, byte Count)> poms) =>
-        string.Join(EntrySeparator, poms.Where(pom => pom.ItemId != 0 && pom.Count != 0).OrderBy(pom => pom.ItemId).Select(pom => $"{pom.ItemId}{ValueSeparator}{pom.Count}"));
+    public static string Format(IEnumerable<(byte ItemId, byte Count)> poms)
+    {
+        return string.Join(EntrySeparator, poms.Where(pom => pom.ItemId != 0 && pom.Count != 0).OrderBy(pom => pom.ItemId).Select(pom => $"{pom.ItemId}{ValueSeparator}{pom.Count}"));
+    }
 
     public static bool IsCloseTo(string entered, string saved)
     {
@@ -31,10 +33,12 @@ public static class DeepDungeonPoms
         return hasNoExtras && savedCounts.Sum(pom => pom.Value - enteredCounts.GetValueOrDefault(pom.Key)) <= MostUsedBeforeSnapshot;
     }
 
-    private static Dictionary<int, int> Parse(string poms) =>
-        poms.Split(EntrySeparator, System.StringSplitOptions.RemoveEmptyEntries)
+    private static Dictionary<int, int> Parse(string poms)
+    {
+        return poms.Split(EntrySeparator, System.StringSplitOptions.RemoveEmptyEntries)
             .Select(entry => entry.Split(ValueSeparator))
             .ToDictionary(parts => int.Parse(parts[0]), parts => int.Parse(parts[1]));
+    }
 
     #endregion
 }

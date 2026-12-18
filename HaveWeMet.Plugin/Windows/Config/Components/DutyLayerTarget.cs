@@ -25,14 +25,14 @@ internal readonly record struct DutyLayerTarget(
 
     #region Methods
 
-    public IDisposable? BeginChoice(string key, bool isInheriting, Func<DutySettingsLayer, object?> field, Action<DutySettingsLayer> reset, Action save)
+    public IDisposable? BeginChoice(string key, bool is_inheriting, Func<DutySettingsLayer, object?> field, Action<DutySettingsLayer> reset, Action save)
     {
         if (this.IsRoot)
         {
             return null;
         }
 
-        var choice = InheritChoice.Begin(key, isInheriting, this.SourceLabel(field), out var resetClicked);
+        var choice = InheritChoice.Begin(key, is_inheriting, this.SourceLabel(field), out var resetClicked);
         if (resetClicked)
         {
             this.Change(reset, save);
@@ -41,16 +41,16 @@ internal readonly record struct DutyLayerTarget(
         return choice;
     }
 
-    public void DrawToggle(string label, Func<DutySettingsLayer, bool?> field, Action<DutySettingsLayer, bool?> setField, bool inherited, Action save)
+    public void DrawToggle(string label, Func<DutySettingsLayer, bool?> field, Action<DutySettingsLayer, bool?> set_field, bool inherited, Action save)
     {
         var own = this.Layer == null ? null : field(this.Layer);
         var value = own ?? inherited;
         var key = $"{this.Key}_{label}";
         using var row = Helper.BeginSettingRow(label, $"###{key}_Row");
-        using var choice = this.BeginChoice(key, own == null, layer => field(layer), layer => setField(layer, null), save);
+        using var choice = this.BeginChoice(key, own == null, layer => field(layer), layer => set_field(layer, null), save);
         if (Helper.Toggle($"##{key}_Toggle", ref value))
         {
-            this.Change(layer => setField(layer, value), save);
+            this.Change(layer => set_field(layer, value), save);
         }
     }
 
@@ -71,8 +71,10 @@ internal readonly record struct DutyLayerTarget(
         save();
     }
 
-    private string SourceLabel(Func<DutySettingsLayer, object?> field) =>
-        InheritChoice.SourceLabel(this.ParentLayer != null && field(this.ParentLayer) != null ? this.ParentName : null);
+    private string SourceLabel(Func<DutySettingsLayer, object?> field)
+    {
+        return InheritChoice.SourceLabel(this.ParentLayer != null && field(this.ParentLayer) != null ? this.ParentName : null);
+    }
 
     #endregion
 }

@@ -37,7 +37,7 @@ public class EncounterEventRepository : BaseRepository
 
     #region Methods
 
-    public int CreateEvent(int encounterId, EncounterEventType type, uint gameId, long started, int? yourDeaths)
+    public int CreateEvent(int encounter_id, EncounterEventType type, uint game_id, long started, int? your_deaths)
     {
         const string sql = @"
             INSERT INTO encounter_events (encounter_id, event_type, game_id, started, your_deaths)
@@ -45,77 +45,112 @@ public class EncounterEventRepository : BaseRepository
             RETURNING id";
         try
         {
-            return this.Connection.ExecuteScalar<int>(sql, new { encounter_id = encounterId, event_type = (int)type, game_id = (long)gameId, started, your_deaths = yourDeaths });
+            return this.Connection.ExecuteScalar<int>(sql, new { encounter_id = encounter_id, event_type = (int)type, game_id = (long)game_id, started, your_deaths = your_deaths });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to create event {type} {gameId} for encounter {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to create event {type} {game_id} for encounter {encounter_id}.");
             return 0;
         }
     }
 
-    public void EndEvent(int eventId, long ended) =>
-        this.Run("UPDATE encounter_events SET ended = @ended WHERE id = @id", new { id = eventId, ended }, $"end event {eventId}");
+    public void EndEvent(int event_id, long ended)
+    {
+        this.Run("UPDATE encounter_events SET ended = @ended WHERE id = @id", new { id = event_id, ended }, $"end event {event_id}");
+    }
 
-    public void SetYourJobPairs(int eventId, IEnumerable<JobPair> pairs) =>
-        this.Run("UPDATE encounter_events SET your_job_pairs = @your_job_pairs WHERE id = @id", new { id = eventId, your_job_pairs = JobPairFormat.Join(pairs) }, $"set your job pairs on event {eventId}");
+    public void SetYourJobPairs(int event_id, IEnumerable<JobPair> pairs)
+    {
+        this.Run("UPDATE encounter_events SET your_job_pairs = @your_job_pairs WHERE id = @id", new { id = event_id, your_job_pairs = JobPairFormat.Join(pairs) }, $"set your job pairs on event {event_id}");
+    }
 
-    public void AddJobPair(int eventId, int playerId, JobPair pair) =>
+    public void AddJobPair(int event_id, int player_id, JobPair pair)
+    {
         this.Run($"UPDATE encounter_event_players SET {JobPairFormat.Append("job_pairs")} WHERE event_id = @event_id AND player_id = @player_id AND {JobPairFormat.IsNew("job_pairs")}",
-            new { event_id = eventId, player_id = playerId, pair = JobPairFormat.Format(pair) }, $"add job pair {JobPairFormat.Format(pair)} to player {playerId} in event {eventId}");
+            new { event_id = event_id, player_id = player_id, pair = JobPairFormat.Format(pair) }, $"add job pair {JobPairFormat.Format(pair)} to player {player_id} in event {event_id}");
+    }
 
-    public void ReopenEvent(int eventId) =>
-        this.Run("UPDATE encounter_events SET ended = 0 WHERE id = @id", new { id = eventId }, $"reopen event {eventId}");
+    public void ReopenEvent(int event_id)
+    {
+        this.Run("UPDATE encounter_events SET ended = 0 WHERE id = @id", new { id = event_id }, $"reopen event {event_id}");
+    }
 
-    public void MoveToEncounter(int fromEncounterId, int intoEncounterId) =>
-        this.Run("UPDATE encounter_events SET encounter_id = @into_id WHERE encounter_id = @from_id", new { from_id = fromEncounterId, into_id = intoEncounterId }, $"move events from encounter {fromEncounterId} to {intoEncounterId}");
+    public void MoveToEncounter(int from_encounter_id, int into_encounter_id)
+    {
+        this.Run("UPDATE encounter_events SET encounter_id = @into_id WHERE encounter_id = @from_id", new { from_id = from_encounter_id, into_id = into_encounter_id }, $"move events from encounter {from_encounter_id} to {into_encounter_id}");
+    }
 
-    public void DeleteEvent(int eventId) =>
-        this.Run("DELETE FROM encounter_event_players WHERE event_id = @id; DELETE FROM encounter_events WHERE id = @id;", new { id = eventId }, $"delete event {eventId}");
+    public void DeleteEvent(int event_id)
+    {
+        this.Run("DELETE FROM encounter_event_players WHERE event_id = @id; DELETE FROM encounter_events WHERE id = @id;", new { id = event_id }, $"delete event {event_id}");
+    }
 
-    public void MarkCleared(int eventId) => this.SetCleared(eventId, true);
+    public void MarkCleared(int event_id)
+    {
+        this.SetCleared(event_id, true);
+    }
 
-    public void SetCleared(int eventId, bool cleared) =>
-        this.Run("UPDATE encounter_events SET cleared = @cleared WHERE id = @id", new { id = eventId, cleared }, $"set event {eventId} cleared to {cleared}");
+    public void SetCleared(int event_id, bool cleared)
+    {
+        this.Run("UPDATE encounter_events SET cleared = @cleared WHERE id = @id", new { id = event_id, cleared }, $"set event {event_id} cleared to {cleared}");
+    }
 
-    public void MarkWiped(int eventId) =>
-        this.Run("UPDATE encounter_events SET wiped = 1 WHERE id = @id", new { id = eventId }, $"mark event {eventId} wiped");
+    public void MarkWiped(int event_id)
+    {
+        this.Run("UPDATE encounter_events SET wiped = 1 WHERE id = @id", new { id = event_id }, $"mark event {event_id} wiped");
+    }
 
-    public void SetYourJobs(int eventId, IEnumerable<uint> jobIds) =>
-        this.Run("UPDATE encounter_events SET your_job_ids = @your_job_ids WHERE id = @id", new { id = eventId, your_job_ids = IdListFormat.Join(jobIds) }, $"set your jobs on event {eventId}");
+    public void SetYourJobs(int event_id, IEnumerable<uint> job_ids)
+    {
+        this.Run("UPDATE encounter_events SET your_job_ids = @your_job_ids WHERE id = @id", new { id = event_id, your_job_ids = IdListFormat.Join(job_ids) }, $"set your jobs on event {event_id}");
+    }
 
-    public void AddPlayers(int eventId, IEnumerable<(int PlayerId, uint JobId)> players, int? deaths)
+    public void AddPlayers(int event_id, IEnumerable<(int PlayerId, uint JobId)> players, int? deaths)
     {
         const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id, job_id, deaths) VALUES (@event_id, @player_id, @job_id, @deaths)";
-        var rows = players.Select(player => new { event_id = eventId, player_id = player.PlayerId, job_id = (int)player.JobId, deaths }).ToList();
+        var rows = players.Select(player => new { event_id = event_id, player_id = player.PlayerId, job_id = (int)player.JobId, deaths }).ToList();
         if (rows.Count == 0)
         {
             return;
         }
 
-        this.Run(sql, rows, $"add players to event {eventId}");
+        this.Run(sql, rows, $"add players to event {event_id}");
     }
 
-    public void AddJob(int eventId, int playerId, uint jobId) =>
-        this.Run($"UPDATE encounter_event_players SET {JobListSql.Append} WHERE event_id = @event_id AND player_id = @player_id AND {JobListSql.IsNew}", new { event_id = eventId, player_id = playerId, job = (int)jobId }, $"add job {jobId} to player {playerId} in event {eventId}");
+    public void AddJob(int event_id, int player_id, uint job_id)
+    {
+        this.Run($"UPDATE encounter_event_players SET {JobListSql.Append} WHERE event_id = @event_id AND player_id = @player_id AND {JobListSql.IsNew}", new { event_id = event_id, player_id = player_id, job = (int)job_id }, $"add job {job_id} to player {player_id} in event {event_id}");
+    }
 
-    public void AddDeath(int eventId, int playerId) =>
-        this.Run("UPDATE encounter_event_players SET deaths = COALESCE(deaths, 0) + 1 WHERE event_id = @event_id AND player_id = @player_id", new { event_id = eventId, player_id = playerId }, $"add a death to player {playerId} in event {eventId}");
+    public void AddDeath(int event_id, int player_id)
+    {
+        this.Run("UPDATE encounter_event_players SET deaths = COALESCE(deaths, 0) + 1 WHERE event_id = @event_id AND player_id = @player_id", new { event_id = event_id, player_id = player_id }, $"add a death to player {player_id} in event {event_id}");
+    }
 
-    public void SetInParty(int eventId, int playerId) =>
-        this.Run("UPDATE encounter_event_players SET in_party = 1 WHERE event_id = @event_id AND player_id = @player_id", new { event_id = eventId, player_id = playerId }, $"mark player {playerId} as in your party in event {eventId}");
+    public void SetInParty(int event_id, int player_id)
+    {
+        this.Run("UPDATE encounter_event_players SET in_party = 1 WHERE event_id = @event_id AND player_id = @player_id", new { event_id = event_id, player_id = player_id }, $"mark player {player_id} as in your party in event {event_id}");
+    }
 
-    public void AddYourDeath(int eventId) =>
-        this.Run("UPDATE encounter_events SET your_deaths = COALESCE(your_deaths, 0) + 1 WHERE id = @id", new { id = eventId }, $"add your death to event {eventId}");
+    public void AddYourDeath(int event_id)
+    {
+        this.Run("UPDATE encounter_events SET your_deaths = COALESCE(your_deaths, 0) + 1 WHERE id = @id", new { id = event_id }, $"add your death to event {event_id}");
+    }
 
-    public List<EncounterEvent> GetEvents(int encounterId) =>
-        this.QueryEvents("encounter_id = @encounter_id", new { encounter_id = encounterId }, $"events for encounter {encounterId}");
+    public List<EncounterEvent> GetEvents(int encounter_id)
+    {
+        return this.QueryEvents("encounter_id = @encounter_id", new { encounter_id = encounter_id }, $"events for encounter {encounter_id}");
+    }
 
-    public List<EncounterEvent> GetEventsWithPlayer(EncounterEventType type, int playerId) =>
-        this.QueryEvents("event_type = @event_type AND id IN (SELECT event_id FROM encounter_event_players WHERE player_id = @player_id)", new { event_type = (int)type, player_id = playerId }, $"{type} events with player {playerId}");
+    public List<EncounterEvent> GetEventsWithPlayer(EncounterEventType type, int player_id)
+    {
+        return this.QueryEvents("event_type = @event_type AND id IN (SELECT event_id FROM encounter_event_players WHERE player_id = @player_id)", new { event_type = (int)type, player_id = player_id }, $"{type} events with player {player_id}");
+    }
 
-    public List<EncounterEvent> GetEventsInEncounters(EncounterEventType type, IEnumerable<int> encounterIds) =>
-        this.QueryEvents("event_type = @event_type AND encounter_id IN @encounter_ids", new { event_type = (int)type, encounter_ids = encounterIds.ToList() }, $"{type} events in encounters");
+    public List<EncounterEvent> GetEventsInEncounters(EncounterEventType type, IEnumerable<int> encounter_ids)
+    {
+        return this.QueryEvents("event_type = @event_type AND encounter_id IN @encounter_ids", new { event_type = (int)type, encounter_ids = encounter_ids.ToList() }, $"{type} events in encounters");
+    }
 
     private List<EncounterEvent> QueryEvents(string where, object parameters, string description)
     {
@@ -149,7 +184,7 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
-    public List<EventJobs<int>> GetPlayerJobsInEvents(IReadOnlyCollection<EncounterEventType> types, int? playerId = null)
+    public List<EventJobs<int>> GetPlayerJobsInEvents(IReadOnlyCollection<EncounterEventType> types, int? player_id = null)
     {
         const string sql = @"
             SELECT encounter_event_players.player_id, encounter_events.encounter_id, encounter_event_players.job_id, encounter_event_players.job_ids, encounter_events.started
@@ -158,7 +193,7 @@ public class EncounterEventRepository : BaseRepository
             WHERE encounter_events.event_type IN @event_types AND (@player_id IS NULL OR encounter_event_players.player_id = @player_id)";
         try
         {
-            return this.Connection.Query<(int PlayerId, int EncounterId, uint JobId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), player_id = playerId })
+            return this.Connection.Query<(int PlayerId, int EncounterId, uint JobId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), player_id = player_id })
                 .Select(row => new EventJobs<int>(row.PlayerId, row.EncounterId, new EncounterEventPlayer(row.PlayerId, row.JobId, null, IdListFormat.Parse(row.JobIds), []).AllJobIds.ToList(), row.Started))
                 .ToList();
         }
@@ -169,7 +204,7 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
-    public List<EventJobs<ulong>> GetYourJobsInEvents(IReadOnlyCollection<EncounterEventType> types, ulong? contentId = null)
+    public List<EventJobs<ulong>> GetYourJobsInEvents(IReadOnlyCollection<EncounterEventType> types, ulong? content_id = null)
     {
         const string sql = @"
             SELECT encounters.your_content_id, encounter_events.encounter_id, encounter_events.your_job_ids, encounter_events.started
@@ -178,7 +213,7 @@ public class EncounterEventRepository : BaseRepository
             WHERE encounter_events.event_type IN @event_types AND encounters.your_content_id IS NOT NULL AND (@content_id IS NULL OR encounters.your_content_id = @content_id)";
         try
         {
-            return this.Connection.Query<(long ContentId, int EncounterId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), content_id = (long?)contentId })
+            return this.Connection.Query<(long ContentId, int EncounterId, string JobIds, long Started)>(sql, new { event_types = EventTypeIds(types), content_id = (long?)content_id })
                 .Select(row => new EventJobs<ulong>((ulong)row.ContentId, row.EncounterId, IdListFormat.Parse(row.JobIds), row.Started))
                 .ToList();
         }
@@ -189,7 +224,10 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
-    private static List<int> EventTypeIds(IReadOnlyCollection<EncounterEventType> types) => types.Select(type => (int)type).ToList();
+    private static List<int> EventTypeIds(IReadOnlyCollection<EncounterEventType> types)
+    {
+        return types.Select(type => (int)type).ToList();
+    }
 
     public List<(EncounterEventType Type, uint GameId)> GetEventKeys()
     {
@@ -204,30 +242,32 @@ public class EncounterEventRepository : BaseRepository
         }
     }
 
-    public List<EncounterEventPlayer> GetPlayers(int eventId)
+    public List<EncounterEventPlayer> GetPlayers(int event_id)
     {
         try
         {
-            return this.Connection.Query<(int, uint, int?, string, string, int)>("SELECT player_id, job_id, deaths, job_ids, job_pairs, in_party FROM encounter_event_players WHERE event_id = @event_id", new { event_id = eventId })
+            return this.Connection.Query<(int, uint, int?, string, string, int)>("SELECT player_id, job_id, deaths, job_ids, job_pairs, in_party FROM encounter_event_players WHERE event_id = @event_id", new { event_id = event_id })
                 .Select(row => new EncounterEventPlayer(row.Item1, row.Item2, row.Item3, IdListFormat.Parse(row.Item4), JobPairFormat.Parse(row.Item5), row.Item6 != 0))
                 .ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get players for event {eventId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get players for event {event_id}.");
             return [];
         }
     }
 
-    public void DeleteByPlayerId(int playerId) =>
-        this.Run("DELETE FROM encounter_event_players WHERE player_id = @player_id", new { player_id = playerId }, $"delete event players for player {playerId}");
+    public void DeleteByPlayerId(int player_id)
+    {
+        this.Run("DELETE FROM encounter_event_players WHERE player_id = @player_id", new { player_id = player_id }, $"delete event players for player {player_id}");
+    }
 
-    public void UpdatePlayerId(int originalPlayerId, int newPlayerId)
+    public void UpdatePlayerId(int original_player_id, int new_player_id)
     {
         const string sql = @"
             UPDATE OR IGNORE encounter_event_players SET player_id = @newPlayerId WHERE player_id = @originalPlayerId;
             DELETE FROM encounter_event_players WHERE player_id = @originalPlayerId;";
-        this.Run(sql, new { originalPlayerId, newPlayerId }, $"move event players from {originalPlayerId} to {newPlayerId}");
+        this.Run(sql, new { originalPlayerId = original_player_id, newPlayerId = new_player_id }, $"move event players from {original_player_id} to {new_player_id}");
     }
 
     private void Run(string sql, object parameters, string description)
@@ -278,21 +318,24 @@ public class EncounterEventRepository : BaseRepository
 
         #region Methods
 
-        public EncounterEvent ToEvent() => new()
+        public EncounterEvent ToEvent()
         {
-            Id = this.Id,
-            EncounterId = this.EncounterId,
-            Type = this.Type,
-            GameId = this.GameId,
-            Started = this.Started,
-            Ended = this.Ended,
-            PlayerCount = this.PlayerCount,
-            YourJobIds = IdListFormat.Parse(this.YourJobIdsText),
-            YourJobPairs = JobPairFormat.Parse(this.YourJobPairsText),
-            YourDeaths = this.YourDeaths,
-            Cleared = this.Cleared,
-            Wiped = this.Wiped,
-        };
+            return new()
+            {
+                Id = this.Id,
+                EncounterId = this.EncounterId,
+                Type = this.Type,
+                GameId = this.GameId,
+                Started = this.Started,
+                Ended = this.Ended,
+                PlayerCount = this.PlayerCount,
+                YourJobIds = IdListFormat.Parse(this.YourJobIdsText),
+                YourJobPairs = JobPairFormat.Parse(this.YourJobPairsText),
+                YourDeaths = this.YourDeaths,
+                Cleared = this.Cleared,
+                Wiped = this.Wiped,
+            };
+        }
 
         #endregion
     }

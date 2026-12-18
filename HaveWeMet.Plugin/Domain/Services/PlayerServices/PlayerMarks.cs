@@ -41,7 +41,10 @@ public static class PlayerMarks
 
     #region Methods
 
-    public static bool IsMarkList(PlayerListFilter filter) => Lists.Contains(filter);
+    public static bool IsMarkList(PlayerListFilter filter)
+    {
+        return Lists.Contains(filter);
+    }
 
     public static void Invalidate()
     {
@@ -56,26 +59,41 @@ public static class PlayerMarks
         return MarkersSetByHand.Where(playerIdsByMarker.ContainsKey).ToList();
     }
 
-    public static Func<Player, bool> IsListedIn(PlayerListFilter filter, uint markerId = AllMarkersId) => filter switch
+    public static Func<Player, bool> IsListedIn(PlayerListFilter filter, uint marker_id = AllMarkersId)
     {
-        PlayerListFilter.MarkedPlayers => HasAnyMark(),
-        PlayerListFilter.PlayersByTag => HasYourTag,
-        PlayerListFilter.PlayersByCategory => HasAnyGroup,
-        PlayerListFilter.PlayersByMarker => HasMarker(markerId),
-        PlayerListFilter.PlayersWithNotes => HasNotes,
-        PlayerListFilter.PinnedPlayers => HasPinnedRun,
-        PlayerListFilter.FavoriteRunPlayers => IsIn(FavoriteRunPlayerIds.Get()),
-        PlayerListFilter.HatedRunPlayers => IsIn(HatedRunPlayerIds.Get()),
-        _ => _ => false,
-    };
+        return filter switch
+        {
+            PlayerListFilter.MarkedPlayers => HasAnyMark(),
+            PlayerListFilter.PlayersByTag => HasYourTag,
+            PlayerListFilter.PlayersByCategory => HasAnyGroup,
+            PlayerListFilter.PlayersByMarker => HasMarker(marker_id),
+            PlayerListFilter.PlayersWithNotes => HasNotes,
+            PlayerListFilter.PinnedPlayers => HasPinnedRun,
+            PlayerListFilter.FavoriteRunPlayers => IsIn(FavoriteRunPlayerIds.Get()),
+            PlayerListFilter.HatedRunPlayers => IsIn(HatedRunPlayerIds.Get()),
+            _ => _ => false,
+        };
+    }
 
-    public static bool HasAnyGroup(Player player) => player.AssignedCategories.Count > 0;
+    public static bool HasAnyGroup(Player player)
+    {
+        return player.AssignedCategories.Count > 0;
+    }
 
-    public static bool HasYourTag(Player player) => player.AssignedTags.Any(tag => !tag.IsDefault);
+    public static bool HasYourTag(Player player)
+    {
+        return player.AssignedTags.Any(tag => !tag.IsDefault);
+    }
 
-    private static bool HasNotes(Player player) => !string.IsNullOrWhiteSpace(player.Notes);
+    private static bool HasNotes(Player player)
+    {
+        return !string.IsNullOrWhiteSpace(player.Notes);
+    }
 
-    private static bool HasPinnedRun(Player player) => PinnedRuns.Of(player.Id) != null;
+    private static bool HasPinnedRun(Player player)
+    {
+        return PinnedRuns.Of(player.Id) != null;
+    }
 
     private static Func<Player, bool> HasAnyMark()
     {
@@ -83,25 +101,32 @@ public static class PlayerMarks
         return player => HasYourTag(player) || HasAnyGroup(player) || HasNotes(player) || HasPinnedRun(player) || hasMarker(player);
     }
 
-    private static Func<Player, bool> HasMarker(uint markerId)
+    private static Func<Player, bool> HasMarker(uint marker_id)
     {
         var playerIdsByMarker = PlayerIdsByMarker.Get();
-        return IsIn(markerId == AllMarkersId
+        return IsIn(marker_id == AllMarkersId
             ? playerIdsByMarker.Values.SelectMany(playerIds => playerIds).ToHashSet()
-            : playerIdsByMarker.GetValueOrDefault(markerId) ?? []);
+            : playerIdsByMarker.GetValueOrDefault(marker_id) ?? []);
     }
 
-    private static Func<Player, bool> IsIn(HashSet<int> playerIds) => player => playerIds.Contains(player.Id);
+    private static Func<Player, bool> IsIn(HashSet<int> player_ids)
+    {
+        return player => player_ids.Contains(player.Id);
+    }
 
-    private static HashSet<int> ReadRatedPlayerIds(EncounterRating rating) =>
-        RepositoryContext.PlayerEncounterRepository.GetPlayerIdsInRatedRuns(rating).ToHashSet();
+    private static HashSet<int> ReadRatedPlayerIds(EncounterRating rating)
+    {
+        return RepositoryContext.PlayerEncounterRepository.GetPlayerIdsInRatedRuns(rating).ToHashSet();
+    }
 
-    private static Dictionary<uint, HashSet<int>> ReadPlayerIdsByMarker() =>
-        RepositoryContext.PlayerEncounterRepository.GetAllMarkers()
+    private static Dictionary<uint, HashSet<int>> ReadPlayerIdsByMarker()
+    {
+        return RepositoryContext.PlayerEncounterRepository.GetAllMarkers()
             .SelectMany(row => row.MarkerIds.Select(markerId => (MarkerId: markerId, row.PlayerId)))
             .Where(row => MarkersSetByHand.Contains(row.MarkerId))
             .GroupBy(row => row.MarkerId, row => row.PlayerId)
             .ToDictionary(group => group.Key, group => group.ToHashSet());
+    }
 
     #endregion
 }

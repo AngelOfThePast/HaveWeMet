@@ -57,14 +57,14 @@ public static class PvpRecord
 
     #region Methods
 
-    public static PvpResult? Parse(string addonName, IReadOnlyList<AddonValue> values)
+    public static PvpResult? Parse(string addon_name, IReadOnlyList<AddonValue> values)
     {
         if (values.Count <= RowsEnd + FrontlineScoresAfterRows + FrontlineTeams || values[PlayerCountIndex].Number == 0)
         {
             return null;
         }
 
-        return addonName switch
+        return addon_name switch
         {
             FrontlineAddon => ParseFrontline(values),
             CrystallineConflictAddon => ParseCrystallineConflict(values),
@@ -77,7 +77,7 @@ public static class PvpRecord
     {
         var rows = IsShatter()
             ? ReadShatterRows(values)
-            : ReadRows(values, start => Number(values, start + OccupationsOffset), splitsDamage: false);
+            : ReadRows(values, start => Number(values, start + OccupationsOffset), splits_damage: false);
         var teams = Enumerable.Range(0, FrontlineTeams).ToList();
         var winner = teams.First(team => values[RowsEnd + TeamResultsAfterRows + team].Number == WinningPlace) + FirstTeam;
         var scores = teams.ToDictionary(team => team + FirstTeam, team => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + team].Text));
@@ -86,7 +86,7 @@ public static class PvpRecord
 
     private static PvpResult ParseCrystallineConflict(IReadOnlyList<AddonValue> values)
     {
-        var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text), splitsDamage: false);
+        var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text), splits_damage: false);
         var scores = Enumerable.Range(0, CrystallineConflictTeams)
             .ToDictionary(team => team + FirstTeam, team => Progress(values[RowsEnd + TeamResultsAfterRows + team].Text));
         var winner = scores.MaxBy(score => score.Value).Key;
@@ -100,45 +100,67 @@ public static class PvpRecord
             .Where(team => header.StartsWith(values[RowsEnd + RivalWingsTeamNamesAfterRows + team].Text, StringComparison.Ordinal))
             .ToList();
         var winner = winners is [var team] ? team + FirstTeam : PvpStats.NoWinner;
-        var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splitsDamage: true);
+        var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splits_damage: true);
         return new PvpResult(PvpMode.RivalWings, winner, [], rows);
     }
 
-    private static bool IsShatter() => (uint)Plugin.ClientStateHandler.TerritoryType == FieldsOfGlory;
+    private static bool IsShatter()
+    {
+        return (uint)Plugin.ClientStateHandler.TerritoryType == FieldsOfGlory;
+    }
 
-    private static List<PvpResultRow> ReadShatterRows(IReadOnlyList<AddonValue> values) =>
-        ReadRows(values, _ => 0, splitsDamage: false)
+    private static List<PvpResultRow> ReadShatterRows(IReadOnlyList<AddonValue> values)
+    {
+        return ReadRows(values, _ => 0, splits_damage: false)
             .Select((row, index) => row with
             {
                 DamageDealt = Number(values, FirstPlayerIndex + (index * ValuesPerPlayer) + ShatterDamageToPcsOffset),
                 DamageToOther = Number(values, FirstPlayerIndex + (index * ValuesPerPlayer) + ShatterDamageToOtherOffset),
             })
             .ToList();
+    }
 
-    private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective, bool splitsDamage) =>
-        Enumerable.Range(0, (int)values[PlayerCountIndex].Number)
-            .Select(row => ReadRow(values, FirstPlayerIndex + (row * ValuesPerPlayer), objective, splitsDamage))
+    private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective, bool splits_damage)
+    {
+        return Enumerable.Range(0, (int)values[PlayerCountIndex].Number)
+            .Select(row => ReadRow(values, FirstPlayerIndex + (row * ValuesPerPlayer), objective, splits_damage))
             .ToList();
+    }
 
-    private static PvpResultRow ReadRow(IReadOnlyList<AddonValue> values, int start, Func<int, int> objective, bool splitsDamage) =>
-        new(WithoutGlyphs(values[start + NameOffset].Text), Sheets.GetWorldIdByName(WithoutGlyphs(values[start + WorldOffset].Text)), values[start + JobIconOffset].Number - JobIconBase,
+    private static PvpResultRow ReadRow(IReadOnlyList<AddonValue> values, int start, Func<int, int> objective, bool splits_damage)
+    {
+        return new(WithoutGlyphs(values[start + NameOffset].Text), Sheets.GetWorldIdByName(WithoutGlyphs(values[start + WorldOffset].Text)), values[start + JobIconOffset].Number - JobIconBase,
             Number(values, start + TeamOffset) + FirstTeam, Number(values, start + KillsOffset), Number(values, start + DeathsOffset), Number(values, start + AssistsOffset),
-            Number(values, start + (splitsDamage ? DamageToPcsOffset : DamageDealtOffset)), Number(values, start + DamageTakenOffset), Number(values, start + HpRestoredOffset), objective(start),
-            splitsDamage ? Number(values, start + DamageToOtherOffset) : null);
+            Number(values, start + (splits_damage ? DamageToPcsOffset : DamageDealtOffset)), Number(values, start + DamageTakenOffset), Number(values, start + HpRestoredOffset), objective(start),
+            splits_damage ? Number(values, start + DamageToOtherOffset) : null);
+    }
 
-    private static int Number(IReadOnlyList<AddonValue> values, int index) => (int)values[index].Number;
+    private static int Number(IReadOnlyList<AddonValue> values, int index)
+    {
+        return (int)values[index].Number;
+    }
 
-    private static int FrontlineScore(string text) => int.TryParse(text.Split(ScoreSeparator)[0], out var score) ? score : 0;
+    private static int FrontlineScore(string text)
+    {
+        return int.TryParse(text.Split(ScoreSeparator)[0], out var score) ? score : 0;
+    }
 
-    private static int Progress(string text) =>
-        decimal.TryParse(text.TrimEnd(PercentSign), NumberStyles.Number, CultureInfo.InvariantCulture, out var percent) ? (int)(percent * PvpTeams.ProgressScale) : 0;
+    private static int Progress(string text)
+    {
+        return decimal.TryParse(text.TrimEnd(PercentSign), NumberStyles.Number, CultureInfo.InvariantCulture, out var percent) ? (int)(percent * PvpTeams.ProgressScale) : 0;
+    }
 
-    private static int Seconds(string text) =>
-        text.Split(TimeSeparator) is [var minutes, var seconds] && int.TryParse(minutes, out var wholeMinutes) && int.TryParse(seconds, out var wholeSeconds)
+    private static int Seconds(string text)
+    {
+        return text.Split(TimeSeparator) is [var minutes, var seconds] && int.TryParse(minutes, out var wholeMinutes) && int.TryParse(seconds, out var wholeSeconds)
             ? (wholeMinutes * SecondsPerMinute) + wholeSeconds
             : 0;
+    }
 
-    public static string WithoutGlyphs(string text) => new string(text.Where(character => character is < FirstGlyph or > LastGlyph).ToArray()).Trim();
+    public static string WithoutGlyphs(string text)
+    {
+        return new string(text.Where(character => character is < FirstGlyph or > LastGlyph).ToArray()).Trim();
+    }
 
     #endregion
 }

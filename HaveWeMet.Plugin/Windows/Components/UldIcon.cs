@@ -23,40 +23,40 @@ public static class UldIcon
 
     #region Methods
 
-    public static void Draw(uint iconId, Vector2 min, float size)
+    public static void Draw(uint icon_id, Vector2 min, float size)
     {
-        if (Parts.TryGetValue(iconId, out var part))
+        if (Parts.TryGetValue(icon_id, out var part))
         {
             DrawPart(part.TexturePath, part.U, part.V, part.Size, min, size);
         }
     }
 
-    public static void DrawRegion(uint regionId, Vector2 min, float size)
+    public static void DrawRegion(uint region_id, Vector2 min, float size)
     {
-        if (RegionEmblems.Of(regionId) is { } emblem)
+        if (RegionEmblems.Of(region_id) is { } emblem)
         {
             DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, size);
         }
     }
 
-    public static void DrawArea(uint territoryId, Vector2 min, float size)
+    public static void DrawArea(uint territory_id, Vector2 min, float size)
     {
-        if (RegionEmblems.OfArea(territoryId) is { } emblem)
+        if (RegionEmblems.OfArea(territory_id) is { } emblem)
         {
             DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, size);
         }
     }
 
-    private static void DrawPart(string texturePath, ushort u, ushort v, ushort partSize, Vector2 min, float size)
+    private static void DrawPart(string texture_path, ushort u, ushort v, ushort part_size, Vector2 min, float size)
     {
-        var texture = Plugin.TextureProvider.GetFromGame(texturePath).GetWrapOrEmpty();
+        var texture = Plugin.TextureProvider.GetFromGame(texture_path).GetWrapOrEmpty();
         if (texture.Size.X <= 0 || texture.Size.Y <= 0)
         {
             return;
         }
 
         var corner = new Vector2(u, v) * HighResolutionScale;
-        var extent = new Vector2(partSize, partSize) * HighResolutionScale;
+        var extent = new Vector2(part_size, part_size) * HighResolutionScale;
         ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + new Vector2(size, size), corner / texture.Size, (corner + extent) / texture.Size);
     }
 

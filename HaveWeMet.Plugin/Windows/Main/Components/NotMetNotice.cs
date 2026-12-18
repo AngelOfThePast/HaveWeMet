@@ -24,9 +24,9 @@ public static class NotMetNotice
 
     #region Methods
 
-    public static void Draw(int playerId)
+    public static void Draw(int player_id)
     {
-        if (ServiceContext.PlayerDataService.GetPlayer(playerId) is not { } player || TimesSeen.HasMet(player))
+        if (ServiceContext.PlayerDataService.GetPlayer(player_id) is not { } player || TimesSeen.HasMet(player))
         {
             return;
         }
@@ -62,32 +62,37 @@ public static class NotMetNotice
             : NearbyText;
     }
 
-    private static string FieldOpText() => ServiceContext.ConfigService.GetConfig().FieldOps.Tracking switch
+    private static string FieldOpText()
     {
-        FieldOpTracking.DontTrack => string.Format(SettingsOffFormat, FieldOpsTab),
-        FieldOpTracking.Party => FieldOpPartyText,
-        FieldOpTracking.Events => FieldOpEventsText,
-        _ => NearbyText,
-    };
+        return ServiceContext.ConfigService.GetConfig().FieldOps.Tracking switch
+        {
+            FieldOpTracking.DontTrack => string.Format(SettingsOffFormat, FieldOpsTab),
+            FieldOpTracking.Party => FieldOpPartyText,
+            FieldOpTracking.Events => FieldOpEventsText,
+            _ => NearbyText,
+        };
+    }
 
-    private static bool IsNearby(Player player) =>
-        Plugin.ObjectCollection.GetPlayers().Any(nearby =>
+    private static bool IsNearby(Player player)
+    {
+        return Plugin.ObjectCollection.GetPlayers().Any(nearby =>
             (player.ContentId != 0 && nearby.ContentId == player.ContentId) ||
             (nearby.Name == player.Name && nearby.HomeWorld == player.WorldId));
+    }
 
-    private static string SettingsTab(uint territoryId)
+    private static string SettingsTab(uint territory_id)
     {
-        if (DutyCategories.IsFieldOpVisit(territoryId))
+        if (DutyCategories.IsFieldOpVisit(territory_id))
         {
             return FieldOpsTab;
         }
 
-        if (DutyCategories.Of(territoryId) == DutyCategory.PvP)
+        if (DutyCategories.Of(territory_id) == DutyCategory.PvP)
         {
             return PvpTab;
         }
 
-        return Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType == LocationType.Overworld
+        return Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType == LocationType.Overworld
             ? Language.Overworld
             : DutiesTab;
     }

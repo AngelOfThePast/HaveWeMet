@@ -44,36 +44,36 @@ public class HuntTrainRepository : BaseRepository
         }
     }
 
-    public List<HuntTrainMark> GetMarks(int encounterId)
+    public List<HuntTrainMark> GetMarks(int encounter_id)
     {
         try
         {
             const string sql = @"SELECT mark_id AS MarkId, territory_type_id AS TerritoryId, x AS X, z AS Z, started AS Started, ended AS Ended
                                  FROM hunt_train_marks WHERE encounter_id = @encounter_id ORDER BY started";
-            return this.Connection.Query<MarkRow>(sql, new { encounter_id = encounterId }).Select(row => row.ToMark()).ToList();
+            return this.Connection.Query<MarkRow>(sql, new { encounter_id = encounter_id }).Select(row => row.ToMark()).ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get the marks of hunt train {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get the marks of hunt train {encounter_id}.");
             return [];
         }
     }
 
-    public List<HuntTeleport> GetTeleports(int encounterId)
+    public List<HuntTeleport> GetTeleports(int encounter_id)
     {
         try
         {
             const string sql = "SELECT territory_type_id AS TerritoryId, x AS X, z AS Z, landed AS Landed, by_gate AS ByGate, from_x AS FromX, from_z AS FromZ FROM hunt_train_teleports WHERE encounter_id = @encounter_id ORDER BY landed";
-            return this.Connection.Query<TeleportRow>(sql, new { encounter_id = encounterId }).Select(row => row.ToTeleport()).ToList();
+            return this.Connection.Query<TeleportRow>(sql, new { encounter_id = encounter_id }).Select(row => row.ToTeleport()).ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get the teleports of hunt train {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get the teleports of hunt train {encounter_id}.");
             return [];
         }
     }
 
-    public List<(int Id, int PlayerId)> GetVisitMeetingsDuring(IReadOnlyCollection<uint> territoryIds, IReadOnlyCollection<int> playerIds, long started, long ended)
+    public List<(int Id, int PlayerId)> GetVisitMeetingsDuring(IReadOnlyCollection<uint> territory_ids, IReadOnlyCollection<int> player_ids, long started, long ended)
     {
         try
         {
@@ -82,8 +82,8 @@ public class HuntTrainRepository : BaseRepository
                                    AND pe.created >= @started AND pe.created <= @ended AND pe.ended != 0
                                    AND NOT EXISTS (SELECT 1 FROM player_encounters shared JOIN encounters met ON met.id = shared.encounter_id
                                                    WHERE shared.player_id = pe.player_id AND met.interaction = 1 AND met.territory_type_id = e.territory_type_id AND met.created >= e.created AND (e.ended = 0 OR met.created <= e.ended))";
-            return playerIds.Chunk(MaxIdsPerQuery)
-                .SelectMany(chunk => this.Connection.Query<(int Id, int PlayerId)>(sql, new { territory_ids = territoryIds.Select(id => (int)id), player_ids = chunk, started, ended }))
+            return player_ids.Chunk(MaxIdsPerQuery)
+                .SelectMany(chunk => this.Connection.Query<(int Id, int PlayerId)>(sql, new { territory_ids = territory_ids.Select(id => (int)id), player_ids = chunk, started, ended }))
                 .ToList();
         }
         catch (Exception ex)
@@ -125,7 +125,7 @@ public class HuntTrainRepository : BaseRepository
         }, transaction);
     }
 
-    private void InsertRiders(int encounterId, IEnumerable<HuntTrainRider> riders, IDbTransaction transaction)
+    private void InsertRiders(int encounter_id, IEnumerable<HuntTrainRider> riders, IDbTransaction transaction)
     {
         const string sql = @"INSERT INTO player_encounters (job_id, job_lvl, player_id, encounter_id, created, updated, ended, marker_ids, in_party)
                              VALUES (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @marker_ids, @in_party)";
@@ -134,7 +134,7 @@ public class HuntTrainRepository : BaseRepository
             job_id = (long)rider.JobId,
             job_lvl = (int)rider.Level,
             player_id = rider.PlayerId,
-            encounter_id = encounterId,
+            encounter_id = encounter_id,
             created = rider.Started,
             updated = rider.Ended,
             ended = rider.Ended,
@@ -143,12 +143,12 @@ public class HuntTrainRepository : BaseRepository
         }), transaction);
     }
 
-    private void InsertTeleports(int encounterId, IEnumerable<HuntTeleport> teleports, IDbTransaction transaction)
+    private void InsertTeleports(int encounter_id, IEnumerable<HuntTeleport> teleports, IDbTransaction transaction)
     {
         const string sql = "INSERT INTO hunt_train_teleports (encounter_id, territory_type_id, x, z, landed, by_gate, from_x, from_z) VALUES (@encounter_id, @territory_type_id, @x, @z, @landed, @by_gate, @from_x, @from_z)";
         this.Connection.Execute(sql, teleports.Select(teleport => new
         {
-            encounter_id = encounterId,
+            encounter_id = encounter_id,
             territory_type_id = (int)teleport.TerritoryId,
             x = teleport.X,
             z = teleport.Z,
@@ -159,13 +159,13 @@ public class HuntTrainRepository : BaseRepository
         }), transaction);
     }
 
-    private void InsertMarks(int encounterId, IEnumerable<HuntTrainMark> marks, IDbTransaction transaction)
+    private void InsertMarks(int encounter_id, IEnumerable<HuntTrainMark> marks, IDbTransaction transaction)
     {
         const string sql = @"INSERT INTO hunt_train_marks (encounter_id, mark_id, territory_type_id, x, z, started, ended)
                              VALUES (@encounter_id, @mark_id, @territory_type_id, @x, @z, @started, @ended)";
         this.Connection.Execute(sql, marks.Select(mark => new
         {
-            encounter_id = encounterId,
+            encounter_id = encounter_id,
             mark_id = (int)mark.MarkId,
             territory_type_id = (int)mark.TerritoryId,
             x = mark.X,
@@ -199,7 +199,10 @@ public class HuntTrainRepository : BaseRepository
 
         #region Methods
 
-        public HuntTrainMark ToMark() => new((uint)this.MarkId, (uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Started, this.Ended);
+        public HuntTrainMark ToMark()
+        {
+            return new((uint)this.MarkId, (uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Started, this.Ended);
+        }
 
         #endregion
     }
@@ -226,7 +229,10 @@ public class HuntTrainRepository : BaseRepository
 
         #region Methods
 
-        public HuntTeleport ToTeleport() => new((uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Landed, this.ByGate != 0, (float?)this.FromX, (float?)this.FromZ);
+        public HuntTeleport ToTeleport()
+        {
+            return new((uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Landed, this.ByGate != 0, (float?)this.FromX, (float?)this.FromZ);
+        }
 
         #endregion
     }

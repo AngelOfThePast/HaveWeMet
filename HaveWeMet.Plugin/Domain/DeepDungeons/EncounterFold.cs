@@ -7,16 +7,16 @@ public static class EncounterFold
 {
     #region Methods
 
-    public static Dictionary<int, int> Move(int fromEncounterId, int intoEncounterId)
+    public static Dictionary<int, int> Move(int from_encounter_id, int into_encounter_id)
     {
         var players = RepositoryContext.PlayerEncounterRepository;
-        var kept = (players.GetAllByEncounterId(intoEncounterId) ?? []).ToDictionary(playerEncounter => playerEncounter.PlayerId);
+        var kept = (players.GetAllByEncounterId(into_encounter_id) ?? []).ToDictionary(playerEncounter => playerEncounter.PlayerId);
         var replacedIds = new Dictionary<int, int>();
-        foreach (var moving in players.GetAllByEncounterId(fromEncounterId) ?? [])
+        foreach (var moving in players.GetAllByEncounterId(from_encounter_id) ?? [])
         {
             if (!kept.TryGetValue(moving.PlayerId, out var keep))
             {
-                players.MoveToEncounter(moving.Id, intoEncounterId);
+                players.MoveToEncounter(moving.Id, into_encounter_id);
                 continue;
             }
 
@@ -40,8 +40,8 @@ public static class EncounterFold
             replacedIds[moving.Id] = keep.Id;
         }
 
-        RepositoryContext.EncounterEventRepository.MoveToEncounter(fromEncounterId, intoEncounterId);
-        RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([fromEncounterId]);
+        RepositoryContext.EncounterEventRepository.MoveToEncounter(from_encounter_id, into_encounter_id);
+        RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([from_encounter_id]);
         return replacedIds;
     }
 

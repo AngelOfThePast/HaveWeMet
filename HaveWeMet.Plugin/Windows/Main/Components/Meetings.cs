@@ -7,8 +7,10 @@ public static class Meetings
 {
     #region Methods
 
-    public static IEnumerable<PlayerEncounterView> Of(IEnumerable<PlayerEncounterView> encounters) =>
-        encounters.GroupBy(encounter => encounter.MeetingId).Select(AsOneMeeting);
+    public static IEnumerable<PlayerEncounterView> Of(IEnumerable<PlayerEncounterView> encounters)
+    {
+        return encounters.GroupBy(encounter => encounter.MeetingId).Select(AsOneMeeting);
+    }
 
     private static PlayerEncounterView AsOneMeeting(IEnumerable<PlayerEncounterView> runs)
     {

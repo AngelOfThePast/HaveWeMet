@@ -33,7 +33,10 @@ public static class GlassControls
         return clicked;
     }
 
-    public static bool Button(string label, Vector2 size) => Button(label, size.X / ImGuiHelpers.GlobalScale);
+    public static bool Button(string label, Vector2 size)
+    {
+        return Button(label, size.X / ImGuiHelpers.GlobalScale);
+    }
 
     public static bool IconButton(FontAwesomeIcon icon, ButtonStyle style, ButtonSize size, string tooltip)
     {
@@ -79,10 +82,10 @@ public static class GlassControls
         return Gw.Segmented(ref selected, labels);
     }
 
-    public static bool TextField(ref string text, string placeholder, int maxLength)
+    public static bool TextField(ref string text, string placeholder, int max_length)
     {
         using var grow = HoverGrow.BeginForItemWidth(GrowId);
-        return Gw.TextField(ref text, placeholder, default, maxLength);
+        return Gw.TextField(ref text, placeholder, default, max_length);
     }
 
     #endregion

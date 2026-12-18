@@ -23,11 +23,13 @@ public static class PlayerAssignMenus
         DrawTagMenu(player);
     }
 
-    public static List<Tag> CustomTags() =>
-        ServiceContext.TagService.GetAllTags()
+    public static List<Tag> CustomTags()
+    {
+        return ServiceContext.TagService.GetAllTags()
             .Where(tag => tag.Type == TagType.Custom)
             .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
 
     private static void DrawGroupMenu(Player player)
     {

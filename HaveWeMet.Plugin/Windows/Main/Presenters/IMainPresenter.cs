@@ -14,9 +14,9 @@ public interface IMainPresenter
 
     int GetPlayersCount();
 
-    List<Player> GetPlayers(int displayStart, int displayEnd);
+    List<Player> GetPlayers(int display_start, int display_end);
 
-    void TogglePanel(PanelType panelType);
+    void TogglePanel(PanelType panel_type);
 
     void HidePanel();
 
@@ -25,24 +25,24 @@ public interface IMainPresenter
 
     int SelectedEventId { get; }
     void OpenPlayer(Player player);
-    void OpenPlayerInList(Player player, PlayerListFilter listFilter);
+    void OpenPlayerInList(Player player, PlayerListFilter list_filter);
     int? ConsumeScrollTargetIndex();
     void ShowListingPlayers();
     void RestoreListFilter();
     void OpenPlayerFromEncounter(Player player);
-    void OpenEncounter(int encounterId);
+    void OpenEncounter(int encounter_id);
     void OpenFarm(FarmParty farm);
     void OpenFarmFromPlayer(FarmParty farm);
     void ShowFarmInPlace(FarmParty farm);
-    void ShowEncounterInPlace(int encounterId);
+    void ShowEncounterInPlace(int encounter_id);
     bool IsFarmOpen { get; }
     void CloseEncounter();
-    void RefreshSelectedPlayer(int playerId);
+    void RefreshSelectedPlayer(int player_id);
     void RememberOpenItem();
     void RestoreOpenItem(MainListMode mode);
-    void OpenEncounterFromPlayer(int encounterId);
-    void OpenEventFromPlayer(EncounterEvent encounterEvent);
-    void OpenEvent(EncounterEvent encounterEvent);
+    void OpenEncounterFromPlayer(int encounter_id);
+    void OpenEventFromPlayer(EncounterEvent encounter_event);
+    void OpenEvent(EncounterEvent encounter_event);
     bool CanReturnToPlayer { get; }
     bool CanReturnToEncounter { get; }
     void ReturnToPlayer();
@@ -50,15 +50,15 @@ public interface IMainPresenter
     long SelectedSessionStarted { get; }
     void OpenSession(long started);
     void CloseSession();
-    void OpenEncounterFromSession(int encounterId);
+    void OpenEncounterFromSession(int encounter_id);
     bool CanReturnToSession { get; }
     void ReturnToSession();
 
-    void ShowPanel(PanelType panelType);
+    void ShowPanel(PanelType panel_type);
 
     void ClearCache();
 
-    void OpenConfig(ConfigMenuOption configMenuOption);
+    void OpenConfig(ConfigMenuOption config_menu_option);
 
     void OpenBatchDelete(DataActionType action);
 }

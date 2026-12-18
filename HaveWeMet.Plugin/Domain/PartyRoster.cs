@@ -30,33 +30,38 @@ public static class PartyRoster
         return contentIds;
     }
 
-    public static List<PlayerData> ReadOutOfSight(List<PlayerData> inSight, ulong yourContentId)
+    public static List<PlayerData> ReadOutOfSight(List<PlayerData> in_sight, ulong your_content_id)
     {
-        var inSightIds = inSight.Select(player => player.ContentId).ToHashSet();
+        var inSightIds = in_sight.Select(player => player.ContentId).ToHashSet();
         return Plugin.PartyList
             .Where(member => member.Territory.RowId == Plugin.ClientStateHandler.TerritoryType)
             .Select(ToPlayerData)
-            .Where(player => player.ContentId != yourContentId && !inSightIds.Contains(player.ContentId) && player.IsValid())
+            .Where(player => player.ContentId != your_content_id && !inSightIds.Contains(player.ContentId) && player.IsValid())
             .ToList();
     }
 
-    private static PlayerData ToPlayerData(IPartyMember member) => new()
+    private static PlayerData ToPlayerData(IPartyMember member)
     {
-        ContentId = (ulong)member.ContentId,
-        Name = member.Name.TextValue,
-        HomeWorld = member.World.RowId,
-        ClassJob = member.ClassJob.RowId,
-        Level = member.Level,
-        EntityId = member.EntityId,
-        Position = member.Position,
-        IsDead = member.CurrentHP == 0,
-        StatusIds = member.Statuses.Select(status => status.StatusId).ToArray(),
-        CompanyTag = string.Empty,
-        IsOutOfSight = true,
-    };
+        return new()
+        {
+            ContentId = (ulong)member.ContentId,
+            Name = member.Name.TextValue,
+            HomeWorld = member.World.RowId,
+            ClassJob = member.ClassJob.RowId,
+            Level = member.Level,
+            EntityId = member.EntityId,
+            Position = member.Position,
+            IsDead = member.CurrentHP == 0,
+            StatusIds = member.Statuses.Select(status => status.StatusId).ToArray(),
+            CompanyTag = string.Empty,
+            IsOutOfSight = true,
+        };
+    }
 
-    private static HashSet<ulong> ReadSameWorldContentIds() =>
-        Plugin.PartyList.Select(member => member.ContentId).ToHashSet();
+    private static HashSet<ulong> ReadSameWorldContentIds()
+    {
+        return Plugin.PartyList.Select(member => member.ContentId).ToHashSet();
+    }
 
     private static unsafe HashSet<ulong> ReadCrossWorldContentIds()
     {

@@ -14,7 +14,7 @@ public static class PlayerNameText
 
     #region Methods
 
-    public static void Draw(Player player, float offset = ListOffset, string? displayName = null)
+    public static void Draw(Player player, float offset = ListOffset, string? display_name = null)
     {
         MoveOverSelectable(offset);
         var lineHeight = ImGui.GetTextLineHeight();
@@ -23,7 +23,7 @@ public static class PlayerNameText
             ImGui.SameLine();
         }
 
-        Helper.TextColored(player.PlayerListNameColor, displayName ?? player.Name);
+        Helper.TextColored(player.PlayerListNameColor, display_name ?? player.Name);
     }
 
     public static void DrawUnknown(string name, float offset = ListOffset)
@@ -32,22 +32,22 @@ public static class PlayerNameText
         ImGui.TextUnformatted(name);
     }
 
-    public static void DrawInPillRow(Player player, float offset, float centerShift = 0f)
+    public static void DrawInPillRow(Player player, float offset, float center_shift = 0f)
     {
-        MoveOverSelectable(offset, centerShift);
+        MoveOverSelectable(offset, center_shift);
         var rowHeight = DefaultTagLabel.RowHeight;
         if (ListIconStrip.Draw(player.ListIcons, player.PlayerListNameColor, rowHeight, rowHeight * PillRowIconShare))
         {
             ImGui.SameLine();
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + centerShift);
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + center_shift);
         }
 
         DefaultTagLabel.Text(player.Name, player.PlayerListNameColor);
     }
 
-    public static void DrawUnknownInPillRow(string name, float offset, float centerShift = 0f)
+    public static void DrawUnknownInPillRow(string name, float offset, float center_shift = 0f)
     {
-        MoveOverSelectable(offset, centerShift);
+        MoveOverSelectable(offset, center_shift);
         DefaultTagLabel.Text(name);
     }
 
@@ -58,10 +58,10 @@ public static class PlayerNameText
         return iconsWidth + iconsGap + DefaultTagLabel.TextWidth(player.Name);
     }
 
-    private static void MoveOverSelectable(float offset, float centerShift = 0f)
+    private static void MoveOverSelectable(float offset, float center_shift = 0f)
     {
         LineLayout.SameLineAt(offset / ImGuiHelpers.GlobalScale);
-        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + centerShift);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + center_shift);
     }
 
     #endregion

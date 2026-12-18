@@ -27,14 +27,14 @@ public static unsafe class FieldOpReader
 
     #region Methods
 
-    public static FieldOpFrame? Read(Vector3 yourPosition, uint[] yourStatusIds)
+    public static FieldOpFrame? Read(Vector3 your_position, uint[] your_status_ids)
     {
         if (!IsInFieldOp())
         {
             return null;
         }
 
-        return new FieldOpFrame(ReadCriticalEngagement(yourPosition) ?? ReadBaldesionArsenal(yourPosition, yourStatusIds) ?? ReadNotoriousMonster(), PartyRoster.ReadCurrentContentIds());
+        return new FieldOpFrame(ReadCriticalEngagement(your_position) ?? ReadBaldesionArsenal(your_position, your_status_ids) ?? ReadNotoriousMonster(), PartyRoster.ReadCurrentContentIds());
     }
 
     private static bool IsInFieldOp()
@@ -51,7 +51,7 @@ public static unsafe class FieldOpReader
         return IsFieldOpTerritory;
     }
 
-    private static FieldOpEvent? ReadCriticalEngagement(Vector3 yourPosition)
+    private static FieldOpEvent? ReadCriticalEngagement(Vector3 your_position)
     {
         var container = DynamicEventContainer.GetInstance();
         if (container == null)
@@ -66,18 +66,18 @@ public static unsafe class FieldOpReader
         }
 
         return engagement->EventType == FieldOpRaids.RaidEventType
-            ? new FieldOpEvent(EncounterEventType.FieldOpRaid, engagement->DynamicEventId, yourPosition, float.MaxValue, IsBozjaTerritory ? BozjaJoinedStatusIds : InsideRaidStatusIds)
-            : new FieldOpEvent(EncounterEventType.CriticalEngagement, engagement->DynamicEventId, yourPosition, CriticalEngagementRadius, IsBozjaTerritory ? BozjaJoinedStatusIds : null);
+            ? new FieldOpEvent(EncounterEventType.FieldOpRaid, engagement->DynamicEventId, your_position, float.MaxValue, IsBozjaTerritory ? BozjaJoinedStatusIds : InsideRaidStatusIds)
+            : new FieldOpEvent(EncounterEventType.CriticalEngagement, engagement->DynamicEventId, your_position, CriticalEngagementRadius, IsBozjaTerritory ? BozjaJoinedStatusIds : null);
     }
 
-    private static FieldOpEvent? ReadBaldesionArsenal(Vector3 yourPosition, uint[] yourStatusIds)
+    private static FieldOpEvent? ReadBaldesionArsenal(Vector3 your_position, uint[] your_status_ids)
     {
-        if (LastTerritoryId != HydatosTerritoryId || !yourStatusIds.Any(BaldesionArsenalStatusIds.Contains))
+        if (LastTerritoryId != HydatosTerritoryId || !your_status_ids.Any(BaldesionArsenalStatusIds.Contains))
         {
             return null;
         }
 
-        return new FieldOpEvent(EncounterEventType.FieldOpRaid, FieldOpRaids.BaldesionArsenalId, yourPosition, float.MaxValue, BaldesionArsenalStatusIds);
+        return new FieldOpEvent(EncounterEventType.FieldOpRaid, FieldOpRaids.BaldesionArsenalId, your_position, float.MaxValue, BaldesionArsenalStatusIds);
     }
 
     private static FieldOpEvent? ReadNotoriousMonster()

@@ -4,7 +4,7 @@ public class ArrowRule : Rule
 {
     #region Constructors
 
-    public ArrowRule() : base("arrow", false)
+    public ArrowRule() : base("arrow", true)
     {
     }
 
@@ -52,6 +52,64 @@ public class ArrowRule : Rule
                         .Where(a => a != null &&
                                     !IsOwnPrivateMemberCall(a.Expression, file.Model))
                         .Select(a => a!.ArrowToken.Span);
+    }
+
+    public static bool BodyIsStatement(SyntaxNode original)
+    {
+        if (original.IsKind(SyntaxKind.ConstructorDeclaration) ||
+            original.IsKind(SyntaxKind.DestructorDeclaration))
+        {
+            return true;
+        }
+        var returnType = "";
+        var modifiers = new SyntaxTokenList();
+        if (original.IsKind(SyntaxKind.LocalFunctionStatement))
+        {
+            returnType = ((LocalFunctionStatementSyntax)original).ReturnType.ToString();
+            modifiers = ((LocalFunctionStatementSyntax)original).Modifiers;
+        }
+        else if (original.IsKind(SyntaxKind.MethodDeclaration))
+        {
+            returnType = ((MethodDeclarationSyntax)original).ReturnType.ToString();
+            modifiers = ((MethodDeclarationSyntax)original).Modifiers;
+        }
+        return returnType == "void" ||
+               (modifiers.Any(SyntaxKind.AsyncKeyword) && (returnType == "Task" || returnType == "ValueTask"));
+    }
+
+    public static SyntaxNode ToBlockBody(SyntaxNode original, SyntaxNode rewritten)
+    {
+        var arrow = ArrowOf(rewritten)!;
+        var expression = arrow.Expression.WithoutLeadingTrivia().WithoutTrailingTrivia();
+        StatementSyntax statement = SyntaxFactory.ReturnStatement(expression);
+        if (expression.IsKind(SyntaxKind.ThrowExpression))
+        {
+            statement = SyntaxFactory.ThrowStatement(((ThrowExpressionSyntax)expression).Expression);
+        }
+        else if (BodyIsStatement(original))
+        {
+            statement = SyntaxFactory.ExpressionStatement(expression);
+        }
+        if (rewritten.IsKind(SyntaxKind.LocalFunctionStatement))
+        {
+            var function = (LocalFunctionStatementSyntax)rewritten;
+            var functionBlock = SyntaxFactory.Block(statement).WithTrailingTrivia(function.SemicolonToken.TrailingTrivia);
+            return function.WithExpressionBody(null).WithSemicolonToken(default).WithBody(functionBlock);
+        }
+        var method = (BaseMethodDeclarationSyntax)rewritten;
+        var block = SyntaxFactory.Block(statement).WithTrailingTrivia(method.SemicolonToken.TrailingTrivia);
+        return method.WithExpressionBody(null).WithSemicolonToken(default).WithBody(block);
+    }
+
+    public override async Task<SourceText> Fix(FileContext file)
+    {
+        var targets = file.Root.DescendantNodes()
+                               .Where(n => ArrowOf(n) != null &&
+                                           !IsOwnPrivateMemberCall(ArrowOf(n)!.Expression, file.Model))
+                               .ToList();
+        var blockRoot = file.Root.ReplaceNodes(targets, (original, rewritten) => ToBlockBody(original, rewritten).WithAdditionalAnnotations(Formatter.Annotation));
+        var formatted = await Formatter.FormatAsync(file.Source.WithSyntaxRoot(blockRoot), Formatter.Annotation);
+        return await formatted.GetTextAsync();
     }
 
     #endregion

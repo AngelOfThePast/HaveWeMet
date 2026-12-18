@@ -35,21 +35,27 @@ public static class HuntMarks
 
     #region Methods
 
-    public static HuntMarkInfo? Of(uint baseId) =>
-        Load().TryGetValue(baseId, out var mark) ? mark : null;
+    public static HuntMarkInfo? Of(uint base_id)
+    {
+        return Load().TryGetValue(base_id, out var mark) ? mark : null;
+    }
 
-    public static string Name(uint markId) =>
-        Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(markId) is { } mark
+    public static string Name(uint mark_id)
+    {
+        return Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(mark_id) is { } mark
             ? DefaultTagCatalog.CapitalizeFirst(mark.BNpcName.Value.Singular.ExtractText())
-            : $"Hunt Mark {markId}";
+            : $"Hunt Mark {mark_id}";
+    }
 
-    public static uint NameId(uint markId) =>
-        Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(markId)?.BNpcName.RowId ?? 0;
+    public static uint NameId(uint mark_id)
+    {
+        return Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(mark_id)?.BNpcName.RowId ?? 0;
+    }
 
-    public static HuntRank? RankOf(uint markId)
+    public static HuntRank? RankOf(uint mark_id)
     {
         Load();
-        return RanksByMarkId!.TryGetValue(markId, out var rank) ? rank : null;
+        return RanksByMarkId!.TryGetValue(mark_id, out var rank) ? rank : null;
     }
 
     private static Dictionary<uint, HuntMarkInfo> Load()
@@ -87,10 +93,10 @@ public static class HuntMarks
         return ranks;
     }
 
-    private static bool MarkMinionsBefore(List<NotoriousMonster> rows, int ssIndex, Dictionary<uint, HuntRank> ranks)
+    private static bool MarkMinionsBefore(List<NotoriousMonster> rows, int ss_index, Dictionary<uint, HuntRank> ranks)
     {
         var hasMinions = false;
-        for (var index = ssIndex - 1; index >= 0 && rows[index].Rank == SheetB; index--)
+        for (var index = ss_index - 1; index >= 0 && rows[index].Rank == SheetB; index--)
         {
             ranks[rows[index].RowId] = HuntRank.Minion;
             hasMinions = true;

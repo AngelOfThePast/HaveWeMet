@@ -20,8 +20,10 @@ public unsafe class PvpResultsWatcher
         Plugin.AddonLifecycle.UnregisterListener(OnIntroduction);
     }
 
-    private static void OnIntroduction(AddonEvent eventType, AddonArgs args) =>
+    private static void OnIntroduction(AddonEvent event_type, AddonArgs args)
+    {
         SafeAction.Run(() => RememberTiers((AtkUnitBase*)args.Addon.Address), "read PvP tiers");
+    }
 
     private static void RememberTiers(AtkUnitBase* addon)
     {
@@ -34,19 +36,21 @@ public unsafe class PvpResultsWatcher
         PvpStats.SaveRanks(encounter);
     }
 
-    private static void OnResults(AddonEvent eventType, AddonArgs args) =>
+    private static void OnResults(AddonEvent event_type, AddonArgs args)
+    {
         SafeAction.Run(() => Record(args.AddonName, (AtkUnitBase*)args.Addon.Address), "record PvP results");
+    }
 
-    private static void Record(string addonName, AtkUnitBase* addon)
+    private static void Record(string addon_name, AtkUnitBase* addon)
     {
         if (addon == null || ServiceContext.EncounterService.CurrentEncounter is not { SaveEncounter: true } encounter || !encounter.IsPvpMatch())
         {
             return;
         }
 
-        if (PvpRecord.Parse(addonName, AddonValues.Read(addon)) is not { } result)
+        if (PvpRecord.Parse(addon_name, AddonValues.Read(addon)) is not { } result)
         {
-            Log($"Couldn't read the {addonName} results screen, so nothing was saved.");
+            Log($"Couldn't read the {addon_name} results screen, so nothing was saved.");
             return;
         }
 
@@ -54,7 +58,10 @@ public unsafe class PvpResultsWatcher
         Log($"Saved {PvpModes.Name(result.Mode)} results for encounter {encounter.Id}: {result.Rows.Count} players, your team {encounter.MiscInt1}, winner {result.WinningTeam}.");
     }
 
-    private static void Log(string message) => Plugin.PluginLog.Information($"[PvP] {message}");
+    private static void Log(string message)
+    {
+        Plugin.PluginLog.Information($"[PvP] {message}");
+    }
 
     #endregion
 }

@@ -20,10 +20,15 @@ public static class FieldOpVisits
 
     #region Methods
 
-    public static int? EarlierVisit(int encounterId) =>
-        FindMergeable(PlayerEncounterService.GetEncounterListRows()).TryGetValue(encounterId, out var earlierId) ? earlierId : null;
+    public static int? EarlierVisit(int encounter_id)
+    {
+        return FindMergeable(PlayerEncounterService.GetEncounterListRows()).TryGetValue(encounter_id, out var earlierId) ? earlierId : null;
+    }
 
-    public static void RequestMerge(int laterId, int earlierId) => Requested = new VisitMerge(laterId, earlierId);
+    public static void RequestMerge(int later_id, int earlier_id)
+    {
+        Requested = new VisitMerge(later_id, earlier_id);
+    }
 
     public static void MergeRequested()
     {
@@ -70,28 +75,30 @@ public static class FieldOpVisits
         return earlierByLater;
     }
 
-    private static void Merge(int laterId, int earlierId)
+    private static void Merge(int later_id, int earlier_id)
     {
-        if (ServiceContext.EncounterService.CurrentEncounter?.Id == laterId)
+        if (ServiceContext.EncounterService.CurrentEncounter?.Id == later_id)
         {
-            ServiceContext.EncounterService.FoldInto(earlierId);
-            ServiceContext.FieldOpService.MoveOpenEvent(earlierId);
+            ServiceContext.EncounterService.FoldInto(earlier_id);
+            ServiceContext.FieldOpService.MoveOpenEvent(earlier_id);
             return;
         }
 
-        if (EncounterService.GetEncounter(laterId) is not { } later || EncounterService.GetEncounter(earlierId) is not { } earlier)
+        if (EncounterService.GetEncounter(later_id) is not { } later || EncounterService.GetEncounter(earlier_id) is not { } earlier)
         {
             return;
         }
 
-        EncounterFold.Move(laterId, earlierId);
+        EncounterFold.Move(later_id, earlier_id);
         EncounterFold.AddYourDetails(later, earlier);
         earlier.Ended = later.Ended;
         EncounterService.UpdateEncounter(earlier);
     }
 
-    private static bool IsShortGap(EncounterListRow earlier, EncounterListRow later) =>
-        earlier.ended != 0 && later.created - earlier.ended < MaxGapMilliseconds;
+    private static bool IsShortGap(EncounterListRow earlier, EncounterListRow later)
+    {
+        return earlier.ended != 0 && later.created - earlier.ended < MaxGapMilliseconds;
+    }
 
     #endregion
 

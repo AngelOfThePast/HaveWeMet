@@ -57,11 +57,11 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         return this.Rows.Count > 0;
     }
 
-    public void DrawEncounter(uint? worldId, Action<int> openPlayer, Action? openSession, Action? openVisit)
+    public void DrawEncounter(uint? world_id, Action<int> open_player, Action? open_session, Action? open_visit)
     {
-        this.DrawTime(openSession);
-        DrawArea(this.Rows[0], openVisit);
-        if (worldId is { } id)
+        this.DrawTime(open_session);
+        DrawArea(this.Rows[0], open_visit);
+        if (world_id is { } id)
         {
             PanelText.LabelValue(ServerLabel, Sheets.GetWorldNameById(id));
         }
@@ -72,19 +72,21 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         DrawHeadings(layout);
         if (DrawRows(this.InOrder(Config.ShowNewestEmotesFirst), layout) is { } clicked)
         {
-            openPlayer(clicked.PlayerId);
+            open_player(clicked.PlayerId);
         }
     }
 
-    public void DrawEncounterList(bool showsArea, Action<int> openEncounter)
+    public void DrawEncounterList(bool shows_area, Action<int> open_encounter)
     {
         DrawListSortCombo();
         PanelText.SectionBreak();
-        InteractionList.Draw(this.InOrder(!Config.ShowOldestInteractionsFirstInLists), showsArea, openEncounter);
+        InteractionList.Draw(this.InOrder(!Config.ShowOldestInteractionsFirstInLists), shows_area, open_encounter);
     }
 
-    private List<Interaction> InOrder(bool isNewestFirst) =>
-        isNewestFirst ? this.Rows : this.Rows.AsEnumerable().Reverse().ToList();
+    private List<Interaction> InOrder(bool is_newest_first)
+    {
+        return is_newest_first ? this.Rows : this.Rows.AsEnumerable().Reverse().ToList();
+    }
 
     private static void DrawEmoteSortCombo()
     {
@@ -108,35 +110,35 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         ServiceContext.ConfigService.SaveConfig(Config);
     }
 
-    private static bool? DrawSortCombo(bool isNewestFirst)
+    private static bool? DrawSortCombo(bool is_newest_first)
     {
-        var selected = isNewestFirst ? 1 : 0;
+        var selected = is_newest_first ? 1 : 0;
         return Helper.Combo(SortComboKey, ref selected, SortLabels, SortComboWidth, false, false) ? selected == 1 : null;
     }
 
-    private void DrawTime(Action? openSession)
+    private void DrawTime(Action? open_session)
     {
-        if (openSession == null)
+        if (open_session == null)
         {
             PanelText.LabelValue(TimeLabel, TimeRange(this.Rows));
         }
         else if (PanelText.LinkValue(TimeLabel, TimeRange(this.Rows), SessionTooltip))
         {
-            openSession();
+            open_session();
         }
     }
 
-    private static void DrawArea(Interaction row, Action? openVisit)
+    private static void DrawArea(Interaction row, Action? open_visit)
     {
         var area = ZoneVisitNames.Name(row.TerritoryId, row.Ward);
         PanelText.LabelCenteredOn(AreaLabel, DefaultTagLabel.RowHeight);
-        if (openVisit == null)
+        if (open_visit == null)
         {
             DefaultTagLabel.Area(row.TerritoryId, area);
         }
         else if (DefaultTagLabel.ClickableArea(AreaPillId, row.TerritoryId, area, VisitTooltip))
         {
-            openVisit();
+            open_visit();
         }
     }
 
@@ -157,11 +159,15 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         return clicked;
     }
 
-    private static string TimeRange(List<Interaction> rows) =>
-        EncounterFormat.LocalTimeRange(rows.Min(row => row.Created), rows.Max(row => row.Created));
+    private static string TimeRange(List<Interaction> rows)
+    {
+        return EncounterFormat.LocalTimeRange(rows.Min(row => row.Created), rows.Max(row => row.Created));
+    }
 
-    private static float MessageWidth(Interaction row) =>
-        PlayerOf(row) is { } player ? EmoteSentence.Width(row, player, TargetOf(row)) : 0f;
+    private static float MessageWidth(Interaction row)
+    {
+        return PlayerOf(row) is { } player ? EmoteSentence.Width(row, player, TargetOf(row)) : 0f;
+    }
 
     private static void DrawMessage(Interaction row)
     {
@@ -171,10 +177,15 @@ public class InteractionTable(Func<int, List<Interaction>> load)
         }
     }
 
-    private static Player? TargetOf(Interaction row) =>
-        row.TargetPlayerId is { } targetId ? ServiceContext.PlayerCacheService.GetPlayer(targetId) : null;
+    private static Player? TargetOf(Interaction row)
+    {
+        return row.TargetPlayerId is { } targetId ? ServiceContext.PlayerCacheService.GetPlayer(targetId) : null;
+    }
 
-    private static Player? PlayerOf(Interaction row) => ServiceContext.PlayerCacheService.GetPlayer(row.PlayerId);
+    private static Player? PlayerOf(Interaction row)
+    {
+        return ServiceContext.PlayerCacheService.GetPlayer(row.PlayerId);
+    }
 
     #endregion
 }

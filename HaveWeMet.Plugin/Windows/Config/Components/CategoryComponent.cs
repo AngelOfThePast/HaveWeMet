@@ -162,24 +162,24 @@ public class CategoryComponent : ConfigViewComponent
         this.GroupRename.Draw();
     }
 
-    private static void DrawColumn(string id, float width, Action drawContent)
+    private static void DrawColumn(string id, float width, Action draw_content)
     {
         using var child = ImRaii.Child(id, new Vector2(width, 0f), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground);
         if (child.Success)
         {
-            drawContent();
+            draw_content();
         }
     }
 
-    private static float CaptionHeight(float columnWidth)
+    private static float CaptionHeight(float column_width)
     {
-        var wrapWidth = columnWidth - (ImGui.GetStyle().WindowPadding.X * 2f);
+        var wrapWidth = column_width - (ImGui.GetStyle().WindowPadding.X * 2f);
         var plain = ImGui.CalcTextSize(PlainGroupsCaption, false, wrapWidth).Y;
         var settings = ImGui.CalcTextSize(SettingsGroupsCaption, false, wrapWidth).Y;
         return Math.Max(plain, settings);
     }
 
-    private static void DrawListHeading(string heading, string caption, float captionHeight)
+    private static void DrawListHeading(string heading, string caption, float caption_height)
     {
         SettingsSection.Heading(heading);
         var captionTop = ImGui.GetCursorPosY();
@@ -188,12 +188,12 @@ public class CategoryComponent : ConfigViewComponent
             Helper.TextWrapped(caption);
         }
 
-        ImGui.SetCursorPosY(captionTop + captionHeight + ImGui.GetStyle().ItemSpacing.Y);
+        ImGui.SetCursorPosY(captionTop + caption_height + ImGui.GetStyle().ItemSpacing.Y);
     }
 
-    private void DrawPlainGroups(float captionHeight)
+    private void DrawPlainGroups(float caption_height)
     {
-        DrawListHeading(PlainGroupsHeading, PlainGroupsCaption, captionHeight);
+        DrawListHeading(PlainGroupsHeading, PlainGroupsCaption, caption_height);
         var groups = ServiceContext.CategoryService.GetPlainCategories();
         Gw.BeginCard(0f, null);
         if (groups.Count == 0)
@@ -222,9 +222,9 @@ public class CategoryComponent : ConfigViewComponent
         Gw.EndCard();
     }
 
-    private void DrawSettingsGroups(float captionHeight)
+    private void DrawSettingsGroups(float caption_height)
     {
-        DrawListHeading(SettingsGroupsHeading, SettingsGroupsCaption, captionHeight);
+        DrawListHeading(SettingsGroupsHeading, SettingsGroupsCaption, caption_height);
         var groups = ServiceContext.CategoryService.GetSettingsCategories();
         this.SettingsRowTops.Clear();
         Gw.BeginCard(0f, null);
@@ -265,10 +265,10 @@ public class CategoryComponent : ConfigViewComponent
         this.HandleDrag(groups, cardLeft, cardWidth);
     }
 
-    private bool DrawSettingsRowLeading(Category group, string label, float rowLeft, float gripTop, float gripHeight)
+    private bool DrawSettingsRowLeading(Category group, string label, float row_left, float grip_top, float grip_height)
     {
         var resume = ImGui.GetCursorScreenPos();
-        ImGui.SetCursorScreenPos(new Vector2(rowLeft, gripTop));
+        ImGui.SetCursorScreenPos(new Vector2(row_left, grip_top));
         ImGui.BeginGroup();
         if (GlassControls.IconButton(FontAwesomeIcon.ArrowLeft, ButtonStyle.Default, ButtonSize.Small, MoveOutTooltip))
         {
@@ -279,16 +279,16 @@ public class CategoryComponent : ConfigViewComponent
         var hovered = ImGui.IsItemHovered();
         var labelLeft = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X;
         var labelHeight = this.RowLabelHeight > 0f ? this.RowLabelHeight : ImGui.GetTextLineHeight();
-        ImGui.SetCursorScreenPos(new Vector2(labelLeft, gripTop + ((gripHeight - labelHeight) / 2f)));
+        ImGui.SetCursorScreenPos(new Vector2(labelLeft, grip_top + ((grip_height - labelHeight) / 2f)));
         Gw.Text(label, TextRole.Body, null);
         this.RowLabelHeight = ImGui.GetItemRectSize().Y;
         ImGui.SetCursorScreenPos(resume);
         return hovered;
     }
 
-    private void HandleRowInteraction(Category group, Vector2 rowMin, float rowWidth, bool buttonsHovered)
+    private void HandleRowInteraction(Category group, Vector2 row_min, float row_width, bool buttons_hovered)
     {
-        if (!this.GroupRows.Draw(group.Id, rowMin, rowWidth, buttonsHovered || this.DraggingGroupId != 0))
+        if (!this.GroupRows.Draw(group.Id, row_min, row_width, buttons_hovered || this.DraggingGroupId != 0))
         {
             return;
         }
@@ -361,7 +361,7 @@ public class CategoryComponent : ConfigViewComponent
         this.NotifyConfigChanged();
     }
 
-    private void HandleDrag(IReadOnlyList<Category> groups, float cardLeft, float cardWidth)
+    private void HandleDrag(IReadOnlyList<Category> groups, float card_left, float card_width)
     {
         if (this.DraggingGroupId == 0)
         {
@@ -379,7 +379,7 @@ public class CategoryComponent : ConfigViewComponent
         if (ImGui.IsMouseDown(ImGuiMouseButton.Left))
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNs);
-            this.DrawDropLine(slot, cardLeft, cardWidth);
+            this.DrawDropLine(slot, card_left, card_width);
             return;
         }
 
@@ -398,13 +398,13 @@ public class CategoryComponent : ConfigViewComponent
         this.NotifyConfigChanged();
     }
 
-    private int DropSlot(float mouseY)
+    private int DropSlot(float mouse_y)
     {
         var slot = 0;
         for (var i = 0; i < this.SettingsRowTops.Count; i++)
         {
             var rowBottom = i + 1 < this.SettingsRowTops.Count ? this.SettingsRowTops[i + 1] : this.SettingsListBottom;
-            if (mouseY > (this.SettingsRowTops[i] + rowBottom) / 2f)
+            if (mouse_y > (this.SettingsRowTops[i] + rowBottom) / 2f)
             {
                 slot = i + 1;
             }
@@ -413,11 +413,11 @@ public class CategoryComponent : ConfigViewComponent
         return slot;
     }
 
-    private void DrawDropLine(int slot, float cardLeft, float cardWidth)
+    private void DrawDropLine(int slot, float card_left, float card_width)
     {
         var y = slot < this.SettingsRowTops.Count ? this.SettingsRowTops[slot] : this.SettingsListBottom;
         var color = Plugin.Glass.Look.Accent.ToAbgr();
-        ImGui.GetForegroundDrawList().AddLine(new Vector2(cardLeft, y), new Vector2(cardLeft + cardWidth, y), color, DropLineThickness * ImGuiHelpers.GlobalScale);
+        ImGui.GetForegroundDrawList().AddLine(new Vector2(card_left, y), new Vector2(card_left + card_width, y), color, DropLineThickness * ImGuiHelpers.GlobalScale);
     }
 
     private void DeleteGroup(Category group)
@@ -449,9 +449,9 @@ public class CategoryComponent : ConfigViewComponent
             new PromptChoice(CancelLabel, () => { }));
     }
 
-    private void RenameGroup(int groupId, string name)
+    private void RenameGroup(int group_id, string name)
     {
-        var group = ServiceContext.CategoryService.GetCategoryById(groupId);
+        var group = ServiceContext.CategoryService.GetCategoryById(group_id);
         if (group == null)
         {
             return;

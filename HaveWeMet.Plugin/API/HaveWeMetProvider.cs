@@ -59,14 +59,14 @@ public class HaveWeMetProvider
     /// </summary>
     /// <param name="pluginInterface">plugin interface.</param>
     /// <param name="api">plugin api.</param>
-    public HaveWeMetProvider(IDalamudPluginInterface pluginInterface, IHaveWeMetAPI api)
+    public HaveWeMetProvider(IDalamudPluginInterface plugin_interface, IHaveWeMetAPI api)
     {
         Plugin.PluginLog.Verbose("Entering HaveWeMetProvider");
         this.API = api;
 
         try
         {
-            this.ProviderAPIVersion = pluginInterface.GetIpcProvider<int>(LabelProviderApiVersion);
+            this.ProviderAPIVersion = plugin_interface.GetIpcProvider<int>(LabelProviderApiVersion);
             this.ProviderAPIVersion.RegisterFunc(() => api.APIVersion);
         }
         catch (Exception ex)
@@ -76,7 +76,7 @@ public class HaveWeMetProvider
 
         try
         {
-            this.ProviderGetPlayerCurrentNameWorld = pluginInterface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerCurrentNameWorld);
+            this.ProviderGetPlayerCurrentNameWorld = plugin_interface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerCurrentNameWorld);
             this.ProviderGetPlayerCurrentNameWorld.RegisterFunc(api.GetPlayerCurrentNameWorld);
         }
         catch (Exception e)
@@ -86,7 +86,7 @@ public class HaveWeMetProvider
 
         try
         {
-            this.ProviderGetPlayerNotes = pluginInterface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerNotes);
+            this.ProviderGetPlayerNotes = plugin_interface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerNotes);
             this.ProviderGetPlayerNotes.RegisterFunc(api.GetPlayerNotes);
         }
         catch (Exception e)
@@ -96,7 +96,7 @@ public class HaveWeMetProvider
 
         try
         {
-            this.ProviderGetAllPlayerNameWorldHistories = pluginInterface.GetIpcProvider<((string, uint), (string, uint)[])[]>(LabelProviderGetAllPlayerNameWorldHistories);
+            this.ProviderGetAllPlayerNameWorldHistories = plugin_interface.GetIpcProvider<((string, uint), (string, uint)[])[]>(LabelProviderGetAllPlayerNameWorldHistories);
             this.ProviderGetAllPlayerNameWorldHistories.RegisterFunc(api.GetAllPlayerNameWorldHistories);
         }
         catch (Exception e)

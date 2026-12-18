@@ -40,22 +40,22 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public void Add(Player playerToAdd)
+    public void Add(Player player_to_add)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
-            if (playerToAdd.AssignedCategories.Count == 0)
+            if (player_to_add.AssignedCategories.Count == 0)
             {
-                this.CategoryPlayersDict[0].TryAdd(playerToAdd.Id, playerToAdd);
-                this.CategoryPlayersSortedSet[0].Add(playerToAdd);
+                this.CategoryPlayersDict[0].TryAdd(player_to_add.Id, player_to_add);
+                this.CategoryPlayersSortedSet[0].Add(player_to_add);
             }
             else
             {
-                foreach (var category in playerToAdd.AssignedCategories)
+                foreach (var category in player_to_add.AssignedCategories)
                 {
-                    this.CategoryPlayersDict[category.Id].TryAdd(playerToAdd.Id, playerToAdd);
-                    this.CategoryPlayersSortedSet[category.Id].Add(playerToAdd);
+                    this.CategoryPlayersDict[category.Id].TryAdd(player_to_add.Id, player_to_add);
+                    this.CategoryPlayersSortedSet[category.Id].Add(player_to_add);
                 }
             }
         }
@@ -65,18 +65,18 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public void Remove(Player playerToRemove)
+    public void Remove(Player player_to_remove)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
             foreach (var category in this.CategoryPlayersDict)
             {
-                if (category.Value.ContainsKey(playerToRemove.Id))
+                if (category.Value.ContainsKey(player_to_remove.Id))
                 {
-                    if (this.CategoryPlayersDict[category.Key].Remove(playerToRemove.Id, out _))
+                    if (this.CategoryPlayersDict[category.Key].Remove(player_to_remove.Id, out _))
                     {
-                        this.CategoryPlayersSortedSet[category.Key].RemovePlayer(playerToRemove);
+                        this.CategoryPlayersSortedSet[category.Key].RemovePlayer(player_to_remove);
                     }
                 }
             }
@@ -103,12 +103,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public Player? Get(int playerId)
+    public Player? Get(int player_id)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersDict.Values.SelectMany(d => d.Values).FirstOrDefault(p => p.Id == playerId);
+            return this.CategoryPlayersDict.Values.SelectMany(d => d.Values).FirstOrDefault(p => p.Id == player_id);
         }
         finally
         {
@@ -116,12 +116,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public Dictionary<int, Player>? GetGroup(int categoryId)
+    public Dictionary<int, Player>? GetGroup(int category_id)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            this.CategoryPlayersDict.TryGetValue(categoryId, out var playerCache);
+            this.CategoryPlayersDict.TryGetValue(category_id, out var playerCache);
             return playerCache;
         }
         finally
@@ -130,13 +130,13 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public void AddGroup(int groupId)
+    public void AddGroup(int group_id)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
-            this.CategoryPlayersDict.TryAdd(groupId, new Dictionary<int, Player>());
-            this.CategoryPlayersSortedSet.TryAdd(groupId, []);
+            this.CategoryPlayersDict.TryAdd(group_id, new Dictionary<int, Player>());
+            this.CategoryPlayersSortedSet.TryAdd(group_id, []);
         }
         finally
         {
@@ -144,12 +144,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public Player? FindFirst(int groupId, Func<Player, bool> filter)
+    public Player? FindFirst(int group_id, Func<Player, bool> filter)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(groupId, out var playerCache) ? playerCache.FirstOrDefault(filter) : null;
+            return this.CategoryPlayersSortedSet.TryGetValue(group_id, out var playerCache) ? playerCache.FirstOrDefault(filter) : null;
         }
         finally
         {
@@ -157,12 +157,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public List<Player> GetAll(int groupId)
+    public List<Player> GetAll(int group_id)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(groupId, out var playerCache) ? playerCache.ToList() : new List<Player>();
+            return this.CategoryPlayersSortedSet.TryGetValue(group_id, out var playerCache) ? playerCache.ToList() : new List<Player>();
         }
         finally
         {
@@ -170,12 +170,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public List<Player> Get(int groupId, int start, int count)
+    public List<Player> Get(int group_id, int start, int count)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(groupId, out var playerCache) ? playerCache.Skip(start).Take(count).ToList() : new List<Player>();
+            return this.CategoryPlayersSortedSet.TryGetValue(group_id, out var playerCache) ? playerCache.Skip(start).Take(count).ToList() : new List<Player>();
         }
         finally
         {
@@ -183,13 +183,13 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public void RemoveGroup(int groupId)
+    public void RemoveGroup(int group_id)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
-            this.CategoryPlayersDict.Remove(groupId);
-            this.CategoryPlayersSortedSet.Remove(groupId);
+            this.CategoryPlayersDict.Remove(group_id);
+            this.CategoryPlayersSortedSet.Remove(group_id);
         }
         finally
         {
@@ -197,12 +197,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public int Count(int groupId)
+    public int Count(int group_id)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(groupId, out var playerCache) ? playerCache.Count : 0;
+            return this.CategoryPlayersSortedSet.TryGetValue(group_id, out var playerCache) ? playerCache.Count : 0;
         }
         finally
         {
@@ -210,12 +210,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public int Count(int groupId, Func<Player, bool> filter)
+    public int Count(int group_id, Func<Player, bool> filter)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(groupId, out var playerCache) ? playerCache.Count(filter) : 0;
+            return this.CategoryPlayersSortedSet.TryGetValue(group_id, out var playerCache) ? playerCache.Count(filter) : 0;
         }
         finally
         {
@@ -223,12 +223,12 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         }
     }
 
-    public List<Player> Get(int categoryId, Func<Player, bool> filter, int start, int count)
+    public List<Player> Get(int category_id, Func<Player, bool> filter, int start, int count)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CategoryPlayersSortedSet.TryGetValue(categoryId, out var playerCache) ? playerCache.Where(filter).Skip(start).Take(count).ToList() : new List<Player>();
+            return this.CategoryPlayersSortedSet.TryGetValue(category_id, out var playerCache) ? playerCache.Where(filter).Skip(start).Take(count).ToList() : new List<Player>();
         }
         finally
         {

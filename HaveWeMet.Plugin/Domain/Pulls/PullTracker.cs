@@ -71,8 +71,10 @@ public static class PullTracker
         BossHpTenths = (int)Math.Ceiling((double)boss.CurrentHp * TenthsPerWhole / boss.MaxHp);
     }
 
-    private static bool IsHighEndDuty() =>
-        Sheets.Locations.TryGetValue((uint)Plugin.ClientStateHandler.TerritoryType, out var location) && location.LocationType == LocationType.HighEndContent;
+    private static bool IsHighEndDuty()
+    {
+        return Sheets.Locations.TryGetValue((uint)Plugin.ClientStateHandler.TerritoryType, out var location) && location.LocationType == LocationType.HighEndContent;
+    }
 
     private static void Forget()
     {

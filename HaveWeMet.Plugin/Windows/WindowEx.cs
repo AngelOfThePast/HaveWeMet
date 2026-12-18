@@ -97,7 +97,10 @@ public abstract class WindowEx : Window
         this.Style.Dispose();
     }
 
-    protected static void DrawGlassBackground() => Plugin.Glass.DrawWindowBackground();
+    protected static void DrawGlassBackground()
+    {
+        Plugin.Glass.DrawWindowBackground();
+    }
 
     /// <summary>
     /// Updates dynamic window flags.

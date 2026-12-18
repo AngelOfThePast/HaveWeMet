@@ -20,9 +20,9 @@ public static class RouletteLabel
 
     #region Methods
 
-    public static void UnderHeading(uint? rouletteId)
+    public static void UnderHeading(uint? roulette_id)
     {
-        if (rouletteId is not { } id || Roulettes.Name(id) is not { } name)
+        if (roulette_id is not { } id || Roulettes.Name(id) is not { } name)
         {
             return;
         }
@@ -40,15 +40,18 @@ public static class RouletteLabel
         TagPill.DrawStatic(tag);
     }
 
-    private static Tag CreateTag(string name) => new()
+    private static Tag CreateTag(string name)
     {
-        Type = TagType.Marker,
-        Name = string.Format(NameFormat, name),
-        Description = string.Format(DescriptionFormat, name),
-        IconType = TagIconType.Game,
-        IconId = IconId,
-        Color = Sheets.FindClosestUiColor(RouletteColor).Id,
-    };
+        return new()
+        {
+            Type = TagType.Marker,
+            Name = string.Format(NameFormat, name),
+            Description = string.Format(DescriptionFormat, name),
+            IconType = TagIconType.Game,
+            IconId = IconId,
+            Color = Sheets.FindClosestUiColor(RouletteColor).Id,
+        };
+    }
 
     #endregion
 }

@@ -34,10 +34,10 @@ public class ConfigRepository : BaseRepository
         }
     }
 
-    public bool UpdatePluginConfig(PluginConfig pluginConfig)
+    public bool UpdatePluginConfig(PluginConfig plugin_config)
     {
         Plugin.PluginLog.Verbose("Entering ConfigRepository.UpdatePluginConfig()");
-        var configEntryDTOs = ConfigMapper.ToDTOs(pluginConfig);
+        var configEntryDTOs = ConfigMapper.ToDTOs(plugin_config);
 
         using var transaction = this.Connection.BeginTransaction();
         try
@@ -53,7 +53,7 @@ public class ConfigRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to update config.", pluginConfig);
+            Plugin.PluginLog.Error(ex, "Failed to update config.", plugin_config);
             transaction.Rollback();
             return false;
         }

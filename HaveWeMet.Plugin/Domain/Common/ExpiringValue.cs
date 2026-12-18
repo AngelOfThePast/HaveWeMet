@@ -16,10 +16,10 @@ public sealed class ExpiringValue<T>
 
     #region Constructors
 
-    public ExpiringValue(Func<T> read, long lifetimeMs)
+    public ExpiringValue(Func<T> read, long lifetime_ms)
     {
         this.Read = read;
-        this.LifetimeMs = lifetimeMs;
+        this.LifetimeMs = lifetime_ms;
     }
 
     #endregion
@@ -48,7 +48,10 @@ public sealed class ExpiringValue<T>
         }
     }
 
-    private bool IsStale() => this.ReadAt == 0 || Environment.TickCount64 - this.ReadAt >= this.LifetimeMs;
+    private bool IsStale()
+    {
+        return this.ReadAt == 0 || Environment.TickCount64 - this.ReadAt >= this.LifetimeMs;
+    }
 
     #endregion
 }

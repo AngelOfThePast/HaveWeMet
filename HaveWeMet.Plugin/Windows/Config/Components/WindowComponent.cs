@@ -57,7 +57,7 @@ public class WindowComponent : ConfigViewComponent
     private static readonly string[] AppearanceChoices = ["Dark", "Light"];
     private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical", "Favorites first", "Hated first"];
     private static readonly string[] EncounterTimeLabels = ["Hidden", "Date and time", "Time ago"];
-    public event WindowConfigComponent_WindowConfigChangedDelegate? WindowConfigComponent_WindowConfigChanged;
+    public event WindowConfigComponent_WindowConfigChangedDelegate? WindowConfigComponentWindowConfigChanged;
 
     #endregion
 
@@ -111,8 +111,10 @@ public class WindowComponent : ConfigViewComponent
         }
     }
 
-    private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum =>
-        Helper.DrawEnumPillRow(label, ref value, Enum.GetNames<T>().Select(Utils.GetLoc).ToArray());
+    private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum
+    {
+        return Helper.DrawEnumPillRow(label, ref value, Enum.GetNames<T>().Select(Utils.GetLoc).ToArray());
+    }
 
     private void DrawGeneralTab()
     {
@@ -145,7 +147,7 @@ public class WindowComponent : ConfigViewComponent
         {
             this.Config.IsWindowPositionLocked = isWindowPositionLocked;
             ServiceContext.ConfigService.SaveConfig(this.Config);
-            this.WindowConfigComponent_WindowConfigChanged?.Invoke();
+            this.WindowConfigComponentWindowConfigChanged?.Invoke();
         }
 
         var isWindowSizeLocked = this.Config.IsWindowSizeLocked;
@@ -153,7 +155,7 @@ public class WindowComponent : ConfigViewComponent
         {
             this.Config.IsWindowSizeLocked = isWindowSizeLocked;
             ServiceContext.ConfigService.SaveConfig(this.Config);
-            this.WindowConfigComponent_WindowConfigChanged?.Invoke();
+            this.WindowConfigComponentWindowConfigChanged?.Invoke();
         }
 
         this.DrawSettingToggle(SettingHelp.PreserveWindowStateLabel, this.Config.PreserveMainWindowState, value => this.Config.PreserveMainWindowState = value);
@@ -356,7 +358,10 @@ public class WindowComponent : ConfigViewComponent
         }
     }
 
-    private int SavedMinimum(DutyCategory category) => this.Config.ContentSeenMinimums.GetValueOrDefault(category, PlayerListHiding.UsesDefault);
+    private int SavedMinimum(DutyCategory category)
+    {
+        return this.Config.ContentSeenMinimums.GetValueOrDefault(category, PlayerListHiding.UsesDefault);
+    }
 
     private void SaveMinimum(DutyCategory category, int minimum)
     {
@@ -376,16 +381,22 @@ public class WindowComponent : ConfigViewComponent
         ServiceContext.PlayerCacheService.Resort();
     }
 
-    private static IEnumerable<DutyCategory> FilterableCategories() => DutyCategories.All
+    private static IEnumerable<DutyCategory> FilterableCategories()
+    {
+        return DutyCategories.All
         .Where(category => !NotHideableCategories.Contains(category) && !OverworldHideCategories.Contains(category))
         .Concat(OverworldHideCategories);
+    }
 
-    private static string HideCategoryName(DutyCategory category) => category switch
+    private static string HideCategoryName(DutyCategory category)
     {
-        DutyCategory.HuntTrain => HuntsName,
-        DutyCategory.ZoneVisit => PassersbyName,
-        _ => DutyCategories.Name(category),
-    };
+        return category switch
+        {
+            DutyCategory.HuntTrain => HuntsName,
+            DutyCategory.ZoneVisit => PassersbyName,
+            _ => DutyCategories.Name(category),
+        };
+    }
 
     private void DrawTimesSeenNeeded()
     {

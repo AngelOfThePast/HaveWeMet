@@ -61,14 +61,18 @@ public static class PartyFinderTags
 
     #region Methods
 
-    public static PartyFinderTag From(AgentLookingForGroup.CompletionStatus completion, AgentLookingForGroup.LootRule lootRule, AgentLookingForGroup.DutyFinderSetting settings, bool beginnersWelcome, bool onePlayerPerJob, AgentLookingForGroup.Language languages, AgentLookingForGroup.Language leaderLanguage) =>
-        Completion(completion) | Loot(lootRule) | Settings(settings) |
-        (PartyFinderTag)((int)languages << LanguageShift) | (PartyFinderTag)((int)leaderLanguage << LeaderLanguageShift) |
-        (beginnersWelcome ? PartyFinderTag.BeginnersWelcome : PartyFinderTag.None) |
-        (onePlayerPerJob ? PartyFinderTag.OnePlayerPerJob : PartyFinderTag.None);
+    public static PartyFinderTag From(AgentLookingForGroup.CompletionStatus completion, AgentLookingForGroup.LootRule loot_rule, AgentLookingForGroup.DutyFinderSetting settings, bool beginners_welcome, bool one_player_per_job, AgentLookingForGroup.Language languages, AgentLookingForGroup.Language leader_language)
+    {
+        return Completion(completion) | Loot(loot_rule) | Settings(settings) |
+        (PartyFinderTag)((int)languages << LanguageShift) | (PartyFinderTag)((int)leader_language << LeaderLanguageShift) |
+        (beginners_welcome ? PartyFinderTag.BeginnersWelcome : PartyFinderTag.None) |
+        (one_player_per_job ? PartyFinderTag.OnePlayerPerJob : PartyFinderTag.None);
+    }
 
-    public static PartyFinderLanguage[] Languages(PartyFinderTag tags) =>
-        LanguageLetters.Select(language => new PartyFinderLanguage(language.Letter, tags.HasFlag(language.Allowed), tags.HasFlag(language.Leaders))).ToArray();
+    public static PartyFinderLanguage[] Languages(PartyFinderTag tags)
+    {
+        return LanguageLetters.Select(language => new PartyFinderLanguage(language.Letter, tags.HasFlag(language.Allowed), tags.HasFlag(language.Leaders))).ToArray();
+    }
 
     public static bool HasLanguages(PartyFinderTag tags) => LanguageLetters.Any(language => tags.HasFlag(language.Allowed));
 
@@ -79,25 +83,33 @@ public static class PartyFinderTags
         return names.Count == 0 ? null : string.Concat(names.Select(name => $"[{name}]"));
     }
 
-    private static PartyFinderTag Completion(AgentLookingForGroup.CompletionStatus completion) => completion switch
+    private static PartyFinderTag Completion(AgentLookingForGroup.CompletionStatus completion)
     {
-        AgentLookingForGroup.CompletionStatus.DutyComplete => PartyFinderTag.DutyComplete,
-        AgentLookingForGroup.CompletionStatus.DutyIncomplete => PartyFinderTag.DutyIncomplete,
-        AgentLookingForGroup.CompletionStatus.DutyCompleteWeeklyUnclaimed => PartyFinderTag.WeeklyRewardUnclaimed,
-        _ => PartyFinderTag.None,
-    };
+        return completion switch
+        {
+            AgentLookingForGroup.CompletionStatus.DutyComplete => PartyFinderTag.DutyComplete,
+            AgentLookingForGroup.CompletionStatus.DutyIncomplete => PartyFinderTag.DutyIncomplete,
+            AgentLookingForGroup.CompletionStatus.DutyCompleteWeeklyUnclaimed => PartyFinderTag.WeeklyRewardUnclaimed,
+            _ => PartyFinderTag.None,
+        };
+    }
 
-    private static PartyFinderTag Loot(AgentLookingForGroup.LootRule lootRule) => lootRule switch
+    private static PartyFinderTag Loot(AgentLookingForGroup.LootRule loot_rule)
     {
-        AgentLookingForGroup.LootRule.GreedOnly => PartyFinderTag.GreedOnly,
-        AgentLookingForGroup.LootRule.Lootmaster => PartyFinderTag.Lootmaster,
-        _ => PartyFinderTag.None,
-    };
+        return loot_rule switch
+        {
+            AgentLookingForGroup.LootRule.GreedOnly => PartyFinderTag.GreedOnly,
+            AgentLookingForGroup.LootRule.Lootmaster => PartyFinderTag.Lootmaster,
+            _ => PartyFinderTag.None,
+        };
+    }
 
-    private static PartyFinderTag Settings(AgentLookingForGroup.DutyFinderSetting settings) =>
-        (settings.HasFlag(AgentLookingForGroup.DutyFinderSetting.UnrestrictedParty) ? PartyFinderTag.UnrestrictedParty : PartyFinderTag.None) |
+    private static PartyFinderTag Settings(AgentLookingForGroup.DutyFinderSetting settings)
+    {
+        return (settings.HasFlag(AgentLookingForGroup.DutyFinderSetting.UnrestrictedParty) ? PartyFinderTag.UnrestrictedParty : PartyFinderTag.None) |
         (settings.HasFlag(AgentLookingForGroup.DutyFinderSetting.MinimumIL) ? PartyFinderTag.MinimumItemLevel : PartyFinderTag.None) |
         (settings.HasFlag(AgentLookingForGroup.DutyFinderSetting.SilenceEcho) ? PartyFinderTag.SilenceEcho : PartyFinderTag.None);
+    }
 
     #endregion
 }

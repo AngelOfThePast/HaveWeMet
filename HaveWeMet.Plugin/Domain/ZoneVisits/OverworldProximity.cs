@@ -28,7 +28,10 @@ public static class OverworldProximity
         return players.Where(player => !player.IsOutOfSight && Vector2.Distance(new Vector2(player.Position.X, player.Position.Z), you) <= range).ToList();
     }
 
-    private static float RangeOf(int index) => Yalms[Math.Clamp(index, 0, Yalms.Length - 1)];
+    private static float RangeOf(int index)
+    {
+        return Yalms[Math.Clamp(index, 0, Yalms.Length - 1)];
+    }
 
     #endregion
 }

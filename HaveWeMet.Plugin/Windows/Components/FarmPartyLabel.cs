@@ -11,25 +11,32 @@ public static class FarmPartyLabel
 
     #region Methods
 
-    public static string Title(FarmParty farm, string dutyName) => Label(farm, dutyName, farm.Name);
-
-    public static void Pill(FarmParty farm, string dutyName) =>
-        Draw(farm, dutyName, farm.Name, PillSize.Normal);
-
-    public static void PillWithCount(FarmParty farm, string dutyName, int runCount) =>
-        Draw(farm, dutyName, farm.NameWithCount(runCount), PillSize.Normal);
-
-    public static float WidthWithCount(FarmParty farm, string dutyName, int runCount)
+    public static string Title(FarmParty farm, string duty_name)
     {
-        var label = Label(farm, dutyName, farm.NameWithCount(runCount));
+        return Label(farm, duty_name, farm.Name);
+    }
+
+    public static void Pill(FarmParty farm, string duty_name)
+    {
+        Draw(farm, duty_name, farm.Name, PillSize.Normal);
+    }
+
+    public static void PillWithCount(FarmParty farm, string duty_name, int run_count)
+    {
+        Draw(farm, duty_name, farm.NameWithCount(run_count), PillSize.Normal);
+    }
+
+    public static float WidthWithCount(FarmParty farm, string duty_name, int run_count)
+    {
+        var label = Label(farm, duty_name, farm.NameWithCount(run_count));
         return DutyTag(farm) is { } tag
             ? HaveWeMet.Pill.Width(label, false, TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag))
             : DefaultTagLabel.TextWidth(label);
     }
 
-    public static void NamePill(FarmParty farm, int runCount)
+    public static void NamePill(FarmParty farm, int run_count)
     {
-        var name = farm.NameWithCount(runCount);
+        var name = farm.NameWithCount(run_count);
         if (DutyTag(farm) is { } tag)
         {
             HaveWeMet.Pill.DrawStatic(name, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag));
@@ -40,27 +47,27 @@ public static class FarmPartyLabel
         }
     }
 
-    public static float NameWidth(FarmParty farm, int runCount)
+    public static float NameWidth(FarmParty farm, int run_count)
     {
-        var name = farm.NameWithCount(runCount);
+        var name = farm.NameWithCount(run_count);
         return DutyTag(farm) is { } tag
             ? HaveWeMet.Pill.Width(name, false, TagPill.Icon(tag), PillSize.Normal, TagPill.Icon(tag))
             : DefaultTagLabel.TextWidth(name);
     }
 
-    public static void Heading(FarmParty farm, string dutyName)
+    public static void Heading(FarmParty farm, string duty_name)
     {
-        var title = Title(farm, dutyName);
+        var title = Title(farm, duty_name);
         var width = DutyTag(farm) is { } tag
             ? HaveWeMet.Pill.Width(title, false, TagPill.Icon(tag), PillSize.Heading, TagPill.Icon(tag))
             : PanelText.HeadingWidth(title);
         DefaultTagLabel.CenterHeading(width);
-        Draw(farm, dutyName, farm.Name, PillSize.Heading);
+        Draw(farm, duty_name, farm.Name, PillSize.Heading);
     }
 
-    private static void Draw(FarmParty farm, string dutyName, string name, PillSize size)
+    private static void Draw(FarmParty farm, string duty_name, string name, PillSize size)
     {
-        var label = Label(farm, dutyName, name);
+        var label = Label(farm, duty_name, name);
         if (DutyTag(farm) is { } tag)
         {
             HaveWeMet.Pill.DrawStatic(label, PillStyle.FromUiColor(tag.Color), string.Format(TagTooltipFormat, tag.Description).Trim(), TagPill.Icon(tag), size, TagPill.Icon(tag));
@@ -75,10 +82,15 @@ public static class FarmPartyLabel
         }
     }
 
-    private static string Label(FarmParty farm, string dutyName, string name) => $"{name} - {DutyTag(farm)?.Name ?? dutyName}";
+    private static string Label(FarmParty farm, string duty_name, string name)
+    {
+        return $"{name} - {DutyTag(farm)?.Name ?? duty_name}";
+    }
 
-    private static Tag? DutyTag(FarmParty farm) =>
-        ServiceContext.TagService.GetDefaultTag(TagType.Duty, farm.TerritoryId) is { IsHidden: false } tag ? tag : null;
+    private static Tag? DutyTag(FarmParty farm)
+    {
+        return ServiceContext.TagService.GetDefaultTag(TagType.Duty, farm.TerritoryId) is { IsHidden: false } tag ? tag : null;
+    }
 
     #endregion
 }

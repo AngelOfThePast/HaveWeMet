@@ -43,9 +43,9 @@ public class PlayerConfig
 
     public PlayerConfig() { }
 
-    public PlayerConfig(PlayerConfigType playerConfigType)
+    public PlayerConfig(PlayerConfigType player_config_type)
     {
-        this.PlayerConfigType = playerConfigType;
+        this.PlayerConfigType = player_config_type;
         var inheritOverride = this.PlayerConfigType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
         this.PlayerListNameColor = new ConfigValue<uint>(inheritOverride, 1);
         this.ListIcons = CreateListIcons(inheritOverride);
@@ -68,9 +68,9 @@ public class PlayerConfig
 
     #region Methods
 
-    public static ConfigValue<ListIconSlot>[] CreateListIcons(InheritOverride inheritOverride)
+    public static ConfigValue<ListIconSlot>[] CreateListIcons(InheritOverride inherit_override)
     {
-        var slots = Enumerable.Repeat(new ConfigValue<ListIconSlot>(inheritOverride, new ListIconSlot(ListIconSource.Empty)), ListIconSlotCount).ToArray();
+        var slots = Enumerable.Repeat(new ConfigValue<ListIconSlot>(inherit_override, new ListIconSlot(ListIconSource.Empty)), ListIconSlotCount).ToArray();
         slots[0].Value = new ListIconSlot(ListIconSource.MostSeenDutyType);
         slots[1].Value = new ListIconSlot(ListIconSource.MostSeenJob);
         return slots;
@@ -83,8 +83,9 @@ public class PlayerConfig
         return clone;
     }
 
-    public bool HasOverrides() =>
-        this.PlayerListNameColor.InheritOverride == InheritOverride.Override
+    public bool HasOverrides()
+    {
+        return this.PlayerListNameColor.InheritOverride == InheritOverride.Override
         || this.ListIcons.Any(slot => slot.InheritOverride == InheritOverride.Override)
         || this.NameplateCustomTitle.InheritOverride == InheritOverride.Override
         || this.NameplateShowInOverworld.InheritOverride == InheritOverride.Override
@@ -99,6 +100,7 @@ public class PlayerConfig
         || this.AlertProximity.InheritOverride == InheritOverride.Override
         || this.AlertFormatIncludeCategory.InheritOverride == InheritOverride.Override
         || this.AlertFormatIncludeCustomTitle.InheritOverride == InheritOverride.Override;
+    }
 
     #endregion
 }

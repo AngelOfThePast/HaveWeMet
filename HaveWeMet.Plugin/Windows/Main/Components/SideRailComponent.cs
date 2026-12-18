@@ -8,7 +8,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSettingsSelected) : ViewComponent
+public class SideRailComponent(Action<MainListMode> on_mode_selected, Action on_settings_selected) : ViewComponent
 {
     #region Fields
 
@@ -51,7 +51,7 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
         this.CenterInRail();
         if (GlassControls.IconButton(icon, StyleFor(isActive), ButtonSize.Regular, tooltip))
         {
-            onModeSelected(mode);
+            on_mode_selected(mode);
         }
 
         this.ButtonWidth = ImGui.GetItemRectSize().X;
@@ -62,7 +62,7 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
         this.CenterInRail();
         if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(this.IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
         {
-            onSettingsSelected();
+            on_settings_selected();
         }
 
         this.ButtonWidth = ImGui.GetItemRectSize().X;
@@ -76,7 +76,10 @@ public class SideRailComponent(Action<MainListMode> onModeSelected, Action onSet
         ImGui.SetCursorPosX(offset);
     }
 
-    private static ButtonStyle StyleFor(bool isActive) => isActive ? ButtonStyle.Prominent : ButtonStyle.Default;
+    private static ButtonStyle StyleFor(bool is_active)
+    {
+        return is_active ? ButtonStyle.Prominent : ButtonStyle.Default;
+    }
 
     #endregion
 }

@@ -67,13 +67,16 @@ public class PlayerData
     /// Use Dalamud's IsValidCharacterName() for more robust checks.
     /// </remarks>
     /// <returns>Indicator if player is valid.</returns>
-    public bool IsValid() => this.ContentId > 0 &&
+    public bool IsValid()
+    {
+        return this.ContentId > 0 &&
                              !string.IsNullOrEmpty(this.Name) &&
                              this.HomeWorld != ushort.MaxValue &&
                              this.HomeWorld != 0 &&
                              this.ClassJob != 0 &&
                              this.EntityId >= 0 &&
                              this.EntityId != uint.MaxValue;
+    }
 
     #endregion
 }

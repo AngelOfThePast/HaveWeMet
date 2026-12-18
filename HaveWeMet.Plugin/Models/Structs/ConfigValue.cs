@@ -11,9 +11,9 @@ public struct ConfigValue<T>
 
     #region Constructors
 
-    public ConfigValue(InheritOverride inheritOverride, T value)
+    public ConfigValue(InheritOverride inherit_override, T value)
     {
-        this.InheritOverride = inheritOverride;
+        this.InheritOverride = inherit_override;
         this.Value = value;
     }
 

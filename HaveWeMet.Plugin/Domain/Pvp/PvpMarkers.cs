@@ -30,7 +30,7 @@ public static class PvpMarkers
 
     #region Methods
 
-    public static bool IsMedal(uint markerId) => MedalIds.Contains(markerId);
+    public static bool IsMedal(uint marker_id) => MedalIds.Contains(marker_id);
 
     public static Dictionary<PvpResultRow, List<EncounterMarker>> For(IReadOnlyList<PvpResultRow> rows)
     {
@@ -69,9 +69,15 @@ public static class PvpMarkers
         return markers;
     }
 
-    private static double Mvp(PvpResultRow row) => (double)Takedowns(row) / Math.Max(row.Deaths, 1);
+    private static double Mvp(PvpResultRow row)
+    {
+        return (double)Takedowns(row) / Math.Max(row.Deaths, 1);
+    }
 
-    private static int Takedowns(PvpResultRow row) => row.Kills + row.Assists;
+    private static int Takedowns(PvpResultRow row)
+    {
+        return row.Kills + row.Assists;
+    }
 
     private static void Give(Award award, IReadOnlyList<PvpResultRow> rows, Dictionary<PvpResultRow, List<EncounterMarker>> markers)
     {
@@ -92,12 +98,17 @@ public static class PvpMarkers
         }
     }
 
-    private static IEnumerable<PvpResultRow> Immortals(IReadOnlyList<PvpResultRow> rows, Dictionary<PvpResultRow, List<EncounterMarker>> markers) => rows
+    private static IEnumerable<PvpResultRow> Immortals(IReadOnlyList<PvpResultRow> rows, Dictionary<PvpResultRow, List<EncounterMarker>> markers)
+    {
+        return rows
         .GroupBy(row => row.Team)
         .SelectMany(team => team.Where(row => row.Deaths == 0 && IsSturdy(markers[row]) && row.DamageTaken == team.Max(teammate => teammate.DamageTaken)));
+    }
 
-    private static bool IsSturdy(List<EncounterMarker> markers) =>
-        markers.Contains(EncounterMarker.Sturdy) || markers.Contains(EncounterMarker.Invincible);
+    private static bool IsSturdy(List<EncounterMarker> markers)
+    {
+        return markers.Contains(EncounterMarker.Sturdy) || markers.Contains(EncounterMarker.Invincible);
+    }
 
     private static IEnumerable<PvpResultRow> Gods(IReadOnlyList<PvpResultRow> rows)
     {

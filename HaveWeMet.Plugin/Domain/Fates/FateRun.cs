@@ -46,7 +46,7 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
 
     #region Methods
 
-    public bool WasInParty(ulong contentId) => this.PartyContentIds.Contains(contentId);
+    public bool WasInParty(ulong content_id) => this.PartyContentIds.Contains(content_id);
 
     public bool IsOver(FateFrame? frame)
     {
@@ -59,21 +59,21 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
         return !status.IsOngoing;
     }
 
-    public void Note(NearbyFate current, uint yourJobId, List<PlayerData> objectPlayers, HashSet<ulong> partyIds, ulong yourContentId, long now)
+    public void Note(NearbyFate current, uint your_job_id, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id, long now)
     {
         this.LastInsideAt = now;
-        this.PartyContentIds.UnionWith(partyIds);
-        if (yourContentId != 0)
+        this.PartyContentIds.UnionWith(party_ids);
+        if (your_content_id != 0)
         {
-            this.YourContentId = yourContentId;
+            this.YourContentId = your_content_id;
         }
 
-        if (yourJobId != 0 && !this.YourJobs.Contains(yourJobId))
+        if (your_job_id != 0 && !this.YourJobs.Contains(your_job_id))
         {
-            this.YourJobs.Add(yourJobId);
+            this.YourJobs.Add(your_job_id);
         }
 
-        foreach (var player in objectPlayers.Where(player => !player.IsOutOfSight && current.Contains(player.Position)))
+        foreach (var player in object_players.Where(player => !player.IsOutOfSight && current.Contains(player.Position)))
         {
             this.People[player.ContentId] = player;
         }
