@@ -8,10 +8,11 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-public class TagIconPicker(string popup_id)
+public class TagIconPicker
 {
     #region Fields
 
+    private readonly string PopupId;
     private const float CellSize = 28f;
     private const int Columns = 10;
     private const float GridHeight = 320f;
@@ -25,6 +26,15 @@ public class TagIconPicker(string popup_id)
     private static List<TagIconChoice>? JobChoices;
     private static List<TagIconChoice>? DutyChoices;
     private bool OpenRequested;
+
+    #endregion
+
+    #region Constructors
+
+    public TagIconPicker(string popup_id)
+    {
+        this.PopupId = popup_id;
+    }
 
     #endregion
 
@@ -56,11 +66,11 @@ public class TagIconPicker(string popup_id)
     {
         if (this.OpenRequested)
         {
-            ImGui.OpenPopup(popup_id);
+            ImGui.OpenPopup(this.PopupId);
             this.OpenRequested = false;
         }
 
-        using var popup = Helper.BeginCardPopup(popup_id);
+        using var popup = Helper.BeginCardPopup(this.PopupId);
         if (!popup.Success)
         {
             return null;
@@ -82,8 +92,10 @@ public class TagIconPicker(string popup_id)
 
     private static TagIconChoice? DrawGrids()
     {
-        JobChoices ??= DefaultTagCatalog.JobIcons().Select(i => new TagIconChoice(TagIconType.Game, i)).ToList();
-        DutyChoices ??= DefaultTagCatalog.DutyTypeIcons().Select(i => new TagIconChoice(TagIconType.Game, i)).ToList();
+        JobChoices ??= DefaultTagCatalog.JobIcons().Select(i => new TagIconChoice(TagIconType.Game, i))
+                                                   .ToList();
+        DutyChoices ??= DefaultTagCatalog.DutyTypeIcons().Select(i => new TagIconChoice(TagIconType.Game, i))
+                                                         .ToList();
 
         var gridSize = new Vector2(GridWidth(), GridHeight * ImGuiHelpers.GlobalScale);
         using var grids = ImRaii.Child("##TagIconGrids", gridSize, false, ImGuiWindowFlags.NoBackground);

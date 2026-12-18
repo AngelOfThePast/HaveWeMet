@@ -115,8 +115,10 @@ public class PlayerNotesComponent : ViewComponent
         }
 
         DrawPlayerGroupsCombo(player);
-        DrawGroupPillSection(PlayerAddedHeading, player, player.GroupPills.Where(p => p.IsPlayerAdded).ToList());
-        DrawGroupPillSection(InheritedHeading, player, player.GroupPills.Where(p => !p.IsPlayerAdded).ToList());
+        DrawGroupPillSection(PlayerAddedHeading, player, player.GroupPills.Where(p => p.IsPlayerAdded)
+                                                                          .ToList());
+        DrawGroupPillSection(InheritedHeading, player, player.GroupPills.Where(p => !p.IsPlayerAdded)
+                                                                        .ToList());
     }
 
     private static void DrawPlayerGroupsCombo(PlayerView player)
@@ -124,7 +126,9 @@ public class PlayerNotesComponent : ViewComponent
         var groupOptions = ServiceContext.CategoryService.GetCategories(false)
             .Select(c => new Helper.CheckOption(c.Id, c.Name))
             .ToList();
-        var playerAddedIds = player.GroupPills.Where(p => p.IsPlayerAdded).Select(p => p.Category.Id).ToList();
+        var playerAddedIds = player.GroupPills.Where(p => p.IsPlayerAdded)
+                                              .Select(p => p.Category.Id)
+                                              .ToList();
         var previousIds = playerAddedIds.ToList();
 
         bool changed;
@@ -391,7 +395,9 @@ public class PlayerNotesComponent : ViewComponent
             .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
             .Select(t => new Helper.CheckOption(t.Id, t.Name))
             .ToList();
-        var assignedIds = player.AssignedTags.Where(t => !t.IsDefault).Select(t => t.Id).ToList();
+        var assignedIds = player.AssignedTags.Where(t => !t.IsDefault)
+                                             .Select(t => t.Id)
+                                             .ToList();
         var previousIds = assignedIds.ToList();
 
         bool changed;

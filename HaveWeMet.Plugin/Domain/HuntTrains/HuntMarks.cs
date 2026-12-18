@@ -65,13 +65,16 @@ public static class HuntMarks
             return MarksByBaseId;
         }
 
-        var rows = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(m => m.RowId).ToList();
+        var rows = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(m => m.RowId)
+                                                                       .ToList();
         RanksByMarkId = Classify(rows);
         MarksByBaseId = rows
             .Where(m => m.BNpcBase.RowId != 0 &&
                         RanksByMarkId.ContainsKey(m.RowId))
             .GroupBy(m => m.BNpcBase.RowId)
-            .ToDictionary(g => g.Key, g => new HuntMarkInfo(g.First().RowId, RanksByMarkId[g.First().RowId]));
+            .ToDictionary(g => g.Key, g => new HuntMarkInfo(g.First()
+                                                             .RowId, RanksByMarkId[g.First()
+                                                                                    .RowId]));
         return MarksByBaseId;
     }
 

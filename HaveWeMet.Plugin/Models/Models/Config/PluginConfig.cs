@@ -262,7 +262,9 @@ public class PluginConfig : IPluginConfig
 
     private IEnumerable<DutySettingsLayer> AllDutyLayers()
     {
-        return this.DutyTypeSettings.Values.Concat(this.DutySettings.Values).Concat(this.FieldOpRaidSettings.Values).Prepend(this.DutyClearDefaults);
+        return this.DutyTypeSettings.Values.Concat(this.DutySettings.Values)
+                                           .Concat(this.FieldOpRaidSettings.Values)
+                                           .Prepend(this.DutyClearDefaults);
     }
 
     #endregion

@@ -7,14 +7,24 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-internal class ClearSettingsRows(string id)
+internal class ClearSettingsRows
 {
     #region Fields
 
-    private readonly TagIconPicker DutyIconPicker = new($"##{id}_ClearedDutyIconPicker");
-    private readonly TagIconPicker[] PlayerIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-        .Select(s => new TagIconPicker($"##{id}_ClearedPlayerIconPicker{s}"))
-        .ToArray();
+    private readonly TagIconPicker DutyIconPicker;
+    private readonly TagIconPicker[] PlayerIconPickers;
+
+    #endregion
+
+    #region Constructors
+
+    public ClearSettingsRows(string id)
+    {
+        this.DutyIconPicker = new($"##{id}_ClearedDutyIconPicker");
+        this.PlayerIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
+                                           .Select(s => new TagIconPicker($"##{id}_ClearedPlayerIconPicker{s}"))
+                                           .ToArray();
+    }
 
     #endregion
 

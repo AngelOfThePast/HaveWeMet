@@ -104,7 +104,8 @@ public class PvpSettingsSections
 
     private PvpMode? DrawModePicker()
     {
-        var names = PvpModes.All.Select(PvpModes.Name).Prepend(ChooseMode);
+        var names = PvpModes.All.Select(PvpModes.Name)
+                                .Prepend(ChooseMode);
         Helper.Combo(ModeLabel, nameof(ModeLabel), ref this.SelectedModeIndex, names, PickerWidth, ModeHelp);
         return this.SelectedModeIndex > 0 ? PvpModes.All[this.SelectedModeIndex - 1] : null;
     }

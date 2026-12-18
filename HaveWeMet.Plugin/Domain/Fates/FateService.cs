@@ -29,7 +29,8 @@ public class FateService
     {
         lock (this.Lock)
         {
-            this.End(this.Runs.Values.Where(r => r.IsOver(frame)).ToList(), wait_for_save: false);
+            this.End(this.Runs.Values.Where(r => r.IsOver(frame))
+                                     .ToList(), wait_for_save: false);
             if (frame?.Current is not { } current)
             {
                 return;

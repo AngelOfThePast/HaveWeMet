@@ -90,7 +90,8 @@ public static class DefaultTagCatalog
 
     public static IEnumerable<Tag> Jobs()
     {
-        return Sheets.ClassJobs.Keys.Select(Job).OfType<Tag>();
+        return Sheets.ClassJobs.Keys.Select(Job)
+                                    .OfType<Tag>();
     }
 
     public static IEnumerable<uint> JobIcons()
@@ -231,7 +232,8 @@ public static class DefaultTagCatalog
 
     public static IEnumerable<Tag> Markers()
     {
-        return Enum.GetValues<EncounterMarker>().Select(Marker).OfType<Tag>();
+        return Enum.GetValues<EncounterMarker>().Select(Marker)
+                                                .OfType<Tag>();
     }
 
     public static Tag? Marker(EncounterMarker marker)

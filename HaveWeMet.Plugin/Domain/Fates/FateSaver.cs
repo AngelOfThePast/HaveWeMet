@@ -43,9 +43,13 @@ public static class FateSaver
         }
 
         var alreadyInFarm = farmId is { } id ? RepositoryContext.FateRepository.GetPlayerIds(id) : [];
-        var participants = people.Select(p => ToParticipant(p, run, location, alreadyInFarm)).DistinctBy(p => p.PlayerId).ToList();
-        var playerIds = participants.Select(p => p.PlayerId).ToList();
-        var mark = new FateMark(run.FateId, run.TerritoryId, run.WorldId, run.Center.X, run.Center.Z, run.Started, run.LastInsideAt, run.IsBeaten, playerIds.Select(p => (uint)p).ToList());
+        var participants = people.Select(p => ToParticipant(p, run, location, alreadyInFarm))
+                                 .DistinctBy(p => p.PlayerId)
+                                 .ToList();
+        var playerIds = participants.Select(p => p.PlayerId)
+                                    .ToList();
+        var mark = new FateMark(run.FateId, run.TerritoryId, run.WorldId, run.Center.X, run.Center.Z, run.Started, run.LastInsideAt, run.IsBeaten, playerIds.Select(p => (uint)p)
+                                                                                                                                                            .ToList());
         var encounterId = RepositoryContext.FateRepository.Save(new FateRecord(mark, run.YourContentId, run.YourJobIds, participants, run.SessionStarted), farmId);
         FateFarms.Changed();
         if (encounterId != 0 &&

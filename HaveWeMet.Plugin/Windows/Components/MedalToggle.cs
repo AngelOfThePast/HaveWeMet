@@ -26,7 +26,8 @@ public static class MedalToggle
     public static IReadOnlyList<uint> Visible(IReadOnlyList<uint> marker_ids, uint territory_id, bool is_hidden = false)
     {
         return IsAvailable(territory_id) &&
-               !is_hidden ? marker_ids : marker_ids.Where(m => !PvpMarkers.IsMedal(m)).ToList();
+               !is_hidden ? marker_ids : marker_ids.Where(m => !PvpMarkers.IsMedal(m))
+                                                   .ToList();
     }
 
     public static bool DrawFooterButton(bool beside_other_button, bool is_hidden)

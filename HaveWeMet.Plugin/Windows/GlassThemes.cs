@@ -14,7 +14,8 @@ public static class GlassThemes
         .ToArray()
         .Where(n => !n.EndsWith(LightSuffix, StringComparison.Ordinal))
         .ToArray();
-    public static readonly string[] FamilyLabels = Families.Select(ToLabel).ToArray();
+    public static readonly string[] FamilyLabels = Families.Select(ToLabel)
+                                                           .ToArray();
 
     #endregion
 

@@ -44,7 +44,8 @@ public class PlayerDataService
         {
             0 => null,
             1 => players.First(),
-            _ => players.OrderByDescending(p => p.Created).First()
+            _ => players.OrderByDescending(p => p.Created)
+                        .First()
         };
     }
 
@@ -131,11 +132,14 @@ public class PlayerDataService
 
     public void DeletePlayers(IReadOnlyCollection<int> group_ids)
     {
-        var playerIds = ServiceContext.PlayerCacheService.GetPlayersForDeletion(group_ids).Select(p => p.Id).ToList();
+        var playerIds = ServiceContext.PlayerCacheService.GetPlayersForDeletion(group_ids).Select(p => p.Id)
+                                                                                          .ToList();
 
         for (var i = 0; i < playerIds.Count; i += MaxBatchSize)
         {
-            RepositoryContext.PlayerRepository.DeletePlayersWithRelations(playerIds.Skip(i).Take(MaxBatchSize).ToList());
+            RepositoryContext.PlayerRepository.DeletePlayersWithRelations(playerIds.Skip(i)
+                                                                                   .Take(MaxBatchSize)
+                                                                                   .ToList());
         }
 
         RepositoryContext.RunMaintenanceChecks(true);
@@ -145,11 +149,14 @@ public class PlayerDataService
     public void DeletePlayerConfigs(IReadOnlyCollection<int> group_ids)
     {
         var playerConfigs = ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletion(group_ids);
-        var playerConfigIds = playerConfigs.Select(p => p.Id).ToList();
+        var playerConfigIds = playerConfigs.Select(p => p.Id)
+                                           .ToList();
 
         for (var i = 0; i < playerConfigIds.Count; i += MaxBatchSize)
         {
-            RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(playerConfigIds.Skip(i).Take(MaxBatchSize).ToList());
+            RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(playerConfigIds.Skip(i)
+                                                                                        .Take(MaxBatchSize)
+                                                                                        .ToList());
         }
 
         RepositoryContext.RunMaintenanceChecks(true);

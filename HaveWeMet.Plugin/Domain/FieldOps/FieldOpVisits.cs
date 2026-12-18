@@ -51,7 +51,8 @@ public static class FieldOpVisits
     {
         var earlierByLater = new Dictionary<int, int>();
         var lastVisits = new Dictionary<(long TerritoryId, long? ContentId), EncounterListRow>();
-        foreach (var encounter in encounters.Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id)).OrderBy(r => r.created))
+        foreach (var encounter in encounters.Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id))
+                                            .OrderBy(r => r.created))
         {
             var isVisit = DutyCategories.IsFieldOpVisit((uint)encounter.territory_type_id);
             var place = (encounter.territory_type_id, encounter.your_content_id);

@@ -6,10 +6,11 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-public sealed class ScrollCanvas(string id)
+public sealed class ScrollCanvas
 {
     #region Fields
 
+    private readonly string Id;
     private static readonly Stack<ScrollCanvas> Active = new();
     private float RequiredWidth;
     private float PendingWidth;
@@ -21,6 +22,15 @@ public sealed class ScrollCanvas(string id)
     private int BlockIndex;
     private float BlockShift;
     private bool InBlock;
+
+    #endregion
+
+    #region Constructors
+
+    public ScrollCanvas(string id)
+    {
+        this.Id = id;
+    }
 
     #endregion
 
@@ -130,7 +140,7 @@ public sealed class ScrollCanvas(string id)
         var fits = this.RequiredWidth <= visibleWidth;
         var usedVerticalScrollbar = this.HadVerticalScrollbar;
         ImGui.SetNextWindowContentSize(new Vector2(Math.Max(visibleWidth, this.RequiredWidth), 0f));
-        using var child = ImRaii.Child(id, size, false, fits ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
+        using var child = ImRaii.Child(this.Id, size, false, fits ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
         {
             return;

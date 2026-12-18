@@ -29,7 +29,8 @@ public static class OverworldAdmission
         var savesKnownPlayers = config.OverworldEncounters == OverworldEncounters.KnownPlayers;
         var admitted = players.Where(p => IsInCircle(p, circle) ||
                                           (savesKnownPlayers &&
-                                           IsKnown(p))).ToList();
+                                           IsKnown(p)))
+                              .ToList();
         return OverworldProximity.Near(admitted, visit);
     }
 

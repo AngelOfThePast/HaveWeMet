@@ -94,10 +94,10 @@ public static class HuntTrainShouts
         {
             return Shouts.Where(s => s.HasMapLink &&
                                      s.At >= since)
-                .GroupBy(s => (s.Name, s.WorldId))
-                .Select(g => new Shouter(g.Key.Name, g.Key.WorldId, g.Count()))
-                .OrderByDescending(s => s.Count)
-                .ToList();
+                         .GroupBy(s => (s.Name, s.WorldId))
+                         .Select(g => new Shouter(g.Key.Name, g.Key.WorldId, g.Count()))
+                         .OrderByDescending(s => s.Count)
+                         .ToList();
         }
     }
 
@@ -108,10 +108,12 @@ public static class HuntTrainShouts
 
     private static void Record(IChatMessage message)
     {
-        var sender = message.Sender.Payloads.OfType<PlayerPayload>().FirstOrDefault();
+        var sender = message.Sender.Payloads.OfType<PlayerPayload>()
+                                            .FirstOrDefault();
         var hasMapLink = sender != null &&
                          message.LogKind == XivChatType.Shout &&
-                         message.Message.Payloads.OfType<MapLinkPayload>().Any();
+                         message.Message.Payloads.OfType<MapLinkPayload>()
+                                                 .Any();
         var saysTyft = TyftChats.Contains(message.LogKind) &&
                        message.Message.TextValue.Contains(TyftWord, StringComparison.OrdinalIgnoreCase);
         if (!hasMapLink &&

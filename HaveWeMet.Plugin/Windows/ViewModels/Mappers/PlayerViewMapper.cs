@@ -285,7 +285,9 @@ public static class PlayerViewMapper
 
     private static void MarkGoatRuns(PlayerView player_view)
     {
-        var goatGroups = player_view.Encounters.Where(e => e.MarkerIds.Contains(GoatMarks.MarkerId)).Select(GroupOf).ToHashSet();
+        var goatGroups = player_view.Encounters.Where(e => e.MarkerIds.Contains(GoatMarks.MarkerId))
+                                               .Select(GroupOf)
+                                               .ToHashSet();
         foreach (var encounter in player_view.Encounters.Where(e => goatGroups.Contains(GroupOf(e))))
         {
             encounter.MarkerIds = GoatMarks.With(encounter.MarkerIds);
@@ -321,7 +323,8 @@ public static class PlayerViewMapper
     {
         return (PlayerEncounterService.GetPlayerEncountersByPlayer(player_id) ?? [])
             .GroupBy(p => p.EncounterId)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(g.SelectMany(p => p.MarkerIds).Distinct()));
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(g.SelectMany(p => p.MarkerIds)
+                                                                                                     .Distinct()));
     }
 
     private static void AddRaids(int player_id, PlayerView player_view)
@@ -342,12 +345,15 @@ public static class PlayerViewMapper
 
     private static List<IReadOnlyList<uint>> VisitJobs<TOwner>(IEnumerable<EventJobs<TOwner>> visit_events)
     {
-        return FieldOpEvents.EachVisit(visit_events).Select(v => (IReadOnlyList<uint>)v.JobIds).ToList();
+        return FieldOpEvents.EachVisit(visit_events).Select(v => (IReadOnlyList<uint>)v.JobIds)
+                                                    .ToList();
     }
 
     private static IReadOnlyList<uint> JobsOf(int player_id, EncounterEvent raid)
     {
-        return FieldOpEvents.Players(raid.Id).Where(e => e.PlayerId == player_id).Select(e => e.AllJobIds).FirstOrDefault() ?? [];
+        return FieldOpEvents.Players(raid.Id).Where(e => e.PlayerId == player_id)
+                                             .Select(e => e.AllJobIds)
+                                             .FirstOrDefault() ?? [];
     }
 
     private static PlayerEncounterView? ToRaidView(EncounterEvent raid, int player_id, IReadOnlyList<uint> job_ids)

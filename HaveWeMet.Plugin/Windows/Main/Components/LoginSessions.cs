@@ -30,7 +30,10 @@ public sealed record LoginSession(long Started, long Ended, ulong? YourContentId
 {
     #region Properties
 
-    public int AreaCount => this.Entries.Where(e => e.IsZoneVisit).Select(e => e.Name).Distinct().Count();
+    public int AreaCount => this.Entries.Where(e => e.IsZoneVisit)
+                                        .Select(e => e.Name)
+                                        .Distinct()
+                                        .Count();
 
     #endregion
 
@@ -62,7 +65,8 @@ public static class LoginSessions
     public static bool Delete(IReadOnlyCollection<int> encounter_ids)
     {
         var inProgressId = ServiceContext.EncounterService.CurrentEncounter?.Id;
-        var ids = encounter_ids.Where(i => i != inProgressId).ToList();
+        var ids = encounter_ids.Where(i => i != inProgressId)
+                               .ToList();
         if (ids.Count == 0 ||
             !PlayerEncounterService.DeleteEncountersForEveryone(ids))
         {
@@ -75,7 +79,9 @@ public static class LoginSessions
 
     public static List<int> OverworldIds(LoginSession session)
     {
-        return session.Entries.Where(e => e.IsOverworld).Select(e => e.Id).ToList();
+        return session.Entries.Where(e => e.IsOverworld)
+                              .Select(e => e.Id)
+                              .ToList();
     }
 
     public static List<LoginSession> Load()
@@ -92,13 +98,17 @@ public static class LoginSessions
 
     private static LoginSession? ToSession(IGrouping<long, EncounterListRow> rows, Dictionary<int, string> interaction_names)
     {
-        var entries = rows.Select(r => ToEntry(r, interaction_names)).OfType<SessionEntry>().OrderBy(e => e.Created).ToList();
+        var entries = rows.Select(r => ToEntry(r, interaction_names))
+                          .OfType<SessionEntry>()
+                          .OrderBy(e => e.Created)
+                          .ToList();
         if (!entries.Any(e => e.IsOverworld))
         {
             return null;
         }
 
-        var contentId = rows.Select(r => r.your_content_id).FirstOrDefault(i => i != null);
+        var contentId = rows.Select(r => r.your_content_id)
+                            .FirstOrDefault(i => i != null);
         return new LoginSession(rows.Key, entries.Max(e => e.Ended), (ulong?)contentId, entries);
     }
 

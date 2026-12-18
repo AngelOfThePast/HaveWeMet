@@ -92,18 +92,35 @@ public static class HoverGrow
 
     private readonly record struct Activity(Vector2 Min, Vector2 Max, double LastHovered);
 
-    public readonly struct Scope(uint key, bool is_tilting) : IDisposable
+    public readonly struct Scope : IDisposable
     {
+        #region Fields
+
+        private readonly uint Key;
+        private readonly bool IsTilting;
+
+        #endregion
+
+        #region Constructors
+
+        public Scope(uint key, bool is_tilting)
+        {
+            this.IsTilting = is_tilting;
+            this.Key = key;
+        }
+
+        #endregion
+
         #region Methods
 
         public void Dispose()
         {
-            if (key == 0)
+            if (this.Key == 0)
             {
                 return;
             }
 
-            if (is_tilting)
+            if (this.IsTilting)
             {
                 Gw.EndTilt();
             }
@@ -112,7 +129,7 @@ public static class HoverGrow
                 ImGui.EndGroup();
             }
 
-            Record(key);
+            Record(this.Key);
             IsOpen = false;
         }
 

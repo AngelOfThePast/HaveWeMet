@@ -153,7 +153,8 @@ public class SessionListComponent : ViewComponent
     private List<LoginSession> VisibleSessions()
     {
         var search = this.SearchText.Trim();
-        return search.Length == 0 ? this.AllSessions : this.AllSessions.Where(s => s.Mentions(search)).ToList();
+        return search.Length == 0 ? this.AllSessions : this.AllSessions.Where(s => s.Mentions(search))
+                                                                       .ToList();
     }
 
     private void DrawSearchBox()
@@ -192,11 +193,11 @@ public class SessionListComponent : ViewComponent
 
         this.EntriesKey = key;
         this.Entries = this.AllSessions.SelectMany(s => s.Entries)
-            .Where(e => IsShown(e, this.Config.OverworldFilter))
-            .Where(e => search.Length == 0 ||
+                                       .Where(e => IsShown(e, this.Config.OverworldFilter))
+                                       .Where(e => search.Length == 0 ||
                         e.Mentions(search))
-            .OrderByDescending(e => e.Created)
-            .ToList();
+                                       .OrderByDescending(e => e.Created)
+                                       .ToList();
         return this.Entries;
     }
 

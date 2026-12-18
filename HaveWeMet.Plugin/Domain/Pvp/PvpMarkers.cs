@@ -24,7 +24,8 @@ public static class PvpMarkers
         EncounterMarker.MatchMvp, EncounterMarker.TopBattleMedic, EncounterMarker.Invincible, EncounterMarker.TopKiller, EncounterMarker.TopAssistant,
         EncounterMarker.Mvp, EncounterMarker.BattleMedic, EncounterMarker.Sturdy, EncounterMarker.Killer, EncounterMarker.Assistant, EncounterMarker.ObjectiveLeader,
     ];
-    private static readonly HashSet<uint> MedalIds = Medals.Select(m => (uint)m).ToHashSet();
+    private static readonly HashSet<uint> MedalIds = Medals.Select(m => (uint)m)
+                                                           .ToHashSet();
 
     #endregion
 

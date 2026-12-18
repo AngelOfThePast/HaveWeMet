@@ -88,7 +88,8 @@ public class CategoryComponent : ConfigViewComponent
         }
 
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        var categoryNames = categories.Select(c => c.Name).ToList();
+        var categoryNames = categories.Select(c => c.Name)
+                                      .ToList();
         Helper.Combo(Language.SelectCategory, ref this.SelectedCategoryIndex, categoryNames, GroupPickerWidth);
         if (this.SelectedCategoryIndex >= 0 &&
             this.SelectedCategoryIndex < categories.Count)
@@ -372,7 +373,8 @@ public class CategoryComponent : ConfigViewComponent
             return;
         }
 
-        var fromIndex = groups.ToList().FindIndex(group => group.Id == this.DraggingGroupId);
+        var fromIndex = groups.ToList()
+                              .FindIndex(group => group.Id == this.DraggingGroupId);
         if (fromIndex < 0 ||
             this.SettingsRowTops.Count != groups.Count)
         {
@@ -395,7 +397,8 @@ public class CategoryComponent : ConfigViewComponent
             return;
         }
 
-        var orderedIds = groups.Select(g => g.Id).ToList();
+        var orderedIds = groups.Select(g => g.Id)
+                               .ToList();
         var movedId = orderedIds[fromIndex];
         orderedIds.RemoveAt(fromIndex);
         orderedIds.Insert(toIndex, movedId);

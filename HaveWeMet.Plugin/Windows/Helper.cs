@@ -256,7 +256,8 @@ public static partial class Helper
     /// <returns>indicates if combo value is changed.</returns>
     public static bool Combo<T>(string key, ref T value, int combo_width = 100, bool padding = true, bool include_label = true) where T : IConvertible
     {
-        var labels = Enum.GetNames(typeof(T)).Select(Utils.GetLoc).ToArray();
+        var labels = Enum.GetNames(typeof(T)).Select(Utils.GetLoc)
+                                             .ToArray();
 
         if (padding)
         {
@@ -404,7 +405,8 @@ public static partial class Helper
     /// <returns>indicates if combo value is changed.</returns>
     public static bool Combo<T>(string key, ref T value, string suffix) where T : Enum
     {
-        var labels = Enum.GetNames(typeof(T)).Select(Utils.GetLoc).ToArray();
+        var labels = Enum.GetNames(typeof(T)).Select(Utils.GetLoc)
+                                             .ToArray();
         var selected = Convert.ToInt32(value);
         labels[selected] = $"{labels[selected]} {suffix}";
         if (!GlassCombo($"###{key}_Combo", ref selected, labels, FillWidth))
@@ -466,7 +468,9 @@ public static partial class Helper
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         var summary = CheckComboSummary(options, selected_ids, empty_text);
-        var widthTexts = options.Select(o => o.Name).Append(summary).ToArray();
+        var widthTexts = options.Select(o => o.Name)
+                                .Append(summary)
+                                .ToArray();
 
         var fieldWidth = ResolveComboWidth(widthTexts, DefaultComboWidth, title) + ComboRowExtraWidth(options.Any(o => TagIcon.Has(o.Icon.Type)), options.Count);
 
@@ -583,7 +587,9 @@ public static partial class Helper
 
     private static string CheckComboSummary(IReadOnlyList<CheckOption> options, ICollection<int> selected_ids, string empty_text)
     {
-        var selectedNames = options.Where(o => selected_ids.Contains(o.Id)).Select(o => o.Name).ToList();
+        var selectedNames = options.Where(o => selected_ids.Contains(o.Id))
+                                   .Select(o => o.Name)
+                                   .ToList();
         if (selectedNames.Count == 0)
         {
             return empty_text;
@@ -770,31 +776,62 @@ public static partial class Helper
 
     #region Nested Classes
 
-    public readonly struct SettingRowScope(string title, Vector2 row_min, float row_width, string? help) : IDisposable
+    public readonly struct SettingRowScope : IDisposable
     {
+        #region Fields
+
+        private readonly string Title;
+        private readonly Vector2 RowMin;
+        private readonly float RowWidth;
+        private readonly string? Help;
+
+        #endregion
+
+        #region Constructors
+
+        public SettingRowScope(string title, Vector2 row_min, float row_width, string? help)
+        {
+            this.Help = help;
+            this.RowWidth = row_width;
+            this.RowMin = row_min;
+            this.Title = title;
+        }
+
+        #endregion
+
         #region Methods
 
         public void Dispose()
         {
             ImGui.EndGroup();
             Gw.EndRow();
-            ShowRowHelp(title, row_min, row_width, help);
+            ShowRowHelp(this.Title, this.RowMin, this.RowWidth, this.Help);
         }
 
         #endregion
     }
 
-    public readonly struct CardPopupScope(bool is_open) : IDisposable
+    public readonly struct CardPopupScope : IDisposable
     {
         #region Fields
 
+        private readonly bool IsOpen;
         private const int PushedColorCount = 2;
 
         #endregion
 
         #region Properties
 
-        public bool Success => is_open;
+        public bool Success => this.IsOpen;
+
+        #endregion
+
+        #region Constructors
+
+        public CardPopupScope(bool is_open)
+        {
+            this.IsOpen = is_open;
+        }
 
         #endregion
 
@@ -802,7 +839,7 @@ public static partial class Helper
 
         public void Dispose()
         {
-            if (is_open)
+            if (this.IsOpen)
             {
                 Gw.EndCard();
                 ImGui.EndPopup();
@@ -902,7 +939,8 @@ public class FilterComboBox
             }
         }
 
-        return selectedIndex.HasValue ? this.Items.ToList().FindIndex(item => item == this.SelectedItem) : null;
+        return selectedIndex.HasValue ? this.Items.ToList()
+                                                  .FindIndex(item => item == this.SelectedItem) : null;
     }
 
     private void DrawFilter()
@@ -963,7 +1001,8 @@ public class FilterComboBox
     {
         this.FilteredItems = string.IsNullOrEmpty(this.Filter)
             ? this.Items.ToList()
-            : this.Items.Where(i => i.Contains(this.Filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            : this.Items.Where(i => i.Contains(this.Filter, StringComparison.CurrentCultureIgnoreCase))
+                        .ToList();
 
         if (!this.FilteredItems.Contains(this.SelectedItem))
         {

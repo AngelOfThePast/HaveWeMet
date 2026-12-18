@@ -33,7 +33,9 @@ public static class FateFarms
         return MarksOf(encounter_id)
         .Where(m => m.IsBeaten)
         .GroupBy(m => (m.FateId, m.TerritoryId))
-        .Select(g => new FateTally(g.Key.FateId, g.Key.TerritoryId, g.Last().X, g.Last().Z, g.Count()))
+        .Select(g => new FateTally(g.Key.FateId, g.Key.TerritoryId, g.Last()
+                                                                     .X, g.Last()
+                                                                          .Z, g.Count()))
         .ToList();
     }
 
@@ -63,7 +65,9 @@ public static class FateFarms
 
     private static List<uint> ZonesOf(int encounter_id)
     {
-        return MarksOf(encounter_id).Select(m => m.TerritoryId).Distinct().ToList();
+        return MarksOf(encounter_id).Select(m => m.TerritoryId)
+                                    .Distinct()
+                                    .ToList();
     }
 
     private static IEnumerable<FateMark> MarksOf(int encounter_id)

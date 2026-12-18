@@ -9,12 +9,14 @@ public static class Meetings
 
     public static IEnumerable<PlayerEncounterView> Of(IEnumerable<PlayerEncounterView> encounters)
     {
-        return encounters.GroupBy(e => e.MeetingId).Select(AsOneMeeting);
+        return encounters.GroupBy(e => e.MeetingId)
+                         .Select(AsOneMeeting);
     }
 
     private static PlayerEncounterView AsOneMeeting(IEnumerable<PlayerEncounterView> runs)
     {
-        var newestFirst = runs.OrderByDescending(r => r.CreatedAt).ToList();
+        var newestFirst = runs.OrderByDescending(r => r.CreatedAt)
+                              .ToList();
         var latest = newestFirst[0];
         if (newestFirst.Count == 1 ||
             FarmParties.Find(latest.EncounterId) is not { } farm)
@@ -36,9 +38,15 @@ public static class Meetings
             CreatedAt = latest.CreatedAt,
             Duration = DurationOf(farm, newestFirst),
             Cleared = newestFirst.Any(r => r.Cleared),
-            MarkerIds = newestFirst.SelectMany(r => r.MarkerIds).Distinct().ToList(),
-            JobIds = newestFirst.SelectMany(r => r.AllJobIds).Distinct().ToList(),
-            YourJobIds = newestFirst.SelectMany(r => r.YourJobIds).Distinct().ToList(),
+            MarkerIds = newestFirst.SelectMany(r => r.MarkerIds)
+                                   .Distinct()
+                                   .ToList(),
+            JobIds = newestFirst.SelectMany(r => r.AllJobIds)
+                                .Distinct()
+                                .ToList(),
+            YourJobIds = newestFirst.SelectMany(r => r.YourJobIds)
+                                    .Distinct()
+                                    .ToList(),
             Farm = farm,
             FarmRunCount = newestFirst.Count,
         };
@@ -46,8 +54,11 @@ public static class Meetings
 
     private static string DurationOf(FarmParty farm, List<PlayerEncounterView> runs)
     {
-        var joinedIds = runs.Select(r => r.EncounterId).ToHashSet();
-        return farm.Runs.Where(r => joinedIds.Contains(r.EncounterId)).Sum(r => r.Ended - r.Created).ToDuration();
+        var joinedIds = runs.Select(r => r.EncounterId)
+                            .ToHashSet();
+        return farm.Runs.Where(r => joinedIds.Contains(r.EncounterId))
+                        .Sum(r => r.Ended - r.Created)
+                        .ToDuration();
     }
 
     #endregion

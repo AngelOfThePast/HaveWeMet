@@ -48,7 +48,8 @@ public static class FarmParties
             .Select(r => new RepeatMeetings(r.Key.PlayerId, r.Key.Farm.TerritoryId, r.Count() - 1))
             .Where(r => r.Count > 0)
             .ToList();
-        var repeatsByPlayer = repeats.GroupBy(r => r.PlayerId).ToDictionary(g => g.Key, g => g.Sum(r => r.Count));
+        var repeatsByPlayer = repeats.GroupBy(r => r.PlayerId)
+                                     .ToDictionary(g => g.Key, g => g.Sum(r => r.Count));
         return new FarmIndex(farmsByRun, repeats, repeatsByPlayer);
     }
 
@@ -83,8 +84,9 @@ public static class FarmParties
         }
 
         return streaks.Where(s => s.Count >= FewestRuns)
-            .Select(s => new FarmParty(s.Select(ToRun).ToList(), s[0].from_party_finder != 0))
-            .ToList();
+                      .Select(s => new FarmParty(s.Select(ToRun)
+                                                  .ToList(), s[0].from_party_finder != 0))
+                      .ToList();
     }
 
     private static GroupKey? KeyOf(FarmRunRow duty)

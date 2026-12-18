@@ -31,13 +31,18 @@ public static class HuntNames
 
     public static string SRankOf(IEnumerable<(uint MarkId, HuntRank Rank)> marks)
     {
-        var names = marks.Where(m => m.Rank is HuntRank.S or HuntRank.SS).Select(m => HuntMarks.Name(m.MarkId)).Distinct().ToList();
+        var names = marks.Where(m => m.Rank is HuntRank.S or HuntRank.SS)
+                         .Select(m => HuntMarks.Name(m.MarkId))
+                         .Distinct()
+                         .ToList();
         return names.Count == 0 ? SRank : string.Join(MarkJoiner, names);
     }
 
     public static string TrainOf(IEnumerable<uint> mark_territory_ids)
     {
-        var expansions = mark_territory_ids.Select(ExpansionOf).Distinct().ToList();
+        var expansions = mark_territory_ids.Select(ExpansionOf)
+                                           .Distinct()
+                                           .ToList();
         if (expansions.Count != 1)
         {
             return expansions.Count == 0 ? Train : ComboTrain;

@@ -3,13 +3,7 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public readonly record struct TrackingSettings(
-    bool AddPlayers,
-    bool AddEncounters,
-    bool ShowClears,
-    bool ShowDeaths,
-    IReadOnlyList<int> DefaultGroupIds,
-    GroupSource DefaultGroupSource)
+public readonly record struct TrackingSettings(bool AddPlayers, bool AddEncounters, bool ShowClears, bool ShowDeaths, IReadOnlyList<int> DefaultGroupIds, GroupSource DefaultGroupSource)
 {
     #region Methods
 
@@ -32,14 +26,7 @@ public readonly record struct TrackingSettings(
     #endregion
 }
 
-public readonly record struct ClearSettings(
-    bool Use,
-    IReadOnlyList<int> GroupIds,
-    IReadOnlyList<int> TagIds,
-    uint DutyColorId,
-    TagIconChoice DutyIcon,
-    uint PlayerColorId,
-    IReadOnlyList<TagIconChoice> PlayerIcons)
+public readonly record struct ClearSettings(bool Use, IReadOnlyList<int> GroupIds, IReadOnlyList<int> TagIds, uint DutyColorId, TagIconChoice DutyIcon, uint PlayerColorId, IReadOnlyList<TagIconChoice> PlayerIcons)
 {
     #region Fields
 
@@ -75,7 +62,8 @@ public readonly record struct ClearSettings(
             return this.PlayerIcons;
         }
 
-        return this.PlayerIcons.Select((i, s) => s < own_icons.Length ? own_icons[s] ?? i : i).ToArray();
+        return this.PlayerIcons.Select((i, s) => s < own_icons.Length ? own_icons[s] ?? i : i)
+                               .ToArray();
     }
 
     #endregion
@@ -308,7 +296,8 @@ public static class DutySettings
 
     private static bool SameGroups(IEnumerable<int> first, IEnumerable<int> second)
     {
-        return first.Order().SequenceEqual(second.Order());
+        return first.Order()
+                    .SequenceEqual(second.Order());
     }
 
     private static TrackingSettings FromLocation(TrackingLocationConfig config, LocationType location_type)

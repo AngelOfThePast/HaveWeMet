@@ -70,7 +70,8 @@ public class PlayerConfig
 
     public static ConfigValue<ListIconSlot>[] CreateListIcons(InheritOverride inherit_override)
     {
-        var slots = Enumerable.Repeat(new ConfigValue<ListIconSlot>(inherit_override, new ListIconSlot(ListIconSource.Empty)), ListIconSlotCount).ToArray();
+        var slots = Enumerable.Repeat(new ConfigValue<ListIconSlot>(inherit_override, new ListIconSlot(ListIconSource.Empty)), ListIconSlotCount)
+                              .ToArray();
         slots[0].Value = new ListIconSlot(ListIconSource.MostSeenDutyType);
         slots[1].Value = new ListIconSlot(ListIconSource.MostSeenJob);
         return slots;

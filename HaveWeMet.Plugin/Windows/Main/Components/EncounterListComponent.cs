@@ -197,7 +197,8 @@ public class EncounterListComponent : ViewComponent
         return items
             .SelectMany(i => floorSets.Contains(i.Id)
                 ? floorSets[i.Id].Select(f => AsFloorSet(i, f))
-                : IsRun(i) ? [] : raids[i.Id].Select(r => AsRaid(i, r)).Prepend(i))
+                : IsRun(i) ? [] : raids[i.Id].Select(r => AsRaid(i, r))
+                                             .Prepend(i))
             .OrderByDescending(i => i.Created)
             .ToList();
     }
@@ -273,7 +274,9 @@ public class EncounterListComponent : ViewComponent
         }
 
         this.AppliedQuery = query;
-        this.FilterCategories = DutyCategories.OtherLast(this.ListedItems().Where(i => i.HasPlayers).Select(i => i.Category).Distinct(), category => category).ToList();
+        this.FilterCategories = DutyCategories.OtherLast(this.ListedItems().Where(i => i.HasPlayers)
+                                                                           .Select(i => i.Category)
+                                                                           .Distinct(), category => category).ToList();
         var category = this.SelectedCategory();
         var matches = this.CandidateItems(query.Filter).Where(i => MatchesFilter(i, query.Filter, category) &&
                                                                    MatchesSearch(i, query.Search, query.SearchType));
@@ -327,9 +330,12 @@ public class EncounterListComponent : ViewComponent
         return sort_order switch
         {
             EncounterSortOrder.OldestFirst => items.OrderBy(i => i.Created),
-            EncounterSortOrder.Alphabetical => items.OrderBy(i => i.DutyName, StringComparer.OrdinalIgnoreCase).ThenByDescending(i => i.Created),
-            EncounterSortOrder.FavoritesFirst => items.OrderByDescending(i => RatingOf(i) == EncounterRating.Favorite).ThenByDescending(i => i.Created),
-            EncounterSortOrder.HatedFirst => items.OrderByDescending(i => RatingOf(i) == EncounterRating.Hated).ThenByDescending(i => i.Created),
+            EncounterSortOrder.Alphabetical => items.OrderBy(i => i.DutyName, StringComparer.OrdinalIgnoreCase)
+                                                    .ThenByDescending(i => i.Created),
+            EncounterSortOrder.FavoritesFirst => items.OrderByDescending(i => RatingOf(i) == EncounterRating.Favorite)
+                                                      .ThenByDescending(i => i.Created),
+            EncounterSortOrder.HatedFirst => items.OrderByDescending(i => RatingOf(i) == EncounterRating.Hated)
+                                                  .ThenByDescending(i => i.Created),
             _ => items.OrderByDescending(i => i.Created),
         };
     }
@@ -394,7 +400,8 @@ public class EncounterListComponent : ViewComponent
     private void GoToSelectedPage()
     {
         if (this.VisibleItems.Where((i, index) => this.IsSelected(i) &&
-                                                  this.Pager.IsOnPage(index, this.Config.EncounterListPageSize)).Any())
+                                                  this.Pager.IsOnPage(index, this.Config.EncounterListPageSize))
+                             .Any())
         {
             return;
         }
@@ -452,7 +459,8 @@ public class EncounterListComponent : ViewComponent
 
     private bool DrawFilterChoices(ref EncounterFilter filter)
     {
-        var labels = FilterOrder.Select(c => Utils.GetLoc(c.ToString())).ToArray();
+        var labels = FilterOrder.Select(c => Utils.GetLoc(c.ToString()))
+                                .ToArray();
         var selected = Math.Max(Array.IndexOf(FilterOrder, filter), 0);
         if (this.Config.ShowEncounterCountInFilter)
         {
@@ -487,7 +495,8 @@ public class EncounterListComponent : ViewComponent
             return;
         }
 
-        var options = this.FilterCategories.Select(c => new Helper.IconOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c))).ToList();
+        var options = this.FilterCategories.Select(c => new Helper.IconOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
+                                           .ToList();
         var selectedId = (int)this.SelectedCategory();
         if (!Helper.IconCombo("###EncounterList_DutyType", options, ref selectedId))
         {
@@ -500,7 +509,9 @@ public class EncounterListComponent : ViewComponent
 
     private string? LettersOnPage(int page_start, int page_end)
     {
-        return LetterRange.Of(this.VisibleItems.Take(page_start..page_end).Select(i => i.DutyName).ToList());
+        return LetterRange.Of(this.VisibleItems.Take(page_start..page_end)
+                                               .Select(i => i.DutyName)
+                                               .ToList());
     }
 
     private void DrawRows(int page_start, int row_count)
@@ -587,7 +598,8 @@ public class EncounterListComponent : ViewComponent
 
     private static EncounterRating RatingOf(FarmParty farm)
     {
-        var ratings = farm.Runs.Select(r => EncounterRatings.Of(r.EncounterId)).ToList();
+        var ratings = farm.Runs.Select(r => EncounterRatings.Of(r.EncounterId))
+                               .ToList();
         if (ratings.Contains(EncounterRating.Favorite))
         {
             return EncounterRating.Favorite;

@@ -80,7 +80,8 @@ public static partial class EmoteSentence
         var parts = new List<SentencePart>();
         var remaining = named.ToList();
         var position = 0;
-        while (remaining.Where(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal) >= 0).MinBy(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal)) is { } next)
+        while (remaining.Where(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal) >= 0)
+                        .MinBy(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal)) is { } next)
         {
             var nameStart = sentence.IndexOf(next.Name, position, StringComparison.Ordinal);
             if (nameStart > position)

@@ -79,7 +79,8 @@ public static class PvpRecord
         var rows = IsShatter()
             ? ReadShatterRows(values)
             : ReadRows(values, start => Number(values, start + OccupationsOffset), splits_damage: false);
-        var teams = Enumerable.Range(0, FrontlineTeams).ToList();
+        var teams = Enumerable.Range(0, FrontlineTeams)
+                              .ToList();
         var winner = teams.First(t => values[RowsEnd + TeamResultsAfterRows + t].Number == WinningPlace) + FirstTeam;
         var scores = teams.ToDictionary(t => t + FirstTeam, t => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + t].Text));
         return new PvpResult(PvpMode.Frontline, winner, scores, rows);
@@ -89,8 +90,9 @@ public static class PvpRecord
     {
         var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text), splits_damage: false);
         var scores = Enumerable.Range(0, CrystallineConflictTeams)
-            .ToDictionary(t => t + FirstTeam, t => Progress(values[RowsEnd + TeamResultsAfterRows + t].Text));
-        var winner = scores.MaxBy(s => s.Value).Key;
+                               .ToDictionary(t => t + FirstTeam, t => Progress(values[RowsEnd + TeamResultsAfterRows + t].Text));
+        var winner = scores.MaxBy(s => s.Value)
+                           .Key;
         return new PvpResult(PvpMode.CrystallineConflict, winner, scores, rows);
     }
 
@@ -98,8 +100,8 @@ public static class PvpRecord
     {
         var header = values[ResultHeaderIndex].Text;
         var winners = Enumerable.Range(0, RivalWingsTeams)
-            .Where(t => header.StartsWith(values[RowsEnd + RivalWingsTeamNamesAfterRows + t].Text, StringComparison.Ordinal))
-            .ToList();
+                                .Where(t => header.StartsWith(values[RowsEnd + RivalWingsTeamNamesAfterRows + t].Text, StringComparison.Ordinal))
+                                .ToList();
         var winner = winners is [var team] ? team + FirstTeam : PvpStats.NoWinner;
         var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splits_damage: true);
         return new PvpResult(PvpMode.RivalWings, winner, [], rows);
@@ -124,8 +126,8 @@ public static class PvpRecord
     private static List<PvpResultRow> ReadRows(IReadOnlyList<AddonValue> values, Func<int, int> objective, bool splits_damage)
     {
         return Enumerable.Range(0, (int)values[PlayerCountIndex].Number)
-            .Select(r => ReadRow(values, FirstPlayerIndex + (r * ValuesPerPlayer), objective, splits_damage))
-            .ToList();
+                         .Select(r => ReadRow(values, FirstPlayerIndex + (r * ValuesPerPlayer), objective, splits_damage))
+                         .ToList();
     }
 
     private static PvpResultRow ReadRow(IReadOnlyList<AddonValue> values, int start, Func<int, int> objective, bool splits_damage)
@@ -162,7 +164,8 @@ public static class PvpRecord
 
     public static string WithoutGlyphs(string text)
     {
-        return new string(text.Where(c => c is < FirstGlyph or > LastGlyph).ToArray()).Trim();
+        return new string(text.Where(c => c is < FirstGlyph or > LastGlyph)
+                              .ToArray()).Trim();
     }
 
     #endregion

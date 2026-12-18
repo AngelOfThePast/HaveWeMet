@@ -19,10 +19,7 @@ public class PlayerAlertService
 
     #region Methods
 
-    public void SendPlayerNameWorldChangeAlert(
-        Player player,
-        string previous_player_name, uint previous_world_id,
-        string new_player_name, uint new_world_id)
+    public void SendPlayerNameWorldChangeAlert(Player player, string previous_player_name, uint previous_world_id, string new_player_name, uint new_world_id)
     {
         Task.Run(() =>
     {

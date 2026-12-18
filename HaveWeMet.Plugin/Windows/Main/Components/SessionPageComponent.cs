@@ -90,8 +90,11 @@ public class SessionPageComponent
 
         this.Session = LoginSessions.Load().FirstOrDefault(s => s.Started == started);
         var meetings = this.Session?.Entries.ToDictionary(e => e.Id, e => PlayerEncounterService.GetPlayerEncountersByEncounter(e.Id)) ?? [];
-        this.PeopleByEntry = meetings.ToDictionary(p => p.Key, p => p.Value.Select(m => m.PlayerId).ToHashSet());
-        this.People = ParticipantList.Sort(meetings.Values.SelectMany(l => l).GroupBy(m => m.PlayerId).Select(ToParticipant));
+        this.PeopleByEntry = meetings.ToDictionary(p => p.Key, p => p.Value.Select(m => m.PlayerId)
+                                                                           .ToHashSet());
+        this.People = ParticipantList.Sort(meetings.Values.SelectMany(l => l)
+                                                          .GroupBy(m => m.PlayerId)
+                                                          .Select(ToParticipant));
         this.NewPeopleByEntry = this.Session?.Entries.ToDictionary(e => e.Id, e => FirstMetDuring(this.PeopleIn(e), e.Created, e.Ended)) ?? [];
         this.NewPeople = this.Session == null ? 0 : FirstMetDuring(this.People.Select(p => p.PlayerId), this.Session.Started, this.Session.Ended);
         this.Zones = this.Session == null ? [] : this.SummarizeZones(this.Session);
@@ -100,12 +103,13 @@ public class SessionPageComponent
 
     private void CountHunts()
     {
-        var hunts = this.Session?.Entries.Where(e => e.IsHuntTrain).ToList() ?? [];
+        var hunts = this.Session?.Entries.Where(e => e.IsHuntTrain)
+                                         .ToList() ?? [];
         this.HuntTrainCount = hunts.Count(e => HuntNames.IsTrain(e.Name));
         var sRankRanks = hunts.Where(e => !HuntNames.IsTrain(e.Name))
-            .SelectMany(e => RepositoryContext.HuntTrainRepository.GetMarks(e.Id))
-            .Select(m => HuntMarks.RankOf(m.MarkId))
-            .ToList();
+                              .SelectMany(e => RepositoryContext.HuntTrainRepository.GetMarks(e.Id))
+                              .Select(m => HuntMarks.RankOf(m.MarkId))
+                              .ToList();
         this.SRankCount = sRankRanks.Count(r => r == HuntRank.S);
         this.SsRankCount = sRankRanks.Count(r => r == HuntRank.SS);
     }
@@ -179,7 +183,8 @@ public class SessionPageComponent
         DrawCountIfAny(HuntTrainsLabel, this.HuntTrainCount);
         DrawCountIfAny(SRanksLabel, this.SRankCount);
         DrawCountIfAny(SsRanksLabel, this.SsRankCount);
-        DrawCountIfAny(FateLabel.AllName, session.Entries.Where(e => e.IsFateFarm).Sum(e => FateFarms.Beaten(e.Id)));
+        DrawCountIfAny(FateLabel.AllName, session.Entries.Where(e => e.IsFateFarm)
+                                                         .Sum(e => FateFarms.Beaten(e.Id)));
         DrawCountIfAny(DutiesLabel, session.Entries.Count(IsDuty));
     }
 
@@ -232,7 +237,8 @@ public class SessionPageComponent
 
     private static List<(SessionEntry Entry, uint? World)> EntriesWithWorlds(LoginSession session)
     {
-        var worldNow = session.Entries.Select(e => e.WorldId).FirstOrDefault(w => w != null);
+        var worldNow = session.Entries.Select(e => e.WorldId)
+                                      .FirstOrDefault(w => w != null);
         var entries = new List<(SessionEntry, uint?)>();
         foreach (var entry in session.Entries)
         {
@@ -291,16 +297,28 @@ public class SessionPageComponent
     {
         var scale = ImGuiHelpers.GlobalScale;
         var gap = ColumnGap * scale;
-        var timeWidth = rows.Where(r => r.WorldBreak == null).Select(r => DefaultTagLabel.TextWidth(SessionFormat.Clock(r.Time))).Append(PanelText.HeadingWidth(headings[0])).Max();
-        var areaWidth = rows.Select(r => r.AreaWidth).Append(PanelText.HeadingWidth(headings[1])).Max();
-        var numberWidths = headings.Skip(2).Select((h, i) => rows.Where(r => r.Numbers.Length > i).Select(r => DefaultTagLabel.TextWidth(r.Numbers[i])).Append(PanelText.HeadingWidth(h)).Max()).ToList();
+        var timeWidth = rows.Where(r => r.WorldBreak == null)
+                            .Select(r => DefaultTagLabel.TextWidth(SessionFormat.Clock(r.Time)))
+                            .Append(PanelText.HeadingWidth(headings[0]))
+                            .Max();
+        var areaWidth = rows.Select(r => r.AreaWidth)
+                            .Append(PanelText.HeadingWidth(headings[1]))
+                            .Max();
+        var numberWidths = headings.Skip(2)
+                                   .Select((h, i) => rows.Where(r => r.Numbers.Length > i)
+                                                         .Select(r => DefaultTagLabel.TextWidth(r.Numbers[i]))
+                                                         .Append(PanelText.HeadingWidth(h))
+                                                         .Max())
+                                   .ToList();
         var columnLefts = new List<float> { 0f, timeWidth + gap };
-        foreach (var width in numberWidths.Prepend(areaWidth).SkipLast(1))
+        foreach (var width in numberWidths.Prepend(areaWidth)
+                                          .SkipLast(1))
         {
             columnLefts.Add(columnLefts[^1] + width + gap);
         }
 
-        var columnWidths = new List<float> { timeWidth, areaWidth }.Concat(numberWidths).ToList();
+        var columnWidths = new List<float> { timeWidth, areaWidth }.Concat(numberWidths)
+                                                                   .ToList();
 
         var left = ImGui.GetCursorPosX();
         DrawHeadings(headings, columnLefts, columnWidths, left);
@@ -478,20 +496,27 @@ public class SessionPageComponent
     private List<ZoneSummary> SummarizeZones(LoginSession session)
     {
         return session.Entries.Where(e => e.IsZoneVisit)
-            .GroupBy(e => (e.WorldId, e.Name))
-            .Select(g => new ZoneSummary(
+                              .GroupBy(e => (e.WorldId, e.Name))
+                              .Select(g => new ZoneSummary(
                 g.Key.WorldId,
                 g.First(),
-                g.Select(e => e.Id).ToList(),
-                g.SelectMany(this.PeopleIn).Distinct().Count(),
+                g.Select(e => e.Id)
+                 .ToList(),
+                g.SelectMany(this.PeopleIn)
+                 .Distinct()
+                 .Count(),
                 g.Sum(e => this.NewPeopleByEntry.GetValueOrDefault(e.Id))))
-            .ToList();
+                              .ToList();
     }
 
     private static Participant ToParticipant(IGrouping<int, PlayerEncounter> meetings)
     {
-        var jobIds = meetings.SelectMany(m => m.AllJobIds).Distinct().ToList();
-        var jobPairs = meetings.SelectMany(m => m.JobPairs).Distinct().ToList();
+        var jobIds = meetings.SelectMany(m => m.AllJobIds)
+                             .Distinct()
+                             .ToList();
+        var jobPairs = meetings.SelectMany(m => m.JobPairs)
+                               .Distinct()
+                               .ToList();
         return Participant.Create(meetings.Key, jobIds, jobPairs, null, []);
     }
 

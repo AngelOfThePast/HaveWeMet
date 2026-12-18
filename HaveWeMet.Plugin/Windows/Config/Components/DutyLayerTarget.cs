@@ -2,20 +2,7 @@ using System;
 
 namespace HaveWeMet;
 
-internal readonly record struct DutyLayerTarget(
-    string Key,
-    DutySettingsLayer? Layer,
-    Func<DutySettingsLayer> Edit,
-    TrackingSettings Inherited,
-    ClearSettings InheritedClears,
-    DutySettingsLayer? ParentLayer,
-    string? ParentName,
-    GroupSource GroupSource,
-    bool CanShowClears,
-    bool CanShowDeaths,
-    bool CanUseClears,
-    Action Restore,
-    bool IsRoot = false)
+internal readonly record struct DutyLayerTarget(string Key, DutySettingsLayer? Layer, Func<DutySettingsLayer> Edit, TrackingSettings Inherited, ClearSettings InheritedClears, DutySettingsLayer? ParentLayer, string? ParentName, GroupSource GroupSource, bool CanShowClears, bool CanShowDeaths, bool CanUseClears, Action Restore, bool IsRoot = false)
 {
     #region Fields
 

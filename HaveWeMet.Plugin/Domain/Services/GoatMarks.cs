@@ -42,7 +42,9 @@ public static class GoatMarks
 
     public static List<uint> With(IReadOnlyList<uint> marker_ids)
     {
-        return marker_ids.Append(MarkerId).Distinct().ToList();
+        return marker_ids.Append(MarkerId)
+                         .Distinct()
+                         .ToList();
     }
 
     public static void Toggle(Encounter encounter, int player_id)
@@ -54,7 +56,8 @@ public static class GoatMarks
         var isGoat = runs.Any(r => r.MarkerIds.Contains(MarkerId));
         var newMarkersById = runs
             .Where(r => r.MarkerIds.Contains(MarkerId) == isGoat)
-            .ToDictionary(r => r.Id, r => isGoat ? r.MarkerIds.Where(m => m != MarkerId).ToList() : With(r.MarkerIds));
+            .ToDictionary(r => r.Id, r => isGoat ? r.MarkerIds.Where(m => m != MarkerId)
+                                                              .ToList() : With(r.MarkerIds));
         RepositoryContext.PlayerEncounterRepository.SetMarkers(newMarkersById);
     }
 

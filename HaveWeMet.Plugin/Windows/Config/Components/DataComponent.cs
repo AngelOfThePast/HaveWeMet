@@ -314,11 +314,14 @@ public class DataComponent : ConfigViewComponent
     private void DrawEncounterOptions()
     {
         var options = this.Config.EncounterDataActionOptions;
-        var choices = DutyCategories.All.Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c))).ToList();
-        var selected = options.DeleteCategories.Select(c => (int)c).ToList();
+        var choices = DutyCategories.All.Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
+                                        .ToList();
+        var selected = options.DeleteCategories.Select(c => (int)c)
+                                               .ToList();
         if (Helper.CheckCombo(DeleteCategoriesLabel, choices, selected, DeleteCategoriesHelp, NoCategoriesText))
         {
-            options.DeleteCategories = selected.Select(i => (DutyCategory)i).ToList();
+            options.DeleteCategories = selected.Select(i => (DutyCategory)i)
+                                               .ToList();
             this.SaveEncounterOptions();
         }
 

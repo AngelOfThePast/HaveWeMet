@@ -283,7 +283,8 @@ public class PlayerConfigRepository : BaseRepository
                     @category_id
                 )";
 
-            var playerConfigDTOs = player_configs.Select(c => this.Mapper.Map<PlayerConfigDTO>(c)).ToList();
+            var playerConfigDTOs = player_configs.Select(c => this.Mapper.Map<PlayerConfigDTO>(c))
+                                                 .ToList();
             foreach (var configDTO in playerConfigDTOs)
             {
                 SetCreateTimestamp(configDTO);

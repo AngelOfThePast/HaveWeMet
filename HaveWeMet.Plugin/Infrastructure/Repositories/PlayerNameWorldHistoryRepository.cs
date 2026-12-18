@@ -112,7 +112,8 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
                 }
                 string sql = sqlBase + whereClause;
                 var pageResults = this.Connection.Query<PlayerNameWorldHistoryDTO>(sql).Select(x => this.Mapper.Map<PlayerNameWorldHistory>(x));
-                results = results.Concat(pageResults).ToList();
+                results = results.Concat(pageResults)
+                                 .ToList();
             }
             return results;
         }
@@ -169,7 +170,8 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
                 is_migrated = h.IsMigrated,
                 created = h.Created,
                 updated = h.Updated,
-            }).ToList();
+            })
+                                                              .ToList();
 
             this.Connection.Execute(sql, historyDTOs, transaction);
 

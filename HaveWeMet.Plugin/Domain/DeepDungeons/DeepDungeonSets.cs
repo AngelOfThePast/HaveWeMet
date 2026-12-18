@@ -62,13 +62,16 @@ public static partial class DeepDungeonSets
     public static bool IsFinalSet(uint territory_id)
     {
         return Of(territory_id) is { } set &&
-               set.LastFloor == ByTerritory.Value.Values.Where(o => o.DeepDungeonId == set.DeepDungeonId).Max(o => o.LastFloor);
+               set.LastFloor == ByTerritory.Value.Values.Where(o => o.DeepDungeonId == set.DeepDungeonId)
+                                                        .Max(o => o.LastFloor);
     }
 
     public static uint DutyTerritory(uint territory_id)
     {
         return Of(territory_id) is { } set
-            ? ByTerritory.Value.Where(e => e.Value.DeepDungeonId == set.DeepDungeonId).MinBy(e => e.Value.Index).Key
+            ? ByTerritory.Value.Where(e => e.Value.DeepDungeonId == set.DeepDungeonId)
+                               .MinBy(e => e.Value.Index)
+                               .Key
             : territory_id;
     }
 

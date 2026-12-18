@@ -53,7 +53,8 @@ public static class PlayerSearchService
         }
 
         var tokens = search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries);
-        var filters = tokens.Select(t => CreateSingleFilter(t, search_type)).ToList();
+        var filters = tokens.Select(t => CreateSingleFilter(t, search_type))
+                            .ToList();
         return player => filters.All(f => f(player));
     }
 

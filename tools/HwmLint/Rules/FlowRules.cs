@@ -223,7 +223,7 @@ public class PrimaryConstructorRule : Rule
 {
     #region Constructors
 
-    public PrimaryConstructorRule() : base("primary", false)
+    public PrimaryConstructorRule() : base("primary", true)
     {
     }
 
@@ -238,6 +238,93 @@ public class PrimaryConstructorRule : Rule
                         .Where(t => (t.IsKind(SyntaxKind.ClassDeclaration) || t.IsKind(SyntaxKind.StructDeclaration)) &&
                                     t.ParameterList != null)
                         .Select(t => t.Identifier.Span);
+    }
+
+    public static string? Rebuild(TypeDeclarationSyntax type, FileContext file)
+    {
+        var newline = file.NewLine();
+        var indent = RegionsRule.IndentOf(type) + "    ";
+        var changes = new List<TextChange>();
+        var fields = new StringBuilder();
+        var assignments = new StringBuilder();
+        var handled = new HashSet<EqualsValueClauseSyntax>();
+        foreach (var parameter in type.ParameterList!.Parameters)
+        {
+            var symbol = file.Model.GetDeclaredSymbol(parameter)!;
+            var memberName = NamingRule.RenameFor(parameter.Identifier.Text, NameKind.Member);
+            var uses = type.DescendantNodes()
+                           .OfType<IdentifierNameSyntax>()
+                           .Where(n => n.Identifier.Text == parameter.Identifier.Text &&
+                                       SymbolEqualityComparer.Default.Equals(file.Model.GetSymbolInfo(n).Symbol, symbol))
+                           .ToList();
+            var initializers = uses.Select(u => u.Ancestors().OfType<EqualsValueClauseSyntax>().FirstOrDefault(e => e.Parent.IsKind(SyntaxKind.PropertyDeclaration) || (e.Parent.IsKind(SyntaxKind.VariableDeclarator) && e.Parent!.Parent!.Parent.IsKind(SyntaxKind.FieldDeclaration))))
+                                   .Where(e => e != null)
+                                   .Select(e => e!)
+                                   .Distinct()
+                                   .ToList();
+            var existing = type.Members.Where(m => (m.IsKind(SyntaxKind.PropertyDeclaration) && ((PropertyDeclarationSyntax)m).Identifier.Text == memberName) ||
+                                                   (m.IsKind(SyntaxKind.FieldDeclaration) && ((FieldDeclarationSyntax)m).Declaration.Variables.Any(v => v.Identifier.Text == memberName)))
+                                       .ToList();
+            var reused = initializers.FirstOrDefault(e => e.Value.ToString() == parameter.Identifier.Text &&
+                                                          ((e.Parent.IsKind(SyntaxKind.PropertyDeclaration) && ((PropertyDeclarationSyntax)e.Parent!).Identifier.Text == memberName) ||
+                                                           (e.Parent.IsKind(SyntaxKind.VariableDeclarator) && ((VariableDeclaratorSyntax)e.Parent!).Identifier.Text == memberName)));
+            if (existing.Count > 0 &&
+                reused == null)
+            {
+                return null;
+            }
+            foreach (var initializer in initializers.Where(i => handled.Add(i)))
+            {
+                var target = "";
+                if (initializer.Parent.IsKind(SyntaxKind.PropertyDeclaration))
+                {
+                    target = ((PropertyDeclarationSyntax)initializer.Parent!).Identifier.Text;
+                    var property = (PropertyDeclarationSyntax)initializer.Parent!;
+                    changes.Add(new TextChange(TextSpan.FromBounds(property.AccessorList!.Span.End, property.SemicolonToken.Span.End), ""));
+                }
+                else
+                {
+                    target = ((VariableDeclaratorSyntax)initializer.Parent!).Identifier.Text;
+                    changes.Add(new TextChange(TextSpan.FromBounds(initializer.Parent!.Span.Start + target.Length, initializer.Span.End), ""));
+                }
+                assignments.Append(indent + "    this." + target + " = " + initializer.Value.ToString() + ";" + newline);
+            }
+            var bodyUses = uses.Where(u => !initializers.Any(e => e.Span.Contains(u.Span))).ToList();
+            if (bodyUses.Count > 0)
+            {
+                if (reused == null)
+                {
+                    fields.Append(indent + "private readonly " + parameter.Type + " " + memberName + ";" + newline + newline);
+                    assignments.Insert(0, indent + "    this." + memberName + " = " + parameter.Identifier.Text + ";" + newline);
+                }
+                changes.AddRange(bodyUses.Select(u => new TextChange(u.Span, "this." + memberName)));
+            }
+        }
+
+        var baseCall = "";
+        var baseType = type.BaseList?.Types.FirstOrDefault(b => b.IsKind(SyntaxKind.PrimaryConstructorBaseType));
+        if (baseType != null)
+        {
+            var primaryBase = (PrimaryConstructorBaseTypeSyntax)baseType;
+            baseCall = " : base" + primaryBase.ArgumentList;
+            changes.Add(new TextChange(primaryBase.ArgumentList.Span, ""));
+        }
+        changes.Add(new TextChange(type.ParameterList.Span, ""));
+        var constructor = indent + "public " + type.Identifier.Text + type.ParameterList + baseCall + newline + indent + "{" + newline + assignments + indent + "}" + newline + newline;
+        changes.Add(new TextChange(new TextSpan(type.OpenBraceToken.Span.End, 0), newline + fields + constructor));
+        return file.Text.GetSubText(type.Span).WithChanges(changes.Select(c => new TextChange(new TextSpan(c.Span.Start - type.SpanStart, c.Span.Length), c.NewText!))).ToString();
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var changes = file.Root.DescendantNodes()
+                               .OfType<TypeDeclarationSyntax>()
+                               .Where(t => (t.IsKind(SyntaxKind.ClassDeclaration) || t.IsKind(SyntaxKind.StructDeclaration)) &&
+                                           t.ParameterList != null)
+                               .Select(t => (Type: t, Rebuilt: Rebuild(t, file)))
+                               .Where(r => r.Rebuilt != null)
+                               .Select(r => new TextChange(r.Type.Span, r.Rebuilt!));
+        return Task.FromResult(file.Text.WithChanges(changes));
     }
 
     #endregion

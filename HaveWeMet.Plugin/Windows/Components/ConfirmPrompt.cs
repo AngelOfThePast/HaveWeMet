@@ -9,10 +9,11 @@ namespace HaveWeMet;
 
 public readonly record struct PromptChoice(string Label, Action OnChosen, int DelaySeconds = 0);
 
-public class ConfirmPrompt(string popup_id)
+public class ConfirmPrompt
 {
     #region Fields
 
+    private readonly string PopupId;
     public const string PlayersName = "players";
     public const string EncountersName = "encounters";
     private const float PromptWidth = 380f;
@@ -25,6 +26,15 @@ public class ConfirmPrompt(string popup_id)
     private IReadOnlyList<PromptChoice> Choices = [];
     private bool OpenRequested;
     private long OpenedAt;
+
+    #endregion
+
+    #region Constructors
+
+    public ConfirmPrompt(string popup_id)
+    {
+        this.PopupId = popup_id;
+    }
 
     #endregion
 
@@ -67,13 +77,13 @@ public class ConfirmPrompt(string popup_id)
     {
         if (this.OpenRequested)
         {
-            ImGui.OpenPopup(popup_id);
+            ImGui.OpenPopup(this.PopupId);
             this.OpenedAt = Environment.TickCount64;
             this.OpenRequested = false;
         }
 
         Helper.CenterNextWindowOnScreen(PromptWidth);
-        using var popup = ImRaii.PopupModal(popup_id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+        using var popup = ImRaii.PopupModal(this.PopupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
         if (!popup.Success)
         {
             return;

@@ -101,7 +101,8 @@ public class FateRepository : BaseRepository
         {
             id = encounter_id,
             ended = fate.Mark.Ended,
-            your_jobs = IdListFormat.Join(IdListFormat.Parse(yourJobs ?? string.Empty).Union(fate.YourJobIds).ToList()),
+            your_jobs = IdListFormat.Join(IdListFormat.Parse(yourJobs ?? string.Empty).Union(fate.YourJobIds)
+                                                                                      .ToList()),
         }, transaction);
     }
 

@@ -66,7 +66,8 @@ public class PlayerEncounterRepository : BaseRepository
         {
             const string sql = "SELECT * FROM player_encounters WHERE player_id = @player_id ORDER BY created DESC";
             var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { player_id = player_id }).ToList();
-            return playerEncounterDTOs.Select(d => this.Mapper.Map<PlayerEncounter>(d)).ToList();
+            return playerEncounterDTOs.Select(d => this.Mapper.Map<PlayerEncounter>(d))
+                                      .ToList();
         }
         catch (Exception ex)
         {
@@ -82,7 +83,8 @@ public class PlayerEncounterRepository : BaseRepository
         {
             const string sql = "SELECT * FROM player_encounters WHERE encounter_id = @encounter_id ORDER BY created DESC";
             var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { encounter_id = encounter_id }).ToList();
-            return playerEncounterDTOs.Select(d => this.Mapper.Map<PlayerEncounter>(d)).ToList();
+            return playerEncounterDTOs.Select(d => this.Mapper.Map<PlayerEncounter>(d))
+                                      .ToList();
         }
         catch (Exception ex)
         {
@@ -547,7 +549,8 @@ public class PlayerEncounterRepository : BaseRepository
             VALUES
             (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids)";
 
-            var playerEncounterDTOs = player_encounters.Select(this.Mapper.Map<PlayerEncounterDTO>).ToList();
+            var playerEncounterDTOs = player_encounters.Select(this.Mapper.Map<PlayerEncounterDTO>)
+                                                       .ToList();
 
             this.Connection.Execute(sql, playerEncounterDTOs, transaction);
             transaction.Commit();

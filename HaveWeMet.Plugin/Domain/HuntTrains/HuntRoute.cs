@@ -20,7 +20,10 @@ public static class HuntRoute
     public static List<RouteLeg> Legs(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals)
     {
         var stops = Stops(marks, arrivals);
-        return stops.Zip(stops.Skip(1)).Select(p => LegBetween(p.First, p.Second)).OfType<RouteLeg>().ToList();
+        return stops.Zip(stops.Skip(1))
+                    .Select(p => LegBetween(p.First, p.Second))
+                    .OfType<RouteLeg>()
+                    .ToList();
     }
 
     public static Dictionary<HuntTrainMark, HuntTeleport> TeleportsFrom(IReadOnlyList<HuntTrainMark> marks, IReadOnlyList<HuntTeleport> arrivals)
@@ -30,7 +33,10 @@ public static class HuntRoute
         {
             var nextMarkAt = index + 1 < marks.Count ? marks[index + 1].Started : long.MaxValue;
             var next = arrivals.Where(a => a.Landed >= mark.Started &&
-                                           a.Landed < nextMarkAt).OrderBy(a => a.Landed).Take(1).ToList();
+                                           a.Landed < nextMarkAt)
+                               .OrderBy(a => a.Landed)
+                               .Take(1)
+                               .ToList();
             if (next is [{ ByGate: false } teleport])
             {
                 teleports[mark] = teleport;
@@ -42,16 +48,21 @@ public static class HuntRoute
 
     public static List<uint> Zones(IReadOnlyList<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals, IReadOnlyList<RouteLeg> legs)
     {
-        var shown = marks.Select(m => m.TerritoryId).Concat(legs.Select(l => l.TerritoryId)).ToHashSet();
-        return Stops(marks, arrivals).Select(s => s.TerritoryId).Distinct().Where(shown.Contains).ToList();
+        var shown = marks.Select(m => m.TerritoryId)
+                         .Concat(legs.Select(l => l.TerritoryId))
+                         .ToHashSet();
+        return Stops(marks, arrivals).Select(s => s.TerritoryId)
+                                     .Distinct()
+                                     .Where(shown.Contains)
+                                     .ToList();
     }
 
     private static List<Stop> Stops(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals)
     {
         return marks.Select(m => new Stop(m.TerritoryId, new Vector2(m.X, m.Z), m.Started, StopKind.Mark))
-            .Concat(arrivals.Select(a => new Stop(a.TerritoryId, new Vector2(a.X, a.Z), a.Landed, a.ByGate ? StopKind.Gate : StopKind.Teleport, EntranceOf(a))))
-            .OrderBy(s => s.At)
-            .ToList();
+                    .Concat(arrivals.Select(a => new Stop(a.TerritoryId, new Vector2(a.X, a.Z), a.Landed, a.ByGate ? StopKind.Gate : StopKind.Teleport, EntranceOf(a))))
+                    .OrderBy(s => s.At)
+                    .ToList();
     }
 
     private static Vector2? EntranceOf(HuntTeleport arrival)

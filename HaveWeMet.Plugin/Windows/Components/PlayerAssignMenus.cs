@@ -84,7 +84,8 @@ public static class PlayerAssignMenus
             return;
         }
 
-        var assignedTagIds = player.AssignedTags.Select(t => t.Id).ToHashSet();
+        var assignedTagIds = player.AssignedTags.Select(t => t.Id)
+                                                .ToHashSet();
         foreach (var tag in tags)
         {
             var isAssigned = assignedTagIds.Contains(tag.Id);

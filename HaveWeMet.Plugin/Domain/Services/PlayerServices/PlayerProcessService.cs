@@ -295,7 +295,8 @@ public class PlayerProcessService
         }
 
         this.LastEncounterId = encounter.Id;
-        foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(p => !IsOpenIn(p, encounter.Id)).ToList())
+        foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(p => !IsOpenIn(p, encounter.Id))
+                                                                                    .ToList())
         {
             SafeAction.Run(() => this.RemoveCurrentPlayer(player), $"Failed to remove player {player.Id} from the last encounter.");
         }
@@ -560,7 +561,8 @@ public class PlayerProcessService
             SafeAction.Run(() => ServiceContext.PlayerDataService.UpdatePlayer(player), $"Failed to fill in the appearance of player {player.Id}.");
         }
 
-        this.OutOfSightContentIds.UnionWith(players.Where(p => p.IsOutOfSight).Select(p => p.ContentId));
+        this.OutOfSightContentIds.UnionWith(players.Where(p => p.IsOutOfSight)
+                                                   .Select(p => p.ContentId));
     }
 
     private Player UpdateExistingPlayer(Player player, PlayerData toad_player, bool is_current, LocationData loc)

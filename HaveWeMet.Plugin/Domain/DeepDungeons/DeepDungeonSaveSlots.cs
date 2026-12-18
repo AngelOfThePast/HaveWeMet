@@ -62,7 +62,9 @@ public static partial class DeepDungeonSaveSlots
 
     public static List<SaveSlot>? Parse(IReadOnlyList<AddonValue> values)
     {
-        var slotStarts = Enumerable.Range(0, values.Count).Where(i => SlotNamePattern().IsMatch(values[i].Text)).ToList();
+        var slotStarts = Enumerable.Range(0, values.Count)
+                                   .Where(i => SlotNamePattern().IsMatch(values[i].Text))
+                                   .ToList();
         if (slotStarts.Count == 0)
         {
             return null;
@@ -72,7 +74,9 @@ public static partial class DeepDungeonSaveSlots
         for (var order = 0; order < slotStarts.Count; order++)
         {
             var end = order + 1 < slotStarts.Count ? slotStarts[order + 1] : values.Count;
-            var block = values.Skip(slotStarts[order]).Take(end - slotStarts[order]).ToList();
+            var block = values.Skip(slotStarts[order])
+                              .Take(end - slotStarts[order])
+                              .ToList();
             if (block.Count <= FloorOffset)
             {
                 return null;
@@ -105,9 +109,9 @@ public static partial class DeepDungeonSaveSlots
     private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block)
     {
         return block.SelectMany(v => v.Text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            .Select(t => JobIdsByName.Value.TryGetValue(t, out var jobId) ? jobId : 0)
-            .Where(j => j != 0)
-            .ToHashSet();
+                    .Select(t => JobIdsByName.Value.TryGetValue(t, out var jobId) ? jobId : 0)
+                    .Where(j => j != 0)
+                    .ToHashSet();
     }
 
     private static Dictionary<string, uint> BuildJobNames()

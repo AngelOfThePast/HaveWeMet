@@ -8,10 +8,11 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class TagEditPanel(Action on_tag_changed)
+public class TagEditPanel
 {
     #region Fields
 
+    private readonly Action OnTagChanged;
     private const int MaxNameLength = 20;
     private const int MaxDefaultNameLength = 80;
     private const int MaxDescriptionLength = 200;
@@ -62,6 +63,15 @@ public class TagEditPanel(Action on_tag_changed)
     #region Properties
 
     public int SelectedTagId { get; private set; }
+
+    #endregion
+
+    #region Constructors
+
+    public TagEditPanel(Action on_tag_changed)
+    {
+        this.OnTagChanged = on_tag_changed;
+    }
 
     #endregion
 
@@ -277,14 +287,14 @@ public class TagEditPanel(Action on_tag_changed)
 
         ServiceContext.TagService.UpdateTag(this.WorkingTag.Clone());
         this.HasUnsavedChanges = false;
-        on_tag_changed();
+        this.OnTagChanged();
     }
 
     private void ResetToDefault(Tag tag)
     {
         ServiceContext.TagService.ResetDefaultTag(tag);
         this.Select(tag.Id);
-        on_tag_changed();
+        this.OnTagChanged();
     }
 
     private void AskToDelete(Tag tag)
@@ -306,7 +316,7 @@ public class TagEditPanel(Action on_tag_changed)
     {
         ServiceContext.TagService.DeleteTag(tag);
         this.Select(0);
-        on_tag_changed();
+        this.OnTagChanged();
     }
 
     #endregion

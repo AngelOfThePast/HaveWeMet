@@ -28,7 +28,9 @@ public static class RowTable
         var x = 0f;
         foreach (var column in columns)
         {
-            var width = items.Select(column.Width).Append(PanelText.HeadingWidth(column.Heading)).Max();
+            var width = items.Select(column.Width)
+                             .Append(PanelText.HeadingWidth(column.Heading))
+                             .Max();
             placed.Add(new PlacedColumn<T>(column, x, width));
             x += width + gap;
         }

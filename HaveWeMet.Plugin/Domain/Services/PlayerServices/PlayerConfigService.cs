@@ -50,8 +50,8 @@ public class PlayerConfigService
         var defaultConfig = GetDefaultConfig();
         var categoryConfigs = CategoryConfigs(player);
         return Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-            .Select(i => ExtractPlayerProperty(defaultConfig, player.PlayerConfig, categoryConfigs, config => config.ListIcons[i]).PropertyValue)
-            .ToArray();
+                         .Select(i => ExtractPlayerProperty(defaultConfig, player.PlayerConfig, categoryConfigs, config => config.ListIcons[i]).PropertyValue)
+                         .ToArray();
     }
 
     public static bool GetIsProximityAlertEnabled(Player player)
@@ -382,7 +382,9 @@ public class PlayerConfigService
 
     private static void RestorePlayersInBatch(List<Player> players)
     {
-        var configIds = players.Select(p => p.PlayerConfig.Id).Where(i => i != 0).ToList();
+        var configIds = players.Select(p => p.PlayerConfig.Id)
+                               .Where(i => i != 0)
+                               .ToList();
         foreach (var batch in configIds.Chunk(DeleteBatchSize))
         {
             RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(batch.ToList());
@@ -423,11 +425,7 @@ public class PlayerConfigService
         return true;
     }
 
-    private static ExtractedProperty<T> ExtractPlayerProperty<T>(
-        PlayerConfig default_player_config,
-        PlayerConfig player_player_config,
-        List<PlayerConfig> category_player_configs,
-        Func<PlayerConfig, ConfigValue<T>> property_selector)
+    private static ExtractedProperty<T> ExtractPlayerProperty<T>(PlayerConfig default_player_config, PlayerConfig player_player_config, List<PlayerConfig> category_player_configs, Func<PlayerConfig, ConfigValue<T>> property_selector)
     {
         var playerProperty = property_selector(player_player_config);
         if (playerProperty.InheritOverride == InheritOverride.Override)
@@ -447,10 +445,7 @@ public class PlayerConfigService
         return ExtractDefaultProperty(default_player_config, property_selector);
     }
 
-    private static ExtractedProperty<T> ExtractCategoryProperty<T>(
-        PlayerConfig default_player_config,
-        PlayerConfig category_player_config,
-        Func<PlayerConfig, ConfigValue<T>> property_selector)
+    private static ExtractedProperty<T> ExtractCategoryProperty<T>(PlayerConfig default_player_config, PlayerConfig category_player_config, Func<PlayerConfig, ConfigValue<T>> property_selector)
     {
         var categoryProperty = property_selector(category_player_config);
         return categoryProperty.InheritOverride == InheritOverride.Override ? new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categoryProperty.Value, CategoryId = category_player_config.CategoryId ?? 0 } : ExtractDefaultProperty(default_player_config, property_selector);

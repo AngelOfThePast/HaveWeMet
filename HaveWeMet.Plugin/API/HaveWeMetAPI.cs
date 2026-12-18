@@ -91,7 +91,8 @@ public class HaveWeMetAPI : IHaveWeMetAPI
             combinedResults[playerHistory.PlayerId].Add((playerHistory.PlayerName, playerHistory.WorldId));
         }
 
-        var playerObjList = ServiceContext.PlayerDataService.GetAllPlayers().Where(x => combinedResults.ContainsKey(x.Id)).ToList();
+        var playerObjList = ServiceContext.PlayerDataService.GetAllPlayers().Where(x => combinedResults.ContainsKey(x.Id))
+                                                                            .ToList();
         List<((string, uint), (string, uint)[])> toReturn = [];
         foreach(var result in combinedResults)
         {

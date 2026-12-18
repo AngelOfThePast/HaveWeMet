@@ -6,11 +6,21 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
+public class PlayerHistoryComponent : ViewComponent
 {
     #region Fields
 
+    private readonly IMainPresenter Presenter;
     private const float SameLineOffset1 = 120f;
+
+    #endregion
+
+    #region Constructors
+
+    public PlayerHistoryComponent(IMainPresenter presenter)
+    {
+        this.Presenter = presenter;
+    }
 
     #endregion
 
@@ -18,7 +28,7 @@ public class PlayerHistoryComponent(IMainPresenter presenter) : ViewComponent
 
     public override void Draw()
     {
-        var player = presenter.GetSelectedPlayer();
+        var player = this.Presenter.GetSelectedPlayer();
         if (player == null)
         {
             return;

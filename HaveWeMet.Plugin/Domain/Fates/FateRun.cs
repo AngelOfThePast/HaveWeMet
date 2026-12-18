@@ -4,7 +4,7 @@ using System.Numerics;
 
 namespace HaveWeMet;
 
-public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
+public sealed class FateRun
 {
     #region Fields
 
@@ -18,19 +18,19 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
 
     #region Properties
 
-    public uint FateId { get; } = fate.FateId;
+    public uint FateId { get; }
 
-    public uint TerritoryId { get; } = frame.TerritoryId;
+    public uint TerritoryId { get; }
 
-    public uint WorldId { get; } = frame.WorldId;
+    public uint WorldId { get; }
 
-    public Vector3 Center { get; } = fate.Center;
+    public Vector3 Center { get; }
 
-    public long Started { get; } = started;
+    public long Started { get; }
 
     public long SessionStarted { get; } = SessionClock.Current();
 
-    public long LastInsideAt { get; private set; } = started;
+    public long LastInsideAt { get; private set; }
 
     public ulong YourContentId { get; private set; }
 
@@ -43,6 +43,20 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
     public IReadOnlyList<uint> YourJobIds => this.YourJobs;
 
     public IReadOnlyCollection<PlayerData> SeenPeople => this.People.Values;
+
+    #endregion
+
+    #region Constructors
+
+    public FateRun(NearbyFate fate, FateFrame frame, long started)
+    {
+        this.FateId = fate.FateId;
+        this.Center = fate.Center;
+        this.TerritoryId = frame.TerritoryId;
+        this.WorldId = frame.WorldId;
+        this.Started = started;
+        this.LastInsideAt = started;
+    }
 
     #endregion
 

@@ -93,7 +93,8 @@ public class SeenMinimumRow
         var text = ImGui.IsAnyItemActive() ? this.TypedNumbers.GetValueOrDefault(id, saved) : saved;
         ImGui.SetNextItemWidth(NumberWidth * ImGuiHelpers.GlobalScale);
         var changed = GlassControls.TextField(ref text, string.Empty, MaxDigits);
-        this.TypedNumbers[id] = text = new string(text.Where(char.IsAsciiDigit).ToArray());
+        this.TypedNumbers[id] = text = new string(text.Where(char.IsAsciiDigit)
+                                                      .ToArray());
         var number = int.TryParse(text, CultureInfo.InvariantCulture, out var typed) ? Math.Max(typed, lowest) : lowest;
         if (!changed ||
             number == minimum)

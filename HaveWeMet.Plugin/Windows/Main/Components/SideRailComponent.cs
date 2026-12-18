@@ -8,10 +8,12 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class SideRailComponent(Action<MainListMode> on_mode_selected, Action on_settings_selected) : ViewComponent
+public class SideRailComponent : ViewComponent
 {
     #region Fields
 
+    private readonly Action<MainListMode> OnModeSelected;
+    private readonly Action OnSettingsSelected;
     private const string PlayersTooltip = "Players";
     private const string EncountersTooltip = "Encounters";
     private const string OverworldTooltip = "Overworld";
@@ -25,6 +27,16 @@ public class SideRailComponent(Action<MainListMode> on_mode_selected, Action on_
     #region Properties
 
     private bool IsSettingsOpen => this.Config.PanelType == PanelType.Settings;
+
+    #endregion
+
+    #region Constructors
+
+    public SideRailComponent(Action<MainListMode> on_mode_selected, Action on_settings_selected)
+    {
+        this.OnSettingsSelected = on_settings_selected;
+        this.OnModeSelected = on_mode_selected;
+    }
 
     #endregion
 
@@ -52,7 +64,7 @@ public class SideRailComponent(Action<MainListMode> on_mode_selected, Action on_
         this.CenterInRail();
         if (GlassControls.IconButton(icon, StyleFor(isActive), ButtonSize.Regular, tooltip))
         {
-            on_mode_selected(mode);
+            this.OnModeSelected(mode);
         }
 
         this.ButtonWidth = ImGui.GetItemRectSize().X;
@@ -63,7 +75,7 @@ public class SideRailComponent(Action<MainListMode> on_mode_selected, Action on_
         this.CenterInRail();
         if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(this.IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
         {
-            on_settings_selected();
+            this.OnSettingsSelected();
         }
 
         this.ButtonWidth = ImGui.GetItemRectSize().X;

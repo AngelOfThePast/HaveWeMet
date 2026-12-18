@@ -29,9 +29,13 @@ public sealed class FarmRuns
 
     public long Duration => this.Encounters.Sum(r => Math.Max(r.Ended - r.Created, 0));
 
-    public List<uint> YourJobIds => this.Encounters.SelectMany(r => r.YourJobIds).Distinct().ToList();
+    public List<uint> YourJobIds => this.Encounters.SelectMany(r => r.YourJobIds)
+                                                   .Distinct()
+                                                   .ToList();
 
-    public List<JobPair> YourJobPairs => this.Encounters.SelectMany(r => r.YourJobPairs).Distinct().ToList();
+    public List<JobPair> YourJobPairs => this.Encounters.SelectMany(r => r.YourJobPairs)
+                                                        .Distinct()
+                                                        .ToList();
 
     public int? YourDeaths => Total(this.Encounters.Select(r => r.YourDeaths));
 
@@ -67,12 +71,21 @@ public sealed class FarmRuns
     public FarmRuns(FarmParty farm)
     {
         this.Farm = farm;
-        this.Encounters = farm.Runs.Select(r => PlayerEncounterService.GetEncounter(r.EncounterId)).OfType<Encounter>().ToList();
+        this.Encounters = farm.Runs.Select(r => PlayerEncounterService.GetEncounter(r.EncounterId))
+                                   .OfType<Encounter>()
+                                   .ToList();
         var players = this.Encounters.ToDictionary(r => r.Id, r => PlayerEncounterService.GetPlayerEncountersByEncounter(r.Id).ToList());
-        this.Rows = this.Encounters.Select(r => new RunRow(r, players[r.Id].Count)).Reverse().ToList();
-        var byPlayer = this.Encounters.SelectMany(r => players[r.Id]).GroupBy(p => p.PlayerId).ToList();
-        this.RunsByPlayer = byPlayer.ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId).Distinct().Count());
-        this.Players = byPlayer.Select(this.Combine).ToList();
+        this.Rows = this.Encounters.Select(r => new RunRow(r, players[r.Id].Count))
+                                   .Reverse()
+                                   .ToList();
+        var byPlayer = this.Encounters.SelectMany(r => players[r.Id])
+                                      .GroupBy(p => p.PlayerId)
+                                      .ToList();
+        this.RunsByPlayer = byPlayer.ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId)
+                                                                    .Distinct()
+                                                                    .Count());
+        this.Players = byPlayer.Select(this.Combine)
+                               .ToList();
         this.FurthestPull = farm.Clears == 0 ? LongestPullIn(this.Encounters) : null;
     }
 
@@ -124,23 +137,31 @@ public sealed class FarmRuns
     {
         return Participant.Create(
         runs.Key,
-        runs.SelectMany(r => r.AllJobIds).Distinct().ToList(),
-        runs.SelectMany(r => r.JobPairs).Distinct().ToList(),
+        runs.SelectMany(r => r.AllJobIds)
+            .Distinct()
+            .ToList(),
+        runs.SelectMany(r => r.JobPairs)
+            .Distinct()
+            .ToList(),
         Total(runs.Select(r => r.Deaths)),
-        PlayerEncounterService.VisitMarkers(runs.SelectMany(r => r.MarkerIds).Distinct())) with
+        PlayerEncounterService.VisitMarkers(runs.SelectMany(r => r.MarkerIds)
+                                                .Distinct())) with
         { InParty = runs.Any(r => r.InParty), BrawlerScore = runs.Max(r => BrawlerScores.Score(this.Farm.TerritoryId, r)) };
     }
 
     private static LongestPull? LongestPullIn(IEnumerable<Encounter> runs)
     {
-        return runs.Select(r => RepositoryContext.EncounterRepository.GetLongestPull(r.Id)).OfType<LongestPull>().MaxBy(p => p.Milliseconds) is { } longest
+        return runs.Select(r => RepositoryContext.EncounterRepository.GetLongestPull(r.Id))
+                   .OfType<LongestPull>()
+                   .MaxBy(p => p.Milliseconds) is { } longest
             ? longest with { Number = null }
             : null;
     }
 
     private static int? Total(IEnumerable<int?> counts)
     {
-        var known = counts.OfType<int>().ToList();
+        var known = counts.OfType<int>()
+                          .ToList();
         return known.Count == 0 ? null : known.Sum();
     }
 

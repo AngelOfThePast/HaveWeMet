@@ -255,7 +255,8 @@ public class PlayerEncounterService
     {
         return marker_ids.Where(m => !RaidOnlyMarkers.Contains(m) &&
                                      !(m == (uint)EncounterMarker.RaidLead &&
-                                       DutyCategories.IsFieldOpVisit(territory_id))).ToList();
+                                       DutyCategories.IsFieldOpVisit(territory_id)))
+                         .ToList();
     }
 
     public static IReadOnlyList<uint> RaidMarkers(EncounterEvent raid, int player_id)
@@ -325,8 +326,10 @@ public class PlayerEncounterService
             }
         }
 
-        var exclusive = LeadMarkers.ExclusiveWith(marker).Select(o => (uint)o).ToHashSet();
-        RepositoryContext.PlayerEncounterRepository.SetMarkers(target.Id, target.MarkerIds.Where(m => !exclusive.Contains(m)).Append((uint)marker));
+        var exclusive = LeadMarkers.ExclusiveWith(marker).Select(o => (uint)o)
+                                                         .ToHashSet();
+        RepositoryContext.PlayerEncounterRepository.SetMarkers(target.Id, target.MarkerIds.Where(m => !exclusive.Contains(m))
+                                                                                          .Append((uint)marker));
     }
 
     private static bool IsOnePerEncounter(EncounterMarker marker)
@@ -349,7 +352,8 @@ public class PlayerEncounterService
 
     public static void AddMarkers(PlayerEncounter player_encounter, IEnumerable<EncounterMarker> markers)
     {
-        var markerIds = player_encounter.MarkerIds.Union(markers.Select(m => (uint)m)).ToList();
+        var markerIds = player_encounter.MarkerIds.Union(markers.Select(m => (uint)m))
+                                                  .ToList();
         if (markerIds.Count != player_encounter.MarkerIds.Count)
         {
             RepositoryContext.PlayerEncounterRepository.SetMarkers(player_encounter.Id, markerIds);

@@ -86,7 +86,9 @@ public class SocialListComponent : ConfigViewComponent
         this.GroupOptions = ServiceContext.CategoryService.GetCategories()
             .Select(c => new Helper.CheckOption(c.Id, c.Name))
             .ToList();
-        this.DataCenterNames = Sheets.PhysicalDataCenters.Select(x => x.Value.Name).OrderBy(x => x).ToList();
+        this.DataCenterNames = Sheets.PhysicalDataCenters.Select(x => x.Value.Name)
+                                                         .OrderBy(x => x)
+                                                         .ToList();
         if (this.SelectedDataCenterId == 0)
         {
             this.SelectedDataCenterId = Sheets.GetPhysicalDataCenterKey(LocalPlayerService.GetLocalPlayerDataCenter());
@@ -301,7 +303,8 @@ public class SocialListComponent : ConfigViewComponent
             if (Helper.Combo("##DataCenter", ref this.SelectedDataCenterIndex, this.DataCenterNames, 140, false, false))
             {
                 var dataCenterName = this.DataCenterNames.ElementAt(this.SelectedDataCenterIndex);
-                this.SelectedDataCenterId = Sheets.PhysicalDataCenters.FirstOrDefault(x => x.Value.Name == dataCenterName).Key;
+                this.SelectedDataCenterId = Sheets.PhysicalDataCenters.FirstOrDefault(x => x.Value.Name == dataCenterName)
+                                                                      .Key;
             }
             ImGuiHelpers.ScaledDummy(1f);
         }
