@@ -18,13 +18,15 @@ public static class ObjectTableExtension
     /// </summary>
     /// <param name="objectTable">Dalamud ObjectTable.</param>
     /// <returns>all players.</returns>
-    public static IEnumerable<PlayerData> GetPlayers(this IObjectTable objectTable) =>
-        objectTable.Skip(1)
+    public static IEnumerable<PlayerData> GetPlayers(this IObjectTable object_table)
+    {
+        return object_table.Skip(1)
                    .Where(x => x.ObjectKind == ObjectKind.Pc && x is IPlayerCharacter)
                    .OfType<IPlayerCharacter>()
                    .Select(pc => pc.ToPlayerData())
                    .Where(tp => tp.IsValid())
                    .ToList();
+    }
 
     /// <summary>
     /// Retrieve player by content id.
@@ -32,8 +34,10 @@ public static class ObjectTableExtension
     /// <param name="objectTable">Dalamud ObjectTable.</param>
     /// <param name="contentId">content id.</param>
     /// <returns>player if exists.</returns>
-    public static PlayerData? GetPlayerByContentId(this IObjectTable objectTable, ulong contentId) =>
-        objectTable.OfType<IPlayerCharacter>().FirstOrDefault(playerCharacter => playerCharacter.GetContentId() == contentId)?.ToPlayerData();
+    public static PlayerData? GetPlayerByContentId(this IObjectTable object_table, ulong content_id)
+    {
+        return object_table.OfType<IPlayerCharacter>().FirstOrDefault(playerCharacter => playerCharacter.GetContentId() == content_id)?.ToPlayerData();
+    }
 
     #endregion
 }

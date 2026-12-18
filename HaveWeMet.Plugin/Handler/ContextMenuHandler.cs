@@ -32,27 +32,27 @@ public static class ContextMenuHandler
         Plugin.ContextMenu.OnMenuOpened -= OnMenuOpen;
     }
 
-    private static void OnMenuOpen(IMenuOpenedArgs menuOpenedArgs)
+    private static void OnMenuOpen(IMenuOpenedArgs menu_opened_args)
     {
-        if (!menuOpenedArgs.IsValidPlayerMenu())
+        if (!menu_opened_args.IsValidPlayerMenu())
         {
             return;
         }
 
         if (ServiceContext.ConfigService.GetConfig().ShowOpenInHaveWeMet)
         {
-            menuOpenedArgs.AddMenuItem(new MenuItem
+            menu_opened_args.AddMenuItem(new MenuItem
             {
                 PrefixChar = PrefixChar,
-                Name = MenuLabel(menuOpenedArgs),
+                Name = MenuLabel(menu_opened_args),
                 OnClicked = OpenHaveWeMet
             });
         }
     }
 
-    private static string MenuLabel(IMenuOpenedArgs menuOpenedArgs)
+    private static string MenuLabel(IMenuOpenedArgs menu_opened_args)
     {
-        if (menuOpenedArgs.Target is not MenuTargetDefault target)
+        if (menu_opened_args.Target is not MenuTargetDefault target)
         {
             return Language.OpenHaveWeMet;
         }
@@ -71,15 +71,15 @@ public static class ContextMenuHandler
         };
     }
 
-    private static void OpenHaveWeMet(IMenuItemClickedArgs menuItemClickedArgs)
+    private static void OpenHaveWeMet(IMenuItemClickedArgs menu_item_clicked_args)
     {
-        var selectedPlayer = menuItemClickedArgs.GetPlayer();
+        var selectedPlayer = menu_item_clicked_args.GetPlayer();
         if (selectedPlayer == null)
         {
             return;
         }
 
-        var listFilter = ListFilterFor(menuItemClickedArgs.AddonName);
+        var listFilter = ListFilterFor(menu_item_clicked_args.AddonName);
         Plugin.GameFramework.RunOnFrameworkThread(() =>
         {
             var currentPlayer = Plugin.ObjectCollection.GetPlayerByContentId(selectedPlayer.ContentId);
@@ -94,19 +94,22 @@ public static class ContextMenuHandler
         });
     }
 
-    private static PlayerListFilter ListFilterFor(string? addonName) => addonName switch
+    private static PlayerListFilter ListFilterFor(string? addon_name)
     {
-        "_PartyList" or "PartyMemberList" => PlayerListFilter.CurrentParty,
-        "FriendList" => PlayerListFilter.PlayersBySocialList,
-        "LookingForGroupDetail" => PlayerListFilter.SelectedPartyFinder,
-        _ => PlayerListFilter.AllPlayers,
-    };
+        return addon_name switch
+        {
+            "_PartyList" or "PartyMemberList" => PlayerListFilter.CurrentParty,
+            "FriendList" => PlayerListFilter.PlayersBySocialList,
+            "LookingForGroupDetail" => PlayerListFilter.SelectedPartyFinder,
+            _ => PlayerListFilter.AllPlayers,
+        };
+    }
 
     #endregion
 
     #region Nested Classes
 
-    public delegate void SelectPlayerDelegate(PlayerData player, bool isCurrent, PlayerListFilter listFilter);
+    public delegate void SelectPlayerDelegate(PlayerData player, bool is_current, PlayerListFilter list_filter);
 
     #endregion
 }

@@ -21,24 +21,33 @@ public static class PvpTeams
 
     #region Methods
 
-    public static string Name(PvpMode mode, int team) => mode switch
+    public static string Name(PvpMode mode, int team)
     {
-        PvpMode.Frontline => GrandCompanyName(team),
-        PvpMode.CrystallineConflict when team is >= FirstTeam and <= CrystallineConflictTeams => CrystallineConflictNames[team - FirstTeam],
-        PvpMode.RivalWings when team is >= FirstTeam and <= RivalWingsTeams => RivalWingsNames[team - FirstTeam],
-        _ => $"Team {team}",
-    };
+        return mode switch
+        {
+            PvpMode.Frontline => GrandCompanyName(team),
+            PvpMode.CrystallineConflict when team is >= FirstTeam and <= CrystallineConflictTeams => CrystallineConflictNames[team - FirstTeam],
+            PvpMode.RivalWings when team is >= FirstTeam and <= RivalWingsTeams => RivalWingsNames[team - FirstTeam],
+            _ => $"Team {team}",
+        };
+    }
 
-    public static uint? Icon(PvpMode mode, int team) =>
-        mode == PvpMode.Frontline ? FirstGrandCompanyIcon + (uint)(team - FirstTeam) : null;
+    public static uint? Icon(PvpMode mode, int team)
+    {
+        return mode == PvpMode.Frontline ? FirstGrandCompanyIcon + (uint)(team - FirstTeam) : null;
+    }
 
-    public static string ScoreText(PvpMode mode, int score) =>
-        mode == PvpMode.CrystallineConflict
+    public static string ScoreText(PvpMode mode, int score)
+    {
+        return mode == PvpMode.CrystallineConflict
             ? ((decimal)score / ProgressScale).ToString(ProgressFormat, CultureInfo.CurrentCulture)
             : score.ToString(CultureInfo.CurrentCulture);
+    }
 
-    private static string GrandCompanyName(int grandCompanyId) =>
-        Plugin.DataManager.GetExcelSheet<GrandCompany>().GetRowOrDefault((uint)grandCompanyId)?.Name.ExtractText() is { Length: > 0 } name ? name : $"Team {grandCompanyId}";
+    private static string GrandCompanyName(int grand_company_id)
+    {
+        return Plugin.DataManager.GetExcelSheet<GrandCompany>().GetRowOrDefault((uint)grand_company_id)?.Name.ExtractText() is { Length: > 0 } name ? name : $"Team {grand_company_id}";
+    }
 
     #endregion
 }

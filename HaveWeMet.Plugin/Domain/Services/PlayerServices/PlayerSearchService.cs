@@ -45,19 +45,19 @@ public static class PlayerSearchService
 
     #region Methods
 
-    public static Func<Player, bool> GetSearchFilter(string searchString, SearchType searchType)
+    public static Func<Player, bool> GetSearchFilter(string search_string, SearchType search_type)
     {
-        if (string.IsNullOrWhiteSpace(searchString))
+        if (string.IsNullOrWhiteSpace(search_string))
         {
             return _ => true;
         }
 
-        var tokens = searchString.Split([' '], StringSplitOptions.RemoveEmptyEntries);
-        var filters = tokens.Select(token => CreateSingleFilter(token, searchType)).ToList();
+        var tokens = search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var filters = tokens.Select(token => CreateSingleFilter(token, search_type)).ToList();
         return player => filters.All(f => f(player));
     }
 
-    private static Func<Player, bool> CreateSingleFilter(string token, SearchType searchType)
+    private static Func<Player, bool> CreateSingleFilter(string token, SearchType search_type)
     {
         var (isNegated, key, value) = ParseSearchString(token);
         if (Handlers.TryGetValue(key, out var h))
@@ -71,15 +71,15 @@ public static class PlayerSearchService
 
         return player =>
         {
-            var result = Match(player.Name, value, searchType);
+            var result = Match(player.Name, value, search_type);
             return isNegated ? !result : result;
         };
     }
 
-    private static (bool isNegated, string key, string value) ParseSearchString(string searchString)
+    private static (bool isNegated, string key, string value) ParseSearchString(string search_string)
     {
-        var isGloballyNegated = searchString.StartsWith('!');
-        var normalized = isGloballyNegated ? searchString[1..] : searchString;
+        var isGloballyNegated = search_string.StartsWith('!');
+        var normalized = isGloballyNegated ? search_string[1..] : search_string;
         var parts = normalized.Split([':'], 2, StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length != 2)
         {
@@ -114,30 +114,30 @@ public static class PlayerSearchService
         };
     }
 
-    public static bool Match(string? field, string searchValue, SearchType searchType)
+    public static bool Match(string? field, string search_value, SearchType search_type)
     {
         if (string.IsNullOrEmpty(field))
         {
             return false;
         }
 
-        return searchType switch
+        return search_type switch
         {
-            SearchType.Contains => field.Contains(searchValue, StringComparison.OrdinalIgnoreCase),
-            SearchType.StartsWith => field.StartsWith(searchValue, StringComparison.OrdinalIgnoreCase),
-            SearchType.Exact => field.Equals(searchValue, StringComparison.OrdinalIgnoreCase),
+            SearchType.Contains => field.Contains(search_value, StringComparison.OrdinalIgnoreCase),
+            SearchType.StartsWith => field.StartsWith(search_value, StringComparison.OrdinalIgnoreCase),
+            SearchType.Exact => field.Equals(search_value, StringComparison.OrdinalIgnoreCase),
             _ => false,
         };
     }
 
-    public static bool IsValidSearch(string searchString)
+    public static bool IsValidSearch(string search_string)
     {
-        if (string.IsNullOrWhiteSpace(searchString))
+        if (string.IsNullOrWhiteSpace(search_string))
         {
             return true;
         }
 
-        var tokens = searchString.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var tokens = search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries);
         return tokens.All(IsValidToken);
     }
 

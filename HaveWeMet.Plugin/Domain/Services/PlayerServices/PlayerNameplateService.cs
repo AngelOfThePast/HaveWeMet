@@ -7,12 +7,12 @@ public class PlayerNameplateService
 {
     #region Methods
 
-    public static PlayerNameplate GetPlayerNameplate(Player player, LocationType locationType)
+    public static PlayerNameplate GetPlayerNameplate(Player player, LocationType location_type)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerNameplateService.GetPlayerNameplate(): {player.Id}, {locationType}");
+        Plugin.PluginLog.Verbose($"Entering PlayerNameplateService.GetPlayerNameplate(): {player.Id}, {location_type}");
         var nameplate = new PlayerNameplate
         {
-            CustomizeNameplate = locationType switch
+            CustomizeNameplate = location_type switch
             {
                 LocationType.Overworld => PlayerConfigService.GetNameplateShowInOverworld(player),
                 LocationType.Content => PlayerConfigService.GetNameplateShowInContent(player),

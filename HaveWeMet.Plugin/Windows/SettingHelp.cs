@@ -63,17 +63,20 @@ public static class SettingHelp
 
     #region Methods
 
-    public static string ForPage(ConfigMenuOption page) => page switch
+    public static string ForPage(ConfigMenuOption page)
     {
-        ConfigMenuOption.Window => "How Have We Met? looks and behaves: the window, theme and date formats, and what the player and encounter lists show, sort and hide.",
-        ConfigMenuOption.ContextMenu => "Where Have We Met? shows up in the game itself: the right-click menu on players and the Party Finder.",
-        ConfigMenuOption.PlayerIdentifiers => "The things that help you recognize someone at a glance: make and edit your groups, tags and icons.",
-        ConfigMenuOption.PlayerDefaults => "The starting settings for every player, such as their name color and list icons. Groups and individual players can override them.",
-        ConfigMenuOption.WhatCountsAsMeeting => "Who gets saved, and where: the overworld, PvP, duties and field operations. If someone is missing, or too many people are being saved, look here.",
-        ConfigMenuOption.SocialLists => "Save people from your friend list, blacklist, free company and linkshells, even if you haven't met them, and turn those lists into groups.",
-        ConfigMenuOption.Data => "Look after what's been saved: delete records you don't want, and make or clean up backups.",
-        _ => string.Empty,
-    };
+        return page switch
+        {
+            ConfigMenuOption.Window => "How Have We Met? looks and behaves: the window, theme and date formats, and what the player and encounter lists show, sort and hide.",
+            ConfigMenuOption.ContextMenu => "Where Have We Met? shows up in the game itself: the right-click menu on players and the Party Finder.",
+            ConfigMenuOption.PlayerIdentifiers => "The things that help you recognize someone at a glance: make and edit your groups, tags and icons.",
+            ConfigMenuOption.PlayerDefaults => "The starting settings for every player, such as their name color and list icons. Groups and individual players can override them.",
+            ConfigMenuOption.WhatCountsAsMeeting => "Who gets saved, and where: the overworld, PvP, duties and field operations. If someone is missing, or too many people are being saved, look here.",
+            ConfigMenuOption.SocialLists => "Save people from your friend list, blacklist, free company and linkshells, even if you haven't met them, and turn those lists into groups.",
+            ConfigMenuOption.Data => "Look after what's been saved: delete records you don't want, and make or clean up backups.",
+            _ => string.Empty,
+        };
+    }
 
     public static string? For(string label)
     {

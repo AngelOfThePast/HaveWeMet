@@ -26,8 +26,10 @@ public static partial class EmoteSentence
 
     #region Methods
 
-    public static float Width(Interaction row, Player player, Player? target) =>
-        PartsOf(row, player, target).Sum(part => DefaultTagLabel.TextWidth(part.Text));
+    public static float Width(Interaction row, Player player, Player? target)
+    {
+        return PartsOf(row, player, target).Sum(part => DefaultTagLabel.TextWidth(part.Text));
+    }
 
     public static void Draw(Interaction row, Player player, Player? target)
     {
@@ -99,14 +101,17 @@ public static partial class EmoteSentence
         return parts;
     }
 
-    private static string FallbackFormat(EmoteUse use) => (use.IsFromYou, use.IsUntargeted) switch
+    private static string FallbackFormat(EmoteUse use)
     {
-        _ when use.TargetName != null => BetweenOthersFormat,
-        (true, true) => YouUntargetedFormat,
-        (false, true) => OtherUntargetedFormat,
-        (true, false) => FromYouFormat,
-        (false, false) => ToYouFormat,
-    };
+        return (use.IsFromYou, use.IsUntargeted) switch
+        {
+            _ when use.TargetName != null => BetweenOthersFormat,
+            (true, true) => YouUntargetedFormat,
+            (false, true) => OtherUntargetedFormat,
+            (true, false) => FromYouFormat,
+            (false, false) => ToYouFormat,
+        };
+    }
 
     private static string? GameSentence(EmoteUse use, List<Player> named)
     {
@@ -131,8 +136,10 @@ public static partial class EmoteSentence
         }
     }
 
-    private static string WithLocalParameters(string macro) =>
-        GlobalNumber().Replace(GlobalText().Replace(macro, "lstr$1"), match => $"lnum{int.Parse(match.Groups[1].Value) + NamesCount}");
+    private static string WithLocalParameters(string macro)
+    {
+        return GlobalNumber().Replace(GlobalText().Replace(macro, "lstr$1"), match => $"lnum{int.Parse(match.Groups[1].Value) + NamesCount}");
+    }
 
     [GeneratedRegex(@"\bgstr(\d+)")]
     private static partial Regex GlobalText();

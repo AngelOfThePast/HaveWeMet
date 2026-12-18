@@ -22,9 +22,9 @@ public static class PhantomJobs
 
     #region Methods
 
-    public static uint? Of(IEnumerable<uint> statusIds)
+    public static uint? Of(IEnumerable<uint> status_ids)
     {
-        foreach (var statusId in statusIds)
+        foreach (var statusId in status_ids)
         {
             if (ByStatusId.Value.TryGetValue(statusId, out var job))
             {
@@ -35,11 +35,20 @@ public static class PhantomJobs
         return null;
     }
 
-    public static PhantomJob? Get(uint phantomJobId) => ByStatusId.Value.Values.FirstOrDefault(job => job.Id == phantomJobId);
+    public static PhantomJob? Get(uint phantom_job_id)
+    {
+        return ByStatusId.Value.Values.FirstOrDefault(job => job.Id == phantom_job_id);
+    }
 
-    public static void EnsureTag(uint phantomJobId) => ServiceContext.TagService.GetOrCreateDefaultTag(TagType.PhantomJob, phantomJobId);
+    public static void EnsureTag(uint phantom_job_id)
+    {
+        ServiceContext.TagService.GetOrCreateDefaultTag(TagType.PhantomJob, phantom_job_id);
+    }
 
-    public static string Code(uint phantomJobId) => phantomJobId < Codes.Length ? Codes[phantomJobId] : $"p{phantomJobId}";
+    public static string Code(uint phantom_job_id)
+    {
+        return phantom_job_id < Codes.Length ? Codes[phantom_job_id] : $"p{phantom_job_id}";
+    }
 
     private static Dictionary<uint, PhantomJob> Build()
     {

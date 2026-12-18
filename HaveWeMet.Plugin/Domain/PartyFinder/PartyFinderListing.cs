@@ -21,7 +21,7 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
 
     #region Methods
 
-    public bool IsFor(uint territoryId)
+    public bool IsFor(uint territory_id)
     {
         if (this.DutyId == 0)
         {
@@ -30,16 +30,21 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
 
         if (this.Category == AgentLookingForGroup.DutyCategory.DeepDungeons)
         {
-            return IsForDeepDungeon(territoryId);
+            return IsForDeepDungeon(territory_id);
         }
 
-        return (this.Category & SingleDutyCategories) != 0 && this.DutyTerritory() == territoryId;
+        return (this.Category & SingleDutyCategories) != 0 && this.DutyTerritory() == territory_id;
     }
 
-    private static bool IsForDeepDungeon(uint territoryId) => DeepDungeonSets.Of(territoryId) != null;
+    private static bool IsForDeepDungeon(uint territory_id)
+    {
+        return DeepDungeonSets.Of(territory_id) != null;
+    }
 
-    private uint DutyTerritory() =>
-        Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(this.DutyId)?.TerritoryType.RowId ?? 0;
+    private uint DutyTerritory()
+    {
+        return Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(this.DutyId)?.TerritoryType.RowId ?? 0;
+    }
 
     #endregion
 }

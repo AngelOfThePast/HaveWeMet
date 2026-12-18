@@ -91,17 +91,17 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<Encounter> GetEncountersForCharacter(ulong contentId)
+    public List<Encounter> GetEncountersForCharacter(ulong content_id)
     {
         try
         {
             const string sql = "SELECT * FROM encounters WHERE your_content_id = @content_id ORDER BY created DESC";
-            var encounterDTOs = this.Connection.Query<EncounterDTO>(sql, new { content_id = (long)contentId }).AsList();
+            var encounterDTOs = this.Connection.Query<EncounterDTO>(sql, new { content_id = (long)content_id }).AsList();
             return this.Mapper.Map<List<Encounter>>(encounterDTOs);
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get encounters for character {contentId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get encounters for character {content_id}.");
             return [];
         }
     }
@@ -166,11 +166,15 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public void SetRating(int id, EncounterRating rating) =>
+    public void SetRating(int id, EncounterRating rating)
+    {
         Run($"save the rating of encounter {id}", () => this.Connection.Execute("UPDATE encounters SET rating = @rating WHERE id = @id", new { id, rating = rating == EncounterRating.None ? (int?)null : (int)rating }));
+    }
 
-    public void SetNotes(int id, string notes) =>
+    public void SetNotes(int id, string notes)
+    {
         Run($"save the notes of encounter {id}", () => this.Connection.Execute("UPDATE encounters SET notes = @notes WHERE id = @id", new { id, notes = notes.Length == 0 ? null : notes }));
+    }
 
     public (EncounterRating Rating, string Notes) GetMemory(int id)
     {
@@ -200,16 +204,16 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public bool SetPinnedRun(int playerId, int? encounterId)
+    public bool SetPinnedRun(int player_id, int? encounter_id)
     {
         try
         {
-            this.Connection.Execute("UPDATE players SET pinned_encounter_id = @encounterId WHERE id = @playerId", new { playerId, encounterId });
+            this.Connection.Execute("UPDATE players SET pinned_encounter_id = @encounterId WHERE id = @playerId", new { playerId = player_id, encounterId = encounter_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to pin encounter {encounterId} for player {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to pin encounter {encounter_id} for player {player_id}.");
             return false;
         }
     }
@@ -358,21 +362,21 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public Encounter? GetEncounter(int encounterId)
+    public Encounter? GetEncounter(int encounter_id)
     {
-        Plugin.PluginLog.Verbose($"Entering EncounterRepository.GetEncounter(), encounterId: {encounterId}");
+        Plugin.PluginLog.Verbose($"Entering EncounterRepository.GetEncounter(), encounterId: {encounter_id}");
         try
         {
             const string sql = @"
                                 SELECT *
                                 FROM encounters
                                 WHERE id = @id";
-            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql, new { id = encounterId });
+            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql, new { id = encounter_id });
             return encounterDTO == null ? null : this.Mapper.Map<Encounter>(encounterDTO);
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get encounter by id {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get encounter by id {encounter_id}.");
             return null;
         }
     }
@@ -518,27 +522,27 @@ public class EncounterRepository : BaseRepository
             .ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId).ToList());
     }
 
-    public bool DeleteEncountersWithRelations(List<int> currentBatch)
+    public bool DeleteEncountersWithRelations(List<int> current_batch)
     {
-        Plugin.PluginLog.Verbose($"Entering EncounterRepository.DeleteEncountersWithRelations(): {string.Join(", ", currentBatch)}");
+        Plugin.PluginLog.Verbose($"Entering EncounterRepository.DeleteEncountersWithRelations(): {string.Join(", ", current_batch)}");
         using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string unlinkDeepDungeonSavesSql = "UPDATE deep_dungeon_saves SET encounter_id = NULL WHERE encounter_id IN @encounter_ids";
-            this.Connection.Execute(unlinkDeepDungeonSavesSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(unlinkDeepDungeonSavesSql, new { encounter_ids = current_batch }, transaction);
 
             const string deleteEventPlayersSql = "DELETE FROM encounter_event_players WHERE event_id IN (SELECT id FROM encounter_events WHERE encounter_id IN @encounter_ids)";
-            this.Connection.Execute(deleteEventPlayersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteEventPlayersSql, new { encounter_ids = current_batch }, transaction);
 
             const string deleteHuntTrainMarksSql = "DELETE FROM hunt_train_marks WHERE encounter_id IN @encounter_ids";
-            this.Connection.Execute(deleteHuntTrainMarksSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteHuntTrainMarksSql, new { encounter_ids = current_batch }, transaction);
 
-            this.Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
-            this.Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
-            this.Connection.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
+            this.Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
+            this.Connection.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
 
             const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";
-            this.Connection.Execute(deleteEventsSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteEventsSql, new { encounter_ids = current_batch }, transaction);
 
             const string unseeDeletedEncountersSql = @"UPDATE players SET
                     seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 0 AND e.interaction = 0)),
@@ -550,15 +554,15 @@ public class EncounterRepository : BaseRepository
                              AND NOT EXISTS (SELECT 1 FROM player_encounters passed JOIN encounters visit ON visit.id = passed.encounter_id WHERE passed.player_id = players.id AND visit.zone_visit = 1
                                              AND visit.territory_type_id = e.territory_type_id AND e.created >= visit.created AND (visit.ended = 0 OR e.created <= visit.ended))))
                 WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
-            this.Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(unseeDeletedEncountersSql, new { encounter_ids = current_batch }, transaction);
 
-            this.Connection.Execute("DELETE FROM interactions WHERE encounter_id IN @encounter_ids", new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute("DELETE FROM interactions WHERE encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
 
             const string deletePlayerEncountersSql = "DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids";
-            this.Connection.Execute(deletePlayerEncountersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deletePlayerEncountersSql, new { encounter_ids = current_batch }, transaction);
 
             const string deleteEncountersSql = "DELETE FROM encounters WHERE id IN @encounter_ids";
-            this.Connection.Execute(deleteEncountersSql, new { encounter_ids = currentBatch }, transaction);
+            this.Connection.Execute(deleteEncountersSql, new { encounter_ids = current_batch }, transaction);
 
             transaction.Commit();
             return true;
@@ -566,7 +570,7 @@ public class EncounterRepository : BaseRepository
         catch (Exception ex)
         {
             transaction.Rollback();
-            Plugin.PluginLog.Error(ex, $"Failed to delete encounters and their relations for EncounterIDs {string.Join(", ", currentBatch)}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete encounters and their relations for EncounterIDs {string.Join(", ", current_batch)}.");
             return false;
         }
     }

@@ -37,27 +37,27 @@ public class HaveWeMetAPI : IHaveWeMetAPI
     #region Methods
 
     /// <inheritdoc />
-    public string GetPlayerCurrentNameWorld(string name, uint worldId)
+    public string GetPlayerCurrentNameWorld(string name, uint world_id)
     {
-        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerCurrentNameWorld({name}, {worldId})");
+        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerCurrentNameWorld({name}, {world_id})");
         this.CheckInitialized();
 
-        var player = ServiceContext.PlayerDataService.GetPlayer(name, worldId);
+        var player = ServiceContext.PlayerDataService.GetPlayer(name, world_id);
         if (player == null)
         {
             Plugin.PluginLog.Warning("Player not found");
-            return $"{name} {worldId}";
+            return $"{name} {world_id}";
         }
 
         return $"{player.Name} {player.WorldId}";
     }
 
     /// <inheritdoc />
-    public string GetPlayerNotes(string name, uint worldId)
+    public string GetPlayerNotes(string name, uint world_id)
     {
-        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerNotes({name}, {worldId})");
+        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerNotes({name}, {world_id})");
         this.CheckInitialized();
-        var player = ServiceContext.PlayerDataService.GetPlayer(name, worldId);
+        var player = ServiceContext.PlayerDataService.GetPlayer(name, world_id);
         if (player == null)
         {
             Plugin.PluginLog.Warning("Player not found");

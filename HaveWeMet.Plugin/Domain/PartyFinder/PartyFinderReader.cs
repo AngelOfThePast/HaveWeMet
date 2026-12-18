@@ -25,26 +25,32 @@ public static class PartyFinderReader
             : new PartyFinderListing(listing.ListingId, listing.LeaderContentId, listing.Category, listing.DutyId, (int)listing.Objective, ReadTags(listing), ReadMessage(listing.Comment));
     }
 
-    public static unsafe PartyFinderListing? ReadOwn(ulong yourContentId)
+    public static unsafe PartyFinderListing? ReadOwn(ulong your_content_id)
     {
         var agent = AgentLookingForGroup.Instance();
-        if (agent->OwnListingId == 0 || yourContentId == 0)
+        if (agent->OwnListingId == 0 || your_content_id == 0)
         {
             return null;
         }
 
         ref var recruitment = ref agent->StoredRecruitmentInfo;
-        return new PartyFinderListing(agent->OwnListingId, yourContentId, recruitment.SelectedCategory, recruitment.SelectedDutyId, (int)recruitment.Objective, ReadTags(recruitment), ReadMessage(recruitment.Comment));
+        return new PartyFinderListing(agent->OwnListingId, your_content_id, recruitment.SelectedCategory, recruitment.SelectedDutyId, (int)recruitment.Objective, ReadTags(recruitment), ReadMessage(recruitment.Comment));
     }
 
-    private static PartyFinderTag ReadTags(in AgentLookingForGroup.Detailed listing) =>
-        PartyFinderTags.From(listing.CompletionStatus, listing.LootRule, listing.DutyFinderSettingFlags, listing.BeginnerFriendly != 0, listing.JoinConditionFlags.HasFlag(AgentLookingForGroup.JoinCondition.OnePlayerPerJob), listing.LanguageFlags, listing.LeaderClientLanguage);
+    private static PartyFinderTag ReadTags(in AgentLookingForGroup.Detailed listing)
+    {
+        return PartyFinderTags.From(listing.CompletionStatus, listing.LootRule, listing.DutyFinderSettingFlags, listing.BeginnerFriendly != 0, listing.JoinConditionFlags.HasFlag(AgentLookingForGroup.JoinCondition.OnePlayerPerJob), listing.LanguageFlags, listing.LeaderClientLanguage);
+    }
 
-    private static PartyFinderTag ReadTags(in AgentLookingForGroup.RecruitmentSub recruitment) =>
-        PartyFinderTags.From(recruitment.CompletionStatus, recruitment.LootRule, recruitment.DutyFinderSettingFlags, recruitment.BeginnerFriendly != 0, recruitment.OnePlayerPerJob != 0, recruitment.LanguageFlags, YourLanguage());
+    private static PartyFinderTag ReadTags(in AgentLookingForGroup.RecruitmentSub recruitment)
+    {
+        return PartyFinderTags.From(recruitment.CompletionStatus, recruitment.LootRule, recruitment.DutyFinderSettingFlags, recruitment.BeginnerFriendly != 0, recruitment.OnePlayerPerJob != 0, recruitment.LanguageFlags, YourLanguage());
+    }
 
-    private static AgentLookingForGroup.Language YourLanguage() =>
-        (AgentLookingForGroup.Language)(1 << (int)Plugin.ClientStateHandler.ClientLanguage);
+    private static AgentLookingForGroup.Language YourLanguage()
+    {
+        return (AgentLookingForGroup.Language)(1 << (int)Plugin.ClientStateHandler.ClientLanguage);
+    }
 
     private static string ReadMessage(ReadOnlySpan<byte> comment)
     {

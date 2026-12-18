@@ -19,13 +19,13 @@ public class ArchiveRecordRepository : BaseRepository
 
     #region Methods
 
-    public bool CreateArchiveRecord(ArchiveRecord archiveRecord)
+    public bool CreateArchiveRecord(ArchiveRecord archive_record)
     {
         Plugin.PluginLog.Verbose("Entering ArchiveRecordRepository.CreateArchiveRecord()");
         using var transaction = this.Connection.BeginTransaction();
         try
         {
-            var migrationArchiveDTO = this.Mapper.Map<ArchiveRecordDTO>(archiveRecord);
+            var migrationArchiveDTO = this.Mapper.Map<ArchiveRecordDTO>(archive_record);
             SetCreateTimestamp(migrationArchiveDTO);
 
             const string sql =
@@ -44,7 +44,7 @@ public class ArchiveRecordRepository : BaseRepository
         }
     }
 
-    public bool CreateArchiveRecords(IEnumerable<ArchiveRecord> migrationArchiveRecords)
+    public bool CreateArchiveRecords(IEnumerable<ArchiveRecord> migration_archive_records)
     {
         Plugin.PluginLog.Verbose("Entering ArchiveRecordRepository.CreateArchiveRecords()");
         using var transaction = this.Connection.BeginTransaction();
@@ -62,7 +62,7 @@ public class ArchiveRecordRepository : BaseRepository
                 @created,
                 @updated)";
 
-            var migrationArchiveDTOs = migrationArchiveRecords
+            var migrationArchiveDTOs = migration_archive_records
                 .Select(this.Mapper.Map<ArchiveRecordDTO>)
                 .ToList();
 

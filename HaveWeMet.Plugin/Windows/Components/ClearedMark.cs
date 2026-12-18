@@ -14,17 +14,24 @@ public static class ClearedMark
 
     #region Methods
 
-    public static float WidthInPillRow(uint territoryId) =>
-        TagIcon.Has(Look(territoryId).DutyIcon.Type) ? ImGui.GetStyle().ItemSpacing.X + ListIconStrip.Width(1, DefaultTagLabel.RowHeight * IconShare) : 0f;
-
-    public static Vector4 Color(uint territoryId) => ColorOf(Look(territoryId).DutyColorId);
-
-    public static Vector4 ColorOf(uint colorId) =>
-        colorId == ClearSettings.NoColorId ? ImGuiColors.HealerGreen : Sheets.GetUiColorAsVector4(colorId);
-
-    public static void DrawInPillRow(uint territoryId)
+    public static float WidthInPillRow(uint territory_id)
     {
-        var look = Look(territoryId);
+        return TagIcon.Has(Look(territory_id).DutyIcon.Type) ? ImGui.GetStyle().ItemSpacing.X + ListIconStrip.Width(1, DefaultTagLabel.RowHeight * IconShare) : 0f;
+    }
+
+    public static Vector4 Color(uint territory_id)
+    {
+        return ColorOf(Look(territory_id).DutyColorId);
+    }
+
+    public static Vector4 ColorOf(uint color_id)
+    {
+        return color_id == ClearSettings.NoColorId ? ImGuiColors.HealerGreen : Sheets.GetUiColorAsVector4(color_id);
+    }
+
+    public static void DrawInPillRow(uint territory_id)
+    {
+        var look = Look(territory_id);
         if (!TagIcon.Has(look.DutyIcon.Type))
         {
             return;
@@ -35,9 +42,9 @@ public static class ClearedMark
         ListIconStrip.Draw([new ListIcon(look.DutyIcon)], ColorOf(look.DutyColorId), rowHeight, rowHeight * IconShare);
     }
 
-    private static ClearSettings Look(uint territoryId)
+    private static ClearSettings Look(uint territory_id)
     {
-        var settings = DutySettings.ClearsFor(territoryId);
+        var settings = DutySettings.ClearsFor(territory_id);
         return settings.Use ? settings : ClearSettings.BuiltIn;
     }
 

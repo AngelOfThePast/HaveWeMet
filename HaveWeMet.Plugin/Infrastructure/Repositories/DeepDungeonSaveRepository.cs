@@ -26,13 +26,15 @@ public class DeepDungeonSaveRepository : BaseRepository
 
     #region Methods
 
-    public List<DeepDungeonSave> FindCandidates(ulong contentId, uint deepDungeonId, int lastSet, string party) =>
-        this.QuerySaves(
+    public List<DeepDungeonSave> FindCandidates(ulong content_id, uint deep_dungeon_id, int last_set, string party)
+    {
+        return this.QuerySaves(
             "active = 1 AND content_id = @content_id AND deep_dungeon_id = @deep_dungeon_id AND last_set = @last_set AND party = @party ORDER BY updated DESC",
-            new { content_id = (long)contentId, deep_dungeon_id = (int)deepDungeonId, last_set = lastSet, party },
-            $"saves that could continue into set {lastSet + 1}");
+            new { content_id = (long)content_id, deep_dungeon_id = (int)deep_dungeon_id, last_set = last_set, party },
+            $"saves that could continue into set {last_set + 1}");
+    }
 
-    public int CreateSave(int encounterId, ulong contentId, uint deepDungeonId, int lastSet, string party, string poms)
+    public int CreateSave(int encounter_id, ulong content_id, uint deep_dungeon_id, int last_set, string party, string poms)
     {
         const string sql = @"
             INSERT INTO deep_dungeon_saves (encounter_id, content_id, deep_dungeon_id, last_set, party, poms, created, updated)
@@ -40,28 +42,36 @@ public class DeepDungeonSaveRepository : BaseRepository
             RETURNING id";
         try
         {
-            return this.Connection.ExecuteScalar<int>(sql, new { encounter_id = encounterId, content_id = (long)contentId, deep_dungeon_id = (int)deepDungeonId, last_set = lastSet, party, poms, now = Now() });
+            return this.Connection.ExecuteScalar<int>(sql, new { encounter_id = encounter_id, content_id = (long)content_id, deep_dungeon_id = (int)deep_dungeon_id, last_set = last_set, party, poms, now = Now() });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to create a save for deep dungeon {deepDungeonId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to create a save for deep dungeon {deep_dungeon_id}.");
             return 0;
         }
     }
 
-    public void SetEncounter(int saveId, int encounterId) =>
-        this.Run("UPDATE deep_dungeon_saves SET encounter_id = @encounter_id WHERE id = @id", new { id = saveId, encounter_id = encounterId }, $"link save {saveId} to encounter {encounterId}");
+    public void SetEncounter(int save_id, int encounter_id)
+    {
+        this.Run("UPDATE deep_dungeon_saves SET encounter_id = @encounter_id WHERE id = @id", new { id = save_id, encounter_id = encounter_id }, $"link save {save_id} to encounter {encounter_id}");
+    }
 
-    public void RecordCompletion(int saveId, int lastSet, string party, string poms) =>
+    public void RecordCompletion(int save_id, int last_set, string party, string poms)
+    {
         this.Run("UPDATE deep_dungeon_saves SET last_set = @last_set, party = @party, poms = @poms, updated = @now WHERE id = @id",
-            new { id = saveId, last_set = lastSet, party, poms, now = Now() }, $"record a completed set on save {saveId}");
+            new { id = save_id, last_set = last_set, party, poms, now = Now() }, $"record a completed set on save {save_id}");
+    }
 
-    public List<DeepDungeonSave> GetActiveSaves(ulong contentId, uint deepDungeonId) =>
-        this.QuerySaves("active = 1 AND content_id = @content_id AND deep_dungeon_id = @deep_dungeon_id",
-            new { content_id = (long)contentId, deep_dungeon_id = (int)deepDungeonId }, $"active saves for deep dungeon {deepDungeonId}");
+    public List<DeepDungeonSave> GetActiveSaves(ulong content_id, uint deep_dungeon_id)
+    {
+        return this.QuerySaves("active = 1 AND content_id = @content_id AND deep_dungeon_id = @deep_dungeon_id",
+            new { content_id = (long)content_id, deep_dungeon_id = (int)deep_dungeon_id }, $"active saves for deep dungeon {deep_dungeon_id}");
+    }
 
-    public void Deactivate(int saveId) =>
-        this.Run("UPDATE deep_dungeon_saves SET active = 0, updated = @now WHERE id = @id", new { id = saveId, now = Now() }, $"deactivate save {saveId}");
+    public void Deactivate(int save_id)
+    {
+        this.Run("UPDATE deep_dungeon_saves SET active = 0, updated = @now WHERE id = @id", new { id = save_id, now = Now() }, $"deactivate save {save_id}");
+    }
 
     private List<DeepDungeonSave> QuerySaves(string where, object parameters, string description)
     {
@@ -88,7 +98,10 @@ public class DeepDungeonSaveRepository : BaseRepository
         }
     }
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now()
+    {
+        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    }
 
     #endregion
 
@@ -118,7 +131,10 @@ public class DeepDungeonSaveRepository : BaseRepository
 
         #region Methods
 
-        public DeepDungeonSave ToSave() => new(this.Id, (ulong)this.ContentId, (uint)this.DeepDungeonId, this.LastSet, this.Party, this.Poms, this.Active, this.EncounterId ?? 0);
+        public DeepDungeonSave ToSave()
+        {
+            return new(this.Id, (ulong)this.ContentId, (uint)this.DeepDungeonId, this.LastSet, this.Party, this.Poms, this.Active, this.EncounterId ?? 0);
+        }
 
         #endregion
     }

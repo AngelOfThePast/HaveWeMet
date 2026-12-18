@@ -54,25 +54,25 @@ public static class PanelDivider
         ImGui.SameLine(0, 0);
     }
 
-    private static void Resize(PluginConfig config, float delta, float maxGrowth)
+    private static void Resize(PluginConfig config, float delta, float max_growth)
     {
         if (delta == 0f)
         {
             return;
         }
 
-        var largest = Math.Max(PlayerListLayout.MinimumPanelWidth, config.LeftPanelWidth + maxGrowth);
+        var largest = Math.Max(PlayerListLayout.MinimumPanelWidth, config.LeftPanelWidth + max_growth);
         config.LeftPanelWidth = Math.Clamp(config.LeftPanelWidth + delta, PlayerListLayout.MinimumPanelWidth, largest);
     }
 
-    private static void DrawLine(Vector2 min, Vector2 size, bool isActive, bool isHovered)
+    private static void DrawLine(Vector2 min, Vector2 size, bool is_active, bool is_hovered)
     {
-        if (!isActive && !isHovered)
+        if (!is_active && !is_hovered)
         {
             return;
         }
 
-        var colorId = isActive ? ImGuiCol.SeparatorActive : ImGuiCol.SeparatorHovered;
+        var colorId = is_active ? ImGuiCol.SeparatorActive : ImGuiCol.SeparatorHovered;
         var x = min.X + (size.X / 2f);
         ImGui.GetWindowDrawList().AddLine(new Vector2(x, min.Y), new Vector2(x, min.Y + size.Y), ImGui.GetColorU32(colorId), LineThickness * ImGuiHelpers.GlobalScale);
     }

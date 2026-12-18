@@ -22,10 +22,10 @@ public readonly record struct Participant(int PlayerId, Player? Player, string N
 
     #region Methods
 
-    public static Participant Create(int playerId, IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs, int? deaths, IReadOnlyList<uint> markerIds)
+    public static Participant Create(int player_id, IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs, int? deaths, IReadOnlyList<uint> marker_ids)
     {
-        var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
-        return new Participant(playerId, player, player?.Name ?? $"Player {playerId}", jobIds, jobPairs, deaths, markerIds);
+        var player = ServiceContext.PlayerCacheService.GetPlayer(player_id);
+        return new Participant(player_id, player, player?.Name ?? $"Player {player_id}", job_ids, job_pairs, deaths, marker_ids);
     }
 
     #endregion
@@ -61,20 +61,22 @@ public static class ParticipantList
 
     #region Methods
 
-    public static List<Participant> Sort(IEnumerable<Participant> participants) =>
-        participants
+    public static List<Participant> Sort(IEnumerable<Participant> participants)
+    {
+        return participants
             .OrderBy(participant => participant.RoleOrder)
             .ThenBy(participant => participant.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
-
-    public static void Draw(string idPrefix, IReadOnlyList<Participant> participants, bool allowDeaths, Action<int> openPlayer, Action<int> openMenu, Action<Participant>? drawTeam = null, IReadOnlyList<StatColumn>? statColumns = null, bool marksParty = false, string? heading = null)
-    {
-        var layout = ColumnLayout.For(participants, allowDeaths, drawTeam != null, statColumns ?? [], marksParty);
-        DrawHeadings(layout, heading ?? PanelLabels.Players(participants.Count));
-        DrawRows(idPrefix, participants, layout, openPlayer, openMenu, drawTeam);
     }
 
-    private static void DrawHeadings(ColumnLayout layout, string playersHeading)
+    public static void Draw(string id_prefix, IReadOnlyList<Participant> participants, bool allow_deaths, Action<int> open_player, Action<int> open_menu, Action<Participant>? draw_team = null, IReadOnlyList<StatColumn>? stat_columns = null, bool marks_party = false, string? heading = null)
+    {
+        var layout = ColumnLayout.For(participants, allow_deaths, draw_team != null, stat_columns ?? [], marks_party);
+        DrawHeadings(layout, heading ?? PanelLabels.Players(participants.Count));
+        DrawRows(id_prefix, participants, layout, open_player, open_menu, draw_team);
+    }
+
+    private static void DrawHeadings(ColumnLayout layout, string players_heading)
     {
         if (layout.HasTeam)
         {
@@ -82,7 +84,7 @@ public static class ParticipantList
             LineLayout.SameLineAt(layout.Lead);
         }
 
-        PanelText.Heading(playersHeading);
+        PanelText.Heading(players_heading);
         if (layout.ShowsStat)
         {
             LineLayout.SameLineAt(layout.StatOffset);
@@ -100,26 +102,26 @@ public static class ParticipantList
         ScrollCanvas.RequireLastItem();
     }
 
-    private static void DrawRows(string idPrefix, IReadOnlyList<Participant> participants, ColumnLayout layout, Action<int> openPlayer, Action<int> openMenu, Action<Participant>? drawTeam)
+    private static void DrawRows(string id_prefix, IReadOnlyList<Participant> participants, ColumnLayout layout, Action<int> open_player, Action<int> open_menu, Action<Participant>? draw_team)
     {
         for (var index = 0; index < participants.Count; index++)
         {
             var participant = participants[index];
             var rowStart = ImGui.GetCursorPos();
             var hasMarkers = DefaultTagLabel.HasVisibleMarkers(participant.MarkerIds);
-            if (ImGui.Selectable($"###{idPrefix}_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, participant.RowHeight + (hasMarkers ? MarkerLineHeight() : 0f))))
+            if (ImGui.Selectable($"###{id_prefix}_{index}", false, ImGuiSelectableFlags.None, new Vector2(0, participant.RowHeight + (hasMarkers ? MarkerLineHeight() : 0f))))
             {
-                openPlayer(participant.PlayerId);
+                open_player(participant.PlayerId);
             }
 
             if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
             {
-                openMenu(participant.PlayerId);
+                open_menu(participant.PlayerId);
             }
 
-            if (drawTeam != null)
+            if (draw_team != null)
             {
-                DrawTeam(participant, drawTeam);
+                DrawTeam(participant, draw_team);
             }
 
             DrawName(participant, layout.Lead);
@@ -147,25 +149,28 @@ public static class ParticipantList
         }
     }
 
-    private static float NameColumnWidth(IReadOnlyList<Participant> participants, bool marksParty)
+    private static float NameColumnWidth(IReadOnlyList<Participant> participants, bool marks_party)
     {
-        var widestName = participants.Select(participant => NameWidth(participant, marksParty)).DefaultIfEmpty().Max();
+        var widestName = participants.Select(participant => NameWidth(participant, marks_party)).DefaultIfEmpty().Max();
         return Math.Max(MinNameColumnWidth, ((NameOffset + widestName) / ImGuiHelpers.GlobalScale) + NameColumnGap);
     }
 
-    private static float NameWidth(Participant participant, bool marksParty)
+    private static float NameWidth(Participant participant, bool marks_party)
     {
         var nameWidth = participant.Player is { } player ? PlayerNameText.WidthInPillRow(player) : DefaultTagLabel.TextWidth(participant.Name);
-        return nameWidth + (IconsAfterName(participant, marksParty) * DefaultTagLabel.RowHeight);
+        return nameWidth + (IconsAfterName(participant, marks_party) * DefaultTagLabel.RowHeight);
     }
 
-    private static float MarkerLineHeight() => DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
-
-    private static void DrawMarkerLine(Participant participant, Vector2 rowStart, float lead)
+    private static float MarkerLineHeight()
     {
-        var top = rowStart.Y + participant.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
+        return DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
+    }
+
+    private static void DrawMarkerLine(Participant participant, Vector2 row_start, float lead)
+    {
+        var top = row_start.Y + participant.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
         var labelTop = top + ((DefaultTagLabel.RowHeight - PanelText.HeadingHeight()) / 2f);
-        ImGui.SetCursorPos(new Vector2(rowStart.X + ((lead + MarkerIndent) * ImGuiHelpers.GlobalScale), labelTop));
+        ImGui.SetCursorPos(new Vector2(row_start.X + ((lead + MarkerIndent) * ImGuiHelpers.GlobalScale), labelTop));
         PanelText.Heading(participant.Team.HasValue ? MedalsHeading : MarkersHeading);
         ImGui.SameLine(0f, MarkerLabelGap * ImGuiHelpers.GlobalScale);
         ImGui.SetCursorPosY(top);
@@ -173,13 +178,15 @@ public static class ParticipantList
         ScrollCanvas.RequireLastItem();
     }
 
-    private static string StatText(Participant participant, bool showsScores) =>
-        (showsScores ? participant.Score?.ToString() : participant.Deaths?.ToString()) ?? string.Empty;
+    private static string StatText(Participant participant, bool shows_scores)
+    {
+        return (shows_scores ? participant.Score?.ToString() : participant.Deaths?.ToString()) ?? string.Empty;
+    }
 
-    private static void DrawTeam(Participant participant, Action<Participant> drawTeam)
+    private static void DrawTeam(Participant participant, Action<Participant> draw_team)
     {
         MoveToCell(0f, participant);
-        drawTeam(participant);
+        draw_team(participant);
     }
 
     private static void MoveToCell(float offset, Participant participant)
@@ -206,20 +213,26 @@ public static class ParticipantList
         }
     }
 
-    private static bool IsPartyFinderLeader(Participant participant) =>
-        participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader);
+    private static bool IsPartyFinderLeader(Participant participant)
+    {
+        return participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader);
+    }
 
-    private static bool QueuedTogether(Participant participant) =>
-        participant.MarkerIds.Contains((uint)EncounterMarker.QueuedTogether);
+    private static bool QueuedTogether(Participant participant)
+    {
+        return participant.MarkerIds.Contains((uint)EncounterMarker.QueuedTogether);
+    }
 
-    private static int IconsAfterName(Participant participant, bool marksParty) =>
-        (marksParty && participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0) + (QueuedTogether(participant) ? 1 : 0);
+    private static int IconsAfterName(Participant participant, bool marks_party)
+    {
+        return (marks_party && participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0) + (QueuedTogether(participant) ? 1 : 0);
+    }
 
-    private static void DrawIconsAfterName(Participant participant, bool marksParty)
+    private static void DrawIconsAfterName(Participant participant, bool marks_party)
     {
         var iconSize = DefaultTagLabel.RowHeight;
         var iconMin = new Vector2(ImGui.GetItemRectMax().X, ImGui.GetItemRectMin().Y);
-        if (marksParty && participant.InParty)
+        if (marks_party && participant.InParty)
         {
             Helper.DrawGameIcon(PartyMemberIconId, iconMin, iconSize);
             ShowOnHover(iconMin, iconSize, InPartyText);
@@ -238,23 +251,25 @@ public static class ParticipantList
         }
     }
 
-    private static void DrawInsetIcon(uint iconId, Vector2 iconMin, float iconSize, string hoverText)
+    private static void DrawInsetIcon(uint icon_id, Vector2 icon_min, float icon_size, string hover_text)
     {
-        var inset = iconSize * (1f - InsetIconShare) / 2f;
-        Helper.DrawGameIcon(iconId, iconMin + new Vector2(inset, inset), iconSize * InsetIconShare);
-        ShowOnHover(iconMin, iconSize, hoverText);
+        var inset = icon_size * (1f - InsetIconShare) / 2f;
+        Helper.DrawGameIcon(icon_id, icon_min + new Vector2(inset, inset), icon_size * InsetIconShare);
+        ShowOnHover(icon_min, icon_size, hover_text);
     }
 
-    private static void ShowOnHover(Vector2 iconMin, float iconSize, string text)
+    private static void ShowOnHover(Vector2 icon_min, float icon_size, string text)
     {
-        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(iconSize, iconSize)))
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
         {
             ImGui.SetTooltip(text);
         }
     }
 
-    private static string MetText(int timesMet) =>
-        timesMet == 1 ? MetOnceText : string.Format(MetTimesFormat, timesMet);
+    private static string MetText(int times_met)
+    {
+        return times_met == 1 ? MetOnceText : string.Format(MetTimesFormat, times_met);
+    }
 
     #endregion
 
@@ -270,16 +285,19 @@ public static class ParticipantList
 
         #region Methods
 
-        public float ColumnOffset(int column) => this.ColumnsOffset + (column * StatColumnWidth);
-
-        public static ColumnLayout For(IReadOnlyList<Participant> participants, bool allowDeaths, bool hasTeam, IReadOnlyList<StatColumn> columns, bool marksParty)
+        public float ColumnOffset(int column)
         {
-            var showsScores = allowDeaths && participants.Any(participant => participant.Score != null);
-            var showsDeaths = allowDeaths && !showsScores && participants.Any(participant => participant.Deaths != null);
-            var lead = hasTeam ? TeamColumnWidth : 0f;
-            var statOffset = lead + NameColumnWidth(participants, marksParty);
+            return this.ColumnsOffset + (column * StatColumnWidth);
+        }
+
+        public static ColumnLayout For(IReadOnlyList<Participant> participants, bool allow_deaths, bool has_team, IReadOnlyList<StatColumn> columns, bool marks_party)
+        {
+            var showsScores = allow_deaths && participants.Any(participant => participant.Score != null);
+            var showsDeaths = allow_deaths && !showsScores && participants.Any(participant => participant.Deaths != null);
+            var lead = has_team ? TeamColumnWidth : 0f;
+            var statOffset = lead + NameColumnWidth(participants, marks_party);
             var columnsOffset = statOffset + (showsScores ? ScoreColumnWidth : showsDeaths ? DeathsColumnWidth : 0f);
-            return new ColumnLayout(hasTeam, showsScores, showsScores || showsDeaths, columns, lead, statOffset, columnsOffset, marksParty);
+            return new ColumnLayout(has_team, showsScores, showsScores || showsDeaths, columns, lead, statOffset, columnsOffset, marks_party);
         }
 
         #endregion

@@ -25,28 +25,39 @@ public static class FateInteractions
 
     #region Methods
 
-    public static void Start() => Plugin.ConditionHandler.ConditionChange += OnConditionChange;
-
-    public static void Dispose() => Plugin.ConditionHandler.ConditionChange -= OnConditionChange;
-
-    private static void OnConditionChange(ConditionFlag flag, bool isOn)
+    public static void Start()
     {
-        if (isOn && IsInteracting(flag))
+        Plugin.ConditionHandler.ConditionChange += OnConditionChange;
+    }
+
+    public static void Dispose()
+    {
+        Plugin.ConditionHandler.ConditionChange -= OnConditionChange;
+    }
+
+    private static void OnConditionChange(ConditionFlag flag, bool is_on)
+    {
+        if (is_on && IsInteracting(flag))
         {
             SafeAction.Run(Note, "Failed to note an interaction at a FATE.");
         }
     }
 
-    private static bool IsInteracting(ConditionFlag flag) => flag switch
+    private static bool IsInteracting(ConditionFlag flag)
     {
-        ConditionFlag.Occupied or ConditionFlag.Occupied30 or ConditionFlag.Occupied33 or ConditionFlag.Occupied38 or ConditionFlag.Occupied39 => true,
-        ConditionFlag.OccupiedInEvent or ConditionFlag.OccupiedInQuestEvent => true,
-        ConditionFlag.Casting => IsCastingOnTarget(),
-        _ => false,
-    };
+        return flag switch
+        {
+            ConditionFlag.Occupied or ConditionFlag.Occupied30 or ConditionFlag.Occupied33 or ConditionFlag.Occupied38 or ConditionFlag.Occupied39 => true,
+            ConditionFlag.OccupiedInEvent or ConditionFlag.OccupiedInQuestEvent => true,
+            ConditionFlag.Casting => IsCastingOnTarget(),
+            _ => false,
+        };
+    }
 
-    private static bool IsCastingOnTarget() =>
-        Plugin.ObjectCollection.LocalPlayer is { IsCasting: true } you && you.CastTargetObjectId == Plugin.TargetManager.Target?.GameObjectId;
+    private static bool IsCastingOnTarget()
+    {
+        return Plugin.ObjectCollection.LocalPlayer is { IsCasting: true } you && you.CastTargetObjectId == Plugin.TargetManager.Target?.GameObjectId;
+    }
 
     private static void Note()
     {
@@ -58,13 +69,20 @@ public static class FateInteractions
         Last = new FateInteraction(FateIdOf(target), target.Position, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
     }
 
-    private static bool CanJoinWith(IGameObject target) =>
-        target.ObjectKind == ObjectKind.EventObj || (target.ObjectKind == ObjectKind.EventNpc && FateIdOf(target) != 0);
+    private static bool CanJoinWith(IGameObject target)
+    {
+        return target.ObjectKind == ObjectKind.EventObj || (target.ObjectKind == ObjectKind.EventNpc && FateIdOf(target) != 0);
+    }
 
-    private static bool IsInReach(IGameObject target) =>
-        Plugin.ObjectCollection.LocalPlayer is { } you && Vector3.Distance(you.Position, target.Position) <= InteractionReach + target.HitboxRadius;
+    private static bool IsInReach(IGameObject target)
+    {
+        return Plugin.ObjectCollection.LocalPlayer is { } you && Vector3.Distance(you.Position, target.Position) <= InteractionReach + target.HitboxRadius;
+    }
 
-    private static unsafe uint FateIdOf(IGameObject target) => ((GameObject*)target.Address)->FateId;
+    private static unsafe uint FateIdOf(IGameObject target)
+    {
+        return ((GameObject*)target.Address)->FateId;
+    }
 
     #endregion
 }

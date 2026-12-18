@@ -31,7 +31,7 @@ public static class HuntTrainReader
 
     #region Methods
 
-    public static HuntFrame? Read(uint yourJobId)
+    public static HuntFrame? Read(uint your_job_id)
     {
         if (ServiceContext.ConfigService.GetConfig().TrackHunts == HuntTracking.None)
         {
@@ -47,26 +47,28 @@ public static class HuntTrainReader
             isOverworld,
             location?.LocationType.IsDuty() ?? false,
             IsCity(territoryId),
-            yourJobId,
+            your_job_id,
             isOverworld ? ReadMarks() : [],
             TeleportWatcher.Read());
     }
 
-    private static List<VisibleMark> ReadMarks() =>
-        Plugin.ObjectCollection.OfType<IBattleNpc>()
+    private static List<VisibleMark> ReadMarks()
+    {
+        return Plugin.ObjectCollection.OfType<IBattleNpc>()
             .Select(npc => HuntMarks.Of(npc.BaseId) is { } info ? new VisibleMark(npc.GameObjectId, info, npc.CurrentHp, npc.MaxHp, npc.Position) : (VisibleMark?)null)
             .OfType<VisibleMark>()
             .ToList();
+    }
 
-    private static bool IsCity(uint territoryId)
+    private static bool IsCity(uint territory_id)
     {
-        if (territoryId == LastTerritoryId)
+        if (territory_id == LastTerritoryId)
         {
             return IsCityTerritory;
         }
 
-        LastTerritoryId = territoryId;
-        IsCityTerritory = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.TerritoryIntendedUse.RowId == TownIntendedUse;
+        LastTerritoryId = territory_id;
+        IsCityTerritory = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.TerritoryIntendedUse.RowId == TownIntendedUse;
         return IsCityTerritory;
     }
 

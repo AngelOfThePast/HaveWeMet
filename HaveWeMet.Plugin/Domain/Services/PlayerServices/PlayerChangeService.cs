@@ -8,38 +8,46 @@ public class PlayerChangeService
 {
     #region Methods
 
-    public static void UpdatePlayerId(int originalPlayerId, int newPlayerId)
+    public static void UpdatePlayerId(int original_player_id, int new_player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.UpdatePlayerId(): {originalPlayerId}, {newPlayerId}");
-        RepositoryContext.PlayerNameWorldHistoryRepository.UpdatePlayerId(originalPlayerId, newPlayerId);
-        RepositoryContext.PlayerCustomizeHistoryRepository.UpdatePlayerId(originalPlayerId, newPlayerId);
+        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.UpdatePlayerId(): {original_player_id}, {new_player_id}");
+        RepositoryContext.PlayerNameWorldHistoryRepository.UpdatePlayerId(original_player_id, new_player_id);
+        RepositoryContext.PlayerCustomizeHistoryRepository.UpdatePlayerId(original_player_id, new_player_id);
     }
 
-    public static void AddNameWorldHistory(int playerId, string playerName, uint worldId) =>
+    public static void AddNameWorldHistory(int player_id, string player_name, uint world_id)
+    {
         RepositoryContext.PlayerNameWorldHistoryRepository.CreatePlayerNameWorldHistory(new PlayerNameWorldHistory
         {
-            PlayerId = playerId,
-            PlayerName = playerName,
-            WorldId = worldId,
+            PlayerId = player_id,
+            PlayerName = player_name,
+            WorldId = world_id,
         });
+    }
 
-    public static void AddCustomizeHistory(int playerId, byte[] playerCustomize) =>
+    public static void AddCustomizeHistory(int player_id, byte[] player_customize)
+    {
         RepositoryContext.PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistory(new PlayerCustomizeHistory
         {
-            PlayerId = playerId,
-            Customize = playerCustomize,
+            PlayerId = player_id,
+            Customize = player_customize,
         });
+    }
 
-    public static void DeleteCustomizeHistory(int playerId) =>
-        RepositoryContext.PlayerCustomizeHistoryRepository.DeleteCustomizeHistory(playerId);
-
-    public static void DeleteNameWorldHistory(int playerId) =>
-        RepositoryContext.PlayerNameWorldHistoryRepository.DeleteNameWorldHistory(playerId);
-
-    public static string GetPreviousNames(int playerId, string currentName)
+    public static void DeleteCustomizeHistory(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPreviousNames(): {playerId}, {currentName}");
-        var names = RepositoryContext.PlayerNameWorldHistoryRepository.GetHistoricalNames(playerId);
+        RepositoryContext.PlayerCustomizeHistoryRepository.DeleteCustomizeHistory(player_id);
+    }
+
+    public static void DeleteNameWorldHistory(int player_id)
+    {
+        RepositoryContext.PlayerNameWorldHistoryRepository.DeleteNameWorldHistory(player_id);
+    }
+
+    public static string GetPreviousNames(int player_id, string current_name)
+    {
+        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPreviousNames(): {player_id}, {current_name}");
+        var names = RepositoryContext.PlayerNameWorldHistoryRepository.GetHistoricalNames(player_id);
         if (names == null)
         {
             return string.Empty;
@@ -47,16 +55,16 @@ public class PlayerChangeService
 
         var uniqueNames = names
             .Distinct()
-            .Where(name => !string.IsNullOrEmpty(name) && !string.Equals(name, currentName, StringComparison.OrdinalIgnoreCase))
+            .Where(name => !string.IsNullOrEmpty(name) && !string.Equals(name, current_name, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         return uniqueNames.Count != 0 ? string.Join(", ", uniqueNames) : string.Empty;
     }
 
-    public static string GetPreviousWorlds(int playerId, string currentWorldName)
+    public static string GetPreviousWorlds(int player_id, string current_world_name)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPreviousWorlds(): {playerId}, {currentWorldName}");
-        var worldIds = RepositoryContext.PlayerNameWorldHistoryRepository.GetHistoricalWorlds(playerId);
+        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPreviousWorlds(): {player_id}, {current_world_name}");
+        var worldIds = RepositoryContext.PlayerNameWorldHistoryRepository.GetHistoricalWorlds(player_id);
         if (worldIds == null)
         {
             return string.Empty;
@@ -66,16 +74,16 @@ public class PlayerChangeService
             .Where(worldId => worldId != 0)
             .Select(Sheets.GetWorldNameById)
             .Distinct()
-            .Where(worldName => !string.IsNullOrEmpty(worldName) && !string.Equals(worldName, currentWorldName, StringComparison.OrdinalIgnoreCase))
+            .Where(worldName => !string.IsNullOrEmpty(worldName) && !string.Equals(worldName, current_world_name, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         return worldNames.Count != 0 ? string.Join(", ", worldNames) : string.Empty;
     }
 
-    public static List<PlayerNameWorldHistory> GetPlayerNameWorldHistory(int playerId)
+    public static List<PlayerNameWorldHistory> GetPlayerNameWorldHistory(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPlayerNameWorldHistory(): {playerId}");
-        var nameWorldHistories = RepositoryContext.PlayerNameWorldHistoryRepository.GetPlayerNameWorldHistories(playerId);
+        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPlayerNameWorldHistory(): {player_id}");
+        var nameWorldHistories = RepositoryContext.PlayerNameWorldHistoryRepository.GetPlayerNameWorldHistories(player_id);
         return nameWorldHistories == null ? [] : nameWorldHistories.ToList();
     }
 
@@ -86,10 +94,10 @@ public class PlayerChangeService
         return nameWorldHistories == null ? [] : nameWorldHistories.ToList();
     }
 
-    public static List<PlayerCustomizeHistory> GetPlayerCustomizeHistory(int playerId)
+    public static List<PlayerCustomizeHistory> GetPlayerCustomizeHistory(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPlayerCustomizeHistory(): {playerId}");
-        var customizeHistories = RepositoryContext.PlayerCustomizeHistoryRepository.GetPlayerCustomizeHistories(playerId);
+        Plugin.PluginLog.Verbose($"Entering PlayerChangeService.GetPlayerCustomizeHistory(): {player_id}");
+        var customizeHistories = RepositoryContext.PlayerCustomizeHistoryRepository.GetPlayerCustomizeHistories(player_id);
         return customizeHistories == null ? [] : customizeHistories.ToList();
     }
 

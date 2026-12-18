@@ -153,18 +153,18 @@ public class PlayerRepository : BaseRepository
         }
     }
 
-    public bool DeletePlayer(int playerId)
+    public bool DeletePlayer(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerRepository.DeletePlayer(): {playerId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerRepository.DeletePlayer(): {player_id}");
         try
         {
             const string sql = @"DELETE FROM players WHERE id = @player_id";
-            this.Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = player_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player with PlayerID {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete player with PlayerID {player_id}.");
             return false;
         }
     }
@@ -183,24 +183,24 @@ public class PlayerRepository : BaseRepository
             .ToList();
     }
 
-    public bool DeletePlayersWithRelations(List<int> playerIds)
+    public bool DeletePlayersWithRelations(List<int> player_ids)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerRepository.DeletePlayersWithRelations(): {string.Join(", ", playerIds)}");
+        Plugin.PluginLog.Verbose($"Entering PlayerRepository.DeletePlayersWithRelations(): {string.Join(", ", player_ids)}");
         using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sqlFormat = "DELETE FROM {0} WHERE player_id IN @player_ids";
 
-            this.Connection.Execute(string.Format(sqlFormat, "player_customize_histories"), new { player_ids = playerIds }, transaction);
-            this.Connection.Execute(string.Format(sqlFormat, "player_name_world_histories"), new { player_ids = playerIds }, transaction);
-            this.Connection.Execute(string.Format(sqlFormat, "player_group_sources"), new { player_ids = playerIds }, transaction);
-            this.Connection.Execute(string.Format(sqlFormat, "player_config"), new { player_ids = playerIds }, transaction);
-            this.Connection.Execute(string.Format(sqlFormat, "player_tags"), new { player_ids = playerIds }, transaction);
-            this.Connection.Execute(string.Format(sqlFormat, "encounter_event_players"), new { player_ids = playerIds }, transaction);
-            this.Connection.Execute(string.Format(sqlFormat, "player_encounters"), new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_customize_histories"), new { player_ids = player_ids }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_name_world_histories"), new { player_ids = player_ids }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_group_sources"), new { player_ids = player_ids }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_config"), new { player_ids = player_ids }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_tags"), new { player_ids = player_ids }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "encounter_event_players"), new { player_ids = player_ids }, transaction);
+            this.Connection.Execute(string.Format(sqlFormat, "player_encounters"), new { player_ids = player_ids }, transaction);
 
             const string deletePlayersSql = "DELETE FROM players WHERE id IN @player_ids";
-            this.Connection.Execute(deletePlayersSql, new { player_ids = playerIds }, transaction);
+            this.Connection.Execute(deletePlayersSql, new { player_ids = player_ids }, transaction);
 
             transaction.Commit();
             return true;
@@ -208,15 +208,15 @@ public class PlayerRepository : BaseRepository
         catch (Exception ex)
         {
             transaction.Rollback();
-            Plugin.PluginLog.Error(ex, $"Failed to delete players and their relations for PlayerIDs {string.Join(", ", playerIds)}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete players and their relations for PlayerIDs {string.Join(", ", player_ids)}.");
             return false;
         }
     }
 
-    public int CreatePlayer(Player player, ulong contentId, bool setTimestamps = true)
+    public int CreatePlayer(Player player, ulong content_id, bool set_timestamps = true)
     {
         const string checkExistenceSql = "SELECT id FROM players WHERE key = @key AND content_id = @content_id";
-        var existingId = this.Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = player.Key, content_id = contentId });
+        var existingId = this.Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = player.Key, content_id = content_id });
 
         if (existingId.HasValue)
         {
@@ -224,7 +224,7 @@ public class PlayerRepository : BaseRepository
         }
 
         var playerDto = this.Mapper.Map<PlayerDTO>(player);
-        if (setTimestamps)
+        if (set_timestamps)
         {
             SetCreateTimestamp(playerDto);
         }

@@ -10,7 +10,10 @@ public sealed record SaveSlot(int Index, int LastSet, HashSet<uint> JobIds)
 {
     #region Methods
 
-    public override string ToString() => $"slot {this.Index}: set {this.LastSet} with jobs {string.Join("/", this.JobIds)}";
+    public override string ToString()
+    {
+        return $"slot {this.Index}: set {this.LastSet} with jobs {string.Join("/", this.JobIds)}";
+    }
 
     #endregion
 }
@@ -52,8 +55,10 @@ public static partial class DeepDungeonSaveSlots
     [GeneratedRegex(@"(?<floor>\d+)$")]
     private static partial Regex FloorPattern();
 
-    public static uint? DeepDungeonAt(uint territoryId) =>
-        DeepDungeonByEntrance.TryGetValue(territoryId, out var deepDungeonId) ? deepDungeonId : null;
+    public static uint? DeepDungeonAt(uint territory_id)
+    {
+        return DeepDungeonByEntrance.TryGetValue(territory_id, out var deepDungeonId) ? deepDungeonId : null;
+    }
 
     public static List<SaveSlot>? Parse(IReadOnlyList<AddonValue> values)
     {
@@ -90,25 +95,29 @@ public static partial class DeepDungeonSaveSlots
         return slots;
     }
 
-    private static SaveSlot ToSlot(int index, List<AddonValue> block, int nextFloor)
+    private static SaveSlot ToSlot(int index, List<AddonValue> block, int next_floor)
     {
         var isCleared = block[ClearedFlagOffset].Number == ClearedFlag;
-        var lastSet = ((nextFloor - 1) / FloorsPerSet) - (isCleared ? 0 : 1);
+        var lastSet = ((next_floor - 1) / FloorsPerSet) - (isCleared ? 0 : 1);
         return new SaveSlot(index, lastSet, JobsIn(block));
     }
 
-    private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block) =>
-        block.SelectMany(value => value.Text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+    private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block)
+    {
+        return block.SelectMany(value => value.Text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
             .Select(text => JobIdsByName.Value.TryGetValue(text, out var jobId) ? jobId : 0)
             .Where(jobId => jobId != 0)
             .ToHashSet();
+    }
 
-    private static Dictionary<string, uint> BuildJobNames() =>
-        Plugin.DataManager.GetExcelSheet<ClassJob>()
+    private static Dictionary<string, uint> BuildJobNames()
+    {
+        return Plugin.DataManager.GetExcelSheet<ClassJob>()
             .Select(job => (job.RowId, Name: job.Name.ExtractText()))
             .Where(job => job.RowId != 0 && job.Name.Length > 0)
             .GroupBy(job => job.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Max(job => job.RowId), StringComparer.OrdinalIgnoreCase);
+    }
 
     #endregion
 }

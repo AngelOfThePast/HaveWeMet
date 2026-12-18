@@ -94,7 +94,10 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     #region Methods
 
-    public override int GetHashCode() => this.Key.GetHashCode();
+    public override int GetHashCode()
+    {
+        return this.Key.GetHashCode();
+    }
 
     public int CompareTo(Player? other)
     {

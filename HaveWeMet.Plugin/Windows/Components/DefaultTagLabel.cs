@@ -26,35 +26,47 @@ public static class DefaultTagLabel
 
     #region Methods
 
-    public static float JobWidth(uint jobId) => Width(VisibleTag(TagType.Job, jobId), JobRoleData.CodeOf(jobId));
-
-    public static void Job(uint jobId) => Draw(VisibleTag(TagType.Job, jobId), JobRoleData.CodeOf(jobId));
-
-    public static void YourJobs(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs)
+    public static float JobWidth(uint job_id)
     {
-        var pillCount = ClassPillCount(jobIds, jobPairs);
+        return Width(VisibleTag(TagType.Job, job_id), JobRoleData.CodeOf(job_id));
+    }
+
+    public static void Job(uint job_id)
+    {
+        Draw(VisibleTag(TagType.Job, job_id), JobRoleData.CodeOf(job_id));
+    }
+
+    public static void YourJobs(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
+    {
+        var pillCount = ClassPillCount(job_ids, job_pairs);
         if (pillCount == 0)
         {
             return;
         }
 
         PanelText.LabelCenteredOn(PanelLabels.YourJobs(pillCount), RowHeight);
-        Classes(jobIds, jobPairs);
+        Classes(job_ids, job_pairs);
     }
 
-    public static int ClassRowCount(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
-        Math.Max(1, (ClassPillCount(jobIds, jobPairs) + ClassPillsPerRow - 1) / ClassPillsPerRow);
-
-    public static float RowsHeight(int rowCount) =>
-        (RowHeight * rowCount) + (ImGui.GetStyle().ItemSpacing.Y * (rowCount - 1));
-
-    public static int ClassPillCount(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
-        jobPairs.Count + UnpairedJobs(jobIds, jobPairs).Count();
-
-    public static void Classes(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs)
+    public static int ClassRowCount(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
     {
-        var pills = jobPairs.Select(pair => (Action)(() => JobPairPill(pair)))
-            .Concat(UnpairedJobs(jobIds, jobPairs).Select(jobId => (Action)(() => Job(jobId))))
+        return Math.Max(1, (ClassPillCount(job_ids, job_pairs) + ClassPillsPerRow - 1) / ClassPillsPerRow);
+    }
+
+    public static float RowsHeight(int row_count)
+    {
+        return (RowHeight * row_count) + (ImGui.GetStyle().ItemSpacing.Y * (row_count - 1));
+    }
+
+    public static int ClassPillCount(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
+    {
+        return job_pairs.Count + UnpairedJobs(job_ids, job_pairs).Count();
+    }
+
+    public static void Classes(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
+    {
+        var pills = job_pairs.Select(pair => (Action)(() => JobPairPill(pair)))
+            .Concat(UnpairedJobs(job_ids, job_pairs).Select(jobId => (Action)(() => Job(jobId))))
             .ToList();
         var startX = ImGui.GetCursorPosX();
         var firstTop = ImGui.GetCursorPosY();
@@ -75,8 +87,10 @@ public static class DefaultTagLabel
         }
     }
 
-    private static IEnumerable<uint> UnpairedJobs(IReadOnlyList<uint> jobIds, IReadOnlyList<JobPair> jobPairs) =>
-        jobIds.Where(jobId => jobPairs.All(pair => pair.JobId != jobId));
+    private static IEnumerable<uint> UnpairedJobs(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
+    {
+        return job_ids.Where(jobId => job_pairs.All(pair => pair.JobId != jobId));
+    }
 
     private static void JobPairPill(JobPair pair)
     {
@@ -96,10 +110,10 @@ public static class DefaultTagLabel
         }
     }
 
-    public static void Jobs(IReadOnlyList<uint> jobIds)
+    public static void Jobs(IReadOnlyList<uint> job_ids)
     {
         var top = ImGui.GetCursorPosY();
-        for (var index = 0; index < jobIds.Count; index++)
+        for (var index = 0; index < job_ids.Count; index++)
         {
             if (index > 0)
             {
@@ -107,22 +121,30 @@ public static class DefaultTagLabel
                 ImGui.SetCursorPosY(top);
             }
 
-            Job(jobIds[index]);
+            Job(job_ids[index]);
         }
     }
 
-    public static float JobsWidth(IReadOnlyList<uint> jobIds) =>
-        jobIds.Sum(JobWidth) + (ImGui.GetStyle().ItemSpacing.X * Math.Max(jobIds.Count - 1, 0));
-
-    public static float DutyWidth(uint territoryId, string fallbackName) => DeepDungeonSets.RunName(territoryId) is { } runName
-        ? LabelledWidth(VisibleTag(TagType.Duty, territoryId), runName)
-        : Width(VisibleTag(TagType.Duty, territoryId), fallbackName);
-
-    public static void Area(uint territoryId, string label) => Draw(VisibleTag(TagType.Area, territoryId), label, label);
-
-    public static bool ClickableArea(string id, uint territoryId, string label, string tooltip)
+    public static float JobsWidth(IReadOnlyList<uint> job_ids)
     {
-        if (VisibleTag(TagType.Area, territoryId) is not { } tag)
+        return job_ids.Sum(JobWidth) + (ImGui.GetStyle().ItemSpacing.X * Math.Max(job_ids.Count - 1, 0));
+    }
+
+    public static float DutyWidth(uint territory_id, string fallback_name)
+    {
+        return DeepDungeonSets.RunName(territory_id) is { } runName
+        ? LabelledWidth(VisibleTag(TagType.Duty, territory_id), runName)
+        : Width(VisibleTag(TagType.Duty, territory_id), fallback_name);
+    }
+
+    public static void Area(uint territory_id, string label)
+    {
+        Draw(VisibleTag(TagType.Area, territory_id), label, label);
+    }
+
+    public static bool ClickableArea(string id, uint territory_id, string label, string tooltip)
+    {
+        if (VisibleTag(TagType.Area, territory_id) is not { } tag)
         {
             return GlassControls.Button(label);
         }
@@ -130,36 +152,54 @@ public static class DefaultTagLabel
         return Pill.DrawClickable(id, label, PillStyle.FromUiColor(tag.Color), tooltip, TagPill.Icon(tag));
     }
 
-    public static float AreaWidth(uint territoryId, string label) => LabelledWidth(VisibleTag(TagType.Area, territoryId), label);
-
-    public static void AreaHeading(uint territoryId, string label) => CenteredHeading(VisibleTag(TagType.Area, territoryId), label, label);
-
-    public static void Duty(uint territoryId, string fallbackName) => Draw(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
-
-    public static bool HasVisibleMarkers(IReadOnlyList<uint> markerIds) => VisibleMarkers(markerIds).Any();
-
-    public static float MarkerWidth(uint markerId) => Width(VisibleTag(TagType.Marker, markerId), string.Empty);
-
-    public static void Marker(uint markerId, uint jobId = 0) => Draw(InClassColor(VisibleTag(TagType.Marker, markerId), jobId), string.Empty);
-
-    public static void YourMarkers(IReadOnlyList<uint> markerIds)
+    public static float AreaWidth(uint territory_id, string label)
     {
-        var markerCount = VisibleMarkers(markerIds).Count();
+        return LabelledWidth(VisibleTag(TagType.Area, territory_id), label);
+    }
+
+    public static void AreaHeading(uint territory_id, string label)
+    {
+        CenteredHeading(VisibleTag(TagType.Area, territory_id), label, label);
+    }
+
+    public static void Duty(uint territory_id, string fallback_name)
+    {
+        Draw(VisibleTag(TagType.Duty, territory_id), fallback_name, DeepDungeonSets.RunName(territory_id));
+    }
+
+    public static bool HasVisibleMarkers(IReadOnlyList<uint> marker_ids)
+    {
+        return VisibleMarkers(marker_ids).Any();
+    }
+
+    public static float MarkerWidth(uint marker_id)
+    {
+        return Width(VisibleTag(TagType.Marker, marker_id), string.Empty);
+    }
+
+    public static void Marker(uint marker_id, uint job_id = 0)
+    {
+        Draw(InClassColor(VisibleTag(TagType.Marker, marker_id), job_id), string.Empty);
+    }
+
+    public static void YourMarkers(IReadOnlyList<uint> marker_ids)
+    {
+        var markerCount = VisibleMarkers(marker_ids).Count();
         if (markerCount == 0)
         {
             return;
         }
 
         PanelText.LabelCenteredOn(PanelLabels.YourMarkers(markerCount), RowHeight);
-        Markers(markerIds);
+        Markers(marker_ids);
     }
 
-    public static void Markers(IReadOnlyList<uint> markerIds, IReadOnlyList<uint>? jobIds = null)
+    public static void Markers(IReadOnlyList<uint> marker_ids, IReadOnlyList<uint>? job_ids = null)
     {
-        var jobId = jobIds?.LastOrDefault() ?? 0;
+        var jobId = job_ids?.LastOrDefault() ?? 0;
         var top = ImGui.GetCursorPosY();
         var isFirst = true;
-        foreach (var tag in VisibleMarkers(markerIds))
+        foreach (var tag in VisibleMarkers(marker_ids))
         {
             if (!isFirst)
             {
@@ -172,16 +212,16 @@ public static class DefaultTagLabel
         }
     }
 
-    private static Tag? InClassColor(Tag? tag, uint jobId)
+    private static Tag? InClassColor(Tag? tag, uint job_id)
     {
-        if (tag is not { GameId: (uint)EncounterMarker.StarPlayer } || ServiceContext.TagService.GetDefaultTag(TagType.Job, jobId) is not { } jobTag)
+        if (tag is not { GameId: (uint)EncounterMarker.StarPlayer } || ServiceContext.TagService.GetDefaultTag(TagType.Job, job_id) is not { } jobTag)
         {
             return tag;
         }
 
         var colored = tag.Clone();
         colored.Color = jobTag.Color;
-        if (JobRoleData.RoleOf(jobId) is { } role)
+        if (JobRoleData.RoleOf(job_id) is { } role)
         {
             colored.Description = string.Format(GivenWhileRoleFormat, tag.Description, JobRoleData.NameOf(role)).Trim();
         }
@@ -189,68 +229,95 @@ public static class DefaultTagLabel
         return colored;
     }
 
-    private static IEnumerable<Tag> VisibleMarkers(IReadOnlyList<uint> markerIds) =>
-        markerIds.Select(markerId => VisibleTag(TagType.Marker, markerId)).OfType<Tag>();
-
-    public static void Default(TagType type, uint gameId, string fallbackName) => Draw(VisibleTag(type, gameId), fallbackName);
-
-    public static float MapWidth(uint territoryId, string mapName, bool isRanked) => LabelledWidth(VisibleTag(TagType.Duty, territoryId), MapLabel(territoryId, mapName, isRanked));
-
-    public static void Map(uint territoryId, string mapName, bool isRanked)
+    private static IEnumerable<Tag> VisibleMarkers(IReadOnlyList<uint> marker_ids)
     {
-        var label = MapLabel(territoryId, mapName, isRanked);
-        Draw(VisibleTag(TagType.Duty, territoryId), label, label);
+        return marker_ids.Select(markerId => VisibleTag(TagType.Marker, markerId)).OfType<Tag>();
     }
 
-    public static void MapHeading(uint territoryId, string mapName, bool isRanked)
+    public static void Default(TagType type, uint game_id, string fallback_name)
     {
-        var label = MapLabel(territoryId, mapName, isRanked);
-        CenteredHeading(VisibleTag(TagType.Duty, territoryId), label, label);
+        Draw(VisibleTag(type, game_id), fallback_name);
     }
 
-    private static string MapLabel(uint territoryId, string mapName, bool isRanked) =>
-        PvpModes.WithRanked(VisibleTag(TagType.Duty, territoryId)?.Name ?? mapName, isRanked);
-
-    public static void PvpMode(uint territoryId, string modeName) => Draw(VisibleTag(TagType.Duty, territoryId), modeName, modeName);
-
-    public static void PvpModeHeading(uint territoryId, string modeName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), modeName, modeName);
-
-    public static void DutyHeading(uint territoryId, string fallbackName) => CenteredHeading(VisibleTag(TagType.Duty, territoryId), fallbackName, DeepDungeonSets.RunName(territoryId));
-
-    public static float EventWidth(EncounterEvent encounterEvent, string fallbackName) =>
-        FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } tagType ? Width(VisibleTag(tagType, encounterEvent.GameId), fallbackName) : TextWidth(fallbackName);
-
-    public static void Event(EncounterEvent encounterEvent, string fallbackName)
+    public static float MapWidth(uint territory_id, string map_name, bool is_ranked)
     {
-        if (FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } tagType)
+        return LabelledWidth(VisibleTag(TagType.Duty, territory_id), MapLabel(territory_id, map_name, is_ranked));
+    }
+
+    public static void Map(uint territory_id, string map_name, bool is_ranked)
+    {
+        var label = MapLabel(territory_id, map_name, is_ranked);
+        Draw(VisibleTag(TagType.Duty, territory_id), label, label);
+    }
+
+    public static void MapHeading(uint territory_id, string map_name, bool is_ranked)
+    {
+        var label = MapLabel(territory_id, map_name, is_ranked);
+        CenteredHeading(VisibleTag(TagType.Duty, territory_id), label, label);
+    }
+
+    private static string MapLabel(uint territory_id, string map_name, bool is_ranked)
+    {
+        return PvpModes.WithRanked(VisibleTag(TagType.Duty, territory_id)?.Name ?? map_name, is_ranked);
+    }
+
+    public static void PvpMode(uint territory_id, string mode_name)
+    {
+        Draw(VisibleTag(TagType.Duty, territory_id), mode_name, mode_name);
+    }
+
+    public static void PvpModeHeading(uint territory_id, string mode_name)
+    {
+        CenteredHeading(VisibleTag(TagType.Duty, territory_id), mode_name, mode_name);
+    }
+
+    public static void DutyHeading(uint territory_id, string fallback_name)
+    {
+        CenteredHeading(VisibleTag(TagType.Duty, territory_id), fallback_name, DeepDungeonSets.RunName(territory_id));
+    }
+
+    public static float EventWidth(EncounterEvent encounter_event, string fallback_name)
+    {
+        return FieldOpEvents.TagTypeOf(encounter_event.Type) is { } tagType ? Width(VisibleTag(tagType, encounter_event.GameId), fallback_name) : TextWidth(fallback_name);
+    }
+
+    public static void Event(EncounterEvent encounter_event, string fallback_name)
+    {
+        if (FieldOpEvents.TagTypeOf(encounter_event.Type) is { } tagType)
         {
-            Default(tagType, encounterEvent.GameId, fallbackName);
+            Default(tagType, encounter_event.GameId, fallback_name);
         }
         else
         {
-            Text(fallbackName);
+            Text(fallback_name);
         }
     }
 
-    public static void EventHeading(EncounterEvent encounterEvent, string fallbackName)
+    public static void EventHeading(EncounterEvent encounter_event, string fallback_name)
     {
-        var tag = FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } tagType ? VisibleTag(tagType, encounterEvent.GameId) : null;
-        CenteredHeading(tag, fallbackName);
+        var tag = FieldOpEvents.TagTypeOf(encounter_event.Type) is { } tagType ? VisibleTag(tagType, encounter_event.GameId) : null;
+        CenteredHeading(tag, fallback_name);
     }
 
-    public static bool ClickableDuty(string id, uint territoryId, string fallbackName, string prefix)
+    public static bool ClickableDuty(string id, uint territory_id, string fallback_name, string prefix)
     {
-        var tag = VisibleTag(TagType.Duty, territoryId);
-        return tag == null ? GlassControls.Button($"{prefix}{fallbackName}") : TagPill.DrawClickable(id, tag, $"{prefix}{DeepDungeonSets.RunName(territoryId) ?? tag.Name}");
+        var tag = VisibleTag(TagType.Duty, territory_id);
+        return tag == null ? GlassControls.Button($"{prefix}{fallback_name}") : TagPill.DrawClickable(id, tag, $"{prefix}{DeepDungeonSets.RunName(territory_id) ?? tag.Name}");
     }
 
-    public static void Heading(TagType type, uint gameId, string fallbackName) => CenteredHeading(VisibleTag(type, gameId), fallbackName);
-
-    public static void TagHeading(Tag tag) => CenteredHeading(tag, tag.Name);
-
-    private static void CenteredHeading(Tag? tag, string fallbackName, string? label = null)
+    public static void Heading(TagType type, uint game_id, string fallback_name)
     {
-        var heading = label ?? fallbackName;
+        CenteredHeading(VisibleTag(type, game_id), fallback_name);
+    }
+
+    public static void TagHeading(Tag tag)
+    {
+        CenteredHeading(tag, tag.Name);
+    }
+
+    private static void CenteredHeading(Tag? tag, string fallback_name, string? label = null)
+    {
+        var heading = label ?? fallback_name;
         var width = tag == null ? PanelText.HeadingWidth(heading) : TagPill.Width(tag, PillSize.Heading, label);
         CenterHeading(width);
 
@@ -272,26 +339,29 @@ public static class DefaultTagLabel
         ScrollCanvas.RequireFrom(left, width);
     }
 
-    public static bool Row(string id, bool isSelected = false)
+    public static bool Row(string id, bool is_selected = false)
     {
         var rowStartX = ImGui.GetCursorPosX();
-        var clicked = ImGui.Selectable(id, isSelected, ImGuiSelectableFlags.None, new Vector2(0, RowHeight));
+        var clicked = ImGui.Selectable(id, is_selected, ImGuiSelectableFlags.None, new Vector2(0, RowHeight));
         ImGui.SameLine(rowStartX);
         return clicked;
     }
 
-    public static void Text(string text, Vector4? color = null) => Text(text, color, RowHeight);
-
-    public static void Text(string text, Vector4? color, float rowHeight)
+    public static void Text(string text, Vector4? color = null)
     {
-        using var font = Plugin.Fonts.RowText.Push();
-        DrawAt(text, color, TextCentering.TopForCentredCapitals(rowHeight), rowHeight);
+        Text(text, color, RowHeight);
     }
 
-    public static void Icon(string iconText, Vector4 color)
+    public static void Text(string text, Vector4? color, float row_height)
+    {
+        using var font = Plugin.Fonts.RowText.Push();
+        DrawAt(text, color, TextCentering.TopForCentredCapitals(row_height), row_height);
+    }
+
+    public static void Icon(string icon_text, Vector4 color)
     {
         using var font = ImRaii.PushFont(UiBuilder.IconFont);
-        DrawAt(iconText, color, (RowHeight - ImGui.CalcTextSize(iconText).Y) / 2f, RowHeight);
+        DrawAt(icon_text, color, (RowHeight - ImGui.CalcTextSize(icon_text).Y) / 2f, RowHeight);
     }
 
     public static void TextCenteredUnder(string heading, string text)
@@ -306,25 +376,29 @@ public static class DefaultTagLabel
         return ImGui.CalcTextSize(text).X;
     }
 
-    private static void DrawAt(string text, Vector4? color, float top, float rowHeight)
+    private static void DrawAt(string text, Vector4? color, float top, float row_height)
     {
         var min = ImGui.GetCursorScreenPos();
         var textColor = color.HasValue ? ImGui.GetColorU32(color.Value) : ImGui.GetColorU32(ImGuiCol.Text);
         ImGui.GetWindowDrawList().AddText(min + new Vector2(0, top), textColor, text);
-        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(text).X, rowHeight));
+        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(text).X, row_height));
     }
 
-    private static Tag? VisibleTag(TagType type, uint gameId)
+    private static Tag? VisibleTag(TagType type, uint game_id)
     {
-        var tag = ServiceContext.TagService.GetDefaultTag(type, gameId);
+        var tag = ServiceContext.TagService.GetDefaultTag(type, game_id);
         return tag is { IsHidden: false } ? tag : null;
     }
 
-    private static float LabelledWidth(Tag? tag, string label) =>
-        tag == null ? TextWidth(label) : TagPill.Width(tag, PillSize.Normal, label);
+    private static float LabelledWidth(Tag? tag, string label)
+    {
+        return tag == null ? TextWidth(label) : TagPill.Width(tag, PillSize.Normal, label);
+    }
 
-    private static float Width(Tag? tag, string fallback) =>
-        tag == null ? TextWidth(fallback) : TagPill.Width(tag);
+    private static float Width(Tag? tag, string fallback)
+    {
+        return tag == null ? TextWidth(fallback) : TagPill.Width(tag);
+    }
 
     private static void Draw(Tag? tag, string fallback, string? label = null)
     {

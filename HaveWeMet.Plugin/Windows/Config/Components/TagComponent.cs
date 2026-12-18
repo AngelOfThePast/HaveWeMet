@@ -77,7 +77,10 @@ public class TagComponent : ConfigViewComponent
 
     #region Methods
 
-    private static bool IsFieldOpDuty(Tag tag) => tag.Type == TagType.Duty && DutyCategories.IsFieldOp(tag.GameId);
+    private static bool IsFieldOpDuty(Tag tag)
+    {
+        return tag.Type == TagType.Duty && DutyCategories.IsFieldOp(tag.GameId);
+    }
 
     private static TagSubtype JobSubtype(Tag tag)
     {
@@ -91,10 +94,12 @@ public class TagComponent : ConfigViewComponent
             : CrafterOrGatherer(tag.GameId);
     }
 
-    private static TagSubtype CrafterOrGatherer(uint jobId) =>
-        Sheets.ClassJobSheet.GetRowOrDefault(jobId)?.ClassJobCategory.RowId == GathererCategory
+    private static TagSubtype CrafterOrGatherer(uint job_id)
+    {
+        return Sheets.ClassJobSheet.GetRowOrDefault(job_id)?.ClassJobCategory.RowId == GathererCategory
             ? new TagSubtype((uint)JobRoleData.DisplayOrder.Length + 1, GatherersName)
             : new TagSubtype((uint)JobRoleData.DisplayOrder.Length, CraftersName);
+    }
 
     private static TagSubtype AreaSubtype(Tag tag)
     {
@@ -108,13 +113,16 @@ public class TagComponent : ConfigViewComponent
         return new TagSubtype(order, name);
     }
 
-    private static TagSubtype FieldOpSubtype(Tag tag) => tag.Type switch
+    private static TagSubtype FieldOpSubtype(Tag tag)
     {
-        TagType.Duty => new TagSubtype(0, FieldOpZonesName),
-        TagType.CriticalEngagement when FieldOpRaids.All.Any(raid => raid.Id == tag.GameId) => new TagSubtype(1, FieldOpRaidsName),
-        TagType.CriticalEngagement => new TagSubtype(2, CriticalEngagementsName),
-        _ => new TagSubtype(3, NotoriousMonstersName),
-    };
+        return tag.Type switch
+        {
+            TagType.Duty => new TagSubtype(0, FieldOpZonesName),
+            TagType.CriticalEngagement when FieldOpRaids.All.Any(raid => raid.Id == tag.GameId) => new TagSubtype(1, FieldOpRaidsName),
+            TagType.CriticalEngagement => new TagSubtype(2, CriticalEngagementsName),
+            _ => new TagSubtype(3, NotoriousMonstersName),
+        };
+    }
 
     public override void Draw()
     {
@@ -138,7 +146,10 @@ public class TagComponent : ConfigViewComponent
         this.EditPanel.Select(0);
     }
 
-    private void DrawDefaultTab() => this.DrawSearchAndColumns(() => this.DrawTagList(this.FilteredDefaultSections(), false), this.DrawTypeFilter);
+    private void DrawDefaultTab()
+    {
+        this.DrawSearchAndColumns(() => this.DrawTagList(this.FilteredDefaultSections(), false), this.DrawTypeFilter);
+    }
 
     private void DrawTypeFilter()
     {
@@ -157,13 +168,16 @@ public class TagComponent : ConfigViewComponent
         Helper.Combo("TagSubtypeFilter", ref this.SubtypeFilterIndex, SubtypesOf(section).Select(subtype => subtype.Name).Prepend(AllSubtypesLabel), SubtypeFilterWidth, false, false);
     }
 
-    private static List<TagSubtype> SubtypesOf(TagSection section) => ServiceContext.TagService.GetAllTags()
+    private static List<TagSubtype> SubtypesOf(TagSection section)
+    {
+        return ServiceContext.TagService.GetAllTags()
         .Where(tag => !tag.IsHidden && section.Includes(tag))
         .Select(section.SubtypeOf!)
         .Distinct()
         .OrderBy(subtype => subtype.Order)
         .ThenBy(subtype => subtype.Name)
         .ToList();
+    }
 
     private IEnumerable<TagSection> FilteredDefaultSections()
     {
@@ -200,25 +214,27 @@ public class TagComponent : ConfigViewComponent
         this.DrawTagList(AllSections, true);
     }
 
-    private static float ColumnWidth() =>
-        (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2f;
+    private static float ColumnWidth()
+    {
+        return (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2f;
+    }
 
-    private void DrawSearchAndColumns(Action drawTagList, Action? drawBesideSearch = null)
+    private void DrawSearchAndColumns(Action draw_tag_list, Action? draw_beside_search = null)
     {
         ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
         Helper.GlassSearch("TagSearch", SearchHint, ref this.SearchText, MaxSearchLength);
-        drawBesideSearch?.Invoke();
+        draw_beside_search?.Invoke();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        this.DrawColumns(drawTagList);
+        this.DrawColumns(draw_tag_list);
     }
 
-    private void DrawColumns(Action drawTagList)
+    private void DrawColumns(Action draw_tag_list)
     {
         using (var column = ImRaii.Child("TagsColumn", new Vector2(ColumnWidth(), 0f), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
         {
             if (column.Success)
             {
-                drawTagList();
+                draw_tag_list();
             }
         }
 
@@ -259,9 +275,9 @@ public class TagComponent : ConfigViewComponent
                || tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
-    private void DrawTagList(IEnumerable<TagSection> sections, bool showHiddenTags)
+    private void DrawTagList(IEnumerable<TagSection> sections, bool show_hidden_tags)
     {
-        if (this.DrawSections(sections, showHiddenTags))
+        if (this.DrawSections(sections, show_hidden_tags))
         {
             return;
         }
@@ -269,10 +285,10 @@ public class TagComponent : ConfigViewComponent
         ImGui.TextDisabled(this.IsSearching ? NoMatchText : NothingHiddenText);
     }
 
-    private bool DrawSections(IEnumerable<TagSection> sections, bool showHiddenTags)
+    private bool DrawSections(IEnumerable<TagSection> sections, bool show_hidden_tags)
     {
         var shownTags = ServiceContext.TagService.GetAllTags()
-            .Where(tag => tag.IsHidden == showHiddenTags && this.MatchesSearch(tag))
+            .Where(tag => tag.IsHidden == show_hidden_tags && this.MatchesSearch(tag))
             .OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
@@ -280,7 +296,7 @@ public class TagComponent : ConfigViewComponent
         foreach (var section in sections)
         {
             var tags = shownTags.Where(section.Includes).ToList();
-            if ((showHiddenTags || this.IsSearching) && tags.Count == 0)
+            if ((show_hidden_tags || this.IsSearching) && tags.Count == 0)
             {
                 continue;
             }
@@ -315,7 +331,7 @@ public class TagComponent : ConfigViewComponent
         ImGuiHelpers.ScaledDummy(SectionSpacing);
     }
 
-    private void DrawTagRow(Tag tag, bool isFirst)
+    private void DrawTagRow(Tag tag, bool is_first)
     {
         using var id = ImRaii.PushId(tag.Id);
         var rowMin = ImGui.GetCursorScreenPos();
@@ -323,7 +339,7 @@ public class TagComponent : ConfigViewComponent
         var padding = RowPadding * ImGuiHelpers.GlobalScale;
         var rowHeight = Pill.Height + (padding * 2f);
 
-        if (!isFirst)
+        if (!is_first)
         {
             DrawRowDivider(rowMin, rowWidth);
         }
@@ -338,10 +354,10 @@ public class TagComponent : ConfigViewComponent
         DrawPlayerCount(tag.Id, rowMin, rowWidth, rowHeight, padding);
     }
 
-    private static void DrawRowDivider(Vector2 rowMin, float rowWidth)
+    private static void DrawRowDivider(Vector2 row_min, float row_width)
     {
-        var y = rowMin.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
-        ImGui.GetWindowDrawList().AddLine(new Vector2(rowMin.X, y), new Vector2(rowMin.X + rowWidth, y), ImGui.GetColorU32(ImGuiCol.Separator));
+        var y = row_min.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
+        ImGui.GetWindowDrawList().AddLine(new Vector2(row_min.X, y), new Vector2(row_min.X + row_width, y), ImGui.GetColorU32(ImGuiCol.Separator));
     }
 
     private static void DrawTagPill(Tag tag, Vector2 position)
@@ -352,11 +368,11 @@ public class TagComponent : ConfigViewComponent
         ImGui.SetCursorScreenPos(resume);
     }
 
-    private static void DrawPlayerCount(int tagId, Vector2 rowMin, float rowWidth, float rowHeight, float padding)
+    private static void DrawPlayerCount(int tag_id, Vector2 row_min, float row_width, float row_height, float padding)
     {
-        var text = TagEditPanel.PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tagId));
+        var text = TagEditPanel.PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tag_id));
         var size = ImGui.CalcTextSize(text);
-        var position = new Vector2(rowMin.X + rowWidth - padding - size.X, rowMin.Y + ((rowHeight - size.Y) / 2f));
+        var position = new Vector2(row_min.X + row_width - padding - size.X, row_min.Y + ((row_height - size.Y) / 2f));
         ImGui.GetWindowDrawList().AddText(position, ImGui.GetColorU32(ImGuiCol.TextDisabled), text);
     }
 

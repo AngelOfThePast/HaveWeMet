@@ -49,36 +49,53 @@ public static partial class DeepDungeonSets
 
     #region Methods
 
-    public static DeepDungeonSet? Of(uint territoryId) =>
-        ByTerritory.Value.TryGetValue(territoryId, out var set) ? set : null;
+    public static DeepDungeonSet? Of(uint territory_id)
+    {
+        return ByTerritory.Value.TryGetValue(territory_id, out var set) ? set : null;
+    }
 
-    public static bool IsSet(uint territoryId) => ByTerritory.Value.ContainsKey(territoryId);
+    public static bool IsSet(uint territory_id)
+    {
+        return ByTerritory.Value.ContainsKey(territory_id);
+    }
 
-    public static bool IsFinalSet(uint territoryId) =>
-        Of(territoryId) is { } set && set.LastFloor == ByTerritory.Value.Values.Where(other => other.DeepDungeonId == set.DeepDungeonId).Max(other => other.LastFloor);
+    public static bool IsFinalSet(uint territory_id)
+    {
+        return Of(territory_id) is { } set && set.LastFloor == ByTerritory.Value.Values.Where(other => other.DeepDungeonId == set.DeepDungeonId).Max(other => other.LastFloor);
+    }
 
-    public static uint DutyTerritory(uint territoryId) =>
-        Of(territoryId) is { } set
+    public static uint DutyTerritory(uint territory_id)
+    {
+        return Of(territory_id) is { } set
             ? ByTerritory.Value.Where(entry => entry.Value.DeepDungeonId == set.DeepDungeonId).MinBy(entry => entry.Value.Index).Key
-            : territoryId;
+            : territory_id;
+    }
 
-    public static string? RunName(uint territoryId) =>
-        Of(territoryId) is { } set ? Name(set.DeepDungeonId) : null;
+    public static string? RunName(uint territory_id)
+    {
+        return Of(territory_id) is { } set ? Name(set.DeepDungeonId) : null;
+    }
 
-    public static string Name(uint deepDungeonId) =>
-        Names.Value.TryGetValue(deepDungeonId, out var name) ? name : $"Deep Dungeon {deepDungeonId}";
+    public static string Name(uint deep_dungeon_id)
+    {
+        return Names.Value.TryGetValue(deep_dungeon_id, out var name) ? name : $"Deep Dungeon {deep_dungeon_id}";
+    }
 
-    public static string ShortName(uint deepDungeonId) =>
-        ShortNames.TryGetValue(deepDungeonId, out var shortName) ? shortName : Name(deepDungeonId);
+    public static string ShortName(uint deep_dungeon_id)
+    {
+        return ShortNames.TryGetValue(deep_dungeon_id, out var shortName) ? shortName : Name(deep_dungeon_id);
+    }
 
     [GeneratedRegex(@"\((?<word>\w+) (?<first>\d+)-(?<last>\d+)\)")]
     private static partial Regex FloorPattern();
 
-    private static Dictionary<uint, string> BuildNames() =>
-        Plugin.DataManager.GetExcelSheet<DeepDungeon>()
+    private static Dictionary<uint, string> BuildNames()
+    {
+        return Plugin.DataManager.GetExcelSheet<DeepDungeon>()
             .Select(row => (row.RowId, Name: row.Name.ExtractText()))
             .Where(row => row.Name.Length > 0)
             .ToDictionary(row => row.RowId, row => Capitalize(row.Name));
+    }
 
     private static Dictionary<uint, DeepDungeonSet> BuildSets()
     {
@@ -108,11 +125,11 @@ public static partial class DeepDungeonSets
         return new DeepDungeonSet(deepDungeonId, (firstFloor - 1) / FloorsPerSet, firstFloor, lastFloor, floors.Groups["word"].Value);
     }
 
-    private static uint? DeepDungeonIdOf(string dutyName)
+    private static uint? DeepDungeonIdOf(string duty_name)
     {
         foreach (var (id, name) in Names.Value)
         {
-            if (dutyName.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+            if (duty_name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
             {
                 return id;
             }
@@ -121,7 +138,10 @@ public static partial class DeepDungeonSets
         return null;
     }
 
-    private static string Capitalize(string text) => char.ToUpperInvariant(text[0]) + text[1..];
+    private static string Capitalize(string text)
+    {
+        return char.ToUpperInvariant(text[0]) + text[1..];
+    }
 
     #endregion
 }

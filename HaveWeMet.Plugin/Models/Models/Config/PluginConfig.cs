@@ -226,22 +226,22 @@ public class PluginConfig : IPluginConfig
 
     #region Methods
 
-    public void ClearCategoryIds(int categoryId)
+    public void ClearCategoryIds(int category_id)
     {
-        this.Overworld.DefaultCategoryIds.Remove(categoryId);
-        this.Content.DefaultCategoryIds.Remove(categoryId);
+        this.Overworld.DefaultCategoryIds.Remove(category_id);
+        this.Content.DefaultCategoryIds.Remove(category_id);
         foreach (var layer in this.AllDutyLayers())
         {
-            layer.DefaultCategoryIds?.Remove(categoryId);
-            layer.ClearedCategoryIds?.Remove(categoryId);
+            layer.DefaultCategoryIds?.Remove(category_id);
+            layer.ClearedCategoryIds?.Remove(category_id);
         }
     }
 
-    public void ClearTagIds(int tagId)
+    public void ClearTagIds(int tag_id)
     {
         foreach (var layer in this.AllDutyLayers())
         {
-            layer.ClearedTagIds?.Remove(tagId);
+            layer.ClearedTagIds?.Remove(tag_id);
         }
     }
 
@@ -260,8 +260,10 @@ public class PluginConfig : IPluginConfig
         this.FieldOpRaidSettings = [];
     }
 
-    private IEnumerable<DutySettingsLayer> AllDutyLayers() =>
-        this.DutyTypeSettings.Values.Concat(this.DutySettings.Values).Concat(this.FieldOpRaidSettings.Values).Prepend(this.DutyClearDefaults);
+    private IEnumerable<DutySettingsLayer> AllDutyLayers()
+    {
+        return this.DutyTypeSettings.Values.Concat(this.DutySettings.Values).Concat(this.FieldOpRaidSettings.Values).Prepend(this.DutyClearDefaults);
+    }
 
     #endregion
 }

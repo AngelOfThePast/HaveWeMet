@@ -17,7 +17,7 @@ public interface IHaveWeMetAPI
     /// <param name="name">full player name at point in time.</param>
     /// <param name="worldId">player home world id at point in time.</param>
     /// <returns>string in the form of (name worldId).</returns>
-    public string GetPlayerCurrentNameWorld(string name, uint worldId);
+    public string GetPlayerCurrentNameWorld(string name, uint world_id);
 
     /// <summary>
     /// Get notes for player.
@@ -25,7 +25,7 @@ public interface IHaveWeMetAPI
     /// <param name="name">player's full name.</param>
     /// <param name="worldId">player home world id.</param>
     /// <returns>notes.</returns>
-    public string GetPlayerNotes(string name, uint worldId);
+    public string GetPlayerNotes(string name, uint world_id);
 
     /// <summary>
     /// Retrieves all player names/world history records.

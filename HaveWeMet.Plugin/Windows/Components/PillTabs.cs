@@ -27,9 +27,12 @@ public class PillTabs(string id)
 
     #region Methods
 
-    public void Select(int index) => this.SelectedIndex = index;
+    public void Select(int index)
+    {
+        this.SelectedIndex = index;
+    }
 
-    public void Draw(IReadOnlyList<PillTab> tabs, bool showSingleTab = false)
+    public void Draw(IReadOnlyList<PillTab> tabs, bool show_single_tab = false)
     {
         if (tabs.Count == 0)
         {
@@ -37,7 +40,7 @@ public class PillTabs(string id)
         }
 
         this.SelectedIndex = Math.Clamp(this.SelectedIndex, 0, tabs.Count - 1);
-        if (tabs.Count > 1 || showSingleTab)
+        if (tabs.Count > 1 || show_single_tab)
         {
             this.DrawPills(tabs);
             ImGuiHelpers.ScaledDummy(SpacingBelow);
@@ -46,8 +49,10 @@ public class PillTabs(string id)
         tabs[this.SelectedIndex].Content();
     }
 
-    private static float MinWidth(IReadOnlyList<string> labels) =>
-        labels.Sum(label => ImGui.CalcTextSize(label).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
+    private static float MinWidth(IReadOnlyList<string> labels)
+    {
+        return labels.Sum(label => ImGui.CalcTextSize(label).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
+    }
 
     private void DrawPills(IReadOnlyList<PillTab> tabs)
     {

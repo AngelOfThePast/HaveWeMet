@@ -59,66 +59,72 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public List<PlayerEncounter>? GetAllByPlayerId(int playerId)
+    public List<PlayerEncounter>? GetAllByPlayerId(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.GetAllByPlayerId(): {playerId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.GetAllByPlayerId(): {player_id}");
         try
         {
             const string sql = "SELECT * FROM player_encounters WHERE player_id = @player_id ORDER BY created DESC";
-            var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { player_id = playerId }).ToList();
+            var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { player_id = player_id }).ToList();
             return playerEncounterDTOs.Select(dto => this.Mapper.Map<PlayerEncounter>(dto)).ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get all player encounters by player id {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get all player encounters by player id {player_id}.");
             return null;
         }
     }
 
-    public List<PlayerEncounter>? GetAllByEncounterId(int encounterId)
+    public List<PlayerEncounter>? GetAllByEncounterId(int encounter_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.GetAllByEncounterId(): {encounterId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.GetAllByEncounterId(): {encounter_id}");
         try
         {
             const string sql = "SELECT * FROM player_encounters WHERE encounter_id = @encounter_id ORDER BY created DESC";
-            var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { encounter_id = encounterId }).ToList();
+            var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { encounter_id = encounter_id }).ToList();
             return playerEncounterDTOs.Select(dto => this.Mapper.Map<PlayerEncounter>(dto)).ToList();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get all player encounters by encounter id {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get all player encounters by encounter id {encounter_id}.");
             return null;
         }
     }
 
-    public bool DeleteAllByPlayerId(int playerId)
+    public bool DeleteAllByPlayerId(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.DeleteAllByPlayerId(): {playerId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.DeleteAllByPlayerId(): {player_id}");
         try
         {
             const string sql = "DELETE FROM player_encounters WHERE player_id = @player_id";
-            this.Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = player_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete all player encounters by player id {playerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete all player encounters by player id {player_id}.");
             return false;
         }
     }
 
-    public Dictionary<int, int> GetHuntPlayerCounts() => this.GetOverworldEventPlayerCounts("hunt_train");
+    public Dictionary<int, int> GetHuntPlayerCounts()
+    {
+        return this.GetOverworldEventPlayerCounts("hunt_train");
+    }
 
-    public Dictionary<int, int> GetFatePlayerCounts() => this.GetOverworldEventPlayerCounts("fate_farm");
+    public Dictionary<int, int> GetFatePlayerCounts()
+    {
+        return this.GetOverworldEventPlayerCounts("fate_farm");
+    }
 
-    private Dictionary<int, int> GetOverworldEventPlayerCounts(string eventColumn)
+    private Dictionary<int, int> GetOverworldEventPlayerCounts(string event_column)
     {
         try
         {
             var sql = $@"SELECT pe.player_id AS player_id, COUNT(DISTINCT pe.encounter_id) AS encounter_count
                                  FROM player_encounters pe
                                  JOIN encounters e ON e.id = pe.encounter_id
-                                 WHERE e.{eventColumn} != 0
+                                 WHERE e.{event_column} != 0
                                  GROUP BY pe.player_id";
             return this.Connection.Query<PlayerTerritoryRow>(sql).ToDictionary(row => row.player_id, row => (int)row.encounter_count);
         }
@@ -173,21 +179,21 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public bool MoveToEncounter(int id, int encounterId)
+    public bool MoveToEncounter(int id, int encounter_id)
     {
         try
         {
-            this.Connection.Execute("UPDATE player_encounters SET encounter_id = @encounter_id WHERE id = @id", new { id, encounter_id = encounterId });
+            this.Connection.Execute("UPDATE player_encounters SET encounter_id = @encounter_id WHERE id = @id", new { id, encounter_id = encounter_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to move player encounter {id} to encounter {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to move player encounter {id} to encounter {encounter_id}.");
             return false;
         }
     }
 
-    public bool MergeInto(int fromId, int intoId)
+    public bool MergeInto(int from_id, int into_id)
     {
         const string sql = @"
             UPDATE player_encounters SET
@@ -203,22 +209,22 @@ public class PlayerEncounterRepository : BaseRepository
             DELETE FROM player_encounters WHERE id = @from_id;";
         try
         {
-            this.Connection.Execute(sql, new { from_id = fromId, into_id = intoId });
+            this.Connection.Execute(sql, new { from_id = from_id, into_id = into_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to merge player encounter {fromId} into {intoId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to merge player encounter {from_id} into {into_id}.");
             return false;
         }
     }
 
-    public bool UpdatePlayerEncounter(PlayerEncounter playerEncounter)
+    public bool UpdatePlayerEncounter(PlayerEncounter player_encounter)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerEncounter(): {playerEncounter.Id}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerEncounter(): {player_encounter.Id}");
         try
         {
-            var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(playerEncounter);
+            var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(player_encounter);
             SetUpdateTimestamp(playerEncounterDTO);
             const string sql = @"
             UPDATE player_encounters
@@ -235,7 +241,7 @@ public class PlayerEncounterRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to update player encounter with ID {playerEncounter.Id}.", playerEncounter);
+            Plugin.PluginLog.Error(ex, $"Failed to update player encounter with ID {player_encounter.Id}.", player_encounter);
             return false;
         }
     }
@@ -314,11 +320,14 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    private static int? MiscAt(IReadOnlyList<int?> misc, int index) => index < misc.Count ? misc[index] : null;
-
-    public List<(int PlayerId, List<uint> MarkerIds)> GetMarkersBefore(List<int> playerIds, uint territoryId, long before)
+    private static int? MiscAt(IReadOnlyList<int?> misc, int index)
     {
-        if (playerIds.Count == 0)
+        return index < misc.Count ? misc[index] : null;
+    }
+
+    public List<(int PlayerId, List<uint> MarkerIds)> GetMarkersBefore(List<int> player_ids, uint territory_id, long before)
+    {
+        if (player_ids.Count == 0)
         {
             return [];
         }
@@ -328,7 +337,7 @@ public class PlayerEncounterRepository : BaseRepository
             const string sql = @"SELECT player_encounters.player_id AS PlayerId, player_encounters.marker_ids AS MarkerIds
                                  FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
                                  WHERE player_encounters.player_id IN @player_ids AND encounters.territory_type_id = @territory_id AND encounters.created < @before AND player_encounters.marker_ids <> ''";
-            return this.Connection.Query<MarkerRow>(sql, new { player_ids = playerIds, territory_id = territoryId, before })
+            return this.Connection.Query<MarkerRow>(sql, new { player_ids = player_ids, territory_id = territory_id, before })
                 .Select(row => (row.PlayerId, IdListFormat.Parse(row.MarkerIds)))
                 .ToList();
         }
@@ -339,9 +348,9 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public List<(int EncounterId, int PlayerId)> GetPlayersInRuns(List<int> encounterIds)
+    public List<(int EncounterId, int PlayerId)> GetPlayersInRuns(List<int> encounter_ids)
     {
-        if (encounterIds.Count == 0)
+        if (encounter_ids.Count == 0)
         {
             return [];
         }
@@ -349,7 +358,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT DISTINCT encounter_id AS EncounterId, player_id AS PlayerId FROM player_encounters WHERE encounter_id IN @encounterIds";
-            return this.Connection.Query<RunPlayerRow>(sql, new { encounterIds })
+            return this.Connection.Query<RunPlayerRow>(sql, new { encounterIds = encounter_ids })
                 .Select(row => (row.EncounterId, row.PlayerId))
                 .ToList();
         }
@@ -392,9 +401,9 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public List<(int Id, int PlayerId, uint TerritoryId, bool IsHuntTrain, bool IsFateFarm, List<uint> MarkerIds)> GetRuns(List<int> playerIds)
+    public List<(int Id, int PlayerId, uint TerritoryId, bool IsHuntTrain, bool IsFateFarm, List<uint> MarkerIds)> GetRuns(List<int> player_ids)
     {
-        if (playerIds.Count == 0)
+        if (player_ids.Count == 0)
         {
             return [];
         }
@@ -404,7 +413,7 @@ public class PlayerEncounterRepository : BaseRepository
             const string sql = @"SELECT player_encounters.id AS Id, player_encounters.player_id AS PlayerId, encounters.territory_type_id AS TerritoryId, encounters.hunt_train AS HuntTrain, encounters.fate_farm AS FateFarm, player_encounters.marker_ids AS MarkerIds
                                  FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
                                  WHERE player_encounters.player_id IN @player_ids";
-            return this.Connection.Query<RunRow>(sql, new { player_ids = playerIds })
+            return this.Connection.Query<RunRow>(sql, new { player_ids = player_ids })
                 .Select(row => (row.Id, row.PlayerId, (uint)row.TerritoryId, row.HuntTrain != 0, row.FateFarm != 0, IdListFormat.Parse(row.MarkerIds)))
                 .ToList();
         }
@@ -415,13 +424,13 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public void SetMarkers(IReadOnlyDictionary<int, List<uint>> markerIdsById)
+    public void SetMarkers(IReadOnlyDictionary<int, List<uint>> marker_ids_by_id)
     {
         using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
-            this.Connection.Execute(sql, markerIdsById.Select(entry => new { id = entry.Key, marker_ids = IdListFormat.Join(entry.Value) }), transaction);
+            this.Connection.Execute(sql, marker_ids_by_id.Select(entry => new { id = entry.Key, marker_ids = IdListFormat.Join(entry.Value) }), transaction);
             transaction.Commit();
         }
         catch (Exception ex)
@@ -431,12 +440,12 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public bool SetMarkers(int id, IEnumerable<uint> markerIds)
+    public bool SetMarkers(int id, IEnumerable<uint> marker_ids)
     {
         try
         {
             const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
-            this.Connection.Execute(sql, new { id, marker_ids = IdListFormat.Join(markerIds) });
+            this.Connection.Execute(sql, new { id, marker_ids = IdListFormat.Join(marker_ids) });
             return true;
         }
         catch (Exception ex)
@@ -460,24 +469,24 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public bool AddJob(int id, uint jobId)
+    public bool AddJob(int id, uint job_id)
     {
         try
         {
-            this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id, job = (int)jobId });
+            this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id, job = (int)job_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to add job {jobId} to player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to add job {job_id} to player encounter {id}.");
             return false;
         }
     }
 
-    public int CreatePlayerEncounter(PlayerEncounter playerEncounter)
+    public int CreatePlayerEncounter(PlayerEncounter player_encounter)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounter(): {playerEncounter.Id}");
-        var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(playerEncounter);
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounter(): {player_encounter.Id}");
+        var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(player_encounter);
         SetCreateTimestamp(playerEncounterDTO);
         const string sql = @"
         INSERT INTO player_encounters
@@ -489,46 +498,46 @@ public class PlayerEncounterRepository : BaseRepository
         return newId;
     }
 
-    public PlayerEncounter? GetByPlayerIdAndEncId(int playerId, int encounterId)
+    public PlayerEncounter? GetByPlayerIdAndEncId(int player_id, int encounter_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.GetByPlayerIdAndEncId(): {playerId}, {encounterId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.GetByPlayerIdAndEncId(): {player_id}, {encounter_id}");
         try
         {
             const string sql = "SELECT * FROM player_encounters WHERE player_id = @player_id AND encounter_id = @encounter_id LIMIT 1";
             var playerEncounterDTO = this.Connection.QueryFirstOrDefault<PlayerEncounterDTO>(
                 sql,
-                new { player_id = playerId, encounter_id = encounterId });
+                new { player_id = player_id, encounter_id = encounter_id });
             return playerEncounterDTO == null ? null : this.Mapper.Map<PlayerEncounter>(playerEncounterDTO);
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get player encounter for player ID {playerId} and encounter ID {encounterId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get player encounter for player ID {player_id} and encounter ID {encounter_id}.");
             return null;
         }
     }
 
-    public int UpdatePlayerId(int originalPlayerId, int newPlayerId)
+    public int UpdatePlayerId(int original_player_id, int new_player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerId(): {originalPlayerId}, {newPlayerId}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerId(): {original_player_id}, {new_player_id}");
         try
         {
-            this.Connection.Execute("UPDATE interactions SET player_id = @newPlayerId WHERE player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
-            this.Connection.Execute("UPDATE interactions SET target_player_id = @newPlayerId WHERE target_player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
+            this.Connection.Execute("UPDATE interactions SET player_id = @newPlayerId WHERE player_id = @originalPlayerId", new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
+            this.Connection.Execute("UPDATE interactions SET target_player_id = @newPlayerId WHERE target_player_id = @originalPlayerId", new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
             const string updateSql = "UPDATE player_encounters SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
 
-            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId, originalPlayerId });
+            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
             return numberOfUpdatedRecords;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to update playerIds from {originalPlayerId} to {newPlayerId}.");
+            Plugin.PluginLog.Error(ex, $"Failed to update playerIds from {original_player_id} to {new_player_id}.");
             return 0;
         }
     }
 
-    public bool CreatePlayerEncounters(List<PlayerEncounter> playerEncounters)
+    public bool CreatePlayerEncounters(List<PlayerEncounter> player_encounters)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounters(): {playerEncounters}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounters(): {player_encounters}");
         using var transaction = this.Connection.BeginTransaction();
         try
         {
@@ -538,7 +547,7 @@ public class PlayerEncounterRepository : BaseRepository
             VALUES
             (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids)";
 
-            var playerEncounterDTOs = playerEncounters.Select(this.Mapper.Map<PlayerEncounterDTO>).ToList();
+            var playerEncounterDTOs = player_encounters.Select(this.Mapper.Map<PlayerEncounterDTO>).ToList();
 
             this.Connection.Execute(sql, playerEncounterDTOs, transaction);
             transaction.Commit();

@@ -51,12 +51,12 @@ public class PartyFinderWatcher
         return contentIds;
     }
 
-    private void OnListingWindowOpened(AddonEvent eventType, AddonArgs args)
+    private void OnListingWindowOpened(AddonEvent event_type, AddonArgs args)
     {
         this.IsViewingListing = true;
     }
 
-    private void OnListingWindowClosed(AddonEvent eventType, AddonArgs args)
+    private void OnListingWindowClosed(AddonEvent event_type, AddonArgs args)
     {
         this.IsViewingListing = false;
         this.ListingClosed?.Invoke();

@@ -44,14 +44,14 @@ public static class HuntBills
 
     #region Methods
 
-    public static (List<MapBill> Placed, List<HuntTrainMark> Unplaced) PlaceOnMap(IReadOnlyList<HuntTrainMark> marks, IReadOnlyList<Vector2> markers, IReadOnlyList<Vector2> aetherytes, IReadOnlyList<Vector2> path, Func<HuntTrainMark, Vector2?> spotOf)
+    public static (List<MapBill> Placed, List<HuntTrainMark> Unplaced) PlaceOnMap(IReadOnlyList<HuntTrainMark> marks, IReadOnlyList<Vector2> markers, IReadOnlyList<Vector2> aetherytes, IReadOnlyList<Vector2> path, Func<HuntTrainMark, Vector2?> spot_of)
     {
         var placed = new List<MapBill>();
         var unplaced = new List<HuntTrainMark>();
         var taken = new HashSet<int>();
         foreach (var mark in marks)
         {
-            if (spotOf(mark) is not { } spot)
+            if (spot_of(mark) is not { } spot)
             {
                 unplaced.Add(mark);
                 continue;
@@ -79,11 +79,11 @@ public static class HuntBills
         return (placed, unplaced);
     }
 
-    public static void DrawOnMap(IReadOnlyList<MapBill> bills, Vector2 mapMin, float mapSize)
+    public static void DrawOnMap(IReadOnlyList<MapBill> bills, Vector2 map_min, float map_size)
     {
         foreach (var bill in bills)
         {
-            DrawBill(PosterOf(bill.Mark.TerritoryId), bill.Mark, mapMin + (bill.Min * mapSize), bill.Size * mapSize);
+            DrawBill(PosterOf(bill.Mark.TerritoryId), bill.Mark, map_min + (bill.Min * map_size), bill.Size * map_size);
         }
     }
 
@@ -107,9 +107,11 @@ public static class HuntBills
         ];
     }
 
-    private static bool Covers(Vector2 min, Vector2 size, Vector2 marker) =>
-        marker.X >= min.X - MarkerClearance && marker.X <= min.X + size.X + MarkerClearance &&
+    private static bool Covers(Vector2 min, Vector2 size, Vector2 marker)
+    {
+        return marker.X >= min.X - MarkerClearance && marker.X <= min.X + size.X + MarkerClearance &&
         marker.Y >= min.Y - MarkerClearance && marker.Y <= min.Y + size.Y + MarkerClearance;
+    }
 
     public static void Draw(IReadOnlyList<HuntTrainMark> marks, float scale = 1f)
     {
@@ -164,11 +166,14 @@ public static class HuntBills
         return rows;
     }
 
-    private static float WidthOf(Poster poster, float height) => height * poster.Aspect;
-
-    private static Poster PosterOf(uint territoryId)
+    private static float WidthOf(Poster poster, float height)
     {
-        var expansion = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.ExVersion.RowId ?? 0;
+        return height * poster.Aspect;
+    }
+
+    private static Poster PosterOf(uint territory_id)
+    {
+        var expansion = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.ExVersion.RowId ?? 0;
         return Posters[Math.Min((int)expansion, Posters.Length - 1)];
     }
 
@@ -181,7 +186,7 @@ public static class HuntBills
         }
     }
 
-    private static void DrawBill(Poster poster, string name, HuntRank? rank, uint nameId, Vector2 min, Vector2 size)
+    private static void DrawBill(Poster poster, string name, HuntRank? rank, uint name_id, Vector2 min, Vector2 size)
     {
         var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
         if (texture.Size.X <= 0 || texture.Size.Y <= 0)
@@ -191,7 +196,7 @@ public static class HuntBills
 
         var drawList = ImGui.GetWindowDrawList();
         DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
-        if (!DrawPortrait(drawList, nameId, min, size, poster))
+        if (!DrawPortrait(drawList, name_id, min, size, poster))
         {
             DrawName(drawList, name, min, size, poster);
         }
@@ -203,7 +208,7 @@ public static class HuntBills
         DrawRegion(drawList, texture, poster.Seal, sealMin, sealSize, poster.SealTurn);
     }
 
-    private static void DrawRegion(ImDrawListPtr drawList, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap texture, Region region, Vector2 min, Vector2 size, Turn turn)
+    private static void DrawRegion(ImDrawListPtr draw_list, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap texture, Region region, Vector2 min, Vector2 size, Turn turn)
     {
         var uvMin = new Vector2(region.U, region.V) * HighResolutionScale / texture.Size;
         var uvMax = (new Vector2(region.U, region.V) + new Vector2(region.W, region.H)) * HighResolutionScale / texture.Size;
@@ -212,21 +217,21 @@ public static class HuntBills
         var bottomLeft = new Vector2(min.X, max.Y);
         if (turn == Turn.Clockwise)
         {
-            drawList.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMin.X, uvMax.Y), uvMin, new Vector2(uvMax.X, uvMin.Y), uvMax);
+            draw_list.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMin.X, uvMax.Y), uvMin, new Vector2(uvMax.X, uvMin.Y), uvMax);
         }
         else if (turn == Turn.CounterClockwise)
         {
-            drawList.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMax.X, uvMin.Y), uvMax, new Vector2(uvMin.X, uvMax.Y), uvMin);
+            draw_list.AddImageQuad(texture.Handle, min, topRight, max, bottomLeft, new Vector2(uvMax.X, uvMin.Y), uvMax, new Vector2(uvMin.X, uvMax.Y), uvMin);
         }
         else
         {
-            drawList.AddImage(texture.Handle, min, max, uvMin, uvMax);
+            draw_list.AddImage(texture.Handle, min, max, uvMin, uvMax);
         }
     }
 
-    private static bool DrawPortrait(ImDrawListPtr drawList, uint nameId, Vector2 min, Vector2 size, Poster poster)
+    private static bool DrawPortrait(ImDrawListPtr draw_list, uint name_id, Vector2 min, Vector2 size, Poster poster)
     {
-        if (HuntPortraits.Of(nameId) is not { } portrait)
+        if (HuntPortraits.Of(name_id) is not { } portrait)
         {
             return false;
         }
@@ -237,13 +242,13 @@ public static class HuntBills
         var scale = Math.Min(boxSize.X / portrait.Size.X, boxSize.Y / portrait.Size.Y);
         var portraitSize = portrait.Size * scale;
         var portraitMin = boxMin + ((boxSize - portraitSize) / 2f);
-        drawList.AddImage(portrait.Handle, portraitMin, portraitMin + portraitSize);
+        draw_list.AddImage(portrait.Handle, portraitMin, portraitMin + portraitSize);
         return true;
     }
 
-    private static void DrawRank(ImDrawListPtr drawList, HuntRank? shownRank, Vector2 min, Vector2 size, Poster poster)
+    private static void DrawRank(ImDrawListPtr draw_list, HuntRank? shown_rank, Vector2 min, Vector2 size, Poster poster)
     {
-        if (shownRank is not { } rank)
+        if (shown_rank is not { } rank)
         {
             return;
         }
@@ -254,10 +259,10 @@ public static class HuntBills
         var text = rank == HuntRank.Minion ? MinionRank : $"{rank}{RankSuffix}";
         var textSize = ImGui.CalcTextSize(text) * (fontSize / ImGui.GetFontSize());
         var position = new Vector2(min.X + ((size.X - textSize.X) / 2f), min.Y + (size.Y * poster.RankMiddle) - (textSize.Y / 2f));
-        drawList.AddText(font, fontSize, position, ImGui.GetColorU32(RankColor), text);
+        draw_list.AddText(font, fontSize, position, ImGui.GetColorU32(RankColor), text);
     }
 
-    private static void DrawName(ImDrawListPtr drawList, string name, Vector2 min, Vector2 size, Poster poster)
+    private static void DrawName(ImDrawListPtr draw_list, string name, Vector2 min, Vector2 size, Poster poster)
     {
         using var handle = Plugin.Fonts.Banner.Push();
         var font = ImGui.GetFont();
@@ -272,7 +277,7 @@ public static class HuntBills
         scale = Math.Min(scale, size.X * MaxNameWidthShare / nameWidth);
         var textSize = ImGui.CalcTextSize(name) * scale;
         var position = new Vector2(min.X + ((size.X - textSize.X) / 2f) + (size.X * poster.NameShift), min.Y + (size.Y * poster.NameMiddle) - (textSize.Y / 2f));
-        drawList.AddText(font, ImGui.GetFontSize() * scale, position, ImGui.GetColorU32(InkColor), name);
+        draw_list.AddText(font, ImGui.GetFontSize() * scale, position, ImGui.GetColorU32(InkColor), name);
     }
 
     #endregion

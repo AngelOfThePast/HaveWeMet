@@ -6,7 +6,7 @@ namespace HaveWeMet;
 
 public sealed record HuntMarkFought(HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, long Ended, HashSet<ulong> RiderIds);
 
-public sealed class HuntTrainRun(long started, long sessionStarted)
+public sealed class HuntTrainRun(long started, long session_started)
 {
     #region Fields
 
@@ -22,7 +22,7 @@ public sealed class HuntTrainRun(long started, long sessionStarted)
 
     public long Started { get; } = started;
 
-    public long SessionStarted { get; } = sessionStarted;
+    public long SessionStarted { get; } = session_started;
 
     public long LastMarkAt { get; private set; } = started;
 
@@ -70,21 +70,23 @@ public sealed class HuntTrainRun(long started, long sessionStarted)
         return run;
     }
 
-    public HuntRunState ToState() =>
-        new(this.Started, this.SessionStarted, this.LastMarkAt, this.WorldId, this.CityEnteredAt, this.PartyDisbanded, this.YourContentId, this.Marks, this.Riders, this.PartyContentIds, this.YourJobs, this.Teleports);
+    public HuntRunState ToState()
+    {
+        return new(this.Started, this.SessionStarted, this.LastMarkAt, this.WorldId, this.CityEnteredAt, this.PartyDisbanded, this.YourContentId, this.Marks, this.Riders, this.PartyContentIds, this.YourJobs, this.Teleports);
+    }
 
-    public bool WasInParty(ulong contentId) => this.PartyContentIds.Contains(contentId);
+    public bool WasInParty(ulong content_id) => this.PartyContentIds.Contains(content_id);
 
-    public void Note(HuntFrame frame, HashSet<ulong> partyIds, ulong yourContentId, long now)
+    public void Note(HuntFrame frame, HashSet<ulong> party_ids, ulong your_content_id, long now)
     {
         if (this.WorldId == 0)
         {
             this.WorldId = frame.WorldId;
         }
 
-        if (yourContentId != 0)
+        if (your_content_id != 0)
         {
-            this.YourContentId = yourContentId;
+            this.YourContentId = your_content_id;
         }
 
         if (frame.YourJobId != 0 && !this.YourJobs.Contains(frame.YourJobId))
@@ -98,12 +100,12 @@ public sealed class HuntTrainRun(long started, long sessionStarted)
         }
 
         this.CityEnteredAt = frame.IsCity ? this.CityEnteredAt ?? now : null;
-        this.NoteParty(partyIds);
+        this.NoteParty(party_ids);
     }
 
-    public void SeeRiders(List<PlayerData> objectPlayers, HashSet<ulong> riderIds)
+    public void SeeRiders(List<PlayerData> object_players, HashSet<ulong> rider_ids)
     {
-        foreach (var player in objectPlayers.Where(player => riderIds.Contains(player.ContentId)))
+        foreach (var player in object_players.Where(player => rider_ids.Contains(player.ContentId)))
         {
             this.Riders[player.ContentId] = player;
         }
@@ -115,13 +117,16 @@ public sealed class HuntTrainRun(long started, long sessionStarted)
         this.LastMarkAt = mark.Ended;
     }
 
-    private void NoteParty(HashSet<ulong> partyIds)
+    private void NoteParty(HashSet<ulong> party_ids)
     {
-        this.PartyContentIds.UnionWith(partyIds);
-        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) && !this.HasOthers(partyIds);
+        this.PartyContentIds.UnionWith(party_ids);
+        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) && !this.HasOthers(party_ids);
     }
 
-    private bool HasOthers(HashSet<ulong> contentIds) => contentIds.Any(contentId => contentId != this.YourContentId);
+    private bool HasOthers(HashSet<ulong> content_ids)
+    {
+        return content_ids.Any(contentId => contentId != this.YourContentId);
+    }
 
     #endregion
 }

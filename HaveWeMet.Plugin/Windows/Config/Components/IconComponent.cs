@@ -44,11 +44,11 @@ public class IconComponent : ConfigViewComponent
         this.DrawIconsTable();
     }
 
-    private static Dictionary<string, List<FontAwesomeIcon>> SetupCategorizedIcons(List<FontAwesomeIcon> iconsToCategorize, IEnumerable<string> categories)
+    private static Dictionary<string, List<FontAwesomeIcon>> SetupCategorizedIcons(List<FontAwesomeIcon> icons_to_categorize, IEnumerable<string> categories)
     {
         var iconsDict = categories.ToDictionary(category => category, _ => new List<FontAwesomeIcon>());
 
-        foreach (var icon in iconsToCategorize)
+        foreach (var icon in icons_to_categorize)
         {
             foreach (var category in icon.GetCategories())
             {

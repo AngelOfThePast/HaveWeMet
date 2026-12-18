@@ -3,9 +3,9 @@ namespace HaveWeMet;
 
 public interface IViewWithPanel
 {
-    void TogglePanel(PanelType panelType);
+    void TogglePanel(PanelType panel_type);
 
     void HidePanel();
 
-    void ShowPanel(PanelType panelType);
+    void ShowPanel(PanelType panel_type);
 }

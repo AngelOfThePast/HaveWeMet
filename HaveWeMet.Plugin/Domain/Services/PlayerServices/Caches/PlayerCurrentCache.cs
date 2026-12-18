@@ -33,16 +33,16 @@ public class PlayerCurrentCache: IBasicPlayerCache
         }
     }
 
-    public void Add(Player playerToAdd)
+    public void Add(Player player_to_add)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
-            if (this.CurrentPlayerIds.Contains(playerToAdd.Id) || playerToAdd.IsCurrent)
+            if (this.CurrentPlayerIds.Contains(player_to_add.Id) || player_to_add.IsCurrent)
             {
-                playerToAdd.IsCurrent = true;
-                this.CurrentDict.TryAdd(playerToAdd.Id, playerToAdd);
-                this.CurrentSortedSet.Add(playerToAdd);
+                player_to_add.IsCurrent = true;
+                this.CurrentDict.TryAdd(player_to_add.Id, player_to_add);
+                this.CurrentSortedSet.Add(player_to_add);
             }
         }
         finally
@@ -51,14 +51,14 @@ public class PlayerCurrentCache: IBasicPlayerCache
         }
     }
 
-    public void Remove(Player playerToRemove)
+    public void Remove(Player player_to_remove)
     {
         this.CacheLock.EnterWriteLock();
         try
         {
-            if (this.CurrentDict.Remove(playerToRemove.Id, out _))
+            if (this.CurrentDict.Remove(player_to_remove.Id, out _))
             {
-                this.CurrentSortedSet.RemovePlayer(playerToRemove);
+                this.CurrentSortedSet.RemovePlayer(player_to_remove);
             }
         }
         finally
@@ -80,12 +80,12 @@ public class PlayerCurrentCache: IBasicPlayerCache
         }
     }
 
-    public Player? Get(int playerId)
+    public Player? Get(int player_id)
     {
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.CurrentDict.GetValueOrDefault(playerId);
+            return this.CurrentDict.GetValueOrDefault(player_id);
         }
         finally
         {

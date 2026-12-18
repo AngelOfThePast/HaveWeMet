@@ -15,17 +15,20 @@ public sealed record PartyFinderFonts(IFontHandle Name, IFontHandle Text, IFontH
 
     #region Methods
 
-    public static PartyFinderFonts Create(IUiBuilder uiBuilder, float multiplier) => new(
-        GameFont(uiBuilder, GameFontFamilyAndSize.Jupiter23, multiplier),
-        GameFont(uiBuilder, GameFontFamilyAndSize.Axis18, multiplier),
-        GameFont(uiBuilder, GameFontFamilyAndSize.Axis14, multiplier * TagsSizeMultiplier),
-        GameFont(uiBuilder, GameFontFamilyAndSize.MiedingerMid14, multiplier));
+    public static PartyFinderFonts Create(IUiBuilder ui_builder, float multiplier)
+    {
+        return new(
+        GameFont(ui_builder, GameFontFamilyAndSize.Jupiter23, multiplier),
+        GameFont(ui_builder, GameFontFamilyAndSize.Axis18, multiplier),
+        GameFont(ui_builder, GameFontFamilyAndSize.Axis14, multiplier * TagsSizeMultiplier),
+        GameFont(ui_builder, GameFontFamilyAndSize.MiedingerMid14, multiplier));
+    }
 
-    private static IFontHandle GameFont(IUiBuilder uiBuilder, GameFontFamilyAndSize font, float multiplier)
+    private static IFontHandle GameFont(IUiBuilder ui_builder, GameFontFamilyAndSize font, float multiplier)
     {
         var style = new GameFontStyle(font);
         style.SizePt *= multiplier;
-        return uiBuilder.FontAtlas.NewGameFontHandle(style);
+        return ui_builder.FontAtlas.NewGameFontHandle(style);
     }
 
     public void Dispose()

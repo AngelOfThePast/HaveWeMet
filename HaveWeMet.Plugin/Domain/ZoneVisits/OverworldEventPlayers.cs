@@ -7,21 +7,28 @@ public static class OverworldEventPlayers
 {
     #region Methods
 
-    public static bool IsAdmitted(PlayerData player, bool wasInParty, ActivityEncounters admitted) => admitted switch
+    public static bool IsAdmitted(PlayerData player, bool was_in_party, ActivityEncounters admitted)
     {
-        ActivityEncounters.All => true,
-        ActivityEncounters.KnownPlayers => wasInParty || IsKnown(player),
-        ActivityEncounters.Party => wasInParty,
-        _ => false,
-    };
+        return admitted switch
+        {
+            ActivityEncounters.All => true,
+            ActivityEncounters.KnownPlayers => was_in_party || IsKnown(player),
+            ActivityEncounters.Party => was_in_party,
+            _ => false,
+        };
+    }
 
-    private static bool IsKnown(PlayerData player) =>
-        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
+    private static bool IsKnown(PlayerData player)
+    {
+        return ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
+    }
 
-    public static Player SeeOrCreate(PlayerData seen, LocationData location, long ended) =>
-        ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld) is { } known
+    public static Player SeeOrCreate(PlayerData seen, LocationData location, long ended)
+    {
+        return ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld) is { } known
             ? SeeAgain(known, seen, location, ended)
             : Create(seen.Name, seen.HomeWorld, seen.ContentId, location, ended, seen);
+    }
 
     public static Player SeeAgain(Player player, PlayerData? seen, LocationData location, long ended)
     {
@@ -41,14 +48,14 @@ public static class OverworldEventPlayers
         return player;
     }
 
-    public static Player Create(string name, uint worldId, ulong contentId, LocationData location, long ended, PlayerData? seen)
+    public static Player Create(string name, uint world_id, ulong content_id, LocationData location, long ended, PlayerData? seen)
     {
         var player = new Player
         {
-            Key = PlayerKeyBuilder.Build(name, worldId),
-            ContentId = contentId,
+            Key = PlayerKeyBuilder.Build(name, world_id),
+            ContentId = content_id,
             Name = name,
-            WorldId = worldId,
+            WorldId = world_id,
             Customize = seen?.Customize,
             FreeCompany = PlayerFCHelper.CheckFreeCompany(seen?.CompanyTag ?? string.Empty, false),
             LastTerritoryType = location.TerritoryId,
@@ -62,17 +69,17 @@ public static class OverworldEventPlayers
         return player;
     }
 
-    public static void AddToGroups(Player player, List<int> groupIds, GroupSource source)
+    public static void AddToGroups(Player player, List<int> group_ids, GroupSource source)
     {
-        if (groupIds.Count > 0)
+        if (group_ids.Count > 0)
         {
-            PlayerCategoryService.AssignCategoriesToPlayer(player.Id, groupIds.ToList(), source);
+            PlayerCategoryService.AssignCategoriesToPlayer(player.Id, group_ids.ToList(), source);
         }
     }
 
-    public static void ReplaceVisitMeetings(List<uint> territoryIds, List<int> playerIds, long started, long ended)
+    public static void ReplaceVisitMeetings(List<uint> territory_ids, List<int> player_ids, long started, long ended)
     {
-        var meetings = RepositoryContext.HuntTrainRepository.GetVisitMeetingsDuring(territoryIds, playerIds, started, ended);
+        var meetings = RepositoryContext.HuntTrainRepository.GetVisitMeetingsDuring(territory_ids, player_ids, started, ended);
         if (meetings.Count == 0)
         {
             return;

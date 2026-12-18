@@ -13,11 +13,11 @@ public class PanelComponent : ViewComponent
 
     #region Constructors
 
-    public PanelComponent(PlayerComponent playerComponent, AddPlayerComponent addPlayerComponent, SettingsComponent settingsComponent)
+    public PanelComponent(PlayerComponent player_component, AddPlayerComponent add_player_component, SettingsComponent settings_component)
     {
-        this.SettingsComponent = settingsComponent;
-        this.PlayerComponent = playerComponent;
-        this.AddPlayerComponent = addPlayerComponent;
+        this.SettingsComponent = settings_component;
+        this.PlayerComponent = player_component;
+        this.AddPlayerComponent = add_player_component;
     }
 
     #endregion

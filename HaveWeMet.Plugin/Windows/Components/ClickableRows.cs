@@ -21,14 +21,14 @@ public class ClickableRows
 
     #region Methods
 
-    public bool Draw(int rowKey, Vector2 rowMin, float rowWidth, bool isBlocked, bool isSelected = false)
+    public bool Draw(int row_key, Vector2 row_min, float row_width, bool is_blocked, bool is_selected = false)
     {
-        var rowMax = new Vector2(rowMin.X + rowWidth, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
-        var isHovered = !isBlocked && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax);
-        var amount = this.Animate(rowKey, isHovered || isSelected);
+        var rowMax = new Vector2(row_min.X + row_width, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
+        var isHovered = !is_blocked && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(row_min, rowMax);
+        var amount = this.Animate(row_key, isHovered || is_selected);
         if (amount > 0f)
         {
-            DrawHighlight(rowMin, rowMax, amount);
+            DrawHighlight(row_min, rowMax, amount);
         }
 
         if (!isHovered)
@@ -40,21 +40,21 @@ public class ClickableRows
         return ImGui.IsMouseClicked(ImGuiMouseButton.Left) || ImGui.IsMouseClicked(ImGuiMouseButton.Right);
     }
 
-    private float Animate(int rowKey, bool isHovered)
+    private float Animate(int row_key, bool is_hovered)
     {
-        var current = this.HoverAmounts.GetValueOrDefault(rowKey);
-        var target = isHovered ? 1f : 0f;
+        var current = this.HoverAmounts.GetValueOrDefault(row_key);
+        var target = is_hovered ? 1f : 0f;
         var step = ImGui.GetIO().DeltaTime * HoverSpeed;
         current = current < target ? Math.Min(target, current + step) : Math.Max(target, current - step);
-        this.HoverAmounts[rowKey] = current;
+        this.HoverAmounts[row_key] = current;
         return current;
     }
 
-    private static void DrawHighlight(Vector2 rowMin, Vector2 rowMax, float amount)
+    private static void DrawHighlight(Vector2 row_min, Vector2 row_max, float amount)
     {
         var grow = GrowPixels * ImGuiHelpers.GlobalScale * amount;
-        var min = rowMin - new Vector2(grow, grow);
-        var max = rowMax + new Vector2(grow, grow);
+        var min = row_min - new Vector2(grow, grow);
+        var max = row_max + new Vector2(grow, grow);
         var accent = Plugin.Glass.Look.Accent;
         var rounding = Rounding * ImGuiHelpers.GlobalScale;
         var drawList = ImGui.GetWindowDrawList();

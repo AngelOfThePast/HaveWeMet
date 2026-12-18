@@ -14,25 +14,31 @@ public static class PinnedRuns
 
     #region Methods
 
-    public static int? Of(int playerId) => Load().TryGetValue(playerId, out var encounterId) ? encounterId : null;
-
-    public static bool IsPinned(int playerId, int encounterId) => Of(playerId) == encounterId;
-
-    public static void Toggle(int playerId, int encounterId)
+    public static int? Of(int player_id)
     {
-        int? pinned = IsPinned(playerId, encounterId) ? null : encounterId;
-        if (!RepositoryContext.EncounterRepository.SetPinnedRun(playerId, pinned))
+        return Load().TryGetValue(player_id, out var encounterId) ? encounterId : null;
+    }
+
+    public static bool IsPinned(int player_id, int encounter_id)
+    {
+        return Of(player_id) == encounter_id;
+    }
+
+    public static void Toggle(int player_id, int encounter_id)
+    {
+        int? pinned = IsPinned(player_id, encounter_id) ? null : encounter_id;
+        if (!RepositoryContext.EncounterRepository.SetPinnedRun(player_id, pinned))
         {
             return;
         }
 
         if (pinned is { } id)
         {
-            Load()[playerId] = id;
+            Load()[player_id] = id;
         }
         else
         {
-            Load().Remove(playerId);
+            Load().Remove(player_id);
         }
     }
 

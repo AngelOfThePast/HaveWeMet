@@ -71,11 +71,15 @@ public static unsafe class EmoteWatcher
         return new EmoteFrame(seen, betweenOthers, untargeted);
     }
 
-    private static bool IsUntargeted(IPlayerCharacter character, NewEmote emote) =>
-        (emote.TargetId is 0 or NoTarget || emote.TargetId == character.GameObjectId) && EmoteMessages.HasUntargetedMessage(emote.EmoteId);
+    private static bool IsUntargeted(IPlayerCharacter character, NewEmote emote)
+    {
+        return (emote.TargetId is 0 or NoTarget || emote.TargetId == character.GameObjectId) && EmoteMessages.HasUntargetedMessage(emote.EmoteId);
+    }
 
-    private static PlayerData? PlayerWith(ulong gameObjectId, List<PlayerData> players) =>
-        players.FirstOrDefault(player => player.GameObjectId == gameObjectId);
+    private static PlayerData? PlayerWith(ulong game_object_id, List<PlayerData> players)
+    {
+        return players.FirstOrDefault(player => player.GameObjectId == game_object_id);
+    }
 
     private static NewEmote? StartedEmote(IPlayerCharacter character)
     {

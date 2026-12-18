@@ -25,7 +25,7 @@ public static class HoverGrow
 
     #region Methods
 
-    public static Scope Begin(string id, float widthPixels)
+    public static Scope Begin(string id, float width_pixels)
     {
         if (IsOpen)
         {
@@ -43,20 +43,28 @@ public static class HoverGrow
         var spec = new TiltSpec
         {
             MaxDegrees = NoTurnDegrees,
-            Lift = LiftFor(widthPixels),
+            Lift = LiftFor(width_pixels),
             Sheen = 0f,
         };
         Gw.BeginTilt(id, ref spec);
         return new Scope(key, true);
     }
 
-    public static Scope BeginForItemWidth(string id) => Begin(id, ImGui.CalcItemWidth());
+    public static Scope BeginForItemWidth(string id)
+    {
+        return Begin(id, ImGui.CalcItemWidth());
+    }
 
-    public static Scope BeginForLogicalWidth(string id, float logicalWidth) => Begin(id, logicalWidth * ImGuiHelpers.GlobalScale);
+    public static Scope BeginForLogicalWidth(string id, float logical_width)
+    {
+        return Begin(id, logical_width * ImGuiHelpers.GlobalScale);
+    }
 
-    private static bool IsActive(uint key) =>
-        Activities.TryGetValue(key, out var activity) &&
+    private static bool IsActive(uint key)
+    {
+        return Activities.TryGetValue(key, out var activity) &&
         (ImGui.IsMouseHoveringRect(activity.Min, activity.Max) || ImGui.GetTime() - activity.LastHovered < SettleSeconds);
+    }
 
     private static void Record(uint key)
     {
@@ -71,9 +79,9 @@ public static class HoverGrow
         Activities[key] = new Activity(min, max, lastHovered);
     }
 
-    private static float LiftFor(float widthPixels)
+    private static float LiftFor(float width_pixels)
     {
-        var width = Math.Max(widthPixels, 1f);
+        var width = Math.Max(width_pixels, 1f);
         return Math.Clamp(1f + (GrowPixels * ImGuiHelpers.GlobalScale / width), MinLift, MaxLift);
     }
 
@@ -83,7 +91,7 @@ public static class HoverGrow
 
     private readonly record struct Activity(Vector2 Min, Vector2 Max, double LastHovered);
 
-    public readonly struct Scope(uint key, bool isTilting) : IDisposable
+    public readonly struct Scope(uint key, bool is_tilting) : IDisposable
     {
         #region Methods
 
@@ -94,7 +102,7 @@ public static class HoverGrow
                 return;
             }
 
-            if (isTilting)
+            if (is_tilting)
             {
                 Gw.EndTilt();
             }

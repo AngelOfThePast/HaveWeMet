@@ -10,13 +10,13 @@ public static class ConfigMapper
 {
     #region Methods
 
-    public static PluginConfig ToModel(ConfigEntryDTO[] configEntryDTOs)
+    public static PluginConfig ToModel(ConfigEntryDTO[] config_entry_dt_os)
     {
         Plugin.PluginLog.Verbose("Entering ConfigMapper.ToModel()");
         var config = new PluginConfig();
         foreach (var property in typeof(PluginConfig).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            var configEntryDTO = configEntryDTOs.FirstOrDefault(dto => dto.key == property.Name);
+            var configEntryDTO = config_entry_dt_os.FirstOrDefault(dto => dto.key == property.Name);
             if (configEntryDTO == null)
             {
                 continue;
@@ -38,7 +38,7 @@ public static class ConfigMapper
         return config;
     }
 
-    public static IEnumerable<ConfigEntryDTO> ToDTOs(PluginConfig pluginConfig)
+    public static IEnumerable<ConfigEntryDTO> ToDTOs(PluginConfig plugin_config)
     {
         Plugin.PluginLog.Verbose("Entering ConfigMapper.ToDTOs()");
 
@@ -52,7 +52,7 @@ public static class ConfigMapper
             }
 
             var key = property.Name;
-            var propertyValue = property.GetValue(pluginConfig);
+            var propertyValue = property.GetValue(plugin_config);
 
             string value;
             if (property.PropertyType.IsPrimitive || property.PropertyType == typeof(string))

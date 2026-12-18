@@ -50,7 +50,10 @@ public static class MarkerCounts
         return new MarkerItem(marker, text, pillWidth, pillWidth + countWidth);
     }
 
-    private static float RowWidth(List<MarkerItem> row) => row.Sum(item => item.Width) + (Scaled(ItemGap) * (row.Count - 1));
+    private static float RowWidth(List<MarkerItem> row)
+    {
+        return row.Sum(item => item.Width) + (Scaled(ItemGap) * (row.Count - 1));
+    }
 
     private static void DrawRow(List<MarkerItem> row, float x, float y)
     {
@@ -64,7 +67,10 @@ public static class MarkerCounts
         }
     }
 
-    private static float Scaled(float value) => value * ImGuiHelpers.GlobalScale;
+    private static float Scaled(float value)
+    {
+        return value * ImGuiHelpers.GlobalScale;
+    }
 
     #endregion
 

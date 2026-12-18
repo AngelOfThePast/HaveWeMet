@@ -24,14 +24,25 @@ public static class PvpSettings
 
     #region Methods
 
-    public static PvpTrackingSettings Defaults() =>
-        new(Config.Tracking, Config.ShowKda, Config.ShowMatchResult, Config.ShowMatchStatistics, Config.ShowMedals, Config.DefaultGroupIds, GroupSource.PvpDefault);
+    public static PvpTrackingSettings Defaults()
+    {
+        return new(Config.Tracking, Config.ShowKda, Config.ShowMatchResult, Config.ShowMatchStatistics, Config.ShowMedals, Config.DefaultGroupIds, GroupSource.PvpDefault);
+    }
 
-    public static PvpTrackingSettings For(PvpMode? mode) => mode is { } pvpMode ? ForMode(pvpMode) : Defaults();
+    public static PvpTrackingSettings For(PvpMode? mode)
+    {
+        return mode is { } pvpMode ? ForMode(pvpMode) : Defaults();
+    }
 
-    public static PvpTrackingSettings ForTerritory(uint territoryId) => For(PvpModes.Of(territoryId));
+    public static PvpTrackingSettings ForTerritory(uint territory_id)
+    {
+        return For(PvpModes.Of(territory_id));
+    }
 
-    public static PvpSettingsLayer? ModeLayer(PvpMode mode) => Config.ModeSettings.GetValueOrDefault(mode);
+    public static PvpSettingsLayer? ModeLayer(PvpMode mode)
+    {
+        return Config.ModeSettings.GetValueOrDefault(mode);
+    }
 
     public static PvpSettingsLayer EditModeLayer(PvpMode mode)
     {

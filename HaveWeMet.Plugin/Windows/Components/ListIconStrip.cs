@@ -17,34 +17,36 @@ public static class ListIconStrip
 
     #region Methods
 
-    public static bool Draw(IReadOnlyList<ListIcon> icons, Vector4 symbolColor, float rowHeight, float iconSize)
+    public static bool Draw(IReadOnlyList<ListIcon> icons, Vector4 symbol_color, float row_height, float icon_size)
     {
         if (icons.Count == 0)
         {
             return false;
         }
 
-        var step = iconSize + (IconGap * ImGuiHelpers.GlobalScale);
+        var step = icon_size + (IconGap * ImGuiHelpers.GlobalScale);
         var min = ImGui.GetCursorScreenPos();
-        var top = min.Y + ((rowHeight - iconSize) / 2f);
-        var color = ImGui.GetColorU32(symbolColor);
+        var top = min.Y + ((row_height - icon_size) / 2f);
+        var color = ImGui.GetColorU32(symbol_color);
         for (var index = 0; index < icons.Count; index++)
         {
             var iconMin = new Vector2(min.X + (index * step), top);
-            TagIcon.Draw(icons[index].Icon.Type, icons[index].Icon.Id, iconMin, iconSize, color);
-            ShowReasonOnHover(icons[index].Reason, iconMin, iconSize);
+            TagIcon.Draw(icons[index].Icon.Type, icons[index].Icon.Id, iconMin, icon_size, color);
+            ShowReasonOnHover(icons[index].Reason, iconMin, icon_size);
         }
 
-        ImGui.Dummy(new Vector2(Width(icons.Count, iconSize), rowHeight));
+        ImGui.Dummy(new Vector2(Width(icons.Count, icon_size), row_height));
         return true;
     }
 
-    public static float Width(int iconCount, float iconSize) =>
-        iconCount == 0 ? 0f : (iconCount * (iconSize + (IconGap * ImGuiHelpers.GlobalScale))) - (IconGap * ImGuiHelpers.GlobalScale);
-
-    private static void ShowReasonOnHover(string? reason, Vector2 iconMin, float iconSize)
+    public static float Width(int icon_count, float icon_size)
     {
-        if (reason != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(iconSize, iconSize)))
+        return icon_count == 0 ? 0f : (icon_count * (icon_size + (IconGap * ImGuiHelpers.GlobalScale))) - (IconGap * ImGuiHelpers.GlobalScale);
+    }
+
+    private static void ShowReasonOnHover(string? reason, Vector2 icon_min, float icon_size)
+    {
+        if (reason != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
         {
             ImGui.SetTooltip(reason);
         }

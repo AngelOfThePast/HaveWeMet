@@ -20,46 +20,46 @@ public class DefaultGroupsRow(string id = "")
 
     #region Methods
 
-    public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions, List<int> defaultGroupIds, GroupSource source, string help, Action save, Func<IDisposable?>? beforeField = null)
+    public void Draw(IReadOnlyList<Helper.CheckOption> group_options, List<int> default_group_ids, GroupSource source, string help, Action save, Func<IDisposable?>? before_field = null)
     {
-        var previousGroupIds = defaultGroupIds.ToList();
+        var previousGroupIds = default_group_ids.ToList();
         bool changed;
-        using (ImRaii.Disabled(groupOptions.Count == 0))
+        using (ImRaii.Disabled(group_options.Count == 0))
         {
-            changed = Helper.CheckCombo(Label, groupOptions, defaultGroupIds, help, beforeField: beforeField);
+            changed = Helper.CheckCombo(Label, group_options, default_group_ids, help, before_field: before_field);
         }
 
         if (changed)
         {
             save();
-            foreach (var uncheckedGroupId in previousGroupIds.Except(defaultGroupIds))
+            foreach (var uncheckedGroupId in previousGroupIds.Except(default_group_ids))
             {
-                this.AskToRemoveAddedPlayers(uncheckedGroupId, source, defaultGroupIds, save);
+                this.AskToRemoveAddedPlayers(uncheckedGroupId, source, default_group_ids, save);
             }
         }
 
         this.RemoveAddedPlayersPrompt.Draw();
     }
 
-    private void AskToRemoveAddedPlayers(int groupId, GroupSource source, List<int> defaultGroupIds, Action save)
+    private void AskToRemoveAddedPlayers(int group_id, GroupSource source, List<int> default_group_ids, Action save)
     {
-        if (PlayerCategoryService.CountPlayersAddedBy(groupId, source) == 0)
+        if (PlayerCategoryService.CountPlayersAddedBy(group_id, source) == 0)
         {
             return;
         }
 
         this.RemoveAddedPlayersPrompt.Ask(
             RemoveAddedPlayersQuestion,
-            new PromptChoice(RemoveAllLabel, () => PlayerCategoryService.RemoveSourceFromAllPlayers(groupId, source)),
-            new PromptChoice(KeepGroupingLabel, () => PlayerCategoryService.ConvertSourceToManual(groupId, source)),
-            new PromptChoice(CancelLabel, () => RecheckGroup(groupId, defaultGroupIds, save)));
+            new PromptChoice(RemoveAllLabel, () => PlayerCategoryService.RemoveSourceFromAllPlayers(group_id, source)),
+            new PromptChoice(KeepGroupingLabel, () => PlayerCategoryService.ConvertSourceToManual(group_id, source)),
+            new PromptChoice(CancelLabel, () => RecheckGroup(group_id, default_group_ids, save)));
     }
 
-    private static void RecheckGroup(int groupId, List<int> defaultGroupIds, Action save)
+    private static void RecheckGroup(int group_id, List<int> default_group_ids, Action save)
     {
-        if (!defaultGroupIds.Contains(groupId))
+        if (!default_group_ids.Contains(group_id))
         {
-            defaultGroupIds.Add(groupId);
+            default_group_ids.Add(group_id);
         }
 
         save();

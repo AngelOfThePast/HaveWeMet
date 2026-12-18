@@ -29,9 +29,9 @@ public class GlassUi : IDisposable
 
     #region Constructors
 
-    public GlassUi(IDalamudPluginInterface pluginInterface, IPluginLog log)
+    public GlassUi(IDalamudPluginInterface plugin_interface, IPluginLog log)
     {
-        this.Host = new GlassworkHost(pluginInterface, log);
+        this.Host = new GlassworkHost(plugin_interface, log);
     }
 
     #endregion

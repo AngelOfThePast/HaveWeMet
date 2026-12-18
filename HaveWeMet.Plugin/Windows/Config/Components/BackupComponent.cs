@@ -66,9 +66,15 @@ public class BackupComponent : ConfigViewComponent
         }
     }
 
-    private static void DrawBackupErrorMessage() => Helper.TextColored(ImGuiColors.DalamudRed, Language.BackupErrorMessage);
+    private static void DrawBackupErrorMessage()
+    {
+        Helper.TextColored(ImGuiColors.DalamudRed, Language.BackupErrorMessage);
+    }
 
-    private static void DrawNoBackupMessage() => Helper.TextColored(ImGuiColors.DalamudYellow, Language.NoBackupsMessage);
+    private static void DrawNoBackupMessage()
+    {
+        Helper.TextColored(ImGuiColors.DalamudYellow, Language.NoBackupsMessage);
+    }
 
     private static void DrawBackupControls()
     {
@@ -86,7 +92,10 @@ public class BackupComponent : ConfigViewComponent
         }
     }
 
-    private void FetchBackups() => this.Backups = BackupService.GetBackups();
+    private void FetchBackups()
+    {
+        this.Backups = BackupService.GetBackups();
+    }
 
     private void DrawErrorOrBackupList()
     {

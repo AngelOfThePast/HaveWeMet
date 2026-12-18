@@ -9,8 +9,10 @@ public static class HuntTrainPlaces
 {
     #region Methods
 
-    public static string Zone(HuntTrainMark mark) =>
-        Sheets.Locations.TryGetValue(mark.TerritoryId, out var location) ? location.GetName() : string.Empty;
+    public static string Zone(HuntTrainMark mark)
+    {
+        return Sheets.Locations.TryGetValue(mark.TerritoryId, out var location) ? location.GetName() : string.Empty;
+    }
 
     public static string Coordinates(HuntTrainMark mark)
     {

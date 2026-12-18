@@ -18,7 +18,10 @@ public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
 
     #region Methods
 
-    public override string ToString() => $"{this.Kills} / {this.Deaths} / {this.Assists}";
+    public override string ToString()
+    {
+        return $"{this.Kills} / {this.Deaths} / {this.Assists}";
+    }
 
     public static string? AverageText(IReadOnlyCollection<PvpScore> scores)
     {
@@ -31,10 +34,15 @@ public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
         return $"{Average(total.Kills, scores.Count)} / {Average(total.Deaths, scores.Count)} / {Average(total.Assists, scores.Count)}";
     }
 
-    private static string Average(int total, int count) => ((double)total / count).ToString(AverageFormat, CultureInfo.CurrentCulture);
+    private static string Average(int total, int count)
+    {
+        return ((double)total / count).ToString(AverageFormat, CultureInfo.CurrentCulture);
+    }
 
-    public static PvpScore operator +(PvpScore left, PvpScore right) =>
-        new(left.Kills + right.Kills, left.Deaths + right.Deaths, left.Assists + right.Assists);
+    public static PvpScore operator +(PvpScore left, PvpScore right)
+    {
+        return new(left.Kills + right.Kills, left.Deaths + right.Deaths, left.Assists + right.Assists);
+    }
 
     #endregion
 }

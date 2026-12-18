@@ -16,8 +16,9 @@ public static class PlayerCharacterExtension
     /// </summary>
     /// <param name="character">IPlayerCharacter.</param>
     /// <returns>PlayerData.</returns>
-    public static PlayerData ToPlayerData(this IPlayerCharacter character) =>
-        new ()
+    public static PlayerData ToPlayerData(this IPlayerCharacter character)
+    {
+        return new()
         {
             GameObjectId = character.GameObjectId,
             EntityId = character.EntityId,
@@ -33,6 +34,7 @@ public static class PlayerCharacterExtension
             Position = character.Position,
             StatusIds = character.GetStatusIds(),
         };
+    }
 
     /// <summary>
     /// Get active status ids. Characters in cutscenes can have no status list at all.
@@ -50,8 +52,10 @@ public static class PlayerCharacterExtension
     /// </summary>
     /// <param name="character">IPlayerCharacter.</param>
     /// <returns>content id.</returns>
-    public static unsafe ulong GetContentId(this IPlayerCharacter character) =>
-        ((Character*)character.Address)->ContentId;
+    public static unsafe ulong GetContentId(this IPlayerCharacter character)
+    {
+        return ((Character*)character.Address)->ContentId;
+    }
 
     #endregion
 }

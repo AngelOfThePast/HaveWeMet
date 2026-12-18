@@ -63,9 +63,15 @@ public static class RegionEmblems
 
     #region Methods
 
-    public static RegionEmblem? Of(uint regionId) => ByRegion.TryGetValue(regionId, out var emblem) ? emblem : null;
+    public static RegionEmblem? Of(uint region_id)
+    {
+        return ByRegion.TryGetValue(region_id, out var emblem) ? emblem : null;
+    }
 
-    public static RegionEmblem? OfArea(uint territoryId) => ByArea.TryGetValue(territoryId, out var emblem) ? emblem : null;
+    public static RegionEmblem? OfArea(uint territory_id)
+    {
+        return ByArea.TryGetValue(territory_id, out var emblem) ? emblem : null;
+    }
 
     #endregion
 }

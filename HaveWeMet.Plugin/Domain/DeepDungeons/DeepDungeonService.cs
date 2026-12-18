@@ -76,9 +76,15 @@ public class DeepDungeonService
         }
     }
 
-    public void LeaveSet() => this.FailSet("Left");
+    public void LeaveSet()
+    {
+        this.FailSet("Left");
+    }
 
-    public void RecordWipe() => this.FailSet("Wiped in");
+    public void RecordWipe()
+    {
+        this.FailSet("Wiped in");
+    }
 
     public void CompleteSet()
     {
@@ -114,22 +120,22 @@ public class DeepDungeonService
         }
     }
 
-    public void ReconcileSaves(ulong contentId, uint deepDungeonId, List<SaveSlot> slots)
+    public void ReconcileSaves(ulong content_id, uint deep_dungeon_id, List<SaveSlot> slots)
     {
         lock (this.Gate)
         {
-            foreach (var save in Saves.GetActiveSaves(contentId, deepDungeonId).Where(save => !slots.Any(slot => IsShownIn(save, slot))))
+            foreach (var save in Saves.GetActiveSaves(content_id, deep_dungeon_id).Where(save => !slots.Any(slot => IsShownIn(save, slot))))
             {
                 Abandon(save);
             }
         }
     }
 
-    public void AbandonSlot(ulong contentId, uint deepDungeonId, SaveSlot slot)
+    public void AbandonSlot(ulong content_id, uint deep_dungeon_id, SaveSlot slot)
     {
         lock (this.Gate)
         {
-            foreach (var save in Saves.GetActiveSaves(contentId, deepDungeonId).Where(save => IsShownIn(save, slot)))
+            foreach (var save in Saves.GetActiveSaves(content_id, deep_dungeon_id).Where(save => IsShownIn(save, slot)))
             {
                 Abandon(save);
             }
@@ -164,9 +170,9 @@ public class DeepDungeonService
         }
     }
 
-    private void Reset(int encounterId)
+    private void Reset(int encounter_id)
     {
-        this.EncounterId = encounterId;
+        this.EncounterId = encounter_id;
         this.EnteredAt = Now();
         this.HasLooked = false;
         this.HasMarkedOngoing = false;
@@ -178,10 +184,15 @@ public class DeepDungeonService
         this.LastFrame = null;
     }
 
-    private bool IsNextSet(DeepDungeonFrame frame) => this.LastFrame is { } last && frame.Set.Index != last.Set.Index;
+    private bool IsNextSet(DeepDungeonFrame frame)
+    {
+        return this.LastFrame is { } last && frame.Set.Index != last.Set.Index;
+    }
 
-    private bool IsReadyToLook(DeepDungeonFrame frame) =>
-        frame.IsPartyLoaded || Now() - this.EnteredAt >= PartyWaitMilliseconds;
+    private bool IsReadyToLook(DeepDungeonFrame frame)
+    {
+        return frame.IsPartyLoaded || Now() - this.EnteredAt >= PartyWaitMilliseconds;
+    }
 
     private void LookForSave(DeepDungeonFrame frame)
     {
@@ -237,8 +248,10 @@ public class DeepDungeonService
         EncounterService.UpdateEncounter(run);
     }
 
-    private Encounter? RunEncounter() =>
-        ServiceContext.EncounterService.CurrentEncounter is { } current && current.Id == this.EncounterId ? current : EncounterService.GetEncounter(this.EncounterId);
+    private Encounter? RunEncounter()
+    {
+        return ServiceContext.EncounterService.CurrentEncounter is { } current && current.Id == this.EncounterId ? current : EncounterService.GetEncounter(this.EncounterId);
+    }
 
     private void JoinRun(DeepDungeonSave save)
     {
@@ -253,8 +266,10 @@ public class DeepDungeonService
         ServiceContext.FieldOpService.MoveOpenEvent(this.EncounterId);
     }
 
-    private static bool IsShownIn(DeepDungeonSave save, SaveSlot slot) =>
-        save.LastSet == slot.LastSet && DeepDungeonReader.PartyJobs(save.Party).SetEquals(slot.JobIds);
+    private static bool IsShownIn(DeepDungeonSave save, SaveSlot slot)
+    {
+        return save.LastSet == slot.LastSet && DeepDungeonReader.PartyJobs(save.Party).SetEquals(slot.JobIds);
+    }
 
     private static void Abandon(DeepDungeonSave save)
     {
@@ -297,11 +312,20 @@ public class DeepDungeonService
         }
     }
 
-    private static string DescribeSet(DeepDungeonSet set) => $"{DeepDungeonSets.Name(set.DeepDungeonId)} ({set.FloorRange})";
+    private static string DescribeSet(DeepDungeonSet set)
+    {
+        return $"{DeepDungeonSets.Name(set.DeepDungeonId)} ({set.FloorRange})";
+    }
 
-    private static void Log(string message) => Plugin.PluginLog.Information($"[Deep Dungeon] {message}");
+    private static void Log(string message)
+    {
+        Plugin.PluginLog.Information($"[Deep Dungeon] {message}");
+    }
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now()
+    {
+        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    }
 
     #endregion
 }

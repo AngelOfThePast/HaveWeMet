@@ -12,7 +12,10 @@ public class ContextMenuComponent : ConfigViewComponent
 
     #region Methods
 
-    public override void Draw() => this.DrawControls();
+    public override void Draw()
+    {
+        this.DrawControls();
+    }
 
     private void DrawControls()
     {

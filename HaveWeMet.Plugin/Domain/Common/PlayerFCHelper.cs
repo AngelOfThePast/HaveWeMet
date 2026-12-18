@@ -6,16 +6,20 @@ public static class PlayerFCHelper
 {
     #region Methods
 
-    public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, bool inContent) =>
-        DetermineFCState(tag, inContent);
-
-    public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, KeyValuePair<FreeCompanyState, string> previousState, bool inContent) =>
-        inContent ? previousState : DetermineFCState(tag, inContent);
-
-    private static KeyValuePair<FreeCompanyState, string> DetermineFCState(string tag, bool inContent)
+    public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, bool in_content)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerFCHelper.DetermineFCState(): {tag}, {inContent}");
-        if (inContent)
+        return DetermineFCState(tag, in_content);
+    }
+
+    public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, KeyValuePair<FreeCompanyState, string> previous_state, bool in_content)
+    {
+        return in_content ? previous_state : DetermineFCState(tag, in_content);
+    }
+
+    private static KeyValuePair<FreeCompanyState, string> DetermineFCState(string tag, bool in_content)
+    {
+        Plugin.PluginLog.Verbose($"Entering PlayerFCHelper.DetermineFCState(): {tag}, {in_content}");
+        if (in_content)
         {
             return new KeyValuePair<FreeCompanyState, string>(FreeCompanyState.Unknown, tag);
         }

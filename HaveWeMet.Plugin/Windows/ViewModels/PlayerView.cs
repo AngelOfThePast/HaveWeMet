@@ -80,9 +80,9 @@ public class PlayerView
         this.UnassignedCategories.RemoveAll(unassigned => unassigned.Id == category.Id);
     }
 
-    public void UnmarkGroupPlayerAdded(int categoryId)
+    public void UnmarkGroupPlayerAdded(int category_id)
     {
-        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == categoryId);
+        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == category_id);
         if (pillIndex < 0)
         {
             return;
@@ -96,7 +96,7 @@ public class PlayerView
         }
 
         this.GroupPills.RemoveAt(pillIndex);
-        this.AssignedCategories.RemoveAll(assigned => assigned.Id == categoryId);
+        this.AssignedCategories.RemoveAll(assigned => assigned.Id == category_id);
         this.UnassignedCategories.Add(pill.Category);
     }
 

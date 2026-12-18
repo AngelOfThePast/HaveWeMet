@@ -19,9 +19,9 @@ public sealed unsafe class PartyFinderButton : IDisposable
     private const float HeightAboveJoinPartyButton = 244f;
     private const int FirstComponentNodeType = 1000;
     private const float AllianceLabelHeight = 14f;
-    private readonly AddonController<AtkUnitBase> listingWindow;
-    private TextButtonNode? button;
-    private float placedRowsShift = -1f;
+    private readonly AddonController<AtkUnitBase> ListingWindow;
+    private TextButtonNode? Button;
+    private float PlacedRowsShift = -1f;
 
     #endregion
 
@@ -29,7 +29,7 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     public PartyFinderButton()
     {
-        this.listingWindow = new AddonController<AtkUnitBase>
+        this.ListingWindow = new AddonController<AtkUnitBase>
         {
             AddonName = ListingWindowName,
             OnUpdate = this.ShowOrAttach,
@@ -41,51 +41,51 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     #region Methods
 
-    public Task EnableAsync() => this.listingWindow.EnableAsync();
+    public Task EnableAsync() => this.ListingWindow.EnableAsync();
 
     private void ShowOrAttach(AtkUnitBase* window)
     {
-        if (this.button == null)
+        if (this.Button == null)
         {
             this.AttachButton(window);
         }
 
-        if (this.button == null)
+        if (this.Button == null)
         {
             return;
         }
 
-        this.button.IsVisible = ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton;
+        this.Button.IsVisible = ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton;
         this.PlaceButton(window);
     }
 
     private void PlaceButton(AtkUnitBase* window)
     {
         var joinParty = (AtkResNode*)FindJoinPartyButton(window);
-        if (joinParty == null || this.button == null)
+        if (joinParty == null || this.Button == null)
         {
             return;
         }
 
         var rowsShift = PartyRowsShift(window, joinParty);
-        this.button.Position = new Vector2(joinParty->X, joinParty->Y - HeightAboveJoinPartyButton - rowsShift);
-        if (rowsShift == this.placedRowsShift)
+        this.Button.Position = new Vector2(joinParty->X, joinParty->Y - HeightAboveJoinPartyButton - rowsShift);
+        if (rowsShift == this.PlacedRowsShift)
         {
             return;
         }
 
-        this.placedRowsShift = rowsShift;
+        this.PlacedRowsShift = rowsShift;
         Plugin.PluginLog.Information($"[PartyFinder] Placed the Have we met? button {rowsShift} higher for the listing's extra party rows.");
     }
 
-    private static float PartyRowsShift(AtkUnitBase* window, AtkResNode* bottomButton)
+    private static float PartyRowsShift(AtkUnitBase* window, AtkResNode* bottom_button)
     {
         var top = float.MaxValue;
         var bottom = float.MinValue;
         for (var i = 0; i < window->UldManager.NodeListCount; i++)
         {
             var node = window->UldManager.NodeList[i];
-            if (!IsPartyRowButton(node, bottomButton))
+            if (!IsPartyRowButton(node, bottom_button))
             {
                 continue;
             }
@@ -97,8 +97,10 @@ public sealed unsafe class PartyFinderButton : IDisposable
         return top >= bottom ? 0f : ((bottom - top) / window->Scale) + AllianceLabelHeight;
     }
 
-    private static bool IsPartyRowButton(AtkResNode* node, AtkResNode* bottomButton) =>
-        node != null && node->NodeId != ButtonNodeId && IsVisibleButton(node) && node->Width == bottomButton->Width && node->Height == bottomButton->Height && node->ScreenY < bottomButton->ScreenY - 1f;
+    private static bool IsPartyRowButton(AtkResNode* node, AtkResNode* bottom_button)
+    {
+        return node != null && node->NodeId != ButtonNodeId && IsVisibleButton(node) && node->Width == bottom_button->Width && node->Height == bottom_button->Height && node->ScreenY < bottom_button->ScreenY - 1f;
+    }
 
     private void AttachButton(AtkUnitBase* window)
     {
@@ -109,22 +111,22 @@ public sealed unsafe class PartyFinderButton : IDisposable
         }
 
         var joinPartyNode = (AtkResNode*)joinParty;
-        this.button = new TextButtonNode
+        this.Button = new TextButtonNode
         {
             NodeId = ButtonNodeId,
             String = ButtonLabel,
             TextTooltip = ButtonTooltip,
             Size = new Vector2(joinPartyNode->Width, joinPartyNode->Height),
         };
-        this.button.OnClick = GuiController.ShowPartyFinderPlayers;
-        this.button.AttachNode(joinParty, NodePosition.AfterTarget);
+        this.Button.OnClick = GuiController.ShowPartyFinderPlayers;
+        this.Button.AttachNode(joinParty, NodePosition.AfterTarget);
     }
 
     private void DetachButton()
     {
-        this.button?.Dispose();
-        this.button = null;
-        this.placedRowsShift = -1f;
+        this.Button?.Dispose();
+        this.Button = null;
+        this.PlacedRowsShift = -1f;
     }
 
     private static AtkComponentNode* FindJoinPartyButton(AtkUnitBase* window)
@@ -142,16 +144,20 @@ public sealed unsafe class PartyFinderButton : IDisposable
         return (AtkComponentNode*)joinParty;
     }
 
-    private static bool IsVisibleButton(AtkResNode* node) =>
-        node != null && node->IsVisible() && (int)node->Type >= FirstComponentNodeType &&
+    private static bool IsVisibleButton(AtkResNode* node)
+    {
+        return node != null && node->IsVisible() && (int)node->Type >= FirstComponentNodeType &&
         ((AtkComponentNode*)node)->GetAsAtkComponentButton() != null;
+    }
 
-    private static bool IsFurtherDownLeft(AtkResNode* node, AtkResNode* current) =>
-        node->ScreenY > current->ScreenY || (node->ScreenY == current->ScreenY && node->ScreenX < current->ScreenX);
+    private static bool IsFurtherDownLeft(AtkResNode* node, AtkResNode* current)
+    {
+        return node->ScreenY > current->ScreenY || (node->ScreenY == current->ScreenY && node->ScreenX < current->ScreenX);
+    }
 
     public void Dispose()
     {
-        this.listingWindow.Dispose();
+        this.ListingWindow.Dispose();
         this.DetachButton();
     }
 

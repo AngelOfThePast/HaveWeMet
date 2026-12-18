@@ -31,10 +31,15 @@ public static class OverworldAdmission
         return OverworldProximity.Near(admitted, visit);
     }
 
-    private static bool IsInCircle(PlayerData player, SocialCircle? circle) => circle?.Includes(player) == true;
+    private static bool IsInCircle(PlayerData player, SocialCircle? circle)
+    {
+        return circle?.Includes(player) == true;
+    }
 
-    private static bool IsKnown(PlayerData player) =>
-        ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
+    private static bool IsKnown(PlayerData player)
+    {
+        return ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
+    }
 
     #endregion
 }

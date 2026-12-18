@@ -16,8 +16,10 @@ public static class RowTable
 
     #region Methods
 
-    public static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text) =>
-        new(heading, item => DefaultTagLabel.TextWidth(text(item)), item => DefaultTagLabel.Text(text(item)));
+    public static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text)
+    {
+        return new(heading, item => DefaultTagLabel.TextWidth(text(item)), item => DefaultTagLabel.Text(text(item)));
+    }
 
     public static RowLayout<T> LayOut<T>(List<RowColumn<T>> columns, List<T> items)
     {
@@ -34,9 +36,9 @@ public static class RowTable
         return new RowLayout<T>(placed, x);
     }
 
-    public static void MoveTo(float left, float x, bool startsLine)
+    public static void MoveTo(float left, float x, bool starts_line)
     {
-        if (!startsLine)
+        if (!starts_line)
         {
             ImGui.SameLine();
         }
@@ -69,8 +71,10 @@ public static class RowTable
         }
     }
 
-    private static float AlignmentShift<T>(RowColumn<T> column, float columnWidth, float contentWidth) =>
-        column.HoldsPills ? 0f : (columnWidth - contentWidth) / 2f;
+    private static float AlignmentShift<T>(RowColumn<T> column, float column_width, float content_width)
+    {
+        return column.HoldsPills ? 0f : (column_width - content_width) / 2f;
+    }
 
     #endregion
 

@@ -22,7 +22,7 @@ public abstract class CacheService<T> : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    protected void ExecuteReloadCache(Action customAction)
+    protected void ExecuteReloadCache(Action custom_action)
     {
         if (this.IsResettingCache)
         {
@@ -30,7 +30,7 @@ public abstract class CacheService<T> : IDisposable
             return;
         }
 
-        customAction.Invoke();
+        custom_action.Invoke();
         this.IsResettingCache = false;
     }
 

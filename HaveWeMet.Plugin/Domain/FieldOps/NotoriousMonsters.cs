@@ -31,19 +31,27 @@ public static class NotoriousMonsters
 
     #region Methods
 
-    public static uint[]? NameIds(uint fateId) => NameIdsByFate.GetValueOrDefault(fateId);
+    public static uint[]? NameIds(uint fate_id) => NameIdsByFate.GetValueOrDefault(fate_id);
 
-    public static string? Name(uint fateId) =>
-        NameIdsByFate.TryGetValue(fateId, out var nameIds) ? string.Join(NameSeparator, nameIds.Select(MonsterName)) : FateName(fateId);
+    public static string? Name(uint fate_id)
+    {
+        return NameIdsByFate.TryGetValue(fate_id, out var nameIds) ? string.Join(NameSeparator, nameIds.Select(MonsterName)) : FateName(fate_id);
+    }
 
-    public static string? FateName(uint fateId) =>
-        Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fateId)?.Name.ExtractText().Trim();
+    public static string? FateName(uint fate_id)
+    {
+        return Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fate_id)?.Name.ExtractText().Trim();
+    }
 
-    public static string FateDescription(uint fateId) =>
-        Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fateId)?.Description.ExtractText().Trim() ?? string.Empty;
+    public static string FateDescription(uint fate_id)
+    {
+        return Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fate_id)?.Description.ExtractText().Trim() ?? string.Empty;
+    }
 
-    private static string MonsterName(uint nameId) =>
-        DefaultTagCatalog.CapitalizeFirst(Plugin.DataManager.GetExcelSheet<BNpcName>().GetRow(nameId).Singular.ExtractText());
+    private static string MonsterName(uint name_id)
+    {
+        return DefaultTagCatalog.CapitalizeFirst(Plugin.DataManager.GetExcelSheet<BNpcName>().GetRow(name_id).Singular.ExtractText());
+    }
 
     #endregion
 }

@@ -17,21 +17,39 @@ public static class FateLabel
 
     #region Methods
 
-    public static void Pill(uint fateId) => TagPill.DrawStatic(TagFor(fateId));
-
-    public static float Width(uint fateId) => TagPill.Width(TagFor(fateId));
-
-    public static void AllPill() => Pill(AllFates);
-
-    public static float AllWidth() => Width(AllFates);
-
-    public static void AllHeading() => DefaultTagLabel.TagHeading(TagFor(AllFates));
-
-    public static string Name(uint fateId) => NotoriousMonsters.FateName(fateId) is { Length: > 0 } name ? name : DutyCategories.Name(DutyCategory.Fate);
-
-    private static Tag TagFor(uint fateId)
+    public static void Pill(uint fate_id)
     {
-        if (Tags.TryGetValue(fateId, out var tag))
+        TagPill.DrawStatic(TagFor(fate_id));
+    }
+
+    public static float Width(uint fate_id)
+    {
+        return TagPill.Width(TagFor(fate_id));
+    }
+
+    public static void AllPill()
+    {
+        Pill(AllFates);
+    }
+
+    public static float AllWidth()
+    {
+        return Width(AllFates);
+    }
+
+    public static void AllHeading()
+    {
+        DefaultTagLabel.TagHeading(TagFor(AllFates));
+    }
+
+    public static string Name(uint fate_id)
+    {
+        return NotoriousMonsters.FateName(fate_id) is { Length: > 0 } name ? name : DutyCategories.Name(DutyCategory.Fate);
+    }
+
+    private static Tag TagFor(uint fate_id)
+    {
+        if (Tags.TryGetValue(fate_id, out var tag))
         {
             return tag;
         }
@@ -39,13 +57,13 @@ public static class FateLabel
         tag = new Tag
         {
             Type = TagType.Marker,
-            Name = fateId == AllFates ? AllName : Name(fateId),
-            Description = fateId == AllFates ? AllDescription : NotoriousMonsters.FateDescription(fateId),
+            Name = fate_id == AllFates ? AllName : Name(fate_id),
+            Description = fate_id == AllFates ? AllDescription : NotoriousMonsters.FateDescription(fate_id),
             IconType = TagIconType.Game,
             IconId = DutyCategories.FateIconId,
             Color = Sheets.FindClosestUiColor(FateColor).Id,
         };
-        Tags[fateId] = tag;
+        Tags[fate_id] = tag;
         return tag;
     }
 

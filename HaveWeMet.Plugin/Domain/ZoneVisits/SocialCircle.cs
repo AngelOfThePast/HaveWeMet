@@ -8,11 +8,15 @@ public sealed record SocialCircle(HashSet<ulong> FriendIds, string FreeCompanyTa
 {
     #region Methods
 
-    public bool Includes(PlayerData player) =>
-        this.FriendIds.Contains(player.ContentId) || this.IsFreeCompanyMate(player);
+    public bool Includes(PlayerData player)
+    {
+        return this.FriendIds.Contains(player.ContentId) || this.IsFreeCompanyMate(player);
+    }
 
-    private bool IsFreeCompanyMate(PlayerData player) =>
-        this.FreeCompanyTag.Length > 0 && player.CompanyTag == this.FreeCompanyTag && player.HomeWorld == this.HomeWorldId;
+    private bool IsFreeCompanyMate(PlayerData player)
+    {
+        return this.FreeCompanyTag.Length > 0 && player.CompanyTag == this.FreeCompanyTag && player.HomeWorld == this.HomeWorldId;
+    }
 
     public static unsafe SocialCircle Read(IPlayerCharacter? you)
     {

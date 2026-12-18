@@ -19,32 +19,34 @@ public readonly struct InheritChoice : IDisposable
 
     #region Constructors
 
-    private InheritChoice(string inheritedLabel, float labelX)
+    private InheritChoice(string inherited_label, float label_x)
     {
-        this.InheritedLabel = inheritedLabel;
-        this.LabelX = labelX;
+        this.InheritedLabel = inherited_label;
+        this.LabelX = label_x;
     }
 
     #endregion
 
     #region Methods
 
-    public static string SourceLabel(string? sourceName) =>
-        sourceName == null ? DefaultLabel : $"{DefaultLabel} ({sourceName})";
-
-    public static InheritChoice Begin(string key, bool isInheriting, string sourceLabel, out bool resetClicked)
+    public static string SourceLabel(string? source_name)
     {
-        resetClicked = false;
-        if (isInheriting)
+        return source_name == null ? DefaultLabel : $"{DefaultLabel} ({source_name})";
+    }
+
+    public static InheritChoice Begin(string key, bool is_inheriting, string source_label, out bool reset_clicked)
+    {
+        reset_clicked = false;
+        if (is_inheriting)
         {
             var labelX = ImGui.GetCursorScreenPos().X;
-            ImGui.Dummy(new Vector2(ImGui.CalcTextSize(sourceLabel).X, 0f));
+            ImGui.Dummy(new Vector2(ImGui.CalcTextSize(source_label).X, 0f));
             ImGui.SameLine();
-            return new InheritChoice(sourceLabel, labelX);
+            return new InheritChoice(source_label, labelX);
         }
 
-        resetClicked = GlassControls.Button($"{UseDefaultLabel}###{key}_UseDefault");
-        Gw.TooltipFor(ImGui.IsItemHovered(), string.Format(UseDefaultTooltip, sourceLabel));
+        reset_clicked = GlassControls.Button($"{UseDefaultLabel}###{key}_UseDefault");
+        Gw.TooltipFor(ImGui.IsItemHovered(), string.Format(UseDefaultTooltip, source_label));
         ImGui.SameLine();
         return default;
     }

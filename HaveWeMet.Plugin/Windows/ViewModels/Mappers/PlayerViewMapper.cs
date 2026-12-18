@@ -82,24 +82,24 @@ public static class PlayerViewMapper
         return TimesSeen.HasMet(player) ? NoLocationNote : NotMetYetNote;
     }
 
-    public static string GetLastLocation(uint lastTerritoryType)
+    public static string GetLastLocation(uint last_territory_type)
     {
-        var locationName = lastTerritoryType != 0 ? Sheets.Locations[lastTerritoryType].GetName() : null;
+        var locationName = last_territory_type != 0 ? Sheets.Locations[last_territory_type].GetName() : null;
         return string.IsNullOrEmpty(locationName) ? Na : locationName;
     }
 
-    private static string GetHomeWorld(uint worldId)
+    private static string GetHomeWorld(uint world_id)
     {
-        var worldName = Sheets.GetWorldNameById(worldId);
+        var worldName = Sheets.GetWorldNameById(world_id);
         return !string.IsNullOrEmpty(worldName) ? worldName : Na;
     }
 
-    private static string GetFreeCompany(KeyValuePair<FreeCompanyState, string> freeCompany)
+    private static string GetFreeCompany(KeyValuePair<FreeCompanyState, string> free_company)
     {
-        switch (freeCompany.Key)
+        switch (free_company.Key)
         {
             case FreeCompanyState.InFC:
-                return freeCompany.Value;
+                return free_company.Value;
             case FreeCompanyState.NotInFC:
                 return Language.None;
             case FreeCompanyState.Unknown:
@@ -108,11 +108,11 @@ public static class PlayerViewMapper
         }
     }
 
-    private static string GetAppearance(byte[]? customizeArr)
+    private static string GetAppearance(byte[]? customize_arr)
     {
-        if (customizeArr is { Length: > 0 })
+        if (customize_arr is { Length: > 0 })
         {
-            var customize = CharaCustomizeData.MapCustomizeData(customizeArr);
+            var customize = CharaCustomizeData.MapCustomizeData(customize_arr);
             return customize.Gender switch
             {
                 0 => $"{Sheets.Races[customize.Race].MasculineName} {MaleSymbol}",
@@ -124,7 +124,7 @@ public static class PlayerViewMapper
         return Na;
     }
 
-    private static void AddTags(IReadOnlyCollection<Tag> assignedTags, PlayerView playerView)
+    private static void AddTags(IReadOnlyCollection<Tag> assigned_tags, PlayerView player_view)
     {
         var tags = ServiceContext.TagService.GetAllTags();
         if (tags.Count == 0)
@@ -134,18 +134,18 @@ public static class PlayerViewMapper
 
         foreach (var tag in tags)
         {
-            if (assignedTags.Any(t => t.Id == tag.Id))
+            if (assigned_tags.Any(t => t.Id == tag.Id))
             {
-                playerView.AssignedTags.Add(tag);
+                player_view.AssignedTags.Add(tag);
             }
             else
             {
-                playerView.UnassignedTags.Add(tag);
+                player_view.UnassignedTags.Add(tag);
             }
         }
     }
 
-    private static void AddCategories(Player player, PlayerView playerView)
+    private static void AddCategories(Player player, PlayerView player_view)
     {
         var playerAddedIds = player.GroupLinks
             .Where(link => link.Source == GroupSource.Manual)
@@ -159,57 +159,65 @@ public static class PlayerViewMapper
             {
                 if (!cat.IsDynamicCategory())
                 {
-                    playerView.UnassignedCategories.Add(cat);
+                    player_view.UnassignedCategories.Add(cat);
                 }
 
                 continue;
             }
 
-            playerView.AssignedCategories.Add(cat);
+            player_view.AssignedCategories.Add(cat);
             var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(player, cat.Id), !cat.IsDynamicCategory());
-            playerView.GroupPills.Add(pill);
+            player_view.GroupPills.Add(pill);
         }
     }
 
-    private static string DescribeInheritedSources(Player player, int categoryId)
+    private static string DescribeInheritedSources(Player player, int category_id)
     {
         var sourceNames = player.GroupLinks
-            .Where(link => link.CategoryId == categoryId && link.Source != GroupSource.Manual)
+            .Where(link => link.CategoryId == category_id && link.Source != GroupSource.Manual)
             .Select(link => DescribeSource(link.Source))
             .ToList();
         return sourceNames.Count == 0 ? string.Empty : $"{InheritedFromPrefix}{string.Join(", ", sourceNames)}";
     }
 
-    private static string DescribeSource(GroupSource source) => source.Type switch
+    private static string DescribeSource(GroupSource source)
     {
-        GroupSourceType.LocationDefault => $"{LocationName((LocationType)source.SourceId)} default",
-        GroupSourceType.DutyTypeDefault => $"{DutyCategories.Name((DutyCategory)source.SourceId)} default",
-        GroupSourceType.DutyDefault => $"{DutyName((uint)source.SourceId)} default",
-        GroupSourceType.FieldOpRaidDefault => $"{FieldOpRaids.Name((uint)source.SourceId)} default",
-        GroupSourceType.ClearedDuty => $"Completed {DutyName((uint)source.SourceId)}",
-        GroupSourceType.FieldOpsDefault => FieldOpsDefaultName,
-        GroupSourceType.PvpDefault => PvpDefaultName,
-        GroupSourceType.HuntDefault => HuntDefaultName,
-        GroupSourceType.FateDefault => FateDefaultName,
-        GroupSourceType.PvpModeDefault => $"{PvpModes.Name((PvpMode)source.SourceId)} default",
-        GroupSourceType.SocialListDefault => $"{SocialListName(source.SourceId)} default",
-        GroupSourceType.SocialListSync => $"{SocialListName(source.SourceId)} sync",
-        _ => string.Empty,
-    };
+        return source.Type switch
+        {
+            GroupSourceType.LocationDefault => $"{LocationName((LocationType)source.SourceId)} default",
+            GroupSourceType.DutyTypeDefault => $"{DutyCategories.Name((DutyCategory)source.SourceId)} default",
+            GroupSourceType.DutyDefault => $"{DutyName((uint)source.SourceId)} default",
+            GroupSourceType.FieldOpRaidDefault => $"{FieldOpRaids.Name((uint)source.SourceId)} default",
+            GroupSourceType.ClearedDuty => $"Completed {DutyName((uint)source.SourceId)}",
+            GroupSourceType.FieldOpsDefault => FieldOpsDefaultName,
+            GroupSourceType.PvpDefault => PvpDefaultName,
+            GroupSourceType.HuntDefault => HuntDefaultName,
+            GroupSourceType.FateDefault => FateDefaultName,
+            GroupSourceType.PvpModeDefault => $"{PvpModes.Name((PvpMode)source.SourceId)} default",
+            GroupSourceType.SocialListDefault => $"{SocialListName(source.SourceId)} default",
+            GroupSourceType.SocialListSync => $"{SocialListName(source.SourceId)} sync",
+            _ => string.Empty,
+        };
+    }
 
-    private static string LocationName(LocationType locationType) => locationType switch
+    private static string LocationName(LocationType location_type)
     {
-        LocationType.Overworld => Language.Overworld,
-        LocationType.Content => DutiesLabel,
-        _ => locationType.ToString(),
-    };
+        return location_type switch
+        {
+            LocationType.Overworld => Language.Overworld,
+            LocationType.Content => DutiesLabel,
+            _ => location_type.ToString(),
+        };
+    }
 
-    public static string DutyName(uint territoryId) =>
-        DeepDungeonSets.RunName(territoryId) ?? (Sheets.Locations.TryGetValue(territoryId, out var location) ? location.GetName() : territoryId.ToString());
-
-    private static string SocialListName(int socialListId)
+    public static string DutyName(uint territory_id)
     {
-        var socialList = RepositoryContext.SocialListRepository.GetSocialList(socialListId);
+        return DeepDungeonSets.RunName(territory_id) ?? (Sheets.Locations.TryGetValue(territory_id, out var location) ? location.GetName() : territory_id.ToString());
+    }
+
+    private static string SocialListName(int social_list_id)
+    {
+        var socialList = RepositoryContext.SocialListRepository.GetSocialList(social_list_id);
         if (socialList == null)
         {
             return UnknownSocialListName;
@@ -220,10 +228,10 @@ public static class PlayerViewMapper
         return hasNumberedLists ? $"{typeName} {socialList.ListNumber}" : typeName;
     }
 
-    private static void AddEncounters(int playerId, PlayerView playerView)
+    private static void AddEncounters(int player_id, PlayerView player_view)
     {
-        playerView.Encounters = [];
-        var pEncs = PlayerEncounterService.GetPlayerEncountersByPlayer(playerId);
+        player_view.Encounters = [];
+        var pEncs = PlayerEncounterService.GetPlayerEncountersByPlayer(player_id);
         if (pEncs == null)
         {
             return;
@@ -244,7 +252,7 @@ public static class PlayerViewMapper
 
             var locationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId);
 
-            playerView.Encounters.Add(new PlayerEncounterView
+            player_view.Encounters.Add(new PlayerEncounterView
             {
                 Id = pEnc.Id,
                 Time = pEnc.Created.ToTimeSpan(),
@@ -271,61 +279,74 @@ public static class PlayerViewMapper
         }
     }
 
-    private static void MarkGoatRuns(PlayerView playerView)
+    private static void MarkGoatRuns(PlayerView player_view)
     {
-        var goatGroups = playerView.Encounters.Where(encounter => encounter.MarkerIds.Contains(GoatMarks.MarkerId)).Select(GroupOf).ToHashSet();
-        foreach (var encounter in playerView.Encounters.Where(encounter => goatGroups.Contains(GroupOf(encounter))))
+        var goatGroups = player_view.Encounters.Where(encounter => encounter.MarkerIds.Contains(GoatMarks.MarkerId)).Select(GroupOf).ToHashSet();
+        foreach (var encounter in player_view.Encounters.Where(encounter => goatGroups.Contains(GroupOf(encounter))))
         {
             encounter.MarkerIds = GoatMarks.With(encounter.MarkerIds);
         }
     }
 
-    private static GoatMarks.DutyGroup GroupOf(PlayerEncounterView encounter) => GoatMarks.GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
+    private static GoatMarks.DutyGroup GroupOf(PlayerEncounterView encounter)
+    {
+        return GoatMarks.GroupOf(encounter.TerritoryTypeId, encounter.IsHuntTrain, encounter.IsFateFarm);
+    }
 
-    private static string PlayerDuration(Encounter encounter, PlayerEncounter playerEncounter)
+    private static string PlayerDuration(Encounter encounter, PlayerEncounter player_encounter)
     {
         if (encounter.IsDeepDungeonRun())
         {
             return DeepDungeonRun.TotalDuration(encounter.Id).ToDuration();
         }
 
-        var ended = playerEncounter.Ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : playerEncounter.Ended;
-        return (ended - playerEncounter.Created).ToDuration();
+        var ended = player_encounter.Ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : player_encounter.Ended;
+        return (ended - player_encounter.Created).ToDuration();
     }
 
-    private static void AddCharacterEncounters(Player player, PlayerView playerView)
+    private static void AddCharacterEncounters(Player player, PlayerView player_view)
     {
         var markersByEncounter = YourMarkersByEncounter(player.Id);
-        playerView.Encounters = EncounterService.GetEncountersForCharacter(player.ContentId)
+        player_view.Encounters = EncounterService.GetEncountersForCharacter(player.ContentId)
             .Where(encounter => LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId))
             .Select(encounter => ToCharacterEncounterView(encounter, markersByEncounter.GetValueOrDefault(encounter.Id, [])))
             .ToList();
     }
 
-    private static Dictionary<int, IReadOnlyList<uint>> YourMarkersByEncounter(int playerId) =>
-        (PlayerEncounterService.GetPlayerEncountersByPlayer(playerId) ?? [])
+    private static Dictionary<int, IReadOnlyList<uint>> YourMarkersByEncounter(int player_id)
+    {
+        return (PlayerEncounterService.GetPlayerEncountersByPlayer(player_id) ?? [])
             .GroupBy(playerEncounter => playerEncounter.EncounterId)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(group.SelectMany(playerEncounter => playerEncounter.MarkerIds).Distinct()));
+    }
 
-    private static void AddRaids(int playerId, PlayerView playerView) =>
-        playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)
-            .Select(raid => ToRaidView(raid, playerId, JobsOf(playerId, raid)))
+    private static void AddRaids(int player_id, PlayerView player_view)
+    {
+        player_view.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, player_id)
+            .Select(raid => ToRaidView(raid, player_id, JobsOf(player_id, raid)))
             .OfType<PlayerEncounterView>()
             .ToList();
+    }
 
-    private static void AddCharacterRaids(PlayerView playerView) =>
-        playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, playerView.Encounters.Select(encounter => encounter.EncounterId))
-            .Select(raid => ToRaidView(raid, playerView.Id, raid.YourJobIds))
+    private static void AddCharacterRaids(PlayerView player_view)
+    {
+        player_view.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, player_view.Encounters.Select(encounter => encounter.EncounterId))
+            .Select(raid => ToRaidView(raid, player_view.Id, raid.YourJobIds))
             .OfType<PlayerEncounterView>()
             .ToList();
+    }
 
-    private static List<IReadOnlyList<uint>> VisitJobs<TOwner>(IEnumerable<EventJobs<TOwner>> visitEvents) =>
-        FieldOpEvents.EachVisit(visitEvents).Select(visit => (IReadOnlyList<uint>)visit.JobIds).ToList();
+    private static List<IReadOnlyList<uint>> VisitJobs<TOwner>(IEnumerable<EventJobs<TOwner>> visit_events)
+    {
+        return FieldOpEvents.EachVisit(visit_events).Select(visit => (IReadOnlyList<uint>)visit.JobIds).ToList();
+    }
 
-    private static IReadOnlyList<uint> JobsOf(int playerId, EncounterEvent raid) =>
-        FieldOpEvents.Players(raid.Id).Where(eventPlayer => eventPlayer.PlayerId == playerId).Select(eventPlayer => eventPlayer.AllJobIds).FirstOrDefault() ?? [];
+    private static IReadOnlyList<uint> JobsOf(int player_id, EncounterEvent raid)
+    {
+        return FieldOpEvents.Players(raid.Id).Where(eventPlayer => eventPlayer.PlayerId == player_id).Select(eventPlayer => eventPlayer.AllJobIds).FirstOrDefault() ?? [];
+    }
 
-    private static PlayerEncounterView? ToRaidView(EncounterEvent raid, int playerId, IReadOnlyList<uint> jobIds)
+    private static PlayerEncounterView? ToRaidView(EncounterEvent raid, int player_id, IReadOnlyList<uint> job_ids)
     {
         var visit = EncounterService.GetEncounter(raid.EncounterId);
         if (visit == null)
@@ -339,8 +360,8 @@ public static class PlayerViewMapper
             Id = raid.Id,
             Time = raid.Started.ToTimeSpan(),
             Duration = EncounterFormat.Duration(raid.Started, raid.Ended),
-            JobId = jobIds.FirstOrDefault(),
-            JobIds = jobIds,
+            JobId = job_ids.FirstOrDefault(),
+            JobIds = job_ids,
             YourJobIds = raid.YourJobIds,
             Level = string.Empty,
             Location = name,
@@ -351,15 +372,17 @@ public static class PlayerViewMapper
             LocationType = LocationTypeOf(visit.TerritoryTypeId),
             CreatedAt = raid.Started,
             Raid = raid,
-            MarkerIds = PlayerEncounterService.RaidMarkers(raid, playerId),
+            MarkerIds = PlayerEncounterService.RaidMarkers(raid, player_id),
             Cleared = raid.Cleared,
         };
     }
 
-    private static LocationType LocationTypeOf(uint territoryId) =>
-        Sheets.Locations.TryGetValue(territoryId, out var locationData) ? locationData.LocationType : LocationType.None;
+    private static LocationType LocationTypeOf(uint territory_id)
+    {
+        return Sheets.Locations.TryGetValue(territory_id, out var locationData) ? locationData.LocationType : LocationType.None;
+    }
 
-    private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter, IReadOnlyList<uint> markerIds)
+    private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter, IReadOnlyList<uint> marker_ids)
     {
         var locationType = encounter.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(encounter.TerritoryTypeId);
 
@@ -384,16 +407,16 @@ public static class PlayerViewMapper
             FloorReached = DeepDungeonRun.FloorReached(encounter),
             Pvp = PvpStats.YourMatchResult(encounter),
             IsRanked = encounter.IsRanked,
-            MarkerIds = markerIds,
+            MarkerIds = marker_ids,
         };
     }
 
-    private static void AddPlayerHistory(int playerId, PlayerView playerView)
+    private static void AddPlayerHistory(int player_id, PlayerView player_view)
     {
-        var nameWorldHistories = PlayerChangeService.GetPlayerNameWorldHistory(playerId);
+        var nameWorldHistories = PlayerChangeService.GetPlayerNameWorldHistory(player_id);
         if (nameWorldHistories.Count == 0)
         {
-            playerView.PlayerNameWorldHistories = [];
+            player_view.PlayerNameWorldHistories = [];
         }
         else
         {
@@ -417,14 +440,14 @@ public static class PlayerViewMapper
                     playerHistory.NameWorld = $"{nameWorldHistory.PlayerName}@{GetHomeWorld(nameWorldHistory.WorldId)}";
                 }
 
-                playerView.PlayerNameWorldHistories.Add(playerHistory);
+                player_view.PlayerNameWorldHistories.Add(playerHistory);
             }
         }
 
-        var customizedHistories = PlayerChangeService.GetPlayerCustomizeHistory(playerId);
+        var customizedHistories = PlayerChangeService.GetPlayerCustomizeHistory(player_id);
         if (customizedHistories.Count == 0)
         {
-            playerView.PlayerCustomizeHistories = [];
+            player_view.PlayerCustomizeHistories = [];
         }
         else
         {
@@ -436,16 +459,16 @@ public static class PlayerViewMapper
                     Appearance = GetAppearance(customizedHistory.Customize)
                 };
 
-                if (playerView.PlayerCustomizeHistories.Count > 0)
+                if (player_view.PlayerCustomizeHistories.Count > 0)
                 {
-                    var lastAppearance = playerView.PlayerCustomizeHistories.Last();
+                    var lastAppearance = player_view.PlayerCustomizeHistories.Last();
                     if (lastAppearance.Appearance == playerHistory.Appearance)
                     {
                         continue;
                     }
                 }
 
-                playerView.PlayerCustomizeHistories.Add(playerHistory);
+                player_view.PlayerCustomizeHistories.Add(playerHistory);
             }
         }
     }

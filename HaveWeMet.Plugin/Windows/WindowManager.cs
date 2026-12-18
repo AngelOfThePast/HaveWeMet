@@ -51,15 +51,18 @@ public class WindowManager
     /// <summary>
     /// Disable windows.
     /// </summary>
-    public void Disable() => this.IsEnabled = false;
+    public void Disable()
+    {
+        this.IsEnabled = false;
+    }
 
     /// <summary>
     /// Add a window to this <see cref="Dalamud.Interface.Windowing.WindowSystem" />.
     /// </summary>
     /// <param name="newWindows">The window(s) to add.</param>
-    public void AddWindows(params Window[] newWindows)
+    public void AddWindows(params Window[] new_windows)
     {
-        foreach (var window in newWindows)
+        foreach (var window in new_windows)
         {
             this.WindowSystem.AddWindow(window);
         }

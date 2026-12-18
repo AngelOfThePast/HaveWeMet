@@ -27,22 +27,25 @@ public class EncounterEventsComponent
 
     #region Constructors
 
-    public EncounterEventsComponent(Action<EncounterEvent> openEvent, Action<bool> onEventDeleted)
+    public EncounterEventsComponent(Action<EncounterEvent> open_event, Action<bool> on_event_deleted)
     {
-        this.OpenEvent = openEvent;
-        this.OnEventDeleted = onEventDeleted;
+        this.OpenEvent = open_event;
+        this.OnEventDeleted = on_event_deleted;
     }
 
     #endregion
 
     #region Methods
 
-    private string Heading(int count) => this.IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
-
-    public void Load(int encounterId, bool isRun)
+    private string Heading(int count)
     {
-        this.IsRun = isRun;
-        this.Rows = FieldOpEvents.ForEncounter(encounterId)
+        return this.IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
+    }
+
+    public void Load(int encounter_id, bool is_run)
+    {
+        this.IsRun = is_run;
+        this.Rows = FieldOpEvents.ForEncounter(encounter_id)
             .Select(encounterEvent => new EventRow(encounterEvent, FieldOpEvents.Name(encounterEvent), FieldOpEvents.TypeName(encounterEvent.Type)))
             .ToList();
     }
@@ -109,12 +112,17 @@ public class EncounterEventsComponent
         ScrollCanvas.RequireLastItem();
     }
 
-    private static string MenuId(int index) => $"###EventMenu_{index}";
+    private static string MenuId(int index)
+    {
+        return $"###EventMenu_{index}";
+    }
 
-    private static bool IsInProgress(EncounterEvent encounterEvent) =>
-        ServiceContext.FieldOpService.IsOpenEvent(encounterEvent.Id);
+    private static bool IsInProgress(EncounterEvent encounter_event)
+    {
+        return ServiceContext.FieldOpService.IsOpenEvent(encounter_event.Id);
+    }
 
-    private void DrawEventMenu(int index, EncounterEvent encounterEvent)
+    private void DrawEventMenu(int index, EncounterEvent encounter_event)
     {
         using var popup = GlassMenu.Begin(MenuId(index));
         if (!popup.Success)
@@ -124,20 +132,22 @@ public class EncounterEventsComponent
 
         if (this.IsRun && GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
         {
-            this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(this.Rows.Count == 1), () => this.DeleteFloorSet(encounterEvent));
+            this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(this.Rows.Count == 1), () => this.DeleteFloorSet(encounter_event));
         }
         else if (!this.IsRun && GlassMenu.Item(PanelLabels.DeleteEvent, FontAwesomeIcon.Trash))
         {
-            this.DeletePrompt.AskToDelete(PanelLabels.DeleteEventQuestion, () => this.DeleteEvent(encounterEvent));
+            this.DeletePrompt.AskToDelete(PanelLabels.DeleteEventQuestion, () => this.DeleteEvent(encounter_event));
         }
     }
 
-    private void DeleteFloorSet(EncounterEvent floorSet) =>
-        this.OnEventDeleted(DeepDungeonRun.DeleteFloorSet(floorSet.EncounterId, floorSet.Id));
-
-    private void DeleteEvent(EncounterEvent encounterEvent)
+    private void DeleteFloorSet(EncounterEvent floor_set)
     {
-        FieldOpEvents.Delete(encounterEvent.Id);
+        this.OnEventDeleted(DeepDungeonRun.DeleteFloorSet(floor_set.EncounterId, floor_set.Id));
+    }
+
+    private void DeleteEvent(EncounterEvent encounter_event)
+    {
+        FieldOpEvents.Delete(encounter_event.Id);
         this.OnEventDeleted(true);
     }
 

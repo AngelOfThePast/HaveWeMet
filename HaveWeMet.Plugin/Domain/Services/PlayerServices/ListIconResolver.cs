@@ -17,21 +17,26 @@ public static class ListIconResolver
 
     #region Methods
 
-    public static List<ListIcon> Resolve(Player player) =>
-        PlayerConfigService.GetListIcons(player)
+    public static List<ListIcon> Resolve(Player player)
+    {
+        return PlayerConfigService.GetListIcons(player)
             .Select(slot => Resolve(slot, player.EncounterTallies))
             .OfType<ListIcon>()
             .ToList();
+    }
 
-    private static ListIcon? Resolve(ListIconSlot slot, EncounterTallies tallies) => ListedSource(slot.Source) switch
+    private static ListIcon? Resolve(ListIconSlot slot, EncounterTallies tallies)
     {
-        ListIconSource.Custom when slot.CustomIcon.Type != TagIconType.None => new ListIcon(slot.CustomIcon, CustomReason),
-        ListIconSource.MostSeenJob => FirstVisibleJobIcon(EncounterTallies.ByMostSeen(tallies.JobsForIcons), MostSeenJobReason),
-        ListIconSource.RecentJob => FirstVisibleJobIcon(EncounterTallies.ByMostRecent(tallies.JobsForIcons), RecentJobReason),
-        ListIconSource.MostSeenDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostSeen(tallies.DutyTypes), MostSeenDutyTypeReason),
-        ListIconSource.RecentDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostRecent(tallies.DutyTypes), RecentDutyTypeReason),
-        _ => null,
-    };
+        return ListedSource(slot.Source) switch
+        {
+            ListIconSource.Custom when slot.CustomIcon.Type != TagIconType.None => new ListIcon(slot.CustomIcon, CustomReason),
+            ListIconSource.MostSeenJob => FirstVisibleJobIcon(EncounterTallies.ByMostSeen(tallies.JobsForIcons), MostSeenJobReason),
+            ListIconSource.RecentJob => FirstVisibleJobIcon(EncounterTallies.ByMostRecent(tallies.JobsForIcons), RecentJobReason),
+            ListIconSource.MostSeenDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostSeen(tallies.DutyTypes), MostSeenDutyTypeReason),
+            ListIconSource.RecentDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostRecent(tallies.DutyTypes), RecentDutyTypeReason),
+            _ => null,
+        };
+    }
 
     private static ListIconSource ListedSource(ListIconSource source)
     {
@@ -59,19 +64,28 @@ public static class ListIconResolver
         };
     }
 
-    private static ListIcon? FirstVisibleJobIcon(IEnumerable<uint> jobIds, string reason) => jobIds
+    private static ListIcon? FirstVisibleJobIcon(IEnumerable<uint> job_ids, string reason)
+    {
+        return job_ids
         .Select(jobId => ServiceContext.TagService.GetDefaultTag(TagType.Job, jobId))
         .Where(tag => tag is { IsHidden: false } && tag.IconType != TagIconType.None)
         .Select(tag => (ListIcon?)new ListIcon(new TagIconChoice(tag!.IconType, tag.IconId), Explained(reason, tag.Name)))
         .FirstOrDefault();
+    }
 
-    private static ListIcon? FirstDutyTypeIcon(IEnumerable<uint> dutyTypeIds, string reason) => dutyTypeIds
+    private static ListIcon? FirstDutyTypeIcon(IEnumerable<uint> duty_type_ids, string reason)
+    {
+        return duty_type_ids
         .Select(dutyTypeId => (DutyTypeId: dutyTypeId, IconId: DefaultTagCatalog.DutyTypeIcon(dutyTypeId)))
         .Where(dutyType => dutyType.IconId != 0)
         .Select(dutyType => (ListIcon?)new ListIcon(new TagIconChoice(TagIconType.Game, dutyType.IconId), Explained(reason, DefaultTagCatalog.DutyTypeName(dutyType.DutyTypeId))))
         .FirstOrDefault();
+    }
 
-    private static string Explained(string reason, string name) => $"{reason}: {name}";
+    private static string Explained(string reason, string name)
+    {
+        return $"{reason}: {name}";
+    }
 
     #endregion
 }

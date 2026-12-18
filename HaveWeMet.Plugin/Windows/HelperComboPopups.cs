@@ -22,16 +22,18 @@ public static partial class Helper
 
     #region Methods
 
-    public static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selectedId) =>
-        IconCombo(id, options, ref selectedId, ImGui.GetContentRegionAvail().X);
-
-    private static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selectedId, float fieldWidth)
+    public static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selected_id)
     {
-        var current = selectedId;
+        return IconCombo(id, options, ref selected_id, ImGui.GetContentRegionAvail().X);
+    }
+
+    private static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selected_id, float field_width)
+    {
+        var current = selected_id;
         var selected = options.FirstOrDefault(option => option.Id == current);
 
         ImGui.PushID(id);
-        if (GlassControls.Button($"{selected.Name}##IconComboField", fieldWidth / ImGuiHelpers.GlobalScale))
+        if (GlassControls.Button($"{selected.Name}##IconComboField", field_width / ImGuiHelpers.GlobalScale))
         {
             ImGui.OpenPopup(IconComboPopupId);
         }
@@ -49,11 +51,11 @@ public static partial class Helper
             return false;
         }
 
-        selectedId = chosenId;
+        selected_id = chosenId;
         return true;
     }
 
-    private static void DrawFieldIcon(TagIconChoice icon, Vector2 fieldMin, Vector2 fieldMax)
+    private static void DrawFieldIcon(TagIconChoice icon, Vector2 field_min, Vector2 field_max)
     {
         if (!TagIcon.Has(icon.Type))
         {
@@ -61,11 +63,11 @@ public static partial class Helper
         }
 
         var size = ImGui.GetFrameHeight() * OptionIconShare;
-        var top = (fieldMin.Y + fieldMax.Y - size) / 2f;
-        TagIcon.Draw(icon.Type, icon.Id, new Vector2(fieldMin.X + (FieldIconInset * ImGuiHelpers.GlobalScale), top), size, ImGui.GetColorU32(ImGuiCol.Text));
+        var top = (field_min.Y + field_max.Y - size) / 2f;
+        TagIcon.Draw(icon.Type, icon.Id, new Vector2(field_min.X + (FieldIconInset * ImGuiHelpers.GlobalScale), top), size, ImGui.GetColorU32(ImGuiCol.Text));
     }
 
-    private static int? DrawIconComboPopup(IReadOnlyList<IconOption> options, int selectedId)
+    private static int? DrawIconComboPopup(IReadOnlyList<IconOption> options, int selected_id)
     {
         using var popup = BeginCardPopup(IconComboPopupId);
         if (!popup.Success)
@@ -79,7 +81,7 @@ public static partial class Helper
             foreach (var option in options)
             {
                 var rowTop = ImGui.GetCursorPosY();
-                if (DrawIconOption(option, option.Id == selectedId))
+                if (DrawIconOption(option, option.Id == selected_id))
                 {
                     chosen = option.Id;
                 }
@@ -96,40 +98,40 @@ public static partial class Helper
         return chosen;
     }
 
-    private static bool DrawIconOption(IconOption option, bool isSelected)
+    private static bool DrawIconOption(IconOption option, bool is_selected)
     {
         var rowHeight = ImGui.GetFrameHeight();
         var rowStart = ImGui.GetCursorPos();
-        var clicked = ImGui.Selectable($"##IconOption{option.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(0, rowHeight));
+        var clicked = ImGui.Selectable($"##IconOption{option.Id}", is_selected, ImGuiSelectableFlags.None, new Vector2(0, rowHeight));
         ImGui.SetCursorPos(rowStart);
         DrawOptionLabel(option.Icon, option.Name, rowHeight);
         return clicked;
     }
 
-    private static void DrawOptionLabel(TagIconChoice icon, string name, float rowHeight)
+    private static void DrawOptionLabel(TagIconChoice icon, string name, float row_height)
     {
         if (TagIcon.Has(icon.Type))
         {
-            ListIconStrip.Draw([new ListIcon(icon)], ImGui.GetStyle().Colors[(int)ImGuiCol.Text], rowHeight, ImGui.GetFrameHeight() * OptionIconShare);
+            ListIconStrip.Draw([new ListIcon(icon)], ImGui.GetStyle().Colors[(int)ImGuiCol.Text], row_height, ImGui.GetFrameHeight() * OptionIconShare);
             ImGui.SameLine();
         }
 
-        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ((rowHeight - ImGui.GetTextLineHeight()) / 2f));
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ((row_height - ImGui.GetTextLineHeight()) / 2f));
         ImGui.TextUnformatted(name);
     }
 
-    private static float ComboRowExtraWidth(bool hasIcons, int rowCount)
+    private static float ComboRowExtraWidth(bool has_icons, int row_count)
     {
         var style = ImGui.GetStyle();
-        var iconWidth = hasIcons ? (ImGui.GetFrameHeight() * OptionIconShare) + style.ItemSpacing.X : 0f;
-        var scrollbarWidth = rowCount > MaxVisibleComboRows ? style.ScrollbarSize : 0f;
+        var iconWidth = has_icons ? (ImGui.GetFrameHeight() * OptionIconShare) + style.ItemSpacing.X : 0f;
+        var scrollbarWidth = row_count > MaxVisibleComboRows ? style.ScrollbarSize : 0f;
         return iconWidth + scrollbarWidth;
     }
 
-    private static ImRaii.ChildDisposable BeginComboRows(int rowCount)
+    private static ImRaii.ChildDisposable BeginComboRows(int row_count)
     {
         var rowHeight = MeasuredComboRowHeight > 0f ? MeasuredComboRowHeight : ImGui.GetFrameHeightWithSpacing();
-        var height = Math.Min(rowCount, MaxVisibleComboRows) * rowHeight;
+        var height = Math.Min(row_count, MaxVisibleComboRows) * rowHeight;
         return ImRaii.Child("##ComboRows", new Vector2(0, height), false);
     }
 

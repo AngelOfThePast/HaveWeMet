@@ -13,8 +13,10 @@ public readonly record struct NearbyFate(uint FateId, Vector3 Center, float Radi
 {
     #region Methods
 
-    public bool Contains(Vector3 position) =>
-        Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(this.Center.X, this.Center.Z)) <= this.Radius;
+    public bool Contains(Vector3 position)
+    {
+        return Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(this.Center.X, this.Center.Z)) <= this.Radius;
+    }
 
     #endregion
 }
@@ -38,7 +40,7 @@ public static unsafe class FateReader
 {
     #region Methods
 
-    public static FateFrame? Read(uint yourJobId)
+    public static FateFrame? Read(uint your_job_id)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         if (ServiceContext.ConfigService.GetConfig().FateEncounters == ActivityEncounters.None || !IsOverworld(territoryId))
@@ -47,11 +49,13 @@ public static unsafe class FateReader
         }
 
         var manager = FateManager.Instance();
-        return manager == null ? null : new FateFrame(territoryId, Plugin.PlayerState.CurrentWorld.RowId, yourJobId, ReadCurrent(manager), ReadStatuses(manager));
+        return manager == null ? null : new FateFrame(territoryId, Plugin.PlayerState.CurrentWorld.RowId, your_job_id, ReadCurrent(manager), ReadStatuses(manager));
     }
 
-    private static bool IsOverworld(uint territoryId) =>
-        Sheets.Locations.TryGetValue(territoryId, out var location) && location.LocationType == LocationType.Overworld;
+    private static bool IsOverworld(uint territory_id)
+    {
+        return Sheets.Locations.TryGetValue(territory_id, out var location) && location.LocationType == LocationType.Overworld;
+    }
 
     private static NearbyFate? ReadCurrent(FateManager* manager)
     {
@@ -72,10 +76,12 @@ public static unsafe class FateReader
         return statuses;
     }
 
-    private static FateStatus StatusOf(FateContext* fate) =>
-        new(fate->State, fate->Progress);
+    private static FateStatus StatusOf(FateContext* fate)
+    {
+        return new(fate->State, fate->Progress);
+    }
 
-    private static bool AreYouFighting(uint fateId)
+    private static bool AreYouFighting(uint fate_id)
     {
         var hater = &UIState.Instance()->Hater;
         var enemyIds = new HashSet<uint>();
@@ -84,10 +90,13 @@ public static unsafe class FateReader
             enemyIds.Add(hater->Haters[i].EntityId);
         }
 
-        return enemyIds.Count > 0 && Plugin.ObjectCollection.OfType<IBattleNpc>().Any(enemy => enemyIds.Contains(enemy.EntityId) && FateIdOf(enemy) == fateId);
+        return enemyIds.Count > 0 && Plugin.ObjectCollection.OfType<IBattleNpc>().Any(enemy => enemyIds.Contains(enemy.EntityId) && FateIdOf(enemy) == fate_id);
     }
 
-    private static uint FateIdOf(IGameObject gameObject) => ((GameObject*)gameObject.Address)->FateId;
+    private static uint FateIdOf(IGameObject game_object)
+    {
+        return ((GameObject*)game_object.Address)->FateId;
+    }
 
     #endregion
 }

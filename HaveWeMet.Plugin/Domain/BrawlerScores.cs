@@ -21,13 +21,20 @@ public static class BrawlerScores
 
     #region Methods
 
-    public static int? YourScore(Encounter encounter) =>
-        DutyCategories.IsKeyboundBrawler(encounter.TerritoryTypeId) ? encounter.MiscInt1 : null;
+    public static int? YourScore(Encounter encounter)
+    {
+        return DutyCategories.IsKeyboundBrawler(encounter.TerritoryTypeId) ? encounter.MiscInt1 : null;
+    }
 
-    public static int? Score(uint territoryId, PlayerEncounter playerEncounter) =>
-        DutyCategories.IsKeyboundBrawler(territoryId) ? playerEncounter.MiscInt3 : null;
+    public static int? Score(uint territory_id, PlayerEncounter player_encounter)
+    {
+        return DutyCategories.IsKeyboundBrawler(territory_id) ? player_encounter.MiscInt3 : null;
+    }
 
-    public static string Text(int? score) => score?.ToString(NumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
+    public static string Text(int? score)
+    {
+        return score?.ToString(NumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
+    }
 
     public static void Record(Encounter encounter, IReadOnlyList<AddonValue> values)
     {
@@ -70,8 +77,10 @@ public static class BrawlerScores
             .ToDictionary(row => row.ContentId, row => row.Score);
     }
 
-    private static ulong ContentIdAt(IReadOnlyList<AddonValue> values, int start) =>
-        ((ulong)values[start].Number << HalfContentIdBits) | values[start + ContentIdLowOffset].Number;
+    private static ulong ContentIdAt(IReadOnlyList<AddonValue> values, int start)
+    {
+        return ((ulong)values[start].Number << HalfContentIdBits) | values[start + ContentIdLowOffset].Number;
+    }
 
     #endregion
 }

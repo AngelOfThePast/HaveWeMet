@@ -17,17 +17,17 @@ public class SocialListMemberRepository : BaseRepository
 
     #region Methods
 
-    public List<SocialListMember> GetSocialListMembers(int socialListId)
+    public List<SocialListMember> GetSocialListMembers(int social_list_id)
     {
         const string sql = "SELECT * FROM social_list_members WHERE social_list_id = @social_list_id";
-        var socialListMemberDTOs = this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = socialListId }).ToList();
+        var socialListMemberDTOs = this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = social_list_id }).ToList();
         return socialListMemberDTOs.Select(dto => this.Mapper.Map<SocialListMember>(dto)).ToList();
     }
 
-    public List<SocialListMember> GetSocialListMembers(int socialListId, int pageNumber)
+    public List<SocialListMember> GetSocialListMembers(int social_list_id, int page_number)
     {
         const string sql = "SELECT * FROM social_list_members WHERE social_list_id = @social_list_id AND page_number = @page_number";
-        var socialListMemberDTOs = this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = socialListId, page_number = pageNumber }).ToList();
+        var socialListMemberDTOs = this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = social_list_id, page_number = page_number }).ToList();
         return socialListMemberDTOs.Select(dto => this.Mapper.Map<SocialListMember>(dto)).ToList();
     }
 
@@ -48,10 +48,10 @@ public class SocialListMemberRepository : BaseRepository
         this.Connection.Execute(sql, new { id });
     }
 
-    public void DeleteSocialListMembers(int socialListId)
+    public void DeleteSocialListMembers(int social_list_id)
     {
         const string sql = "DELETE FROM social_list_members WHERE social_list_id = @id";
-        this.Connection.Execute(sql, new { id = socialListId });
+        this.Connection.Execute(sql, new { id = social_list_id });
     }
 
     #endregion

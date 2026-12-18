@@ -24,7 +24,7 @@ public static class PartyFinderParty
 
     #region Methods
 
-    public static PartyFinderListing? ReadCurrent(ulong yourContentId, uint territoryId)
+    public static PartyFinderListing? ReadCurrent(ulong your_content_id, uint territory_id)
     {
         var now = Environment.TickCount64;
         if (now - CheckedAt < CheckIntervalMilliseconds)
@@ -33,8 +33,8 @@ public static class PartyFinderParty
         }
 
         CheckedAt = now;
-        Current = FindCurrent(yourContentId, now);
-        if (Current != null && LocationTypeExtension.IsDutyTerritory(territoryId) && !Current.IsFor(territoryId))
+        Current = FindCurrent(your_content_id, now);
+        if (Current != null && LocationTypeExtension.IsDutyTerritory(territory_id) && !Current.IsFor(territory_id))
         {
             Current = Drop(Current, OtherDutyReason);
         }
@@ -42,18 +42,18 @@ public static class PartyFinderParty
         return Current;
     }
 
-    private static PartyFinderListing? FindCurrent(ulong yourContentId, long now)
+    private static PartyFinderListing? FindCurrent(ulong your_content_id, long now)
     {
         var partyIds = PartyRoster.ReadCurrentContentIds();
-        partyIds.Add(yourContentId);
-        var own = NotDropped(PartyFinderReader.ReadOwn(yourContentId));
+        partyIds.Add(your_content_id);
+        var own = NotDropped(PartyFinderReader.ReadOwn(your_content_id));
         ForgetAfterLeavingParty(partyIds.Count > 1 || own != null, now);
 
         if (NotDropped(ReadJustViewed(now)) is { } viewed && partyIds.Contains(viewed.LeaderContentId))
         {
             Join(viewed);
         }
-        else if (Joined == null || !partyIds.Contains(Joined.LeaderContentId) || Joined.LeaderContentId == yourContentId)
+        else if (Joined == null || !partyIds.Contains(Joined.LeaderContentId) || Joined.LeaderContentId == your_content_id)
         {
             Join(own ?? Joined);
         }
@@ -61,9 +61,9 @@ public static class PartyFinderParty
         return Joined != null && partyIds.Contains(Joined.LeaderContentId) ? Joined : null;
     }
 
-    private static void ForgetAfterLeavingParty(bool isGrouped, long now)
+    private static void ForgetAfterLeavingParty(bool is_grouped, long now)
     {
-        if (isGrouped || IsBetweenAreas())
+        if (is_grouped || IsBetweenAreas())
         {
             LastGroupedAt = now;
         }
@@ -94,11 +94,15 @@ public static class PartyFinderParty
         return now - ViewedAt <= JoinWindowMilliseconds ? viewed : null;
     }
 
-    private static PartyFinderListing? NotDropped(PartyFinderListing? listing) =>
-        listing != null && listing.ListingId == DroppedListingId ? null : listing;
+    private static PartyFinderListing? NotDropped(PartyFinderListing? listing)
+    {
+        return listing != null && listing.ListingId == DroppedListingId ? null : listing;
+    }
 
-    private static bool IsBetweenAreas() =>
-        Plugin.ConditionHandler[ConditionFlag.BetweenAreas] || Plugin.ConditionHandler[ConditionFlag.BetweenAreas51];
+    private static bool IsBetweenAreas()
+    {
+        return Plugin.ConditionHandler[ConditionFlag.BetweenAreas] || Plugin.ConditionHandler[ConditionFlag.BetweenAreas51];
+    }
 
     private static PartyFinderListing? Drop(PartyFinderListing listing, string reason)
     {

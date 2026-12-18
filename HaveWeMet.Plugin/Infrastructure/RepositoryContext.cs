@@ -105,7 +105,7 @@ public static class RepositoryContext
         }
     }
 
-    public static void RunMaintenanceChecks(bool forceCheck = false)
+    public static void RunMaintenanceChecks(bool force_check = false)
     {
         Plugin.PluginLog.Verbose("Entering RepositoryContext.RunMaintenance()");
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -117,7 +117,7 @@ public static class RepositoryContext
         }
 
         const long weekInMillis = 604800000; // 7 days in milliseconds
-        if (currentTime - config.MaintenanceLastRunOn >= weekInMillis || forceCheck)
+        if (currentTime - config.MaintenanceLastRunOn >= weekInMillis || force_check)
         {
             try
             {

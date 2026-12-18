@@ -66,7 +66,10 @@ public class DataComponent : ConfigViewComponent
         this.MarkOptionsChanged();
     }
 
-    public override void Draw() => this.DrawControls();
+    public override void Draw()
+    {
+        this.DrawControls();
+    }
 
     private void DrawControls()
     {
@@ -198,15 +201,15 @@ public class DataComponent : ConfigViewComponent
             .ContinueWith(_ => this.HandlePostTaskSuccess());
     }
 
-    private static void RunDelete(DataActionType action, IReadOnlyCollection<int> groupIds)
+    private static void RunDelete(DataActionType action, IReadOnlyCollection<int> group_ids)
     {
         switch (action)
         {
             case DataActionType.DeletePlayers:
-                ServiceContext.PlayerDataService.DeletePlayers(groupIds);
+                ServiceContext.PlayerDataService.DeletePlayers(group_ids);
                 break;
             case DataActionType.DeletePlayerSettings:
-                ServiceContext.PlayerDataService.DeletePlayerConfigs(groupIds);
+                ServiceContext.PlayerDataService.DeletePlayerConfigs(group_ids);
                 break;
             case DataActionType.DeleteEncounters:
                 ServiceContext.EncounterService.DeleteEncounters();
@@ -338,14 +341,14 @@ public class DataComponent : ConfigViewComponent
         this.MarkOptionsChanged();
     }
 
-    private void DrawKeepOptions(string heading, object options, string? groupKeepOption)
+    private void DrawKeepOptions(string heading, object options, string? group_keep_option)
     {
         using var section = SettingsSection.Begin(heading);
         foreach (var property in options.GetType().GetProperties())
         {
             var currentValue = (bool)(property.GetValue(options) ?? true);
             bool changed;
-            using (ImRaii.Disabled(property.Name == groupKeepOption && this.SelectedGroupIds.Count > 0))
+            using (ImRaii.Disabled(property.Name == group_keep_option && this.SelectedGroupIds.Count > 0))
             {
                 changed = Helper.Checkbox(Utils.GetLoc(property.Name), ref currentValue);
             }

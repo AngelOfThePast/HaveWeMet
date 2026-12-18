@@ -53,17 +53,17 @@ public static class FateSaver
         Plugin.PluginLog.Information($"[Fate] Saved FATE {run.FateId} to {(farmId == null ? "new" : "open")} farm {encounterId}: {(run.IsBeaten ? "beaten" : "not beaten")} ({run.Ending}), {people.Count} of {run.SeenPeople.Count} people.");
     }
 
-    private static FateParticipant ToParticipant(PlayerData seen, FateRun run, LocationData location, HashSet<int> alreadyInFarm)
+    private static FateParticipant ToParticipant(PlayerData seen, FateRun run, LocationData location, HashSet<int> already_in_farm)
     {
         var known = ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld);
-        var player = known != null && alreadyInFarm.Contains(known.Id) ? StillHere(known, location, run.LastInsideAt) : Meet(seen, run, location);
+        var player = known != null && already_in_farm.Contains(known.Id) ? StillHere(known, location, run.LastInsideAt) : Meet(seen, run, location);
         ServiceContext.PlayerDataService.UpdatePlayer(player);
         return new FateParticipant(player.Id, seen.ClassJob, seen.Level, run.WasInParty(seen.ContentId));
     }
 
-    private static Player StillHere(Player player, LocationData location, long seenAt)
+    private static Player StillHere(Player player, LocationData location, long seen_at)
     {
-        player.LastSeen = seenAt;
+        player.LastSeen = seen_at;
         player.LastTerritoryType = location.TerritoryId;
         return player;
     }

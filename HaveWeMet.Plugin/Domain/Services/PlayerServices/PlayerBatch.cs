@@ -8,35 +8,39 @@ public static class PlayerBatch
 {
     #region Methods
 
-    public static void Assign(IEnumerable<int> playerIds, IReadOnlyCollection<int> groupIds, IReadOnlyCollection<int> tagIds, GroupSource groupSource)
+    public static void Assign(IEnumerable<int> player_ids, IReadOnlyCollection<int> group_ids, IReadOnlyCollection<int> tag_ids, GroupSource group_source)
     {
-        foreach (var playerId in playerIds)
+        foreach (var playerId in player_ids)
         {
-            if (groupIds.Count > 0)
+            if (group_ids.Count > 0)
             {
-                PlayerCategoryService.AssignCategoriesToPlayer(playerId, groupIds.ToList(), groupSource);
+                PlayerCategoryService.AssignCategoriesToPlayer(playerId, group_ids.ToList(), group_source);
             }
 
-            foreach (var tagId in tagIds)
+            foreach (var tagId in tag_ids)
             {
                 PlayerTagService.AssignTag(playerId, tagId);
             }
         }
     }
 
-    public static void SetNameColor(IEnumerable<int> playerIds, uint colorId) =>
-        ChangeConfigs(playerIds, config =>
+    public static void SetNameColor(IEnumerable<int> player_ids, uint color_id)
+    {
+        ChangeConfigs(player_ids, config =>
         {
             config.PlayerListNameColor.InheritOverride = InheritOverride.Override;
-            config.PlayerListNameColor.Value = colorId;
+            config.PlayerListNameColor.Value = color_id;
         });
+    }
 
-    public static void SetListIcon(IEnumerable<int> playerIds, int slotIndex, ListIconSlot slot) =>
-        ChangeConfigs(playerIds, config => config.ListIcons[slotIndex] = new ConfigValue<ListIconSlot>(InheritOverride.Override, slot));
-
-    public static void ChangeConfigs(IEnumerable<int> playerIds, Action<PlayerConfig> change)
+    public static void SetListIcon(IEnumerable<int> player_ids, int slot_index, ListIconSlot slot)
     {
-        foreach (var playerId in playerIds)
+        ChangeConfigs(player_ids, config => config.ListIcons[slot_index] = new ConfigValue<ListIconSlot>(InheritOverride.Override, slot));
+    }
+
+    public static void ChangeConfigs(IEnumerable<int> player_ids, Action<PlayerConfig> change)
+    {
+        foreach (var playerId in player_ids)
         {
             var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
             if (player == null)

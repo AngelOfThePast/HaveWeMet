@@ -140,10 +140,10 @@ public static class GuiController
         CommandHandler.OnCurrentPartyRequested += ShowCurrentParty;
     }
 
-    private static void OnPlayerSelected(Player player, PlayerListFilter listFilter)
+    private static void OnPlayerSelected(Player player, PlayerListFilter list_filter)
     {
         Plugin.PluginLog.Verbose($"Entering GuiController.OnPlayerSelected(): {player.Id}");
-        Presenter.OpenPlayerInList(player, listFilter);
+        Presenter.OpenPlayerInList(player, list_filter);
     }
 
     private static void OpenSettings()

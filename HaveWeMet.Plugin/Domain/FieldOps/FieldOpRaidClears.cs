@@ -35,8 +35,10 @@ public static class FieldOpRaidClears
         Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
     }
 
-    private static void OnLogMessage(ILogMessage message) =>
+    private static void OnLogMessage(ILogMessage message)
+    {
         SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
+    }
 
     private static void CheckForClear(ILogMessage message)
     {
@@ -50,16 +52,22 @@ public static class FieldOpRaidClears
         }
     }
 
-    private static bool IsRaidMettle(ILogMessage message) =>
-        message.LogMessageId == MettleGainedMessage && ServiceContext.FieldOpService.IsInBozjaRaid;
+    private static bool IsRaidMettle(ILogMessage message)
+    {
+        return message.LogMessageId == MettleGainedMessage && ServiceContext.FieldOpService.IsInBozjaRaid;
+    }
 
-    private static IEnumerable<int> NumberParameters(ILogMessage message) =>
-        Enumerable.Range(0, message.ParameterCount)
+    private static IEnumerable<int> NumberParameters(ILogMessage message)
+    {
+        return Enumerable.Range(0, message.ParameterCount)
             .Select(index => message.TryGetIntParameter(index, out var number) ? number : 0)
             .Where(number => number > 0);
+    }
 
-    private static void OnChat(IChatMessage message) =>
+    private static void OnChat(IChatMessage message)
+    {
         SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
+    }
 
     private static void CheckForClear(IChatMessage message)
     {
@@ -69,13 +77,20 @@ public static class FieldOpRaidClears
         }
     }
 
-    private static bool IsFromGame(IChatMessage message) => message.Sender.TextValue.Length == 0;
+    private static bool IsFromGame(IChatMessage message)
+    {
+        return message.Sender.TextValue.Length == 0;
+    }
 
-    private static bool MentionsRaidReward(IChatMessage message) =>
-        message.Message.Payloads.OfType<ItemPayload>().Any(item => RewardItems().Contains(item.ItemId));
+    private static bool MentionsRaidReward(IChatMessage message)
+    {
+        return message.Message.Payloads.OfType<ItemPayload>().Any(item => RewardItems().Contains(item.ItemId));
+    }
 
-    private static HashSet<uint> RewardItems() =>
-        RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(row => row.Item.RowId).Where(itemId => itemId != 0).Concat(RaidOnlyRewards).ToHashSet();
+    private static HashSet<uint> RewardItems()
+    {
+        return RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(row => row.Item.RowId).Where(itemId => itemId != 0).Concat(RaidOnlyRewards).ToHashSet();
+    }
 
     #endregion
 }

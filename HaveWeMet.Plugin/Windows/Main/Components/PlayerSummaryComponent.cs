@@ -126,8 +126,10 @@ public class PlayerSummaryComponent : ViewComponent
         }
     }
 
-    private static string? PreviousText(string format, string? previous) =>
-        string.IsNullOrEmpty(previous) ? null : string.Format(format, previous);
+    private static string? PreviousText(string format, string? previous)
+    {
+        return string.IsNullOrEmpty(previous) ? null : string.Format(format, previous);
+    }
 
     private static Columns LayOut(List<InfoRow> info, List<InfoRow> stats)
     {
@@ -137,7 +139,10 @@ public class PlayerSummaryComponent : ViewComponent
         return new Columns(infoValueX, statsLabelX, statsValueX);
     }
 
-    private static float MaxWidth(List<InfoRow> rows, Func<InfoRow, float> width) => rows.Count == 0 ? 0f : rows.Max(width);
+    private static float MaxWidth(List<InfoRow> rows, Func<InfoRow, float> width)
+    {
+        return rows.Count == 0 ? 0f : rows.Max(width);
+    }
 
     private static void DrawHeadings(Columns columns)
     {
@@ -162,13 +167,13 @@ public class PlayerSummaryComponent : ViewComponent
         DrawCell(statsRow, new Vector2(left + columns.StatsLabelX, top), left + columns.StatsValueX);
     }
 
-    private static void DrawCell(InfoRow row, Vector2 labelPos, float valueX)
+    private static void DrawCell(InfoRow row, Vector2 label_pos, float value_x)
     {
         var rowHeight = PanelText.LargeRowHeight();
-        ImGui.SetCursorPos(labelPos with { Y = labelPos.Y + ((rowHeight - PanelText.HeadingHeight()) / 2f) });
+        ImGui.SetCursorPos(label_pos with { Y = label_pos.Y + ((rowHeight - PanelText.HeadingHeight()) / 2f) });
         PanelText.Heading(row.Label);
         ImGui.SameLine();
-        ImGui.SetCursorPos(new Vector2(valueX, labelPos.Y));
+        ImGui.SetCursorPos(new Vector2(value_x, label_pos.Y));
         DefaultTagLabel.Text(row.Value, null, rowHeight);
         if (row.Tooltip is { } tooltip)
         {

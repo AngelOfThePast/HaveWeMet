@@ -40,20 +40,26 @@ public class EncounterTallies
 
     #region Methods
 
-    public static void Add(Dictionary<uint, SeenTally> tallies, uint key, int count, long lastSeen)
+    public static void Add(Dictionary<uint, SeenTally> tallies, uint key, int count, long last_seen)
     {
         var existing = tallies.GetValueOrDefault(key);
-        tallies[key] = new SeenTally(existing.Count + count, Math.Max(existing.LastSeen, lastSeen));
+        tallies[key] = new SeenTally(existing.Count + count, Math.Max(existing.LastSeen, last_seen));
     }
 
-    public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies) => tallies
+    public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies)
+    {
+        return tallies
         .OrderByDescending(entry => entry.Value.Count)
         .ThenByDescending(entry => entry.Value.LastSeen)
         .Select(entry => entry.Key);
+    }
 
-    public static IEnumerable<uint> ByMostRecent(Dictionary<uint, SeenTally> tallies) => tallies
+    public static IEnumerable<uint> ByMostRecent(Dictionary<uint, SeenTally> tallies)
+    {
+        return tallies
         .OrderByDescending(entry => entry.Value.LastSeen)
         .Select(entry => entry.Key);
+    }
 
     #endregion
 }

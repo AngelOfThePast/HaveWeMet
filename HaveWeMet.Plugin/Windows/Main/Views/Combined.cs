@@ -26,12 +26,12 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
     #region Constructors
 
-    public Combined(string name, PluginConfig config, PlayerComponent playerComponent, AddPlayerComponent addPlayerComponent, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None)
+    public Combined(string name, PluginConfig config, PlayerComponent player_component, AddPlayerComponent add_player_component, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None)
         : base(name, config, flags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
     {
         this.Presenter = presenter;
         this.PlayerListComponent = new PlayerListComponent(this.Presenter);
-        this.PanelComponent = new PanelComponent(playerComponent, addPlayerComponent, presenter.Settings);
+        this.PanelComponent = new PanelComponent(player_component, add_player_component, presenter.Settings);
     }
 
     #endregion
@@ -74,9 +74,9 @@ public class Combined : HaveWeMetView, IViewWithPanel
         this.SetWindowFlags();
     }
 
-    public void ShowPanel(PanelType panelType)
+    public void ShowPanel(PanelType panel_type)
     {
-        this.Config.PanelType = panelType;
+        this.Config.PanelType = panel_type;
         this.IsOpen = true;
         this.IsMinimized = false;
         this.IsPendingSizeUpdate = true;
@@ -88,15 +88,15 @@ public class Combined : HaveWeMetView, IViewWithPanel
         this.IsPendingSizeUpdate = true;
     }
 
-    public void TogglePanel(PanelType panelType)
+    public void TogglePanel(PanelType panel_type)
     {
-        if (this.Config.PanelType == panelType)
+        if (this.Config.PanelType == panel_type)
         {
             this.HidePanel();
         }
         else
         {
-            this.ShowPanel(panelType);
+            this.ShowPanel(panel_type);
         }
     }
 
@@ -166,8 +166,10 @@ public class Combined : HaveWeMetView, IViewWithPanel
         this.SizeCondition = ImGuiCond.Always;
     }
 
-    private static float Ease(float progress) =>
-        progress < 0.5f ? 4f * progress * progress * progress : 1f - (MathF.Pow((-2f * progress) + 2f, 3f) / 2f);
+    private static float Ease(float progress)
+    {
+        return progress < 0.5f ? 4f * progress * progress * progress : 1f - (MathF.Pow((-2f * progress) + 2f, 3f) / 2f);
+    }
 
     private bool UpdateWindowSizes()
     {

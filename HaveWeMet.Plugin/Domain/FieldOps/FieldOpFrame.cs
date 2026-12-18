@@ -8,10 +8,12 @@ public readonly record struct FieldOpEvent(EncounterEventType Type, uint GameId,
 {
     #region Methods
 
-    public bool IsPresent(PlayerData player) =>
-        this.JoinedStatusIds is { Length: > 0 } statusIds
+    public bool IsPresent(PlayerData player)
+    {
+        return this.JoinedStatusIds is { Length: > 0 } statusIds
             ? player.StatusIds.Any(statusIds.Contains)
             : Vector3.Distance(player.Position, this.Center) <= this.Radius;
+    }
 
     #endregion
 }

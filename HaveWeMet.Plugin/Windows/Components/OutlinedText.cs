@@ -16,12 +16,15 @@ public static class OutlinedText
 
     #region Methods
 
-    public static void Draw(string text, Vector4 color) => Draw(text, color, DefaultOutlineColor, DefaultThickness);
+    public static void Draw(string text, Vector4 color)
+    {
+        Draw(text, color, DefaultOutlineColor, DefaultThickness);
+    }
 
-    public static void Draw(string text, Vector4 color, Vector4 outlineColor, float thickness)
+    public static void Draw(string text, Vector4 color, Vector4 outline_color, float thickness)
     {
         var position = ImGui.GetCursorScreenPos();
-        var outline = ImGui.GetColorU32(outlineColor);
+        var outline = ImGui.GetColorU32(outline_color);
         var offset = thickness * ImGuiHelpers.GlobalScale;
         var drawList = ImGui.GetWindowDrawList();
         foreach (var direction in Directions)

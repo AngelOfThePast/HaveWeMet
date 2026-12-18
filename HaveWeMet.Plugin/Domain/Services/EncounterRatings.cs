@@ -18,10 +18,10 @@ public static class EncounterRatings
 
     #region Methods
 
-    public static EncounterRating Of(int encounterId)
+    public static EncounterRating Of(int encounter_id)
     {
         ByEncounterId ??= RepositoryContext.EncounterRepository.GetRatings();
-        return ByEncounterId.GetValueOrDefault(encounterId);
+        return ByEncounterId.GetValueOrDefault(encounter_id);
     }
 
     public static void Forget()

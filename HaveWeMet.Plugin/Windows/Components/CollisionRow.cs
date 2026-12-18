@@ -24,14 +24,16 @@ public static class CollisionRow
 
     #region Methods
 
-    public static void Draw(Action drawLeft, RightPiece right, float gap = DefaultGap) =>
-        ScrollCanvas.Block(() => DrawInBlock(drawLeft, right, gap));
+    public static void Draw(Action draw_left, RightPiece right, float gap = DefaultGap)
+    {
+        ScrollCanvas.Block(() => DrawInBlock(draw_left, right, gap));
+    }
 
-    private static void DrawInBlock(Action drawLeft, RightPiece right, float gap)
+    private static void DrawInBlock(Action draw_left, RightPiece right, float gap)
     {
         using (ImRaii.Group())
         {
-            drawLeft();
+            draw_left();
         }
 
         var minLeft = ScrollCanvas.LastItemRight() + (gap * ImGuiHelpers.GlobalScale);
@@ -45,15 +47,17 @@ public static class CollisionRow
         ImGui.SetCursorPosY(right.PushesRowsBelow ? Math.Max(leftBottom, ImGui.GetCursorPosY()) : leftBottom);
     }
 
-    private static void DrawRight(RightPiece right, float minLeft)
+    private static void DrawRight(RightPiece right, float min_left)
     {
-        ScrollCanvas.Require(minLeft + right.Width);
-        var naturalLeft = Math.Max(minLeft, AnchoredLeft(right, ScrollCanvas.VisibleWidth()));
+        ScrollCanvas.Require(min_left + right.Width);
+        var naturalLeft = Math.Max(min_left, AnchoredLeft(right, ScrollCanvas.VisibleWidth()));
         right.DrawAt(ScrollCanvas.StickyLeft(naturalLeft, right.Width) + right.LeftReach);
     }
 
-    private static float AnchoredLeft(RightPiece right, float visibleWidth) =>
-        Math.Min((visibleWidth * right.AnchorShare) - right.LeftReach, visibleWidth - right.Width);
+    private static float AnchoredLeft(RightPiece right, float visible_width)
+    {
+        return Math.Min((visible_width * right.AnchorShare) - right.LeftReach, visible_width - right.Width);
+    }
 
     #endregion
 }

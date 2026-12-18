@@ -24,9 +24,9 @@ public static class NameplateHandler
         ServiceContext.PlayerDataService.PlayerUpdated += player => UpdateNameplate(player.EntityId, player);
     }
 
-    public static void UpdateNameplate(uint entityId, Player player)
+    public static void UpdateNameplate(uint entity_id, Player player)
     {
-        Plugin.PluginLog.Verbose($"Entering NameplateHandler.UpdateNameplate(): {entityId}");
+        Plugin.PluginLog.Verbose($"Entering NameplateHandler.UpdateNameplate(): {entity_id}");
         var currentLocation = Plugin.PlayerLocationManager.GetCurrentLocation();
         if (currentLocation == null)
         {
@@ -35,13 +35,13 @@ public static class NameplateHandler
         }
 
         var nameplate = PlayerNameplateService.GetPlayerNameplate(player, currentLocation.LocationType);
-        Nameplates.AddOrUpdate(entityId, nameplate, (_, _) => nameplate);
+        Nameplates.AddOrUpdate(entity_id, nameplate, (_, _) => nameplate);
     }
 
-    public static void RemoveNameplate(uint entityId)
+    public static void RemoveNameplate(uint entity_id)
     {
-        Plugin.PluginLog.Verbose($"Entering NameplateHandler.RemoveNameplate(): {entityId}");
-        Nameplates.TryRemove(entityId, out _);
+        Plugin.PluginLog.Verbose($"Entering NameplateHandler.RemoveNameplate(): {entity_id}");
+        Nameplates.TryRemove(entity_id, out _);
     }
 
     public static void Dispose()
@@ -49,7 +49,8 @@ public static class NameplateHandler
         Plugin.NamePlateGuiHandler.OnNamePlateUpdate -= UpdateNameplates;
     }
 
-    public static void RefreshNameplates() =>
+    public static void RefreshNameplates()
+    {
         Task.Run(() =>
         {
             Plugin.PluginLog.Debug("Entering NameplateHandler.RefreshNameplates()");
@@ -73,8 +74,9 @@ public static class NameplateHandler
                 Nameplates.AddOrUpdate(cachedNameplate.Key, nameplate, (_, _) => nameplate);
             }
         });
+    }
 
-    private static void UpdateNameplates(INamePlateUpdateContext namePlateUpdateContext, IReadOnlyList<INamePlateUpdateHandler> handlers)
+    private static void UpdateNameplates(INamePlateUpdateContext name_plate_update_context, IReadOnlyList<INamePlateUpdateHandler> handlers)
     {
         foreach (var handler in handlers)
         {

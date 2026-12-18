@@ -25,9 +25,9 @@ public static class HuntDescriptions
         };
     }
 
-    private static string AssociationOf(uint territoryId)
+    private static string AssociationOf(uint territory_id)
     {
-        var expansion = (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId)?.ExVersion.RowId ?? 0);
+        var expansion = (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.ExVersion.RowId ?? 0);
         return Associations[System.Math.Min(expansion, Associations.Length - 1)];
     }
 

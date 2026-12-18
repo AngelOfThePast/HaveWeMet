@@ -56,7 +56,10 @@ public class EncounterListComponent : ViewComponent
 
     #region Methods
 
-    public void Invalidate() => this.LoadedAt = 0;
+    public void Invalidate()
+    {
+        this.LoadedAt = 0;
+    }
 
     public override void Draw()
     {
@@ -134,12 +137,17 @@ public class EncounterListComponent : ViewComponent
             IsRanked: row.ranked != 0);
     }
 
-    private static bool IsOverworldItem(EncounterListItem item) => item.Category == DutyCategory.ZoneVisit;
+    private static bool IsOverworldItem(EncounterListItem item)
+    {
+        return item.Category == DutyCategory.ZoneVisit;
+    }
 
-    private static EncounterListItem HuntTrainItem(EncounterListRow row, uint territoryId) => new(
+    private static EncounterListItem HuntTrainItem(EncounterListRow row, uint territory_id)
+    {
+        return new(
         row.id,
         row.created,
-        territoryId,
+        territory_id,
         DutyCategory.HuntTrain,
         row.hunt_label ?? HuntTrainLabel.Name,
         LocationType.Overworld,
@@ -147,11 +155,14 @@ public class EncounterListComponent : ViewComponent
         row.has_players != 0,
         row.id.ToString(CultureInfo.InvariantCulture),
         IsHuntTrain: true);
+    }
 
-    private static EncounterListItem FateItem(EncounterListRow row, uint territoryId) => new(
+    private static EncounterListItem FateItem(EncounterListRow row, uint territory_id)
+    {
+        return new(
         row.id,
         row.created,
-        territoryId,
+        territory_id,
         DutyCategory.Fate,
         FateLabel.AllName,
         LocationType.Overworld,
@@ -159,17 +170,21 @@ public class EncounterListComponent : ViewComponent
         row.has_players != 0,
         row.id.ToString(CultureInfo.InvariantCulture),
         IsFateFarm: true);
+    }
 
-    private static EncounterListItem ZoneVisitItem(EncounterListRow row, uint territoryId) => new(
+    private static EncounterListItem ZoneVisitItem(EncounterListRow row, uint territory_id)
+    {
+        return new(
         row.id,
         row.created,
-        territoryId,
+        territory_id,
         DutyCategory.ZoneVisit,
-        ZoneVisitNames.Name(territoryId, row.ward),
+        ZoneVisitNames.Name(territory_id, row.ward),
         LocationType.Overworld,
         false,
         row.has_players != 0,
         row.id.ToString(CultureInfo.InvariantCulture));
+    }
 
     private static List<EncounterListItem> WithEvents(List<EncounterListItem> items)
     {
@@ -183,37 +198,53 @@ public class EncounterListComponent : ViewComponent
             .ToList();
     }
 
-    private static List<EncounterListItem> WithFarms(List<EncounterListItem> items) => items
+    private static List<EncounterListItem> WithFarms(List<EncounterListItem> items)
+    {
+        return items
         .Select(WithFarm)
         .Where(item => item.Farm == null || item.Farm.Latest.EncounterId == item.Id)
         .ToList();
+    }
 
-    private static EncounterListItem WithFarm(EncounterListItem item) =>
-        item.Event == null && FarmParties.Find(item.Id) is { } farm ? item with { Farm = farm, IsCleared = farm.Clears > 0 } : item;
-
-    private static ILookup<int, EncounterEvent> EventsIn(EncounterEventType type, IEnumerable<EncounterListItem> items) =>
-        RepositoryContext.EncounterEventRepository.GetEventsInEncounters(type, items.Select(item => item.Id)).ToLookup(encounterEvent => encounterEvent.EncounterId);
-
-    private static bool IsRun(EncounterListItem item) => DeepDungeonSets.IsSet(item.TerritoryId);
-
-    private static EncounterListItem AsFloorSet(EncounterListItem run, EncounterEvent floorSet) => run with
+    private static EncounterListItem WithFarm(EncounterListItem item)
     {
-        Created = floorSet.Started,
-        DutyName = Sheets.Locations.TryGetValue(floorSet.GameId, out var location) ? location.GetName() : FieldOpEvents.Name(floorSet),
-        IsCleared = floorSet.Cleared && DeepDungeonSets.IsFinalSet(floorSet.GameId),
-        RowKey = $"{run.Id}_{floorSet.Id}",
-        Event = floorSet,
-    };
+        return item.Event == null && FarmParties.Find(item.Id) is { } farm ? item with { Farm = farm, IsCleared = farm.Clears > 0 } : item;
+    }
 
-    private static EncounterListItem AsRaid(EncounterListItem visit, EncounterEvent raid) => visit with
+    private static ILookup<int, EncounterEvent> EventsIn(EncounterEventType type, IEnumerable<EncounterListItem> items)
     {
-        Created = raid.Started,
-        Category = DutyCategory.FieldOperationRaid,
-        DutyName = FieldOpEvents.Name(raid),
-        IsCleared = raid.Cleared,
-        RowKey = $"{visit.Id}_{raid.Id}",
-        Event = raid,
-    };
+        return RepositoryContext.EncounterEventRepository.GetEventsInEncounters(type, items.Select(item => item.Id)).ToLookup(encounterEvent => encounterEvent.EncounterId);
+    }
+
+    private static bool IsRun(EncounterListItem item)
+    {
+        return DeepDungeonSets.IsSet(item.TerritoryId);
+    }
+
+    private static EncounterListItem AsFloorSet(EncounterListItem run, EncounterEvent floor_set)
+    {
+        return run with
+        {
+            Created = floor_set.Started,
+            DutyName = Sheets.Locations.TryGetValue(floor_set.GameId, out var location) ? location.GetName() : FieldOpEvents.Name(floor_set),
+            IsCleared = floor_set.Cleared && DeepDungeonSets.IsFinalSet(floor_set.GameId),
+            RowKey = $"{run.Id}_{floor_set.Id}",
+            Event = floor_set,
+        };
+    }
+
+    private static EncounterListItem AsRaid(EncounterListItem visit, EncounterEvent raid)
+    {
+        return visit with
+        {
+            Created = raid.Started,
+            Category = DutyCategory.FieldOperationRaid,
+            DutyName = FieldOpEvents.Name(raid),
+            IsCleared = raid.Cleared,
+            RowKey = $"{visit.Id}_{raid.Id}",
+            Event = raid,
+        };
+    }
 
     private void ResetUnknownFilter()
     {
@@ -268,7 +299,9 @@ public class EncounterListComponent : ViewComponent
     private IEnumerable<EncounterListItem> ListedItems() =>
         this.AllItems.Where(item => !item.IsHuntTrain && (!item.IsFateFarm || this.Config.ShowFatesInEncounters));
 
-    private ListQuery CurrentQuery() => new(
+    private ListQuery CurrentQuery()
+    {
+        return new(
         this.ActiveFilter(),
         this.Config.EncounterDutyCategoryFilter,
         this.ActiveSearch(),
@@ -277,37 +310,54 @@ public class EncounterListComponent : ViewComponent
         string.Join(',', this.Config.ExcludedDutyCategories),
         this.Config.ShowFatesInEncounters,
         EncounterRatings.Version);
+    }
 
-    private static IEnumerable<EncounterListItem> Sort(IEnumerable<EncounterListItem> items, EncounterSortOrder sortOrder) => sortOrder switch
+    private static IEnumerable<EncounterListItem> Sort(IEnumerable<EncounterListItem> items, EncounterSortOrder sort_order)
     {
-        EncounterSortOrder.OldestFirst => items.OrderBy(item => item.Created),
-        EncounterSortOrder.Alphabetical => items.OrderBy(item => item.DutyName, StringComparer.OrdinalIgnoreCase).ThenByDescending(item => item.Created),
-        EncounterSortOrder.FavoritesFirst => items.OrderByDescending(item => RatingOf(item) == EncounterRating.Favorite).ThenByDescending(item => item.Created),
-        EncounterSortOrder.HatedFirst => items.OrderByDescending(item => RatingOf(item) == EncounterRating.Hated).ThenByDescending(item => item.Created),
-        _ => items.OrderByDescending(item => item.Created),
-    };
+        return sort_order switch
+        {
+            EncounterSortOrder.OldestFirst => items.OrderBy(item => item.Created),
+            EncounterSortOrder.Alphabetical => items.OrderBy(item => item.DutyName, StringComparer.OrdinalIgnoreCase).ThenByDescending(item => item.Created),
+            EncounterSortOrder.FavoritesFirst => items.OrderByDescending(item => RatingOf(item) == EncounterRating.Favorite).ThenByDescending(item => item.Created),
+            EncounterSortOrder.HatedFirst => items.OrderByDescending(item => RatingOf(item) == EncounterRating.Hated).ThenByDescending(item => item.Created),
+            _ => items.OrderByDescending(item => item.Created),
+        };
+    }
 
-    private EncounterFilter ActiveFilter() =>
-        this.Config.ShowEncounterFilter ? this.Config.EncounterFilter : EncounterFilter.AllEncounters;
-
-    private string ActiveSearch() =>
-        this.Config.ShowEncounterSearchBox ? this.SearchText.Trim() : string.Empty;
-
-    private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) =>
-        item.HasPlayers == (filter != EncounterFilter.SoloEncounters) && MatchesChosenFilter(item, filter, category);
-
-    private static bool MatchesChosenFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) => filter switch
+    private EncounterFilter ActiveFilter()
     {
-        EncounterFilter.ClearedEncounters => IsShownCleared(item),
-        EncounterFilter.ByDutyType => item.Category == category,
-        _ => true,
-    };
+        return this.Config.ShowEncounterFilter ? this.Config.EncounterFilter : EncounterFilter.AllEncounters;
+    }
 
-    private DutyCategory SelectedCategory() =>
-        this.FilterCategories.Contains(this.Config.EncounterDutyCategoryFilter) ? this.Config.EncounterDutyCategoryFilter : this.FilterCategories.FirstOrDefault();
+    private string ActiveSearch()
+    {
+        return this.Config.ShowEncounterSearchBox ? this.SearchText.Trim() : string.Empty;
+    }
 
-    private static bool MatchesSearch(EncounterListItem item, string search, SearchType searchType) =>
-        search.Length == 0 || PlayerSearchService.Match(item.DisplayName, search, searchType);
+    private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category)
+    {
+        return item.HasPlayers == (filter != EncounterFilter.SoloEncounters) && MatchesChosenFilter(item, filter, category);
+    }
+
+    private static bool MatchesChosenFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category)
+    {
+        return filter switch
+        {
+            EncounterFilter.ClearedEncounters => IsShownCleared(item),
+            EncounterFilter.ByDutyType => item.Category == category,
+            _ => true,
+        };
+    }
+
+    private DutyCategory SelectedCategory()
+    {
+        return this.FilterCategories.Contains(this.Config.EncounterDutyCategoryFilter) ? this.Config.EncounterDutyCategoryFilter : this.FilterCategories.FirstOrDefault();
+    }
+
+    private static bool MatchesSearch(EncounterListItem item, string search, SearchType search_type)
+    {
+        return search.Length == 0 || PlayerSearchService.Match(item.DisplayName, search, search_type);
+    }
 
     private void ShowSelectedEncounter()
     {
@@ -343,30 +393,30 @@ public class EncounterListComponent : ViewComponent
         }
     }
 
-    private void ListEncounter(int selectedId)
+    private void ListEncounter(int selected_id)
     {
-        if (this.IsVisible(selectedId) || !this.IsKnown(selectedId))
+        if (this.IsVisible(selected_id) || !this.IsKnown(selected_id))
         {
             return;
         }
 
         this.SearchText = string.Empty;
         this.RefreshVisibleItems();
-        if (this.IsVisible(selectedId))
+        if (this.IsVisible(selected_id))
         {
             return;
         }
 
-        this.Config.EncounterFilter = this.IsSolo(selectedId) ? EncounterFilter.SoloEncounters : EncounterFilter.AllEncounters;
+        this.Config.EncounterFilter = this.IsSolo(selected_id) ? EncounterFilter.SoloEncounters : EncounterFilter.AllEncounters;
         ServiceContext.ConfigService.SaveConfig(this.Config);
         this.RefreshVisibleItems();
     }
 
-    private bool IsSolo(int encounterId) => this.AllItems.Any(item => item.Holds(encounterId) && !item.HasPlayers);
+    private bool IsSolo(int encounter_id) => this.AllItems.Any(item => item.Holds(encounter_id) && !item.HasPlayers);
 
-    private bool IsVisible(int encounterId) => this.VisibleItems.Any(item => item.Holds(encounterId));
+    private bool IsVisible(int encounter_id) => this.VisibleItems.Any(item => item.Holds(encounter_id));
 
-    private bool IsKnown(int encounterId) => this.AllItems.Any(item => item.Holds(encounterId));
+    private bool IsKnown(int encounter_id) => this.AllItems.Any(item => item.Holds(encounter_id));
 
     private void DrawFilterCombo()
     {
@@ -432,10 +482,12 @@ public class EncounterListComponent : ViewComponent
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private string? LettersOnPage(int pageStart, int pageEnd) =>
-        LetterRange.Of(this.VisibleItems.Take(pageStart..pageEnd).Select(item => item.DutyName).ToList());
+    private string? LettersOnPage(int page_start, int page_end)
+    {
+        return LetterRange.Of(this.VisibleItems.Take(page_start..page_end).Select(item => item.DutyName).ToList());
+    }
 
-    private void DrawRows(int pageStart, int rowCount)
+    private void DrawRows(int page_start, int row_count)
     {
         if (this.VisibleItems.Count == 0)
         {
@@ -443,11 +495,11 @@ public class EncounterListComponent : ViewComponent
             return;
         }
 
-        using var clipper = new ListClipper(rowCount);
+        using var clipper = new ListClipper(row_count);
         while (clipper.Step())
         {
             this.Pager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < this.VisibleItems.Count; index++)
+            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd && index < this.VisibleItems.Count; index++)
             {
                 this.DrawItem(this.VisibleItems[index]);
                 this.DrawItemMenu(this.VisibleItems[index]);
@@ -510,7 +562,10 @@ public class EncounterListComponent : ViewComponent
         ImGui.SetCursorScreenPos(nextRowStart);
     }
 
-    private static EncounterRating RatingOf(EncounterListItem item) => item.IsRaid ? EncounterRating.None : item.Farm is { } farm ? RatingOf(farm) : EncounterRatings.Of(item.Id);
+    private static EncounterRating RatingOf(EncounterListItem item)
+    {
+        return item.IsRaid ? EncounterRating.None : item.Farm is { } farm ? RatingOf(farm) : EncounterRatings.Of(item.Id);
+    }
 
     private static EncounterRating RatingOf(FarmParty farm)
     {
@@ -523,9 +578,12 @@ public class EncounterListComponent : ViewComponent
         return ratings.Contains(EncounterRating.Hated) ? EncounterRating.Hated : EncounterRating.None;
     }
 
-    private bool IsSelected(EncounterListItem item) => item.IsRaid
+    private bool IsSelected(EncounterListItem item)
+    {
+        return item.IsRaid
         ? this.Presenter.SelectedEventId == item.Event!.Id
         : item.Holds(this.Presenter.SelectedEncounterId) && !this.IsRaidOpen;
+    }
 
     private void ToggleOpen(EncounterListItem item)
     {
@@ -555,7 +613,10 @@ public class EncounterListComponent : ViewComponent
         }
     }
 
-    private static string MenuId(EncounterListItem item) => $"###EncounterListMenu_{item.RowKey}";
+    private static string MenuId(EncounterListItem item)
+    {
+        return $"###EncounterListMenu_{item.RowKey}";
+    }
 
     private void DrawItemMenu(EncounterListItem item)
     {
@@ -592,10 +653,15 @@ public class EncounterListComponent : ViewComponent
         }
     }
 
-    private static bool IsShownCleared(EncounterListItem item) => item.IsCleared && ShowsClears(item);
+    private static bool IsShownCleared(EncounterListItem item)
+    {
+        return item.IsCleared && ShowsClears(item);
+    }
 
-    private static bool ShowsClears(EncounterListItem item) =>
-        !item.IsHuntTrain && item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
+    private static bool ShowsClears(EncounterListItem item)
+    {
+        return !item.IsHuntTrain && item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
+    }
 
     private void DrawClearedItem(EncounterListItem item)
     {
@@ -669,8 +735,10 @@ public class EncounterListComponent : ViewComponent
         this.Invalidate();
     }
 
-    private string TimeLine(long created) =>
-        this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+    private string TimeLine(long created)
+    {
+        return this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+    }
 
     #endregion
 
@@ -690,7 +758,10 @@ public class EncounterListComponent : ViewComponent
 
         #region Methods
 
-        public bool Holds(int encounterId) => this.Farm?.Contains(encounterId) ?? this.Id == encounterId;
+        public bool Holds(int encounter_id)
+        {
+            return this.Farm?.Contains(encounter_id) ?? this.Id == encounter_id;
+        }
 
         #endregion
     }

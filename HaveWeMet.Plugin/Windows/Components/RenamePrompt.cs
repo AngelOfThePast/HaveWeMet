@@ -6,7 +6,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class RenamePrompt(string popupId, string heading, int maxLength)
+public class RenamePrompt(string popup_id, string heading, int max_length)
 {
     #region Fields
 
@@ -21,10 +21,10 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
 
     #region Methods
 
-    public void Open(string currentName, Action<string> onSave)
+    public void Open(string current_name, Action<string> on_save)
     {
-        this.Text = currentName;
-        this.OnSave = onSave;
+        this.Text = current_name;
+        this.OnSave = on_save;
         this.OpenRequested = true;
     }
 
@@ -32,12 +32,12 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
     {
         if (this.OpenRequested)
         {
-            ImGui.OpenPopup(popupId);
+            ImGui.OpenPopup(popup_id);
             this.OpenRequested = false;
         }
 
         Helper.CenterNextWindowOnScreen(PromptWidth);
-        using var popup = ImRaii.PopupModal(popupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+        using var popup = ImRaii.PopupModal(popup_id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
         if (!popup.Success)
         {
             return;
@@ -51,7 +51,7 @@ public class RenamePrompt(string popupId, string heading, int maxLength)
 
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
         ImGui.PushID("RenameText");
-        GlassControls.TextField(ref this.Text, heading, maxLength);
+        GlassControls.TextField(ref this.Text, heading, max_length);
         ImGui.PopID();
         var submitted = Helper.EnterPressedOnLastItem();
         ImGui.Separator();

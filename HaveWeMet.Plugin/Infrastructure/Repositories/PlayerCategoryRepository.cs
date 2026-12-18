@@ -24,39 +24,43 @@ public class PlayerCategoryRepository : BaseRepository
 
     #region Methods
 
-    public void AddSource(int playerId, int categoryId, GroupSource source)
+    public void AddSource(int player_id, int category_id, GroupSource source)
     {
         const string sql = @"
             INSERT OR IGNORE INTO player_group_sources (player_id, category_id, source_type, source_id, created)
             VALUES (@playerId, @categoryId, @sourceType, @sourceId, @created)";
-        this.Connection.Execute(sql, SourceParameters(playerId, categoryId, source));
+        this.Connection.Execute(sql, SourceParameters(player_id, category_id, source));
     }
 
-    public bool RemoveSourceAndCheckMembership(int playerId, int categoryId, GroupSource source)
+    public bool RemoveSourceAndCheckMembership(int player_id, int category_id, GroupSource source)
     {
-        this.Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(playerId, categoryId, source));
+        this.Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(player_id, category_id, source));
         const string membershipSql = "SELECT EXISTS (SELECT 1 FROM player_group_sources WHERE player_id = @playerId AND category_id = @categoryId)";
-        return this.Connection.ExecuteScalar<bool>(membershipSql, new { playerId, categoryId });
+        return this.Connection.ExecuteScalar<bool>(membershipSql, new { playerId = player_id, categoryId = category_id });
     }
 
-    public void ConvertSourceToManual(int categoryId, GroupSource source)
+    public void ConvertSourceToManual(int category_id, GroupSource source)
     {
-        var parameters = SourceParameters(0, categoryId, source);
+        var parameters = SourceParameters(0, category_id, source);
         this.Connection.Execute($"UPDATE OR IGNORE player_group_sources SET source_type = {(int)GroupSourceType.Manual}, source_id = 0 WHERE {SourceMatch}", parameters);
         this.Connection.Execute($"DELETE FROM player_group_sources WHERE {SourceMatch}", parameters);
     }
 
-    public List<int> GetPlayerIdsAddedBy(int categoryId, GroupSource source)
+    public List<int> GetPlayerIdsAddedBy(int category_id, GroupSource source)
     {
         var sql = $"SELECT player_id FROM player_group_sources WHERE {SourceMatch}";
-        return this.Connection.Query<int>(sql, SourceParameters(0, categoryId, source)).ToList();
+        return this.Connection.Query<int>(sql, SourceParameters(0, category_id, source)).ToList();
     }
 
-    public bool DeletePlayerCategoryByCategoryId(int categoryId) =>
-        this.TryDelete("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId });
+    public bool DeletePlayerCategoryByCategoryId(int category_id)
+    {
+        return this.TryDelete("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId = category_id });
+    }
 
-    public bool DeletePlayerCategoryByPlayerId(int playerId) =>
-        this.TryDelete("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId });
+    public bool DeletePlayerCategoryByPlayerId(int player_id)
+    {
+        return this.TryDelete("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId = player_id });
+    }
 
     private bool TryDelete(string sql, object parameters)
     {
@@ -72,14 +76,17 @@ public class PlayerCategoryRepository : BaseRepository
         }
     }
 
-    private static object SourceParameters(int playerId, int categoryId, GroupSource source) => new
+    private static object SourceParameters(int player_id, int category_id, GroupSource source)
     {
-        playerId,
-        categoryId,
-        sourceType = (int)source.Type,
-        sourceId = source.SourceId,
-        created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-    };
+        return new
+        {
+            playerId = player_id,
+            categoryId = category_id,
+            sourceType = (int)source.Type,
+            sourceId = source.SourceId,
+            created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+        };
+    }
 
     #endregion
 }

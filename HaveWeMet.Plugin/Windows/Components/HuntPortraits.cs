@@ -19,9 +19,9 @@ public static class HuntPortraits
 
     #region Methods
 
-    public static IDalamudTextureWrap? Of(uint nameId)
+    public static IDalamudTextureWrap? Of(uint name_id)
     {
-        var portrait = Refresh(nameId);
+        var portrait = Refresh(name_id);
         return portrait.Texture is { IsCompletedSuccessfully: true } loaded ? loaded.Result : null;
     }
 
@@ -35,11 +35,11 @@ public static class HuntPortraits
         ByNameId.Clear();
     }
 
-    private static Portrait Refresh(uint nameId)
+    private static Portrait Refresh(uint name_id)
     {
-        if (!ByNameId.TryGetValue(nameId, out var portrait))
+        if (!ByNameId.TryGetValue(name_id, out var portrait))
         {
-            ByNameId[nameId] = portrait = new Portrait();
+            ByNameId[name_id] = portrait = new Portrait();
         }
 
         var now = Environment.TickCount64;
@@ -49,7 +49,7 @@ public static class HuntPortraits
         }
 
         portrait.CheckedAt = now;
-        var file = new FileInfo(PathOf(nameId));
+        var file = new FileInfo(PathOf(name_id));
         var writtenAt = file.Exists ? file.LastWriteTimeUtc : DateTime.MinValue;
         if (writtenAt == portrait.WrittenAt)
         {
@@ -76,8 +76,10 @@ public static class HuntPortraits
         portrait.Texture = null;
     }
 
-    private static string PathOf(uint nameId) =>
-        Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, FolderName, nameId + Extension);
+    private static string PathOf(uint name_id)
+    {
+        return Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, FolderName, name_id + Extension);
+    }
 
     #endregion
 

@@ -9,7 +9,7 @@ namespace HaveWeMet;
 
 public readonly record struct PromptChoice(string Label, Action OnChosen, int DelaySeconds = 0);
 
-public class ConfirmPrompt(string popupId)
+public class ConfirmPrompt(string popup_id)
 {
     #region Fields
 
@@ -30,7 +30,10 @@ public class ConfirmPrompt(string popupId)
 
     #region Methods
 
-    public void Ask(string question, params PromptChoice[] choices) => this.AskWithNote(question, string.Empty, choices);
+    public void Ask(string question, params PromptChoice[] choices)
+    {
+        this.AskWithNote(question, string.Empty, choices);
+    }
 
     public void AskWithNote(string question, string note, params PromptChoice[] choices)
     {
@@ -40,31 +43,37 @@ public class ConfirmPrompt(string popupId)
         this.OpenRequested = true;
     }
 
-    public void AskToDelete(string question, Action onDelete, int delaySeconds = DefaultDeleteDelaySeconds) =>
-        this.AskToConfirm(question, Language.Delete, onDelete, delaySeconds);
+    public void AskToDelete(string question, Action on_delete, int delay_seconds = DefaultDeleteDelaySeconds)
+    {
+        this.AskToConfirm(question, Language.Delete, on_delete, delay_seconds);
+    }
 
-    public void AskToConfirm(string question, string confirmLabel, Action onConfirm, int delaySeconds = DefaultDeleteDelaySeconds) =>
-        this.Ask(question, new PromptChoice(confirmLabel, onConfirm, delaySeconds), new PromptChoice(Language.Cancel, () => { }));
+    public void AskToConfirm(string question, string confirm_label, Action on_confirm, int delay_seconds = DefaultDeleteDelaySeconds)
+    {
+        this.Ask(question, new PromptChoice(confirm_label, on_confirm, delay_seconds), new PromptChoice(Language.Cancel, () => { }));
+    }
 
-    public void AskToDeleteOrBatch(string question, string itemsName, Action onDelete, Action openBatchDelete) =>
+    public void AskToDeleteOrBatch(string question, string items_name, Action on_delete, Action open_batch_delete)
+    {
         this.AskWithNote(
             question,
-            string.Format(BatchDeleteNote, itemsName),
-            new PromptChoice(Language.Delete, onDelete, DefaultDeleteDelaySeconds),
-            new PromptChoice(BatchDeleteLabel, openBatchDelete),
+            string.Format(BatchDeleteNote, items_name),
+            new PromptChoice(Language.Delete, on_delete, DefaultDeleteDelaySeconds),
+            new PromptChoice(BatchDeleteLabel, open_batch_delete),
             new PromptChoice(Language.Cancel, () => { }));
+    }
 
     public void Draw()
     {
         if (this.OpenRequested)
         {
-            ImGui.OpenPopup(popupId);
+            ImGui.OpenPopup(popup_id);
             this.OpenedAt = Environment.TickCount64;
             this.OpenRequested = false;
         }
 
         Helper.CenterNextWindowOnScreen(PromptWidth);
-        using var popup = ImRaii.PopupModal(popupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+        using var popup = ImRaii.PopupModal(popup_id, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
         if (!popup.Success)
         {
             return;

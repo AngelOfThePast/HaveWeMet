@@ -13,21 +13,24 @@ public static class Roulettes
 
     #region Methods
 
-    public static bool IsTracked(uint rouletteId) => Name(rouletteId) != null;
-
-    public static string? Name(uint rouletteId)
+    public static bool IsTracked(uint roulette_id)
     {
-        if (!Names.TryGetValue(rouletteId, out var name))
+        return Name(roulette_id) != null;
+    }
+
+    public static string? Name(uint roulette_id)
+    {
+        if (!Names.TryGetValue(roulette_id, out var name))
         {
-            Names[rouletteId] = name = ReadName(rouletteId);
+            Names[roulette_id] = name = ReadName(roulette_id);
         }
 
         return name;
     }
 
-    private static string? ReadName(uint rouletteId)
+    private static string? ReadName(uint roulette_id)
     {
-        if (rouletteId == 0 || Plugin.DataManager.GetExcelSheet<ContentRoulette>().GetRowOrDefault(rouletteId) is not { IsInDutyFinder: true, IsPvP: false, IsGoldSaucer: false } roulette)
+        if (roulette_id == 0 || Plugin.DataManager.GetExcelSheet<ContentRoulette>().GetRowOrDefault(roulette_id) is not { IsInDutyFinder: true, IsPvP: false, IsGoldSaucer: false } roulette)
         {
             return null;
         }

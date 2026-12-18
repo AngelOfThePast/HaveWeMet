@@ -6,7 +6,7 @@ public static class SafeAction
 {
     #region Methods
 
-    public static void Run(Action action, string failureMessage)
+    public static void Run(Action action, string failure_message)
     {
         try
         {
@@ -14,7 +14,7 @@ public static class SafeAction
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, failureMessage);
+            Plugin.PluginLog.Error(ex, failure_message);
         }
     }
 

@@ -14,10 +14,15 @@ public static unsafe class BrawlerResultsWatcher
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostRefresh, BrawlerScores.ResultsAddon, OnResults);
     }
 
-    public static void Dispose() => Plugin.AddonLifecycle.UnregisterListener(OnResults);
+    public static void Dispose()
+    {
+        Plugin.AddonLifecycle.UnregisterListener(OnResults);
+    }
 
-    private static void OnResults(AddonEvent eventType, AddonArgs args) =>
+    private static void OnResults(AddonEvent event_type, AddonArgs args)
+    {
         SafeAction.Run(() => Record((AtkUnitBase*)args.Addon.Address), "record Keybound Brawler scores");
+    }
 
     private static void Record(AtkUnitBase* addon)
     {

@@ -34,30 +34,45 @@ public sealed class ScrollCanvas(string id)
         }
     }
 
-    public static void RequireFrom(float left, float width) => Require(left + width);
+    public static void RequireFrom(float left, float width)
+    {
+        Require(left + width);
+    }
 
-    public static void RequireLastItem() => Require(LastItemRight());
+    public static void RequireLastItem()
+    {
+        Require(LastItemRight());
+    }
 
-    public static float LastItemRight() => ImGui.GetItemRectMax().X - ImGui.GetWindowPos().X + ImGui.GetScrollX() - CurrentBlockShift();
+    public static float LastItemRight()
+    {
+        return ImGui.GetItemRectMax().X - ImGui.GetWindowPos().X + ImGui.GetScrollX() - CurrentBlockShift();
+    }
 
-    private static float CurrentBlockShift() => Active.TryPeek(out var canvas) && canvas.InBlock ? canvas.BlockShift : 0f;
+    private static float CurrentBlockShift()
+    {
+        return Active.TryPeek(out var canvas) && canvas.InBlock ? canvas.BlockShift : 0f;
+    }
 
-    public static float VisibleWidth() => Active.TryPeek(out var canvas) ? canvas.ViewWidth : ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
+    public static float VisibleWidth()
+    {
+        return Active.TryPeek(out var canvas) ? canvas.ViewWidth : ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
+    }
 
-    public static float StickyLeft(float naturalLeft, float width)
+    public static float StickyLeft(float natural_left, float width)
     {
         if (!Active.TryPeek(out var canvas))
         {
-            return naturalLeft;
+            return natural_left;
         }
 
         if (canvas.InBlock)
         {
-            return naturalLeft + canvas.BlockShift;
+            return natural_left + canvas.BlockShift;
         }
 
-        var overflow = Math.Max(0f, naturalLeft + width - canvas.ViewWidth);
-        return naturalLeft + Math.Max(0f, canvas.ScrollX - overflow);
+        var overflow = Math.Max(0f, natural_left + width - canvas.ViewWidth);
+        return natural_left + Math.Max(0f, canvas.ScrollX - overflow);
     }
 
     public static void Block(Action content)

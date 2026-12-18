@@ -17,23 +17,29 @@ public class PlayerDataService
 
     #region Methods
 
-    public IEnumerable<Player> GetAllPlayers() => ServiceContext.PlayerCacheService.GetPlayers();
-
-    public Player? GetPlayer(int playerId) => ServiceContext.PlayerCacheService.GetPlayer(playerId);
-
-    public Player? GetPlayer(ulong contentId)
+    public IEnumerable<Player> GetAllPlayers()
     {
-        return contentId == 0 ? null : ServiceContext.PlayerCacheService.GetPlayer(contentId);
+        return ServiceContext.PlayerCacheService.GetPlayers();
     }
 
-    public Player? GetPlayer(uint entityId)
+    public Player? GetPlayer(int player_id)
     {
-        return ServiceContext.PlayerCacheService.GetPlayer(entityId);
+        return ServiceContext.PlayerCacheService.GetPlayer(player_id);
     }
 
-    public Player? GetPlayer(string name, uint worldId)
+    public Player? GetPlayer(ulong content_id)
     {
-        var players = ServiceContext.PlayerCacheService.GetPlayers(name, worldId);
+        return content_id == 0 ? null : ServiceContext.PlayerCacheService.GetPlayer(content_id);
+    }
+
+    public Player? GetPlayer(uint entity_id)
+    {
+        return ServiceContext.PlayerCacheService.GetPlayer(entity_id);
+    }
+
+    public Player? GetPlayer(string name, uint world_id)
+    {
+        var players = ServiceContext.PlayerCacheService.GetPlayers(name, world_id);
         return players.Count switch
         {
             0 => null,
@@ -42,34 +48,34 @@ public class PlayerDataService
         };
     }
 
-    public Player? GetPlayer(ulong contentId, string name, uint worldId)
+    public Player? GetPlayer(ulong content_id, string name, uint world_id)
     {
-        if (contentId != 0)
+        if (content_id != 0)
         {
-            var playerFromContentId = this.GetPlayer(contentId);
+            var playerFromContentId = this.GetPlayer(content_id);
             if (playerFromContentId != null)
             {
                 return playerFromContentId;
             }
 
-            var playerFromNameWorldId = this.GetPlayer(name, worldId);
+            var playerFromNameWorldId = this.GetPlayer(name, world_id);
             return playerFromNameWorldId?.ContentId == 0 ? playerFromNameWorldId : null;
         }
 
-        return this.GetPlayer(name, worldId);
+        return this.GetPlayer(name, world_id);
     }
 
-    public void DeletePlayer(int playerId)
+    public void DeletePlayer(int player_id)
     {
-        Plugin.PluginLog.Verbose($"PlayerDataService.DeletePlayer(): {playerId}");
-        PlayerChangeService.DeleteCustomizeHistory(playerId);
-        PlayerChangeService.DeleteNameWorldHistory(playerId);
-        PlayerCategoryService.DeletePlayerCategoryByPlayerId(playerId);
-        PlayerConfigService.DeletePlayerConfig(playerId);
-        PlayerTagService.DeletePlayerTagsByPlayerId(playerId);
-        PlayerEncounterService.DeletePlayerEncountersByPlayer(playerId);
-        RepositoryContext.PlayerRepository.DeletePlayer(playerId);
-        ServiceContext.PlayerCacheService.RemovePlayer(playerId);
+        Plugin.PluginLog.Verbose($"PlayerDataService.DeletePlayer(): {player_id}");
+        PlayerChangeService.DeleteCustomizeHistory(player_id);
+        PlayerChangeService.DeleteNameWorldHistory(player_id);
+        PlayerCategoryService.DeletePlayerCategoryByPlayerId(player_id);
+        PlayerConfigService.DeletePlayerConfig(player_id);
+        PlayerTagService.DeletePlayerTagsByPlayerId(player_id);
+        PlayerEncounterService.DeletePlayerEncountersByPlayer(player_id);
+        RepositoryContext.PlayerRepository.DeletePlayer(player_id);
+        ServiceContext.PlayerCacheService.RemovePlayer(player_id);
     }
 
     public void UpdatePlayer(Player player)
@@ -96,9 +102,9 @@ public class PlayerDataService
         }
     }
 
-    public void ClearCategoryFromPlayers(int categoryId)
+    public void ClearCategoryFromPlayers(int category_id)
     {
-        ServiceContext.PlayerCacheService.RemoveCategory(categoryId);
+        ServiceContext.PlayerCacheService.RemoveCategory(category_id);
     }
 
     public void RefreshAllPlayers()
@@ -123,9 +129,9 @@ public class PlayerDataService
         });
     }
 
-    public void DeletePlayers(IReadOnlyCollection<int> groupIds)
+    public void DeletePlayers(IReadOnlyCollection<int> group_ids)
     {
-        var playerIds = ServiceContext.PlayerCacheService.GetPlayersForDeletion(groupIds).Select(p => p.Id).ToList();
+        var playerIds = ServiceContext.PlayerCacheService.GetPlayersForDeletion(group_ids).Select(p => p.Id).ToList();
 
         for (var i = 0; i < playerIds.Count; i += MaxBatchSize)
         {
@@ -136,9 +142,9 @@ public class PlayerDataService
         this.RefreshAllPlayers();
     }
 
-    public void DeletePlayerConfigs(IReadOnlyCollection<int> groupIds)
+    public void DeletePlayerConfigs(IReadOnlyCollection<int> group_ids)
     {
-        var playerConfigs = ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletion(groupIds);
+        var playerConfigs = ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletion(group_ids);
         var playerConfigIds = playerConfigs.Select(p => p.Id).ToList();
 
         for (var i = 0; i < playerConfigIds.Count; i += MaxBatchSize)
@@ -150,10 +156,10 @@ public class PlayerDataService
         this.RefreshAllPlayers();
     }
 
-    public void UpdatePlayerNotes(int playerId, string notes)
+    public void UpdatePlayerNotes(int player_id, string notes)
     {
-        Plugin.PluginLog.Verbose($"PlayerDataService.UpdatePlayerNotes(): {playerId}");
-        var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
+        Plugin.PluginLog.Verbose($"PlayerDataService.UpdatePlayerNotes(): {player_id}");
+        var player = ServiceContext.PlayerCacheService.GetPlayer(player_id);
         if (player == null)
         {
             return;
@@ -164,10 +170,10 @@ public class PlayerDataService
         ServiceContext.PlayerCacheService.UpdatePlayer(player);
     }
 
-    public void DeleteHistory(int playerId)
+    public void DeleteHistory(int player_id)
     {
-        PlayerChangeService.DeleteCustomizeHistory(playerId);
-        PlayerChangeService.DeleteNameWorldHistory(playerId);
+        PlayerChangeService.DeleteCustomizeHistory(player_id);
+        PlayerChangeService.DeleteNameWorldHistory(player_id);
         this.RefreshAllPlayers();
     }
 

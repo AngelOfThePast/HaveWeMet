@@ -20,11 +20,11 @@ public static class WrappingTextBox
 
     #region Methods
 
-    public static bool Draw(ref string text, string hint, int minLines)
+    public static bool Draw(ref string text, string hint, int min_lines)
     {
         var style = ImGui.GetStyle();
         WrapWidth = ImGui.GetContentRegionAvail().X - (style.FramePadding.X * 2) - style.ScrollbarSize - (ImGui.GetTextLineHeight() * WrapMarginLines);
-        var lines = Math.Max((int)((ImGui.GetContentRegionAvail().Y - (style.FramePadding.Y * 2)) / ImGui.GetTextLineHeight()), minLines);
+        var lines = Math.Max((int)((ImGui.GetContentRegionAvail().Y - (style.FramePadding.Y * 2)) / ImGui.GetTextLineHeight()), min_lines);
         var look = Plugin.Glass.Look;
         var size = new Vector2(ImGui.GetContentRegionAvail().X, (lines * ImGui.GetTextLineHeight()) + (style.FramePadding.Y * 2));
         var min = ImGui.GetCursorScreenPos();

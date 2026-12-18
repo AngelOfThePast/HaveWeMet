@@ -89,11 +89,15 @@ public static class RatingMark
         }
     }
 
-    private static FontAwesomeIcon IconOf(EncounterRating rating) =>
-        rating == EncounterRating.Favorite ? FontAwesomeIcon.Heart : FontAwesomeIcon.Angry;
+    private static FontAwesomeIcon IconOf(EncounterRating rating)
+    {
+        return rating == EncounterRating.Favorite ? FontAwesomeIcon.Heart : FontAwesomeIcon.Angry;
+    }
 
-    private static Vector4 ColorOf(EncounterRating rating) =>
-        rating == EncounterRating.Favorite ? FavoriteColor : HatedColor;
+    private static Vector4 ColorOf(EncounterRating rating)
+    {
+        return rating == EncounterRating.Favorite ? FavoriteColor : HatedColor;
+    }
 
     private static float IconHeight()
     {
@@ -103,22 +107,30 @@ public static class RatingMark
         }
     }
 
-    private static EncounterRating Next(EncounterRating rating) => rating switch
+    private static EncounterRating Next(EncounterRating rating)
     {
-        EncounterRating.None => EncounterRating.Favorite,
-        EncounterRating.Favorite => EncounterRating.Hated,
-        _ => EncounterRating.None,
-    };
+        return rating switch
+        {
+            EncounterRating.None => EncounterRating.Favorite,
+            EncounterRating.Favorite => EncounterRating.Hated,
+            _ => EncounterRating.None,
+        };
+    }
 
-    private static string TextOf(EncounterRating rating) => rating switch
+    private static string TextOf(EncounterRating rating)
     {
-        EncounterRating.Favorite => FavoriteText,
-        EncounterRating.Hated => HatedText,
-        _ => NeitherText,
-    };
+        return rating switch
+        {
+            EncounterRating.Favorite => FavoriteText,
+            EncounterRating.Hated => HatedText,
+            _ => NeitherText,
+        };
+    }
 
-    private static string TooltipOf(EncounterRating rating) =>
-        rating == EncounterRating.Favorite ? FavoriteTooltip : HatedTooltip;
+    private static string TooltipOf(EncounterRating rating)
+    {
+        return rating == EncounterRating.Favorite ? FavoriteTooltip : HatedTooltip;
+    }
 
     #endregion
 }

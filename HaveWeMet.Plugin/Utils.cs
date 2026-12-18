@@ -34,9 +34,9 @@ public static class Utils
     /// </summary>
     /// <param name="seString">A lumina SeString to sanitize.</param>
     /// <returns>Indicator if player character is valid.</returns>
-    public static string Sanitize(ReadOnlySeString seString)
+    public static string Sanitize(ReadOnlySeString se_string)
     {
-        return Plugin.PluginInterface.Sanitizer.Sanitize(seString.ExtractText());
+        return Plugin.PluginInterface.Sanitizer.Sanitize(se_string.ExtractText());
     }
 
     /// <summary>
@@ -60,8 +60,10 @@ public static class Utils
     /// <param name="b">color</param>
     /// <param name="tolerance">similarity tolerance</param>
     /// <returns>true if similar</returns>
-    public static bool AreColorsSimilar(Vector4 a, Vector4 b, float tolerance = 0.05f) =>
-        Math.Abs(a.X - b.X) < tolerance && Math.Abs(a.Y - b.Y) < tolerance && Math.Abs(a.Z - b.Z) < tolerance;
+    public static bool AreColorsSimilar(Vector4 a, Vector4 b, float tolerance = 0.05f)
+    {
+        return Math.Abs(a.X - b.X) < tolerance && Math.Abs(a.Y - b.Y) < tolerance && Math.Abs(a.Z - b.Z) < tolerance;
+    }
 
     /// <summary>
     /// Calculates the similarity distance between two colors.
@@ -144,8 +146,10 @@ public static class FileHelper
     /// <param name="sourceDirectory">The source directory.</param>
     /// <param name="fileName">File name including extension.</param>
     /// <param name="destinationDirectory">The destination directory.</param>
-    public static void MoveAndCompressFile(string sourceDirectory, string fileName, string destinationDirectory) =>
-        MoveAndCompressFiles(sourceDirectory, new List<string> { fileName }, destinationDirectory, $"{fileName}.zip");
+    public static void MoveAndCompressFile(string source_directory, string file_name, string destination_directory)
+    {
+        MoveAndCompressFiles(source_directory, new List<string> { file_name }, destination_directory, $"{file_name}.zip");
+    }
 
     /// <summary>
     /// Moves the specified files from the source directory to the destination directory and compresses them into a zip
@@ -155,22 +159,22 @@ public static class FileHelper
     /// <param name="fileNames">The list of file names including extensions.</param>
     /// <param name="destinationDirectory">The destination directory.</param>
     /// <param name="outputZipFileName">The output zip file name.</param>
-    public static void MoveAndCompressFiles(string sourceDirectory, List<string> fileNames, string destinationDirectory, string outputZipFileName)
+    public static void MoveAndCompressFiles(string source_directory, List<string> file_names, string destination_directory, string output_zip_file_name)
     {
-        if (!Directory.Exists(destinationDirectory))
+        if (!Directory.Exists(destination_directory))
         {
-            Directory.CreateDirectory(destinationDirectory);
+            Directory.CreateDirectory(destination_directory);
         }
 
-        var tempDirectory = Path.Combine(destinationDirectory, "temp");
+        var tempDirectory = Path.Combine(destination_directory, "temp");
         if (!Directory.Exists(tempDirectory))
         {
             Directory.CreateDirectory(tempDirectory);
         }
 
-        foreach (var fileName in fileNames)
+        foreach (var fileName in file_names)
         {
-            var sourceFile = Path.Combine(sourceDirectory, fileName);
+            var sourceFile = Path.Combine(source_directory, fileName);
             var destinationFile = Path.Combine(tempDirectory, fileName);
 
             if (File.Exists(sourceFile))
@@ -179,7 +183,7 @@ public static class FileHelper
             }
         }
 
-        var zipFilePath = Path.Combine(destinationDirectory, outputZipFileName);
+        var zipFilePath = Path.Combine(destination_directory, output_zip_file_name);
         if (File.Exists(zipFilePath))
         {
             File.Delete(zipFilePath);
@@ -197,22 +201,22 @@ public static class FileHelper
     /// <param name="filePath">The path of the file to compress.</param>
     /// <param name="destinationFileName">The name of the compressed zip file.</param>
     /// <exception cref="FileNotFoundException">Thrown when the specified file does not exist.</exception>
-    public static void CompressFile(string filePath, string destinationFileName)
+    public static void CompressFile(string file_path, string destination_file_name)
     {
-        if (!File.Exists(filePath))
+        if (!File.Exists(file_path))
         {
-            throw new FileNotFoundException($"The file '{filePath}' does not exist.");
+            throw new FileNotFoundException($"The file '{file_path}' does not exist.");
         }
 
         var tempDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
         Directory.CreateDirectory(tempDirectory);
 
-        var fileName = Path.GetFileName(filePath);
+        var fileName = Path.GetFileName(file_path);
         var destinationFile = Path.Combine(tempDirectory, fileName);
 
-        File.Move(filePath, destinationFile);
+        File.Move(file_path, destinationFile);
 
-        var zipFilePath = Path.Combine(Path.GetDirectoryName(filePath) ?? ".", destinationFileName);
+        var zipFilePath = Path.Combine(Path.GetDirectoryName(file_path) ?? ".", destination_file_name);
 
         if (File.Exists(zipFilePath))
         {
@@ -230,24 +234,24 @@ public static class FileHelper
     /// <param name="sourceDirectory">The source directory.</param>
     /// <param name="destinationDirectory">The destination directory.</param>
     /// <param name="outputZipFileName">The output zip file name.</param>
-    public static void MoveAndCompressDirectory(string sourceDirectory, string destinationDirectory, string outputZipFileName)
+    public static void MoveAndCompressDirectory(string source_directory, string destination_directory, string output_zip_file_name)
     {
-        if (!Directory.Exists(destinationDirectory))
+        if (!Directory.Exists(destination_directory))
         {
-            Directory.CreateDirectory(destinationDirectory);
+            Directory.CreateDirectory(destination_directory);
         }
 
-        var zipFilePath = Path.Combine(destinationDirectory, outputZipFileName);
+        var zipFilePath = Path.Combine(destination_directory, output_zip_file_name);
         if (File.Exists(zipFilePath))
         {
             File.Delete(zipFilePath);
         }
 
-        ZipFile.CreateFromDirectory(sourceDirectory, zipFilePath);
+        ZipFile.CreateFromDirectory(source_directory, zipFilePath);
 
         if (File.Exists(zipFilePath))
         {
-            Directory.Delete(sourceDirectory, true);
+            Directory.Delete(source_directory, true);
         }
     }
 
@@ -257,19 +261,19 @@ public static class FileHelper
     /// <param name="zipFilePath">The path to the zip file.</param>
     /// <param name="destinationDirectory">The destination directory to extract the files.</param>
     /// <param name="deleteZipFile">Whether to delete zip file after.</param>
-    public static void MoveAndDecompressFiles(string zipFilePath, string destinationDirectory, bool deleteZipFile = true)
+    public static void MoveAndDecompressFiles(string zip_file_path, string destination_directory, bool delete_zip_file = true)
     {
-        if (File.Exists(zipFilePath))
+        if (File.Exists(zip_file_path))
         {
-            ZipFile.ExtractToDirectory(zipFilePath, destinationDirectory);
-            if (deleteZipFile)
+            ZipFile.ExtractToDirectory(zip_file_path, destination_directory);
+            if (delete_zip_file)
             {
-                File.Delete(zipFilePath);
+                File.Delete(zip_file_path);
             }
         }
         else
         {
-            throw new FileNotFoundException($"Zip file does not exist: {zipFilePath}.");
+            throw new FileNotFoundException($"Zip file does not exist: {zip_file_path}.");
         }
     }
 
@@ -278,18 +282,18 @@ public static class FileHelper
     /// </summary>
     /// <param name="fileName">The name or path of the file to check.</param>
     /// <returns>True if the application has read and write access, otherwise false.</returns>
-    public static bool VerifyFileAccess(string fileName)
+    public static bool VerifyFileAccess(string file_name)
     {
         try
         {
             // If the file does not exist, assume we have access to create it
-            if (!File.Exists(fileName))
+            if (!File.Exists(file_name))
             {
                 return true;
             }
 
             // If the file exists, try to open it with write access and sharing read access
-            using (new FileStream(fileName, FileMode.Open, FileAccess.Write, FileShare.Read))
+            using (new FileStream(file_name, FileMode.Open, FileAccess.Write, FileShare.Read))
             {
                 // If successful, we have write access to the file
                 return true;

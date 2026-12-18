@@ -17,7 +17,7 @@ public static class RaidStatusProbe
 
     #region Methods
 
-    public static void Log(List<PlayerData> players, uint[] yourStatusIds, long now)
+    public static void Log(List<PlayerData> players, uint[] your_status_ids, long now)
     {
         if (now - LastLogged < IntervalMilliseconds)
         {
@@ -31,7 +31,7 @@ public static class RaidStatusProbe
             .OrderByDescending(group => group.Count())
             .Select(group => $"{group.Key}={group.Count()}");
         var outOfSight = players.Count(player => player.IsOutOfSight);
-        var line = $"{DateTime.Now:HH:mm:ss.fff} territory {Plugin.ClientStateHandler.TerritoryType} | You: {string.Join(",", yourStatusIds)} | {players.Count} players ({outOfSight} party out of sight): {string.Join(", ", counts)}";
+        var line = $"{DateTime.Now:HH:mm:ss.fff} territory {Plugin.ClientStateHandler.TerritoryType} | You: {string.Join(",", your_status_ids)} | {players.Count} players ({outOfSight} party out of sight): {string.Join(", ", counts)}";
         File.AppendAllText(Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), LogFileName), line + Environment.NewLine);
     }
 

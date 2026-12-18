@@ -33,18 +33,20 @@ public class TagService : CacheService<Tag>
 
     #region Methods
 
-    public Tag? GetDefaultTag(TagType type, uint gameId) =>
-        this.Cache.Values.FirstOrDefault(tag => tag.Type == type && tag.GameId == gameId);
-
-    public Tag? GetOrCreateDefaultTag(TagType type, uint gameId)
+    public Tag? GetDefaultTag(TagType type, uint game_id)
     {
-        var tag = this.GetDefaultTag(type, gameId);
+        return this.Cache.Values.FirstOrDefault(tag => tag.Type == type && tag.GameId == game_id);
+    }
+
+    public Tag? GetOrCreateDefaultTag(TagType type, uint game_id)
+    {
+        var tag = this.GetDefaultTag(type, game_id);
         if (tag != null)
         {
             return tag;
         }
 
-        tag = DefaultTagCatalog.Create(type, gameId);
+        tag = DefaultTagCatalog.Create(type, game_id);
         if (tag != null)
         {
             this.AddTagToCacheAndRepository(tag);
@@ -115,14 +117,17 @@ public class TagService : CacheService<Tag>
         ServiceContext.ConfigService.SaveConfig(config);
     }
 
-    private static Tag BlacklistedMeTag() => new()
+    private static Tag BlacklistedMeTag()
     {
-        Name = BlacklistedMeName,
-        Description = BlacklistedMeDescription,
-        IconType = TagIconType.FontAwesome,
-        IconId = (uint)FontAwesomeIcon.Ban,
-        Color = BlackUiColor,
-    };
+        return new()
+        {
+            Name = BlacklistedMeName,
+            Description = BlacklistedMeDescription,
+            IconType = TagIconType.FontAwesome,
+            IconId = (uint)FontAwesomeIcon.Ban,
+            Color = BlackUiColor,
+        };
+    }
 
     public void CreateTag(string name)
     {
@@ -134,8 +139,10 @@ public class TagService : CacheService<Tag>
         });
     }
 
-    public PlayerFilter GetTagFilters() =>
-        this.PlayerTagFilter;
+    public PlayerFilter GetTagFilters()
+    {
+        return this.PlayerTagFilter;
+    }
 
     public void UpdateTag(Tag tag)
     {
@@ -143,14 +150,20 @@ public class TagService : CacheService<Tag>
         PlayerTagService.ClearRedundantVisibility(tag);
     }
 
-    public List<Tag> GetAllTags() =>
-        this.Cache.Values.ToList();
+    public List<Tag> GetAllTags()
+    {
+        return this.Cache.Values.ToList();
+    }
 
-    public Tag? GetTagByName(string name) =>
-        this.Cache.Values.FirstOrDefault(tag => tag.Name == name);
+    public Tag? GetTagByName(string name)
+    {
+        return this.Cache.Values.FirstOrDefault(tag => tag.Name == name);
+    }
 
-    public Tag? GetTagById(int id) =>
-        this.Cache.Values.FirstOrDefault(tag => tag.Id == id);
+    public Tag? GetTagById(int id)
+    {
+        return this.Cache.Values.FirstOrDefault(tag => tag.Id == id);
+    }
 
     public void DeleteTag(Tag tag)
     {
@@ -183,10 +196,10 @@ public class TagService : CacheService<Tag>
         ServiceContext.PlayerCacheService.AddTag(tag.Id);
     }
 
-    private static void RemoveFromClearSettings(int tagId)
+    private static void RemoveFromClearSettings(int tag_id)
     {
         var config = ServiceContext.ConfigService.GetConfig();
-        config.ClearTagIds(tagId);
+        config.ClearTagIds(tag_id);
         DutySettings.Prune();
         ServiceContext.ConfigService.SaveConfig(config);
     }
@@ -197,7 +210,8 @@ public class TagService : CacheService<Tag>
         RepositoryContext.TagRepository.DeleteTag(tag.Id);
     }
 
-    private void ReloadTagCache() =>
+    private void ReloadTagCache()
+    {
         this.ExecuteReloadCache(() =>
         {
             var tags = RepositoryContext.TagRepository.GetAllTags();
@@ -213,6 +227,7 @@ public class TagService : CacheService<Tag>
             this.BuildTagFilters();
             this.BuildTagNames();
         });
+    }
 
     private void BuildTagNames()
     {

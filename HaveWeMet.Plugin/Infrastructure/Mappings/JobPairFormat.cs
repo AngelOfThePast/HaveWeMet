@@ -15,16 +15,30 @@ public static class JobPairFormat
 
     #region Methods
 
-    public static string Format(JobPair pair) => $"{pair.JobId}{PairSeparator}{pair.PhantomJobId}";
+    public static string Format(JobPair pair)
+    {
+        return $"{pair.JobId}{PairSeparator}{pair.PhantomJobId}";
+    }
 
-    public static string Join(IEnumerable<JobPair> pairs) => string.Join(Separator, pairs.Select(Format));
+    public static string Join(IEnumerable<JobPair> pairs)
+    {
+        return string.Join(Separator, pairs.Select(Format));
+    }
 
-    public static List<JobPair> Parse(string text) =>
-        text.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(ParsePair).OfType<JobPair>().ToList();
+    public static List<JobPair> Parse(string text)
+    {
+        return text.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(ParsePair).OfType<JobPair>().ToList();
+    }
 
-    public static string Append(string column) => $"{column} = CASE WHEN {column} = '' THEN @pair ELSE {column} || '{Separator}' || @pair END";
+    public static string Append(string column)
+    {
+        return $"{column} = CASE WHEN {column} = '' THEN @pair ELSE {column} || '{Separator}' || @pair END";
+    }
 
-    public static string IsNew(string column) => $"('{Separator}' || {column} || '{Separator}') NOT LIKE ('%{Separator}' || @pair || '{Separator}%')";
+    public static string IsNew(string column)
+    {
+        return $"('{Separator}' || {column} || '{Separator}') NOT LIKE ('%{Separator}' || @pair || '{Separator}%')";
+    }
 
     private static JobPair? ParsePair(string text)
     {

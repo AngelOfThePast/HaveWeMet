@@ -44,20 +44,23 @@ public class FieldOpService
 
     #region Methods
 
-    public void Dispose() => this.CloseEvent();
+    public void Dispose()
+    {
+        this.CloseEvent();
+    }
 
-    public static List<PlayerData> Admit(List<PlayerData> objectPlayers, FieldOpFrame? frame)
+    public static List<PlayerData> Admit(List<PlayerData> object_players, FieldOpFrame? frame)
     {
         if (frame == null)
         {
-            return objectPlayers;
+            return object_players;
         }
 
         return Config.Tracking switch
         {
-            FieldOpTracking.Party => InParty(objectPlayers, frame),
-            FieldOpTracking.Events => InParty(objectPlayers, frame).Union(AtTrackedEvent(objectPlayers, frame)).ToList(),
-            _ => objectPlayers,
+            FieldOpTracking.Party => InParty(object_players, frame),
+            FieldOpTracking.Events => InParty(object_players, frame).Union(AtTrackedEvent(object_players, frame)).ToList(),
+            _ => object_players,
         };
     }
 
@@ -72,63 +75,79 @@ public class FieldOpService
         }
     }
 
-    public bool IsOpenEvent(int eventId) => this.OpenEvent != null && this.OpenEventId == eventId;
+    public bool IsOpenEvent(int event_id)
+    {
+        return this.OpenEvent != null && this.OpenEventId == event_id;
+    }
 
-    public void MoveOpenEvent(int encounterId)
+    public void MoveOpenEvent(int encounter_id)
     {
         this.LastClosed = null;
         if (this.OpenEventId != 0)
         {
-            this.OpenEventEncounterId = encounterId;
+            this.OpenEventEncounterId = encounter_id;
         }
     }
 
-    public TrackingSettings? RaidSettingsFor(PlayerData player) =>
-        this.OpenRaidSettings is { } settings && this.OpenEvent is { } openEvent && openEvent.IsPresent(player) ? settings : null;
+    public TrackingSettings? RaidSettingsFor(PlayerData player)
+    {
+        return this.OpenRaidSettings is { } settings && this.OpenEvent is { } openEvent && openEvent.IsPresent(player) ? settings : null;
+    }
 
-    public void RecordEvent(List<PlayerData> objectPlayers, FieldOpFrame? frame, uint yourJobId, uint[] yourStatusIds, HashSet<ulong> partyIds)
+    public void RecordEvent(List<PlayerData> object_players, FieldOpFrame? frame, uint your_job_id, uint[] your_status_ids, HashSet<ulong> party_ids)
     {
         if (this.OpenEventId == 0 || frame == null)
         {
             return;
         }
 
-        this.RecordYourJob(yourJobId);
-        this.RecordPresence(objectPlayers, frame);
-        this.RecordPartyMembers(partyIds);
+        this.RecordYourJob(your_job_id);
+        this.RecordPresence(object_players, frame);
+        this.RecordPartyMembers(party_ids);
         if (this.OpenEvent?.Type == EncounterEventType.FieldOpRaid)
         {
-            RaidStatusProbe.Log(objectPlayers, yourStatusIds, Now());
+            RaidStatusProbe.Log(object_players, your_status_ids, Now());
         }
     }
 
-    private static List<PlayerData> InParty(List<PlayerData> players, FieldOpFrame frame) =>
-        players.Where(player => frame.PartyContentIds.Contains(player.ContentId)).ToList();
+    private static List<PlayerData> InParty(List<PlayerData> players, FieldOpFrame frame)
+    {
+        return players.Where(player => frame.PartyContentIds.Contains(player.ContentId)).ToList();
+    }
 
-    private static List<PlayerData> AtTrackedEvent(List<PlayerData> players, FieldOpFrame frame) =>
-        TrackedEvent(frame) is { } trackedEvent
+    private static List<PlayerData> AtTrackedEvent(List<PlayerData> players, FieldOpFrame frame)
+    {
+        return TrackedEvent(frame) is { } trackedEvent
             ? players.Where(player => trackedEvent.IsPresent(player)).ToList()
             : [];
+    }
 
-    private static FieldOpEvent? TrackedEvent(FieldOpFrame? frame) =>
-        frame?.Event is { } fieldOpEvent && IsTracked(fieldOpEvent) ? fieldOpEvent : null;
-
-    private static bool IsTracked(FieldOpEvent fieldOpEvent) => fieldOpEvent.Type switch
+    private static FieldOpEvent? TrackedEvent(FieldOpFrame? frame)
     {
-        EncounterEventType.NotoriousMonster => Config.TrackNotoriousMonsters,
-        EncounterEventType.FieldOpRaid => DutySettings.ForRaid(fieldOpEvent.GameId).AddEncounters,
-        EncounterEventType.DeepDungeonSet => true,
-        _ => Config.TrackCriticalEngagements,
-    };
+        return frame?.Event is { } fieldOpEvent && IsTracked(fieldOpEvent) ? fieldOpEvent : null;
+    }
 
-    private bool IsOpen(FieldOpEvent? trackedEvent, Encounter? encounter) =>
-        this.OpenEvent?.Type == trackedEvent?.Type &&
-        this.OpenEvent?.GameId == trackedEvent?.GameId &&
+    private static bool IsTracked(FieldOpEvent field_op_event)
+    {
+        return field_op_event.Type switch
+        {
+            EncounterEventType.NotoriousMonster => Config.TrackNotoriousMonsters,
+            EncounterEventType.FieldOpRaid => DutySettings.ForRaid(field_op_event.GameId).AddEncounters,
+            EncounterEventType.DeepDungeonSet => true,
+            _ => Config.TrackCriticalEngagements,
+        };
+    }
+
+    private bool IsOpen(FieldOpEvent? tracked_event, Encounter? encounter)
+    {
+        return this.OpenEvent?.Type == tracked_event?.Type &&
+        this.OpenEvent?.GameId == tracked_event?.GameId &&
         this.OpenEventEncounterId == (encounter?.Id ?? 0);
+    }
 
-    private void OpenNewEvent(FieldOpEvent? trackedEvent, Encounter? encounter)
+    private void OpenNewEvent(FieldOpEvent? tracked_event, Encounter? encounter)
     {
-        if (trackedEvent is not { } fieldOpEvent || encounter == null)
+        if (tracked_event is not { } fieldOpEvent || encounter == null)
         {
             return;
         }
@@ -147,12 +166,12 @@ public class FieldOpService
         FieldOpEvents.EnsureTag(fieldOpEvent.Type, fieldOpEvent.GameId);
     }
 
-    private int? ResumeEvent(Encounter encounter, FieldOpEvent fieldOpEvent)
+    private int? ResumeEvent(Encounter encounter, FieldOpEvent field_op_event)
     {
         var wasResumed = encounter.WasResumed;
         encounter.WasResumed = false;
         var last = RepositoryContext.EncounterEventRepository.GetEvents(encounter.Id).MaxBy(encounterEvent => encounterEvent.Started);
-        if (last == null || last.Type != fieldOpEvent.Type || last.GameId != fieldOpEvent.GameId)
+        if (last == null || last.Type != field_op_event.Type || last.GameId != field_op_event.GameId)
         {
             return null;
         }
@@ -170,10 +189,12 @@ public class FieldOpService
         return last.Id;
     }
 
-    private bool IsRejoin(EncounterEvent last, Encounter encounter) =>
-        last.Type != EncounterEventType.DeepDungeonSet && !last.Cleared &&
+    private bool IsRejoin(EncounterEvent last, Encounter encounter)
+    {
+        return last.Type != EncounterEventType.DeepDungeonSet && !last.Cleared &&
         this.LastClosed is { } closed && closed.EventId == last.Id && closed.EncounterId == encounter.Id &&
         Now() - closed.Ended <= RejoinWindowMilliseconds;
+    }
 
     private void CloseEvent()
     {
@@ -227,9 +248,12 @@ public class FieldOpService
         }
     }
 
-    private static uint[]? BossNameIds(FieldOpEvent fieldOpEvent) => fieldOpEvent.Type == EncounterEventType.NotoriousMonster
-        ? NotoriousMonsters.NameIds(fieldOpEvent.GameId)
-        : FieldOpRaids.FinalBossNameId(fieldOpEvent.GameId) is { } bossNameId ? [bossNameId] : null;
+    private static uint[]? BossNameIds(FieldOpEvent field_op_event)
+    {
+        return field_op_event.Type == EncounterEventType.NotoriousMonster
+        ? NotoriousMonsters.NameIds(field_op_event.GameId)
+        : FieldOpRaids.FinalBossNameId(field_op_event.GameId) is { } bossNameId ? [bossNameId] : null;
+    }
 
     public void MarkOpenRaidCleared()
     {
@@ -259,33 +283,33 @@ public class FieldOpService
         RepositoryContext.EncounterEventRepository.SetYourJobPairs(this.OpenEventId, this.YourJobPairs);
     }
 
-    private void RecordYourJob(uint jobId)
+    private void RecordYourJob(uint job_id)
     {
-        if (jobId == 0 || this.YourJobIds.Contains(jobId))
+        if (job_id == 0 || this.YourJobIds.Contains(job_id))
         {
             return;
         }
 
-        this.YourJobIds.Add(jobId);
+        this.YourJobIds.Add(job_id);
         RepositoryContext.EncounterEventRepository.SetYourJobs(this.OpenEventId, this.YourJobIds);
     }
 
-    public void RecordDeath(int playerId)
+    public void RecordDeath(int player_id)
     {
-        if (this.OpenEventId != 0 && this.RecordsDeaths && this.RecordedPlayerIds.Contains(playerId))
+        if (this.OpenEventId != 0 && this.RecordsDeaths && this.RecordedPlayerIds.Contains(player_id))
         {
-            RepositoryContext.EncounterEventRepository.AddDeath(this.OpenEventId, playerId);
+            RepositoryContext.EncounterEventRepository.AddDeath(this.OpenEventId, player_id);
         }
     }
 
-    public void RecordJob(int playerId, uint jobId)
+    public void RecordJob(int player_id, uint job_id)
     {
-        if (this.OpenEventId != 0 && this.RecordedPlayerIds.Contains(playerId))
+        if (this.OpenEventId != 0 && this.RecordedPlayerIds.Contains(player_id))
         {
-            RepositoryContext.EncounterEventRepository.AddJob(this.OpenEventId, playerId, jobId);
-            if (this.OpenEvent?.Type != EncounterEventType.FieldOpRaid && ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player)
+            RepositoryContext.EncounterEventRepository.AddJob(this.OpenEventId, player_id, job_id);
+            if (this.OpenEvent?.Type != EncounterEventType.FieldOpRaid && ServiceContext.PlayerCacheService.GetPlayer(player_id) is { } player)
             {
-                this.TallyVisitJobs([(player, jobId)]);
+                this.TallyVisitJobs([(player, job_id)]);
             }
         }
     }
@@ -298,14 +322,14 @@ public class FieldOpService
         }
     }
 
-    private void RecordPresence(List<PlayerData> objectPlayers, FieldOpFrame frame)
+    private void RecordPresence(List<PlayerData> object_players, FieldOpFrame frame)
     {
         if (this.OpenRaidSettings is { AddPlayers: false })
         {
             return;
         }
 
-        var present = this.PresentAtOpenEvent(objectPlayers, frame).DistinctBy(player => player.ContentId).ToList();
+        var present = this.PresentAtOpenEvent(object_players, frame).DistinctBy(player => player.ContentId).ToList();
         var jobsByContentId = present.ToDictionary(player => player.ContentId, player => player.ClassJob);
         var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
         var newPlayers = currentPlayers
@@ -330,9 +354,9 @@ public class FieldOpService
         this.RecordJobPairs(present, currentPlayers);
     }
 
-    private void RecordPartyMembers(HashSet<ulong> partyIds)
+    private void RecordPartyMembers(HashSet<ulong> party_ids)
     {
-        foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(player => partyIds.Contains(player.ContentId) && this.RecordedPlayerIds.Contains(player.Id)))
+        foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(player => party_ids.Contains(player.ContentId) && this.RecordedPlayerIds.Contains(player.Id)))
         {
             if (this.PartiedPlayerIds.Add(player.Id))
             {
@@ -341,9 +365,9 @@ public class FieldOpService
         }
     }
 
-    private void RecordJobPairs(List<PlayerData> present, List<Player> currentPlayers)
+    private void RecordJobPairs(List<PlayerData> present, List<Player> current_players)
     {
-        var playerIdsByContentId = currentPlayers.Where(player => this.RecordedPlayerIds.Contains(player.Id)).DistinctBy(player => player.ContentId).ToDictionary(player => player.ContentId, player => player.Id);
+        var playerIdsByContentId = current_players.Where(player => this.RecordedPlayerIds.Contains(player.Id)).DistinctBy(player => player.ContentId).ToDictionary(player => player.ContentId, player => player.Id);
         foreach (var objectPlayer in present)
         {
             if (PhantomJobs.Of(objectPlayer.StatusIds) is not { } phantomJobId || !playerIdsByContentId.TryGetValue(objectPlayer.ContentId, out var playerId))
@@ -374,25 +398,28 @@ public class FieldOpService
         }
     }
 
-    private static void TallyRaidJobs(List<Player> players, Dictionary<ulong, uint> jobsByContentId)
+    private static void TallyRaidJobs(List<Player> players, Dictionary<ulong, uint> jobs_by_content_id)
     {
         var now = Now();
         foreach (var player in players)
         {
-            EncounterTallyService.RecordEventJob(player, jobsByContentId[player.ContentId], now);
+            EncounterTallyService.RecordEventJob(player, jobs_by_content_id[player.ContentId], now);
         }
     }
 
-    private IEnumerable<PlayerData> PresentAtOpenEvent(List<PlayerData> objectPlayers, FieldOpFrame frame)
+    private IEnumerable<PlayerData> PresentAtOpenEvent(List<PlayerData> object_players, FieldOpFrame frame)
     {
         var openEvent = this.OpenEvent!.Value;
-        var present = objectPlayers.Where(player => openEvent.IsPresent(player));
+        var present = object_players.Where(player => openEvent.IsPresent(player));
         return Config.Tracking == FieldOpTracking.Party
             ? present.Where(player => frame.PartyContentIds.Contains(player.ContentId))
             : present;
     }
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now()
+    {
+        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    }
 
     #endregion
 

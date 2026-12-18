@@ -41,17 +41,32 @@ public static class PanelLabels
 
     #region Methods
 
-    public static string DeleteFloorSetQuestion(bool isOnlyFloorSet) => isOnlyFloorSet
+    public static string DeleteFloorSetQuestion(bool is_only_floor_set)
+    {
+        return is_only_floor_set
         ? "Delete this floor set? It's the only one in the run, so the run is deleted too."
         : "Delete this floor set? The run stays.";
+    }
 
-    public static string YourMarkers(int count) => count == 1 ? "Your Marker" : "Your Markers";
+    public static string YourMarkers(int count)
+    {
+        return count == 1 ? "Your Marker" : "Your Markers";
+    }
 
-    public static string YourJobs(int count) => count == 1 ? "Your Job" : "Your Jobs";
+    public static string YourJobs(int count)
+    {
+        return count == 1 ? "Your Job" : "Your Jobs";
+    }
 
-    public static string Players(int count) => $"Players ({count})";
+    public static string Players(int count)
+    {
+        return $"Players ({count})";
+    }
 
-    public static string Hunters(int count) => $"Hunters ({count})";
+    public static string Hunters(int count)
+    {
+        return $"Hunters ({count})";
+    }
 
     #endregion
 }

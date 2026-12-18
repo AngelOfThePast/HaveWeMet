@@ -33,8 +33,10 @@ public class ConfigService
         }
     }
 
-    public PluginConfig GetConfig() =>
-        this.PluginConfig;
+    public PluginConfig GetConfig()
+    {
+        return this.PluginConfig;
+    }
 
     private void ReloadCache()
     {

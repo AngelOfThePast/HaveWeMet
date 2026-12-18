@@ -40,7 +40,7 @@ public class DutyLayerSections
 
     #region Methods
 
-    public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
+    public void Draw(IReadOnlyList<Helper.CheckOption> group_options, Action save)
     {
         if (!this.DrawTypePicker(out var type))
         {
@@ -49,7 +49,7 @@ public class DutyLayerSections
 
         using (SettingsSection.Begin(DutyTypeHeading))
         {
-            DrawLayer(this.TypeTarget(type), this.TypeGroups, this.TypeClears, groupOptions, save);
+            DrawLayer(this.TypeTarget(type), this.TypeGroups, this.TypeClears, group_options, save);
         }
 
         if (!DutyCategories.HasSpecificDuties(type) || this.DrawDutyPicker() is not { } choice)
@@ -59,14 +59,14 @@ public class DutyLayerSections
 
         using (SettingsSection.Begin(DutyHeading))
         {
-            DrawLayer(ChoiceTarget(type, choice), this.DutyGroups, this.DutyClears, groupOptions, save);
+            DrawLayer(ChoiceTarget(type, choice), this.DutyGroups, this.DutyClears, group_options, save);
         }
     }
 
-    public void DrawDefaultClearsAndRestore(IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
+    public void DrawDefaultClearsAndRestore(IReadOnlyList<Helper.CheckOption> group_options, Action save)
     {
         var target = DefaultTarget();
-        this.DefaultClears.Draw(target, groupOptions, save);
+        this.DefaultClears.Draw(target, group_options, save);
         target.DrawRestore(save);
     }
 
@@ -122,11 +122,11 @@ public class DutyLayerSections
         this.SelectedTypeDuties = type == DutyCategory.FieldOperationRaid ? InReleaseOrder(dutyChoices) : dutyChoices;
     }
 
-    private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrumDuties)
+    private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrum_duties)
     {
         var raids = FieldOpRaids.All.Select(raid => new DutyChoice(raid.Name, null, raid.Id)).ToList();
         var delubrumIndex = raids.FindIndex(raid => raid.RaidId == FieldOpRaids.CastrumLacusLitoreId) + 1;
-        return raids.Take(delubrumIndex).Concat(delubrumDuties).Concat(raids.Skip(delubrumIndex)).ToList();
+        return raids.Take(delubrumIndex).Concat(delubrum_duties).Concat(raids.Skip(delubrumIndex)).ToList();
     }
 
     private DutyChoice? DrawDutyPicker()
@@ -137,7 +137,9 @@ public class DutyLayerSections
         return this.SelectedDutyIndex > 0 ? this.SelectedTypeDuties[this.SelectedDutyIndex - 1] : null;
     }
 
-    private DutyLayerTarget TypeTarget(DutyCategory type) => new(
+    private DutyLayerTarget TypeTarget(DutyCategory type)
+    {
+        return new(
         $"Type{type}",
         DutySettings.TypeLayer(type),
         () => EditLayer(ServiceContext.ConfigService.GetConfig().DutyTypeSettings, type),
@@ -150,25 +152,33 @@ public class DutyLayerSections
         DutyCategories.HasDeaths(type),
         DutyCategories.HasClears(type),
         () => ServiceContext.ConfigService.GetConfig().DutyTypeSettings.Remove(type));
+    }
 
-    private static DutyLayerTarget ChoiceTarget(DutyCategory type, DutyChoice choice) =>
-        choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId);
+    private static DutyLayerTarget ChoiceTarget(DutyCategory type, DutyChoice choice)
+    {
+        return choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId);
+    }
 
-    private static DutyLayerTarget RaidTarget(uint raidId) => new(
-        $"Raid{raidId}",
-        DutySettings.RaidLayer(raidId),
-        () => EditLayer(ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings, raidId),
+    private static DutyLayerTarget RaidTarget(uint raid_id)
+    {
+        return new(
+        $"Raid{raid_id}",
+        DutySettings.RaidLayer(raid_id),
+        () => EditLayer(ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings, raid_id),
         DutySettings.ForType(DutyCategory.FieldOperationRaid),
         DutySettings.ClearsForType(DutyCategory.FieldOperationRaid),
         DutySettings.TypeLayer(DutyCategory.FieldOperationRaid),
         DutyCategories.Name(DutyCategory.FieldOperationRaid),
-        GroupSource.FieldOpRaidDefault(raidId),
+        GroupSource.FieldOpRaidDefault(raid_id),
         false,
         true,
         false,
-        () => ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings.Remove(raidId));
+        () => ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings.Remove(raid_id));
+    }
 
-    private static DutyLayerTarget DutyTarget(DutyCategory type, LocationData duty) => new(
+    private static DutyLayerTarget DutyTarget(DutyCategory type, LocationData duty)
+    {
+        return new(
         $"Duty{duty.TerritoryId}",
         DutySettings.DutyLayer(duty.TerritoryId),
         () => EditLayer(ServiceContext.ConfigService.GetConfig().DutySettings, duty.TerritoryId),
@@ -181,6 +191,7 @@ public class DutyLayerSections
         DutyCategories.HasDeaths(type),
         DutyCategories.HasClears(duty.TerritoryId),
         () => ServiceContext.ConfigService.GetConfig().DutySettings.Remove(duty.TerritoryId));
+    }
 
     private static DutySettingsLayer EditLayer<TKey>(Dictionary<TKey, DutySettingsLayer> layers, TKey key) where TKey : notnull
     {
@@ -192,7 +203,7 @@ public class DutyLayerSections
         return layer;
     }
 
-    private static void DrawLayer(DutyLayerTarget target, DefaultGroupsRow groups, ClearSettingsRows clears, IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
+    private static void DrawLayer(DutyLayerTarget target, DefaultGroupsRow groups, ClearSettingsRows clears, IReadOnlyList<Helper.CheckOption> group_options, Action save)
     {
         target.DrawToggle(Language.AddPlayers, layer => layer.AddPlayers, (layer, value) => layer.AddPlayers = value, target.Inherited.AddPlayers, save);
         target.DrawToggle(Language.AddEncounters, layer => layer.AddEncounters, (layer, value) => layer.AddEncounters = value, target.Inherited.AddEncounters, save);
@@ -206,17 +217,17 @@ public class DutyLayerSections
             target.DrawToggle(SettingHelp.ShowDeaths, layer => layer.ShowDeaths, (layer, value) => layer.ShowDeaths = value, target.Inherited.ShowDeaths, save);
         }
 
-        DrawGroups(target, groups, groupOptions, save);
-        clears.Draw(target, groupOptions, save);
+        DrawGroups(target, groups, group_options, save);
+        clears.Draw(target, group_options, save);
         target.DrawRestore(save);
     }
 
-    private static void DrawGroups(DutyLayerTarget target, DefaultGroupsRow groups, IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
+    private static void DrawGroups(DutyLayerTarget target, DefaultGroupsRow groups, IReadOnlyList<Helper.CheckOption> group_options, Action save)
     {
         var own = target.Layer?.DefaultCategoryIds;
         var groupIds = (own ?? target.Inherited.DefaultGroupIds).ToList();
         groups.Draw(
-            groupOptions,
+            group_options,
             groupIds,
             target.GroupSource,
             DefaultGroupsHelp,

@@ -46,23 +46,30 @@ public static class JobRoleData
 
     #region Methods
 
-    public static string NameOf(JobRole role) => role switch
+    public static string NameOf(JobRole role)
     {
-        JobRole.Tank => "Tank",
-        JobRole.Healer => "Healer",
-        JobRole.Melee => "Melee",
-        JobRole.Caster => "Caster",
-        JobRole.PhysicalRanged => "Phys Ranged",
-        _ => string.Empty,
-    };
+        return role switch
+        {
+            JobRole.Tank => "Tank",
+            JobRole.Healer => "Healer",
+            JobRole.Melee => "Melee",
+            JobRole.Caster => "Caster",
+            JobRole.PhysicalRanged => "Phys Ranged",
+            _ => string.Empty,
+        };
+    }
 
-    public static uint ResolveJob(uint classJobId) => JobByBaseClass.GetValueOrDefault(classJobId, classJobId);
+    public static uint ResolveJob(uint class_job_id) => JobByBaseClass.GetValueOrDefault(class_job_id, class_job_id);
 
-    public static JobRole? RoleOf(uint classJobId) =>
-        RoleByJob.TryGetValue(ResolveJob(classJobId), out var role) ? role : null;
+    public static JobRole? RoleOf(uint class_job_id)
+    {
+        return RoleByJob.TryGetValue(ResolveJob(class_job_id), out var role) ? role : null;
+    }
 
-    public static string CodeOf(uint classJobId) =>
-        Sheets.ClassJobs.TryGetValue(classJobId, out var job) ? job.Code : classJobId.ToString();
+    public static string CodeOf(uint class_job_id)
+    {
+        return Sheets.ClassJobs.TryGetValue(class_job_id, out var job) ? job.Code : class_job_id.ToString();
+    }
 
     #endregion
 

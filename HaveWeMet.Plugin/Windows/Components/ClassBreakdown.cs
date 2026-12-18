@@ -15,15 +15,19 @@ public static class ClassBreakdown
 
     #region Methods
 
-    public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters) =>
-        encounters.Select(encounter => encounter.MeetingId).Distinct().Count();
-
-    public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters) =>
-        encounters.GroupBy(encounter => encounter.MeetingId).SelectMany(runs => runs.SelectMany(run => run.AllJobIds).Distinct());
-
-    public static void Draw(IEnumerable<uint> classJobIds)
+    public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters)
     {
-        var columns = BuildColumns(classJobIds);
+        return encounters.Select(encounter => encounter.MeetingId).Distinct().Count();
+    }
+
+    public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters)
+    {
+        return encounters.GroupBy(encounter => encounter.MeetingId).SelectMany(runs => runs.SelectMany(run => run.AllJobIds).Distinct());
+    }
+
+    public static void Draw(IEnumerable<uint> class_job_ids)
+    {
+        var columns = BuildColumns(class_job_ids);
         if (columns.Count == 0)
         {
             return;
@@ -35,9 +39,9 @@ public static class ClassBreakdown
         DrawEntries(columns, columnStarts);
     }
 
-    private static List<RoleColumn> BuildColumns(IEnumerable<uint> classJobIds)
+    private static List<RoleColumn> BuildColumns(IEnumerable<uint> class_job_ids)
     {
-        var jobIdsByRole = classJobIds
+        var jobIdsByRole = class_job_ids
             .Select(JobRoleData.ResolveJob)
             .Where(jobId => JobRoleData.RoleOf(jobId) != null)
             .GroupBy(jobId => JobRoleData.RoleOf(jobId)!.Value)
@@ -49,12 +53,15 @@ public static class ClassBreakdown
             .ToList();
     }
 
-    private static List<JobCount> CountJobs(List<uint> jobIds) => jobIds
+    private static List<JobCount> CountJobs(List<uint> job_ids)
+    {
+        return job_ids
         .GroupBy(jobId => jobId)
         .OrderByDescending(group => group.Count())
         .ThenBy(group => group.Key)
         .Select(group => new JobCount(group.Key, group.Count()))
         .ToList();
+    }
 
     private static List<float> ColumnStarts(List<RoleColumn> columns)
     {
@@ -76,26 +83,28 @@ public static class ClassBreakdown
         return column.Entries.Select(EntryWidth).Prepend(headingWidth).Max();
     }
 
-    private static float EntryWidth(JobCount entry) =>
-        DefaultTagLabel.JobWidth(entry.JobId) + ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(entry.Count.ToString());
+    private static float EntryWidth(JobCount entry)
+    {
+        return DefaultTagLabel.JobWidth(entry.JobId) + ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(entry.Count.ToString());
+    }
 
-    private static void DrawHeadings(List<RoleColumn> columns, List<float> columnStarts)
+    private static void DrawHeadings(List<RoleColumn> columns, List<float> column_starts)
     {
         for (var index = 0; index < columns.Count; index++)
         {
-            MoveToColumn(index, columnStarts);
+            MoveToColumn(index, column_starts);
             PanelText.Heading(JobRoleData.NameOf(columns[index].Role));
         }
     }
 
-    private static void DrawEntries(List<RoleColumn> columns, List<float> columnStarts)
+    private static void DrawEntries(List<RoleColumn> columns, List<float> column_starts)
     {
         var rowCount = columns.Max(column => column.Entries.Count);
         for (var row = 0; row < rowCount; row++)
         {
             for (var index = 0; index < columns.Count; index++)
             {
-                MoveToColumn(index, columnStarts);
+                MoveToColumn(index, column_starts);
                 DrawEntryOrPlaceholder(columns[index].Entries, row);
             }
         }
@@ -114,11 +123,11 @@ public static class ClassBreakdown
         DefaultTagLabel.Text(entries[row].Count.ToString());
     }
 
-    private static void MoveToColumn(int index, List<float> columnStarts)
+    private static void MoveToColumn(int index, List<float> column_starts)
     {
         if (index > 0)
         {
-            ImGui.SameLine(columnStarts[index]);
+            ImGui.SameLine(column_starts[index]);
         }
     }
 

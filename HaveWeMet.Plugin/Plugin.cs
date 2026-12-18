@@ -82,9 +82,9 @@ public class Plugin : IDalamudPlugin
 
     #region Constructors
 
-    public Plugin(IDalamudPluginInterface pluginInterface)
+    public Plugin(IDalamudPluginInterface plugin_interface)
     {
-        if (pluginInterface.IsDifferentVersionLoaded())
+        if (plugin_interface.IsDifferentVersionLoaded())
         {
             PluginLog.Error("Terminating plugin since another version of Have We Met is loaded.");
             return;
@@ -152,15 +152,17 @@ public class Plugin : IDalamudPlugin
         PluginInterface.LanguageChanged -= this.LanguageChanged;
     }
 
-    private static void DisposePart(Action dispose, string partName) =>
-        SafeAction.Run(dispose, $"Failed to dispose {partName}.");
+    private static void DisposePart(Action dispose, string part_name)
+    {
+        SafeAction.Run(dispose, $"Failed to dispose {part_name}.");
+    }
 
     /// <summary>
     /// Sets the language to be used for loc.
     /// </summary>
-    private void LanguageChanged(string langCode)
+    private void LanguageChanged(string lang_code)
     {
-        var culture = new CultureInfo(langCode);
+        var culture = new CultureInfo(lang_code);
 
         Language.Culture = culture;
         Utils.CurrentCulture = culture;
@@ -194,7 +196,9 @@ public class Plugin : IDalamudPlugin
         }
     }
 
-    private void RunPostStartup() => Task.Run(async () =>
+    private void RunPostStartup()
+    {
+        Task.Run(async () =>
     {
         PluginLog.Verbose("Entering Plugin.RunPostStartup()");
         EncounterService.EnsureNoOpenEncounters();
@@ -224,6 +228,7 @@ public class Plugin : IDalamudPlugin
         this.PartyFinderButton = new PartyFinderButton();
         await this.PartyFinderButton.EnableAsync();
     });
+    }
 
     #endregion
 }

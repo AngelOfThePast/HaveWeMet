@@ -257,9 +257,9 @@ public class EncounterPageComponent
 
     #region Methods
 
-    private void AfterEventDeleted(bool encounterRemains)
+    private void AfterEventDeleted(bool encounter_remains)
     {
-        if (!encounterRemains)
+        if (!encounter_remains)
         {
             this.Presenter.HidePanel();
         }
@@ -269,9 +269,9 @@ public class EncounterPageComponent
         }
     }
 
-    public void Open(int encounterId)
+    public void Open(int encounter_id)
     {
-        if (this.OpenedEncounter?.Id != encounterId || this.IsFarmOpen)
+        if (this.OpenedEncounter?.Id != encounter_id || this.IsFarmOpen)
         {
             this.Tabs.Select(0);
         }
@@ -279,13 +279,13 @@ public class EncounterPageComponent
         this.MedalsHidden = false;
         this.OpenedEvent = null;
         this.OpenedFarm = null;
-        this.ParentFarm = FarmParties.Find(encounterId);
-        this.OpenedEncounter = PlayerEncounterService.GetEncounter(encounterId);
+        this.ParentFarm = FarmParties.Find(encounter_id);
+        this.OpenedEncounter = PlayerEncounterService.GetEncounter(encounter_id);
         (this.Title, this.IsHighEnd) = DescribeLocation(this.OpenedEncounter);
-        this.Pull = this.IsHighEnd ? RepositoryContext.EncounterRepository.GetLongestPull(encounterId) : null;
+        this.Pull = this.IsHighEnd ? RepositoryContext.EncounterRepository.GetLongestPull(encounter_id) : null;
         this.IsHuntTrain = this.OpenedEncounter?.IsHuntTrain == true;
-        this.RouteMarks = this.IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetMarks(encounterId) : [];
-        this.Teleports = this.IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetTeleports(encounterId) : [];
+        this.RouteMarks = this.IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetMarks(encounter_id) : [];
+        this.Teleports = this.IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetTeleports(encounter_id) : [];
         this.RouteLegs = this.IsTrainHunt ? HuntRoute.Legs(this.RouteMarks, this.Teleports) : [];
         this.TeleportsFrom = this.IsTrainHunt ? HuntRoute.TeleportsFrom(this.RouteMarks, this.Teleports) : [];
         this.HuntZones = HuntRoute.Zones(this.RouteMarks, this.Teleports, this.RouteLegs).Where(ZoneVisitMap.CanDraw).ToList();
@@ -298,9 +298,9 @@ public class EncounterPageComponent
         }
 
         this.IsZoneVisit = this.OpenedEncounter?.IsZoneVisit == true;
-        this.VisitDots = this.IsZoneVisit ? LoadVisitDots(encounterId) : [];
+        this.VisitDots = this.IsZoneVisit ? LoadVisitDots(encounter_id) : [];
         this.IsInteraction = this.OpenedEncounter?.IsInteraction == true;
-        this.InteractionVisitId = this.IsInteraction ? RepositoryContext.InteractionRepository.FindVisitId(encounterId) : null;
+        this.InteractionVisitId = this.IsInteraction ? RepositoryContext.InteractionRepository.FindVisitId(encounter_id) : null;
         this.IsFateFarm = this.OpenedEncounter?.IsFateFarm == true;
         this.LoadFates();
 
@@ -311,15 +311,15 @@ public class EncounterPageComponent
             this.VisitMap.Reset();
         }
         this.YourCharacterName = CharacterName(this.OpenedEncounter?.YourContentId);
-        this.Participants = this.LoadParticipants(encounterId);
+        this.Participants = this.LoadParticipants(encounter_id);
         this.IsRun = this.OpenedEncounter != null && DeepDungeonSets.IsSet(this.OpenedEncounter.TerritoryTypeId);
         this.HasEvents = this.IsRun || (this.OpenedEncounter != null && DutyCategories.IsFieldOpVisit(this.OpenedEncounter.TerritoryTypeId));
-        this.EarlierVisitId = this.HasEvents && !this.IsRun ? FieldOpVisits.EarlierVisit(encounterId) : null;
+        this.EarlierVisitId = this.HasEvents && !this.IsRun ? FieldOpVisits.EarlierVisit(encounter_id) : null;
         this.IsMerging = false;
-        this.RunDuration = this.IsRun ? DeepDungeonRun.TotalDuration(encounterId) : 0;
-        this.RunLastPlayed = this.IsRun ? DeepDungeonRun.LastPlayed(encounterId) : 0;
+        this.RunDuration = this.IsRun ? DeepDungeonRun.TotalDuration(encounter_id) : 0;
+        this.RunLastPlayed = this.IsRun ? DeepDungeonRun.LastPlayed(encounter_id) : 0;
         this.LoadMatch(this.OpenedEncounter);
-        this.Events.Load(encounterId, this.IsRun);
+        this.Events.Load(encounter_id, this.IsRun);
         this.LoadPartyStyle();
         this.ClearPartyAssignments();
     }
@@ -338,7 +338,10 @@ public class EncounterPageComponent
         this.LoadPartyStyle();
     }
 
-    private List<Participant> LoadFarmParticipants(FarmRuns farm) => this.WithGoats(this.WithYouInParty(farm.Players));
+    private List<Participant> LoadFarmParticipants(FarmRuns farm)
+    {
+        return this.WithGoats(this.WithYouInParty(farm.Players));
+    }
 
     private void LoadMatch(Encounter? encounter)
     {
@@ -389,34 +392,46 @@ public class EncounterPageComponent
         }
     }
 
-    private static bool IsStatisticSort(PlayerSort sort) => sort is PlayerSort.Objective or PlayerSort.DamageToOther || StatisticSorts.Contains(sort);
-
-    private string SortName(PlayerSort sort) => sort switch
+    private static bool IsStatisticSort(PlayerSort sort)
     {
-        PlayerSort.DamageDealt => this.SplitsDamage ? DamageToPcsLabel : DamageDealtLabel,
-        PlayerSort.DamageToOther => DamageToOtherLabel,
-        PlayerSort.DamageTaken => DamageTakenLabel,
-        PlayerSort.HpRestored => HpRestoredLabel,
-        PlayerSort.Objective => this.ObjectiveName ?? string.Empty,
-        _ => sort.ToString(),
-    };
+        return sort is PlayerSort.Objective or PlayerSort.DamageToOther || StatisticSorts.Contains(sort);
+    }
 
-    private static int? StatValue(PlayerSort sort, Participant participant) => sort switch
+    private string SortName(PlayerSort sort)
     {
-        PlayerSort.DamageDealt => participant.Statistics?.DamageDealt,
-        PlayerSort.DamageToOther => participant.Statistics?.DamageToOther,
-        PlayerSort.DamageTaken => participant.Statistics?.DamageTaken,
-        PlayerSort.HpRestored => participant.Statistics?.HpRestored,
-        PlayerSort.Objective => participant.Statistics?.Objective,
-        _ => null,
-    };
+        return sort switch
+        {
+            PlayerSort.DamageDealt => this.SplitsDamage ? DamageToPcsLabel : DamageDealtLabel,
+            PlayerSort.DamageToOther => DamageToOtherLabel,
+            PlayerSort.DamageTaken => DamageTakenLabel,
+            PlayerSort.HpRestored => HpRestoredLabel,
+            PlayerSort.Objective => this.ObjectiveName ?? string.Empty,
+            _ => sort.ToString(),
+        };
+    }
 
-    private string StatText(PlayerSort sort, int? value) => value switch
+    private static int? StatValue(PlayerSort sort, Participant participant)
     {
-        null => string.Empty,
-        { } objective when sort == PlayerSort.Objective && this.OpenedEncounter is { } encounter => PvpStats.ObjectiveText(encounter.TerritoryTypeId, objective),
-        { } number => number.ToString(StatNumberFormat, CultureInfo.CurrentCulture),
-    };
+        return sort switch
+        {
+            PlayerSort.DamageDealt => participant.Statistics?.DamageDealt,
+            PlayerSort.DamageToOther => participant.Statistics?.DamageToOther,
+            PlayerSort.DamageTaken => participant.Statistics?.DamageTaken,
+            PlayerSort.HpRestored => participant.Statistics?.HpRestored,
+            PlayerSort.Objective => participant.Statistics?.Objective,
+            _ => null,
+        };
+    }
+
+    private string StatText(PlayerSort sort, int? value)
+    {
+        return value switch
+        {
+            null => string.Empty,
+            { } objective when sort == PlayerSort.Objective && this.OpenedEncounter is { } encounter => PvpStats.ObjectiveText(encounter.TerritoryTypeId, objective),
+            { } number => number.ToString(StatNumberFormat, CultureInfo.CurrentCulture),
+        };
+    }
 
     public void Draw()
     {
@@ -469,9 +484,9 @@ public class EncounterPageComponent
         }
     }
 
-    private void DrawMapPicker(bool besideOtherButton)
+    private void DrawMapPicker(bool beside_other_button)
     {
-        if (besideOtherButton)
+        if (beside_other_button)
         {
             ImGui.SameLine();
         }
@@ -482,10 +497,10 @@ public class EncounterPageComponent
         this.MapPickerDrawnWidth = ImGui.GetItemRectSize().X;
     }
 
-    private bool DrawBackButton(bool afterOtherButton)
+    private bool DrawBackButton(bool after_other_button)
     {
         var (label, tooltip) = this.Presenter.CanReturnToSession ? (BackToSessionLabel, BackToSessionTooltip) : (PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip);
-        return afterOtherButton ? Helper.FooterButtonAfter(label, tooltip) : Helper.FooterButtonLeft(label, tooltip);
+        return after_other_button ? Helper.FooterButtonAfter(label, tooltip) : Helper.FooterButtonLeft(label, tooltip);
     }
 
     private void ReturnToFarm()
@@ -511,9 +526,9 @@ public class EncounterPageComponent
         }
     }
 
-    private void DrawMergeButton(bool besideOtherButton)
+    private void DrawMergeButton(bool beside_other_button)
     {
-        if (besideOtherButton)
+        if (beside_other_button)
         {
             ImGui.SameLine();
         }
@@ -594,16 +609,16 @@ public class EncounterPageComponent
 
         RouletteLabel.UnderHeading(encounter.RouletteId);
         PanelText.SectionBreak();
-        this.Tabs.Draw(this.BuildTabs(this.FirstTabLabel, () => this.DrawEncounterTab(encounter), this.HasEvents), showSingleTab: true);
+        this.Tabs.Draw(this.BuildTabs(this.FirstTabLabel, () => this.DrawEncounterTab(encounter), this.HasEvents), show_single_tab: true);
     }
 
-    private void DrawFarmContent(FarmRuns farm, Encounter latestRun)
+    private void DrawFarmContent(FarmRuns farm, Encounter latest_run)
     {
         FarmPartyLabel.Heading(farm.Farm, this.Title);
         PanelText.SectionBreak();
         List<PillTab> tabs =
         [
-            new(farm.Farm.IsFocused ? farm.Farm.Name : FarmTabLabel, () => this.DrawFarmTab(farm, latestRun)),
+            new(farm.Farm.IsFocused ? farm.Farm.Name : FarmTabLabel, () => this.DrawFarmTab(farm, latest_run)),
             new(PanelLabels.Encounters, () => farm.DrawList(this.Presenter.ShowEncounterInPlace)),
         ];
         if (this.Participants.Count > 0)
@@ -611,12 +626,12 @@ public class EncounterPageComponent
             tabs.Add(new PillTab(PlayerSettingsTabLabel, this.DrawPlayerSettingsTab));
         }
 
-        this.Tabs.Draw(tabs, showSingleTab: true);
+        this.Tabs.Draw(tabs, show_single_tab: true);
     }
 
-    private void DrawFarmTab(FarmRuns farm, Encounter latestRun)
+    private void DrawFarmTab(FarmRuns farm, Encounter latest_run)
     {
-        ScrollCanvas.Block(() => this.DrawFarmDetails(farm, latestRun));
+        ScrollCanvas.Block(() => this.DrawFarmDetails(farm, latest_run));
         if (this.Participants.Count == 0)
         {
             return;
@@ -626,9 +641,9 @@ public class EncounterPageComponent
         this.DrawParticipants();
     }
 
-    private void DrawFarmDetails(FarmRuns farm, Encounter latestRun)
+    private void DrawFarmDetails(FarmRuns farm, Encounter latest_run)
     {
-        if (this.PartyFinderPiece(latestRun) is { } piece)
+        if (this.PartyFinderPiece(latest_run) is { } piece)
         {
             CollisionRow.Draw(() => this.DrawFarmSummary(farm), piece);
         }
@@ -672,14 +687,14 @@ public class EncounterPageComponent
         }
     }
 
-    private void DrawEventContent(EncounterEvent openedEvent)
+    private void DrawEventContent(EncounterEvent opened_event)
     {
-        DefaultTagLabel.EventHeading(openedEvent, this.OpenedEventName);
+        DefaultTagLabel.EventHeading(opened_event, this.OpenedEventName);
         PanelText.SectionBreak();
-        this.Tabs.Draw(this.BuildTabs(this.IsRun ? FloorSetTabLabel : EncounterTabLabel, () => this.DrawEventTab(openedEvent), false), showSingleTab: true);
+        this.Tabs.Draw(this.BuildTabs(this.IsRun ? FloorSetTabLabel : EncounterTabLabel, () => this.DrawEventTab(opened_event), false), show_single_tab: true);
     }
 
-    private List<PillTab> BuildTabs(string firstTabLabel, Action drawFirstTab, bool showsEvents)
+    private List<PillTab> BuildTabs(string first_tab_label, Action draw_first_tab, bool shows_events)
     {
         var tabs = new List<PillTab>();
         if (this.IsHuntTrain && this.OpenedEvent == null && this.HuntZones.Count > 0)
@@ -693,7 +708,7 @@ public class EncounterPageComponent
         }
         else if (!this.IsHuntTrain || this.IsTrainHunt || this.OpenedEvent != null || !this.AllBillsOnMap)
         {
-            tabs.Add(new PillTab(firstTabLabel, drawFirstTab));
+            tabs.Add(new PillTab(first_tab_label, draw_first_tab));
         }
 
         if (((this.IsZoneVisit && this.Participants.Count > 0) || (this.IsInteraction && this.Participants.Count > 1)) && this.OpenedEvent == null)
@@ -711,7 +726,7 @@ public class EncounterPageComponent
             tabs.Add(new PillTab(HuntersTabLabel, () => this.DrawHuntPlayersTab(hunt)));
         }
 
-        if (showsEvents)
+        if (shows_events)
         {
             tabs.Add(new PillTab(this.IsRun ? FloorSetsTabLabel : EventsTabLabel, this.Events.Draw));
         }
@@ -797,15 +812,15 @@ public class EncounterPageComponent
         }
     }
 
-    private void LoadMemory(int encounterId)
+    private void LoadMemory(int encounter_id)
     {
-        if (this.MemoryEncounterId == encounterId)
+        if (this.MemoryEncounterId == encounter_id)
         {
             return;
         }
 
-        this.MemoryEncounterId = encounterId;
-        (this.Rating, this.Notes) = RepositoryContext.EncounterRepository.GetMemory(encounterId);
+        this.MemoryEncounterId = encounter_id;
+        (this.Rating, this.Notes) = RepositoryContext.EncounterRepository.GetMemory(encounter_id);
     }
 
     public void Close()
@@ -816,12 +831,12 @@ public class EncounterPageComponent
         this.OpenedEncounter = null;
     }
 
-    public void OpenEvent(EncounterEvent encounterEvent)
+    public void OpenEvent(EncounterEvent encounter_event)
     {
-        this.OpenedEvent = encounterEvent;
-        this.OpenedEventName = FieldOpEvents.Name(encounterEvent);
-        this.YourEventMarkers = this.YourMarkers(encounterEvent);
-        this.Participants = this.LoadEventParticipants(encounterEvent);
+        this.OpenedEvent = encounter_event;
+        this.OpenedEventName = FieldOpEvents.Name(encounter_event);
+        this.YourEventMarkers = this.YourMarkers(encounter_event);
+        this.Participants = this.LoadEventParticipants(encounter_event);
         this.Tabs.Select(EncounterTabIndex);
         this.LoadPartyStyle();
         this.ClearPartyAssignments();
@@ -857,9 +872,9 @@ public class EncounterPageComponent
         this.ClearPartyAssignments();
     }
 
-    private void DrawEventTab(EncounterEvent openedEvent)
+    private void DrawEventTab(EncounterEvent opened_event)
     {
-        ScrollCanvas.Block(() => this.DrawEventSummary(openedEvent));
+        ScrollCanvas.Block(() => this.DrawEventSummary(opened_event));
         if (this.Participants.Count == 0)
         {
             return;
@@ -869,18 +884,18 @@ public class EncounterPageComponent
         this.DrawParticipants();
     }
 
-    private void DrawEventSummary(EncounterEvent openedEvent)
+    private void DrawEventSummary(EncounterEvent opened_event)
     {
-        LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(openedEvent.Started));
-        LabelRow(PanelLabels.TimeAgo, openedEvent.Started.ToTimeSpan());
-        if (openedEvent.Ended > 0)
+        LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(opened_event.Started));
+        LabelRow(PanelLabels.TimeAgo, opened_event.Started.ToTimeSpan());
+        if (opened_event.Ended > 0)
         {
-            LabelRow(Language.Duration, EncounterFormat.Duration(openedEvent.Started, openedEvent.Ended));
+            LabelRow(Language.Duration, EncounterFormat.Duration(opened_event.Started, opened_event.Ended));
         }
 
         this.DrawYourCharacter();
-        DefaultTagLabel.YourJobs(openedEvent.YourJobIds, openedEvent.YourJobPairs);
-        if (this.ShowsDeaths && openedEvent.YourDeaths is { } yourDeaths)
+        DefaultTagLabel.YourJobs(opened_event.YourJobIds, opened_event.YourJobPairs);
+        if (this.ShowsDeaths && opened_event.YourDeaths is { } yourDeaths)
         {
             LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
         }
@@ -888,15 +903,19 @@ public class EncounterPageComponent
         DefaultTagLabel.YourMarkers(this.YourEventMarkers);
     }
 
-    private IReadOnlyList<uint> YourMarkers(EncounterEvent encounterEvent) =>
-        this.OpenedEncounter?.YourContentId is { } contentId && ServiceContext.PlayerCacheService.GetPlayer(contentId) is { } you
-            ? PlayerEncounterService.RaidMarkers(encounterEvent, you.Id)
+    private IReadOnlyList<uint> YourMarkers(EncounterEvent encounter_event)
+    {
+        return this.OpenedEncounter?.YourContentId is { } contentId && ServiceContext.PlayerCacheService.GetPlayer(contentId) is { } you
+            ? PlayerEncounterService.RaidMarkers(encounter_event, you.Id)
             : [];
+    }
 
-    private List<Participant> LoadEventParticipants(EncounterEvent encounterEvent) =>
-        this.WithPreviousMarkers(this.WithYouInParty(FieldOpEvents.Players(encounterEvent.Id)
-            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, PlayerEncounterService.RaidMarkers(encounterEvent, eventPlayer.PlayerId)) with { InParty = eventPlayer.InParty })),
-            IsRaidEvent(encounterEvent) ? LeadMarkers.RaidMarkers : []);
+    private List<Participant> LoadEventParticipants(EncounterEvent encounter_event)
+    {
+        return this.WithPreviousMarkers(this.WithYouInParty(FieldOpEvents.Players(encounter_event.Id)
+            .Select(eventPlayer => Participant.Create(eventPlayer.PlayerId, eventPlayer.AllJobIds, eventPlayer.JobPairs, eventPlayer.Deaths, PlayerEncounterService.RaidMarkers(encounter_event, eventPlayer.PlayerId)) with { InParty = eventPlayer.InParty })),
+            IsRaidEvent(encounter_event) ? LeadMarkers.RaidMarkers : []);
+    }
 
     private void ReloadParticipants()
     {
@@ -975,16 +994,18 @@ public class EncounterPageComponent
         return string.Join(VisitHeadingSeparator, EncounterFormat.LocalTime(encounter.Created), place);
     }
 
-    private static List<MapDot> LoadVisitDots(int encounterId) =>
-        PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
+    private static List<MapDot> LoadVisitDots(int encounter_id)
+    {
+        return PlayerEncounterService.GetPlayerEncountersByEncounter(encounter_id)
             .Where(playerEncounter => playerEncounter.X != null && playerEncounter.Z != null)
             .Select(ToMapDot)
             .ToList();
+    }
 
-    private static MapDot ToMapDot(PlayerEncounter playerEncounter)
+    private static MapDot ToMapDot(PlayerEncounter player_encounter)
     {
-        var player = ServiceContext.PlayerDataService.GetPlayer(playerEncounter.PlayerId);
-        return new MapDot(playerEncounter.PlayerId, player, player?.Name ?? string.Empty, playerEncounter.X!.Value, playerEncounter.Z!.Value, playerEncounter.Created, playerEncounter.MapId);
+        var player = ServiceContext.PlayerDataService.GetPlayer(player_encounter.PlayerId);
+        return new MapDot(player_encounter.PlayerId, player, player?.Name ?? string.Empty, player_encounter.X!.Value, player_encounter.Z!.Value, player_encounter.Created, player_encounter.MapId);
     }
 
     private void DrawHuntMap()
@@ -1008,10 +1029,13 @@ public class EncounterPageComponent
         this.HuntMap.Draw(HuntMapId, territoryId, [], _ => { }, pins, (mapMin, mapSize) => HuntBills.DrawOnMap(bills, mapMin, mapSize), this.RouteLegs.Where(leg => leg.TerritoryId == territoryId).ToList());
     }
 
-    private IEnumerable<MapPin> TeleportPins(uint territoryId) => this.Teleports
-        .Where(teleport => teleport.TerritoryId == territoryId)
+    private IEnumerable<MapPin> TeleportPins(uint territory_id)
+    {
+        return this.Teleports
+        .Where(teleport => teleport.TerritoryId == territory_id)
         .GroupBy(teleport => (teleport.ByGate, Name: ArrivalName(teleport)))
         .Select(group => new MapPin(group.First().X, group.First().Z, $"{(group.Key.ByGate ? CameThroughText : TeleportedToText)} {group.Key.Name}\n{string.Join('\n', group.Select(teleport => EncounterFormat.LocalTime(teleport.Landed)))}", group.Key.ByGate ? Aetherytes.GateIconId : Aetherytes.IconId));
+    }
 
     private PinNote? TeleportNote(HuntTrainMark mark)
     {
@@ -1024,28 +1048,43 @@ public class EncounterPageComponent
         return new PinNote(Aetherytes.TeleportIconId, name, $"{TeleportedToText} {name}\n{ZoneName(teleport.TerritoryId)}\n{EncounterFormat.LocalTime(teleport.Landed)}");
     }
 
-    private IEnumerable<MapPin> DeparturePins(uint territoryId) => this.RouteLegs
-        .Where(leg => leg.TerritoryId == territoryId && leg.LeavesFor != null)
+    private IEnumerable<MapPin> DeparturePins(uint territory_id)
+    {
+        return this.RouteLegs
+        .Where(leg => leg.TerritoryId == territory_id && leg.LeavesFor != null)
         .Select(leg => new MapPin(leg.To.X, leg.To.Y, DepartureLabel(leg), Aetherytes.GateIconId));
+    }
 
-    private static string DepartureLabel(RouteLeg leg) =>
-        leg.LeavesFor == leg.TerritoryId ? EnteredGateText : $"Left for {ZoneName(leg.LeavesFor!.Value)}";
+    private static string DepartureLabel(RouteLeg leg)
+    {
+        return leg.LeavesFor == leg.TerritoryId ? EnteredGateText : $"Left for {ZoneName(leg.LeavesFor!.Value)}";
+    }
 
-    private static string ArrivalName(HuntTeleport arrival) => arrival.ByGate
+    private static string ArrivalName(HuntTeleport arrival)
+    {
+        return arrival.ByGate
         ? Aetherytes.NearestGateName(arrival.TerritoryId, arrival.X, arrival.Z)
         : Aetherytes.NearestName(arrival.TerritoryId, arrival.X, arrival.Z);
+    }
 
-    private static MapPin FatePin(FateTally tally) =>
-        new(tally.X, tally.Z, $"{FateLabel.Name(tally.FateId)}\nBeaten {TimesText(tally.Beaten)}", DutyCategories.FateIconId, tally.Beaten.ToString(CultureInfo.CurrentCulture));
+    private static MapPin FatePin(FateTally tally)
+    {
+        return new(tally.X, tally.Z, $"{FateLabel.Name(tally.FateId)}\nBeaten {TimesText(tally.Beaten)}", DutyCategories.FateIconId, tally.Beaten.ToString(CultureInfo.CurrentCulture));
+    }
 
-    private static string TimesText(int count) => count == 1 ? "once" : $"{count} times";
+    private static string TimesText(int count)
+    {
+        return count == 1 ? "once" : $"{count} times";
+    }
 
-    private static List<RowTable.RowColumn<FateTally>> FateColumns() =>
-    [
+    private static List<RowTable.RowColumn<FateTally>> FateColumns()
+    {
+        return [
         new(FateHeading, tally => FateLabel.Width(tally.FateId), tally => FateLabel.Pill(tally.FateId)),
         RowTable.TextColumn<FateTally>(RouteLocationHeading, tally => ZoneName(tally.TerritoryId)),
         RowTable.TextColumn<FateTally>(FateBeatenHeading, tally => tally.Beaten.ToString(CultureInfo.CurrentCulture)),
     ];
+    }
 
     private void DrawHuntZoneStepper()
     {
@@ -1097,9 +1136,12 @@ public class EncounterPageComponent
         }
     }
 
-    private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMarks() => this.IsTrainHunt
+    private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMarks()
+    {
+        return this.IsTrainHunt
         ? this.NumberedRoute()
         : this.RouteMarks.Where(mark => !IsMinion(mark)).Select(mark => (mark, HuntMarks.RankOf(mark.MarkId)?.ToString())).Concat(this.LabeledMinions());
+    }
 
     private IEnumerable<(HuntTrainMark Mark, string? Label)> LabeledMinions()
     {
@@ -1120,13 +1162,20 @@ public class EncounterPageComponent
         return numbered;
     }
 
-    private static IEnumerable<(HuntTrainMark Mark, string? Label)> Numbered(IEnumerable<HuntTrainMark> marks) =>
-        marks.Select((mark, index) => (mark, (string?)(index + 1).ToString(CultureInfo.CurrentCulture)));
+    private static IEnumerable<(HuntTrainMark Mark, string? Label)> Numbered(IEnumerable<HuntTrainMark> marks)
+    {
+        return marks.Select((mark, index) => (mark, (string?)(index + 1).ToString(CultureInfo.CurrentCulture)));
+    }
 
-    private static List<HuntTrainMark> BillMarks(IEnumerable<HuntTrainMark> marks) =>
-        marks.DistinctBy(mark => IsMinion(mark) ? null : (HuntTrainMark?)mark).ToList();
+    private static List<HuntTrainMark> BillMarks(IEnumerable<HuntTrainMark> marks)
+    {
+        return marks.DistinctBy(mark => IsMinion(mark) ? null : (HuntTrainMark?)mark).ToList();
+    }
 
-    private static bool IsMinion(HuntTrainMark mark) => HuntMarks.RankOf(mark.MarkId) == HuntRank.Minion;
+    private static bool IsMinion(HuntTrainMark mark)
+    {
+        return HuntMarks.RankOf(mark.MarkId) == HuntRank.Minion;
+    }
 
     private void PlaceBills()
     {
@@ -1145,22 +1194,30 @@ public class EncounterPageComponent
         this.AllBillsOnMap = this.MapBills.Values.Sum(placed => placed.Count) == billCount;
     }
 
-    private IEnumerable<Vector2> NoteSpots(IEnumerable<HuntTrainMark> zoneMarks) => zoneMarks
+    private IEnumerable<Vector2> NoteSpots(IEnumerable<HuntTrainMark> zone_marks)
+    {
+        return zone_marks
         .Where(this.TeleportsFrom.ContainsKey)
         .Select(mark => ZoneVisitMap.MapShareOf(mark.TerritoryId, mark.X, mark.Z))
         .OfType<Vector2>()
         .SelectMany(ZoneVisitMap.NoteSpots);
+    }
 
-    private List<Vector2> PathPoints(uint territoryId) => this.RouteLegs
-        .Where(leg => leg.TerritoryId == territoryId)
+    private List<Vector2> PathPoints(uint territory_id)
+    {
+        return this.RouteLegs
+        .Where(leg => leg.TerritoryId == territory_id)
         .SelectMany(leg => leg.Points.Zip(leg.Points.Skip(1)))
         .SelectMany(line => Enumerable.Range(0, PathSamples + 1).Select(step => Vector2.Lerp(line.First, line.Second, step / (float)PathSamples)))
-        .Select(point => ZoneVisitMap.MapShareOf(territoryId, point.X, point.Y))
+        .Select(point => ZoneVisitMap.MapShareOf(territory_id, point.X, point.Y))
         .OfType<Vector2>()
         .ToList();
+    }
 
-    private static string ZoneName(uint territoryId) =>
-        ZoneVisitNames.Name(territoryId, null);
+    private static string ZoneName(uint territory_id)
+    {
+        return ZoneVisitNames.Name(territory_id, null);
+    }
 
     private void DrawHuntTrainTab(Encounter encounter)
     {
@@ -1267,18 +1324,18 @@ public class EncounterPageComponent
         return iconsWidth + iconsGap + ImGui.CalcTextSize(conductor.Name).X;
     }
 
-    private void DrawConductorName(Participant conductor, float rowHeight)
+    private void DrawConductorName(Participant conductor, float row_height)
     {
         ImGui.BeginGroup();
         var color = conductor.Player?.PlayerListNameColor ?? ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
-        if (conductor.Player is { } player && ListIconStrip.Draw(player.ListIcons, color, rowHeight, ImGui.GetTextLineHeight()))
+        if (conductor.Player is { } player && ListIconStrip.Draw(player.ListIcons, color, row_height, ImGui.GetTextLineHeight()))
         {
             ImGui.SameLine();
         }
 
         var min = ImGui.GetCursorScreenPos();
-        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, TextCentering.TopForCentredCapitals(rowHeight)), ImGui.GetColorU32(color), conductor.Name);
-        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(conductor.Name).X, rowHeight));
+        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, TextCentering.TopForCentredCapitals(row_height)), ImGui.GetColorU32(color), conductor.Name);
+        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(conductor.Name).X, row_height));
         ImGui.EndGroup();
         if (!ImGui.IsItemHovered())
         {
@@ -1292,10 +1349,15 @@ public class EncounterPageComponent
         }
     }
 
-    private static bool IsConductor(Participant participant) =>
-        participant.MarkerIds.Contains((uint)EncounterMarker.CoConductor) || participant.MarkerIds.Contains((uint)EncounterMarker.Conductor);
+    private static bool IsConductor(Participant participant)
+    {
+        return participant.MarkerIds.Contains((uint)EncounterMarker.CoConductor) || participant.MarkerIds.Contains((uint)EncounterMarker.Conductor);
+    }
 
-    private void DrawHuntRoute() => DrawCenteredTable(RouteColumns(), this.RouteMarks);
+    private void DrawHuntRoute()
+    {
+        DrawCenteredTable(RouteColumns(), this.RouteMarks);
+    }
 
     private static void DrawCenteredTable<T>(List<RowTable.RowColumn<T>> columns, List<T> rows)
     {
@@ -1314,15 +1376,20 @@ public class EncounterPageComponent
         }
     }
 
-    private static List<RowTable.RowColumn<HuntTrainMark>> RouteColumns() =>
-    [
+    private static List<RowTable.RowColumn<HuntTrainMark>> RouteColumns()
+    {
+        return [
         RowTable.TextColumn<HuntTrainMark>(RouteDateHeading, mark => EncounterFormat.LocalTime(mark.Ended)),
         new(RouteHuntHeading, HuntTrainLabel.MarkWidth, HuntTrainLabel.MarkPill),
         RowTable.TextColumn<HuntTrainMark>(RouteLocationHeading, HuntTrainPlaces.Zone),
         RowTable.TextColumn<HuntTrainMark>(RouteCoordinatesHeading, HuntTrainPlaces.Coordinates),
     ];
+    }
 
-    private static void LabelRow(string label, string value, Vector4? color = null) => PanelText.LabelValue(label, value, color);
+    private static void LabelRow(string label, string value, Vector4? color = null)
+    {
+        PanelText.LabelValue(label, value, color);
+    }
 
     private void DrawYourCharacter()
     {
@@ -1332,8 +1399,10 @@ public class EncounterPageComponent
         }
     }
 
-    private static string CharacterName(ulong? contentId) =>
-        contentId is { } id ? LocalPlayerService.CharacterDisplayName(id) : string.Empty;
+    private static string CharacterName(ulong? content_id)
+    {
+        return content_id is { } id ? LocalPlayerService.CharacterDisplayName(id) : string.Empty;
+    }
 
     private static (string Title, bool IsHighEnd) DescribeLocation(Encounter? encounter)
     {
@@ -1345,11 +1414,14 @@ public class EncounterPageComponent
         return (DeepDungeonSets.RunName(encounter.TerritoryTypeId) ?? location.GetName(), location.LocationType == LocationType.HighEndContent);
     }
 
-    private List<Participant> LoadParticipants(int encounterId) =>
-        this.WithGoats(this.WithPreviousMarkers(this.WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounterId)
+    private List<Participant> LoadParticipants(int encounter_id)
+    {
+        return this.WithGoats(this.WithPreviousMarkers(this.WithYouInParty(PlayerEncounterService.GetPlayerEncountersByEncounter(encounter_id)
             .Select(playerEncounter => Participant.Create(playerEncounter.PlayerId, playerEncounter.AllJobIds, playerEncounter.JobPairs, playerEncounter.Deaths, PlayerEncounterService.VisitMarkers(playerEncounter.MarkerIds, this.OpenedEncounter?.TerritoryTypeId ?? 0))
-                with { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty, BrawlerScore = BrawlerScores.Score(this.OpenedEncounter?.TerritoryTypeId ?? 0, playerEncounter) })),
+                with
+            { Team = PvpStats.Team(playerEncounter), Score = PvpStats.Score(playerEncounter), Statistics = PvpStats.Statistics(playerEncounter), Tier = PvpStats.Tier(playerEncounter), InParty = playerEncounter.InParty, BrawlerScore = BrawlerScores.Score(this.OpenedEncounter?.TerritoryTypeId ?? 0, playerEncounter) })),
             this.OpenedEncounter == null ? [] : LeadMarkers.For(this.OpenedEncounter.TerritoryTypeId)));
+    }
 
     private List<Participant> WithGoats(List<Participant> participants)
     {
@@ -1364,7 +1436,10 @@ public class EncounterPageComponent
             .ToList();
     }
 
-    private static bool IsRaidEvent(EncounterEvent encounterEvent) => encounterEvent.Type == EncounterEventType.FieldOpRaid;
+    private static bool IsRaidEvent(EncounterEvent encounter_event)
+    {
+        return encounter_event.Type == EncounterEventType.FieldOpRaid;
+    }
 
     private List<Participant> WithPreviousMarkers(List<Participant> participants, EncounterMarker[] shown)
     {
@@ -1381,22 +1456,37 @@ public class EncounterPageComponent
             .ToList();
     }
 
-    private void DrawSummary(Encounter encounter) => this.DrawDetails(encounter);
+    private void DrawSummary(Encounter encounter)
+    {
+        this.DrawDetails(encounter);
+    }
 
-    private RightPiece? PartyFinderPiece(Encounter encounter) =>
-        PartyFinderListingView.For(encounter, this.PartyFinderLeader(), this.Title, this.IsHighEnd)?.Piece();
+    private RightPiece? PartyFinderPiece(Encounter encounter)
+    {
+        return PartyFinderListingView.For(encounter, this.PartyFinderLeader(), this.Title, this.IsHighEnd)?.Piece();
+    }
 
-    private PartyFinderListingView? PartyFinderListingWithoutRoom() =>
-        this.OpenedEvent == null && this.OpenedEncounter is { } encounter && !this.PartyFinderFitsTopRight(encounter)
+    private PartyFinderListingView? PartyFinderListingWithoutRoom()
+    {
+        return this.OpenedEvent == null && this.OpenedEncounter is { } encounter && !this.PartyFinderFitsTopRight(encounter)
             ? PartyFinderListingView.For(encounter, this.PartyFinderLeader(), this.Title, this.IsHighEnd)
             : null;
+    }
 
-    private bool PartyFinderFitsTopRight(Encounter encounter) => this.IsRun || this.StandingsPiece(encounter) == null;
+    private bool PartyFinderFitsTopRight(Encounter encounter)
+    {
+        return this.IsRun || this.StandingsPiece(encounter) == null;
+    }
 
-    private static void DrawPartyFinderTab(PartyFinderListingView listing) => ScrollCanvas.Block(listing.DrawPage);
+    private static void DrawPartyFinderTab(PartyFinderListingView listing)
+    {
+        ScrollCanvas.Block(listing.DrawPage);
+    }
 
-    private Player? PartyFinderLeader() =>
-        this.Participants.FirstOrDefault(participant => participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader)).Player;
+    private Player? PartyFinderLeader()
+    {
+        return this.Participants.FirstOrDefault(participant => participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader)).Player;
+    }
 
     private void DrawDetails(Encounter encounter)
     {
@@ -1498,8 +1588,10 @@ public class EncounterPageComponent
         }
     }
 
-    private static string YourScoreText(Encounter encounter) =>
-        PvpStats.YourScore(encounter)?.ToString() ?? $"{MissingStat} / {encounter.YourDeaths?.ToString() ?? MissingStat} / {MissingStat}";
+    private static string YourScoreText(Encounter encounter)
+    {
+        return PvpStats.YourScore(encounter)?.ToString() ?? $"{MissingStat} / {encounter.YourDeaths?.ToString() ?? MissingStat} / {MissingStat}";
+    }
 
     private RightPiece? StandingsPiece(Encounter encounter)
     {
@@ -1521,8 +1613,10 @@ public class EncounterPageComponent
         return new RightPiece(leftReach, rightReach, StandingsCenterShare, center => this.DrawStandings(center, mode, art));
     }
 
-    private bool IsLeftBeforeResults(Encounter encounter) =>
-        this.MatchMode != null && encounter.Ended > 0 && this.WinningTeam == null && PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult;
+    private bool IsLeftBeforeResults(Encounter encounter)
+    {
+        return this.MatchMode != null && encounter.Ended > 0 && this.WinningTeam == null && PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult;
+    }
 
     private static RightPiece LeftBeforeResultsPiece()
     {
@@ -1624,12 +1718,20 @@ public class EncounterPageComponent
         ImGui.SetCursorPosY(top + art.LayoutHeight);
     }
 
-    private float DrawLabelOffset(WinnerArt art) =>
-        this.Winners.Count >= AllTeamsTied ? ((art.Height + (SideFlagDrop * ImGuiHelpers.GlobalScale)) * ThreeWayDrawLabelShare) - art.Lift : art.Height * DrawLabelHeightShare;
+    private float DrawLabelOffset(WinnerArt art)
+    {
+        return this.Winners.Count >= AllTeamsTied ? ((art.Height + (SideFlagDrop * ImGuiHelpers.GlobalScale)) * ThreeWayDrawLabelShare) - art.Lift : art.Height * DrawLabelHeightShare;
+    }
 
-    private static float FlagOverlap(int count) => count >= AllTeamsTied ? ThreeFlagOverlap : TwoFlagOverlap;
+    private static float FlagOverlap(int count)
+    {
+        return count >= AllTeamsTied ? ThreeFlagOverlap : TwoFlagOverlap;
+    }
 
-    private static float FlagDrop(int index, int count) => count >= AllTeamsTied && index != count / 2 ? SideFlagDrop : 0f;
+    private static float FlagDrop(int index, int count)
+    {
+        return count >= AllTeamsTied && index != count / 2 ? SideFlagDrop : 0f;
+    }
 
     private static void DrawDrawLabel(float center, float middle)
     {
@@ -1639,7 +1741,10 @@ public class EncounterPageComponent
         }
     }
 
-    private string WinnerTitle() => this.IsDraw ? WinnersLabel : WinnerLabel;
+    private string WinnerTitle()
+    {
+        return this.IsDraw ? WinnersLabel : WinnerLabel;
+    }
 
     private List<int> WinnersOf(Encounter encounter, int winner)
     {
@@ -1657,8 +1762,10 @@ public class EncounterPageComponent
         return tied.Count == 0 ? [winner] : tied;
     }
 
-    private string PlaceLabel(int team) =>
-        this.OpenedEncounter is { } encounter && PvpStats.Placing(encounter, team) == PvpPlacing.Third ? ThirdLabel : SecondLabel;
+    private string PlaceLabel(int team)
+    {
+        return this.OpenedEncounter is { } encounter && PvpStats.Placing(encounter, team) == PvpPlacing.Third ? ThirdLabel : SecondLabel;
+    }
 
     private void DrawWinnerBanner(float center, PvpMode mode, int winner, WinnerArt art)
     {
@@ -1681,9 +1788,15 @@ public class EncounterPageComponent
         ImGui.SetCursorPosY(below);
     }
 
-    private bool IsBlue(PvpMode mode, int team) => mode == PvpMode.RivalWings ? team == PvpTeams.Falcons : team == this.YourTeam;
+    private bool IsBlue(PvpMode mode, int team)
+    {
+        return mode == PvpMode.RivalWings ? team == PvpTeams.Falcons : team == this.YourTeam;
+    }
 
-    private static bool StacksDraw(PvpMode mode) => mode == PvpMode.CrystallineConflict;
+    private static bool StacksDraw(PvpMode mode)
+    {
+        return mode == PvpMode.CrystallineConflict;
+    }
 
     private void DrawStackedDraw(float center, PvpMode mode, WinnerArt art)
     {
@@ -1728,8 +1841,10 @@ public class EncounterPageComponent
         return ImGui.CalcTextSize(DrawLabel[..DrawCutLetters]).X - (ImGui.CalcTextSize(DrawLabel).X / 2f);
     }
 
-    private string BannerResultText(PvpMode mode, int winner) =>
-        this.ShownScore(mode, winner) is { } score ? $"{PvpTeams.Name(mode, winner)}{BannerScoreSpacing}{score}" : PvpTeams.Name(mode, winner);
+    private string BannerResultText(PvpMode mode, int winner)
+    {
+        return this.ShownScore(mode, winner) is { } score ? $"{PvpTeams.Name(mode, winner)}{BannerScoreSpacing}{score}" : PvpTeams.Name(mode, winner);
+    }
 
     private static float TextHeight(IFontHandle font)
     {
@@ -1745,9 +1860,15 @@ public class EncounterPageComponent
         OutlinedText.Draw(text, color);
     }
 
-    private List<int> OtherTeams() => this.TeamOrder.Where(team => !this.Winners.Contains(team)).Take(MaxPlaces).ToList();
+    private List<int> OtherTeams()
+    {
+        return this.TeamOrder.Where(team => !this.Winners.Contains(team)).Take(MaxPlaces).ToList();
+    }
 
-    private static float[] PlaceOffsetsFor(int count) => count == 1 ? SinglePlaceOffset : PlaceOffsets;
+    private static float[] PlaceOffsetsFor(int count)
+    {
+        return count == 1 ? SinglePlaceOffset : PlaceOffsets;
+    }
 
     private static float WinnerTitleWidth(string title)
     {
@@ -1770,9 +1891,12 @@ public class EncounterPageComponent
         }
     }
 
-    private static float PlaceWidth() => (PlaceLabelWidth + PlaceCrestSize) * ImGuiHelpers.GlobalScale;
+    private static float PlaceWidth()
+    {
+        return (PlaceLabelWidth + PlaceCrestSize) * ImGuiHelpers.GlobalScale;
+    }
 
-    private static void DrawPlace(string label, PvpMode mode, int team, string? scoreText)
+    private static void DrawPlace(string label, PvpMode mode, int team, string? score_text)
     {
         var startX = ImGui.GetCursorPosX();
         var crestSize = PlaceCrestSize * ImGuiHelpers.GlobalScale;
@@ -1781,11 +1905,13 @@ public class EncounterPageComponent
         DefaultTagLabel.Text(label, PlaceColor);
         ImGui.SameLine();
         ImGui.SetCursorPos(new Vector2(startX + (PlaceLabelWidth * ImGuiHelpers.GlobalScale), top));
-        PvpTeamStyle.Crest(mode, team, crestSize, scoreText);
+        PvpTeamStyle.Crest(mode, team, crestSize, score_text);
     }
 
-    private string? ShownScore(PvpMode mode, int team) =>
-        this.OpenedEncounter is { } encounter && PvpStats.TeamScore(encounter, team) is { } score ? PvpTeams.ScoreText(mode, score) : null;
+    private string? ShownScore(PvpMode mode, int team)
+    {
+        return this.OpenedEncounter is { } encounter && PvpStats.TeamScore(encounter, team) is { } score ? PvpTeams.ScoreText(mode, score) : null;
+    }
 
     private void DrawRunSummary(Encounter encounter)
     {
@@ -1855,24 +1981,38 @@ public class EncounterPageComponent
         var players = showsBrawlerScores ? HighestScoreFirst(this.Participants) : marksParty ? PartyFirst(this.Participants) : this.Participants;
         IReadOnlyList<StatColumn>? scoreColumns = showsBrawlerScores ? [new StatColumn(ScoreHeading, participant => BrawlerScores.Text(participant.BrawlerScore))] : null;
         var heading = this.IsHuntTrain ? PanelLabels.Hunters(players.Count) : null;
-        ParticipantList.Draw(ParticipantListId, players, this.ShowsDeaths, this.OpenPlayer, this.OpenParticipantMenu, statColumns: this.OpenedFarm?.PlayerColumns ?? scoreColumns, marksParty: marksParty, heading: heading);
+        ParticipantList.Draw(ParticipantListId, players, this.ShowsDeaths, this.OpenPlayer, this.OpenParticipantMenu, stat_columns: this.OpenedFarm?.PlayerColumns ?? scoreColumns, marks_party: marksParty, heading: heading);
     }
 
-    private static List<Participant> HighestScoreFirst(IEnumerable<Participant> participants) =>
-        participants.OrderByDescending(participant => participant.BrawlerScore ?? 0).ToList();
+    private static List<Participant> HighestScoreFirst(IEnumerable<Participant> participants)
+    {
+        return participants.OrderByDescending(participant => participant.BrawlerScore ?? 0).ToList();
+    }
 
-    private static List<Participant> PartyFirst(IEnumerable<Participant> participants) =>
-        participants.OrderByDescending(participant => participant.InParty).ToList();
+    private static List<Participant> PartyFirst(IEnumerable<Participant> participants)
+    {
+        return participants.OrderByDescending(participant => participant.InParty).ToList();
+    }
 
-    private bool MarksParty() =>
-        this.Participants.Any(participant => participant.InParty && !this.IsYou(participant)) && this.Participants.Any(participant => !participant.InParty && this.IsAlly(participant));
+    private bool MarksParty()
+    {
+        return this.Participants.Any(participant => participant.InParty && !this.IsYou(participant)) && this.Participants.Any(participant => !participant.InParty && this.IsAlly(participant));
+    }
 
-    private bool IsAlly(Participant participant) => this.YourTeam == null || participant.Team == this.YourTeam;
+    private bool IsAlly(Participant participant)
+    {
+        return this.YourTeam == null || participant.Team == this.YourTeam;
+    }
 
-    private bool IsYou(Participant participant) => participant.Player?.ContentId is { } contentId && contentId == this.OpenedEncounter?.YourContentId;
+    private bool IsYou(Participant participant)
+    {
+        return participant.Player?.ContentId is { } contentId && contentId == this.OpenedEncounter?.YourContentId;
+    }
 
-    private List<Participant> WithYouInParty(IEnumerable<Participant> participants) =>
-        ParticipantList.Sort(participants.Select(participant => this.IsYou(participant) ? participant with { InParty = true } : participant));
+    private List<Participant> WithYouInParty(IEnumerable<Participant> participants)
+    {
+        return ParticipantList.Sort(participants.Select(participant => this.IsYou(participant) ? participant with { InParty = true } : participant));
+    }
 
     private void DrawMatchPlayers(PvpMode mode)
     {
@@ -1905,10 +2045,12 @@ public class EncounterPageComponent
         }
     }
 
-    private List<Participant> WithVisibleMedals(List<Participant> participants) =>
-        this.OpenedEncounter is { } encounter
+    private List<Participant> WithVisibleMedals(List<Participant> participants)
+    {
+        return this.OpenedEncounter is { } encounter
             ? participants.Select(participant => participant with { MarkerIds = MedalToggle.Visible(participant.MarkerIds, encounter.TerritoryTypeId, this.MedalsHidden) }).ToList()
             : participants;
+    }
 
     private List<Participant> SortedMatchPlayers()
     {
@@ -1922,21 +2064,26 @@ public class EncounterPageComponent
         return ordered.ToList();
     }
 
-    private int SortKey(PlayerSort sort, Participant participant) => sort switch
+    private int SortKey(PlayerSort sort, Participant participant)
     {
-        PlayerSort.Kills => participant.Score is { } score ? -score.Kills : MissingScoreLast,
-        PlayerSort.Deaths => participant.Score is { } score ? score.Deaths : int.MaxValue,
-        PlayerSort.Assists => participant.Score is { } score ? -score.Assists : MissingScoreLast,
-        _ when IsStatisticSort(sort) => StatValue(sort, participant) is { } value ? -value : MissingScoreLast,
-        _ => this.TeamRank(participant),
-    };
+        return sort switch
+        {
+            PlayerSort.Kills => participant.Score is { } score ? -score.Kills : MissingScoreLast,
+            PlayerSort.Deaths => participant.Score is { } score ? score.Deaths : int.MaxValue,
+            PlayerSort.Assists => participant.Score is { } score ? -score.Assists : MissingScoreLast,
+            _ when IsStatisticSort(sort) => StatValue(sort, participant) is { } value ? -value : MissingScoreLast,
+            _ => this.TeamRank(participant),
+        };
+    }
 
-    private int TeamRank(Participant participant) =>
-        participant.Team is { } team && this.TeamOrder.Contains(team) ? this.TeamOrder.IndexOf(team) : this.TeamOrder.Count;
-
-    private void OpenParticipantMenu(int playerId)
+    private int TeamRank(Participant participant)
     {
-        this.MenuPlayerId = playerId;
+        return participant.Team is { } team && this.TeamOrder.Contains(team) ? this.TeamOrder.IndexOf(team) : this.TeamOrder.Count;
+    }
+
+    private void OpenParticipantMenu(int player_id)
+    {
+        this.MenuPlayerId = player_id;
         ImGui.OpenPopup(ParticipantMenuPopupId);
     }
 
@@ -1965,16 +2112,16 @@ public class EncounterPageComponent
         this.DrawMarkerMenu();
     }
 
-    private void DrawPinItem(int playerId)
+    private void DrawPinItem(int player_id)
     {
         if (this.OpenedEncounter == null || this.OpenedEvent != null || this.IsFarmOpen)
         {
             return;
         }
 
-        if (GlassMenu.CheckItem(PinRunLabel, PinnedRuns.IsPinned(playerId, this.OpenedEncounter.Id)))
+        if (GlassMenu.CheckItem(PinRunLabel, PinnedRuns.IsPinned(player_id, this.OpenedEncounter.Id)))
         {
-            PinnedRuns.Toggle(playerId, this.OpenedEncounter.Id);
+            PinnedRuns.Toggle(player_id, this.OpenedEncounter.Id);
         }
     }
 
@@ -2045,8 +2192,10 @@ public class EncounterPageComponent
         }
     }
 
-    private static string MarkerName(EncounterMarker marker) =>
-        ServiceContext.TagService.GetDefaultTag(TagType.Marker, (uint)marker)?.Name ?? marker.ToString();
+    private static string MarkerName(EncounterMarker marker)
+    {
+        return ServiceContext.TagService.GetDefaultTag(TagType.Marker, (uint)marker)?.Name ?? marker.ToString();
+    }
 
     private void LoadPartyStyle()
     {
@@ -2087,15 +2236,19 @@ public class EncounterPageComponent
         }
     }
 
-    private static List<Helper.CheckOption> GroupOptions() =>
-        ServiceContext.CategoryService.GetCategories(false)
+    private static List<Helper.CheckOption> GroupOptions()
+    {
+        return ServiceContext.CategoryService.GetCategories(false)
             .Select(group => new Helper.CheckOption(group.Id, group.Name))
             .ToList();
+    }
 
-    private static List<Helper.CheckOption> TagOptions() =>
-        PlayerAssignMenus.CustomTags()
+    private static List<Helper.CheckOption> TagOptions()
+    {
+        return PlayerAssignMenus.CustomTags()
             .Select(tag => new Helper.CheckOption(tag.Id, tag.Name, new TagIconChoice(tag.IconType, tag.IconId)))
             .ToList();
+    }
 
     private void SavePartyAssignments()
     {
@@ -2149,10 +2302,10 @@ public class EncounterPageComponent
         return slot.Source == ListIconSource.Custom ? slot.CustomIcon : default;
     }
 
-    private void ApplyPartyColor(uint colorId)
+    private void ApplyPartyColor(uint color_id)
     {
-        this.PartyColorId = colorId;
-        PlayerBatch.SetNameColor(this.PartyPlayerIds, colorId);
+        this.PartyColorId = color_id;
+        PlayerBatch.SetNameColor(this.PartyPlayerIds, color_id);
         this.ReloadParticipants();
     }
 
@@ -2168,9 +2321,9 @@ public class EncounterPageComponent
         this.ReloadParticipants();
     }
 
-    private void OpenPlayer(int playerId)
+    private void OpenPlayer(int player_id)
     {
-        var player = ServiceContext.PlayerCacheService.GetPlayer(playerId);
+        var player = ServiceContext.PlayerCacheService.GetPlayer(player_id);
         if (player != null)
         {
             this.Presenter.OpenPlayerFromEncounter(player);
@@ -2198,16 +2351,16 @@ public class EncounterPageComponent
     {
         #region Methods
 
-        public static WinnerArt For(PvpMode mode, int flagCount)
+        public static WinnerArt For(PvpMode mode, int flag_count)
         {
             var scale = ImGuiHelpers.GlobalScale;
             if (!PvpTeamStyle.HasFlag(mode))
             {
                 var bannerHeight = TeamBannerHeight * scale;
-                if (flagCount > 1 && StacksDraw(mode))
+                if (flag_count > 1 && StacksDraw(mode))
                 {
                     var stackHeight = bannerHeight + (PlaceCrestSize * scale);
-                    var stripHeight = stackHeight / flagCount;
+                    var stripHeight = stackHeight / flag_count;
                     var fullWidth = PvpTeamStyle.BannerWidth(bannerHeight);
                     return new WinnerArt(-fullWidth / 2f, fullWidth, stripHeight, stackHeight);
                 }
@@ -2218,10 +2371,10 @@ public class EncounterPageComponent
 
             var height = WinnerBannerHeight * scale;
             var width = PvpTeamStyle.FlagWidth(height);
-            if (flagCount > 1)
+            if (flag_count > 1)
             {
-                var groupWidth = (width * flagCount) - (FlagOverlap(flagCount) * scale * (flagCount - 1));
-                if (flagCount >= AllTeamsTied)
+                var groupWidth = (width * flag_count) - (FlagOverlap(flag_count) * scale * (flag_count - 1));
+                if (flag_count >= AllTeamsTied)
                 {
                     return new WinnerArt(-groupWidth / 2f, groupWidth, height, height + ((SideFlagDrop - ThreeWayLift - ThreeWayBottomTrim) * scale), ThreeWayLift * scale);
                 }

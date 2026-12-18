@@ -28,11 +28,11 @@ public static class ChatGuiExtensions
         });
     }
 
-    private static SeString BuildSeString(string? pluginName, IEnumerable<Payload> payloads)
+    private static SeString BuildSeString(string? plugin_name, IEnumerable<Payload> payloads)
     {
         var builder = new SeStringBuilder();
         builder.AddUiForeground(548);
-        builder.AddText($"[{pluginName}] ");
+        builder.AddText($"[{plugin_name}] ");
         builder.Append(payloads);
         builder.AddUiForegroundOff();
 

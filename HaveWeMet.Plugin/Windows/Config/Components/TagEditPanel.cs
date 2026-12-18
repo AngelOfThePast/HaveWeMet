@@ -8,7 +8,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class TagEditPanel(Action onTagChanged)
+public class TagEditPanel(Action on_tag_changed)
 {
     #region Fields
 
@@ -67,15 +67,17 @@ public class TagEditPanel(Action onTagChanged)
 
     #region Methods
 
-    public void Select(int tagId)
+    public void Select(int tag_id)
     {
-        this.SelectedTagId = tagId;
+        this.SelectedTagId = tag_id;
         this.WorkingTag = null;
         this.HasUnsavedChanges = false;
     }
 
-    public static string PlayerCountText(int count) =>
-        count == 1 ? OnePlayerText : string.Format(PlayerCountFormat, count);
+    public static string PlayerCountText(int count)
+    {
+        return count == 1 ? OnePlayerText : string.Format(PlayerCountFormat, count);
+    }
 
     public void Draw()
     {
@@ -116,16 +118,19 @@ public class TagEditPanel(Action onTagChanged)
         }
     }
 
-    private static string Caption(TagType type) => type switch
+    private static string Caption(TagType type)
     {
-        TagType.Job => JobCaption,
-        TagType.PhantomJob => PhantomJobCaption,
-        TagType.Duty => DutyCaption,
-        TagType.Area => AreaCaption,
-        TagType.Marker => MarkerCaption,
-        TagType.CriticalEngagement or TagType.NotoriousMonster => FieldOpEventCaption,
-        _ => CustomCaption,
-    };
+        return type switch
+        {
+            TagType.Job => JobCaption,
+            TagType.PhantomJob => PhantomJobCaption,
+            TagType.Duty => DutyCaption,
+            TagType.Area => AreaCaption,
+            TagType.Marker => MarkerCaption,
+            TagType.CriticalEngagement or TagType.NotoriousMonster => FieldOpEventCaption,
+            _ => CustomCaption,
+        };
+    }
 
     private void DrawFields(Tag tag)
     {
@@ -161,12 +166,12 @@ public class TagEditPanel(Action onTagChanged)
         return Math.Min(FieldWidth * scale, spaceAfterLabel);
     }
 
-    private static bool DrawTextRow(string label, string help, ref string text, string placeholder, int maxLength)
+    private static bool DrawTextRow(string label, string help, ref string text, string placeholder, int max_length)
     {
         var fieldWidth = TextFieldWidth();
         using var row = Helper.BeginSettingRow(label, $"##TagEdit{label}", help);
         ImGui.SetNextItemWidth(fieldWidth);
-        return GlassControls.TextField(ref text, placeholder, maxLength);
+        return GlassControls.TextField(ref text, placeholder, max_length);
     }
 
     private void DrawColorAndIconRow(Tag tag)
@@ -210,22 +215,22 @@ public class TagEditPanel(Action onTagChanged)
         }
     }
 
-    private static void DrawHalfLabel(string label, string help, Vector2 halfStart, float halfWidth)
+    private static void DrawHalfLabel(string label, string help, Vector2 half_start, float half_width)
     {
         var frameHeight = ImGui.GetFrameHeight();
-        ImGui.SetCursorScreenPos(new Vector2(halfStart.X, halfStart.Y + ((frameHeight - ImGui.GetTextLineHeight()) / 2f)));
+        ImGui.SetCursorScreenPos(new Vector2(half_start.X, half_start.Y + ((frameHeight - ImGui.GetTextLineHeight()) / 2f)));
         Gw.Text(label, TextRole.Body, null);
 
-        var halfMax = halfStart + new Vector2(halfWidth, frameHeight);
-        Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(halfStart, halfMax), help);
-        ImGui.SetCursorScreenPos(new Vector2(halfMax.X - frameHeight, halfStart.Y));
+        var halfMax = half_start + new Vector2(half_width, frameHeight);
+        Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(half_start, halfMax), help);
+        ImGui.SetCursorScreenPos(new Vector2(halfMax.X - frameHeight, half_start.Y));
     }
 
-    private static void DrawHalfDivider(Vector2 groupStart, float halfWidth)
+    private static void DrawHalfDivider(Vector2 group_start, float half_width)
     {
-        var x = groupStart.X + halfWidth + (HalfGap * ImGuiHelpers.GlobalScale / 2f);
-        var top = groupStart.Y - (DividerOverhang * ImGuiHelpers.GlobalScale);
-        var bottom = groupStart.Y + ImGui.GetFrameHeight() + (DividerOverhang * ImGuiHelpers.GlobalScale);
+        var x = group_start.X + half_width + (HalfGap * ImGuiHelpers.GlobalScale / 2f);
+        var top = group_start.Y - (DividerOverhang * ImGuiHelpers.GlobalScale);
+        var bottom = group_start.Y + ImGui.GetFrameHeight() + (DividerOverhang * ImGuiHelpers.GlobalScale);
         ImGui.GetWindowDrawList().AddLine(new Vector2(x, top), new Vector2(x, bottom), ImGui.GetColorU32(ImGuiCol.Separator));
     }
 
@@ -269,14 +274,14 @@ public class TagEditPanel(Action onTagChanged)
 
         ServiceContext.TagService.UpdateTag(this.WorkingTag.Clone());
         this.HasUnsavedChanges = false;
-        onTagChanged();
+        on_tag_changed();
     }
 
     private void ResetToDefault(Tag tag)
     {
         ServiceContext.TagService.ResetDefaultTag(tag);
         this.Select(tag.Id);
-        onTagChanged();
+        on_tag_changed();
     }
 
     private void AskToDelete(Tag tag)
@@ -298,7 +303,7 @@ public class TagEditPanel(Action onTagChanged)
     {
         ServiceContext.TagService.DeleteTag(tag);
         this.Select(0);
-        onTagChanged();
+        on_tag_changed();
     }
 
     #endregion

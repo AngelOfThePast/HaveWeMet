@@ -48,28 +48,30 @@ public sealed class PluginFonts : IDisposable
 
     #region Constructors
 
-    public PluginFonts(IUiBuilder uiBuilder)
+    public PluginFonts(IUiBuilder ui_builder)
     {
-        this.Heading = DefaultFontAt(uiBuilder, HeadingSizeMultiplier);
-        this.LargePill = DefaultFontAt(uiBuilder, LargePillSizeMultiplier);
-        this.RowText = DefaultFontAt(uiBuilder, RowTextSizeMultiplier);
-        this.PlayerList = DefaultFontAt(uiBuilder, PlayerListSizeMultiplier);
-        this.Banner = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.TrumpGothic68));
-        this.BannerTitle = DefaultFontAt(uiBuilder, BannerTitleSizeMultiplier);
-        this.TieTitle = DefaultFontAt(uiBuilder, TieTitleSizeMultiplier);
-        this.DrawBanner = uiBuilder.FontAtlas.NewGameFontHandle(ScaledGameFont(GameFontFamilyAndSize.TrumpGothic68, DrawBannerSizeMultiplier));
-        this.BillText = uiBuilder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.Jupiter20));
-        this.PartyFinderBox = PartyFinderFonts.Create(uiBuilder, 1f);
-        this.PartyFinderPage = PartyFinderFonts.Create(uiBuilder, PartyFinderPageSizeMultiplier);
+        this.Heading = DefaultFontAt(ui_builder, HeadingSizeMultiplier);
+        this.LargePill = DefaultFontAt(ui_builder, LargePillSizeMultiplier);
+        this.RowText = DefaultFontAt(ui_builder, RowTextSizeMultiplier);
+        this.PlayerList = DefaultFontAt(ui_builder, PlayerListSizeMultiplier);
+        this.Banner = ui_builder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.TrumpGothic68));
+        this.BannerTitle = DefaultFontAt(ui_builder, BannerTitleSizeMultiplier);
+        this.TieTitle = DefaultFontAt(ui_builder, TieTitleSizeMultiplier);
+        this.DrawBanner = ui_builder.FontAtlas.NewGameFontHandle(ScaledGameFont(GameFontFamilyAndSize.TrumpGothic68, DrawBannerSizeMultiplier));
+        this.BillText = ui_builder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.Jupiter20));
+        this.PartyFinderBox = PartyFinderFonts.Create(ui_builder, 1f);
+        this.PartyFinderPage = PartyFinderFonts.Create(ui_builder, PartyFinderPageSizeMultiplier);
     }
 
     #endregion
 
     #region Methods
 
-    private static IFontHandle DefaultFontAt(IUiBuilder uiBuilder, float multiplier) =>
-        uiBuilder.FontAtlas.NewDelegateFontHandle(handle =>
+    private static IFontHandle DefaultFontAt(IUiBuilder ui_builder, float multiplier)
+    {
+        return ui_builder.FontAtlas.NewDelegateFontHandle(handle =>
             handle.OnPreBuild(toolkit => toolkit.AddDalamudDefaultFont(UiBuilder.DefaultFontSizePx * multiplier)));
+    }
 
     public void Dispose()
     {

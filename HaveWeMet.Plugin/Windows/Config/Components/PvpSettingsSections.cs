@@ -36,7 +36,7 @@ public class PvpSettingsSections
 
     #region Methods
 
-    public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions)
+    public void Draw(IReadOnlyList<Helper.CheckOption> group_options)
     {
         ImGuiHelpers.ScaledDummy(1f);
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
@@ -46,7 +46,7 @@ public class PvpSettingsSections
 
         using (SettingsSection.Begin(DefaultHeading))
         {
-            this.DrawDefaults(groupOptions);
+            this.DrawDefaults(group_options);
         }
 
         if (this.DrawModePicker() is not { } mode)
@@ -56,11 +56,11 @@ public class PvpSettingsSections
 
         using (SettingsSection.Begin(ModeHeading))
         {
-            this.DrawMode(mode, groupOptions);
+            this.DrawMode(mode, group_options);
         }
     }
 
-    private void DrawDefaults(IReadOnlyList<Helper.CheckOption> groupOptions)
+    private void DrawDefaults(IReadOnlyList<Helper.CheckOption> group_options)
     {
         var config = Config;
         var tracking = config.Tracking;
@@ -99,7 +99,7 @@ public class PvpSettingsSections
             Change(() => config.SplitModesByMap = splitModesByMap);
         }
 
-        this.DefaultGroups.Draw(groupOptions, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
+        this.DefaultGroups.Draw(group_options, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
     }
 
     private PvpMode? DrawModePicker()
@@ -109,7 +109,7 @@ public class PvpSettingsSections
         return this.SelectedModeIndex > 0 ? PvpModes.All[this.SelectedModeIndex - 1] : null;
     }
 
-    private void DrawMode(PvpMode mode, IReadOnlyList<Helper.CheckOption> groupOptions)
+    private void DrawMode(PvpMode mode, IReadOnlyList<Helper.CheckOption> group_options)
     {
         var layer = PvpSettings.ModeLayer(mode);
         var inherited = PvpSettings.Defaults();
@@ -119,7 +119,7 @@ public class PvpSettingsSections
         DrawToggleRow(key, SettingHelp.ShowMatchResult, layer?.ShowMatchResult, inherited.ShowMatchResult, value => PvpSettings.EditModeLayer(mode).ShowMatchResult = value);
         DrawToggleRow(key, SettingHelp.ShowMatchStatistics, layer?.ShowMatchStatistics, inherited.ShowMatchStatistics, value => PvpSettings.EditModeLayer(mode).ShowMatchStatistics = value);
         DrawToggleRow(key, SettingHelp.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
-        this.DrawModeGroups(mode, key, layer?.DefaultGroupIds, inherited.DefaultGroupIds, groupOptions);
+        this.DrawModeGroups(mode, key, layer?.DefaultGroupIds, inherited.DefaultGroupIds, group_options);
         if (GlassControls.Button($"{RestoreLabel}###{key}_Restore"))
         {
             Change(() => Config.ModeSettings.Remove(mode));
@@ -151,11 +151,11 @@ public class PvpSettingsSections
         }
     }
 
-    private void DrawModeGroups(PvpMode mode, string key, List<int>? own, IReadOnlyList<int> inherited, IReadOnlyList<Helper.CheckOption> groupOptions)
+    private void DrawModeGroups(PvpMode mode, string key, List<int>? own, IReadOnlyList<int> inherited, IReadOnlyList<Helper.CheckOption> group_options)
     {
         var groupIds = (own ?? inherited).ToList();
         this.ModeGroups.Draw(
-            groupOptions,
+            group_options,
             groupIds,
             GroupSource.PvpModeDefault(mode),
             DefaultGroupsHelp,
@@ -163,9 +163,9 @@ public class PvpSettingsSections
             () => BeginChoice($"{key}_Groups", own == null, () => PvpSettings.EditModeLayer(mode).DefaultGroupIds = null));
     }
 
-    private static InheritChoice BeginChoice(string key, bool isInheriting, Action reset)
+    private static InheritChoice BeginChoice(string key, bool is_inheriting, Action reset)
     {
-        var choice = InheritChoice.Begin(key, isInheriting, InheritChoice.SourceLabel(null), out var resetClicked);
+        var choice = InheritChoice.Begin(key, is_inheriting, InheritChoice.SourceLabel(null), out var resetClicked);
         if (resetClicked)
         {
             Change(reset);

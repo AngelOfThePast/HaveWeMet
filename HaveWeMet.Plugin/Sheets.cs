@@ -65,16 +65,19 @@ public static class Sheets
     /// </summary>
     /// <param name="worldId">world id.</param>
     /// <returns>indicator whether world is valid.</returns>
-    public static bool IsValidWorld(uint worldId) => Worlds.ContainsKey(worldId);
+    public static bool IsValidWorld(uint world_id)
+    {
+        return Worlds.ContainsKey(world_id);
+    }
 
     /// <summary>
     /// Get indicator whether world is a test data center.
     /// </summary>
     /// <param name="worldId">world id.</param>
     /// <returns>indicator whether world is a test data center.</returns>
-    public static bool IsTestDc(uint worldId)
+    public static bool IsTestDc(uint world_id)
     {
-        var world = WorldSheet.GetRowOrDefault(worldId);
+        var world = WorldSheet.GetRowOrDefault(world_id);
         if (world == null)
         {
             return false;
@@ -89,11 +92,11 @@ public static class Sheets
     /// </summary>
     /// <param name="worldName">world name.</param>
     /// <returns>world id.</returns>
-    public static uint GetWorldIdByName(string worldName)
+    public static uint GetWorldIdByName(string world_name)
     {
         foreach (var world in Worlds)
         {
-            if (world.Value.Name.Equals(worldName, StringComparison.OrdinalIgnoreCase))
+            if (world.Value.Name.Equals(world_name, StringComparison.OrdinalIgnoreCase))
             {
                 return world.Key;
             }
@@ -122,7 +125,10 @@ public static class Sheets
     /// </summary>
     /// <param name="id">world id.</param>
     /// <returns>world name.</returns>
-    public static string GetWorldNameById(uint id) => Worlds.TryGetValue(id, out var world) ? world.Name : "Etheirys";
+    public static string GetWorldNameById(uint id)
+    {
+        return Worlds.TryGetValue(id, out var world) ? world.Name : "Etheirys";
+    }
 
     private static Dictionary<uint, WorldData> LoadWorlds()
     {
@@ -147,14 +153,20 @@ public static class Sheets
     /// </summary>
     /// <param name="text">The text to check.</param>
     /// <returns>True if the string contains CJK characters.</returns>
-    private static bool IsCJKString(string text) => text.All(IsCJKCharacter);
+    private static bool IsCJKString(string text)
+    {
+        return text.All(IsCJKCharacter);
+    }
 
     /// <summary>
     /// Checks if a character is a CJK character.
     /// </summary>
     /// <param name="c">The character to check.</param>
     /// <returns>True if the character is a CJK character.</returns>
-    private static bool IsCJKCharacter(char c) => (c >= 0x4E00 && c <= 0x9FFF);
+    private static bool IsCJKCharacter(char c)
+    {
+        return (c >= 0x4E00 && c <= 0x9FFF);
+    }
 
     /// <summary>
     /// Finds the closest color from the UIColors to the input color by foreground.
@@ -162,20 +174,20 @@ public static class Sheets
     /// <param name="inputColor">The input color to find the closest match for.</param>
     /// <param name="usedColorIds">Used colors to exclude.</param>
     /// <returns>The closest matching color from the UIColor foregrounds.</returns>
-    public static UiColorData FindClosestUiColor(Vector4 inputColor, HashSet<uint>? usedColorIds = null)
+    public static UiColorData FindClosestUiColor(Vector4 input_color, HashSet<uint>? used_color_ids = null)
     {
         UiColorData? closestColor = null;
         var minDistance = float.MaxValue;
 
         foreach (var colorPair in UiColor)
         {
-            if (usedColorIds != null && usedColorIds.Contains(colorPair.Key))
+            if (used_color_ids != null && used_color_ids.Contains(colorPair.Key))
             {
                 continue;
             }
 
             var color = GetUiColorAsVector4(colorPair.Key);
-            var distance = Utils.ColorDistance(inputColor, color);
+            var distance = Utils.ColorDistance(input_color, color);
             if (distance < minDistance)
             {
                 minDistance = distance;
@@ -191,9 +203,9 @@ public static class Sheets
     /// </summary>
     /// <param name="colorId">color id.</param>
     /// <returns>color as vector4.</returns>
-    public static Vector4 GetUiColorAsVector4(uint colorId)
+    public static Vector4 GetUiColorAsVector4(uint color_id)
     {
-        var uiColor = UiColor.TryGetValue(colorId, out var color) ? color : new UiColorData();
+        var uiColor = UiColor.TryGetValue(color_id, out var color) ? color : new UiColorData();
         return Utils.UiColorToVector4(uiColor.Foreground);
     }
 
@@ -207,9 +219,9 @@ public static class Sheets
     /// A Vector4 representing a legible font color (either black or white) that contrasts with the provided
     /// background color.
     /// </returns>
-    public static Vector4 GetLegibleFontColor(Vector4 backgroundColor)
+    public static Vector4 GetLegibleFontColor(Vector4 background_color)
     {
-        var luminance = 0.299f * backgroundColor.X + 0.587f * backgroundColor.Y + 0.114f * backgroundColor.Z;
+        var luminance = 0.299f * background_color.X + 0.587f * background_color.Y + 0.114f * background_color.Z;
 
         if (luminance > 0.5f)
         {
@@ -230,9 +242,9 @@ public static class Sheets
         return UiColor[randomColorId];
     }
 
-    public static uint GetPhysicalDataCenterKey(uint logicalDataCenterId)
+    public static uint GetPhysicalDataCenterKey(uint logical_data_center_id)
     {
-        var region = WorldDcGroupTypeSheet.GetRowOrDefault(logicalDataCenterId)?.Region.RowId ?? 0;
+        var region = WorldDcGroupTypeSheet.GetRowOrDefault(logical_data_center_id)?.Region.RowId ?? 0;
         return region == 0 ? 0 : PhysicalDataCenterKeyBase + region;
     }
 
