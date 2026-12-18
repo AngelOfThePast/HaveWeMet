@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface;
+using HaveWeMet.Data;
 using HaveWeMet.Models;
 using HaveWeMet.Windows.Components;
 using Lumina.Excel.Sheets;
@@ -79,6 +80,31 @@ public static class DutyCategories
 
     public static string Name(DutyCategory category) => Names[category];
 
+    public static DutyCategory OfEncounter(Encounter encounter)
+    {
+        if (encounter.IsFateFarm)
+        {
+            return DutyCategory.Fate;
+        }
+
+        if (encounter.IsHuntTrain)
+        {
+            return DutyCategory.HuntTrain;
+        }
+
+        if (encounter.IsInteraction)
+        {
+            return DutyCategory.Interaction;
+        }
+
+        if (encounter.IsZoneVisit || Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld)
+        {
+            return DutyCategory.ZoneVisit;
+        }
+
+        return Of(encounter.TerritoryTypeId);
+    }
+
     public static TagIconChoice Icon(DutyCategory category) => category switch
     {
         DutyCategory.HuntTrain => new TagIconChoice(TagIconType.Game, HuntTrainLabel.HuntIconId),
@@ -114,7 +140,7 @@ public static class DutyCategories
     };
 
     public static bool AllowsMarkers(uint territoryId) =>
-        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);
+        Of(territoryId) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.Diadem or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);
 
     public static bool IsFieldOpVisit(uint territoryId) => Of(territoryId) == DutyCategory.FieldOperation;
 

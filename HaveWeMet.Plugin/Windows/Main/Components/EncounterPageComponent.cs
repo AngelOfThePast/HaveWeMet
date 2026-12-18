@@ -605,7 +605,7 @@ public class EncounterPageComponent
         if (((IsZoneVisit && Participants.Count > 0) || (IsInteraction && Participants.Count > 1)) && OpenedEvent == null)
             tabs.Add(new PillTab(VisitPlayersTabLabel, DrawParticipants));
 
-        if (IsZoneVisit && OpenedEvent == null && OpenedEncounter is { } visit && VisitInteractions.HasRows(visit.Id))
+        if (!IsHuntTrain && !IsInteraction && !IsFateFarm && OpenedEvent == null && OpenedEncounter is { } visit && VisitInteractions.HasRows(visit.Id))
             tabs.Add(new PillTab(InteractionsTabLabel, () => VisitInteractions.DrawEncounterList(false, Presenter.OpenEncounter)));
 
         if (IsHuntTrain && OpenedEvent == null && OpenedEncounter is { } hunt)

@@ -160,38 +160,18 @@ public class PlayerRepository : BaseRepository
         }
     }
 
-    public List<int> GetPasserbyOnlyPlayerIds()
+    public List<int> GetUnprotectedPlayers(List<int> player_ids)
     {
-        try
-        {
-            const string sql = @"SELECT p.id FROM players p
-                WHERE (p.overworld_seen_count > 0 OR EXISTS (SELECT 1 FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = p.id AND e.zone_visit = 1))
-                  AND NOT EXISTS (SELECT 1 FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = p.id AND e.zone_visit = 0)
-                  AND p.seen_count = 0
-                  AND COALESCE(p.notes, '') = ''
-                  AND NOT EXISTS (SELECT 1 FROM player_tags t JOIN tags tg ON tg.id = t.tag_id WHERE t.player_id = p.id AND tg.type <> @job_tag)
-                  AND NOT EXISTS (SELECT 1 FROM player_config c WHERE c.player_id = p.id)
-                  AND NOT EXISTS (SELECT 1 FROM player_group_sources g WHERE g.player_id = p.id AND g.source_type <> @location_default)";
-            return Connection.Query<int>(sql, new { job_tag = (int)TagType.Job, location_default = (int)GroupSourceType.LocationDefault }).ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to list passersby.");
-            return [];
-        }
-    }
-
-    public void ResetOverworldSeenCounts()
-    {
-        try
-        {
-            Connection.Execute(@"UPDATE players SET overworld_seen_count = (SELECT COUNT(*) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND e.interaction = 1)
-                                 WHERE overworld_seen_count <> 0");
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to clear overworld seen counts.");
-        }
+        const string sql = @"SELECT p.id FROM players p
+            WHERE p.id IN @player_ids
+              AND COALESCE(p.notes, '') = ''
+              AND NOT EXISTS (SELECT 1 FROM player_tags t JOIN tags tg ON tg.id = t.tag_id WHERE t.player_id = p.id AND tg.type = @custom_tag)
+              AND NOT EXISTS (SELECT 1 FROM player_config c WHERE c.player_id = p.id)
+              AND NOT EXISTS (SELECT 1 FROM player_group_sources g WHERE g.player_id = p.id AND g.source_type <> @location_default)";
+        return player_ids
+            .Chunk(500)
+            .SelectMany(c => Connection.Query<int>(sql, new { player_ids = c, custom_tag = (int)TagType.Custom, location_default = (int)GroupSourceType.LocationDefault }))
+            .ToList();
     }
 
     public bool DeletePlayersWithRelations(List<int> playerIds)

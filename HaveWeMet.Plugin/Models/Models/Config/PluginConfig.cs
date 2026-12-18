@@ -168,6 +168,8 @@ public class PluginConfig : IPluginConfig
 
     public bool GroupInteractions { get; set; } = true;
 
+    public bool SaveAllInteractions { get; set; }
+
     public bool ShowNewestEmotesFirst { get; set; }
 
     public bool ShowOldestInteractionsFirstInLists { get; set; }

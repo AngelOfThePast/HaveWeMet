@@ -39,6 +39,11 @@ public class PlayerDutyComponent : ViewComponent
     private const string DeleteForThisPlayerQuestion = "Delete this encounter for {0}? Everyone else keeps it.";
     private const string DeleteForEveryoneQuestion = "Delete this Encounter? This will delete it for everyone who was in it.";
     private const string DeleteEncounterQuestion = "Delete this encounter?";
+    private const string DeleteAreaForThisPlayerLabel = "Delete these visits (this player only)";
+    private const string DeleteAreaForEveryoneLabel = "Delete these visits for everyone";
+    private const string DeleteAreaLabel = "Delete these visits";
+    private const string DeleteAreaForThisPlayerQuestion = "Delete {0}'s {1} visits to {2}? Everyone else keeps them.";
+    private const string DeleteAreaForEveryoneQuestion = "Delete {0} visits to {1}? They are deleted for everyone who was in them.";
     private const string MatchesPlayedLabel = "Matches Played";
     private const string PlacementsLabel = "Placements";
     private const string AverageKdaLabel = "Average K/D/A";
@@ -136,7 +141,7 @@ public class PlayerDutyComponent : ViewComponent
         if (IsInteractionsOpen && HasInteractions)
             DrawInteractions();
         else if (OpenedDuty == null)
-            DrawDutyList();
+            this.DrawDutyList(player);
         else
             DrawDutyDetails(player);
     }
@@ -245,7 +250,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private readonly InteractionTable PlayerInteractions = new(playerId => RepositoryContext.InteractionRepository.GetByPlayer(playerId));
 
-    private void DrawDutyList()
+    private void DrawDutyList(PlayerView player)
     {
         if (Summaries.Count == 0 && !HasInteractions)
         {
@@ -265,8 +270,17 @@ public class PlayerDutyComponent : ViewComponent
             if (StartsNewCategory(index))
                 DrawCategoryLabel(index, index > 0 || index == interactionsIndex);
 
-            if (DrawSummaryRow(Summaries[index], $"###DutyRow_{IdPrefix}_{index}", columns))
-                OpenedDuty = Summaries[index];
+            var summary = Summaries[index];
+            var areaMenuId = $"###AreaPopup_{IdPrefix}_{index}";
+            if (this.DrawSummaryRow(summary, $"###DutyRow_{IdPrefix}_{index}", columns, summary.Category == DutyCategory.ZoneVisit ? areaMenuId : null))
+            {
+                OpenedDuty = summary;
+            }
+
+            if (summary.Category == DutyCategory.ZoneVisit)
+            {
+                this.DrawAreaMenu(player, summary, areaMenuId);
+            }
         }
 
         if (interactionsIndex == Summaries.Count)
@@ -345,9 +359,13 @@ public class PlayerDutyComponent : ViewComponent
         PanelText.Heading(PanelLabels.DutyCompletions);
     }
 
-    private bool DrawSummaryRow(DutySummary summary, string id, ListColumns columns)
+    private bool DrawSummaryRow(DutySummary summary, string id, ListColumns columns, string? menu_id = null)
     {
         var clicked = DefaultTagLabel.Row(id);
+        if (menu_id != null)
+        {
+            GlassMenu.OpenOnRightClick(menu_id);
+        }
         DrawDutyPill(summary);
         ImGui.SameLine(columns.SeenX);
         DefaultTagLabel.TextCenteredUnder(SeenHeading, summary.Seen.ToString());
@@ -810,6 +828,50 @@ public class PlayerDutyComponent : ViewComponent
 
         player.FieldOpRaids.RemoveAll(raid => raid.EncounterId == encounter.EncounterId);
         RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
+    }
+
+    private void DrawAreaMenu(PlayerView player, DutySummary area, string menu_id)
+    {
+        using var popup = GlassMenu.Begin(menu_id);
+        if (popup.Success)
+        {
+            var visits = player.Encounters
+                .Where(e => e.LocationType == LocationType.Overworld)
+                .Where(e => !e.IsHuntTrain)
+                .Where(e => !e.IsFateFarm)
+                .Where(e => e.TerritoryTypeId == area.TerritoryId)
+                .ToList();
+            if (!player.IsYourCharacter && GlassMenu.Item(DeleteAreaForThisPlayerLabel, FontAwesomeIcon.UserMinus))
+            {
+                DeletePrompt.AskToDelete(string.Format(DeleteAreaForThisPlayerQuestion, player.Name, visits.Count, area.Name), () => this.DeleteAreaForThisPlayer(player, visits));
+            }
+
+            if (GlassMenu.Item(player.IsYourCharacter ? DeleteAreaLabel : DeleteAreaForEveryoneLabel, FontAwesomeIcon.Trash))
+            {
+                DeletePrompt.AskToDelete(string.Format(DeleteAreaForEveryoneQuestion, visits.Count, area.Name), () => this.DeleteAreaForEveryone(player, visits));
+            }
+        }
+    }
+
+    private void DeleteAreaForThisPlayer(PlayerView player, List<PlayerEncounterView> visits)
+    {
+        var deletedIds = visits
+            .Where(v => PlayerEncounterService.DeletePlayerEncounter(v.Id))
+            .Select(v => v.Id)
+            .ToHashSet();
+        this.RemoveFromView(player, e => deletedIds.Contains(e.Id));
+        this.RebuildSummaries();
+    }
+
+    private void DeleteAreaForEveryone(PlayerView player, List<PlayerEncounterView> visits)
+    {
+        var deletedIds = visits
+            .Select(v => v.EncounterId)
+            .Distinct()
+            .Where(PlayerEncounterService.DeleteEncounterForEveryone)
+            .ToHashSet();
+        this.RemoveFromView(player, e => deletedIds.Contains(e.EncounterId));
+        this.RebuildSummaries();
     }
 
     private void RemoveFromView(PlayerView player, Predicate<PlayerEncounterView> isDeleted)

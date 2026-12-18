@@ -24,6 +24,7 @@ public class DataComponent : ConfigViewComponent
     private int SelectedActionIndex;
     private int ItemsToDeleteCount;
     private int TotalItemsCount;
+    private int PlayersToDeleteCount;
     private Task? DeleteTask;
     private string StatusMessage = string.Empty;
     private Vector4 StatusColor = Vector4.Zero;
@@ -41,10 +42,13 @@ public class DataComponent : ConfigViewComponent
     private const string PlayersGroupFilterHelp = "Pick groups to delete only players in them. While groups are picked, \"keep players with groups\" is ignored.";
     private const string SettingsGroupFilterHelp = "Pick groups to delete only the settings of players in them. While groups are picked, \"keep settings for players with groups\" is ignored.";
     private const int ActionPickerWidth = 180;
+    private const string DeleteCategoriesLabel = "Delete encounters of content type";
+    private const string DeleteCategoriesHelp = "Pick the kinds of encounters to delete. Nothing is deleted until you pick at least one.";
+    private const string NoCategoriesText = "None";
+    private const string DeletePlayersLabel = "Delete players who no longer have any other encounters";
+    private const string DeletePlayersHelp = "After the encounters go, also deletes the players who were in them and have no encounters left. Players with notes, custom tags, groups or settings are kept.";
     private readonly List<int> SelectedGroupIds = [];
     private readonly PillTabs Tabs = new("DataTabs");
-    private readonly PasserbyDeleteButton DeletePassersby = new("Data", Plugin.Fonts.BannerTitle, NukeButtonSize);
-    private const float NukeButtonSize = 3f;
     private const int DeleteTabIndex = 0;
 
     public Action? DrawBackupsTab { get; set; }
@@ -234,7 +238,8 @@ public class DataComponent : ConfigViewComponent
             _ => "records",
         };
 
-        return string.Format(CultureInfo.CurrentCulture, "You will delete {0:N0}/{1:N0} {2}", ItemsToDeleteCount, TotalItemsCount, noun);
+        var players = PlayersToDeleteCount > 0 ? string.Format(CultureInfo.CurrentCulture, " and {0:N0} players", PlayersToDeleteCount) : string.Empty;
+        return string.Format(CultureInfo.CurrentCulture, "You will delete {0:N0}/{1:N0} {2}{3}", ItemsToDeleteCount, TotalItemsCount, noun, players);
     }
 
     private void RefreshCounts()
@@ -246,6 +251,7 @@ public class DataComponent : ConfigViewComponent
             DataActionType.DeleteEncounters => (ServiceContext.EncounterService.GetEncountersForDeletionCount(), EncounterService.GetEncountersCount()),
             _ => throw new ArgumentOutOfRangeException(),
         };
+        PlayersToDeleteCount = SelectedAction == DataActionType.DeleteEncounters ? ServiceContext.EncounterService.GetPlayersForDeletionCount() : 0;
     }
 
     private void DrawActionOptions()
@@ -267,8 +273,7 @@ public class DataComponent : ConfigViewComponent
                 DrawKeepOptions(Language.KeepPlayerSettings, Config.PlayerSettingsDataActionOptions, nameof(PlayerSettingsDataActionOptions.KeepSettingsForPlayersWithCategories));
                 break;
             case DataActionType.DeleteEncounters:
-                DrawKeepOptions(Language.KeepEncounters, Config.EncounterDataActionOptions, null);
-                DrawPasserbyDelete();
+                this.DrawEncounterOptions();
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
@@ -277,10 +282,37 @@ public class DataComponent : ConfigViewComponent
         ImGui.Spacing();
     }
 
-    private void DrawPasserbyDelete()
+    private void DrawEncounterOptions()
     {
+        var options = Config.EncounterDataActionOptions;
+        var choices = DutyCategories.All.Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c))).ToList();
+        var selected = options.DeleteCategories.Select(c => (int)c).ToList();
+        if (Helper.CheckCombo(DeleteCategoriesLabel, choices, selected, DeleteCategoriesHelp, NoCategoriesText))
+        {
+            options.DeleteCategories = selected.Select(i => (DutyCategory)i).ToList();
+            this.SaveEncounterOptions();
+        }
+
         ImGui.Spacing();
-        DeletePassersby.Draw();
+        var keepRecent = options.KeepEncountersFromLast90Days;
+        if (Helper.Checkbox(Utils.GetLoc(nameof(EncounterDataActionOptions.KeepEncountersFromLast90Days)), ref keepRecent))
+        {
+            options.KeepEncountersFromLast90Days = keepRecent;
+            this.SaveEncounterOptions();
+        }
+
+        var deletePlayers = options.DeletePlayersLeftWithoutEncounters;
+        if (Helper.Checkbox(DeletePlayersLabel, "Data", ref deletePlayers, help: DeletePlayersHelp))
+        {
+            options.DeletePlayersLeftWithoutEncounters = deletePlayers;
+            this.SaveEncounterOptions();
+        }
+    }
+
+    private void SaveEncounterOptions()
+    {
+        ServiceContext.ConfigService.SaveConfig(Config);
+        this.MarkOptionsChanged();
     }
 
     private void DrawKeepOptions(string heading, object options, string? groupKeepOption)

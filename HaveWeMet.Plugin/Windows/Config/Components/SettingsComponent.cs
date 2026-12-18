@@ -19,12 +19,12 @@ public class SettingsComponent : IDisposable
 
     private static readonly ConfigMenuOption[] MenuOptions =
     [
-        ConfigMenuOption.Window,
-        ConfigMenuOption.ContextMenu,
-        ConfigMenuOption.PlayerIdentifiers,
-        ConfigMenuOption.PlayerDefaults,
         ConfigMenuOption.WhatCountsAsMeeting,
+        ConfigMenuOption.Window,
+        ConfigMenuOption.PlayerDefaults,
+        ConfigMenuOption.PlayerIdentifiers,
         ConfigMenuOption.SocialLists,
+        ConfigMenuOption.ContextMenu,
         ConfigMenuOption.Data,
     ];
 
