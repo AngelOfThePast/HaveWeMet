@@ -6,16 +6,8 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
-using HaveWeMet.Windows.Main.Presenters;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class SessionPageComponent
 {
@@ -72,7 +64,7 @@ public class SessionPageComponent
 
     public PillTabs Tabs { get; } = new("SessionPageTabs");
 
-    public long OpenedSessionStarted => Session?.Started ?? 0;
+    public long OpenedSessionStarted => this.Session?.Started ?? 0;
 
     private static SessionView View => ServiceContext.ConfigService.GetConfig().SessionView;
 
@@ -80,7 +72,7 @@ public class SessionPageComponent
 
     #region Constructors
 
-    public SessionPageComponent(IMainPresenter presenter) => Presenter = presenter;
+    public SessionPageComponent(IMainPresenter presenter) => this.Presenter = presenter;
 
     #endregion
 
@@ -88,57 +80,57 @@ public class SessionPageComponent
 
     public void Open(long started)
     {
-        if (Session?.Started != started)
+        if (this.Session?.Started != started)
         {
-            Tabs.Select(0);
+            this.Tabs.Select(0);
         }
 
-        Session = LoginSessions.Load().FirstOrDefault(session => session.Started == started);
-        var meetings = Session?.Entries.ToDictionary(entry => entry.Id, entry => PlayerEncounterService.GetPlayerEncountersByEncounter(entry.Id)) ?? [];
-        PeopleByEntry = meetings.ToDictionary(pair => pair.Key, pair => pair.Value.Select(meeting => meeting.PlayerId).ToHashSet());
-        People = ParticipantList.Sort(meetings.Values.SelectMany(list => list).GroupBy(meeting => meeting.PlayerId).Select(ToParticipant));
-        NewPeopleByEntry = Session?.Entries.ToDictionary(entry => entry.Id, entry => FirstMetDuring(PeopleIn(entry), entry.Created, entry.Ended)) ?? [];
-        NewPeople = Session == null ? 0 : FirstMetDuring(People.Select(person => person.PlayerId), Session.Started, Session.Ended);
-        Zones = Session == null ? [] : SummarizeZones(Session);
-        CountHunts();
+        this.Session = LoginSessions.Load().FirstOrDefault(session => session.Started == started);
+        var meetings = this.Session?.Entries.ToDictionary(entry => entry.Id, entry => PlayerEncounterService.GetPlayerEncountersByEncounter(entry.Id)) ?? [];
+        this.PeopleByEntry = meetings.ToDictionary(pair => pair.Key, pair => pair.Value.Select(meeting => meeting.PlayerId).ToHashSet());
+        this.People = ParticipantList.Sort(meetings.Values.SelectMany(list => list).GroupBy(meeting => meeting.PlayerId).Select(ToParticipant));
+        this.NewPeopleByEntry = this.Session?.Entries.ToDictionary(entry => entry.Id, entry => FirstMetDuring(this.PeopleIn(entry), entry.Created, entry.Ended)) ?? [];
+        this.NewPeople = this.Session == null ? 0 : FirstMetDuring(this.People.Select(person => person.PlayerId), this.Session.Started, this.Session.Ended);
+        this.Zones = this.Session == null ? [] : this.SummarizeZones(this.Session);
+        this.CountHunts();
     }
 
     private void CountHunts()
     {
-        var hunts = Session?.Entries.Where(entry => entry.IsHuntTrain).ToList() ?? [];
-        HuntTrainCount = hunts.Count(entry => HuntNames.IsTrain(entry.Name));
+        var hunts = this.Session?.Entries.Where(entry => entry.IsHuntTrain).ToList() ?? [];
+        this.HuntTrainCount = hunts.Count(entry => HuntNames.IsTrain(entry.Name));
         var sRankRanks = hunts.Where(entry => !HuntNames.IsTrain(entry.Name))
             .SelectMany(entry => RepositoryContext.HuntTrainRepository.GetMarks(entry.Id))
             .Select(mark => HuntMarks.RankOf(mark.MarkId))
             .ToList();
-        SRankCount = sRankRanks.Count(rank => rank == HuntRank.S);
-        SsRankCount = sRankRanks.Count(rank => rank == HuntRank.SS);
+        this.SRankCount = sRankRanks.Count(rank => rank == HuntRank.S);
+        this.SsRankCount = sRankRanks.Count(rank => rank == HuntRank.SS);
     }
 
-    public void Close() => Session = null;
+    public void Close() => this.Session = null;
 
     public void Draw()
     {
-        DeletePrompt.Draw();
+        this.DeletePrompt.Draw();
         using var child = ImRaii.Child("###SessionPage", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (child.Success)
         {
-            Canvas.Draw(new Vector2(-1, 0), DrawContent);
+            this.Canvas.Draw(new Vector2(-1, 0), this.DrawContent);
         }
     }
 
     private void DrawContent()
     {
-        if (Session == null)
+        if (this.Session == null)
         {
             ImGui.TextUnformatted(NotFoundLabel);
             return;
         }
 
-        var session = Session;
+        var session = this.Session;
         DefaultTagLabel.TagHeading(SessionTag(session));
         PanelText.SectionBreak();
-        Tabs.Draw([new PillTab(AreasTabLabel, () => DrawAreasTab(session)), new PillTab(PlayersTabLabel, DrawPlayersTab)]);
+        this.Tabs.Draw([new PillTab(AreasTabLabel, () => this.DrawAreasTab(session)), new PillTab(PlayersTabLabel, this.DrawPlayersTab)]);
     }
 
     private static Tag SessionTag(LoginSession session)
@@ -156,17 +148,17 @@ public class SessionPageComponent
 
     private void DrawAreasTab(LoginSession session)
     {
-        ScrollCanvas.Block(() => DrawAreaStats(session));
+        ScrollCanvas.Block(() => this.DrawAreaStats(session));
         PanelText.SectionBreak();
         DrawViewCombo();
         PanelText.SectionBreak();
         if (View == SessionView.ByZone)
         {
-            DrawTable([TimeHeading, AreaHeading, VisitsHeading, PeopleHeading, NewPeopleHeading], ZoneRows());
+            this.DrawTable([TimeHeading, AreaHeading, VisitsHeading, PeopleHeading, NewPeopleHeading], this.ZoneRows());
         }
         else
         {
-            DrawTable([TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading], TimelineRows(session));
+            this.DrawTable([TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading], this.TimelineRows(session));
         }
     }
 
@@ -178,9 +170,9 @@ public class SessionPageComponent
         }
 
         PanelText.LabelValue(Language.Duration, EncounterFormat.Duration(session.Started, session.Ended));
-        DrawCountIfAny(HuntTrainsLabel, HuntTrainCount);
-        DrawCountIfAny(SRanksLabel, SRankCount);
-        DrawCountIfAny(SsRanksLabel, SsRankCount);
+        DrawCountIfAny(HuntTrainsLabel, this.HuntTrainCount);
+        DrawCountIfAny(SRanksLabel, this.SRankCount);
+        DrawCountIfAny(SsRanksLabel, this.SsRankCount);
         DrawCountIfAny(FateLabel.AllName, session.Entries.Where(entry => entry.IsFateFarm).Sum(entry => FateFarms.Beaten(entry.Id)));
         DrawCountIfAny(DutiesLabel, session.Entries.Count(IsDuty));
     }
@@ -189,16 +181,16 @@ public class SessionPageComponent
     {
         ScrollCanvas.Block(() =>
         {
-            PanelText.LabelValue(PeopleLabel, People.Count.ToString());
-            PanelText.LabelValue(NewPeopleLabel, NewPeople.ToString());
+            PanelText.LabelValue(PeopleLabel, this.People.Count.ToString());
+            PanelText.LabelValue(NewPeopleLabel, this.NewPeople.ToString());
         });
-        if (People.Count == 0)
+        if (this.People.Count == 0)
         {
             return;
         }
 
         PanelText.SectionBreak();
-        ParticipantList.Draw(PeopleListId, People, false, OpenPlayer, _ => { });
+        ParticipantList.Draw(PeopleListId, this.People, false, this.OpenPlayer, _ => { });
     }
 
     private static void DrawCountIfAny(string label, int count)
@@ -251,7 +243,7 @@ public class SessionPageComponent
                 shownWorld = worldNow;
             }
 
-            rows.Add(new TableRow(entry.Id, null, entry.Created, () => DrawArea(entry), AreaWidth(entry), [PeopleIn(entry).Count.ToString(), NewPeopleByEntry.GetValueOrDefault(entry.Id).ToString()], () => Presenter.OpenEncounterFromSession(entry.Id), [entry.Id], entry.IsZoneVisit ? DeleteVisitLabel : PanelLabels.DeleteEncounter));
+            rows.Add(new TableRow(entry.Id, null, entry.Created, () => DrawArea(entry), AreaWidth(entry), [this.PeopleIn(entry).Count.ToString(), this.NewPeopleByEntry.GetValueOrDefault(entry.Id).ToString()], () => this.Presenter.OpenEncounterFromSession(entry.Id), [entry.Id], entry.IsZoneVisit ? DeleteVisitLabel : PanelLabels.DeleteEncounter));
         }
 
         return rows;
@@ -261,7 +253,7 @@ public class SessionPageComponent
     {
         var rows = new List<TableRow>();
         uint? shownWorld = null;
-        foreach (var zone in Zones)
+        foreach (var zone in this.Zones)
         {
             if (zone.WorldId != null && zone.WorldId != shownWorld)
             {
@@ -270,7 +262,7 @@ public class SessionPageComponent
             }
 
             var first = zone.First;
-            rows.Add(new TableRow(first.Id, null, first.Created, () => DrawArea(first), AreaWidth(first), [zone.Ids.Count.ToString(), zone.People.ToString(), zone.NewPeople.ToString()], () => Presenter.OpenEncounterFromSession(first.Id), zone.Ids, zone.Ids.Count == 1 ? DeleteVisitLabel : DeleteZoneLabel));
+            rows.Add(new TableRow(first.Id, null, first.Created, () => DrawArea(first), AreaWidth(first), [zone.Ids.Count.ToString(), zone.People.ToString(), zone.NewPeople.ToString()], () => this.Presenter.OpenEncounterFromSession(first.Id), zone.Ids, zone.Ids.Count == 1 ? DeleteVisitLabel : DeleteZoneLabel));
         }
 
         return rows;
@@ -303,7 +295,7 @@ public class SessionPageComponent
             }
             else
             {
-                DrawEntryRow(row, columnLefts, columnWidths, left);
+                this.DrawEntryRow(row, columnLefts, columnWidths, left);
             }
         }
 
@@ -337,7 +329,7 @@ public class SessionPageComponent
         }
 
         GlassMenu.OpenOnRightClick(RowMenuId(row));
-        DrawRowMenu(row);
+        this.DrawRowMenu(row);
 
         var next = ImGui.GetCursorPos();
         ImGui.SetCursorPos(new Vector2(left + columnLefts[0], top));
@@ -378,21 +370,21 @@ public class SessionPageComponent
         using var disabled = ImRaii.Disabled(ids.Contains(ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0) && ids.Count == 1);
         if (GlassMenu.Item(row.DeleteLabel, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDelete(ids.Count == 1 ? DeleteRowQuestion : DeleteZoneQuestion, () => DeleteRows(ids));
+            this.DeletePrompt.AskToDelete(ids.Count == 1 ? DeleteRowQuestion : DeleteZoneQuestion, () => this.DeleteRows(ids));
         }
     }
 
     private void DeleteRows(List<int> ids)
     {
-        if (Session is not { } session || !LoginSessions.Delete(ids))
+        if (this.Session is not { } session || !LoginSessions.Delete(ids))
         {
             return;
         }
 
-        Presenter.OpenSession(session.Started);
-        if (Session == null)
+        this.Presenter.OpenSession(session.Started);
+        if (this.Session == null)
         {
-            Presenter.CloseSession();
+            this.Presenter.CloseSession();
         }
     }
 
@@ -400,7 +392,7 @@ public class SessionPageComponent
     {
         if (ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player)
         {
-            Presenter.OpenPlayerFromEncounter(player);
+            this.Presenter.OpenPlayerFromEncounter(player);
         }
     }
 
@@ -448,7 +440,7 @@ public class SessionPageComponent
         return entry.IsZoneVisit ? DefaultTagLabel.AreaWidth(entry.TerritoryId, entry.Name) : DefaultTagLabel.DutyWidth(entry.TerritoryId, entry.Name);
     }
 
-    private HashSet<int> PeopleIn(SessionEntry entry) => PeopleByEntry.TryGetValue(entry.Id, out var people) ? people : [];
+    private HashSet<int> PeopleIn(SessionEntry entry) => this.PeopleByEntry.TryGetValue(entry.Id, out var people) ? people : [];
 
     private static int FirstMetDuring(IEnumerable<int> playerIds, long started, long ended) =>
         playerIds.Count(playerId => ServiceContext.PlayerCacheService.GetPlayer(playerId) is { } player && player.FirstSeen >= started && player.FirstSeen <= ended);
@@ -460,8 +452,8 @@ public class SessionPageComponent
                 group.Key.WorldId,
                 group.First(),
                 group.Select(entry => entry.Id).ToList(),
-                group.SelectMany(PeopleIn).Distinct().Count(),
-                group.Sum(entry => NewPeopleByEntry.GetValueOrDefault(entry.Id))))
+                group.SelectMany(this.PeopleIn).Distinct().Count(),
+                group.Sum(entry => this.NewPeopleByEntry.GetValueOrDefault(entry.Id))))
             .ToList();
 
     private static Participant ToParticipant(IGrouping<int, PlayerEncounter> meetings)

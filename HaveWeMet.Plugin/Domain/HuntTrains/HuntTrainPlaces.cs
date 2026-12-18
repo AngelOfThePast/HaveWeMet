@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Numerics;
 using Dalamud.Utility;
-using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class HuntTrainPlaces
 {

@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace HaveWeMet.Resource {
+namespace HaveWeMet {
     using System;
     
     

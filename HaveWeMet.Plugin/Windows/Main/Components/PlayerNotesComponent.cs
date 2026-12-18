@@ -8,14 +8,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.ViewModels;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class PlayerNotesComponent : ViewComponent
 {
@@ -65,7 +59,7 @@ public class PlayerNotesComponent : ViewComponent
 
     public PlayerNotesComponent(IMainPresenter presenter)
     {
-        Presenter = presenter;
+        this.Presenter = presenter;
     }
 
     #endregion
@@ -74,7 +68,7 @@ public class PlayerNotesComponent : ViewComponent
 
     public override void Draw()
     {
-        var player = Presenter.GetSelectedPlayer();
+        var player = this.Presenter.GetSelectedPlayer();
         if (player == null)
         {
             return;
@@ -88,15 +82,15 @@ public class PlayerNotesComponent : ViewComponent
 
         if (player.IsYourCharacter)
         {
-            DrawNotes(player);
+            this.DrawNotes(player);
             return;
         }
 
-        Tabs.Draw(
+        this.Tabs.Draw(
         [
-            new PillTab(NotesTabLabel, () => DrawNotes(player)),
+            new PillTab(NotesTabLabel, () => this.DrawNotes(player)),
             new PillTab(GroupsTabLabel, () => DrawCategoriesTab(player)),
-            new PillTab(TagsTabLabel, () => DrawTagsTab(player)),
+            new PillTab(TagsTabLabel, () => this.DrawTagsTab(player)),
         ]);
     }
 
@@ -240,38 +234,38 @@ public class PlayerNotesComponent : ViewComponent
             Helper.TextWrapped(TagsHelp);
         }
 
-        TagTabs.Draw(
+        this.TagTabs.Draw(
         [
-            new PillTab(CustomTagsTabLabel, () => DrawCustomTags(player)),
-            new PillTab(DefaultTagsTabLabel, () => DrawTagList(player, ShownTags(player, false).Where(tag => tag.IsDefault))),
-            new PillTab(HiddenTagsTabLabel, () => DrawTagList(player, ShownTags(player, true))),
+            new PillTab(CustomTagsTabLabel, () => this.DrawCustomTags(player)),
+            new PillTab(DefaultTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, false).Where(tag => tag.IsDefault))),
+            new PillTab(HiddenTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, true))),
         ]);
-        DrawTagMenu(player);
+        this.DrawTagMenu(player);
     }
 
     private void DrawCustomTags(PlayerView player)
     {
         DrawPlayerTagsCombo(player);
-        DrawTagList(player, ShownTags(player, false).Where(tag => !tag.IsDefault));
+        this.DrawTagList(player, this.ShownTags(player, false).Where(tag => !tag.IsDefault));
     }
 
     private void DrawTagList(PlayerView player, IEnumerable<Tag> tags)
     {
         ImGuiHelpers.ScaledDummy(HelpSpacing);
         ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
-        Helper.GlassSearch("PlayerTagSearch", TagSearchHint, ref TagSearchText, TagSearchMaxLength);
+        Helper.GlassSearch("PlayerTagSearch", TagSearchHint, ref this.TagSearchText, TagSearchMaxLength);
 
         var byType = tags.ToLookup(tag => tag.Type);
-        var anyDrawn = DrawTagPillSection(CustomTagsHeading, byType[TagType.Custom].ToList());
-        anyDrawn |= DrawTagPillSection(JobTagsHeading, byType[TagType.Job].ToList());
-        anyDrawn |= DrawDutyTagSections(byType[TagType.Duty]);
+        var anyDrawn = this.DrawTagPillSection(CustomTagsHeading, byType[TagType.Custom].ToList());
+        anyDrawn |= this.DrawTagPillSection(JobTagsHeading, byType[TagType.Job].ToList());
+        anyDrawn |= this.DrawDutyTagSections(byType[TagType.Duty]);
         if (anyDrawn)
         {
             return;
         }
 
         ImGuiHelpers.ScaledDummy(HelpSpacing);
-        ImGui.TextDisabled(TagSearchText.Trim().Length > 0 ? NoMatchingTagsText : NoTagsText);
+        ImGui.TextDisabled(this.TagSearchText.Trim().Length > 0 ? NoMatchingTagsText : NoTagsText);
     }
 
     private bool DrawDutyTagSections(IEnumerable<Tag> dutyTags)
@@ -283,7 +277,7 @@ public class PlayerNotesComponent : ViewComponent
         var anyDrawn = false;
         foreach (var group in byDutyType)
         {
-            anyDrawn |= DrawTagPillSection(group.Key.Name, group.ToList());
+            anyDrawn |= this.DrawTagPillSection(group.Key.Name, group.ToList());
         }
 
         return anyDrawn;
@@ -310,8 +304,8 @@ public class PlayerNotesComponent : ViewComponent
                 continue;
             }
 
-            MenuTagId = tags[i].Id;
-            MenuOpenRequested = true;
+            this.MenuTagId = tags[i].Id;
+            this.MenuOpenRequested = true;
         }
 
         return true;
@@ -319,10 +313,10 @@ public class PlayerNotesComponent : ViewComponent
 
     private void DrawTagMenu(PlayerView player)
     {
-        if (MenuOpenRequested)
+        if (this.MenuOpenRequested)
         {
             ImGui.OpenPopup(TagMenuPopupId);
-            MenuOpenRequested = false;
+            this.MenuOpenRequested = false;
         }
 
         ImGui.SetNextWindowSize(new Vector2(TagMenuWidth * ImGuiHelpers.GlobalScale, 0f));
@@ -332,7 +326,7 @@ public class PlayerNotesComponent : ViewComponent
             return;
         }
 
-        var tag = ServiceContext.TagService.GetTagById(MenuTagId);
+        var tag = ServiceContext.TagService.GetTagById(this.MenuTagId);
         if (tag == null)
         {
             ImGui.CloseCurrentPopup();
@@ -365,11 +359,11 @@ public class PlayerNotesComponent : ViewComponent
     }
 
     private IEnumerable<Tag> ShownTags(PlayerView player, bool hidden) =>
-        CurrentTags(player).Where(tag => PlayerTagService.IsHidden(tag, player.TagVisibilities) == hidden && MatchesTagSearch(tag));
+        CurrentTags(player).Where(tag => PlayerTagService.IsHidden(tag, player.TagVisibilities) == hidden && this.MatchesTagSearch(tag));
 
     private bool MatchesTagSearch(Tag tag)
     {
-        var search = TagSearchText.Trim();
+        var search = this.TagSearchText.Trim();
         return search.Length == 0
                || tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
                || tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);

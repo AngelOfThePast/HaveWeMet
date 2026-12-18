@@ -2,11 +2,8 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Domain.Common;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class TagService : CacheService<Tag>
 {
@@ -26,10 +23,10 @@ public class TagService : CacheService<Tag>
 
     public TagService()
     {
-        ReloadTagCache();
-        SyncDefaultTags();
-        ReloadTagCache();
-        SeedStarterTags();
+        this.ReloadTagCache();
+        this.SyncDefaultTags();
+        this.ReloadTagCache();
+        this.SeedStarterTags();
     }
 
     #endregion
@@ -37,11 +34,11 @@ public class TagService : CacheService<Tag>
     #region Methods
 
     public Tag? GetDefaultTag(TagType type, uint gameId) =>
-        Cache.Values.FirstOrDefault(tag => tag.Type == type && tag.GameId == gameId);
+        this.Cache.Values.FirstOrDefault(tag => tag.Type == type && tag.GameId == gameId);
 
     public Tag? GetOrCreateDefaultTag(TagType type, uint gameId)
     {
-        var tag = GetDefaultTag(type, gameId);
+        var tag = this.GetDefaultTag(type, gameId);
         if (tag != null)
         {
             return tag;
@@ -50,7 +47,7 @@ public class TagService : CacheService<Tag>
         tag = DefaultTagCatalog.Create(type, gameId);
         if (tag != null)
         {
-            AddTagToCacheAndRepository(tag);
+            this.AddTagToCacheAndRepository(tag);
         }
 
         return tag;
@@ -70,7 +67,7 @@ public class TagService : CacheService<Tag>
         tag.IconType = original.IconType;
         tag.IconId = original.IconId;
         tag.IsHidden = false;
-        UpdateTag(tag);
+        this.UpdateTag(tag);
     }
 
     private void SyncDefaultTags()
@@ -86,7 +83,7 @@ public class TagService : CacheService<Tag>
                 .Concat(areaTags)
                 .Concat(DefaultTagCatalog.Markers())
                 .Concat(FieldOpEvents.TagsForRecordedEvents())
-                .Where(tag => GetDefaultTag(tag.Type, tag.GameId) == null);
+                .Where(tag => this.GetDefaultTag(tag.Type, tag.GameId) == null);
             foreach (var tag in missingTags)
             {
                 repository.CreateTag(tag);
@@ -109,9 +106,9 @@ public class TagService : CacheService<Tag>
             return;
         }
 
-        if (GetTagByName(BlacklistedMeName) == null)
+        if (this.GetTagByName(BlacklistedMeName) == null)
         {
-            AddTagToCacheAndRepository(BlacklistedMeTag());
+            this.AddTagToCacheAndRepository(BlacklistedMeTag());
         }
 
         config.StarterTagsSeeded = true;
@@ -130,7 +127,7 @@ public class TagService : CacheService<Tag>
     public void CreateTag(string name)
     {
         Plugin.PluginLog.Verbose($"Entering TagService.CreateTag(): {name}");
-        AddTagToCacheAndRepository(new Tag
+        this.AddTagToCacheAndRepository(new Tag
         {
             Name = name,
             Color = Sheets.GetRandomUiColor().Id,
@@ -138,22 +135,22 @@ public class TagService : CacheService<Tag>
     }
 
     public PlayerFilter GetTagFilters() =>
-        PlayerTagFilter;
+        this.PlayerTagFilter;
 
     public void UpdateTag(Tag tag)
     {
-        UpdateTagInCacheAndRepository(tag);
+        this.UpdateTagInCacheAndRepository(tag);
         PlayerTagService.ClearRedundantVisibility(tag);
     }
 
     public List<Tag> GetAllTags() =>
-        Cache.Values.ToList();
+        this.Cache.Values.ToList();
 
     public Tag? GetTagByName(string name) =>
-        Cache.Values.FirstOrDefault(tag => tag.Name == name);
+        this.Cache.Values.FirstOrDefault(tag => tag.Name == name);
 
     public Tag? GetTagById(int id) =>
-        Cache.Values.FirstOrDefault(tag => tag.Id == id);
+        this.Cache.Values.FirstOrDefault(tag => tag.Id == id);
 
     public void DeleteTag(Tag tag)
     {
@@ -165,14 +162,14 @@ public class TagService : CacheService<Tag>
 
         PlayerTagService.DeletePlayerTagsByTagId(tag.Id);
         RemoveFromClearSettings(tag.Id);
-        DeleteTagFromCacheAndRepository(tag);
+        this.DeleteTagFromCacheAndRepository(tag);
     }
 
     private void UpdateTagInCacheAndRepository(Tag tag)
     {
-        if (Cache.TryGetValue(tag.Id, out var existingValue))
+        if (this.Cache.TryGetValue(tag.Id, out var existingValue))
         {
-            Cache.TryUpdate(tag.Id, tag, existingValue);
+            this.Cache.TryUpdate(tag.Id, tag, existingValue);
         }
 
         RepositoryContext.TagRepository.UpdateTag(tag);
@@ -182,7 +179,7 @@ public class TagService : CacheService<Tag>
     private void AddTagToCacheAndRepository(Tag tag)
     {
         tag.Id = RepositoryContext.TagRepository.CreateTag(tag);
-        Cache.TryAdd(tag.Id, tag);
+        this.Cache.TryAdd(tag.Id, tag);
         ServiceContext.PlayerCacheService.AddTag(tag.Id);
     }
 
@@ -196,45 +193,45 @@ public class TagService : CacheService<Tag>
 
     private void DeleteTagFromCacheAndRepository(Tag tag)
     {
-        Cache.TryRemove(tag.Id, out _);
+        this.Cache.TryRemove(tag.Id, out _);
         RepositoryContext.TagRepository.DeleteTag(tag.Id);
     }
 
     private void ReloadTagCache() =>
-        ExecuteReloadCache(() =>
+        this.ExecuteReloadCache(() =>
         {
             var tags = RepositoryContext.TagRepository.GetAllTags();
             if (tags == null)
             {
-                Cache = new ConcurrentDictionary<int, Tag>();
+                this.Cache = new ConcurrentDictionary<int, Tag>();
                 return;
             }
 
             var collection = new ConcurrentDictionary<int, Tag>(tags.ToDictionary(tag => tag.Id));
 
-            Cache = collection;
-            BuildTagFilters();
-            BuildTagNames();
+            this.Cache = collection;
+            this.BuildTagFilters();
+            this.BuildTagNames();
         });
 
     private void BuildTagNames()
     {
         Plugin.PluginLog.Verbose("Entering TagService.BuildTagNames()");
-        var tags = GetAllTags();
-        TagNames = tags.Select(cat => cat.Name).ToList();
-        TagNamesWithBlank = new List<string> { string.Empty }.Concat(TagNames).ToList();
+        var tags = this.GetAllTags();
+        this.TagNames = tags.Select(cat => cat.Name).ToList();
+        this.TagNamesWithBlank = new List<string> { string.Empty }.Concat(this.TagNames).ToList();
     }
 
     private void BuildTagFilters()
     {
         Plugin.PluginLog.Verbose("Entering TagService.BuildTagFilters()");
-        var tagsByRank = GetAllTags().Where(tag => !tag.IsDefault).ToList();
+        var tagsByRank = this.GetAllTags().Where(tag => !tag.IsDefault).ToList();
         var totalCategories = tagsByRank.Count;
 
         var tagFilterIds = tagsByRank.Select(tag => tag.Id).Prepend(0).ToList();
         var tagFilterNames = tagsByRank.Select(tag => tag.Name).Prepend(AllTagsLabel).ToList();
 
-        PlayerTagFilter = new PlayerFilter
+        this.PlayerTagFilter = new PlayerFilter
         {
             FilterIds = tagFilterIds,
             FilterNames = tagFilterNames,

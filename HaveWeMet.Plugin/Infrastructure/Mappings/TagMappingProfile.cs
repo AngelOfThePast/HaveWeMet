@@ -1,7 +1,6 @@
 using AutoMapper;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class TagMappingProfile : Profile
 {
@@ -9,7 +8,7 @@ public class TagMappingProfile : Profile
 
     public TagMappingProfile()
     {
-        CreateMap<Tag, TagDTO>()
+        this.CreateMap<Tag, TagDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -23,7 +22,7 @@ public class TagMappingProfile : Profile
             .ForMember(dest => dest.is_hidden, opt => opt.MapFrom(src => src.IsHidden))
             .ForMember(dest => dest.is_default, opt => opt.MapFrom(src => src.IsDefault));
 
-        CreateMap<TagDTO, Tag>()
+        this.CreateMap<TagDTO, Tag>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

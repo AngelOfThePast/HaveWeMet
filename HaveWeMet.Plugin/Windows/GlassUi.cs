@@ -4,9 +4,8 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using Glasswork;
 using Glasswork.Dalamud;
-using HaveWeMet.Domain;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public class GlassUi : IDisposable
 {
@@ -22,9 +21,9 @@ public class GlassUi : IDisposable
 
     #region Properties
 
-    public float Scale => Host.Scale;
+    public float Scale => this.Host.Scale;
 
-    public Look Look => Host.Look;
+    public Look Look => this.Host.Look;
 
     #endregion
 
@@ -32,7 +31,7 @@ public class GlassUi : IDisposable
 
     public GlassUi(IDalamudPluginInterface pluginInterface, IPluginLog log)
     {
-        Host = new GlassworkHost(pluginInterface, log);
+        this.Host = new GlassworkHost(pluginInterface, log);
     }
 
     #endregion
@@ -41,40 +40,40 @@ public class GlassUi : IDisposable
 
     public void BeginFrame()
     {
-        ApplyConfiguredTheme();
-        Host.BeginFrame();
+        this.ApplyConfiguredTheme();
+        this.Host.BeginFrame();
     }
 
-    public void EndFrame() => Host.EndFrame();
+    public void EndFrame() => this.Host.EndFrame();
 
     public void DrawWindowBackground()
     {
-        var look = Host.Look;
-        Host.DrawWindowBackground(WindowRadius, look.GlassAmount, look.IsLight);
-        DrawFamilyTint(look);
+        var look = this.Host.Look;
+        this.Host.DrawWindowBackground(WindowRadius, look.GlassAmount, look.IsLight);
+        this.DrawFamilyTint(look);
     }
 
-    public void Dispose() => Host.Dispose();
+    public void Dispose() => this.Host.Dispose();
 
     private void DrawFamilyTint(Look look)
     {
         var tint = look.Background.WithAlpha(FamilyTintStrength).ToAbgr();
         var position = ImGui.GetWindowPos();
         var bottomRight = position + ImGui.GetWindowSize();
-        ImGui.GetWindowDrawList().AddRectFilled(position, bottomRight, tint, WindowRadius * Scale);
+        ImGui.GetWindowDrawList().AddRectFilled(position, bottomRight, tint, WindowRadius * this.Scale);
     }
 
     private void ApplyConfiguredTheme()
     {
         var config = ServiceContext.ConfigService.GetConfig();
         var themeName = GlassThemes.NameOf(config.GlassFamily, config.GlassLight);
-        if (themeName == AppliedTheme)
+        if (themeName == this.AppliedTheme)
         {
             return;
         }
 
-        AppliedTheme = themeName;
-        Host.Look = WithReadableText(Look.TryFromName(themeName, out var look) ? look : Host.Look);
+        this.AppliedTheme = themeName;
+        this.Host.Look = WithReadableText(Look.TryFromName(themeName, out var look) ? look : this.Host.Look);
     }
 
     private static Look WithReadableText(Look look)

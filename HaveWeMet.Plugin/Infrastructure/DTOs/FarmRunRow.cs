@@ -1,4 +1,4 @@
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class FarmRunRow
 {

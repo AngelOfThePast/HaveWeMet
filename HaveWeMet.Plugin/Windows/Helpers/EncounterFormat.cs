@@ -1,9 +1,7 @@
 using System;
 using System.Globalization;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.Helpers;
+namespace HaveWeMet;
 
 public static class EncounterFormat
 {

@@ -1,6 +1,6 @@
 ﻿using Dalamud.Game.Text.SeStringHandling;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class PlayerNameplate
 {

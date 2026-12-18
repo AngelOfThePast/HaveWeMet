@@ -6,13 +6,8 @@ using Dalamud.Plugin.Services;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using HaveWeMet.Data;
-using HaveWeMet.Domain.Common;
-using HaveWeMet.Extensions;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class PlayerProcessService
 {
@@ -37,65 +32,65 @@ public class PlayerProcessService
 
     #region Methods
 
-    public void RegisterCurrentPlayer(Player player) => OnCurrentPlayerAdded?.Invoke(player);
+    public void RegisterCurrentPlayer(Player player) => this.OnCurrentPlayerAdded?.Invoke(player);
 
     public void Dispose()
     {
-        Plugin.GameFramework.Update -= ProcessCurrentPlayers;
-        IsStopping = true;
-        SpinWait.SpinUntil(() => !IsProcessing, UnloadWaitMs);
-        Locker.Dispose();
+        Plugin.GameFramework.Update -= this.ProcessCurrentPlayers;
+        this.IsStopping = true;
+        SpinWait.SpinUntil(() => !this.IsProcessing, UnloadWaitMs);
+        this.Locker.Dispose();
     }
 
     public void Start()
     {
-        Plugin.GameFramework.Update += ProcessCurrentPlayers;
+        Plugin.GameFramework.Update += this.ProcessCurrentPlayers;
     }
 
     private void ProcessCurrentPlayers(IFramework framework)
     {
-        if (!TryBeginProcessing())
+        if (!this.TryBeginProcessing())
         {
             return;
         }
 
-        Plugin.GameFramework.RunOnFrameworkThread(() => ReadPlayersThenProcess());
+        Plugin.GameFramework.RunOnFrameworkThread(() => this.ReadPlayersThenProcess());
     }
 
     private bool TryBeginProcessing()
     {
-        if (IsStopping)
+        if (this.IsStopping)
         {
             return false;
         }
 
-        Locker.EnterWriteLock();
+        this.Locker.EnterWriteLock();
         try
         {
-            if (IsProcessing)
+            if (this.IsProcessing)
             {
                 return false;
             }
 
-            IsProcessing = true;
+            this.IsProcessing = true;
             return true;
         }
         finally
         {
-            Locker.ExitWriteLock();
+            this.Locker.ExitWriteLock();
         }
     }
 
     private void EndProcessing()
     {
-        Locker.EnterWriteLock();
+        this.Locker.EnterWriteLock();
         try
         {
-            IsProcessing = false;
+            this.IsProcessing = false;
         }
         finally
         {
-            Locker.ExitWriteLock();
+            this.Locker.ExitWriteLock();
         }
     }
 
@@ -105,13 +100,13 @@ public class PlayerProcessService
         {
             if (Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback))
             {
-                EndProcessing();
+                this.EndProcessing();
                 return;
             }
 
-            if (IsStopping)
+            if (this.IsStopping)
             {
-                EndProcessing();
+                this.EndProcessing();
                 return;
             }
 
@@ -135,12 +130,12 @@ public class PlayerProcessService
             PullTracker.Watch();
             RouletteQueue.Watch();
             var emotes = EmoteWatcher.Read(you, objectPlayers, visit);
-            Task.Run(() => ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, fate, visit, circle, emotes));
+            Task.Run(() => this.ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, fate, visit, circle, emotes));
         }
         catch (Exception ex)
         {
             Plugin.PluginLog.Error(ex, "Failed to read players from the object table.");
-            EndProcessing();
+            this.EndProcessing();
         }
     }
 
@@ -152,20 +147,20 @@ public class PlayerProcessService
             ServiceContext.EncounterService.RecordYourCharacter(you.ContentId);
             ServiceContext.EncounterService.RecordYourJob(you.JobId);
             ServiceContext.EncounterService.RecordPartyFinder(partyFinder);
-            RecordYourDeath(you.IsDead);
-            RemovePlayersFromLastEncounter();
+            this.RecordYourDeath(you.IsDead);
+            this.RemovePlayersFromLastEncounter();
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
-            RecordDeaths(currentPlayers, objectPlayers);
-            RecordJobChanges(currentPlayers, objectPlayers);
-            RecordJobPairs(currentPlayers, objectPlayers);
+            this.RecordDeaths(currentPlayers, objectPlayers);
+            this.RecordJobChanges(currentPlayers, objectPlayers);
+            this.RecordJobPairs(currentPlayers, objectPlayers);
             RecordYourJobPair(you);
-            RecordPartyMembers(currentPlayers, partyIds);
-            RemovePlayersWhoLeft(currentPlayers, objectPlayers);
+            this.RecordPartyMembers(currentPlayers, partyIds);
+            this.RemovePlayersWhoLeft(currentPlayers, objectPlayers);
             var eventFrame = fieldOp ?? deepDungeon?.FloorSet;
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
-            AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle));
+            this.AddNewPlayers(currentPlayers, OverworldAdmission.Admit(FieldOpService.Admit(objectPlayers, fieldOp), visit, circle));
             Interactions.Save(emotes, you.ContentId, objectPlayers);
-            FillAppearancesOnceSeen(currentPlayers, objectPlayers);
+            this.FillAppearancesOnceSeen(currentPlayers, objectPlayers);
             ServiceContext.FieldOpService.RecordEvent(objectPlayers, eventFrame, you.JobId, you.StatusIds, partyIds);
             ServiceContext.DeepDungeonService.Sync(deepDungeon);
             ServiceContext.HuntTrainService.Update(huntTrain, objectPlayers, partyIds, you.ContentId);
@@ -178,14 +173,14 @@ public class PlayerProcessService
         }
         finally
         {
-            EndProcessing();
+            this.EndProcessing();
         }
     }
 
     private void RecordYourDeath(bool areYouDead)
     {
-        var justDied = areYouDead && !WereYouDead;
-        WereYouDead = areYouDead;
+        var justDied = areYouDead && !this.WereYouDead;
+        this.WereYouDead = areYouDead;
         if (!justDied)
         {
             return;
@@ -201,11 +196,11 @@ public class PlayerProcessService
         {
             if (!objectPlayer.IsDead)
             {
-                DeadContentIds.Remove(objectPlayer.ContentId);
+                this.DeadContentIds.Remove(objectPlayer.ContentId);
                 continue;
             }
 
-            if (!DeadContentIds.Add(objectPlayer.ContentId))
+            if (!this.DeadContentIds.Add(objectPlayer.ContentId))
             {
                 continue;
             }
@@ -225,8 +220,8 @@ public class PlayerProcessService
     {
         foreach (var objectPlayer in objectPlayers)
         {
-            var hadJob = LastJobs.TryGetValue(objectPlayer.ContentId, out var lastJob);
-            LastJobs[objectPlayer.ContentId] = objectPlayer.ClassJob;
+            var hadJob = this.LastJobs.TryGetValue(objectPlayer.ContentId, out var lastJob);
+            this.LastJobs[objectPlayer.ContentId] = objectPlayer.ClassJob;
             if (!hadJob || lastJob == objectPlayer.ClassJob)
             {
                 continue;
@@ -254,7 +249,7 @@ public class PlayerProcessService
 
             var player = currentPlayers.FirstOrDefault(current => current.ContentId == objectPlayer.ContentId);
             var pair = new JobPair(objectPlayer.ClassJob, phantomJobId);
-            if (player is { OpenPlayerEncounterId: not 0 } && RecordedJobPairs.Add((player.OpenPlayerEncounterId, pair)))
+            if (player is { OpenPlayerEncounterId: not 0 } && this.RecordedJobPairs.Add((player.OpenPlayerEncounterId, pair)))
             {
                 SafeAction.Run(() => PlayerEncounterService.AddJobPair(player, pair), $"Failed to record a job pair for player {player.Id}.");
             }
@@ -265,7 +260,7 @@ public class PlayerProcessService
     {
         foreach (var player in currentPlayers.Where(player => player.OpenPlayerEncounterId != 0 && partyIds.Contains(player.ContentId)))
         {
-            if (PartiedPlayerEncounterIds.Add(player.OpenPlayerEncounterId))
+            if (this.PartiedPlayerEncounterIds.Add(player.OpenPlayerEncounterId))
             {
                 PlayerEncounterService.SetInParty(player);
             }
@@ -286,15 +281,15 @@ public class PlayerProcessService
 
     private void RemovePlayersFromLastEncounter()
     {
-        if (ServiceContext.EncounterService.GetCurrentEncounter() is not { } encounter || encounter.Id == LastEncounterId)
+        if (ServiceContext.EncounterService.GetCurrentEncounter() is not { } encounter || encounter.Id == this.LastEncounterId)
         {
             return;
         }
 
-        LastEncounterId = encounter.Id;
+        this.LastEncounterId = encounter.Id;
         foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(player => !IsOpenIn(player, encounter.Id)).ToList())
         {
-            SafeAction.Run(() => RemoveCurrentPlayer(player), $"Failed to remove player {player.Id} from the last encounter.");
+            SafeAction.Run(() => this.RemoveCurrentPlayer(player), $"Failed to remove player {player.Id} from the last encounter.");
         }
     }
 
@@ -309,7 +304,7 @@ public class PlayerProcessService
 
         foreach (var player in playersWhoLeft)
         {
-            SafeAction.Run(() => RemoveCurrentPlayer(player), $"Failed to remove current player {player.Id}.");
+            SafeAction.Run(() => this.RemoveCurrentPlayer(player), $"Failed to remove current player {player.Id}.");
         }
     }
 
@@ -321,7 +316,7 @@ public class PlayerProcessService
 
         foreach (var player in newPlayers)
         {
-            SafeAction.Run(() => AddOrUpdatePlayer(player), $"Failed to add or update player with ContentId {player.ContentId}.");
+            SafeAction.Run(() => this.AddOrUpdatePlayer(player), $"Failed to add or update player with ContentId {player.ContentId}.");
         }
     }
 
@@ -355,7 +350,7 @@ public class PlayerProcessService
             return;
         }
 
-        OnPlayerSelected?.Invoke(player, PlayerListFilter.AllPlayers);
+        this.OnPlayerSelected?.Invoke(player, PlayerListFilter.AllPlayers);
     }
 
     public void SelectPlayer(int playerId)
@@ -366,7 +361,7 @@ public class PlayerProcessService
             Plugin.PluginLog.Verbose("Player not found.");
             return;
         }
-        OnPlayerSelected?.Invoke(player, PlayerListFilter.AllPlayers);
+        this.OnPlayerSelected?.Invoke(player, PlayerListFilter.AllPlayers);
     }
 
     public void AddOrUpdatePlayer(PlayerData toadPlayer, bool isCurrent = true, bool isUserRequest = false, PlayerListFilter listFilter = PlayerListFilter.AllPlayers)
@@ -401,13 +396,13 @@ public class PlayerProcessService
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");
             var key = PlayerKeyBuilder.Build(toadPlayer.Name, toadPlayer.HomeWorld);
-            CreateNewPlayer(toadPlayer, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, loc);
+            this.CreateNewPlayer(toadPlayer, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, loc);
             player = ServiceContext.PlayerDataService.GetPlayer(toadPlayer.ContentId, toadPlayer.Name, toadPlayer.HomeWorld);
             if (player != null)
             {
                 if (isUserRequest)
                 {
-                    OnPlayerSelected?.Invoke(player, listFilter);
+                    this.OnPlayerSelected?.Invoke(player, listFilter);
                 }
                 else if (enc.SaveEncounter)
                 {
@@ -418,13 +413,13 @@ public class PlayerProcessService
         else if (isUserRequest)
         {
             Plugin.PluginLog.Verbose("Force load player, used for player search.");
-            player = UpdateExistingPlayer(player, toadPlayer, isSighting, loc);
-            OnPlayerSelected?.Invoke(player, listFilter);
+            player = this.UpdateExistingPlayer(player, toadPlayer, isSighting, loc);
+            this.OnPlayerSelected?.Invoke(player, listFilter);
         }
         else if (!player.IsCurrent)
         {
             Plugin.PluginLog.Verbose("Player found, updating existing player.");
-            player = UpdateExistingPlayer(player, toadPlayer, isCurrent, loc);
+            player = this.UpdateExistingPlayer(player, toadPlayer, isCurrent, loc);
             ServiceContext.PlayerAlertService.SendProximityAlert(player);
             if (enc.SaveEncounter)
             {
@@ -449,7 +444,7 @@ public class PlayerProcessService
             return;
         }
 
-        RemoveCurrentPlayer(player);
+        this.RemoveCurrentPlayer(player);
     }
 
     internal void RemoveCurrentPlayer(Player player)
@@ -459,7 +454,7 @@ public class PlayerProcessService
         player.LastSeen = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         player.OpenPlayerEncounterId = 0;
         ServiceContext.PlayerDataService.UpdatePlayer(player);
-        OnCurrentPlayerRemoved?.Invoke(player);
+        this.OnCurrentPlayerRemoved?.Invoke(player);
     }
 
     private static void HandleContentIdUpdateOnly(Player? player, PlayerData toadPlayer)
@@ -511,7 +506,7 @@ public class PlayerProcessService
 
         ServiceContext.PlayerDataService.AddPlayer(player);
         PlayerCategoryService.AssignCategoriesToPlayer(player.Id, defaultCategoryIds, defaultGroupSource);
-        OnCurrentPlayerAdded?.Invoke(player);
+        this.OnCurrentPlayerAdded?.Invoke(player);
     }
 
     private static void ApplyAppearance(Player player, PlayerData toadPlayer, LocationData loc)
@@ -532,7 +527,7 @@ public class PlayerProcessService
             return;
         }
 
-        foreach (var seen in players.Where(player => !player.IsOutOfSight && OutOfSightContentIds.Remove(player.ContentId)))
+        foreach (var seen in players.Where(player => !player.IsOutOfSight && this.OutOfSightContentIds.Remove(player.ContentId)))
         {
             var player = currentPlayers.FirstOrDefault(current => current.ContentId == seen.ContentId);
             if (player == null)
@@ -544,7 +539,7 @@ public class PlayerProcessService
             SafeAction.Run(() => ServiceContext.PlayerDataService.UpdatePlayer(player), $"Failed to fill in the appearance of player {player.Id}.");
         }
 
-        OutOfSightContentIds.UnionWith(players.Where(player => player.IsOutOfSight).Select(player => player.ContentId));
+        this.OutOfSightContentIds.UnionWith(players.Where(player => player.IsOutOfSight).Select(player => player.ContentId));
     }
 
     private Player UpdateExistingPlayer(Player player, PlayerData toadPlayer, bool isCurrent, LocationData loc)
@@ -585,7 +580,7 @@ public class PlayerProcessService
         }
 
         player = ServiceContext.PlayerDataService.GetPlayer(player.Id) ?? player;
-        OnCurrentPlayerAdded?.Invoke(player);
+        this.OnCurrentPlayerAdded?.Invoke(player);
         return player;
     }
 

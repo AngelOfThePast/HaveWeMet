@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261205120000)]
 public class M008_DefaultGroupLists : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M008_DefaultGroupLists : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql(@"
+        this.Execute.Sql(@"
             UPDATE configs
             SET value = json_set(
                 json_remove(value, '$.DefaultCategoryId'),

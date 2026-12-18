@@ -3,10 +3,8 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class PvpTeamStyle
 {

@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerEncounterMappingProfile : Profile
 {
@@ -9,7 +8,7 @@ public class PlayerEncounterMappingProfile : Profile
 
     public PlayerEncounterMappingProfile()
     {
-        CreateMap<PlayerEncounter, PlayerEncounterDTO>()
+        this.CreateMap<PlayerEncounter, PlayerEncounterDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -37,7 +36,7 @@ public class PlayerEncounterMappingProfile : Profile
             .ForMember(dest => dest.z, opt => opt.MapFrom(src => src.Z))
             .ForMember(dest => dest.map_id, opt => opt.MapFrom(src => (int?)src.MapId));
 
-        CreateMap<PlayerEncounterDTO, PlayerEncounter>()
+        this.CreateMap<PlayerEncounterDTO, PlayerEncounter>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

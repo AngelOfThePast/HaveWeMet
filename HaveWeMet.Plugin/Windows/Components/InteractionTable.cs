@@ -2,12 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Helpers;
-using static HaveWeMet.Windows.Components.RowTable;
+using static HaveWeMet.RowTable;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public class InteractionTable(Func<int, List<Interaction>> load)
 {
@@ -38,9 +35,9 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     #region Properties
 
-    public int PlayerCount => Rows.Select(row => row.PlayerId).Distinct().Count();
+    public int PlayerCount => this.Rows.Select(row => row.PlayerId).Distinct().Count();
 
-    public int EncounterCount => Rows.Select(row => row.EncounterId).Distinct().Count();
+    public int EncounterCount => this.Rows.Select(row => row.EncounterId).Distinct().Count();
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
 
@@ -50,20 +47,20 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
     public bool HasRows(int id)
     {
-        if (id != LoadedId || Environment.TickCount64 - LoadedAt >= ReloadIntervalMs)
+        if (id != this.LoadedId || Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
         {
-            LoadedId = id;
-            LoadedAt = Environment.TickCount64;
-            Rows = load(id);
+            this.LoadedId = id;
+            this.LoadedAt = Environment.TickCount64;
+            this.Rows = load(id);
         }
 
-        return Rows.Count > 0;
+        return this.Rows.Count > 0;
     }
 
     public void DrawEncounter(uint? worldId, Action<int> openPlayer, Action? openSession, Action? openVisit)
     {
-        DrawTime(openSession);
-        DrawArea(Rows[0], openVisit);
+        this.DrawTime(openSession);
+        DrawArea(this.Rows[0], openVisit);
         if (worldId is { } id)
         {
             PanelText.LabelValue(ServerLabel, Sheets.GetWorldNameById(id));
@@ -71,9 +68,9 @@ public class InteractionTable(Func<int, List<Interaction>> load)
 
         PanelText.SectionBreak();
         DrawEmoteSortCombo();
-        var layout = LayOut(Columns, Rows);
+        var layout = LayOut(Columns, this.Rows);
         DrawHeadings(layout);
-        if (DrawRows(InOrder(Config.ShowNewestEmotesFirst), layout) is { } clicked)
+        if (DrawRows(this.InOrder(Config.ShowNewestEmotesFirst), layout) is { } clicked)
         {
             openPlayer(clicked.PlayerId);
         }
@@ -83,11 +80,11 @@ public class InteractionTable(Func<int, List<Interaction>> load)
     {
         DrawListSortCombo();
         PanelText.SectionBreak();
-        InteractionList.Draw(InOrder(!Config.ShowOldestInteractionsFirstInLists), showsArea, openEncounter);
+        InteractionList.Draw(this.InOrder(!Config.ShowOldestInteractionsFirstInLists), showsArea, openEncounter);
     }
 
     private List<Interaction> InOrder(bool isNewestFirst) =>
-        isNewestFirst ? Rows : Rows.AsEnumerable().Reverse().ToList();
+        isNewestFirst ? this.Rows : this.Rows.AsEnumerable().Reverse().ToList();
 
     private static void DrawEmoteSortCombo()
     {
@@ -121,9 +118,9 @@ public class InteractionTable(Func<int, List<Interaction>> load)
     {
         if (openSession == null)
         {
-            PanelText.LabelValue(TimeLabel, TimeRange(Rows));
+            PanelText.LabelValue(TimeLabel, TimeRange(this.Rows));
         }
-        else if (PanelText.LinkValue(TimeLabel, TimeRange(Rows), SessionTooltip))
+        else if (PanelText.LinkValue(TimeLabel, TimeRange(this.Rows), SessionTooltip))
         {
             openSession();
         }

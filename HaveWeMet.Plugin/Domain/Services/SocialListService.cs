@@ -2,13 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using HaveWeMet.Data;
-using HaveWeMet.Domain.Common;
-using HaveWeMet.Extensions;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class SocialListService
 {

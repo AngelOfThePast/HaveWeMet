@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public static class JobPairFormat
 {

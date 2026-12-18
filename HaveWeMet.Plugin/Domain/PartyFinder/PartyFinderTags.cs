@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 [Flags]
 public enum PartyFinderTag

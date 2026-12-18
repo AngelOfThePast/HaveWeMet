@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class LetterRange
 {

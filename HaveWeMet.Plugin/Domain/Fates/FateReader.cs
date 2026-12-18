@@ -6,17 +6,15 @@ using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
-using HaveWeMet.Data;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct NearbyFate(uint FateId, Vector3 Center, float Radius, bool AreYouFighting)
 {
     #region Methods
 
     public bool Contains(Vector3 position) =>
-        Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(Center.X, Center.Z)) <= Radius;
+        Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(this.Center.X, this.Center.Z)) <= this.Radius;
 
     #endregion
 }
@@ -25,11 +23,11 @@ public readonly record struct FateStatus(FateState State, byte Progress)
 {
     #region Properties
 
-    public bool IsOngoing => State is FateState.Preparing or FateState.Running or FateState.Ending;
+    public bool IsOngoing => this.State is FateState.Preparing or FateState.Running or FateState.Ending;
 
-    public bool HasFailed => State == FateState.Failed;
+    public bool HasFailed => this.State == FateState.Failed;
 
-    public bool HasEnded => State == FateState.Ended;
+    public bool HasEnded => this.State == FateState.Ended;
 
     #endregion
 }

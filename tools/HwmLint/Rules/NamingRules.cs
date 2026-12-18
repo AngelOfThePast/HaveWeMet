@@ -205,7 +205,7 @@ public class NamespaceRule : Rule
 
     #region Constructors
 
-    public NamespaceRule() : base("namespace", false)
+    public NamespaceRule() : base("namespace", true)
     {
     }
 
@@ -222,9 +222,33 @@ public class NamespaceRule : Rule
         var ownUsings = file.Root.Usings
                                  .Where(u => u.Name != null &&
                                              u.Alias == null &&
-                                             u.Name.ToString().StartsWith(ProjectNamespace + "."))
+                                             u.Name.ToString().StartsWith(ProjectNamespace + ".") &&
+                                             (u.StaticKeyword.IsKind(SyntaxKind.None) || u.Name.ToString().Count(c => c == '.') > 1))
                                  .Select(u => u.Span);
         return namespaces.Concat(ownUsings);
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var changes = file.Root.DescendantNodes()
+                               .OfType<BaseNamespaceDeclarationSyntax>()
+                               .Where(n => n.Name.ToString() != ProjectNamespace)
+                               .Select(n => new TextChange(n.Name.Span, ProjectNamespace))
+                               .ToList();
+        foreach (var ownUsing in file.Root.Usings.Where(u => u.Name != null &&
+                                                             u.Alias == null &&
+                                                             u.Name.ToString().StartsWith(ProjectNamespace + ".")))
+        {
+            if (ownUsing.StaticKeyword.IsKind(SyntaxKind.None))
+            {
+                changes.Add(new TextChange(file.Text.Lines.GetLineFromPosition(ownUsing.SpanStart).SpanIncludingLineBreak, ""));
+            }
+            else
+            {
+                changes.Add(new TextChange(ownUsing.Name!.Span, ProjectNamespace + "." + ownUsing.Name.ToString().Split('.').Last()));
+            }
+        }
+        return Task.FromResult(file.Text.WithChanges(changes));
     }
 
     #endregion

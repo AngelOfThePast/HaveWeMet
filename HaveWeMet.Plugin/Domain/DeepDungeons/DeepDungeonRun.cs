@@ -1,8 +1,6 @@
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public enum RunStatus
 {

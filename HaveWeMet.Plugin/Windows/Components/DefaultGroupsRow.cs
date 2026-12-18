@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public class DefaultGroupsRow(string id = "")
 {
@@ -36,11 +34,11 @@ public class DefaultGroupsRow(string id = "")
             save();
             foreach (var uncheckedGroupId in previousGroupIds.Except(defaultGroupIds))
             {
-                AskToRemoveAddedPlayers(uncheckedGroupId, source, defaultGroupIds, save);
+                this.AskToRemoveAddedPlayers(uncheckedGroupId, source, defaultGroupIds, save);
             }
         }
 
-        RemoveAddedPlayersPrompt.Draw();
+        this.RemoveAddedPlayersPrompt.Draw();
     }
 
     private void AskToRemoveAddedPlayers(int groupId, GroupSource source, List<int> defaultGroupIds, Action save)
@@ -50,7 +48,7 @@ public class DefaultGroupsRow(string id = "")
             return;
         }
 
-        RemoveAddedPlayersPrompt.Ask(
+        this.RemoveAddedPlayersPrompt.Ask(
             RemoveAddedPlayersQuestion,
             new PromptChoice(RemoveAllLabel, () => PlayerCategoryService.RemoveSourceFromAllPlayers(groupId, source)),
             new PromptChoice(KeepGroupingLabel, () => PlayerCategoryService.ConvertSourceToManual(groupId, source)),

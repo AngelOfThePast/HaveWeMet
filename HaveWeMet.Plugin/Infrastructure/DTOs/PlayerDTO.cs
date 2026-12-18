@@ -1,8 +1,7 @@
 ﻿using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
 // ReSharper disable InconsistentNaming
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerDTO : DTO
 {

@@ -6,7 +6,7 @@ using Dalamud.Game.Chat;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct Shouter(string Name, uint WorldId, int Count);
 

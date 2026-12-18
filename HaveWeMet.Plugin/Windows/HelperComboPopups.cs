@@ -5,10 +5,8 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static partial class Helper
 {

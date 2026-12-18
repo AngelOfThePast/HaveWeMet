@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270204130000)]
 public class M064_FateFarms : FluentMigrator.Migration
@@ -9,8 +9,8 @@ public class M064_FateFarms : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql("ALTER TABLE encounters ADD COLUMN fate_farm INTEGER NOT NULL DEFAULT 0");
-        Execute.Sql(@"CREATE TABLE fate_marks (
+        this.Execute.Sql("ALTER TABLE encounters ADD COLUMN fate_farm INTEGER NOT NULL DEFAULT 0");
+        this.Execute.Sql(@"CREATE TABLE fate_marks (
                         id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
                         encounter_id INTEGER NOT NULL REFERENCES encounters(id),
                         fate_id INTEGER NOT NULL,
@@ -22,7 +22,7 @@ public class M064_FateFarms : FluentMigrator.Migration
                         ended INTEGER NOT NULL,
                         beaten INTEGER NOT NULL,
                         player_ids TEXT NOT NULL DEFAULT '')");
-        Create.Index("idx_fate_marks_encounter_id").OnTable("fate_marks").OnColumn("encounter_id").Ascending();
+        this.Create.Index("idx_fate_marks_encounter_id").OnTable("fate_marks").OnColumn("encounter_id").Ascending();
     }
 
     public override void Down()

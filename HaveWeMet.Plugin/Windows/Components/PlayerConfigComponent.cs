@@ -8,13 +8,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Models.Structs;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.ViewModels;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class PlayerConfigComponent
 {

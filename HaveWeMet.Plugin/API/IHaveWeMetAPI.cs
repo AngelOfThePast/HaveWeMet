@@ -1,5 +1,5 @@
 ﻿// ReSharper disable InconsistentNaming
-namespace HaveWeMet.API;
+namespace HaveWeMet;
 
 /// <summary>
 /// Interface to communicate with HaveWeMet.

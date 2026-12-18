@@ -1,14 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct PvpTrackingSettings(PvpTracking Tracking, bool ShowKda, bool ShowMatchResult, bool ShowMatchStatistics, bool ShowMedals, IReadOnlyList<int> DefaultGroupIds, GroupSource DefaultGroupSource)
 {
     #region Properties
 
-    public bool SavesPlayers => Tracking != PvpTracking.DontTrack;
+    public bool SavesPlayers => this.Tracking != PvpTracking.DontTrack;
 
     #endregion
 }

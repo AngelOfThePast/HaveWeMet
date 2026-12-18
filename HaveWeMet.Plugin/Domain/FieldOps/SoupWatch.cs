@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Game.ClientState.Objects.Types;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class SoupWatch
 {
@@ -25,7 +24,7 @@ public class SoupWatch
 
     #region Properties
 
-    private bool IsBetweenRaidenAndVirtueDeaths => IsRaidenDead && !IsVirtueDead;
+    private bool IsBetweenRaidenAndVirtueDeaths => this.IsRaidenDead && !this.IsVirtueDead;
 
     #endregion
 
@@ -33,36 +32,36 @@ public class SoupWatch
 
     public void Start(Encounter encounter, bool wasResumed)
     {
-        EncounterId = encounter.Id;
-        SawRaidenAlive = false;
-        SawVirtueAlive = false;
-        IsRaidenDead = wasResumed;
-        IsVirtueDead = false;
-        JoinWithSupportGroup(encounter);
+        this.EncounterId = encounter.Id;
+        this.SawRaidenAlive = false;
+        this.SawVirtueAlive = false;
+        this.IsRaidenDead = wasResumed;
+        this.IsVirtueDead = false;
+        this.JoinWithSupportGroup(encounter);
     }
 
     public void Watch(IReadOnlyCollection<IBattleNpc> npcs)
     {
         var raiden = npcs.FirstOrDefault(npc => npc.NameId == RaidenNameId);
         var virtue = npcs.FirstOrDefault(npc => npc.NameId == AbsoluteVirtueNameId);
-        SawRaidenAlive |= IsAlive(raiden);
-        SawVirtueAlive |= IsAlive(virtue);
-        IsRaidenDead = !IsAlive(raiden) && (IsRaidenDead || (SawRaidenAlive && (raiden != null || IsAlive(virtue))));
-        IsVirtueDead |= SawVirtueAlive && virtue is { CurrentHp: 0 };
+        this.SawRaidenAlive |= IsAlive(raiden);
+        this.SawVirtueAlive |= IsAlive(virtue);
+        this.IsRaidenDead = !IsAlive(raiden) && (this.IsRaidenDead || (this.SawRaidenAlive && (raiden != null || IsAlive(virtue))));
+        this.IsVirtueDead |= this.SawVirtueAlive && virtue is { CurrentHp: 0 };
     }
 
     public void MarkLateArrivals(IEnumerable<Player> newPlayers)
     {
-        foreach (var player in newPlayers.Where(player => IsBetweenRaidenAndVirtueDeaths || SupportPlayerIds.Contains(player.Id)))
+        foreach (var player in newPlayers.Where(player => this.IsBetweenRaidenAndVirtueDeaths || this.SupportPlayerIds.Contains(player.Id)))
         {
-            PlayerEncounterService.MarkSoup(EncounterId, player.Id);
+            PlayerEncounterService.MarkSoup(this.EncounterId, player.Id);
         }
     }
 
     private void JoinWithSupportGroup(Encounter encounter)
     {
         var supportFate = FieldOpEvents.ForEncounter(encounter.Id).LastOrDefault(IsRecentSupportFate);
-        SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(player => player.PlayerId).ToHashSet();
+        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(player => player.PlayerId).ToHashSet();
         if (supportFate != null)
         {
             PlayerEncounterService.MarkYourselfSoup(encounter, supportFate.YourJobIds.LastOrDefault());

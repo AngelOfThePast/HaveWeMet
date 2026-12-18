@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class TagRepository : BaseRepository
 {
@@ -35,7 +34,7 @@ public class TagRepository : BaseRepository
         FROM player_encounters pe
         JOIN tags t ON t.type = @type AND t.game_id = pe.job_id
         GROUP BY pe.player_id, t.id";
-        Connection.Execute(sql, new { type = (int)TagType.Job });
+        this.Connection.Execute(sql, new { type = (int)TagType.Job });
     }
 
     public void LinkPlayersToDutyTags()
@@ -47,11 +46,11 @@ public class TagRepository : BaseRepository
         JOIN encounters e ON e.id = pe.encounter_id
         JOIN tags t ON t.type = @type AND t.game_id = e.territory_type_id
         GROUP BY pe.player_id, t.id";
-        Connection.Execute(sql, new { type = (int)TagType.Duty });
+        this.Connection.Execute(sql, new { type = (int)TagType.Duty });
     }
 
     public List<uint> GetEncounterTerritoryIds() =>
-        Connection.Query<uint>("SELECT DISTINCT territory_type_id FROM encounters").ToList();
+        this.Connection.Query<uint>("SELECT DISTINCT territory_type_id FROM encounters").ToList();
 
     public IEnumerable<Tag>? GetAllTags()
     {
@@ -59,8 +58,8 @@ public class TagRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM tags";
-            var tagDTOs = Connection.Query<TagDTO>(sql);
-            return Mapper.Map<IEnumerable<Tag>>(tagDTOs);
+            var tagDTOs = this.Connection.Query<TagDTO>(sql);
+            return this.Mapper.Map<IEnumerable<Tag>>(tagDTOs);
         }
         catch (Exception ex)
         {
@@ -74,10 +73,10 @@ public class TagRepository : BaseRepository
         const string sql =
             $"INSERT INTO tags ({InsertColumns}, created, updated) VALUES ({InsertValues}, @created, @updated) RETURNING id";
 
-        var tagDTO = Mapper.Map<TagDTO>(tag);
+        var tagDTO = this.Mapper.Map<TagDTO>(tag);
         SetCreateTimestamp(tagDTO);
 
-        var newId = Connection.ExecuteScalar<int>(sql, tagDTO);
+        var newId = this.Connection.ExecuteScalar<int>(sql, tagDTO);
         return newId;
     }
 
@@ -86,14 +85,14 @@ public class TagRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering TagRepository.UpdateTag(): {tag.Name}.");
         try
         {
-            var tagDTO = Mapper.Map<TagDTO>(tag);
+            var tagDTO = this.Mapper.Map<TagDTO>(tag);
             SetUpdateTimestamp(tagDTO);
             const string sql = @"
             UPDATE tags
             SET name = @name, color = @color, description = @description, icon_type = @icon_type,
                 icon_id = @icon_id, is_hidden = @is_hidden, updated = @updated
             WHERE id = @id";
-            Connection.Execute(sql, tagDTO);
+            this.Connection.Execute(sql, tagDTO);
             return true;
         }
         catch (Exception ex)
@@ -109,7 +108,7 @@ public class TagRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM tags WHERE id = @id";
-            Connection.Execute(sql, new { id });
+            this.Connection.Execute(sql, new { id });
             return true;
         }
         catch (Exception ex)
@@ -122,13 +121,13 @@ public class TagRepository : BaseRepository
     public bool CreateTags(List<Tag> tags)
     {
         Plugin.PluginLog.Verbose($"Entering TagRepository.CreateTags(): {tags.Count}.");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = $"INSERT INTO tags (id, {InsertColumns}, created, updated) VALUES (@id, {InsertValues}, @created, @updated)";
 
-            var tagDTOs = tags.Select(Mapper.Map<TagDTO>).ToList();
-            Connection.Execute(sql, tagDTOs, transaction);
+            var tagDTOs = tags.Select(this.Mapper.Map<TagDTO>).ToList();
+            this.Connection.Execute(sql, tagDTOs, transaction);
 
             transaction.Commit();
             return true;

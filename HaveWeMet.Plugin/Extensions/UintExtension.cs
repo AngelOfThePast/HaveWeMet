@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// Uint Extensions.

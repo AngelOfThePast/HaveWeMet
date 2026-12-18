@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain.Common;
+namespace HaveWeMet;
 
 public static class PlayerFCHelper
 {

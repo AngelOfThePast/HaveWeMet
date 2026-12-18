@@ -5,7 +5,7 @@ using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 public class PartyFinderWatcher
 {
@@ -27,19 +27,19 @@ public class PartyFinderWatcher
 
     public void Start()
     {
-        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, ListingWindowName, OnListingWindowOpened);
-        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, ListingWindowName, OnListingWindowClosed);
+        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, ListingWindowName, this.OnListingWindowOpened);
+        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, ListingWindowName, this.OnListingWindowClosed);
     }
 
     public void Dispose()
     {
-        Plugin.AddonLifecycle.UnregisterListener(OnListingWindowOpened, OnListingWindowClosed);
-        ListingClosed = null;
+        Plugin.AddonLifecycle.UnregisterListener(this.OnListingWindowOpened, this.OnListingWindowClosed);
+        this.ListingClosed = null;
     }
 
     public unsafe HashSet<ulong> ReadViewedListingContentIds()
     {
-        if (!IsViewingListing)
+        if (!this.IsViewingListing)
         {
             return [];
         }
@@ -53,13 +53,13 @@ public class PartyFinderWatcher
 
     private void OnListingWindowOpened(AddonEvent eventType, AddonArgs args)
     {
-        IsViewingListing = true;
+        this.IsViewingListing = true;
     }
 
     private void OnListingWindowClosed(AddonEvent eventType, AddonArgs args)
     {
-        IsViewingListing = false;
-        ListingClosed?.Invoke();
+        this.IsViewingListing = false;
+        this.ListingClosed?.Invoke();
     }
 
     #endregion

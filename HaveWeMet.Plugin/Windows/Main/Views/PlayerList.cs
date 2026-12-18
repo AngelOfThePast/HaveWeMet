@@ -3,13 +3,8 @@ using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Main.Components;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.Views;
 
-namespace HaveWeMet.Windows.Main.Views;
+namespace HaveWeMet;
 
 public class PlayerList : HaveWeMetView, IViewWithPanel
 {
@@ -27,8 +22,8 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
 
     public PlayerList(string name, PluginConfig config, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags)
     {
-        Presenter = presenter;
-        PlayerListComponent = new PlayerListComponent(presenter);
+        this.Presenter = presenter;
+        this.PlayerListComponent = new PlayerListComponent(presenter);
     }
 
     #endregion
@@ -38,90 +33,90 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
     public override void Draw()
     {
         DrawGlassBackground();
-        UpdateWindowSizes();
-        CheckResize();
-        PlayerListComponent.Draw();
+        this.UpdateWindowSizes();
+        this.CheckResize();
+        this.PlayerListComponent.Draw();
     }
 
     public override void Initialize()
     {
-        SetWindowFlags();
-        IsPendingSizeUpdate = true;
-        UpdateWindowSizes();
-        ValidateWindowConfig();
+        this.SetWindowFlags();
+        this.IsPendingSizeUpdate = true;
+        this.UpdateWindowSizes();
+        this.ValidateWindowConfig();
     }
 
     public void RefreshWindowConfig()
     {
-        Config.PanelType = PanelType.None;
-        Presenter.ClosePlayer();
-        SetWindowFlags();
+        this.Config.PanelType = PanelType.None;
+        this.Presenter.ClosePlayer();
+        this.SetWindowFlags();
     }
 
     public void HidePanel()
     {
-        Config.PanelType = PanelType.None;
-        IsPendingSizeUpdate = true;
+        this.Config.PanelType = PanelType.None;
+        this.IsPendingSizeUpdate = true;
     }
 
     public void ShowPanel(PanelType panelType)
     {
-        Config.PanelType = panelType;
-        OnOpenPanelView?.Invoke();
-        IsOpen = true;
-        IsPendingSizeUpdate = true;
+        this.Config.PanelType = panelType;
+        this.OnOpenPanelView?.Invoke();
+        this.IsOpen = true;
+        this.IsPendingSizeUpdate = true;
     }
 
     public void TogglePanel(PanelType panelType)
     {
-        if (Config.PanelType == panelType)
+        if (this.Config.PanelType == panelType)
         {
-            HidePanel();
+            this.HidePanel();
         }
         else
         {
-            ShowPanel(panelType);
+            this.ShowPanel(panelType);
         }
     }
 
     private void CheckResize()
     {
-        if (ImGui.GetWindowSize() != LastSize)
+        if (ImGui.GetWindowSize() != this.LastSize)
         {
-            LastSize = ImGui.GetWindowSize();
-            Config.MainWindowHeight = LastSize.Y / ImGuiHelpers.GlobalScale;
-            ServiceContext.ConfigService.SaveConfig(Config);
+            this.LastSize = ImGui.GetWindowSize();
+            this.Config.MainWindowHeight = this.LastSize.Y / ImGuiHelpers.GlobalScale;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
         }
     }
 
     private void UpdateWindowSizes()
     {
-        if (!IsPendingSizeUpdate)
+        if (!this.IsPendingSizeUpdate)
         {
-            SizeCondition = ImGuiCond.FirstUseEver;
+            this.SizeCondition = ImGuiCond.FirstUseEver;
             return;
         }
 
-        IsPendingSizeUpdate = false;
-        SizeConstraints = new WindowSizeConstraints
+        this.IsPendingSizeUpdate = false;
+        this.SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(PlayerListLayout.ListOnlyWindowWidth, PlayerListLayout.MinimumWindowHeight),
             MaximumSize = new Vector2(PlayerListLayout.ListOnlyWindowWidth, PlayerListLayout.LargestWindowSize),
         };
-        Size = new Vector2(PlayerListLayout.ListOnlyWindowWidth, Config.MainWindowHeight);
-        SizeCondition = ImGuiCond.Always;
+        this.Size = new Vector2(PlayerListLayout.ListOnlyWindowWidth, this.Config.MainWindowHeight);
+        this.SizeCondition = ImGuiCond.Always;
     }
 
     private void ValidateWindowConfig()
     {
-        if (!Enum.IsDefined(Config.PanelType))
+        if (!Enum.IsDefined(this.Config.PanelType))
         {
-            Config.PanelType = PanelType.None;
+            this.Config.PanelType = PanelType.None;
         }
 
-        if (Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
+        if (this.Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
         {
-            Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
+            this.Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
         }
     }
 

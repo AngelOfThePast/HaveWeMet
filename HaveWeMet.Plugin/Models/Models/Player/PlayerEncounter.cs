@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class PlayerEncounter
 {
@@ -58,7 +58,7 @@ public class PlayerEncounter
 
     public uint? MapId { get; init; }
 
-    public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
+    public IReadOnlyList<uint> AllJobIds => this.JobIds.Count > 0 ? this.JobIds : [this.JobId];
 
     #endregion
 }

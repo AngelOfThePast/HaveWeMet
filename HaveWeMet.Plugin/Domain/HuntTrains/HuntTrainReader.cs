@@ -2,20 +2,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Game.ClientState.Objects.Types;
-using HaveWeMet.Data;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct VisibleMark(ulong ObjectId, HuntMarkInfo Info, uint Hp, uint MaxHp, Vector3 Position)
 {
     #region Properties
 
-    public bool IsEngaged => Hp < MaxHp;
+    public bool IsEngaged => this.Hp < this.MaxHp;
 
-    public bool IsDead => Hp == 0;
+    public bool IsDead => this.Hp == 0;
 
     #endregion
 }

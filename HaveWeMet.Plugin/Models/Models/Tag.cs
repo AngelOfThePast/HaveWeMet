@@ -1,4 +1,4 @@
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class Tag
 {
@@ -32,7 +32,7 @@ public class Tag
 
     #region Methods
 
-    public Tag Clone() => (Tag)MemberwiseClone();
+    public Tag Clone() => (Tag)this.MemberwiseClone();
 
     #endregion
 }

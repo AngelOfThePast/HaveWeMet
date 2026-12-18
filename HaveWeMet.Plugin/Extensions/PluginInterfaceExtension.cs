@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using Dalamud.Plugin;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// Dalamud PluginInterface extensions.

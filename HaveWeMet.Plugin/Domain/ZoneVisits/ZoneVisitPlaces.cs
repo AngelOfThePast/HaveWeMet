@@ -3,10 +3,9 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using HaveWeMet.Data;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct VisitPlace(uint TerritoryId, int? Ward, uint WorldId);
 
@@ -14,7 +13,7 @@ public sealed record VisitFrame(uint TerritoryId, VisitPlace Place, Vector3 Your
 {
     #region Properties
 
-    public bool IsInside => TerritoryId != Place.TerritoryId;
+    public bool IsInside => this.TerritoryId != this.Place.TerritoryId;
 
     #endregion
 }

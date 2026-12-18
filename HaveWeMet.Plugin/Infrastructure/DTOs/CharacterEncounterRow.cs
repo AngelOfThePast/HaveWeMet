@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class CharacterEncounterRow
 {
@@ -16,7 +16,7 @@ public class CharacterEncounterRow
 
     public long last_played { get; set; }
 
-    public List<uint> JobIds => IdListFormat.Parse(your_jobs);
+    public List<uint> JobIds => IdListFormat.Parse(this.your_jobs);
 
     #endregion
 }

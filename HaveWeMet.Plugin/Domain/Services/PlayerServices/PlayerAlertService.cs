@@ -1,13 +1,10 @@
 ﻿using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
 using System;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class PlayerAlertService
 {
@@ -37,7 +34,7 @@ public class PlayerAlertService
         }
 
         Plugin.ChatGuiHandler.PluginPrintNotice([
-            OpenHaveWeMetChatLinkHandler,
+            this.OpenHaveWeMetChatLinkHandler,
             new TextPayload(previousPlayerName),
             new IconPayload(BitmapFontIcon.CrossWorld),
             new TextPayload(Sheets.GetWorldNameById(previousWorldId)),
@@ -62,7 +59,7 @@ public class PlayerAlertService
         UpdatePlayerAlert(player.Id, player.LastAlertSent);
 
         Plugin.ChatGuiHandler.PluginPrintNotice([
-            OpenHaveWeMetChatLinkHandler,
+            this.OpenHaveWeMetChatLinkHandler,
             new TextPayload(player.Name),
             new IconPayload(BitmapFontIcon.CrossWorld),
             new TextPayload(Sheets.GetWorldNameById(player.WorldId)),

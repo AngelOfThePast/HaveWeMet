@@ -1,6 +1,5 @@
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class ZoneVisitNames
 {

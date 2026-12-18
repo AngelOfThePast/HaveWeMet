@@ -6,14 +6,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.ViewModels;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class PlayerSummaryComponent : ViewComponent
 {
@@ -32,7 +26,7 @@ public class PlayerSummaryComponent : ViewComponent
 
     public PlayerSummaryComponent(IMainPresenter presenter)
     {
-        Presenter = presenter;
+        this.Presenter = presenter;
     }
 
     #endregion
@@ -41,7 +35,7 @@ public class PlayerSummaryComponent : ViewComponent
 
     public override void Draw()
     {
-        var player = Presenter.GetSelectedPlayer();
+        var player = this.Presenter.GetSelectedPlayer();
         if (player == null)
         {
             return;
@@ -61,13 +55,13 @@ public class PlayerSummaryComponent : ViewComponent
         {
             NotMetNotice.Draw(player.Id);
             DrawPlayerSummary(player);
-            DrawPinnedRun(player);
+            this.DrawPinnedRun(player);
         }
 
         DrawClassBreakdown(player);
         if (!player.IsYourCharacter)
         {
-            RecentHistory.Draw(player, OpenMeeting);
+            RecentHistory.Draw(player, this.OpenMeeting);
         }
     }
 
@@ -75,15 +69,15 @@ public class PlayerSummaryComponent : ViewComponent
     {
         if (meeting.Raid is { } raid)
         {
-            Presenter.OpenEventFromPlayer(raid);
+            this.Presenter.OpenEventFromPlayer(raid);
         }
         else if (meeting.Farm is { } farm)
         {
-            Presenter.OpenFarmFromPlayer(farm);
+            this.Presenter.OpenFarmFromPlayer(farm);
         }
         else
         {
-            Presenter.OpenEncounterFromPlayer(meeting.EncounterId);
+            this.Presenter.OpenEncounterFromPlayer(meeting.EncounterId);
         }
     }
 
@@ -215,7 +209,7 @@ public class PlayerSummaryComponent : ViewComponent
 
         if (ImGui.IsItemClicked())
         {
-            Presenter.OpenEncounterFromPlayer(run.EncounterId);
+            this.Presenter.OpenEncounterFromPlayer(run.EncounterId);
         }
     }
 

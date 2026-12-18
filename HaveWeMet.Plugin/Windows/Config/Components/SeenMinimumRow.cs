@@ -8,11 +8,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class SeenMinimumRow
 {
@@ -35,22 +32,22 @@ public class SeenMinimumRow
     public bool Draw(string label, string id, ref int minimum, string help)
     {
         using var row = Helper.BeginSettingRow(label, $"###{id}_SeenMinimumRow", help);
-        return DrawNumber(id, ref minimum, PlayerListHiding.NoMinimum);
+        return this.DrawNumber(id, ref minimum, PlayerListHiding.NoMinimum);
     }
 
     public void DrawContentRows(IEnumerable<ContentRow> rows, Func<DutyCategory, int> minimumOf, Action<DutyCategory, int> apply)
     {
-        WidestName = 0f;
+        this.WidestName = 0f;
         foreach (var row in rows)
         {
             var minimum = minimumOf(row.Category);
-            if (DrawContentRow(row, ref minimum))
+            if (this.DrawContentRow(row, ref minimum))
             {
                 apply(row.Category, minimum);
             }
         }
 
-        NameColumnWidth = WidestName;
+        this.NameColumnWidth = this.WidestName;
     }
 
     private bool DrawContentRow(ContentRow row, ref int minimum)
@@ -62,14 +59,14 @@ public class SeenMinimumRow
         var iconLeft = start.X + (NameIndent * ImGuiHelpers.GlobalScale);
         var nameLeft = iconLeft + iconSize + spacing;
 
-        ImGui.SetCursorScreenPos(new Vector2(nameLeft + NameColumnWidth + spacing, start.Y));
-        var changed = DrawNumber(row.Category.ToString(), ref minimum, PlayerListHiding.UsesDefault);
+        ImGui.SetCursorScreenPos(new Vector2(nameLeft + this.NameColumnWidth + spacing, start.Y));
+        var changed = this.DrawNumber(row.Category.ToString(), ref minimum, PlayerListHiding.UsesDefault);
         var boxMin = ImGui.GetItemRectMin();
         var boxMax = ImGui.GetItemRectMax();
         var centerY = (boxMin.Y + boxMax.Y) / 2f;
 
         TagIcon.Draw(row.Icon.Type, row.Icon.Id, new Vector2(iconLeft, centerY - (iconSize / 2f)), iconSize, ImGui.GetColorU32(ImGuiCol.Text));
-        DrawName(row.Name, nameLeft, centerY);
+        this.DrawName(row.Name, nameLeft, centerY);
 
         ImGui.SetCursorScreenPos(start);
         ImGui.Dummy(new Vector2(boxMax.X - start.X, boxMax.Y - start.Y));
@@ -80,22 +77,22 @@ public class SeenMinimumRow
 
     private void DrawName(string name, float left, float centerY)
     {
-        var nameHeight = NameHeight > 0f ? NameHeight : ImGui.GetTextLineHeight();
+        var nameHeight = this.NameHeight > 0f ? this.NameHeight : ImGui.GetTextLineHeight();
         ImGui.SetCursorScreenPos(new Vector2(left, centerY - (nameHeight / 2f)));
         Gw.Text(name, TextRole.Body, null);
         var size = ImGui.GetItemRectSize();
-        NameHeight = size.Y;
-        WidestName = Math.Max(WidestName, size.X);
+        this.NameHeight = size.Y;
+        this.WidestName = Math.Max(this.WidestName, size.X);
     }
 
     private bool DrawNumber(string id, ref int minimum, int lowest)
     {
         using var pushedId = ImRaii.PushId($"{id}_SeenMinimumNumber");
         var saved = minimum.ToString(CultureInfo.InvariantCulture);
-        var text = ImGui.IsAnyItemActive() ? TypedNumbers.GetValueOrDefault(id, saved) : saved;
+        var text = ImGui.IsAnyItemActive() ? this.TypedNumbers.GetValueOrDefault(id, saved) : saved;
         ImGui.SetNextItemWidth(NumberWidth * ImGuiHelpers.GlobalScale);
         var changed = GlassControls.TextField(ref text, string.Empty, MaxDigits);
-        TypedNumbers[id] = text = new string(text.Where(char.IsAsciiDigit).ToArray());
+        this.TypedNumbers[id] = text = new string(text.Where(char.IsAsciiDigit).ToArray());
         var number = int.TryParse(text, CultureInfo.InvariantCulture, out var typed) ? Math.Max(typed, lowest) : lowest;
         if (!changed || number == minimum)
         {

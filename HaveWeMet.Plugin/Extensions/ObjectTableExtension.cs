@@ -3,9 +3,8 @@ using System.Linq;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Plugin.Services;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// ObjectTable extensions.

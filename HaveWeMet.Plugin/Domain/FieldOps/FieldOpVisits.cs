@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Extensions;
-using HaveWeMet.Infrastructure;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class FieldOpVisits
 {

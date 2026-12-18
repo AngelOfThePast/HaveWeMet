@@ -4,22 +4,19 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public readonly record struct Participant(int PlayerId, Player? Player, string Name, IReadOnlyList<uint> JobIds, IReadOnlyList<JobPair> JobPairs, int? Deaths, IReadOnlyList<uint> MarkerIds, int? Team = null, PvpScore? Score = null, PvpStatistics? Statistics = null, PvpTier? Tier = null, bool InParty = false, int? BrawlerScore = null)
 {
     #region Properties
 
-    public float RowHeight => DefaultTagLabel.RowsHeight(DefaultTagLabel.ClassRowCount(JobIds, JobPairs));
+    public float RowHeight => DefaultTagLabel.RowsHeight(DefaultTagLabel.ClassRowCount(this.JobIds, this.JobPairs));
 
-    public float CenterShift => (RowHeight - DefaultTagLabel.RowHeight) / 2f;
+    public float CenterShift => (this.RowHeight - DefaultTagLabel.RowHeight) / 2f;
 
     public int RoleOrder =>
-        JobRoleData.RoleOf(JobIds[0]) is { } role ? Array.IndexOf(JobRoleData.DisplayOrder, role) : int.MaxValue;
+        JobRoleData.RoleOf(this.JobIds[0]) is { } role ? Array.IndexOf(JobRoleData.DisplayOrder, role) : int.MaxValue;
 
     #endregion
 
@@ -267,13 +264,13 @@ public static class ParticipantList
     {
         #region Properties
 
-        public float ClassOffset => ColumnsOffset + (Columns.Count * StatColumnWidth);
+        public float ClassOffset => this.ColumnsOffset + (this.Columns.Count * StatColumnWidth);
 
         #endregion
 
         #region Methods
 
-        public float ColumnOffset(int column) => ColumnsOffset + (column * StatColumnWidth);
+        public float ColumnOffset(int column) => this.ColumnsOffset + (column * StatColumnWidth);
 
         public static ColumnLayout For(IReadOnlyList<Participant> participants, bool allowDeaths, bool hasTeam, IReadOnlyList<StatColumn> columns, bool marksParty)
         {

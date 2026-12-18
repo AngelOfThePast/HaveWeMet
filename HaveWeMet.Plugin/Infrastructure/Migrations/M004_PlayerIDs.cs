@@ -1,7 +1,7 @@
 ﻿using FluentDapperLite.Extension;
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20240709120000)]
 public class M004_PlayerIDs: FluentMigrator.Migration
@@ -10,45 +10,45 @@ public class M004_PlayerIDs: FluentMigrator.Migration
 
     public override void Up()
     {
-        AddNewFields();
-        DeleteObjectId();
-        FixContentId();
-        FixPlayerEncounterEnded();
-        SetNameHistorySource();
-        RemovePlayerKeyUniqueConstraint();
+        this.AddNewFields();
+        this.DeleteObjectId();
+        this.FixContentId();
+        this.FixPlayerEncounterEnded();
+        this.SetNameHistorySource();
+        this.RemovePlayerKeyUniqueConstraint();
     }
 
     private void AddNewFields()
     {
-        Alter.Table("players")
+        this.Alter.Table("players")
             .AddColumn("entity_id").AsUInt32("entity_id").NotNullable().WithDefaultValue(0);
-        Alter.Table("player_name_world_histories")
+        this.Alter.Table("player_name_world_histories")
             .AddColumn("source").AsInt32().NotNullable().WithDefaultValue(0);
     }
 
     private void DeleteObjectId()
     {
-        Execute.Sql(@"
+        this.Execute.Sql(@"
             UPDATE players
             SET entity_id = object_id
             WHERE object_id != 0");
-        Execute.Sql("ALTER TABLE players DROP COLUMN object_id");
+        this.Execute.Sql("ALTER TABLE players DROP COLUMN object_id");
     }
 
     private void FixContentId()
     {
-        Execute.Sql("DROP INDEX IF EXISTS idx_players_content_id");
-        Execute.Sql(@"
+        this.Execute.Sql("DROP INDEX IF EXISTS idx_players_content_id");
+        this.Execute.Sql(@"
             UPDATE players
             SET content_id = 0
             WHERE content_id IS NULL OR content_id != 0
         ");
-        Execute.Sql("CREATE INDEX idx_players_content_id ON players (content_id ASC)");
+        this.Execute.Sql("CREATE INDEX idx_players_content_id ON players (content_id ASC)");
     }
 
     private void FixPlayerEncounterEnded()
     {
-        Execute.Sql(@"
+        this.Execute.Sql(@"
             UPDATE player_encounters
             SET ended = (
                 SELECT encounters.ended
@@ -61,7 +61,7 @@ public class M004_PlayerIDs: FluentMigrator.Migration
 
     private void SetNameHistorySource()
     {
-        Execute.Sql(@"
+        this.Execute.Sql(@"
             UPDATE player_name_world_histories
             SET source = 1
             WHERE source = 0
@@ -70,8 +70,8 @@ public class M004_PlayerIDs: FluentMigrator.Migration
 
     private void RemovePlayerKeyUniqueConstraint()
     {
-        Execute.Sql("DROP INDEX IF EXISTS idx_players_key");
-        Execute.Sql("CREATE INDEX idx_players_key ON players (key ASC)");
+        this.Execute.Sql("DROP INDEX IF EXISTS idx_players_key");
+        this.Execute.Sql("CREATE INDEX idx_players_key ON players (key ASC)");
     }
 
     public override void Down()

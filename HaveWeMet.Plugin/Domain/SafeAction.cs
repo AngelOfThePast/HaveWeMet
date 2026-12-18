@@ -1,6 +1,6 @@
 using System;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class SafeAction
 {

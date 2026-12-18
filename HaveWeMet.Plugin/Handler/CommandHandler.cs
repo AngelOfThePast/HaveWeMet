@@ -1,6 +1,5 @@
-﻿using HaveWeMet.Resource;
-
-namespace HaveWeMet.Handler;
+﻿
+namespace HaveWeMet;
 
 using System;
 using Dalamud.Game.Command;

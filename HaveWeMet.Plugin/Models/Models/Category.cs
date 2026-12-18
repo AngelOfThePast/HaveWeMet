@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Models;
+﻿namespace HaveWeMet;
 
 public class Category
 {
@@ -26,7 +26,7 @@ public class Category
 
     public bool IsDynamicCategory()
     {
-        return SocialListId != 0;
+        return this.SocialListId != 0;
     }
 
     #endregion

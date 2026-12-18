@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record FateTally(uint FateId, uint TerritoryId, float X, float Z, int Beaten);
 

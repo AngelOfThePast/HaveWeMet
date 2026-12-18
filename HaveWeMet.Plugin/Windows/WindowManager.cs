@@ -1,7 +1,6 @@
 ﻿using Dalamud.Interface.Windowing;
-using HaveWeMet.Windows.Main;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 /// <summary>
 /// Wrapper for WindowSystem using implementations to simplify ImGui windowing.
@@ -27,8 +26,8 @@ public class WindowManager
     /// </summary>
     public WindowManager()
     {
-        WindowSystem = new WindowSystem(Plugin.PluginInterface.InternalName);
-        Plugin.PluginInterface.UiBuilder.Draw += Draw;
+        this.WindowSystem = new WindowSystem(Plugin.PluginInterface.InternalName);
+        Plugin.PluginInterface.UiBuilder.Draw += this.Draw;
     }
 
     #endregion
@@ -40,19 +39,19 @@ public class WindowManager
     /// </summary>
     public void Enable()
     {
-        foreach (var window in WindowSystem.Windows)
+        foreach (var window in this.WindowSystem.Windows)
         {
             var windowEx = (WindowEx)window;
             windowEx.Initialize();
         }
 
-        IsEnabled = true;
+        this.IsEnabled = true;
     }
 
     /// <summary>
     /// Disable windows.
     /// </summary>
-    public void Disable() => IsEnabled = false;
+    public void Disable() => this.IsEnabled = false;
 
     /// <summary>
     /// Add a window to this <see cref="Dalamud.Interface.Windowing.WindowSystem" />.
@@ -62,7 +61,7 @@ public class WindowManager
     {
         foreach (var window in newWindows)
         {
-            WindowSystem.AddWindow(window);
+            this.WindowSystem.AddWindow(window);
         }
     }
 
@@ -74,7 +73,7 @@ public class WindowManager
     {
         foreach (var window in windows)
         {
-            WindowSystem.RemoveWindow(window);
+            this.WindowSystem.RemoveWindow(window);
         }
     }
 
@@ -83,20 +82,20 @@ public class WindowManager
     /// </summary>
     public void Dispose()
     {
-        Disable();
-        Plugin.PluginInterface.UiBuilder.Draw -= Draw;
-        WindowSystem.RemoveAllWindows();
+        this.Disable();
+        Plugin.PluginInterface.UiBuilder.Draw -= this.Draw;
+        this.WindowSystem.RemoveAllWindows();
     }
 
     private void Draw()
     {
-        if (!IsEnabled)
+        if (!this.IsEnabled)
         {
             return;
         }
 
         Plugin.Glass.BeginFrame();
-        WindowSystem.Draw();
+        this.WindowSystem.Draw();
         Plugin.Glass.EndFrame();
     }
 

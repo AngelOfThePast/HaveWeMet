@@ -5,10 +5,8 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public class TagIconPicker(string popupId)
 {
@@ -32,7 +30,7 @@ public class TagIconPicker(string popupId)
 
     #region Methods
 
-    public void Open() => OpenRequested = true;
+    public void Open() => this.OpenRequested = true;
 
     public static bool DrawButton(string id, TagIconChoice icon, uint? symbolColor = null)
     {
@@ -53,10 +51,10 @@ public class TagIconPicker(string popupId)
 
     public TagIconChoice? Draw()
     {
-        if (OpenRequested)
+        if (this.OpenRequested)
         {
             ImGui.OpenPopup(popupId);
-            OpenRequested = false;
+            this.OpenRequested = false;
         }
 
         using var popup = Helper.BeginCardPopup(popupId);

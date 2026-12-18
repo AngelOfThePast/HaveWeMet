@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Enums;
+﻿namespace HaveWeMet;
 
 /// <summary>
 /// Action Request state used for confirming delete and other actions.

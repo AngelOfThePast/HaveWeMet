@@ -1,9 +1,8 @@
 ﻿using System.Linq;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// PlayerCharacter extensions.

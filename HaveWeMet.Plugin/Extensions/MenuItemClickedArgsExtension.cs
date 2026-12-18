@@ -1,8 +1,7 @@
 ﻿using Dalamud.Game.Gui.ContextMenu;
 using Dalamud.Utility;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// Provides extension methods for <see cref="IMenuItemClickedArgs"/>.

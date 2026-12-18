@@ -6,7 +6,7 @@ using Dalamud.Interface.Utility;
 using Glasswork.Backend;
 using Glasswork.Effects;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static class HoverGrow
 {

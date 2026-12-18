@@ -7,7 +7,7 @@ using Dalamud.Interface.Utility.Raii;
 using Glasswork;
 using Glasswork.Backend;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public enum HeaderAction
 {

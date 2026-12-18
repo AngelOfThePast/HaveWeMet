@@ -1,7 +1,6 @@
 ﻿using System.Linq;
-using HaveWeMet.Models.Structs;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class PlayerConfig
 {
@@ -46,23 +45,23 @@ public class PlayerConfig
 
     public PlayerConfig(PlayerConfigType playerConfigType)
     {
-        PlayerConfigType = playerConfigType;
-        var inheritOverride = PlayerConfigType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
-        PlayerListNameColor = new ConfigValue<uint>(inheritOverride, 1);
-        ListIcons = CreateListIcons(inheritOverride);
-        NameplateCustomTitle = new ConfigValue<string>(inheritOverride, string.Empty);
-        NameplateShowInOverworld = new ConfigValue<bool>(inheritOverride, true);
-        NameplateShowInContent = new ConfigValue<bool>(inheritOverride, true);
-        NameplateShowInHighEndContent = new ConfigValue<bool>(inheritOverride, true);
-        NameplateColor = new ConfigValue<uint>(inheritOverride, 1);
-        NameplateUseColor = new ConfigValue<bool>(inheritOverride, false);
-        NameplateUseColorIfDead = new ConfigValue<bool>(inheritOverride, false);
-        NameplateTitleType = new ConfigValue<NameplateTitleType>(inheritOverride, Models.NameplateTitleType.NoChange);
-        AlertNameChange = new ConfigValue<bool>(inheritOverride, true);
-        AlertWorldTransfer = new ConfigValue<bool>(inheritOverride, true);
-        AlertProximity = new ConfigValue<bool>(inheritOverride, false);
-        AlertFormatIncludeCategory = new ConfigValue<bool>(inheritOverride, true);
-        AlertFormatIncludeCustomTitle = new ConfigValue<bool>(inheritOverride, true);
+        this.PlayerConfigType = playerConfigType;
+        var inheritOverride = this.PlayerConfigType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
+        this.PlayerListNameColor = new ConfigValue<uint>(inheritOverride, 1);
+        this.ListIcons = CreateListIcons(inheritOverride);
+        this.NameplateCustomTitle = new ConfigValue<string>(inheritOverride, string.Empty);
+        this.NameplateShowInOverworld = new ConfigValue<bool>(inheritOverride, true);
+        this.NameplateShowInContent = new ConfigValue<bool>(inheritOverride, true);
+        this.NameplateShowInHighEndContent = new ConfigValue<bool>(inheritOverride, true);
+        this.NameplateColor = new ConfigValue<uint>(inheritOverride, 1);
+        this.NameplateUseColor = new ConfigValue<bool>(inheritOverride, false);
+        this.NameplateUseColorIfDead = new ConfigValue<bool>(inheritOverride, false);
+        this.NameplateTitleType = new ConfigValue<NameplateTitleType>(inheritOverride, HaveWeMet.NameplateTitleType.NoChange);
+        this.AlertNameChange = new ConfigValue<bool>(inheritOverride, true);
+        this.AlertWorldTransfer = new ConfigValue<bool>(inheritOverride, true);
+        this.AlertProximity = new ConfigValue<bool>(inheritOverride, false);
+        this.AlertFormatIncludeCategory = new ConfigValue<bool>(inheritOverride, true);
+        this.AlertFormatIncludeCustomTitle = new ConfigValue<bool>(inheritOverride, true);
     }
 
     #endregion
@@ -79,27 +78,27 @@ public class PlayerConfig
 
     public PlayerConfig Clone()
     {
-        var clone = (PlayerConfig)MemberwiseClone();
-        clone.ListIcons = (ConfigValue<ListIconSlot>[])ListIcons.Clone();
+        var clone = (PlayerConfig)this.MemberwiseClone();
+        clone.ListIcons = (ConfigValue<ListIconSlot>[])this.ListIcons.Clone();
         return clone;
     }
 
     public bool HasOverrides() =>
-        PlayerListNameColor.InheritOverride == InheritOverride.Override
-        || ListIcons.Any(slot => slot.InheritOverride == InheritOverride.Override)
-        || NameplateCustomTitle.InheritOverride == InheritOverride.Override
-        || NameplateShowInOverworld.InheritOverride == InheritOverride.Override
-        || NameplateShowInContent.InheritOverride == InheritOverride.Override
-        || NameplateShowInHighEndContent.InheritOverride == InheritOverride.Override
-        || NameplateColor.InheritOverride == InheritOverride.Override
-        || NameplateUseColor.InheritOverride == InheritOverride.Override
-        || NameplateUseColorIfDead.InheritOverride == InheritOverride.Override
-        || NameplateTitleType.InheritOverride == InheritOverride.Override
-        || AlertNameChange.InheritOverride == InheritOverride.Override
-        || AlertWorldTransfer.InheritOverride == InheritOverride.Override
-        || AlertProximity.InheritOverride == InheritOverride.Override
-        || AlertFormatIncludeCategory.InheritOverride == InheritOverride.Override
-        || AlertFormatIncludeCustomTitle.InheritOverride == InheritOverride.Override;
+        this.PlayerListNameColor.InheritOverride == InheritOverride.Override
+        || this.ListIcons.Any(slot => slot.InheritOverride == InheritOverride.Override)
+        || this.NameplateCustomTitle.InheritOverride == InheritOverride.Override
+        || this.NameplateShowInOverworld.InheritOverride == InheritOverride.Override
+        || this.NameplateShowInContent.InheritOverride == InheritOverride.Override
+        || this.NameplateShowInHighEndContent.InheritOverride == InheritOverride.Override
+        || this.NameplateColor.InheritOverride == InheritOverride.Override
+        || this.NameplateUseColor.InheritOverride == InheritOverride.Override
+        || this.NameplateUseColorIfDead.InheritOverride == InheritOverride.Override
+        || this.NameplateTitleType.InheritOverride == InheritOverride.Override
+        || this.AlertNameChange.InheritOverride == InheritOverride.Override
+        || this.AlertWorldTransfer.InheritOverride == InheritOverride.Override
+        || this.AlertProximity.InheritOverride == InheritOverride.Override
+        || this.AlertFormatIncludeCategory.InheritOverride == InheritOverride.Override
+        || this.AlertFormatIncludeCustomTitle.InheritOverride == InheritOverride.Override;
 
     #endregion
 }

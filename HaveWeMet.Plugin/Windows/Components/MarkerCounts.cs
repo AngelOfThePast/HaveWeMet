@@ -5,7 +5,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public readonly record struct MarkerCount(uint MarkerId, int? Count, uint JobId = 0);
 

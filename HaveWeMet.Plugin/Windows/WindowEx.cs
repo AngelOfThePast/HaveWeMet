@@ -2,9 +2,8 @@
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 /// <inheritdoc />
 public abstract class WindowEx : Window
@@ -46,9 +45,9 @@ public abstract class WindowEx : Window
     // ReSharper disable once UnusedParameter.Local
     protected WindowEx(string name, IPluginConfig config, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, flags | ImGuiWindowFlags.NoBackground)
     {
-        Config = config;
-        DefaultFlags = flags | ImGuiWindowFlags.NoBackground;
-        RespectCloseHotkey = false;
+        this.Config = config;
+        this.DefaultFlags = flags | ImGuiWindowFlags.NoBackground;
+        this.RespectCloseHotkey = false;
     }
 
     #endregion
@@ -78,11 +77,11 @@ public abstract class WindowEx : Window
     /// </summary>
     public override void PreDraw()
     {
-        Style = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, WindowPadding)
-                      .Push(ImGuiStyleVar.FramePadding, FramePadding)
-                      .Push(ImGuiStyleVar.CellPadding, CellPadding)
-                      .Push(ImGuiStyleVar.ItemSpacing, ItemSpacing)
-                      .Push(ImGuiStyleVar.ItemInnerSpacing, ItemInnerSpacing)
+        this.Style = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, this.WindowPadding)
+                      .Push(ImGuiStyleVar.FramePadding, this.FramePadding)
+                      .Push(ImGuiStyleVar.CellPadding, this.CellPadding)
+                      .Push(ImGuiStyleVar.ItemSpacing, this.ItemSpacing)
+                      .Push(ImGuiStyleVar.ItemInnerSpacing, this.ItemInnerSpacing)
                       .Push(ImGuiStyleVar.IndentSpacing, IndentSpacing)
                       .Push(ImGuiStyleVar.ChildBorderSize, ChildBorderSize);
         PushGlassStyle();
@@ -95,7 +94,7 @@ public abstract class WindowEx : Window
     public override void PostDraw()
     {
         PopGlassStyle();
-        Style.Dispose();
+        this.Style.Dispose();
     }
 
     protected static void DrawGlassBackground() => Plugin.Glass.DrawWindowBackground();
@@ -127,18 +126,18 @@ public abstract class WindowEx : Window
 
     protected void SetWindowFlags()
     {
-        var flags = DefaultFlags;
-        if (Config.IsWindowSizeLocked)
+        var flags = this.DefaultFlags;
+        if (this.Config.IsWindowSizeLocked)
         {
             flags |= ImGuiWindowFlags.NoResize;
         }
 
-        if (Config.IsWindowPositionLocked)
+        if (this.Config.IsWindowPositionLocked)
         {
             flags |= ImGuiWindowFlags.NoMove;
         }
 
-        Flags = flags;
+        this.Flags = flags;
     }
 
     #endregion

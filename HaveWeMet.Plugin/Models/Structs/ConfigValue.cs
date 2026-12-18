@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Models.Structs;
+﻿namespace HaveWeMet;
 
 public struct ConfigValue<T>
 {
@@ -13,8 +13,8 @@ public struct ConfigValue<T>
 
     public ConfigValue(InheritOverride inheritOverride, T value)
     {
-        InheritOverride = inheritOverride;
-        Value = value;
+        this.InheritOverride = inheritOverride;
+        this.Value = value;
     }
 
     #endregion

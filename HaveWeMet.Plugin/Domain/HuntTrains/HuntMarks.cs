@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public enum HuntRank : byte
 {
@@ -16,7 +16,7 @@ public readonly record struct HuntMarkInfo(uint MarkId, HuntRank Rank)
 {
     #region Properties
 
-    public bool IsSRankFamily => Rank is HuntRank.S or HuntRank.SS or HuntRank.Minion;
+    public bool IsSRankFamily => this.Rank is HuntRank.S or HuntRank.SS or HuntRank.Minion;
 
     #endregion
 }

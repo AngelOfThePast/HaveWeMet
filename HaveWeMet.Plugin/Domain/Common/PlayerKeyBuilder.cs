@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Domain.Common;
+﻿namespace HaveWeMet;
 
 public static class PlayerKeyBuilder
 {

@@ -1,10 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Data;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct TrackingSettings(
     bool AddPlayers,
@@ -24,12 +21,12 @@ public readonly record struct TrackingSettings(
         }
 
         return new TrackingSettings(
-            layer.AddPlayers ?? AddPlayers,
-            layer.AddEncounters ?? AddEncounters,
-            layer.ShowClears ?? ShowClears,
-            layer.ShowDeaths ?? ShowDeaths,
-            layer.DefaultCategoryIds ?? DefaultGroupIds,
-            layer.DefaultCategoryIds == null ? DefaultGroupSource : layerSource);
+            layer.AddPlayers ?? this.AddPlayers,
+            layer.AddEncounters ?? this.AddEncounters,
+            layer.ShowClears ?? this.ShowClears,
+            layer.ShowDeaths ?? this.ShowDeaths,
+            layer.DefaultCategoryIds ?? this.DefaultGroupIds,
+            layer.DefaultCategoryIds == null ? this.DefaultGroupSource : layerSource);
     }
 
     #endregion
@@ -62,23 +59,23 @@ public readonly record struct ClearSettings(
         }
 
         return new ClearSettings(
-            layer.UseClearSettings ?? Use,
-            layer.ClearedCategoryIds ?? GroupIds,
-            layer.ClearedTagIds ?? TagIds,
-            layer.ClearedDutyColorId ?? DutyColorId,
-            layer.ClearedDutyIcon ?? DutyIcon,
-            layer.ClearedPlayerColorId ?? PlayerColorId,
-            MergeIcons(layer.ClearedPlayerIcons));
+            layer.UseClearSettings ?? this.Use,
+            layer.ClearedCategoryIds ?? this.GroupIds,
+            layer.ClearedTagIds ?? this.TagIds,
+            layer.ClearedDutyColorId ?? this.DutyColorId,
+            layer.ClearedDutyIcon ?? this.DutyIcon,
+            layer.ClearedPlayerColorId ?? this.PlayerColorId,
+            this.MergeIcons(layer.ClearedPlayerIcons));
     }
 
     private IReadOnlyList<TagIconChoice> MergeIcons(TagIconChoice?[]? ownIcons)
     {
         if (ownIcons == null)
         {
-            return PlayerIcons;
+            return this.PlayerIcons;
         }
 
-        return PlayerIcons.Select((icon, slot) => slot < ownIcons.Length ? ownIcons[slot] ?? icon : icon).ToArray();
+        return this.PlayerIcons.Select((icon, slot) => slot < ownIcons.Length ? ownIcons[slot] ?? icon : icon).ToArray();
     }
 
     #endregion

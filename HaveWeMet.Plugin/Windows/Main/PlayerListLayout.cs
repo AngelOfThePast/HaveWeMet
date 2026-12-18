@@ -1,7 +1,6 @@
 using Dalamud.Interface.Utility;
-using HaveWeMet.Domain;
 
-namespace HaveWeMet.Windows.Main;
+namespace HaveWeMet;
 
 public static class PlayerListLayout
 {

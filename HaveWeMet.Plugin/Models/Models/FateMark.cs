@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public sealed record FateMark(uint FateId, uint TerritoryId, uint WorldId, float X, float Z, long Started, long Ended, bool IsBeaten, IReadOnlyList<uint> PlayerIds);
 

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class PvpSettingsLayer
 {
@@ -18,7 +18,7 @@ public class PvpSettingsLayer
 
     public List<int>? DefaultGroupIds { get; set; }
 
-    public bool IsEmpty => Tracking == null && ShowKda == null && ShowMatchResult == null && ShowMatchStatistics == null && ShowMedals == null && DefaultGroupIds == null;
+    public bool IsEmpty => this.Tracking == null && this.ShowKda == null && this.ShowMatchResult == null && this.ShowMatchStatistics == null && this.ShowMedals == null && this.DefaultGroupIds == null;
 
     #endregion
 }

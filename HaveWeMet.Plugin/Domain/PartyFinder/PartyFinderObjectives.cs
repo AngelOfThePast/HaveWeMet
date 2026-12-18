@@ -1,6 +1,6 @@
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class PartyFinderObjectives
 {

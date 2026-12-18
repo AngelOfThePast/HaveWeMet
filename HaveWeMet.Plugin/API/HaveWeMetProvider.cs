@@ -4,7 +4,7 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Ipc;
 
 // ReSharper disable InconsistentNaming
-namespace HaveWeMet.API;
+namespace HaveWeMet;
 
 /// <summary>
 /// IPC for HaveWeMet plugin.
@@ -62,12 +62,12 @@ public class HaveWeMetProvider
     public HaveWeMetProvider(IDalamudPluginInterface pluginInterface, IHaveWeMetAPI api)
     {
         Plugin.PluginLog.Verbose("Entering HaveWeMetProvider");
-        API = api;
+        this.API = api;
 
         try
         {
-            ProviderAPIVersion = pluginInterface.GetIpcProvider<int>(LabelProviderApiVersion);
-            ProviderAPIVersion.RegisterFunc(() => api.APIVersion);
+            this.ProviderAPIVersion = pluginInterface.GetIpcProvider<int>(LabelProviderApiVersion);
+            this.ProviderAPIVersion.RegisterFunc(() => api.APIVersion);
         }
         catch (Exception ex)
         {
@@ -76,8 +76,8 @@ public class HaveWeMetProvider
 
         try
         {
-            ProviderGetPlayerCurrentNameWorld = pluginInterface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerCurrentNameWorld);
-            ProviderGetPlayerCurrentNameWorld.RegisterFunc(api.GetPlayerCurrentNameWorld);
+            this.ProviderGetPlayerCurrentNameWorld = pluginInterface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerCurrentNameWorld);
+            this.ProviderGetPlayerCurrentNameWorld.RegisterFunc(api.GetPlayerCurrentNameWorld);
         }
         catch (Exception e)
         {
@@ -86,8 +86,8 @@ public class HaveWeMetProvider
 
         try
         {
-            ProviderGetPlayerNotes = pluginInterface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerNotes);
-            ProviderGetPlayerNotes.RegisterFunc(api.GetPlayerNotes);
+            this.ProviderGetPlayerNotes = pluginInterface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerNotes);
+            this.ProviderGetPlayerNotes.RegisterFunc(api.GetPlayerNotes);
         }
         catch (Exception e)
         {
@@ -96,8 +96,8 @@ public class HaveWeMetProvider
 
         try
         {
-            ProviderGetAllPlayerNameWorldHistories = pluginInterface.GetIpcProvider<((string, uint), (string, uint)[])[]>(LabelProviderGetAllPlayerNameWorldHistories);
-            ProviderGetAllPlayerNameWorldHistories.RegisterFunc(api.GetAllPlayerNameWorldHistories);
+            this.ProviderGetAllPlayerNameWorldHistories = pluginInterface.GetIpcProvider<((string, uint), (string, uint)[])[]>(LabelProviderGetAllPlayerNameWorldHistories);
+            this.ProviderGetAllPlayerNameWorldHistories.RegisterFunc(api.GetAllPlayerNameWorldHistories);
         }
         catch (Exception e)
         {
@@ -115,10 +115,10 @@ public class HaveWeMetProvider
     public void Dispose()
     {
         Plugin.PluginLog.Verbose("Entering HaveWeMetProvider.Dispose");
-        ProviderAPIVersion?.UnregisterFunc();
-        ProviderGetPlayerCurrentNameWorld?.UnregisterFunc();
-        ProviderGetPlayerNotes?.UnregisterFunc();
-        ProviderGetAllPlayerNameWorldHistories?.UnregisterFunc();
+        this.ProviderAPIVersion?.UnregisterFunc();
+        this.ProviderGetPlayerCurrentNameWorld?.UnregisterFunc();
+        this.ProviderGetPlayerNotes?.UnregisterFunc();
+        this.ProviderGetAllPlayerNameWorldHistories?.UnregisterFunc();
     }
 
     #endregion

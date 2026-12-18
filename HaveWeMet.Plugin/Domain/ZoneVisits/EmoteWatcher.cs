@@ -4,9 +4,8 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record SeenEmote(PlayerData Player, uint EmoteId, bool IsFromYou, bool IsMessageHidden, long At, Vector2 Position, uint MapId, bool IsUntargeted = false, int? TargetPlayerId = null);
 

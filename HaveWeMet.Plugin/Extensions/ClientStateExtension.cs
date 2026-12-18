@@ -1,7 +1,6 @@
 ﻿using Dalamud.Plugin.Services;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// Dalamud ClientStateHandler extensions.

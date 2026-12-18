@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerEncounterRepository : BaseRepository
 {
@@ -25,7 +24,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT DISTINCT player_id FROM player_encounters";
-            return Connection.Query<int>(sql).ToList();
+            return this.Connection.Query<int>(sql).ToList();
         }
         catch (Exception ex)
         {
@@ -51,7 +50,7 @@ public class PlayerEncounterRepository : BaseRepository
 
         try
         {
-            return Connection.Query<EncounterTallyRow>(sql).ToList();
+            return this.Connection.Query<EncounterTallyRow>(sql).ToList();
         }
         catch (Exception ex)
         {
@@ -66,8 +65,8 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_encounters WHERE player_id = @player_id ORDER BY created DESC";
-            var playerEncounterDTOs = Connection.Query<PlayerEncounterDTO>(sql, new { player_id = playerId }).ToList();
-            return playerEncounterDTOs.Select(dto => Mapper.Map<PlayerEncounter>(dto)).ToList();
+            var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { player_id = playerId }).ToList();
+            return playerEncounterDTOs.Select(dto => this.Mapper.Map<PlayerEncounter>(dto)).ToList();
         }
         catch (Exception ex)
         {
@@ -82,8 +81,8 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_encounters WHERE encounter_id = @encounter_id ORDER BY created DESC";
-            var playerEncounterDTOs = Connection.Query<PlayerEncounterDTO>(sql, new { encounter_id = encounterId }).ToList();
-            return playerEncounterDTOs.Select(dto => Mapper.Map<PlayerEncounter>(dto)).ToList();
+            var playerEncounterDTOs = this.Connection.Query<PlayerEncounterDTO>(sql, new { encounter_id = encounterId }).ToList();
+            return playerEncounterDTOs.Select(dto => this.Mapper.Map<PlayerEncounter>(dto)).ToList();
         }
         catch (Exception ex)
         {
@@ -98,7 +97,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "DELETE FROM player_encounters WHERE player_id = @player_id";
-            Connection.Execute(sql, new { player_id = playerId });
+            this.Connection.Execute(sql, new { player_id = playerId });
             return true;
         }
         catch (Exception ex)
@@ -108,9 +107,9 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public Dictionary<int, int> GetHuntPlayerCounts() => GetOverworldEventPlayerCounts("hunt_train");
+    public Dictionary<int, int> GetHuntPlayerCounts() => this.GetOverworldEventPlayerCounts("hunt_train");
 
-    public Dictionary<int, int> GetFatePlayerCounts() => GetOverworldEventPlayerCounts("fate_farm");
+    public Dictionary<int, int> GetFatePlayerCounts() => this.GetOverworldEventPlayerCounts("fate_farm");
 
     private Dictionary<int, int> GetOverworldEventPlayerCounts(string eventColumn)
     {
@@ -121,7 +120,7 @@ public class PlayerEncounterRepository : BaseRepository
                                  JOIN encounters e ON e.id = pe.encounter_id
                                  WHERE e.{eventColumn} != 0
                                  GROUP BY pe.player_id";
-            return Connection.Query<PlayerTerritoryRow>(sql).ToDictionary(row => row.player_id, row => (int)row.encounter_count);
+            return this.Connection.Query<PlayerTerritoryRow>(sql).ToDictionary(row => row.player_id, row => (int)row.encounter_count);
         }
         catch (Exception ex)
         {
@@ -140,7 +139,7 @@ public class PlayerEncounterRepository : BaseRepository
                                  JOIN encounters e ON e.id = pe.encounter_id
                                  WHERE e.interaction = 0
                                  GROUP BY pe.player_id, e.territory_type_id";
-            return Connection.Query<PlayerTerritoryRow>(sql).ToList();
+            return this.Connection.Query<PlayerTerritoryRow>(sql).ToList();
         }
         catch (Exception ex)
         {
@@ -161,10 +160,10 @@ public class PlayerEncounterRepository : BaseRepository
                     FROM player_encounters
                     JOIN encounter_events ON encounter_events.encounter_id = player_encounters.encounter_id
                     WHERE player_encounters.id = @id)";
-            Connection.Execute(eventPlayersSql, new { id });
+            this.Connection.Execute(eventPlayersSql, new { id });
 
             const string sql = "DELETE FROM player_encounters WHERE id = @id";
-            Connection.Execute(sql, new { id });
+            this.Connection.Execute(sql, new { id });
             return true;
         }
         catch (Exception ex)
@@ -178,7 +177,7 @@ public class PlayerEncounterRepository : BaseRepository
     {
         try
         {
-            Connection.Execute("UPDATE player_encounters SET encounter_id = @encounter_id WHERE id = @id", new { id, encounter_id = encounterId });
+            this.Connection.Execute("UPDATE player_encounters SET encounter_id = @encounter_id WHERE id = @id", new { id, encounter_id = encounterId });
             return true;
         }
         catch (Exception ex)
@@ -204,7 +203,7 @@ public class PlayerEncounterRepository : BaseRepository
             DELETE FROM player_encounters WHERE id = @from_id;";
         try
         {
-            Connection.Execute(sql, new { from_id = fromId, into_id = intoId });
+            this.Connection.Execute(sql, new { from_id = fromId, into_id = intoId });
             return true;
         }
         catch (Exception ex)
@@ -219,7 +218,7 @@ public class PlayerEncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerEncounter(): {playerEncounter.Id}");
         try
         {
-            var playerEncounterDTO = Mapper.Map<PlayerEncounterDTO>(playerEncounter);
+            var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(playerEncounter);
             SetUpdateTimestamp(playerEncounterDTO);
             const string sql = @"
             UPDATE player_encounters
@@ -231,7 +230,7 @@ public class PlayerEncounterRepository : BaseRepository
                 updated = @updated,
                 ended = @ended
             WHERE id = @id";
-            Connection.Execute(sql, playerEncounterDTO);
+            this.Connection.Execute(sql, playerEncounterDTO);
             return true;
         }
         catch (Exception ex)
@@ -246,7 +245,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "UPDATE player_encounters SET deaths = COALESCE(deaths, 0) + 1 WHERE id = @id";
-            Connection.Execute(sql, new { id });
+            this.Connection.Execute(sql, new { id });
             return true;
         }
         catch (Exception ex)
@@ -260,7 +259,7 @@ public class PlayerEncounterRepository : BaseRepository
     {
         try
         {
-            Connection.Execute("UPDATE player_encounters SET in_party = 1 WHERE id = @id", new { id });
+            this.Connection.Execute("UPDATE player_encounters SET in_party = 1 WHERE id = @id", new { id });
             return true;
         }
         catch (Exception ex)
@@ -276,7 +275,7 @@ public class PlayerEncounterRepository : BaseRepository
         {
             const string sql = @"UPDATE player_encounters SET deaths = @deaths, misc_int_1 = @misc_int_1, misc_int_2 = @misc_int_2, misc_int_3 = @misc_int_3,
                 misc_int_4 = @misc_int_4, misc_int_5 = @misc_int_5, misc_int_6 = @misc_int_6, misc_int_7 = @misc_int_7, misc_int_8 = @misc_int_8, misc_int_9 = @misc_int_9, misc_int_10 = @misc_int_10 WHERE id = @id";
-            Connection.Execute(sql, new { id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6), misc_int_8 = MiscAt(misc, 7), misc_int_9 = MiscAt(misc, 8), misc_int_10 = MiscAt(misc, 9) });
+            this.Connection.Execute(sql, new { id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6), misc_int_8 = MiscAt(misc, 7), misc_int_9 = MiscAt(misc, 8), misc_int_10 = MiscAt(misc, 9) });
             return true;
         }
         catch (Exception ex)
@@ -290,7 +289,7 @@ public class PlayerEncounterRepository : BaseRepository
     {
         try
         {
-            Connection.Execute("UPDATE player_encounters SET misc_int_3 = @score WHERE id = @id", new { id, score });
+            this.Connection.Execute("UPDATE player_encounters SET misc_int_3 = @score WHERE id = @id", new { id, score });
             return true;
         }
         catch (Exception ex)
@@ -305,7 +304,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "UPDATE player_encounters SET misc_int_9 = @tier, misc_int_10 = @rank WHERE id = @id";
-            Connection.Execute(sql, new { id, tier, rank });
+            this.Connection.Execute(sql, new { id, tier, rank });
             return true;
         }
         catch (Exception ex)
@@ -329,7 +328,7 @@ public class PlayerEncounterRepository : BaseRepository
             const string sql = @"SELECT player_encounters.player_id AS PlayerId, player_encounters.marker_ids AS MarkerIds
                                  FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
                                  WHERE player_encounters.player_id IN @player_ids AND encounters.territory_type_id = @territory_id AND encounters.created < @before AND player_encounters.marker_ids <> ''";
-            return Connection.Query<MarkerRow>(sql, new { player_ids = playerIds, territory_id = territoryId, before })
+            return this.Connection.Query<MarkerRow>(sql, new { player_ids = playerIds, territory_id = territoryId, before })
                 .Select(row => (row.PlayerId, IdListFormat.Parse(row.MarkerIds)))
                 .ToList();
         }
@@ -350,7 +349,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT DISTINCT encounter_id AS EncounterId, player_id AS PlayerId FROM player_encounters WHERE encounter_id IN @encounterIds";
-            return Connection.Query<RunPlayerRow>(sql, new { encounterIds })
+            return this.Connection.Query<RunPlayerRow>(sql, new { encounterIds })
                 .Select(row => (row.EncounterId, row.PlayerId))
                 .ToList();
         }
@@ -366,7 +365,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT player_id AS PlayerId, marker_ids AS MarkerIds FROM player_encounters WHERE marker_ids <> ''";
-            return Connection.Query<MarkerRow>(sql)
+            return this.Connection.Query<MarkerRow>(sql)
                 .Select(row => (row.PlayerId, IdListFormat.Parse(row.MarkerIds)))
                 .ToList();
         }
@@ -384,7 +383,7 @@ public class PlayerEncounterRepository : BaseRepository
             const string sql = @"SELECT DISTINCT player_encounters.player_id
                                  FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
                                  WHERE encounters.rating = @rating";
-            return Connection.Query<int>(sql, new { rating = (int)rating }).ToList();
+            return this.Connection.Query<int>(sql, new { rating = (int)rating }).ToList();
         }
         catch (Exception ex)
         {
@@ -405,7 +404,7 @@ public class PlayerEncounterRepository : BaseRepository
             const string sql = @"SELECT player_encounters.id AS Id, player_encounters.player_id AS PlayerId, encounters.territory_type_id AS TerritoryId, encounters.hunt_train AS HuntTrain, encounters.fate_farm AS FateFarm, player_encounters.marker_ids AS MarkerIds
                                  FROM player_encounters JOIN encounters ON encounters.id = player_encounters.encounter_id
                                  WHERE player_encounters.player_id IN @player_ids";
-            return Connection.Query<RunRow>(sql, new { player_ids = playerIds })
+            return this.Connection.Query<RunRow>(sql, new { player_ids = playerIds })
                 .Select(row => (row.Id, row.PlayerId, (uint)row.TerritoryId, row.HuntTrain != 0, row.FateFarm != 0, IdListFormat.Parse(row.MarkerIds)))
                 .ToList();
         }
@@ -418,11 +417,11 @@ public class PlayerEncounterRepository : BaseRepository
 
     public void SetMarkers(IReadOnlyDictionary<int, List<uint>> markerIdsById)
     {
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
-            Connection.Execute(sql, markerIdsById.Select(entry => new { id = entry.Key, marker_ids = IdListFormat.Join(entry.Value) }), transaction);
+            this.Connection.Execute(sql, markerIdsById.Select(entry => new { id = entry.Key, marker_ids = IdListFormat.Join(entry.Value) }), transaction);
             transaction.Commit();
         }
         catch (Exception ex)
@@ -437,7 +436,7 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
-            Connection.Execute(sql, new { id, marker_ids = IdListFormat.Join(markerIds) });
+            this.Connection.Execute(sql, new { id, marker_ids = IdListFormat.Join(markerIds) });
             return true;
         }
         catch (Exception ex)
@@ -451,7 +450,7 @@ public class PlayerEncounterRepository : BaseRepository
     {
         try
         {
-            Connection.Execute($"UPDATE player_encounters SET {JobPairFormat.Append("job_pairs")} WHERE id = @id AND {JobPairFormat.IsNew("job_pairs")}", new { id, pair = JobPairFormat.Format(pair) });
+            this.Connection.Execute($"UPDATE player_encounters SET {JobPairFormat.Append("job_pairs")} WHERE id = @id AND {JobPairFormat.IsNew("job_pairs")}", new { id, pair = JobPairFormat.Format(pair) });
             return true;
         }
         catch (Exception ex)
@@ -465,7 +464,7 @@ public class PlayerEncounterRepository : BaseRepository
     {
         try
         {
-            Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id, job = (int)jobId });
+            this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id, job = (int)jobId });
             return true;
         }
         catch (Exception ex)
@@ -478,7 +477,7 @@ public class PlayerEncounterRepository : BaseRepository
     public int CreatePlayerEncounter(PlayerEncounter playerEncounter)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounter(): {playerEncounter.Id}");
-        var playerEncounterDTO = Mapper.Map<PlayerEncounterDTO>(playerEncounter);
+        var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(playerEncounter);
         SetCreateTimestamp(playerEncounterDTO);
         const string sql = @"
         INSERT INTO player_encounters
@@ -486,7 +485,7 @@ public class PlayerEncounterRepository : BaseRepository
         VALUES
         (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids, @x, @z, @map_id) RETURNING id";
 
-        var newId = Connection.ExecuteScalar<int>(sql, playerEncounterDTO);
+        var newId = this.Connection.ExecuteScalar<int>(sql, playerEncounterDTO);
         return newId;
     }
 
@@ -496,10 +495,10 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_encounters WHERE player_id = @player_id AND encounter_id = @encounter_id LIMIT 1";
-            var playerEncounterDTO = Connection.QueryFirstOrDefault<PlayerEncounterDTO>(
+            var playerEncounterDTO = this.Connection.QueryFirstOrDefault<PlayerEncounterDTO>(
                 sql,
                 new { player_id = playerId, encounter_id = encounterId });
-            return playerEncounterDTO == null ? null : Mapper.Map<PlayerEncounter>(playerEncounterDTO);
+            return playerEncounterDTO == null ? null : this.Mapper.Map<PlayerEncounter>(playerEncounterDTO);
         }
         catch (Exception ex)
         {
@@ -513,11 +512,11 @@ public class PlayerEncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerId(): {originalPlayerId}, {newPlayerId}");
         try
         {
-            Connection.Execute("UPDATE interactions SET player_id = @newPlayerId WHERE player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
-            Connection.Execute("UPDATE interactions SET target_player_id = @newPlayerId WHERE target_player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
+            this.Connection.Execute("UPDATE interactions SET player_id = @newPlayerId WHERE player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
+            this.Connection.Execute("UPDATE interactions SET target_player_id = @newPlayerId WHERE target_player_id = @originalPlayerId", new { newPlayerId, originalPlayerId });
             const string updateSql = "UPDATE player_encounters SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
 
-            var numberOfUpdatedRecords = Connection.Execute(updateSql, new { newPlayerId, originalPlayerId });
+            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId, originalPlayerId });
             return numberOfUpdatedRecords;
         }
         catch (Exception ex)
@@ -530,7 +529,7 @@ public class PlayerEncounterRepository : BaseRepository
     public bool CreatePlayerEncounters(List<PlayerEncounter> playerEncounters)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounters(): {playerEncounters}");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = @"
@@ -539,9 +538,9 @@ public class PlayerEncounterRepository : BaseRepository
             VALUES
             (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids)";
 
-            var playerEncounterDTOs = playerEncounters.Select(Mapper.Map<PlayerEncounterDTO>).ToList();
+            var playerEncounterDTOs = playerEncounters.Select(this.Mapper.Map<PlayerEncounterDTO>).ToList();
 
-            Connection.Execute(sql, playerEncounterDTOs, transaction);
+            this.Connection.Execute(sql, playerEncounterDTOs, transaction);
             transaction.Commit();
             return true;
         }

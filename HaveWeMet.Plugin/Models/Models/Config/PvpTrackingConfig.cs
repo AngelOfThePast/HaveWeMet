@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class PvpTrackingConfig
 {

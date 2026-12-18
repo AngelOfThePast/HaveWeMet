@@ -2,12 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Helpers;
-using static HaveWeMet.Windows.Components.RowTable;
+using static HaveWeMet.RowTable;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public static class InteractionList
 {

@@ -61,7 +61,7 @@ public class ThisRule : Rule
 {
     #region Constructors
 
-    public ThisRule() : base("this", false)
+    public ThisRule() : base("this", true)
     {
     }
 
@@ -128,6 +128,11 @@ public class ThisRule : Rule
                         .OfType<SimpleNameSyntax>()
                         .Where(n => NeedsThis(n, file.Model))
                         .Select(n => n.Span);
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        return Task.FromResult(file.Text.WithChanges(this.Find(file).Select(s => new TextChange(new TextSpan(s.Start, 0), "this."))));
     }
 
     #endregion

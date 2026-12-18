@@ -1,6 +1,6 @@
 ﻿using Dalamud.Game.Gui.ContextMenu;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 /// <summary>
 /// Provides extension methods for <see cref="IMenuOpenedArgs"/>.

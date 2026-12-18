@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class RaidStatusProbe
 {

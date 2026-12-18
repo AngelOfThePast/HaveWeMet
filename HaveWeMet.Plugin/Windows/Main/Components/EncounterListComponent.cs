@@ -7,16 +7,8 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Extensions;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Helpers;
-using HaveWeMet.Windows.Main.Presenters;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class EncounterListComponent : ViewComponent
 {
@@ -43,13 +35,13 @@ public class EncounterListComponent : ViewComponent
 
     #region Properties
 
-    private bool IsRaidOpen => Presenter.SelectedEventId != 0 && AllItems.Any(item => item.IsRaid && item.Event!.Id == Presenter.SelectedEventId);
+    private bool IsRaidOpen => this.Presenter.SelectedEventId != 0 && this.AllItems.Any(item => item.IsRaid && item.Event!.Id == this.Presenter.SelectedEventId);
 
-    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
+    private bool ShowsTimeLine => this.Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
 
-    private float DateLineHeight => ShowsTimeLine ?ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
+    private float DateLineHeight => this.ShowsTimeLine ?ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
 
-    private float ItemHeight => DateLineHeight + DefaultTagLabel.RowHeight;
+    private float ItemHeight => this.DateLineHeight + DefaultTagLabel.RowHeight;
 
     #endregion
 
@@ -57,47 +49,47 @@ public class EncounterListComponent : ViewComponent
 
     public EncounterListComponent(IMainPresenter presenter)
     {
-        Presenter = presenter;
+        this.Presenter = presenter;
     }
 
     #endregion
 
     #region Methods
 
-    public void Invalidate() => LoadedAt = 0;
+    public void Invalidate() => this.LoadedAt = 0;
 
     public override void Draw()
     {
-        DeletePrompt.Draw();
-        ReloadWhenStale();
-        RefreshVisibleItems();
-        ShowSelectedEncounter();
-        DrawFilterCombo();
-        DrawDutyTypeCombo();
-        DrawSearchBox();
-        RefreshVisibleItems();
-        Pager.DrawList(VisibleItems.Count, Config.EncounterListPageSize, DrawRows, Config.EncounterSortOrder == EncounterSortOrder.Alphabetical ? LettersOnPage : null);
+        this.DeletePrompt.Draw();
+        this.ReloadWhenStale();
+        this.RefreshVisibleItems();
+        this.ShowSelectedEncounter();
+        this.DrawFilterCombo();
+        this.DrawDutyTypeCombo();
+        this.DrawSearchBox();
+        this.RefreshVisibleItems();
+        this.Pager.DrawList(this.VisibleItems.Count, this.Config.EncounterListPageSize, this.DrawRows, this.Config.EncounterSortOrder == EncounterSortOrder.Alphabetical ? this.LettersOnPage : null);
     }
 
     private void ReloadWhenStale()
     {
-        var isFresh = LoadedAt != 0 && Environment.TickCount64 - LoadedAt < ReloadIntervalMs;
+        var isFresh = this.LoadedAt != 0 && Environment.TickCount64 - this.LoadedAt < ReloadIntervalMs;
         if (!isFresh)
         {
-            Reload();
+            this.Reload();
         }
     }
 
     private void Reload()
     {
-        LoadedAt = Environment.TickCount64;
-        AllItems = WithFarms(WithEvents(PlayerEncounterService.GetEncounterListRows()
+        this.LoadedAt = Environment.TickCount64;
+        this.AllItems = WithFarms(WithEvents(PlayerEncounterService.GetEncounterListRows()
             .Select(ToItem)
             .OfType<EncounterListItem>()
             .Where(item => !IsOverworldItem(item))
             .ToList()));
-        AppliedQuery = null;
-        ResetUnknownFilter();
+        this.AppliedQuery = null;
+        this.ResetUnknownFilter();
     }
 
     private static EncounterListItem? ToItem(EncounterListRow row)
@@ -225,65 +217,65 @@ public class EncounterListComponent : ViewComponent
 
     private void ResetUnknownFilter()
     {
-        if (Enum.IsDefined(Config.EncounterFilter))
+        if (Enum.IsDefined(this.Config.EncounterFilter))
         {
             return;
         }
 
-        Config.EncounterFilter = EncounterFilter.AllEncounters;
-        ServiceContext.ConfigService.SaveConfig(Config);
+        this.Config.EncounterFilter = EncounterFilter.AllEncounters;
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private void RefreshVisibleItems()
     {
-        var query = CurrentQuery();
-        if (query == AppliedQuery)
+        var query = this.CurrentQuery();
+        if (query == this.AppliedQuery)
         {
             return;
         }
 
-        AppliedQuery = query;
-        FilterCategories = DutyCategories.OtherLast(ListedItems().Where(item => item.HasPlayers).Select(item => item.Category).Distinct(), category => category).ToList();
-        var category = SelectedCategory();
-        var matches = CandidateItems(query.Filter).Where(item => MatchesFilter(item, query.Filter, category) && MatchesSearch(item, query.Search, query.SearchType));
-        VisibleItems = Sort(matches, query.SortOrder).ToList();
-        GoToFirstPageWhenChanged(query);
+        this.AppliedQuery = query;
+        this.FilterCategories = DutyCategories.OtherLast(this.ListedItems().Where(item => item.HasPlayers).Select(item => item.Category).Distinct(), category => category).ToList();
+        var category = this.SelectedCategory();
+        var matches = this.CandidateItems(query.Filter).Where(item => MatchesFilter(item, query.Filter, category) && MatchesSearch(item, query.Search, query.SearchType));
+        this.VisibleItems = Sort(matches, query.SortOrder).ToList();
+        this.GoToFirstPageWhenChanged(query);
     }
 
     private void GoToFirstPageWhenChanged(ListQuery query)
     {
         var pagedQuery = query with { RatingsVersion = 0 };
-        if (pagedQuery == PagedQuery)
+        if (pagedQuery == this.PagedQuery)
         {
             return;
         }
 
-        PagedQuery = pagedQuery;
-        Pager.GoToFirstPage();
+        this.PagedQuery = pagedQuery;
+        this.Pager.GoToFirstPage();
     }
 
     private IEnumerable<EncounterListItem> CandidateItems(EncounterFilter filter)
     {
         if (filter == EncounterFilter.ByDutyType)
         {
-            return ListedItems();
+            return this.ListedItems();
         }
 
-        var excluded = Config.ExcludedDutyCategories.ToHashSet();
-        return ListedItems().Where(item => !excluded.Contains(item.Category));
+        var excluded = this.Config.ExcludedDutyCategories.ToHashSet();
+        return this.ListedItems().Where(item => !excluded.Contains(item.Category));
     }
 
     private IEnumerable<EncounterListItem> ListedItems() =>
-        AllItems.Where(item => !item.IsHuntTrain && (!item.IsFateFarm || Config.ShowFatesInEncounters));
+        this.AllItems.Where(item => !item.IsHuntTrain && (!item.IsFateFarm || this.Config.ShowFatesInEncounters));
 
     private ListQuery CurrentQuery() => new(
-        ActiveFilter(),
-        Config.EncounterDutyCategoryFilter,
-        ActiveSearch(),
-        Config.EncounterSearchType,
-        Config.EncounterSortOrder,
-        string.Join(',', Config.ExcludedDutyCategories),
-        Config.ShowFatesInEncounters,
+        this.ActiveFilter(),
+        this.Config.EncounterDutyCategoryFilter,
+        this.ActiveSearch(),
+        this.Config.EncounterSearchType,
+        this.Config.EncounterSortOrder,
+        string.Join(',', this.Config.ExcludedDutyCategories),
+        this.Config.ShowFatesInEncounters,
         EncounterRatings.Version);
 
     private static IEnumerable<EncounterListItem> Sort(IEnumerable<EncounterListItem> items, EncounterSortOrder sortOrder) => sortOrder switch
@@ -296,10 +288,10 @@ public class EncounterListComponent : ViewComponent
     };
 
     private EncounterFilter ActiveFilter() =>
-        Config.ShowEncounterFilter ? Config.EncounterFilter : EncounterFilter.AllEncounters;
+        this.Config.ShowEncounterFilter ? this.Config.EncounterFilter : EncounterFilter.AllEncounters;
 
     private string ActiveSearch() =>
-        Config.ShowEncounterSearchBox ? SearchText.Trim() : string.Empty;
+        this.Config.ShowEncounterSearchBox ? this.SearchText.Trim() : string.Empty;
 
     private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category) =>
         item.HasPlayers == (filter != EncounterFilter.SoloEncounters) && MatchesChosenFilter(item, filter, category);
@@ -312,94 +304,94 @@ public class EncounterListComponent : ViewComponent
     };
 
     private DutyCategory SelectedCategory() =>
-        FilterCategories.Contains(Config.EncounterDutyCategoryFilter) ? Config.EncounterDutyCategoryFilter : FilterCategories.FirstOrDefault();
+        this.FilterCategories.Contains(this.Config.EncounterDutyCategoryFilter) ? this.Config.EncounterDutyCategoryFilter : this.FilterCategories.FirstOrDefault();
 
     private static bool MatchesSearch(EncounterListItem item, string search, SearchType searchType) =>
         search.Length == 0 || PlayerSearchService.Match(item.DisplayName, search, searchType);
 
     private void ShowSelectedEncounter()
     {
-        var selectedId = Presenter.SelectedEncounterId;
-        if (selectedId == LastShownEncounterId)
+        var selectedId = this.Presenter.SelectedEncounterId;
+        if (selectedId == this.LastShownEncounterId)
         {
             return;
         }
 
-        LastShownEncounterId = selectedId;
+        this.LastShownEncounterId = selectedId;
         if (selectedId == 0)
         {
             return;
         }
 
-        Reload();
-        RefreshVisibleItems();
-        ListEncounter(selectedId);
-        GoToSelectedPage();
+        this.Reload();
+        this.RefreshVisibleItems();
+        this.ListEncounter(selectedId);
+        this.GoToSelectedPage();
     }
 
     private void GoToSelectedPage()
     {
-        if (VisibleItems.Where((item, index) => IsSelected(item) && Pager.IsOnPage(index, Config.EncounterListPageSize)).Any())
+        if (this.VisibleItems.Where((item, index) => this.IsSelected(item) && this.Pager.IsOnPage(index, this.Config.EncounterListPageSize)).Any())
         {
             return;
         }
 
-        var selectedIndex = VisibleItems.FindIndex(IsSelected);
+        var selectedIndex = this.VisibleItems.FindIndex(this.IsSelected);
         if (selectedIndex >= 0)
         {
-            Pager.GoToItem(selectedIndex, Config.EncounterListPageSize);
+            this.Pager.GoToItem(selectedIndex, this.Config.EncounterListPageSize);
         }
     }
 
     private void ListEncounter(int selectedId)
     {
-        if (IsVisible(selectedId) || !IsKnown(selectedId))
+        if (this.IsVisible(selectedId) || !this.IsKnown(selectedId))
         {
             return;
         }
 
-        SearchText = string.Empty;
-        RefreshVisibleItems();
-        if (IsVisible(selectedId))
+        this.SearchText = string.Empty;
+        this.RefreshVisibleItems();
+        if (this.IsVisible(selectedId))
         {
             return;
         }
 
-        Config.EncounterFilter = IsSolo(selectedId) ? EncounterFilter.SoloEncounters : EncounterFilter.AllEncounters;
-        ServiceContext.ConfigService.SaveConfig(Config);
-        RefreshVisibleItems();
+        this.Config.EncounterFilter = this.IsSolo(selectedId) ? EncounterFilter.SoloEncounters : EncounterFilter.AllEncounters;
+        ServiceContext.ConfigService.SaveConfig(this.Config);
+        this.RefreshVisibleItems();
     }
 
-    private bool IsSolo(int encounterId) => AllItems.Any(item => item.Holds(encounterId) && !item.HasPlayers);
+    private bool IsSolo(int encounterId) => this.AllItems.Any(item => item.Holds(encounterId) && !item.HasPlayers);
 
-    private bool IsVisible(int encounterId) => VisibleItems.Any(item => item.Holds(encounterId));
+    private bool IsVisible(int encounterId) => this.VisibleItems.Any(item => item.Holds(encounterId));
 
-    private bool IsKnown(int encounterId) => AllItems.Any(item => item.Holds(encounterId));
+    private bool IsKnown(int encounterId) => this.AllItems.Any(item => item.Holds(encounterId));
 
     private void DrawFilterCombo()
     {
-        if (!Config.ShowEncounterFilter)
+        if (!this.Config.ShowEncounterFilter)
         {
             return;
         }
 
-        var filter = Config.EncounterFilter;
-        if (!DrawFilterChoices(ref filter))
+        var filter = this.Config.EncounterFilter;
+        if (!this.DrawFilterChoices(ref filter))
         {
             return;
         }
 
-        Config.EncounterFilter = filter;
-        ServiceContext.ConfigService.SaveConfig(Config);
+        this.Config.EncounterFilter = filter;
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private bool DrawFilterChoices(ref EncounterFilter filter)
     {
         var labels = FilterOrder.Select(choice => Utils.GetLoc(choice.ToString())).ToArray();
         var selected = Math.Max(Array.IndexOf(FilterOrder, filter), 0);
-        if (Config.ShowEncounterCountInFilter)
+        if (this.Config.ShowEncounterCountInFilter)
         {
-            labels[selected] = $"{labels[selected]} ({VisibleItems.Count.ToString("N0", CultureInfo.CurrentCulture)})";
+            labels[selected] = $"{labels[selected]} ({this.VisibleItems.Count.ToString("N0", CultureInfo.CurrentCulture)})";
         }
 
         if (!Helper.Combo("###EncounterList_Filter", ref selected, labels, -1, false))
@@ -413,39 +405,39 @@ public class EncounterListComponent : ViewComponent
 
     private void DrawSearchBox()
     {
-        if (!Config.ShowEncounterSearchBox)
+        if (!this.Config.ShowEncounterSearchBox)
         {
             return;
         }
 
         ImGui.SetNextItemWidth(-1);
-        Helper.GlassSearch("###EncounterList_Search", PanelLabels.SearchEncounters, ref SearchText, MaxSearchLength);
+        Helper.GlassSearch("###EncounterList_Search", PanelLabels.SearchEncounters, ref this.SearchText, MaxSearchLength);
     }
 
     private void DrawDutyTypeCombo()
     {
-        if (ActiveFilter() != EncounterFilter.ByDutyType || FilterCategories.Count == 0)
+        if (this.ActiveFilter() != EncounterFilter.ByDutyType || this.FilterCategories.Count == 0)
         {
             return;
         }
 
-        var options = FilterCategories.Select(category => new Helper.IconOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
-        var selectedId = (int)SelectedCategory();
+        var options = this.FilterCategories.Select(category => new Helper.IconOption((int)category, DutyCategories.Name(category), DutyCategories.Icon(category))).ToList();
+        var selectedId = (int)this.SelectedCategory();
         if (!Helper.IconCombo("###EncounterList_DutyType", options, ref selectedId))
         {
             return;
         }
 
-        Config.EncounterDutyCategoryFilter = (DutyCategory)selectedId;
-        ServiceContext.ConfigService.SaveConfig(Config);
+        this.Config.EncounterDutyCategoryFilter = (DutyCategory)selectedId;
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private string? LettersOnPage(int pageStart, int pageEnd) =>
-        LetterRange.Of(VisibleItems.Take(pageStart..pageEnd).Select(item => item.DutyName).ToList());
+        LetterRange.Of(this.VisibleItems.Take(pageStart..pageEnd).Select(item => item.DutyName).ToList());
 
     private void DrawRows(int pageStart, int rowCount)
     {
-        if (VisibleItems.Count == 0)
+        if (this.VisibleItems.Count == 0)
         {
             ImGui.TextUnformatted(PanelLabels.NoEncounters);
             return;
@@ -454,11 +446,11 @@ public class EncounterListComponent : ViewComponent
         using var clipper = new ListClipper(rowCount);
         while (clipper.Step())
         {
-            Pager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < VisibleItems.Count; index++)
+            this.Pager.ApplyPendingScroll(clipper.ItemsHeight);
+            for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < this.VisibleItems.Count; index++)
             {
-                DrawItem(VisibleItems[index]);
-                DrawItemMenu(VisibleItems[index]);
+                this.DrawItem(this.VisibleItems[index]);
+                this.DrawItemMenu(this.VisibleItems[index]);
             }
         }
     }
@@ -467,22 +459,22 @@ public class EncounterListComponent : ViewComponent
     {
         using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(item.TerritoryId), IsShownCleared(item));
 
-        var isSelected = IsSelected(item);
+        var isSelected = this.IsSelected(item);
         var rowMin = ImGui.GetCursorScreenPos();
-        if (ImGui.Selectable($"###EncounterListRow_{item.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), ItemHeight)))
+        if (ImGui.Selectable($"###EncounterListRow_{item.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.ItemHeight)))
         {
-            ToggleOpen(item);
+            this.ToggleOpen(item);
         }
 
         GlassMenu.OpenOnRightClick(MenuId(item));
 
         var nextRowStart = ImGui.GetCursorScreenPos();
-        if (ShowsTimeLine)
+        if (this.ShowsTimeLine)
         {
-            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), TimeLine(item.Created));
+            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), this.TimeLine(item.Created));
         }
 
-        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
+        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, this.DateLineHeight));
         RatingMark.DrawBefore(RatingOf(item));
 
         if (item.Farm is { } farm)
@@ -532,34 +524,34 @@ public class EncounterListComponent : ViewComponent
     }
 
     private bool IsSelected(EncounterListItem item) => item.IsRaid
-        ? Presenter.SelectedEventId == item.Event!.Id
-        : item.Holds(Presenter.SelectedEncounterId) && !IsRaidOpen;
+        ? this.Presenter.SelectedEventId == item.Event!.Id
+        : item.Holds(this.Presenter.SelectedEncounterId) && !this.IsRaidOpen;
 
     private void ToggleOpen(EncounterListItem item)
     {
-        var isOpen = IsSelected(item) && (item.Farm == null || Presenter.IsFarmOpen);
-        if (isOpen && Config.PanelType == PanelType.Encounter)
+        var isOpen = this.IsSelected(item) && (item.Farm == null || this.Presenter.IsFarmOpen);
+        if (isOpen && this.Config.PanelType == PanelType.Encounter)
         {
-            Presenter.CloseEncounter();
+            this.Presenter.CloseEncounter();
             return;
         }
 
-        Open(item);
+        this.Open(item);
     }
 
     private void Open(EncounterListItem item)
     {
         if (item.IsRaid)
         {
-            Presenter.OpenEvent(item.Event!);
+            this.Presenter.OpenEvent(item.Event!);
         }
         else if (item.Farm is { } farm)
         {
-            Presenter.OpenFarm(farm);
+            this.Presenter.OpenFarm(farm);
         }
         else
         {
-            Presenter.OpenEncounter(item.Id);
+            this.Presenter.OpenEncounter(item.Id);
         }
     }
 
@@ -575,7 +567,7 @@ public class EncounterListComponent : ViewComponent
 
         if (GlassMenu.Item(OpenEncounterLabel, FontAwesomeIcon.FolderOpen))
         {
-            Open(item);
+            this.Open(item);
         }
 
         if (item.Farm != null)
@@ -587,16 +579,16 @@ public class EncounterListComponent : ViewComponent
         using var disabled = ImRaii.Disabled(isInProgress);
         if (!item.IsFloorSet && ShowsClears(item))
         {
-            DrawClearedItem(item);
+            this.DrawClearedItem(item);
         }
 
         if (item.IsFloorSet)
         {
-            DrawDeleteFloorSetItem(item);
+            this.DrawDeleteFloorSetItem(item);
         }
         else if (!item.IsRaid && GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => DeleteEncounter(item), () => Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+            this.DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => this.DeleteEncounter(item), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
         }
     }
 
@@ -618,10 +610,10 @@ public class EncounterListComponent : ViewComponent
             return;
         }
 
-        Invalidate();
-        if (IsSelected(item))
+        this.Invalidate();
+        if (this.IsSelected(item))
         {
-            Open(item);
+            this.Open(item);
         }
     }
 
@@ -640,26 +632,26 @@ public class EncounterListComponent : ViewComponent
     {
         if (GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => DeleteFloorSet(item));
+            this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => this.DeleteFloorSet(item));
         }
     }
 
     private void DeleteFloorSet(EncounterListItem item)
     {
         var runRemains = DeepDungeonRun.DeleteFloorSet(item.Id, item.Event!.Id);
-        if (Presenter.SelectedEncounterId == item.Id)
+        if (this.Presenter.SelectedEncounterId == item.Id)
         {
             if (runRemains)
             {
-                Presenter.OpenEncounter(item.Id);
+                this.Presenter.OpenEncounter(item.Id);
             }
             else
             {
-                Presenter.HidePanel();
+                this.Presenter.HidePanel();
             }
         }
 
-        Invalidate();
+        this.Invalidate();
     }
 
     private void DeleteEncounter(EncounterListItem item)
@@ -669,16 +661,16 @@ public class EncounterListComponent : ViewComponent
             return;
         }
 
-        if (Presenter.SelectedEncounterId == item.Id)
+        if (this.Presenter.SelectedEncounterId == item.Id)
         {
-            Presenter.HidePanel();
+            this.Presenter.HidePanel();
         }
 
-        Invalidate();
+        this.Invalidate();
     }
 
     private string TimeLine(long created) =>
-        Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+        this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
 
     #endregion
 
@@ -688,17 +680,17 @@ public class EncounterListComponent : ViewComponent
     {
         #region Properties
 
-        public string DisplayName => Farm != null ? FarmPartyLabel.Title(Farm, DutyName) + " " + DutyName : PvpModes.WithRanked(DutyName, IsRanked);
+        public string DisplayName => this.Farm != null ? FarmPartyLabel.Title(this.Farm, this.DutyName) + " " + this.DutyName : PvpModes.WithRanked(this.DutyName, this.IsRanked);
 
-        public bool IsFloorSet => Event?.Type == EncounterEventType.DeepDungeonSet;
+        public bool IsFloorSet => this.Event?.Type == EncounterEventType.DeepDungeonSet;
 
-        public bool IsRaid => Event?.Type == EncounterEventType.FieldOpRaid;
+        public bool IsRaid => this.Event?.Type == EncounterEventType.FieldOpRaid;
 
         #endregion
 
         #region Methods
 
-        public bool Holds(int encounterId) => Farm?.Contains(encounterId) ?? Id == encounterId;
+        public bool Holds(int encounterId) => this.Farm?.Contains(encounterId) ?? this.Id == encounterId;
 
         #endregion
     }

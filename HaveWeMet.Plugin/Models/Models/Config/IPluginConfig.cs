@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Models;
+﻿namespace HaveWeMet;
 
 /// <summary>
 /// Base plugin configuration class to be extended.

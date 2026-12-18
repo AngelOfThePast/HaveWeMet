@@ -1,8 +1,6 @@
 ﻿using FluentDapperLite.Repository;
 
-namespace HaveWeMet.Infrastructure;
-
-using Models;
+namespace HaveWeMet;
 
 public class PlayerConfigDTO : DTO
 {

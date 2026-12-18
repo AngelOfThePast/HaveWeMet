@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class Roulettes
 {

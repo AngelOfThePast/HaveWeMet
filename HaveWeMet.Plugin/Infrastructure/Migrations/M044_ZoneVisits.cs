@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270111120000)]
 public class M044_ZoneVisits : FluentMigrator.Migration
@@ -9,11 +9,11 @@ public class M044_ZoneVisits : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("encounters").AddColumn("zone_visit").AsBoolean().NotNullable().WithDefaultValue(false);
-        Alter.Table("encounters").AddColumn("ward").AsInt32().Nullable();
-        Alter.Table("encounters").AddColumn("world_id").AsInt32().Nullable();
-        Alter.Table("player_encounters").AddColumn("x").AsFloat().Nullable();
-        Alter.Table("player_encounters").AddColumn("z").AsFloat().Nullable();
+        this.Alter.Table("encounters").AddColumn("zone_visit").AsBoolean().NotNullable().WithDefaultValue(false);
+        this.Alter.Table("encounters").AddColumn("ward").AsInt32().Nullable();
+        this.Alter.Table("encounters").AddColumn("world_id").AsInt32().Nullable();
+        this.Alter.Table("player_encounters").AddColumn("x").AsFloat().Nullable();
+        this.Alter.Table("player_encounters").AddColumn("z").AsFloat().Nullable();
     }
 
     public override void Down()

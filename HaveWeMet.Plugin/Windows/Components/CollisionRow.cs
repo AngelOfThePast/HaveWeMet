@@ -3,13 +3,13 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public readonly record struct RightPiece(float LeftReach, float RightReach, float AnchorShare, Action<float> DrawAt, bool PushesRowsBelow = false)
 {
     #region Properties
 
-    public float Width => LeftReach + RightReach;
+    public float Width => this.LeftReach + this.RightReach;
 
     #endregion
 }

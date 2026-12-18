@@ -1,6 +1,6 @@
 ﻿using FluentDapperLite.Repository;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class BackupDTO : DTO
 {

@@ -4,10 +4,8 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Interface;
-using HaveWeMet.Data;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class DefaultTagCatalog
 {
@@ -124,14 +122,14 @@ public static class DefaultTagCatalog
 
     public static string DutyTypeName(uint dutyTypeId) =>
         dutyTypeId == HuntDutyTypeId ? HuntDutyTypeName :
-        dutyTypeId == FateDutyTypeId ? Windows.Components.FateLabel.AllName :
+        dutyTypeId == FateDutyTypeId ? HaveWeMet.FateLabel.AllName :
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId) is { } type ? NameOf(type) : OtherDutiesName;
 
     private static string NameOf(Lumina.Excel.Sheets.ContentType type) =>
         DutyTypeNames.GetValueOrDefault(type.RowId) ?? type.Name.ExtractText();
 
     public static uint DutyTypeIcon(uint dutyTypeId) =>
-        dutyTypeId == HuntDutyTypeId ? Windows.Components.HuntTrainLabel.HuntIconId :
+        dutyTypeId == HuntDutyTypeId ? HaveWeMet.HuntTrainLabel.HuntIconId :
         dutyTypeId == FateDutyTypeId ? DutyCategories.FateIconId :
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(dutyTypeId)?.Icon ?? 0;
 

@@ -6,10 +6,8 @@ using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Domain;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class IconComponent : ConfigViewComponent
 {
@@ -29,11 +27,11 @@ public class IconComponent : ConfigViewComponent
 
     public IconComponent()
     {
-        IconCategories = FontAwesomeHelpers.GetCategories();
-        Icons = FontAwesomeHelpers.GetIcons();
-        Icons.Remove(FontAwesomeIcon.None);
-        EnabledIcons = Config.Icons;
-        CategorizedIcons = SetupCategorizedIcons(Icons, IconCategories);
+        this.IconCategories = FontAwesomeHelpers.GetCategories();
+        this.Icons = FontAwesomeHelpers.GetIcons();
+        this.Icons.Remove(FontAwesomeIcon.None);
+        this.EnabledIcons = this.Config.Icons;
+        this.CategorizedIcons = SetupCategorizedIcons(this.Icons, this.IconCategories);
     }
 
     #endregion
@@ -42,8 +40,8 @@ public class IconComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        DrawIconSelectionControls();
-        DrawIconsTable();
+        this.DrawIconSelectionControls();
+        this.DrawIconsTable();
     }
 
     private static Dictionary<string, List<FontAwesomeIcon>> SetupCategorizedIcons(List<FontAwesomeIcon> iconsToCategorize, IEnumerable<string> categories)
@@ -63,17 +61,17 @@ public class IconComponent : ConfigViewComponent
 
     private void DrawIconSelectionControls()
     {
-        Helper.Combo("###FontAwesomeCategorySearch", ref SelectedIconCategory, IconCategories, 160);
+        Helper.Combo("###FontAwesomeCategorySearch", ref this.SelectedIconCategory, this.IconCategories, 160);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(180f * ImGuiHelpers.GlobalScale);
-        Helper.GlassSearch("###FontAwesomeInputSearch", Language.SearchIconsHint, ref IconSearchInput, 50);
+        Helper.GlassSearch("###FontAwesomeInputSearch", Language.SearchIconsHint, ref this.IconSearchInput, 50);
         ImGui.SameLine();
-        Helper.Checkbox(Language.OnlyShowEnabledIcons, ref OnlyShowEnabledIcons);
+        Helper.Checkbox(Language.OnlyShowEnabledIcons, ref this.OnlyShowEnabledIcons);
     }
 
     private void DrawIconsTable()
     {
-        var filteredIcons = FilterIcons();
+        var filteredIcons = this.FilterIcons();
         ImGuiHelpers.ScaledDummy(2f);
 
         using var table = ImRaii.Table("IconTable", 3, ImGuiTableFlags.None);
@@ -84,23 +82,23 @@ public class IconComponent : ConfigViewComponent
 
         foreach (var icon in filteredIcons)
         {
-            DrawIconCell(icon);
+            this.DrawIconCell(icon);
             ImGui.TableNextColumn();
         }
     }
 
     private IEnumerable<FontAwesomeIcon> FilterIcons()
     {
-        var category = IconCategories[SelectedIconCategory];
-        var visibleIcons = SelectedIconCategory == 0 ? Icons : CategorizedIcons[category];
+        var category = this.IconCategories[this.SelectedIconCategory];
+        var visibleIcons = this.SelectedIconCategory == 0 ? this.Icons : this.CategorizedIcons[category];
         return visibleIcons.Where(icon =>
-            (!OnlyShowEnabledIcons || EnabledIcons.Contains(icon)) &&
-            (string.IsNullOrEmpty(IconSearchInput) || Enum.GetName(icon)!.Contains(IconSearchInput, StringComparison.OrdinalIgnoreCase)));
+            (!this.OnlyShowEnabledIcons || this.EnabledIcons.Contains(icon)) &&
+            (string.IsNullOrEmpty(this.IconSearchInput) || Enum.GetName(icon)!.Contains(this.IconSearchInput, StringComparison.OrdinalIgnoreCase)));
     }
 
     private void DrawIconCell(FontAwesomeIcon icon)
     {
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.HealerGreen, EnabledIcons.Contains(icon)))
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.HealerGreen, this.EnabledIcons.Contains(icon)))
         using (ImRaii.Group())
         {
             using (ImRaii.PushFont(UiBuilder.IconFont))
@@ -115,20 +113,20 @@ public class IconComponent : ConfigViewComponent
 
         if (ImGui.IsItemClicked())
         {
-            ToggleIcon(icon);
+            this.ToggleIcon(icon);
         }
     }
 
     private void ToggleIcon(FontAwesomeIcon icon)
     {
-        if (!EnabledIcons.Remove(icon))
+        if (!this.EnabledIcons.Remove(icon))
         {
-            EnabledIcons.Add(icon);
+            this.EnabledIcons.Add(icon);
         }
 
-        Config.Icons = EnabledIcons;
-        ServiceContext.ConfigService.SaveConfig(Config);
-        NotifyConfigChanged();
+        this.Config.Icons = this.EnabledIcons;
+        ServiceContext.ConfigService.SaveConfig(this.Config);
+        this.NotifyConfigChanged();
     }
 
     #endregion

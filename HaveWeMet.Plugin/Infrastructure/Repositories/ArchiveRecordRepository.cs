@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class ArchiveRecordRepository : BaseRepository
 {
@@ -23,16 +22,16 @@ public class ArchiveRecordRepository : BaseRepository
     public bool CreateArchiveRecord(ArchiveRecord archiveRecord)
     {
         Plugin.PluginLog.Verbose("Entering ArchiveRecordRepository.CreateArchiveRecord()");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
-            var migrationArchiveDTO = Mapper.Map<ArchiveRecordDTO>(archiveRecord);
+            var migrationArchiveDTO = this.Mapper.Map<ArchiveRecordDTO>(archiveRecord);
             SetCreateTimestamp(migrationArchiveDTO);
 
             const string sql =
                 "INSERT INTO archive_records (archive_type, data, created, updated) " +
                 "VALUES (@archive_type, @data, @created, @updated)";
-            Connection.Execute(sql, migrationArchiveDTO, transaction);
+            this.Connection.Execute(sql, migrationArchiveDTO, transaction);
 
             transaction.Commit();
             return true;
@@ -48,7 +47,7 @@ public class ArchiveRecordRepository : BaseRepository
     public bool CreateArchiveRecords(IEnumerable<ArchiveRecord> migrationArchiveRecords)
     {
         Plugin.PluginLog.Verbose("Entering ArchiveRecordRepository.CreateArchiveRecords()");
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = @"
@@ -64,7 +63,7 @@ public class ArchiveRecordRepository : BaseRepository
                 @updated)";
 
             var migrationArchiveDTOs = migrationArchiveRecords
-                .Select(Mapper.Map<ArchiveRecordDTO>)
+                .Select(this.Mapper.Map<ArchiveRecordDTO>)
                 .ToList();
 
             foreach (var dto in migrationArchiveDTOs)
@@ -72,7 +71,7 @@ public class ArchiveRecordRepository : BaseRepository
                 SetCreateTimestamp(dto);
             }
 
-            Connection.Execute(sql, migrationArchiveDTOs, transaction);
+            this.Connection.Execute(sql, migrationArchiveDTOs, transaction);
 
             transaction.Commit();
             return true;

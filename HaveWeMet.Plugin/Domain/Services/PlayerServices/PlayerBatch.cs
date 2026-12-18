@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Models;
-using HaveWeMet.Models.Structs;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public static class PlayerBatch
 {

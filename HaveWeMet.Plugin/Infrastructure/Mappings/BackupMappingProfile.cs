@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class BackupMappingProfile : Profile
 {
@@ -9,7 +8,7 @@ public class BackupMappingProfile : Profile
 
     public BackupMappingProfile()
     {
-        CreateMap<Backup, BackupDTO>()
+        this.CreateMap<Backup, BackupDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -20,7 +19,7 @@ public class BackupMappingProfile : Profile
             .ForMember(dest => dest.is_protected, opt => opt.MapFrom(src => src.IsProtected))
             .ForMember(dest => dest.notes, opt => opt.MapFrom(src => src.Notes));
 
-        CreateMap<BackupDTO, Backup>()
+        this.CreateMap<BackupDTO, Backup>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

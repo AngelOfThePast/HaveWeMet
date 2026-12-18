@@ -2,10 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using HaveWeMet.Domain.Caches.Interfaces;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain.Caches;
+namespace HaveWeMet;
 
 public class PlayerTagCache : IGroupedPlayerCache
 {
@@ -21,220 +19,220 @@ public class PlayerTagCache : IGroupedPlayerCache
 
     public void Initialize(IComparer<Player> comparer)
     {
-        CacheLock.EnterWriteLock();
+        this.CacheLock.EnterWriteLock();
         try
         {
-            TagPlayersDict = new Dictionary<int, Dictionary<int, Player>>();
-            TagPlayersSortedSet = new Dictionary<int, SortedSet<Player>>();
+            this.TagPlayersDict = new Dictionary<int, Dictionary<int, Player>>();
+            this.TagPlayersSortedSet = new Dictionary<int, SortedSet<Player>>();
 
             var tags = ServiceContext.TagService.GetAllTags();
-            TagPlayersDict.TryAdd(0, new Dictionary<int, Player>());
-            TagPlayersSortedSet.TryAdd(0, new SortedSet<Player>(comparer));
+            this.TagPlayersDict.TryAdd(0, new Dictionary<int, Player>());
+            this.TagPlayersSortedSet.TryAdd(0, new SortedSet<Player>(comparer));
             foreach (var tag in tags)
             {
-                TagPlayersDict.TryAdd(tag.Id, new Dictionary<int, Player>());
-                TagPlayersSortedSet.TryAdd(tag.Id, new SortedSet<Player>(comparer));
+                this.TagPlayersDict.TryAdd(tag.Id, new Dictionary<int, Player>());
+                this.TagPlayersSortedSet.TryAdd(tag.Id, new SortedSet<Player>(comparer));
             }
         }
         finally
         {
-            CacheLock.ExitWriteLock();
+            this.CacheLock.ExitWriteLock();
         }
     }
 
     public void Add(Player playerToAdd)
     {
-        CacheLock.EnterWriteLock();
+        this.CacheLock.EnterWriteLock();
         try
         {
             if (playerToAdd.AssignedTags.Count == 0)
             {
-                TagPlayersDict[0].TryAdd(playerToAdd.Id, playerToAdd);
-                TagPlayersSortedSet[0].Add(playerToAdd);
+                this.TagPlayersDict[0].TryAdd(playerToAdd.Id, playerToAdd);
+                this.TagPlayersSortedSet[0].Add(playerToAdd);
             }
             else
             {
                 foreach (var tag in playerToAdd.AssignedTags)
                 {
-                    TagPlayersDict[tag.Id].TryAdd(playerToAdd.Id, playerToAdd);
-                    TagPlayersSortedSet[tag.Id].Add(playerToAdd);
+                    this.TagPlayersDict[tag.Id].TryAdd(playerToAdd.Id, playerToAdd);
+                    this.TagPlayersSortedSet[tag.Id].Add(playerToAdd);
                 }
             }
         }
         finally
         {
-            CacheLock.ExitWriteLock();
+            this.CacheLock.ExitWriteLock();
         }
     }
 
     public void Remove(Player playerToRemove)
     {
-        CacheLock.EnterWriteLock();
+        this.CacheLock.EnterWriteLock();
         try
         {
-            foreach (var tag in TagPlayersDict)
+            foreach (var tag in this.TagPlayersDict)
             {
                 if (tag.Value.ContainsKey(playerToRemove.Id))
                 {
-                    if (TagPlayersDict[tag.Key].Remove(playerToRemove.Id, out _))
+                    if (this.TagPlayersDict[tag.Key].Remove(playerToRemove.Id, out _))
                     {
-                        TagPlayersSortedSet[tag.Key].RemovePlayer(playerToRemove);
+                        this.TagPlayersSortedSet[tag.Key].RemovePlayer(playerToRemove);
                     }
                 }
             }
         }
         finally
         {
-            CacheLock.ExitWriteLock();
+            this.CacheLock.ExitWriteLock();
         }
     }
 
     public void Resort(IComparer<Player> comparer)
     {
-        CacheLock.EnterWriteLock();
+        this.CacheLock.EnterWriteLock();
         try
         {
-            foreach (var tagId in TagPlayersSortedSet.Keys)
+            foreach (var tagId in this.TagPlayersSortedSet.Keys)
             {
-                TagPlayersSortedSet[tagId] = new SortedSet<Player>(TagPlayersSortedSet[tagId], comparer);
+                this.TagPlayersSortedSet[tagId] = new SortedSet<Player>(this.TagPlayersSortedSet[tagId], comparer);
             }
         }
         finally
         {
-            CacheLock.ExitWriteLock();
+            this.CacheLock.ExitWriteLock();
         }
     }
 
     public Player? Get(int playerId)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            return TagPlayersDict.SelectMany(x => x.Value).FirstOrDefault(x => x.Key == playerId).Value;
+            return this.TagPlayersDict.SelectMany(x => x.Value).FirstOrDefault(x => x.Key == playerId).Value;
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 
     public Player? FindFirst(int groupId, Func<Player, bool> filter)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            return TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.FirstOrDefault(filter) : null;
+            return this.TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.FirstOrDefault(filter) : null;
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 
     public List<Player> Get(int groupId, Func<Player, bool> filter, int start, int count)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            return TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Where(filter).Skip(start).Take(count).ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Where(filter).Skip(start).Take(count).ToList() : new List<Player>();
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 
     public List<Player> GetAll(int groupId)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            return TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.ToList() : new List<Player>();
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 
     public Dictionary<int, Player>? GetGroup(int groupId)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            TagPlayersDict.TryGetValue(groupId, out var dict);
+            this.TagPlayersDict.TryGetValue(groupId, out var dict);
             return dict;
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 
     public void AddGroup(int groupId)
     {
-        CacheLock.EnterWriteLock();
+        this.CacheLock.EnterWriteLock();
         try
         {
-            TagPlayersDict.TryAdd(groupId, new Dictionary<int, Player>());
-            TagPlayersSortedSet.TryAdd(groupId, []);
+            this.TagPlayersDict.TryAdd(groupId, new Dictionary<int, Player>());
+            this.TagPlayersSortedSet.TryAdd(groupId, []);
         }
         finally
         {
-            CacheLock.ExitWriteLock();
+            this.CacheLock.ExitWriteLock();
         }
     }
 
     public List<Player> Get(int groupId, int start, int count)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            return TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Skip(start).Take(count).ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Skip(start).Take(count).ToList() : new List<Player>();
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 
     public void RemoveGroup(int groupId)
     {
-        CacheLock.EnterWriteLock();
+        this.CacheLock.EnterWriteLock();
         try
         {
-            TagPlayersDict.Remove(groupId);
-            TagPlayersSortedSet.Remove(groupId);
+            this.TagPlayersDict.Remove(groupId);
+            this.TagPlayersSortedSet.Remove(groupId);
         }
         finally
         {
-            CacheLock.ExitWriteLock();
+            this.CacheLock.ExitWriteLock();
         }
     }
 
     public int Count(int groupId)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            return TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Count : 0;
+            return this.TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Count : 0;
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 
     public int Count(int groupId, Func<Player, bool> filter)
     {
-        CacheLock.EnterReadLock();
+        this.CacheLock.EnterReadLock();
         try
         {
-            return TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Count(filter) : 0;
+            return this.TagPlayersSortedSet.TryGetValue(groupId, out var sortedSet) ? sortedSet.Count(filter) : 0;
         }
         finally
         {
-            CacheLock.ExitReadLock();
+            this.CacheLock.ExitReadLock();
         }
     }
 

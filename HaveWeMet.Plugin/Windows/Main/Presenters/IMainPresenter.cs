@@ -1,10 +1,6 @@
 ﻿using System.Collections.Generic;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Config.Components;
-using HaveWeMet.Windows.ViewModels;
 
-namespace HaveWeMet.Windows.Main.Presenters;
+namespace HaveWeMet;
 
 public interface IMainPresenter
 {

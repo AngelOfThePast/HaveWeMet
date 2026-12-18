@@ -5,13 +5,8 @@ using System.Numerics;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class WhatCountsAsMeetingComponent : ConfigViewComponent
 {
@@ -48,12 +43,12 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     {
         var groupOptions = BuildGroupOptions();
 
-        Tabs.Draw(
+        this.Tabs.Draw(
         [
-            new PillTab(Language.Overworld, () => DrawLocationTab(Config.Overworld, LocationType.Overworld, groupOptions)),
-            new PillTab(PvpTabLabel, () => PvpSections.Draw(groupOptions)),
-            new PillTab(DutiesTabLabel, () => DrawDutiesTab(groupOptions)),
-            new PillTab(FieldOpsTabLabel, () => DrawFieldOpsTab(Config.FieldOps, groupOptions)),
+            new PillTab(Language.Overworld, () => this.DrawLocationTab(this.Config.Overworld, LocationType.Overworld, groupOptions)),
+            new PillTab(PvpTabLabel, () => this.PvpSections.Draw(groupOptions)),
+            new PillTab(DutiesTabLabel, () => this.DrawDutiesTab(groupOptions)),
+            new PillTab(FieldOpsTabLabel, () => this.DrawFieldOpsTab(this.Config.FieldOps, groupOptions)),
         ]);
     }
 
@@ -61,10 +56,10 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     {
         using (ImRaii.Child("###DutiesContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
-            DrawDutySettings(groupOptions);
+            this.DrawDutySettings(groupOptions);
         }
 
-        DutyLayers.DrawRestoreAll(SaveTracking);
+        this.DutyLayers.DrawRestoreAll(this.SaveTracking);
     }
 
     private void DrawDutySettings(IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -77,17 +72,17 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(DefaultDutyHeading))
         {
-            DrawLocationTab(Config.Content, LocationType.Content, groupOptions);
-            DutyLayers.DrawDefaultClearsAndRestore(groupOptions, SaveTracking);
+            this.DrawLocationTab(this.Config.Content, LocationType.Content, groupOptions);
+            this.DutyLayers.DrawDefaultClearsAndRestore(groupOptions, this.SaveTracking);
         }
 
-        DutyLayers.Draw(groupOptions, SaveTracking);
+        this.DutyLayers.Draw(groupOptions, this.SaveTracking);
     }
 
     private void SaveTracking()
     {
         DutySettings.Prune();
-        ServiceContext.ConfigService.SaveConfig(Config);
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private void DrawFieldOpsTab(FieldOpTrackingConfig fieldOps, IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -96,34 +91,34 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         var tracking = fieldOps.Tracking;
         if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, FieldOpTrackingChoices, SettingHelp.FieldOpTrackingHelp))
         {
-            SaveConfig(() => fieldOps.Tracking = tracking);
+            this.SaveConfig(() => fieldOps.Tracking = tracking);
         }
 
         var trackCriticalEngagements = fieldOps.TrackCriticalEngagements;
         if (Helper.Checkbox(SettingHelp.TrackCriticalEngagements, ref trackCriticalEngagements))
         {
-            SaveConfig(() => fieldOps.TrackCriticalEngagements = trackCriticalEngagements);
+            this.SaveConfig(() => fieldOps.TrackCriticalEngagements = trackCriticalEngagements);
         }
 
         var trackNotoriousMonsters = fieldOps.TrackNotoriousMonsters;
         if (Helper.Checkbox(SettingHelp.TrackNotoriousMonsters, ref trackNotoriousMonsters))
         {
-            SaveConfig(() => fieldOps.TrackNotoriousMonsters = trackNotoriousMonsters);
+            this.SaveConfig(() => fieldOps.TrackNotoriousMonsters = trackNotoriousMonsters);
         }
 
         var showDeaths = fieldOps.ShowDeaths;
         if (Helper.Checkbox(SettingHelp.ShowDeaths, ref showDeaths))
         {
-            SaveConfig(() => fieldOps.ShowDeaths = showDeaths);
+            this.SaveConfig(() => fieldOps.ShowDeaths = showDeaths);
         }
 
-        DefaultGroups.Draw(groupOptions, fieldOps.DefaultGroupIds, GroupSource.FieldOpsDefault, DefaultGroupsHelp, SaveTracking);
+        this.DefaultGroups.Draw(groupOptions, fieldOps.DefaultGroupIds, GroupSource.FieldOpsDefault, DefaultGroupsHelp, this.SaveTracking);
     }
 
     private void SaveConfig(System.Action change)
     {
         change();
-        ServiceContext.ConfigService.SaveConfig(Config);
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private void DrawShowClearsCheckbox(TrackingLocationConfig trackingLocationConfig)
@@ -135,7 +130,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         }
 
         trackingLocationConfig.ShowClears = showClears;
-        SaveTracking();
+        this.SaveTracking();
     }
 
     private void DrawShowDeathsCheckbox(TrackingLocationConfig trackingLocationConfig)
@@ -147,7 +142,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         }
 
         trackingLocationConfig.ShowDeaths = showDeaths;
-        SaveTracking();
+        this.SaveTracking();
     }
 
     private void DrawLocationTab(TrackingLocationConfig trackingLocationConfig, LocationType locationType, IReadOnlyList<Helper.CheckOption> groupOptions)
@@ -155,24 +150,24 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         ImGuiHelpers.ScaledDummy(1f);
         if (locationType == LocationType.Overworld)
         {
-            DrawOverworldTab(trackingLocationConfig, groupOptions);
+            this.DrawOverworldTab(trackingLocationConfig, groupOptions);
             return;
         }
 
-        DrawAddCheckboxes(trackingLocationConfig);
-        if (ReferenceEquals(trackingLocationConfig, Config.Content))
+        this.DrawAddCheckboxes(trackingLocationConfig);
+        if (ReferenceEquals(trackingLocationConfig, this.Config.Content))
         {
-            DrawShowClearsCheckbox(trackingLocationConfig);
+            this.DrawShowClearsCheckbox(trackingLocationConfig);
         }
 
-        DrawShowDeathsCheckbox(trackingLocationConfig);
-        DrawDefaultGroups(trackingLocationConfig, locationType, groupOptions);
+        this.DrawShowDeathsCheckbox(trackingLocationConfig);
+        this.DrawDefaultGroups(trackingLocationConfig, locationType, groupOptions);
     }
 
     private void DrawDefaultGroups(TrackingLocationConfig trackingLocationConfig, LocationType locationType, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
         var source = GroupSource.LocationDefault(locationType);
-        DefaultGroups.Draw(groupOptions, trackingLocationConfig.DefaultCategoryIds, source, DefaultGroupsHelp, SaveTracking);
+        this.DefaultGroups.Draw(groupOptions, trackingLocationConfig.DefaultCategoryIds, source, DefaultGroupsHelp, this.SaveTracking);
     }
 
     private void DrawAddCheckboxes(TrackingLocationConfig trackingLocationConfig)
@@ -181,14 +176,14 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         if (Helper.Checkbox(Language.AddPlayers, ref addPlayers))
         {
             trackingLocationConfig.AddPlayers = addPlayers;
-            SaveTracking();
+            this.SaveTracking();
         }
 
         var addEncounters = trackingLocationConfig.AddEncounters;
         if (Helper.Checkbox(Language.AddEncounters, ref addEncounters))
         {
             trackingLocationConfig.AddEncounters = addEncounters;
-            SaveTracking();
+            this.SaveTracking();
         }
     }
 
@@ -196,141 +191,141 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     {
         using (SettingsSection.Begin(HuntsHeading))
         {
-            DrawHunts(groupOptions);
+            this.DrawHunts(groupOptions);
         }
 
         using (SettingsSection.Begin(FatesHeading))
         {
-            DrawFates(groupOptions);
+            this.DrawFates(groupOptions);
         }
 
         using (SettingsSection.Begin(InteractionsHeading))
         {
-            DrawInteractions();
+            this.DrawInteractions();
         }
 
         using (SettingsSection.Begin(PassersbyHeading))
         {
-            if (DrawTrackPassersby())
+            if (this.DrawTrackPassersby())
             {
-                DrawPassersbyOptions(trackingLocationConfig, groupOptions);
+                this.DrawPassersbyOptions(trackingLocationConfig, groupOptions);
             }
         }
     }
 
     private void DrawHunts(IReadOnlyList<Helper.CheckOption> groupOptions)
     {
-        var hunts = Config.TrackHunts;
+        var hunts = this.Config.TrackHunts;
         if (Helper.DrawEnumPillRow(SettingHelp.TrackHuntsLabel, ref hunts, HuntTrackingChoices, SettingHelp.TrackHuntsHelp))
         {
-            Config.TrackHunts = hunts;
-            SaveTracking();
+            this.Config.TrackHunts = hunts;
+            this.SaveTracking();
         }
 
-        var huntEncounters = Config.HuntEncounters;
+        var huntEncounters = this.Config.HuntEncounters;
         if (Helper.DrawEnumPillRow(SettingHelp.HuntEncountersLabel, ref huntEncounters, ActivityEncounterChoices, SettingHelp.HuntEncountersHelp))
         {
-            Config.HuntEncounters = huntEncounters;
-            SaveTracking();
+            this.Config.HuntEncounters = huntEncounters;
+            this.SaveTracking();
         }
 
-        HuntGroups.Draw(groupOptions, Config.HuntDefaultGroupIds, GroupSource.HuntDefault, DefaultGroupsHelp, SaveTracking);
+        this.HuntGroups.Draw(groupOptions, this.Config.HuntDefaultGroupIds, GroupSource.HuntDefault, DefaultGroupsHelp, this.SaveTracking);
     }
 
     private void DrawFates(IReadOnlyList<Helper.CheckOption> groupOptions)
     {
-        var fateEncounters = Config.FateEncounters;
+        var fateEncounters = this.Config.FateEncounters;
         if (Helper.DrawEnumPillRow(SettingHelp.HuntEncountersLabel, ref fateEncounters, ActivityEncounterChoices, SettingHelp.FateEncountersHelp))
         {
-            Config.FateEncounters = fateEncounters;
-            SaveTracking();
+            this.Config.FateEncounters = fateEncounters;
+            this.SaveTracking();
         }
 
-        var showFates = Config.ShowFatesInEncounters;
+        var showFates = this.Config.ShowFatesInEncounters;
         if (Helper.Checkbox(SettingHelp.ShowInEncountersLabel, "Fates", ref showFates, true, SettingHelp.ShowFatesInEncountersHelp))
         {
-            Config.ShowFatesInEncounters = showFates;
-            SaveTracking();
+            this.Config.ShowFatesInEncounters = showFates;
+            this.SaveTracking();
         }
 
-        FateGroups.Draw(groupOptions, Config.FateDefaultGroupIds, GroupSource.FateDefault, DefaultGroupsHelp, SaveTracking);
+        this.FateGroups.Draw(groupOptions, this.Config.FateDefaultGroupIds, GroupSource.FateDefault, DefaultGroupsHelp, this.SaveTracking);
     }
 
     private bool DrawTrackPassersby()
     {
-        var passersby = Config.TrackPassersby;
+        var passersby = this.Config.TrackPassersby;
         if (Helper.Checkbox(SettingHelp.TrackPassersbyLabel, ref passersby))
         {
-            Config.TrackPassersby = passersby;
-            SaveTracking();
+            this.Config.TrackPassersby = passersby;
+            this.SaveTracking();
         }
 
-        return Config.TrackPassersby;
+        return this.Config.TrackPassersby;
     }
 
     private void DrawPassersbyOptions(TrackingLocationConfig trackingLocationConfig, IReadOnlyList<Helper.CheckOption> groupOptions)
     {
-        DrawOverworldEncounters();
-        DrawMeetingDistance();
-        DrawPlaceLimits();
-        DrawSaveEmptyZones();
-        DrawDefaultGroups(trackingLocationConfig, LocationType.Overworld, groupOptions);
+        this.DrawOverworldEncounters();
+        this.DrawMeetingDistance();
+        this.DrawPlaceLimits();
+        this.DrawSaveEmptyZones();
+        this.DrawDefaultGroups(trackingLocationConfig, LocationType.Overworld, groupOptions);
     }
 
     private void DrawInteractions()
     {
-        DrawSaveEmotes();
-        if (Config.SaveEmotes)
+        this.DrawSaveEmotes();
+        if (this.Config.SaveEmotes)
         {
-            DrawGroupInteractions();
+            this.DrawGroupInteractions();
             this.DrawSaveAllInteractions();
         }
     }
 
     private void DrawSaveAllInteractions()
     {
-        var saveAll = Config.SaveAllInteractions;
+        var saveAll = this.Config.SaveAllInteractions;
         if (Helper.Checkbox(SettingHelp.SaveAllInteractionsLabel, ref saveAll))
         {
-            Config.SaveAllInteractions = saveAll;
-            SaveTracking();
+            this.Config.SaveAllInteractions = saveAll;
+            this.SaveTracking();
         }
     }
 
     private void DrawGroupInteractions()
     {
-        var groupInteractions = Config.GroupInteractions;
+        var groupInteractions = this.Config.GroupInteractions;
         if (!Helper.Checkbox(SettingHelp.GroupInteractionsLabel, ref groupInteractions))
         {
             return;
         }
 
-        Config.GroupInteractions = groupInteractions;
-        SaveTracking();
+        this.Config.GroupInteractions = groupInteractions;
+        this.SaveTracking();
     }
 
     private void DrawSaveEmotes()
     {
-        var saveEmotes = Config.SaveEmotes;
+        var saveEmotes = this.Config.SaveEmotes;
         if (!Helper.Checkbox(SettingHelp.SaveEmotesLabel, ref saveEmotes))
         {
             return;
         }
 
-        Config.SaveEmotes = saveEmotes;
-        SaveTracking();
+        this.Config.SaveEmotes = saveEmotes;
+        this.SaveTracking();
     }
 
     private void DrawSaveEmptyZones()
     {
-        var saveEmpty = Config.SaveEmptyZones;
+        var saveEmpty = this.Config.SaveEmptyZones;
         if (!Helper.Checkbox(SettingHelp.SaveEmptyZonesLabel, ref saveEmpty))
         {
             return;
         }
 
-        Config.SaveEmptyZones = saveEmpty;
-        SaveTracking();
+        this.Config.SaveEmptyZones = saveEmpty;
+        this.SaveTracking();
         if (!saveEmpty)
         {
             Task.Run(EncounterService.DeleteEmptyVisits);
@@ -339,36 +334,36 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
 
     private void DrawOverworldEncounters()
     {
-        var encounters = Config.OverworldEncounters;
+        var encounters = this.Config.OverworldEncounters;
         if (Helper.DrawEnumPillRow(SettingHelp.OverworldEncountersLabel, ref encounters, OverworldEncounterChoices, SettingHelp.OverworldEncountersHelp))
         {
-            SetOverworldEncounters(encounters);
+            this.SetOverworldEncounters(encounters);
         }
     }
 
     private void DrawPlaceLimits()
     {
-        var areas = Config.OverworldAreas;
+        var areas = this.Config.OverworldAreas;
         if (Helper.DrawEnumPillRow(SettingHelp.OverworldAreasLabel, ref areas, OverworldAreaChoices, SettingHelp.OverworldAreasHelp))
         {
-            Config.OverworldAreas = areas;
-            SaveTracking();
+            this.Config.OverworldAreas = areas;
+            this.SaveTracking();
         }
     }
 
     private void SetOverworldEncounters(OverworldEncounters encounters)
     {
-        Config.OverworldEncounters = encounters;
-        SaveTracking();
+        this.Config.OverworldEncounters = encounters;
+        this.SaveTracking();
     }
 
     private void DrawMeetingDistance()
     {
-        var proximity = Config.OverworldProximity;
+        var proximity = this.Config.OverworldProximity;
         if (Helper.DrawPillRow(SettingHelp.OverworldProximityLabel, ref proximity, OverworldProximity.Labels, SettingHelp.OverworldProximityHelp))
         {
-            Config.OverworldProximity = proximity;
-            SaveTracking();
+            this.Config.OverworldProximity = proximity;
+            this.SaveTracking();
         }
     }
 

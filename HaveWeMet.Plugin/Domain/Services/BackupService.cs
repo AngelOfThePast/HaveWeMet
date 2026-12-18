@@ -2,13 +2,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 using System.Text.RegularExpressions;
-using HaveWeMet.Extensions;
 using Util = Dalamud.Utility.Util;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class BackupService
 {
@@ -32,11 +29,11 @@ public class BackupService
     public void Startup()
     {
         Plugin.PluginLog.Verbose("Entering BackupService.Startup()");
-        PluginDir = Plugin.PluginInterface.GetPluginConfigDirectory();
-        BackupDir = Plugin.PluginInterface.PluginBackupDirectory();
-        PluginVersion = ServiceContext.ConfigService.GetConfig().PluginVersion;
-        LastVersionBackup = ServiceContext.ConfigService.GetConfig().LastVersionBackup;
-        RunStartupChecks();
+        this.PluginDir = Plugin.PluginInterface.GetPluginConfigDirectory();
+        this.BackupDir = Plugin.PluginInterface.PluginBackupDirectory();
+        this.PluginVersion = ServiceContext.ConfigService.GetConfig().PluginVersion;
+        this.LastVersionBackup = ServiceContext.ConfigService.GetConfig().LastVersionBackup;
+        this.RunStartupChecks();
     }
 
     public void AutoDeleteBackups()
@@ -52,7 +49,7 @@ public class BackupService
 
         while (unprotectedBackups.Count > MaxBackups)
         {
-            DeleteBackup(unprotectedBackups[0]);
+            this.DeleteBackup(unprotectedBackups[0]);
             unprotectedBackups.RemoveAt(0);
         }
     }
@@ -62,7 +59,7 @@ public class BackupService
         Plugin.PluginLog.Verbose($"Entering BackupService.DeleteBackup(): {backup.Name}");
         try
         {
-            File.Delete(Path.Combine(BackupDir, backup.Name));
+            File.Delete(Path.Combine(this.BackupDir, backup.Name));
             RepositoryContext.BackupRepository.DeleteBackup(backup.Id);
             return true;
         }
@@ -76,14 +73,14 @@ public class BackupService
     public void RunBackup(BackupType backupType)
     {
         Plugin.PluginLog.Verbose($"Entering BackupService.RunBackup(): {backupType}");
-        var backup = CreateBackupEntry(backupType);
-        if (!File.Exists(Path.Combine(BackupDir, "data.db")))
+        var backup = this.CreateBackupEntry(backupType);
+        if (!File.Exists(Path.Combine(this.BackupDir, "data.db")))
         {
-            File.Copy(Path.Combine(PluginDir, "data.db"), Path.Combine(BackupDir, "data.db"));
+            File.Copy(Path.Combine(this.PluginDir, "data.db"), Path.Combine(this.BackupDir, "data.db"));
         }
 
-        FileHelper.CompressFile(Path.Combine(BackupDir, "data.db"), backup.Name);
-        var fileInfo = new FileInfo(Path.Combine(BackupDir, backup.Name));
+        FileHelper.CompressFile(Path.Combine(this.BackupDir, "data.db"), backup.Name);
+        var fileInfo = new FileInfo(Path.Combine(this.BackupDir, backup.Name));
         backup.Size = fileInfo.Length;
 
         RepositoryContext.BackupRepository.CreateBackup(backup);
@@ -113,7 +110,7 @@ public class BackupService
             IsRestorable = true,
             IsProtected = isProtected,
             Notes = string.Empty,
-            Name = $"v{PluginVersion}_{currentTime}.zip",
+            Name = $"v{this.PluginVersion}_{currentTime}.zip",
         };
 
         return backup;
@@ -127,7 +124,7 @@ public class BackupService
             {
                 foreach (var file in Directory.GetFiles(oldBackupDir))
                 {
-                    File.Move(file, Path.Combine(BackupDir, Path.GetFileName(file)));
+                    File.Move(file, Path.Combine(this.BackupDir, Path.GetFileName(file)));
                 }
 
                 if (!Directory.EnumerateFileSystemEntries(oldBackupDir).Any())
@@ -146,18 +143,18 @@ public class BackupService
     private void RunStartupChecks()
     {
         // setup directories
-        Directory.CreateDirectory(PluginDir);
-        Directory.CreateDirectory(BackupDir);
+        Directory.CreateDirectory(this.PluginDir);
+        Directory.CreateDirectory(this.BackupDir);
 
         // move files in old backup dir to new one
-        MigrateBackups(Path.Combine(PluginDir, "backups"));
+        this.MigrateBackups(Path.Combine(this.PluginDir, "backups"));
         if (Util.IsWine())
         {
-            MigrateBackups(Plugin.PluginInterface.WindowsPluginBackupDirectory());
+            this.MigrateBackups(Plugin.PluginInterface.WindowsPluginBackupDirectory());
         }
 
         // create backup records for discovered files
-        var files = Directory.GetFiles(BackupDir);
+        var files = Directory.GetFiles(this.BackupDir);
         foreach (var file in files)
         {
             var fileInfo = new FileInfo(file);
@@ -213,18 +210,18 @@ public class BackupService
         if (latestBackup == null || latestBackup.Created + backupInterval < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
         {
             Plugin.PluginLog.Verbose($"Running automatic backup.");
-            RunBackup(BackupType.Automatic);
+            this.RunBackup(BackupType.Automatic);
         }
 
         // Run upgrade backup if needed
         var config = ServiceContext.ConfigService.GetConfig();
-        Plugin.PluginLog.Verbose($"Checking for upgrade backup. Last backup version: {LastVersionBackup}. Current plugin version: {PluginVersion}.");
-        if (LastVersionBackup < PluginVersion)
+        Plugin.PluginLog.Verbose($"Checking for upgrade backup. Last backup version: {this.LastVersionBackup}. Current plugin version: {this.PluginVersion}.");
+        if (this.LastVersionBackup < this.PluginVersion)
         {
-            Plugin.PluginLog.Verbose($"Running upgrade backup from v{LastVersionBackup} to v{PluginVersion}.");
-            RunBackup(BackupType.Upgrade);
-            LastVersionBackup = PluginVersion;
-            config.LastVersionBackup = PluginVersion;
+            Plugin.PluginLog.Verbose($"Running upgrade backup from v{this.LastVersionBackup} to v{this.PluginVersion}.");
+            this.RunBackup(BackupType.Upgrade);
+            this.LastVersionBackup = this.PluginVersion;
+            config.LastVersionBackup = this.PluginVersion;
             ServiceContext.ConfigService.SaveConfig(config);
         }
         else
@@ -233,14 +230,14 @@ public class BackupService
         }
 
         // Clean up deleted backup records
-        foreach (var backup in GetBackups().Where(backup => !File.Exists(Path.Combine(BackupDir, backup.Name))))
+        foreach (var backup in GetBackups().Where(backup => !File.Exists(Path.Combine(this.BackupDir, backup.Name))))
         {
             Plugin.PluginLog.Verbose($"Backup {backup.Name} is missing. Marking as deleted.");
             RepositoryContext.BackupRepository.DeleteBackup(backup.Id);
         }
 
         // delete old backups
-        AutoDeleteBackups();
+        this.AutoDeleteBackups();
     }
 
     #endregion

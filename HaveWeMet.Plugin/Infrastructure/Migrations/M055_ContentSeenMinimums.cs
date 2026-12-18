@@ -1,7 +1,7 @@
 using System.Linq;
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270126120000)]
 public class M055_ContentSeenMinimums : FluentMigrator.Migration
@@ -18,8 +18,8 @@ public class M055_ContentSeenMinimums : FluentMigrator.Migration
     public override void Up()
     {
         var value = SeenMinimums.Aggregate(Replacing("value", true, "null", AlwaysHide), ReplacingMinimum);
-        Execute.Sql($"INSERT OR REPLACE INTO configs (key, value) SELECT 'ContentSeenMinimums', {value} FROM configs WHERE key = 'ContentListFilters'");
-        Execute.Sql("DELETE FROM configs WHERE key = 'ContentListFilters'");
+        this.Execute.Sql($"INSERT OR REPLACE INTO configs (key, value) SELECT 'ContentSeenMinimums', {value} FROM configs WHERE key = 'ContentListFilters'");
+        this.Execute.Sql("DELETE FROM configs WHERE key = 'ContentListFilters'");
     }
 
     public override void Down()

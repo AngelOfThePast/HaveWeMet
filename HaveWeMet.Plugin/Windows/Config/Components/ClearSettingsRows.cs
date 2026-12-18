@@ -4,11 +4,8 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 internal class ClearSettingsRows(string id)
 {
@@ -43,10 +40,10 @@ internal class ClearSettingsRows(string id)
             IdListCell(target, SettingHelp.ClearedTags, TagOptions(), layer => layer.ClearedTagIds, (layer, ids) => layer.ClearedTagIds = ids, target.InheritedClears.TagIds, save));
         Helper.PairedRow("ClearedDuty",
             ColorCell(target, SettingHelp.ClearedDutyColor, ClearedMark.ColorOf(clears.DutyColorId), layer => layer.ClearedDutyColorId, (layer, colorId) => layer.ClearedDutyColorId = colorId, save),
-            DutyIconCell(target, clears, save));
+            this.DutyIconCell(target, clears, save));
         Helper.PairedRow("ClearedPlayer",
             ColorCell(target, SettingHelp.ClearedPlayerColor, Sheets.GetUiColorAsVector4(clears.PlayerColorId), layer => layer.ClearedPlayerColorId, (layer, colorId) => layer.ClearedPlayerColorId = colorId, save),
-            PlayerIconsCell(target, clears, save));
+            this.PlayerIconsCell(target, clears, save));
     }
 
     private static List<Helper.CheckOption> TagOptions() =>
@@ -86,10 +83,10 @@ internal class ClearSettingsRows(string id)
             using var choice = target.BeginChoice(SettingHelp.ClearedDutyIcon, target.Layer?.ClearedDutyIcon == null, layer => layer.ClearedDutyIcon, layer => layer.ClearedDutyIcon = null, save);
             if (TagIconPicker.DrawButton("##ClearedDutyIcon", clears.DutyIcon, ImGui.GetColorU32(ClearedMark.ColorOf(clears.DutyColorId))))
             {
-                DutyIconPicker.Open();
+                this.DutyIconPicker.Open();
             }
 
-            if (DutyIconPicker.Draw() is { } icon)
+            if (this.DutyIconPicker.Draw() is { } icon)
             {
                 target.Change(layer => layer.ClearedDutyIcon = icon, save);
             }
@@ -106,7 +103,7 @@ internal class ClearSettingsRows(string id)
                     ImGui.SameLine();
                 }
 
-                DrawPlayerIcon(target, clears, slot, save);
+                this.DrawPlayerIcon(target, clears, slot, save);
             }
         });
 
@@ -114,10 +111,10 @@ internal class ClearSettingsRows(string id)
     {
         if (TagIconPicker.DrawButton($"##ClearedPlayerIcon{slot}", clears.PlayerIcons[slot]))
         {
-            PlayerIconPickers[slot].Open();
+            this.PlayerIconPickers[slot].Open();
         }
 
-        if (PlayerIconPickers[slot].Draw() is { } icon)
+        if (this.PlayerIconPickers[slot].Draw() is { } icon)
         {
             target.Change(layer => SetIcon(layer, slot, icon), save);
         }

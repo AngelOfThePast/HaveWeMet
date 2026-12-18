@@ -1,13 +1,10 @@
 ﻿using System;
 using System.Linq;
 using System.Numerics;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class PlayerEncounterService
 {

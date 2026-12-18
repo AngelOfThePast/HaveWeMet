@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Data;
+﻿namespace HaveWeMet;
 
 public enum LocationType
 {
@@ -60,7 +60,7 @@ public class LocationData
     /// Gets or sets a value indicating whether the location is in content.
     /// </summary>
     /// <returns>indicator whether in content.</returns>
-    public bool InContent() => ContentId != 0;
+    public bool InContent() => this.ContentId != 0;
 
     /// <summary>
     /// Get content name if available otherwise place name.
@@ -68,7 +68,7 @@ public class LocationData
     /// <returns>effective name.</returns>
     public string GetName()
     {
-        return !InContent() ? TerritoryName : ContentName;
+        return !this.InContent() ? this.TerritoryName : this.ContentName;
     }
 
     #endregion

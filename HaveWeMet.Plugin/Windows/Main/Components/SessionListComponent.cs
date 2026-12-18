@@ -5,15 +5,8 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Domain;
-using HaveWeMet.Extensions;
-using HaveWeMet.Models;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Windows.Helpers;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Main.Presenters;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public class SessionListComponent : ViewComponent
 {
@@ -58,143 +51,143 @@ public class SessionListComponent : ViewComponent
 
     #region Properties
 
-    private bool ShowsTimeLine => Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
+    private bool ShowsTimeLine => this.Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
 
-    private float DateLineHeight => ShowsTimeLine ? ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
+    private float DateLineHeight => this.ShowsTimeLine ? ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y : 0f;
 
     #endregion
 
     #region Constructors
 
-    public SessionListComponent(IMainPresenter presenter) => Presenter = presenter;
+    public SessionListComponent(IMainPresenter presenter) => this.Presenter = presenter;
 
     #endregion
 
     #region Methods
 
-    public void Invalidate() => LoadedAt = 0;
+    public void Invalidate() => this.LoadedAt = 0;
 
     public override void Draw()
     {
-        DeletePrompt.Draw();
-        ReloadWhenStale();
-        DrawFilterCombo();
-        DrawSearchBox();
-        GoToFirstPageWhenChanged();
-        if (Config.OverworldFilter == OverworldFilter.Sessions)
+        this.DeletePrompt.Draw();
+        this.ReloadWhenStale();
+        this.DrawFilterCombo();
+        this.DrawSearchBox();
+        this.GoToFirstPageWhenChanged();
+        if (this.Config.OverworldFilter == OverworldFilter.Sessions)
         {
-            DrawSessions(VisibleSessions());
+            this.DrawSessions(this.VisibleSessions());
         }
         else
         {
-            DrawEntries(VisibleEntries());
+            this.DrawEntries(this.VisibleEntries());
         }
     }
 
     private void GoToFirstPageWhenChanged()
     {
-        var query = $"{Config.OverworldFilter}|{SearchText.Trim()}";
-        if (query == PagedQuery)
+        var query = $"{this.Config.OverworldFilter}|{this.SearchText.Trim()}";
+        if (query == this.PagedQuery)
         {
             return;
         }
 
-        PagedQuery = query;
-        SessionPager.GoToFirstPage();
-        EntryPager.GoToFirstPage();
+        this.PagedQuery = query;
+        this.SessionPager.GoToFirstPage();
+        this.EntryPager.GoToFirstPage();
     }
 
     private void ShowSelectedSession(List<LoginSession> sessions)
     {
-        var selected = Presenter.SelectedSessionStarted;
-        if (selected == LastShownSession)
+        var selected = this.Presenter.SelectedSessionStarted;
+        if (selected == this.LastShownSession)
         {
             return;
         }
 
-        LastShownSession = selected;
-        GoToPageOf(SessionPager, sessions.FindIndex(session => session.Started == selected));
+        this.LastShownSession = selected;
+        this.GoToPageOf(this.SessionPager, sessions.FindIndex(session => session.Started == selected));
     }
 
     private void ShowSelectedEntry(List<SessionEntry> entries)
     {
-        var selectedId = Presenter.SelectedEncounterId;
-        if (selectedId == LastShownEntryId)
+        var selectedId = this.Presenter.SelectedEncounterId;
+        if (selectedId == this.LastShownEntryId)
         {
             return;
         }
 
-        LastShownEntryId = selectedId;
-        GoToPageOf(EntryPager, entries.FindIndex(entry => entry.Id == selectedId));
+        this.LastShownEntryId = selectedId;
+        this.GoToPageOf(this.EntryPager, entries.FindIndex(entry => entry.Id == selectedId));
     }
 
     private void GoToPageOf(ListPager pager, int index)
     {
-        if (index >= 0 && !pager.IsOnPage(index, Config.EncounterListPageSize))
+        if (index >= 0 && !pager.IsOnPage(index, this.Config.EncounterListPageSize))
         {
-            pager.GoToItem(index, Config.EncounterListPageSize);
+            pager.GoToItem(index, this.Config.EncounterListPageSize);
         }
     }
 
     private void ReloadWhenStale()
     {
-        if (LoadedAt != 0 && LoadedVersion == LoginSessions.Version && Environment.TickCount64 - LoadedAt < ReloadIntervalMs)
+        if (this.LoadedAt != 0 && this.LoadedVersion == LoginSessions.Version && Environment.TickCount64 - this.LoadedAt < ReloadIntervalMs)
         {
             return;
         }
 
-        LoadedAt = Environment.TickCount64;
-        LoadedVersion = LoginSessions.Version;
-        AllSessions = LoginSessions.Load();
+        this.LoadedAt = Environment.TickCount64;
+        this.LoadedVersion = LoginSessions.Version;
+        this.AllSessions = LoginSessions.Load();
     }
 
     private List<LoginSession> VisibleSessions()
     {
-        var search = SearchText.Trim();
-        return search.Length == 0 ? AllSessions : AllSessions.Where(session => session.Mentions(search)).ToList();
+        var search = this.SearchText.Trim();
+        return search.Length == 0 ? this.AllSessions : this.AllSessions.Where(session => session.Mentions(search)).ToList();
     }
 
     private void DrawSearchBox()
     {
-        if (!Config.ShowEncounterSearchBox)
+        if (!this.Config.ShowEncounterSearchBox)
         {
             return;
         }
 
         ImGui.SetNextItemWidth(-1);
-        Helper.GlassSearch("###SessionList_Search", SearchPlacesHint, ref SearchText, MaxSearchLength);
+        Helper.GlassSearch("###SessionList_Search", SearchPlacesHint, ref this.SearchText, MaxSearchLength);
     }
 
     private void DrawFilterCombo()
     {
         var labels = FilterLabels.Values.ToArray();
         var filters = FilterLabels.Keys.ToList();
-        var selected = Math.Max(filters.IndexOf(Config.OverworldFilter), 0);
+        var selected = Math.Max(filters.IndexOf(this.Config.OverworldFilter), 0);
         if (!Helper.PlainCombo("###OverworldList_Filter", ref selected, labels))
         {
             return;
         }
 
-        Config.OverworldFilter = filters[selected];
-        ServiceContext.ConfigService.SaveConfig(Config);
+        this.Config.OverworldFilter = filters[selected];
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private List<SessionEntry> VisibleEntries()
     {
-        var search = SearchText.Trim();
-        var key = $"{Config.OverworldFilter}|{search}|{LoadedAt}";
-        if (key == EntriesKey)
+        var search = this.SearchText.Trim();
+        var key = $"{this.Config.OverworldFilter}|{search}|{this.LoadedAt}";
+        if (key == this.EntriesKey)
         {
-            return Entries;
+            return this.Entries;
         }
 
-        EntriesKey = key;
-        Entries = AllSessions.SelectMany(session => session.Entries)
-            .Where(entry => IsShown(entry, Config.OverworldFilter))
+        this.EntriesKey = key;
+        this.Entries = this.AllSessions.SelectMany(session => session.Entries)
+            .Where(entry => IsShown(entry, this.Config.OverworldFilter))
             .Where(entry => search.Length == 0 || entry.Mentions(search))
             .OrderByDescending(entry => entry.Created)
             .ToList();
-        return Entries;
+        return this.Entries;
     }
 
     private static bool IsShown(SessionEntry entry, OverworldFilter filter) => filter switch
@@ -209,8 +202,8 @@ public class SessionListComponent : ViewComponent
 
     private void DrawEntries(List<SessionEntry> entries)
     {
-        ShowSelectedEntry(entries);
-        EntryPager.DrawList(entries.Count, Config.EncounterListPageSize, (pageStart, rowCount) => DrawEntryRows(entries, pageStart, rowCount));
+        this.ShowSelectedEntry(entries);
+        this.EntryPager.DrawList(entries.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawEntryRows(entries, pageStart, rowCount));
     }
 
     private void DrawEntryRows(List<SessionEntry> entries, int pageStart, int rowCount)
@@ -224,32 +217,32 @@ public class SessionListComponent : ViewComponent
         using var clipper = new ListClipper(rowCount);
         while (clipper.Step())
         {
-            EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
+            this.EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
             for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < entries.Count; index++)
             {
-                DrawEntry(entries[index]);
+                this.DrawEntry(entries[index]);
             }
         }
     }
 
     private void DrawEntry(SessionEntry entry)
     {
-        var isSelected = Config.PanelType == PanelType.Encounter && Presenter.SelectedEncounterId == entry.Id;
+        var isSelected = this.Config.PanelType == PanelType.Encounter && this.Presenter.SelectedEncounterId == entry.Id;
         var rowMin = ImGui.GetCursorScreenPos();
-        if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), DateLineHeight + DefaultTagLabel.RowHeight)))
+        if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.DateLineHeight + DefaultTagLabel.RowHeight)))
         {
-            ToggleOpen(entry, isSelected);
+            this.ToggleOpen(entry, isSelected);
         }
 
         GlassMenu.OpenOnRightClick(EntryMenuId(entry));
 
         var nextRowStart = ImGui.GetCursorScreenPos();
-        if (ShowsTimeLine)
+        if (this.ShowsTimeLine)
         {
-            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), EntryTimeLine(entry));
+            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), this.EntryTimeLine(entry));
         }
 
-        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, DateLineHeight));
+        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, this.DateLineHeight));
         if (entry.IsHuntTrain)
         {
             HuntTrainLabel.Pill(entry.Name);
@@ -283,22 +276,22 @@ public class SessionListComponent : ViewComponent
         {
             if (GlassMenu.Item(OpenEntryLabel, FontAwesomeIcon.FolderOpen))
             {
-                Presenter.OpenEncounter(entry.Id);
+                this.Presenter.OpenEncounter(entry.Id);
             }
 
             using var disabled = ImRaii.Disabled(ServiceContext.EncounterService.CurrentEncounter?.Id == entry.Id);
             if (GlassMenu.Item(DeleteEntryLabel, FontAwesomeIcon.Trash))
             {
-                DeletePrompt.AskToDelete(DeleteEntryQuestion, () => this.DeleteEntry(entry));
+                this.DeletePrompt.AskToDelete(DeleteEntryQuestion, () => this.DeleteEntry(entry));
             }
         }
     }
 
     private void DeleteEntry(SessionEntry entry)
     {
-        if (LoginSessions.Delete([entry.Id]) && Presenter.SelectedEncounterId == entry.Id)
+        if (LoginSessions.Delete([entry.Id]) && this.Presenter.SelectedEncounterId == entry.Id)
         {
-            Presenter.CloseEncounter();
+            this.Presenter.CloseEncounter();
         }
     }
 
@@ -306,17 +299,17 @@ public class SessionListComponent : ViewComponent
     {
         if (isSelected)
         {
-            Presenter.CloseEncounter();
+            this.Presenter.CloseEncounter();
         }
         else
         {
-            Presenter.OpenEncounter(entry.Id);
+            this.Presenter.OpenEncounter(entry.Id);
         }
     }
 
     private string EntryTimeLine(SessionEntry entry)
     {
-        var time = TimeLine(entry.Created);
+        var time = this.TimeLine(entry.Created);
         if (entry.IsFateFarm)
         {
             return $"{time}  {FateFarms.Summary(entry.Id)}";
@@ -326,12 +319,12 @@ public class SessionListComponent : ViewComponent
     }
 
     private string TimeLine(long created) =>
-        Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+        this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
 
     private void DrawSessions(List<LoginSession> sessions)
     {
-        ShowSelectedSession(sessions);
-        SessionPager.DrawList(sessions.Count, Config.EncounterListPageSize, (pageStart, rowCount) => DrawSessionRows(sessions, pageStart, rowCount));
+        this.ShowSelectedSession(sessions);
+        this.SessionPager.DrawList(sessions.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawSessionRows(sessions, pageStart, rowCount));
     }
 
     private void DrawSessionRows(List<LoginSession> sessions, int pageStart, int rowCount)
@@ -345,10 +338,10 @@ public class SessionListComponent : ViewComponent
         using var clipper = new ListClipper(rowCount);
         while (clipper.Step())
         {
-            SessionPager.ApplyPendingScroll(clipper.ItemsHeight);
+            this.SessionPager.ApplyPendingScroll(clipper.ItemsHeight);
             for (var index = pageStart + clipper.DisplayStart; index < pageStart + clipper.DisplayEnd && index < sessions.Count; index++)
             {
-                DrawSession(sessions[index]);
+                this.DrawSession(sessions[index]);
             }
         }
     }
@@ -357,12 +350,12 @@ public class SessionListComponent : ViewComponent
     {
         var lineHeight = ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y;
         var rowMin = ImGui.GetCursorScreenPos();
-        var isSelected = IsSelected(session);
+        var isSelected = this.IsSelected(session);
         var isCurrent = SessionFormat.IsCurrent(session);
         var lineCount = isCurrent ? 1 : 2;
         if (ImGui.Selectable($"###SessionListRow_{session.Started}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), lineHeight * lineCount)))
         {
-            ToggleOpen(session, isSelected);
+            this.ToggleOpen(session, isSelected);
         }
 
         GlassMenu.OpenOnRightClick(MenuId(session));
@@ -376,7 +369,7 @@ public class SessionListComponent : ViewComponent
         }
 
         ImGui.SetCursorScreenPos(nextRowStart);
-        DrawSessionMenu(session);
+        this.DrawSessionMenu(session);
     }
 
     private static string MenuId(LoginSession session) => $"###SessionListMenu_{session.Started}";
@@ -391,13 +384,13 @@ public class SessionListComponent : ViewComponent
 
         if (GlassMenu.Item(OpenSessionLabel, FontAwesomeIcon.FolderOpen))
         {
-            Presenter.OpenSession(session.Started);
+            this.Presenter.OpenSession(session.Started);
         }
 
         using var disabled = ImRaii.Disabled(SessionFormat.IsCurrent(session));
         if (GlassMenu.Item(DeleteSessionLabel, FontAwesomeIcon.Trash))
         {
-            DeletePrompt.AskToDelete(DeleteSessionQuestion, () => DeleteSession(session));
+            this.DeletePrompt.AskToDelete(DeleteSessionQuestion, () => this.DeleteSession(session));
         }
     }
 
@@ -408,24 +401,24 @@ public class SessionListComponent : ViewComponent
             return;
         }
 
-        if (Presenter.SelectedSessionStarted == session.Started)
+        if (this.Presenter.SelectedSessionStarted == session.Started)
         {
-            Presenter.CloseSession();
+            this.Presenter.CloseSession();
         }
     }
 
     private bool IsSelected(LoginSession session) =>
-        Config.PanelType == PanelType.Session && Presenter.SelectedSessionStarted == session.Started;
+        this.Config.PanelType == PanelType.Session && this.Presenter.SelectedSessionStarted == session.Started;
 
     private void ToggleOpen(LoginSession session, bool isSelected)
     {
         if (isSelected)
         {
-            Presenter.CloseSession();
+            this.Presenter.CloseSession();
         }
         else
         {
-            Presenter.OpenSession(session.Started);
+            this.Presenter.OpenSession(session.Started);
         }
     }
 

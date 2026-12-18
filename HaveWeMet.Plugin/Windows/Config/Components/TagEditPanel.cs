@@ -5,11 +5,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class TagEditPanel(Action onTagChanged)
 {
@@ -72,9 +69,9 @@ public class TagEditPanel(Action onTagChanged)
 
     public void Select(int tagId)
     {
-        SelectedTagId = tagId;
-        WorkingTag = null;
-        HasUnsavedChanges = false;
+        this.SelectedTagId = tagId;
+        this.WorkingTag = null;
+        this.HasUnsavedChanges = false;
     }
 
     public static string PlayerCountText(int count) =>
@@ -82,29 +79,29 @@ public class TagEditPanel(Action onTagChanged)
 
     public void Draw()
     {
-        Prompt.Draw();
-        var source = ServiceContext.TagService.GetTagById(SelectedTagId);
+        this.Prompt.Draw();
+        var source = ServiceContext.TagService.GetTagById(this.SelectedTagId);
         if (source == null)
         {
             ImGui.TextDisabled(NoSelectionText);
             return;
         }
 
-        if (WorkingTag == null || !HasUnsavedChanges)
+        if (this.WorkingTag == null || !this.HasUnsavedChanges)
         {
-            WorkingTag = source.Clone();
+            this.WorkingTag = source.Clone();
         }
 
         using (var content = ImRaii.Child("###TagEditContent", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false, ImGuiWindowFlags.NoBackground))
         {
             if (content.Success)
             {
-                DrawHeader(WorkingTag);
-                DrawFields(WorkingTag);
+                DrawHeader(this.WorkingTag);
+                this.DrawFields(this.WorkingTag);
             }
         }
 
-        DrawFooter(source);
+        this.DrawFooter(source);
     }
 
     private static void DrawHeader(Tag tag)
@@ -136,21 +133,21 @@ public class TagEditPanel(Action onTagChanged)
         var name = tag.Name;
         if (DrawTextRow(NameLabel, NameHelp, ref name, string.Empty, tag.IsDefault ? MaxDefaultNameLength : MaxNameLength) && !string.IsNullOrWhiteSpace(name))
         {
-            Change(() => tag.Name = name.Trim());
+            this.Change(() => tag.Name = name.Trim());
         }
 
         var description = tag.Description;
         if (DrawTextRow(DescriptionLabel, DescriptionHelp, ref description, DescriptionPlaceholder, MaxDescriptionLength))
         {
-            Change(() => tag.Description = description);
+            this.Change(() => tag.Description = description);
         }
 
-        DrawColorAndIconRow(tag);
+        this.DrawColorAndIconRow(tag);
 
         var isHidden = tag.IsHidden;
         if (Helper.Checkbox(HiddenLabel, "TagEdit", ref isHidden, true, HiddenHelp))
         {
-            Change(() => tag.IsHidden = isHidden);
+            this.Change(() => tag.IsHidden = isHidden);
         }
 
         Gw.EndCard();
@@ -197,19 +194,19 @@ public class TagEditPanel(Action onTagChanged)
 
         if (iconClicked)
         {
-            IconPicker.Open();
+            this.IconPicker.Open();
         }
 
         var color = Sheets.GetUiColorAsVector4(tag.Color);
         if (Helper.UiColorPalettePopup(ColorPopupId, ref color))
         {
-            Change(() => tag.Color = Sheets.FindClosestUiColor(color).Id);
+            this.Change(() => tag.Color = Sheets.FindClosestUiColor(color).Id);
         }
 
-        var choice = IconPicker.Draw();
+        var choice = this.IconPicker.Draw();
         if (choice.HasValue)
         {
-            Change(() => (tag.IconType, tag.IconId) = (choice.Value.Type, choice.Value.Id));
+            this.Change(() => (tag.IconType, tag.IconId) = (choice.Value.Type, choice.Value.Id));
         }
     }
 
@@ -235,14 +232,14 @@ public class TagEditPanel(Action onTagChanged)
     private void Change(Action apply)
     {
         apply();
-        HasUnsavedChanges = true;
+        this.HasUnsavedChanges = true;
     }
 
     private void DrawFooter(Tag source)
     {
-        if (Helper.FooterButton(SaveLabel, SaveTooltip, HasUnsavedChanges))
+        if (Helper.FooterButton(SaveLabel, SaveTooltip, this.HasUnsavedChanges))
         {
-            Save();
+            this.Save();
         }
 
         ImGui.SameLine();
@@ -251,7 +248,7 @@ public class TagEditPanel(Action onTagChanged)
         {
             if (Helper.FooterButton(ResetLabel, ResetTooltip, true, saveInset))
             {
-                ResetToDefault(source);
+                this.ResetToDefault(source);
             }
 
             return;
@@ -259,26 +256,26 @@ public class TagEditPanel(Action onTagChanged)
 
         if (Helper.FooterButton(DeleteLabel, DeleteTooltip, true, saveInset))
         {
-            AskToDelete(source);
+            this.AskToDelete(source);
         }
     }
 
     private void Save()
     {
-        if (WorkingTag == null)
+        if (this.WorkingTag == null)
         {
             return;
         }
 
-        ServiceContext.TagService.UpdateTag(WorkingTag.Clone());
-        HasUnsavedChanges = false;
+        ServiceContext.TagService.UpdateTag(this.WorkingTag.Clone());
+        this.HasUnsavedChanges = false;
         onTagChanged();
     }
 
     private void ResetToDefault(Tag tag)
     {
         ServiceContext.TagService.ResetDefaultTag(tag);
-        Select(tag.Id);
+        this.Select(tag.Id);
         onTagChanged();
     }
 
@@ -287,20 +284,20 @@ public class TagEditPanel(Action onTagChanged)
         var playerCount = ServiceContext.PlayerCacheService.GetTagPlayersCount(tag.Id);
         if (playerCount == 0)
         {
-            Delete(tag);
+            this.Delete(tag);
             return;
         }
 
-        Prompt.Ask(
+        this.Prompt.Ask(
             string.Format(DeleteTagQuestion, tag.Name, PlayerCountText(playerCount)),
-            new PromptChoice(DeleteLabel, () => Delete(tag)),
+            new PromptChoice(DeleteLabel, () => this.Delete(tag)),
             new PromptChoice(CancelLabel, () => { }));
     }
 
     private void Delete(Tag tag)
     {
         ServiceContext.TagService.DeleteTag(tag);
-        Select(0);
+        this.Select(0);
         onTagChanged();
     }
 

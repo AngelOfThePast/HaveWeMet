@@ -1,12 +1,10 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 using System;
 using System.Threading.Tasks;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class PlayerDataService
 {
@@ -48,17 +46,17 @@ public class PlayerDataService
     {
         if (contentId != 0)
         {
-            var playerFromContentId = GetPlayer(contentId);
+            var playerFromContentId = this.GetPlayer(contentId);
             if (playerFromContentId != null)
             {
                 return playerFromContentId;
             }
 
-            var playerFromNameWorldId = GetPlayer(name, worldId);
+            var playerFromNameWorldId = this.GetPlayer(name, worldId);
             return playerFromNameWorldId?.ContentId == 0 ? playerFromNameWorldId : null;
         }
 
-        return GetPlayer(name, worldId);
+        return this.GetPlayer(name, worldId);
     }
 
     public void DeletePlayer(int playerId)
@@ -79,7 +77,7 @@ public class PlayerDataService
         Plugin.PluginLog.Verbose($"PlayerDataService.UpdatePlayer(): {player.Id}");
         ServiceContext.PlayerCacheService.UpdatePlayer(player);
         RepositoryContext.PlayerRepository.UpdatePlayer(player);
-        PlayerUpdated?.Invoke(player);
+        this.PlayerUpdated?.Invoke(player);
     }
 
     public void AddPlayer(Player player)
@@ -135,7 +133,7 @@ public class PlayerDataService
         }
 
         RepositoryContext.RunMaintenanceChecks(true);
-        RefreshAllPlayers();
+        this.RefreshAllPlayers();
     }
 
     public void DeletePlayerConfigs(IReadOnlyCollection<int> groupIds)
@@ -149,7 +147,7 @@ public class PlayerDataService
         }
 
         RepositoryContext.RunMaintenanceChecks(true);
-        RefreshAllPlayers();
+        this.RefreshAllPlayers();
     }
 
     public void UpdatePlayerNotes(int playerId, string notes)
@@ -170,7 +168,7 @@ public class PlayerDataService
     {
         PlayerChangeService.DeleteCustomizeHistory(playerId);
         PlayerChangeService.DeleteNameWorldHistory(playerId);
-        RefreshAllPlayers();
+        this.RefreshAllPlayers();
     }
 
     #endregion

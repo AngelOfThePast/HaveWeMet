@@ -1,7 +1,6 @@
 ﻿using System;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public enum SocialListType
 {

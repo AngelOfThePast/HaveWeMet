@@ -4,7 +4,7 @@ using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Glasswork.Backend;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public class NewItemInput(string id, string placeholder, string addTooltip, string hint, int maxLength)
 {
@@ -22,21 +22,21 @@ public class NewItemInput(string id, string placeholder, string addTooltip, stri
     {
         ImGui.SetNextItemWidth(FieldWidth * ImGuiHelpers.GlobalScale);
         ImGui.PushID(id);
-        GlassControls.TextField(ref Text, placeholder, maxLength);
+        GlassControls.TextField(ref this.Text, placeholder, maxLength);
         ImGui.PopID();
         var submitted = Helper.EnterPressedOnLastItem();
         var fieldTop = ImGui.GetItemRectMin().Y;
         var fieldHeight = ImGui.GetItemRectSize().Y;
         ImGui.SameLine();
         var clicked = GlassControls.IconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, addTooltip);
-        DrawHint(hintX ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale), fieldTop, fieldHeight);
-        if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(Text))
+        this.DrawHint(hintX ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale), fieldTop, fieldHeight);
+        if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(this.Text))
         {
             return null;
         }
 
-        var name = Text.Trim();
-        Text = string.Empty;
+        var name = this.Text.Trim();
+        this.Text = string.Empty;
         return name;
     }
 

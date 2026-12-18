@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20261224120000)]
 public class M030_CompletedRunMarker : FluentMigrator.Migration
@@ -16,7 +16,7 @@ public class M030_CompletedRunMarker : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql($"UPDATE tags SET name = 'Completed' WHERE type = {MarkerTagType} AND game_id = {RunClearedMarker} AND is_default = 1 AND name = 'Cleared';");
+        this.Execute.Sql($"UPDATE tags SET name = 'Completed' WHERE type = {MarkerTagType} AND game_id = {RunClearedMarker} AND is_default = 1 AND name = 'Cleared';");
     }
 
     public override void Down()

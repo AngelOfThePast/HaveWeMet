@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 public class EncounterEvent
 {
@@ -37,7 +37,7 @@ public readonly record struct EncounterEventPlayer(int PlayerId, uint JobId, int
 {
     #region Properties
 
-    public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
+    public IReadOnlyList<uint> AllJobIds => this.JobIds.Count > 0 ? this.JobIds : [this.JobId];
 
     #endregion
 }

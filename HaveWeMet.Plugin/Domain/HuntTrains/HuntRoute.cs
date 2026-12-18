@@ -1,15 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct RouteLeg(uint TerritoryId, Vector2 From, Vector2 To, uint? LeavesFor = null, Vector2? Via = null)
 {
     #region Properties
 
-    public List<Vector2> Points => Via is { } via ? [From, via, To] : [From, To];
+    public List<Vector2> Points => this.Via is { } via ? [this.From, via, this.To] : [this.From, this.To];
 
     #endregion
 }

@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class PlayerNameWorldHistoryMappingProfile : Profile
 {
@@ -8,7 +8,7 @@ public class PlayerNameWorldHistoryMappingProfile : Profile
 
     public PlayerNameWorldHistoryMappingProfile()
     {
-        CreateMap<Models.PlayerNameWorldHistory, PlayerNameWorldHistoryDTO>()
+        this.CreateMap<HaveWeMet.PlayerNameWorldHistory, PlayerNameWorldHistoryDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -18,7 +18,7 @@ public class PlayerNameWorldHistoryMappingProfile : Profile
             .ForMember(dest => dest.world_id, opt => opt.MapFrom(src => src.WorldId))
             .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId));
 
-        CreateMap<PlayerNameWorldHistoryDTO, Models.PlayerNameWorldHistory>()
+        this.CreateMap<PlayerNameWorldHistoryDTO, HaveWeMet.PlayerNameWorldHistory>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using HaveWeMet.Data;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
 {
@@ -35,48 +34,48 @@ public sealed class FateRun(NearbyFate fate, FateFrame frame, long started)
 
     public ulong YourContentId { get; private set; }
 
-    public bool IsBeaten => !LastStatus.HasFailed && (LastStatus.HasEnded || LastStatus.Progress >= FullProgress);
+    public bool IsBeaten => !this.LastStatus.HasFailed && (this.LastStatus.HasEnded || this.LastStatus.Progress >= FullProgress);
 
-    public string Ending => $"state {LastStatus.State}, {LastStatus.Progress}%";
+    public string Ending => $"state {this.LastStatus.State}, {this.LastStatus.Progress}%";
 
-    public IReadOnlyList<uint> YourJobIds => YourJobs;
+    public IReadOnlyList<uint> YourJobIds => this.YourJobs;
 
-    public IReadOnlyCollection<PlayerData> SeenPeople => People.Values;
+    public IReadOnlyCollection<PlayerData> SeenPeople => this.People.Values;
 
     #endregion
 
     #region Methods
 
-    public bool WasInParty(ulong contentId) => PartyContentIds.Contains(contentId);
+    public bool WasInParty(ulong contentId) => this.PartyContentIds.Contains(contentId);
 
     public bool IsOver(FateFrame? frame)
     {
-        if (frame == null || frame.TerritoryId != TerritoryId || frame.WorldId != WorldId || !frame.Statuses.TryGetValue(FateId, out var status))
+        if (frame == null || frame.TerritoryId != this.TerritoryId || frame.WorldId != this.WorldId || !frame.Statuses.TryGetValue(this.FateId, out var status))
         {
             return true;
         }
 
-        LastStatus = status;
+        this.LastStatus = status;
         return !status.IsOngoing;
     }
 
     public void Note(NearbyFate current, uint yourJobId, List<PlayerData> objectPlayers, HashSet<ulong> partyIds, ulong yourContentId, long now)
     {
-        LastInsideAt = now;
-        PartyContentIds.UnionWith(partyIds);
+        this.LastInsideAt = now;
+        this.PartyContentIds.UnionWith(partyIds);
         if (yourContentId != 0)
         {
-            YourContentId = yourContentId;
+            this.YourContentId = yourContentId;
         }
 
-        if (yourJobId != 0 && !YourJobs.Contains(yourJobId))
+        if (yourJobId != 0 && !this.YourJobs.Contains(yourJobId))
         {
-            YourJobs.Add(yourJobId);
+            this.YourJobs.Add(yourJobId);
         }
 
         foreach (var player in objectPlayers.Where(player => !player.IsOutOfSight && current.Contains(player.Position)))
         {
-            People[player.ContentId] = player;
+            this.People[player.ContentId] = player;
         }
     }
 

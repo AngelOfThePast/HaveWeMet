@@ -1,11 +1,6 @@
 ﻿using System;
-using HaveWeMet.Domain;
-using HaveWeMet.Windows;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Main.Presenters;
-using HaveWeMet.Windows.Main.Views;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 public static class GuiController
 {

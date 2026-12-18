@@ -1,13 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class DutyLayerSections
 {
@@ -47,31 +42,31 @@ public class DutyLayerSections
 
     public void Draw(IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
     {
-        if (!DrawTypePicker(out var type))
+        if (!this.DrawTypePicker(out var type))
         {
             return;
         }
 
         using (SettingsSection.Begin(DutyTypeHeading))
         {
-            DrawLayer(TypeTarget(type), TypeGroups, TypeClears, groupOptions, save);
+            DrawLayer(this.TypeTarget(type), this.TypeGroups, this.TypeClears, groupOptions, save);
         }
 
-        if (!DutyCategories.HasSpecificDuties(type) || DrawDutyPicker() is not { } choice)
+        if (!DutyCategories.HasSpecificDuties(type) || this.DrawDutyPicker() is not { } choice)
         {
             return;
         }
 
         using (SettingsSection.Begin(DutyHeading))
         {
-            DrawLayer(ChoiceTarget(type, choice), DutyGroups, DutyClears, groupOptions, save);
+            DrawLayer(ChoiceTarget(type, choice), this.DutyGroups, this.DutyClears, groupOptions, save);
         }
     }
 
     public void DrawDefaultClearsAndRestore(IReadOnlyList<Helper.CheckOption> groupOptions, Action save)
     {
         var target = DefaultTarget();
-        DefaultClears.Draw(target, groupOptions, save);
+        this.DefaultClears.Draw(target, groupOptions, save);
         target.DrawRestore(save);
     }
 
@@ -86,45 +81,45 @@ public class DutyLayerSections
     {
         if (Helper.FooterButtonLeft(RestoreAllLabel, RestoreAllTooltip))
         {
-            RestoreAllPrompt.AskToConfirm(RestoreAllQuestion, RestoreLabel, () => RestoreAll(save));
+            this.RestoreAllPrompt.AskToConfirm(RestoreAllQuestion, RestoreLabel, () => this.RestoreAll(save));
         }
 
-        RestoreAllPrompt.Draw();
+        this.RestoreAllPrompt.Draw();
     }
 
     private void RestoreAll(Action save)
     {
         ServiceContext.ConfigService.GetConfig().RestoreAllDutySettings();
-        SelectedTypeIndex = 0;
-        SelectType();
+        this.SelectedTypeIndex = 0;
+        this.SelectType();
         save();
     }
 
     private bool DrawTypePicker(out DutyCategory type)
     {
-        var names = DutyTypes.Select(DutyCategories.Name).Prepend(ChooseDutyType);
-        if (Helper.Combo(DutyTypeLabel, nameof(DutyTypeLabel), ref SelectedTypeIndex, names, PickerWidth, DutyTypeHelp))
+        var names = this.DutyTypes.Select(DutyCategories.Name).Prepend(ChooseDutyType);
+        if (Helper.Combo(DutyTypeLabel, nameof(DutyTypeLabel), ref this.SelectedTypeIndex, names, PickerWidth, DutyTypeHelp))
         {
-            SelectType();
+            this.SelectType();
         }
 
-        type = SelectedTypeIndex > 0 ? DutyTypes[SelectedTypeIndex - 1] : default;
-        return SelectedTypeIndex > 0;
+        type = this.SelectedTypeIndex > 0 ? this.DutyTypes[this.SelectedTypeIndex - 1] : default;
+        return this.SelectedTypeIndex > 0;
     }
 
     private void SelectType()
     {
-        SelectedDutyIndex = 0;
-        if (SelectedTypeIndex == 0)
+        this.SelectedDutyIndex = 0;
+        if (this.SelectedTypeIndex == 0)
         {
             return;
         }
 
-        var type = DutyTypes[SelectedTypeIndex - 1];
+        var type = this.DutyTypes[this.SelectedTypeIndex - 1];
         var duties = DutySettings.DutiesOf(type).ToList();
-        SelectedTypeIsHighEndOnly = duties.All(duty => duty.LocationType == LocationType.HighEndContent);
+        this.SelectedTypeIsHighEndOnly = duties.All(duty => duty.LocationType == LocationType.HighEndContent);
         var dutyChoices = duties.Select(duty => new DutyChoice(DeepDungeonSets.RunName(duty.TerritoryId) ?? duty.GetName(), duty, 0)).ToList();
-        SelectedTypeDuties = type == DutyCategory.FieldOperationRaid ? InReleaseOrder(dutyChoices) : dutyChoices;
+        this.SelectedTypeDuties = type == DutyCategory.FieldOperationRaid ? InReleaseOrder(dutyChoices) : dutyChoices;
     }
 
     private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrumDuties)
@@ -136,10 +131,10 @@ public class DutyLayerSections
 
     private DutyChoice? DrawDutyPicker()
     {
-        var names = SelectedTypeDuties.Select(choice => choice.Name).Prepend(ChooseDuty);
-        Helper.Combo(DutyLabel, nameof(DutyLabel), ref SelectedDutyIndex, names, PickerWidth, DutyHelp);
+        var names = this.SelectedTypeDuties.Select(choice => choice.Name).Prepend(ChooseDuty);
+        Helper.Combo(DutyLabel, nameof(DutyLabel), ref this.SelectedDutyIndex, names, PickerWidth, DutyHelp);
 
-        return SelectedDutyIndex > 0 ? SelectedTypeDuties[SelectedDutyIndex - 1] : null;
+        return this.SelectedDutyIndex > 0 ? this.SelectedTypeDuties[this.SelectedDutyIndex - 1] : null;
     }
 
     private DutyLayerTarget TypeTarget(DutyCategory type) => new(
@@ -151,7 +146,7 @@ public class DutyLayerSections
         null,
         null,
         GroupSource.DutyTypeDefault(type),
-        DutyCategories.HasClears(type) && !SelectedTypeIsHighEndOnly,
+        DutyCategories.HasClears(type) && !this.SelectedTypeIsHighEndOnly,
         DutyCategories.HasDeaths(type),
         DutyCategories.HasClears(type),
         () => ServiceContext.ConfigService.GetConfig().DutyTypeSettings.Remove(type));

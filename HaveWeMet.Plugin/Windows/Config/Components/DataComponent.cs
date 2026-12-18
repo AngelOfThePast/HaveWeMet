@@ -10,14 +10,8 @@ using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
-using HaveWeMet.Domain;
-using HaveWeMet.Enums;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public class DataComponent : ConfigViewComponent
 {
@@ -59,7 +53,7 @@ public class DataComponent : ConfigViewComponent
 
     public Action? DrawBackupsTab { get; set; }
 
-    private DataActionType SelectedAction => (DataActionType)SelectedActionIndex;
+    private DataActionType SelectedAction => (DataActionType)this.SelectedActionIndex;
 
     #endregion
 
@@ -67,20 +61,20 @@ public class DataComponent : ConfigViewComponent
 
     public void ShowDeleteRecords(DataActionType action)
     {
-        Tabs.Select(DeleteTabIndex);
-        SelectedActionIndex = (int)action;
-        MarkOptionsChanged();
+        this.Tabs.Select(DeleteTabIndex);
+        this.SelectedActionIndex = (int)action;
+        this.MarkOptionsChanged();
     }
 
-    public override void Draw() => DrawControls();
+    public override void Draw() => this.DrawControls();
 
     private void DrawControls()
     {
-        Tabs.Draw(
+        this.Tabs.Draw(
         [
-            new PillTab(DeleteTabLabel, DrawPurge),
-            new PillTab(Language.SQLExecutor, DrawSqlExecutor),
-            new PillTab(BackupsTabLabel, () => DrawBackupsTab?.Invoke()),
+            new PillTab(DeleteTabLabel, this.DrawPurge),
+            new PillTab(Language.SQLExecutor, this.DrawSqlExecutor),
+            new PillTab(BackupsTabLabel, () => this.DrawBackupsTab?.Invoke()),
         ]);
     }
 
@@ -93,23 +87,23 @@ public class DataComponent : ConfigViewComponent
         {
             if (content.Success)
             {
-                DrawSelectAction();
-                DrawActionOptions();
+                this.DrawSelectAction();
+                this.DrawActionOptions();
             }
         }
 
-        DrawDeleteFooter();
-        DrawRun();
+        this.DrawDeleteFooter();
+        this.DrawRun();
     }
 
     private void DrawSqlExecutor()
     {
         ImGuiHelpers.ScaledDummy(1f);
 
-        var query = SqlQuery;
+        var query = this.SqlQuery;
         if (ImGui.InputTextMultiline("###SQLInput", ref query, 1000, ImGuiHelpers.ScaledVector2(-1, 90), ImGuiInputTextFlags.None))
         {
-            SqlQuery = query;
+            this.SqlQuery = query;
         }
 
         ImGuiHelpers.ScaledDummy(1f);
@@ -118,43 +112,43 @@ public class DataComponent : ConfigViewComponent
         {
             if (child.Success)
             {
-                ImGui.TextUnformatted(SqlResultDisplay);
+                ImGui.TextUnformatted(this.SqlResultDisplay);
             }
         }
 
         ImGuiHelpers.ScaledDummy(1f);
         if (GlassControls.Button(Language.Execute))
         {
-            ExecuteSql();
+            this.ExecuteSql();
         }
 
         ImGui.SameLine();
 
         if (GlassControls.Button(Language.CopyToClipboard))
         {
-            ImGui.SetClipboardText(SqlResult);
+            ImGui.SetClipboardText(this.SqlResult);
         }
     }
 
     private void ExecuteSql()
     {
-        SqlResult = string.Empty;
-        SqlResultDisplay = string.Empty;
-        if (string.IsNullOrEmpty(SqlQuery))
+        this.SqlResult = string.Empty;
+        this.SqlResultDisplay = string.Empty;
+        if (string.IsNullOrEmpty(this.SqlQuery))
         {
             return;
         }
 
-        SqlResult = RepositoryContext.ExecuteSqlQuery(SqlQuery);
-        SqlResultDisplay = SqlResult.Length > 1000 ? SqlResult[..1000] : SqlResult;
+        this.SqlResult = RepositoryContext.ExecuteSqlQuery(this.SqlQuery);
+        this.SqlResultDisplay = this.SqlResult.Length > 1000 ? this.SqlResult[..1000] : this.SqlResult;
     }
 
     private void DrawSelectAction()
     {
         var actions = Enum.GetNames<DataActionType>().Select(Utils.GetLoc);
-        if (Helper.Combo(SelectDeleteLabel, ref SelectedActionIndex, actions, ActionPickerWidth))
+        if (Helper.Combo(SelectDeleteLabel, ref this.SelectedActionIndex, actions, ActionPickerWidth))
         {
-            MarkOptionsChanged();
+            this.MarkOptionsChanged();
         }
 
         ImGui.Spacing();
@@ -162,8 +156,8 @@ public class DataComponent : ConfigViewComponent
 
     private void MarkOptionsChanged()
     {
-        IsDirty = true;
-        StatusMessage = string.Empty;
+        this.IsDirty = true;
+        this.StatusMessage = string.Empty;
     }
 
     private void DrawRun()
@@ -174,13 +168,13 @@ public class DataComponent : ConfigViewComponent
             return;
         }
 
-        ImGui.TextUnformatted(DeleteRecordsTooltip());
+        ImGui.TextUnformatted(this.DeleteRecordsTooltip());
         ImGui.TextUnformatted(Language.ConfirmationQuestion);
         ImGui.Separator();
         if (GlassControls.Button(Language.Yes))
         {
             ImGui.CloseCurrentPopup();
-            StartDelete(SelectedAction);
+            this.StartDelete(this.SelectedAction);
         }
 
         ImGui.SameLine();
@@ -193,15 +187,15 @@ public class DataComponent : ConfigViewComponent
 
     private void StartDelete(DataActionType action)
     {
-        StatusMessage = Language.DeleteRecordsInProgress;
-        StatusColor = ImGuiColors.DalamudYellow;
-        var groupIds = SelectedGroupIds.ToList();
-        DeleteTask = Task.Run(() =>
+        this.StatusMessage = Language.DeleteRecordsInProgress;
+        this.StatusColor = ImGuiColors.DalamudYellow;
+        var groupIds = this.SelectedGroupIds.ToList();
+        this.DeleteTask = Task.Run(() =>
             {
                 RunDelete(action, groupIds);
-                HandleTaskSuccess();
+                this.HandleTaskSuccess();
             })
-            .ContinueWith(_ => HandlePostTaskSuccess());
+            .ContinueWith(_ => this.HandlePostTaskSuccess());
     }
 
     private static void RunDelete(DataActionType action, IReadOnlyCollection<int> groupIds)
@@ -224,29 +218,29 @@ public class DataComponent : ConfigViewComponent
 
     private void HandleTaskSuccess()
     {
-        StatusMessage = Language.DeleteRecordsSuccess;
-        StatusColor = ImGuiColors.HealerGreen;
+        this.StatusMessage = Language.DeleteRecordsSuccess;
+        this.StatusColor = ImGuiColors.HealerGreen;
     }
 
     private void HandlePostTaskSuccess()
     {
-        DeleteTask = null;
-        ItemsToDeleteCount = 0;
-        TotalItemsCount = 0;
-        IsDirty = true;
+        this.DeleteTask = null;
+        this.ItemsToDeleteCount = 0;
+        this.TotalItemsCount = 0;
+        this.IsDirty = true;
     }
 
     private void DrawDeleteFooter()
     {
-        if (!string.IsNullOrEmpty(StatusMessage))
+        if (!string.IsNullOrEmpty(this.StatusMessage))
         {
             ImGui.AlignTextToFramePadding();
-            Helper.TextColored(StatusColor, StatusMessage);
+            Helper.TextColored(this.StatusColor, this.StatusMessage);
             ImGui.SameLine();
         }
 
-        var isDisabled = DeleteTask != null || ItemsToDeleteCount == 0 || !string.IsNullOrEmpty(StatusMessage);
-        if (Helper.FooterButton(DeleteLabel, DeleteRecordsTooltip(), !isDisabled))
+        var isDisabled = this.DeleteTask != null || this.ItemsToDeleteCount == 0 || !string.IsNullOrEmpty(this.StatusMessage);
+        if (Helper.FooterButton(DeleteLabel, this.DeleteRecordsTooltip(), !isDisabled))
         {
             ImGui.OpenPopup(Language.Confirmation);
         }
@@ -254,12 +248,12 @@ public class DataComponent : ConfigViewComponent
 
     private string DeleteRecordsTooltip()
     {
-        if (ItemsToDeleteCount == 0 || TotalItemsCount == 0)
+        if (this.ItemsToDeleteCount == 0 || this.TotalItemsCount == 0)
         {
             return Language.NoRecordsToDelete;
         }
 
-        var noun = SelectedAction switch
+        var noun = this.SelectedAction switch
         {
             DataActionType.DeletePlayers => "player records",
             DataActionType.DeletePlayerSettings => "player setting records",
@@ -267,39 +261,39 @@ public class DataComponent : ConfigViewComponent
             _ => "records",
         };
 
-        var players = PlayersToDeleteCount > 0 ? string.Format(CultureInfo.CurrentCulture, " and {0:N0} players", PlayersToDeleteCount) : string.Empty;
-        return string.Format(CultureInfo.CurrentCulture, "You will delete {0:N0}/{1:N0} {2}{3}", ItemsToDeleteCount, TotalItemsCount, noun, players);
+        var players = this.PlayersToDeleteCount > 0 ? string.Format(CultureInfo.CurrentCulture, " and {0:N0} players", this.PlayersToDeleteCount) : string.Empty;
+        return string.Format(CultureInfo.CurrentCulture, "You will delete {0:N0}/{1:N0} {2}{3}", this.ItemsToDeleteCount, this.TotalItemsCount, noun, players);
     }
 
     private void RefreshCounts()
     {
-        (ItemsToDeleteCount, TotalItemsCount) = SelectedAction switch
+        (this.ItemsToDeleteCount, this.TotalItemsCount) = this.SelectedAction switch
         {
-            DataActionType.DeletePlayers => (ServiceContext.PlayerCacheService.GetPlayersForDeletionCount(SelectedGroupIds), ServiceContext.PlayerCacheService.GetAllPlayersCount()),
-            DataActionType.DeletePlayerSettings => (ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletionCount(SelectedGroupIds), ServiceContext.PlayerCacheService.GetPlayerConfigCount()),
+            DataActionType.DeletePlayers => (ServiceContext.PlayerCacheService.GetPlayersForDeletionCount(this.SelectedGroupIds), ServiceContext.PlayerCacheService.GetAllPlayersCount()),
+            DataActionType.DeletePlayerSettings => (ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletionCount(this.SelectedGroupIds), ServiceContext.PlayerCacheService.GetPlayerConfigCount()),
             DataActionType.DeleteEncounters => (ServiceContext.EncounterService.GetEncountersForDeletionCount(), EncounterService.GetEncountersCount()),
             _ => throw new ArgumentOutOfRangeException(),
         };
-        PlayersToDeleteCount = SelectedAction == DataActionType.DeleteEncounters ? ServiceContext.EncounterService.GetPlayersForDeletionCount() : 0;
+        this.PlayersToDeleteCount = this.SelectedAction == DataActionType.DeleteEncounters ? ServiceContext.EncounterService.GetPlayersForDeletionCount() : 0;
     }
 
     private void DrawActionOptions()
     {
-        if (IsDirty)
+        if (this.IsDirty)
         {
-            IsDirty = false;
-            RefreshCounts();
+            this.IsDirty = false;
+            this.RefreshCounts();
         }
 
-        switch (SelectedAction)
+        switch (this.SelectedAction)
         {
             case DataActionType.DeletePlayers:
-                DrawGroupFilter(PlayersGroupFilterHelp);
-                DrawKeepOptions(Language.KeepPlayers, Config.PlayerDataActionOptions, nameof(PlayerDataActionOptions.KeepPlayersWithCategories));
+                this.DrawGroupFilter(PlayersGroupFilterHelp);
+                this.DrawKeepOptions(Language.KeepPlayers, this.Config.PlayerDataActionOptions, nameof(PlayerDataActionOptions.KeepPlayersWithCategories));
                 break;
             case DataActionType.DeletePlayerSettings:
-                DrawGroupFilter(SettingsGroupFilterHelp);
-                DrawKeepOptions(Language.KeepPlayerSettings, Config.PlayerSettingsDataActionOptions, nameof(PlayerSettingsDataActionOptions.KeepSettingsForPlayersWithCategories));
+                this.DrawGroupFilter(SettingsGroupFilterHelp);
+                this.DrawKeepOptions(Language.KeepPlayerSettings, this.Config.PlayerSettingsDataActionOptions, nameof(PlayerSettingsDataActionOptions.KeepSettingsForPlayersWithCategories));
                 break;
             case DataActionType.DeleteEncounters:
                 this.DrawEncounterOptions();
@@ -313,7 +307,7 @@ public class DataComponent : ConfigViewComponent
 
     private void DrawEncounterOptions()
     {
-        var options = Config.EncounterDataActionOptions;
+        var options = this.Config.EncounterDataActionOptions;
         var choices = DutyCategories.All.Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c))).ToList();
         var selected = options.DeleteCategories.Select(c => (int)c).ToList();
         if (Helper.CheckCombo(DeleteCategoriesLabel, choices, selected, DeleteCategoriesHelp, NoCategoriesText))
@@ -340,7 +334,7 @@ public class DataComponent : ConfigViewComponent
 
     private void SaveEncounterOptions()
     {
-        ServiceContext.ConfigService.SaveConfig(Config);
+        ServiceContext.ConfigService.SaveConfig(this.Config);
         this.MarkOptionsChanged();
     }
 
@@ -351,7 +345,7 @@ public class DataComponent : ConfigViewComponent
         {
             var currentValue = (bool)(property.GetValue(options) ?? true);
             bool changed;
-            using (ImRaii.Disabled(property.Name == groupKeepOption && SelectedGroupIds.Count > 0))
+            using (ImRaii.Disabled(property.Name == groupKeepOption && this.SelectedGroupIds.Count > 0))
             {
                 changed = Helper.Checkbox(Utils.GetLoc(property.Name), ref currentValue);
             }
@@ -362,8 +356,8 @@ public class DataComponent : ConfigViewComponent
             }
 
             property.SetValue(options, currentValue);
-            ServiceContext.ConfigService.SaveConfig(Config);
-            MarkOptionsChanged();
+            ServiceContext.ConfigService.SaveConfig(this.Config);
+            this.MarkOptionsChanged();
         }
     }
 
@@ -372,20 +366,20 @@ public class DataComponent : ConfigViewComponent
         var groupOptions = ServiceContext.CategoryService.GetCategories()
             .Select(group => new Helper.CheckOption(group.Id, group.Name))
             .ToList();
-        if (SelectedGroupIds.RemoveAll(id => groupOptions.All(option => option.Id != id)) > 0)
+        if (this.SelectedGroupIds.RemoveAll(id => groupOptions.All(option => option.Id != id)) > 0)
         {
-            MarkOptionsChanged();
+            this.MarkOptionsChanged();
         }
 
         bool changed;
         using (ImRaii.Disabled(groupOptions.Count == 0))
         {
-            changed = Helper.CheckCombo(GroupFilterLabel, groupOptions, SelectedGroupIds, help, AllGroupsText);
+            changed = Helper.CheckCombo(GroupFilterLabel, groupOptions, this.SelectedGroupIds, help, AllGroupsText);
         }
 
         if (changed)
         {
-            MarkOptionsChanged();
+            this.MarkOptionsChanged();
         }
 
         ImGui.Spacing();

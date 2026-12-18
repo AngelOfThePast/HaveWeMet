@@ -6,11 +6,9 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public sealed record MapDot(int PlayerId, Player? Player, string Name, float X, float Z, long Seen, uint? MapId);
 
@@ -67,8 +65,8 @@ public sealed class ZoneVisitMap
 
     public void Reset()
     {
-        ResetView();
-        SelectedMapId = null;
+        this.ResetView();
+        this.SelectedMapId = null;
     }
 
     public void FocusOn(uint territoryId, IReadOnlyList<Vector2> spots)
@@ -82,14 +80,14 @@ public sealed class ZoneVisitMap
         var min = shares.Aggregate(Vector2.Min);
         var max = shares.Aggregate(Vector2.Max);
         var span = Math.Max(Math.Max(max.X - min.X, max.Y - min.Y), 1f / MaxZoom);
-        Focus = (min + max) / 2f;
-        Zoom = Math.Clamp(FocusShare / span, 1f, MaxZoom);
+        this.Focus = (min + max) / 2f;
+        this.Zoom = Math.Clamp(FocusShare / span, 1f, MaxZoom);
     }
 
     private void ResetView()
     {
-        Zoom = 1f;
-        Focus = MapCenter;
+        this.Zoom = 1f;
+        this.Focus = MapCenter;
     }
 
     public static Vector2? MapShareOf(uint territoryId, float x, float z)
@@ -109,7 +107,7 @@ public sealed class ZoneVisitMap
             return;
         }
 
-        var map = SelectedMap(territoryId, defaultMap, dots);
+        var map = this.SelectedMap(territoryId, defaultMap, dots);
         var mapDots = dots.Where(dot => MapIdOf(dot, territoryId, defaultMap) == map.RowId).ToList();
         var holder = HolderSize();
         if (holder.X <= 0 || holder.Y <= 0)
@@ -126,11 +124,11 @@ public sealed class ZoneVisitMap
         var holderMin = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton($"{id}_Surface", holder);
         var isHovered = ImGui.IsItemHovered();
-        Pan(holder);
-        ZoomAtMouse(holder, holderMin, isHovered);
+        this.Pan(holder);
+        this.ZoomAtMouse(holder, holderMin, isHovered);
 
-        var mapSize = MapSize(holder);
-        var mapMin = MapMin(holder, holderMin, mapSize);
+        var mapSize = this.MapSize(holder);
+        var mapMin = this.MapMin(holder, holderMin, mapSize);
         var texture = Plugin.TextureProvider.GetFromGame(TexturePath(map)).GetWrapOrEmpty();
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddImage(texture.Handle, mapMin, mapMin + new Vector2(mapSize, mapSize));
@@ -179,7 +177,7 @@ public sealed class ZoneVisitMap
         }
 
         DrawTooltip(hovered);
-        if (WasClicked())
+        if (this.WasClicked())
         {
             openPlayer(hovered[0].PlayerId);
         }
@@ -195,21 +193,21 @@ public sealed class ZoneVisitMap
         }
 
         var maps = MapsOf(territoryId);
-        var current = SelectedMap(territoryId, defaultMap, dots);
+        var current = this.SelectedMap(territoryId, defaultMap, dots);
         var selected = Math.Max(0, maps.FindIndex(map => map.RowId == current.RowId));
         if (!Helper.Combo(MapPickerKey, ref selected, maps.Select(MapName), (int)MapPickerWidth, false, false))
         {
             return;
         }
 
-        SelectedMapId = maps[selected].RowId;
-        ResetView();
+        this.SelectedMapId = maps[selected].RowId;
+        this.ResetView();
     }
 
     private Map SelectedMap(uint territoryId, Map defaultMap, IReadOnlyList<MapDot> dots)
     {
-        SelectedMapId ??= dots.GroupBy(dot => MapIdOf(dot, territoryId, defaultMap)).OrderByDescending(group => group.Count()).Select(group => (uint?)group.Key).FirstOrDefault() ?? defaultMap.RowId;
-        return MapsOf(territoryId).FirstOrDefault(map => map.RowId == SelectedMapId, defaultMap);
+        this.SelectedMapId ??= dots.GroupBy(dot => MapIdOf(dot, territoryId, defaultMap)).OrderByDescending(group => group.Count()).Select(group => (uint?)group.Key).FirstOrDefault() ?? defaultMap.RowId;
+        return MapsOf(territoryId).FirstOrDefault(map => map.RowId == this.SelectedMapId, defaultMap);
     }
 
     private static uint MapIdOf(MapDot dot, uint territoryId, Map defaultMap)
@@ -260,14 +258,14 @@ public sealed class ZoneVisitMap
 
     private static float FitSize(Vector2 holder) => Math.Min(holder.X, holder.Y);
 
-    private float MapSize(Vector2 holder) => FitSize(holder) * Zoom;
+    private float MapSize(Vector2 holder) => FitSize(holder) * this.Zoom;
 
     private Vector2 MapMin(Vector2 holder, Vector2 holderMin, float mapSize)
     {
         var center = holder / 2;
-        var offset = center - Focus * mapSize;
+        var offset = center - this.Focus * mapSize;
         offset = new Vector2(Clamp(offset.X, holder.X, mapSize), Clamp(offset.Y, holder.Y, mapSize));
-        Focus = (center - offset) / mapSize;
+        this.Focus = (center - offset) / mapSize;
         return holderMin + offset;
     }
 
@@ -278,7 +276,7 @@ public sealed class ZoneVisitMap
     {
         if (ImGui.IsItemActivated())
         {
-            PressedAt = ImGui.GetMousePos();
+            this.PressedAt = ImGui.GetMousePos();
         }
 
         if (!ImGui.IsItemActive())
@@ -289,7 +287,7 @@ public sealed class ZoneVisitMap
         var delta = ImGui.GetIO().MouseDelta;
         if (delta != Vector2.Zero)
         {
-            Focus -= delta / MapSize(holder);
+            this.Focus -= delta / this.MapSize(holder);
         }
     }
 
@@ -301,19 +299,19 @@ public sealed class ZoneVisitMap
             return;
         }
 
-        var oldSize = MapSize(holder);
-        var oldMin = MapMin(holder, holderMin, oldSize);
+        var oldSize = this.MapSize(holder);
+        var oldMin = this.MapMin(holder, holderMin, oldSize);
         var mouse = ImGui.GetMousePos();
         var pointOnMap = (mouse - oldMin) / oldSize;
 
-        Zoom = Math.Clamp(Zoom * MathF.Pow(ZoomStep, wheel), 1f, MaxZoom);
-        var newSize = MapSize(holder);
+        this.Zoom = Math.Clamp(this.Zoom * MathF.Pow(ZoomStep, wheel), 1f, MaxZoom);
+        var newSize = this.MapSize(holder);
         var newMin = mouse - pointOnMap * newSize;
-        Focus = (holderMin + holder / 2 - newMin) / newSize;
+        this.Focus = (holderMin + holder / 2 - newMin) / newSize;
     }
 
     private bool WasClicked() =>
-        ImGui.IsItemDeactivated() && Vector2.Distance(PressedAt, ImGui.GetMousePos()) <= ClickSlop * ImGuiHelpers.GlobalScale;
+        ImGui.IsItemDeactivated() && Vector2.Distance(this.PressedAt, ImGui.GetMousePos()) <= ClickSlop * ImGuiHelpers.GlobalScale;
 
     private static void DrawDots(ImDrawListPtr drawList, IEnumerable<Vector2> positions)
     {

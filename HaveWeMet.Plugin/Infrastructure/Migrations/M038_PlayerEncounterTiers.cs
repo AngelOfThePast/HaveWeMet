@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270101120000)]
 public class M038_PlayerEncounterTiers : FluentMigrator.Migration
@@ -18,7 +18,7 @@ public class M038_PlayerEncounterTiers : FluentMigrator.Migration
     {
         for (var index = FirstNewMisc; index <= LastNewMisc; index++)
         {
-            Alter.Table("player_encounters").AddColumn($"misc_int_{index}").AsInt32().Nullable();
+            this.Alter.Table("player_encounters").AddColumn($"misc_int_{index}").AsInt32().Nullable();
         }
     }
 

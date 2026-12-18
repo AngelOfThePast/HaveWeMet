@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class SocialListMemberMappingProfile : Profile
 {
@@ -9,7 +8,7 @@ public class SocialListMemberMappingProfile : Profile
 
     public SocialListMemberMappingProfile()
     {
-        CreateMap<SocialListMember, SocialListMemberDTO>()
+        this.CreateMap<SocialListMember, SocialListMemberDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -20,7 +19,7 @@ public class SocialListMemberMappingProfile : Profile
             .ForMember(dest => dest.page_number, opt => opt.MapFrom(src => src.PageNumber))
             .ForMember(dest => dest.social_list_id, opt => opt.MapFrom(src => src.SocialListId));
 
-        CreateMap<SocialListMemberDTO, SocialListMember>()
+        this.CreateMap<SocialListMemberDTO, SocialListMember>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

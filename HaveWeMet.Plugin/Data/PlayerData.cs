@@ -1,4 +1,4 @@
-﻿namespace HaveWeMet.Data;
+﻿namespace HaveWeMet;
 
 /// <summary>
 /// Subset of key properties from IPlayerCharacter for eventing.
@@ -67,13 +67,13 @@ public class PlayerData
     /// Use Dalamud's IsValidCharacterName() for more robust checks.
     /// </remarks>
     /// <returns>Indicator if player is valid.</returns>
-    public bool IsValid() => ContentId > 0 &&
-                             !string.IsNullOrEmpty(Name) &&
-                             HomeWorld != ushort.MaxValue &&
-                             HomeWorld != 0 &&
-                             ClassJob != 0 &&
-                             EntityId >= 0 &&
-                             EntityId != uint.MaxValue;
+    public bool IsValid() => this.ContentId > 0 &&
+                             !string.IsNullOrEmpty(this.Name) &&
+                             this.HomeWorld != ushort.MaxValue &&
+                             this.HomeWorld != 0 &&
+                             this.ClassJob != 0 &&
+                             this.EntityId >= 0 &&
+                             this.EntityId != uint.MaxValue;
 
     #endregion
 }

@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270121120000)]
 public class M050_LongestPullNumbers : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M050_LongestPullNumbers : FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("encounters").AddColumn("longest_pull_number").AsInt32().Nullable();
+        this.Alter.Table("encounters").AddColumn("longest_pull_number").AsInt32().Nullable();
     }
 
     public override void Down()

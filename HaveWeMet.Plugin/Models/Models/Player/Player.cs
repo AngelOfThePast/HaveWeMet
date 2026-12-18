@@ -4,10 +4,8 @@ using System.Numerics;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dapper.Contrib.Extensions;
-using HaveWeMet.Models.Structs;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Models;
+namespace HaveWeMet;
 
 using System.Linq;
 
@@ -90,13 +88,13 @@ public class Player : IComparable<Player>, IEquatable<Player>
     [Write(false)]
     public EncounterTallies EncounterTallies { get; set; } = new();
 
-    public bool IsFemale => Customize is { Length: > (int)CustomizeIndex.Gender } customize && customize[(int)CustomizeIndex.Gender] == 1;
+    public bool IsFemale => this.Customize is { Length: > (int)CustomizeIndex.Gender } customize && customize[(int)CustomizeIndex.Gender] == 1;
 
     #endregion
 
     #region Methods
 
-    public override int GetHashCode() => Key.GetHashCode();
+    public override int GetHashCode() => this.Key.GetHashCode();
 
     public int CompareTo(Player? other)
     {
@@ -105,7 +103,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
             return -1;
         }
 
-        return string.Compare(Name, other.Name, StringComparison.CurrentCultureIgnoreCase);
+        return string.Compare(this.Name, other.Name, StringComparison.CurrentCultureIgnoreCase);
     }
 
     public bool Equals(Player? other)
@@ -115,7 +113,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
             return false;
         }
 
-        return GetHashCode() == other.GetHashCode();
+        return this.GetHashCode() == other.GetHashCode();
     }
 
     public override bool Equals(object? obj)
@@ -125,27 +123,27 @@ public class Player : IComparable<Player>, IEquatable<Player>
             return false;
         }
 
-        return GetHashCode() == player.GetHashCode();
+        return this.GetHashCode() == player.GetHashCode();
     }
 
     public string WorldName()
     {
-        return Sheets.GetWorldNameById(WorldId);
+        return Sheets.GetWorldNameById(this.WorldId);
     }
 
     public string DataCenterName()
     {
-        return Sheets.GetDataCenterNameByWorldId(WorldId);
+        return Sheets.GetDataCenterNameByWorldId(this.WorldId);
     }
 
     public string FullyQualifiedName()
     {
-        return $"{Name}@{WorldName()} (#{Id})";
+        return $"{this.Name}@{this.WorldName()} (#{this.Id})";
     }
 
     public string RaceName()
     {
-        var customizeArr = Customize;
+        var customizeArr = this.Customize;
         if (customizeArr is { Length: > 0 })
         {
             var customize = CharaCustomizeData.MapCustomizeData(customizeArr);
@@ -163,7 +161,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     public string GenderName()
     {
-        var customizeArr = Customize;
+        var customizeArr = this.Customize;
         if (customizeArr is { Length: > 0 })
         {
             var customize = CharaCustomizeData.MapCustomizeData(customizeArr);

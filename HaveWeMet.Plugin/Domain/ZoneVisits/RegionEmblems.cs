@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct RegionEmblem(ushort U, ushort V, Vector4 Color, ushort Size = RegionEmblems.Size);
 

@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Threading;
-using HaveWeMet.Windows.Components;
 
-namespace HaveWeMet.Windows.Config.Components;
+namespace HaveWeMet;
 
 public abstract class ConfigViewComponent : ViewComponent, IDisposable
 {
@@ -18,21 +17,21 @@ public abstract class ConfigViewComponent : ViewComponent, IDisposable
 
     public void Dispose()
     {
-        DisposeDebounceTimer();
+        this.DisposeDebounceTimer();
         GC.SuppressFinalize(this);
     }
 
     protected void NotifyConfigChanged()
     {
-        ResetDebounceTimer();
-        DebounceTimer = new Timer(DebounceCallback, null, DebounceDelay, Timeout.InfiniteTimeSpan);
+        this.ResetDebounceTimer();
+        this.DebounceTimer = new Timer(this.DebounceCallback, null, this.DebounceDelay, Timeout.InfiniteTimeSpan);
     }
 
-    private void DisposeDebounceTimer() => DebounceTimer?.Dispose();
+    private void DisposeDebounceTimer() => this.DebounceTimer?.Dispose();
 
-    private void ResetDebounceTimer() => DisposeDebounceTimer();
+    private void ResetDebounceTimer() => this.DisposeDebounceTimer();
 
-    private void DebounceCallback(object? state) => OnPlayerConfigChanged();
+    private void DebounceCallback(object? state) => this.OnPlayerConfigChanged();
 
     #endregion
 }

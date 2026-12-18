@@ -1,6 +1,6 @@
 using System;
 
-namespace HaveWeMet.Domain.Common;
+namespace HaveWeMet;
 
 public sealed class ExpiringValue<T>
 {
@@ -18,8 +18,8 @@ public sealed class ExpiringValue<T>
 
     public ExpiringValue(Func<T> read, long lifetimeMs)
     {
-        Read = read;
-        LifetimeMs = lifetimeMs;
+        this.Read = read;
+        this.LifetimeMs = lifetimeMs;
     }
 
     #endregion
@@ -28,27 +28,27 @@ public sealed class ExpiringValue<T>
 
     public T Get()
     {
-        lock (Gate)
+        lock (this.Gate)
         {
-            if (IsStale())
+            if (this.IsStale())
             {
-                Value = Read();
-                ReadAt = Environment.TickCount64;
+                this.Value = this.Read();
+                this.ReadAt = Environment.TickCount64;
             }
 
-            return Value!;
+            return this.Value!;
         }
     }
 
     public void Invalidate()
     {
-        lock (Gate)
+        lock (this.Gate)
         {
-            ReadAt = 0;
+            this.ReadAt = 0;
         }
     }
 
-    private bool IsStale() => ReadAt == 0 || Environment.TickCount64 - ReadAt >= LifetimeMs;
+    private bool IsStale() => this.ReadAt == 0 || Environment.TickCount64 - this.ReadAt >= this.LifetimeMs;
 
     #endregion
 }

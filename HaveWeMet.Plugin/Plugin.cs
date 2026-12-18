@@ -8,13 +8,6 @@ using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using FluentDapperLite.Runner;
-using HaveWeMet.API;
-using HaveWeMet.Domain;
-using HaveWeMet.Extensions;
-using HaveWeMet.Handler;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Resource;
-using HaveWeMet.Windows;
 using KamiToolKit;
 
 namespace HaveWeMet;
@@ -105,7 +98,7 @@ public class Plugin : IDalamudPlugin
             return;
         }
 
-        LanguageChanged(PluginInterface.UiLanguage);
+        this.LanguageChanged(PluginInterface.UiLanguage);
 
         Glass = new GlassUi(PluginInterface, PluginLog);
         Fonts = new PluginFonts(PluginInterface.UiBuilder);
@@ -118,9 +111,9 @@ public class Plugin : IDalamudPlugin
 
         RepositoryContext.Initialize(PluginInterface.GetPluginConfigDirectory());
         ServiceContext.Initialize();
-        RunPostStartup();
+        this.RunPostStartup();
 
-        PluginInterface.LanguageChanged += LanguageChanged;
+        PluginInterface.LanguageChanged += this.LanguageChanged;
     }
 
     #endregion
@@ -132,9 +125,9 @@ public class Plugin : IDalamudPlugin
         PluginLog.Verbose("Entering Plugin.Dispose()");
         GC.SuppressFinalize(this);
         DisposePart(() => SocialListHandler.Dispose(), nameof(SocialListHandler));
-        DisposePart(() => HaveWeMetProvider?.Dispose(), nameof(HaveWeMetProvider));
+        DisposePart(() => this.HaveWeMetProvider?.Dispose(), nameof(HaveWeMetProvider));
         DisposePart(() => CommandHandler.Dispose(), nameof(CommandHandler));
-        DisposePart(Windows.Components.HuntPortraits.Dispose, "HuntPortraits");
+        DisposePart(HaveWeMet.HuntPortraits.Dispose, "HuntPortraits");
         DisposePart(() => NameplateHandler.Dispose(), nameof(NameplateHandler));
         DisposePart(() => EventDispatcher.Dispose(), nameof(EventDispatcher));
         DisposePart(() => ContextMenuHandler.Dispose(), nameof(ContextMenuHandler));
@@ -142,7 +135,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(ServiceContext.Dispose, nameof(ServiceContext));
         DisposePart(RepositoryContext.Dispose, nameof(RepositoryContext));
         DisposePart(() => PlayerLocationManager.Dispose(), nameof(PlayerLocationManager));
-        DisposePart(() => PartyFinderButton?.Dispose(), nameof(PartyFinderButton));
+        DisposePart(() => this.PartyFinderButton?.Dispose(), nameof(PartyFinderButton));
         DisposePart(KamiToolKitLibrary.Dispose, nameof(KamiToolKitLibrary));
         DisposePart(() => PartyFinderWatcher.Dispose(), nameof(PartyFinderWatcher));
         DisposePart(() => DeepDungeonSaveMenuWatcher.Dispose(), nameof(DeepDungeonSaveMenuWatcher));
@@ -156,7 +149,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
         DisposePart(() => Fonts.Dispose(), nameof(Fonts));
-        PluginInterface.LanguageChanged -= LanguageChanged;
+        PluginInterface.LanguageChanged -= this.LanguageChanged;
     }
 
     private static void DisposePart(Action dispose, string partName) =>
@@ -226,10 +219,10 @@ public class Plugin : IDalamudPlugin
         FirstClears.Start();
         SocialListHandler.Start();
         ServiceContext.PlayerProcessService.Start();
-        HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());
+        this.HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());
         await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Have We Met?");
-        PartyFinderButton = new PartyFinderButton();
-        await PartyFinderButton.EnableAsync();
+        this.PartyFinderButton = new PartyFinderButton();
+        await this.PartyFinderButton.EnableAsync();
     });
 
     #endregion

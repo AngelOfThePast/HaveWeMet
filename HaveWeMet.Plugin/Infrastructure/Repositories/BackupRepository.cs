@@ -6,9 +6,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class BackupRepository : BaseRepository
 {
@@ -26,8 +25,8 @@ public class BackupRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM backups";
-            var backupDTOs = Connection.Query<BackupDTO>(sql).ToList();
-            return backupDTOs.Select(dto => Mapper.Map<Backup>(dto)).ToList();
+            var backupDTOs = this.Connection.Query<BackupDTO>(sql).ToList();
+            return backupDTOs.Select(dto => this.Mapper.Map<Backup>(dto)).ToList();
         }
         catch (Exception ex)
         {
@@ -42,8 +41,8 @@ public class BackupRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM backups WHERE is_protected = @is_protected ORDER BY created";
-            var backupDTOs = Connection.Query<BackupDTO>(sql, new { is_protected = 0 }).ToList();
-            return backupDTOs.Select(dto => Mapper.Map<Backup>(dto)).ToList();
+            var backupDTOs = this.Connection.Query<BackupDTO>(sql, new { is_protected = 0 }).ToList();
+            return backupDTOs.Select(dto => this.Mapper.Map<Backup>(dto)).ToList();
         }
         catch (Exception ex)
         {
@@ -57,7 +56,7 @@ public class BackupRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering BackupRepository.CreateBackup(), backup: {backup.Name}");
         try
         {
-            var backupDTO = Mapper.Map<BackupDTO>(backup);
+            var backupDTO = this.Mapper.Map<BackupDTO>(backup);
             if (setTimestamps)
             {
                 SetCreateTimestamp(backupDTO);
@@ -68,7 +67,7 @@ public class BackupRepository : BaseRepository
                                 VALUES (@created, @updated, @backup_type, @name, @size, @is_restorable, @is_protected, @notes)
                                 RETURNING id";
 
-            return Connection.ExecuteScalar<int>(insertSql, backupDTO);
+            return this.Connection.ExecuteScalar<int>(insertSql, backupDTO);
         }
         catch (Exception ex)
         {
@@ -83,7 +82,7 @@ public class BackupRepository : BaseRepository
         try
         {
             const string sql = @"DELETE FROM backups WHERE id = @id";
-            Connection.Execute(sql, new { id = backupId });
+            this.Connection.Execute(sql, new { id = backupId });
             return true;
         }
         catch (Exception ex)
@@ -99,8 +98,8 @@ public class BackupRepository : BaseRepository
         try
         {
             const string sql = @"SELECT * FROM backups ORDER BY created DESC LIMIT 1";
-            var backupDTO = Connection.QueryFirstOrDefault<BackupDTO>(sql);
-            return backupDTO != null ? Mapper.Map<Backup>(backupDTO) : null;
+            var backupDTO = this.Connection.QueryFirstOrDefault<BackupDTO>(sql);
+            return backupDTO != null ? this.Mapper.Map<Backup>(backupDTO) : null;
         }
         catch (Exception ex)
         {

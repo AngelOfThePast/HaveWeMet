@@ -1,6 +1,5 @@
-﻿using HaveWeMet.Models;
-
-namespace HaveWeMet.Windows.Main.Views;
+﻿
+namespace HaveWeMet;
 
 public interface IViewWithPanel
 {

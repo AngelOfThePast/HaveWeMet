@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using HaveWeMet.Resource;
 
-namespace HaveWeMet.Windows.Helpers;
+namespace HaveWeMet;
 
 public static class FormatHelper
 {

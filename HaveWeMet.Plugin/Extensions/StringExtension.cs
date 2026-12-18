@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace HaveWeMet.Extensions;
+namespace HaveWeMet;
 
 public static class StringExtension
 {

@@ -2,17 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
-using HaveWeMet.Windows.Components;
-using HaveWeMet.Windows.Config.Components;
-using HaveWeMet.Windows.Main.Components;
-using HaveWeMet.Windows.Main.Views;
-using HaveWeMet.Windows.ViewModels;
-using HaveWeMet.Windows.ViewModels.Mappers;
 
-namespace HaveWeMet.Windows.Main.Presenters;
+namespace HaveWeMet;
 
 public class MainPresenter : IMainPresenter
 {
@@ -59,21 +50,21 @@ public class MainPresenter : IMainPresenter
 
     public PlayerList PlayerList { get; set; } = null!;
 
-    public bool CanReturnToPlayer => IsEncounterFromPlayer && SelectedPlayer != null;
+    public bool CanReturnToPlayer => this.IsEncounterFromPlayer && this.SelectedPlayer != null;
 
-    public bool CanReturnToEncounter => IsPlayerFromEncounter;
+    public bool CanReturnToEncounter => this.IsPlayerFromEncounter;
 
-    private bool IsPlainList => string.IsNullOrEmpty(Config.SearchInput) && !PlayerListHiding.IsActive;
+    private bool IsPlainList => string.IsNullOrEmpty(this.Config.SearchInput) && !PlayerListHiding.IsActive;
 
-    public bool IsFarmOpen => PlayerComponent.EncounterPage.IsFarmOpen;
+    public bool IsFarmOpen => this.PlayerComponent.EncounterPage.IsFarmOpen;
 
     public long SelectedSessionStarted { get; private set; }
 
-    public bool CanReturnToSession => IsEncounterFromSession && SelectedSessionStarted != 0 && Config.PanelType == PanelType.Encounter;
+    public bool CanReturnToSession => this.IsEncounterFromSession && this.SelectedSessionStarted != 0 && this.Config.PanelType == PanelType.Encounter;
 
     public int SelectedEncounterId { get; private set; }
 
-    public int SelectedEventId => PlayerComponent.EncounterPage.OpenedEventId;
+    public int SelectedEventId => this.PlayerComponent.EncounterPage.OpenedEventId;
 
     #endregion
 
@@ -81,137 +72,137 @@ public class MainPresenter : IMainPresenter
 
     public MainPresenter()
     {
-        Config = ServiceContext.ConfigService.GetConfig();
-        BuildComponents();
-        BuildViews();
+        this.Config = ServiceContext.ConfigService.GetConfig();
+        this.BuildComponents();
+        this.BuildViews();
     }
 
     #endregion
 
     #region Methods
 
-    public PlayerView? GetSelectedPlayer() => SelectedPlayer;
+    public PlayerView? GetSelectedPlayer() => this.SelectedPlayer;
 
     public void ClosePlayer()
     {
-        SelectedPlayer = null;
-        SelectedPlayerId = 0;
-        IsPlayerStillLoading = false;
-        IsEncounterFromPlayer = false;
-        IsPlayerFromEncounter = false;
-        Config.PanelType = PanelType.None;
+        this.SelectedPlayer = null;
+        this.SelectedPlayerId = 0;
+        this.IsPlayerStillLoading = false;
+        this.IsEncounterFromPlayer = false;
+        this.IsPlayerFromEncounter = false;
+        this.Config.PanelType = PanelType.None;
     }
 
-    public bool IsPlayerLoading() => IsPlayerStillLoading;
+    public bool IsPlayerLoading() => this.IsPlayerStillLoading;
 
     public int GetPlayersCount()
     {
-        CheckDelayedCacheClear();
-        InvalidateCacheIfStale(PlayerCountCache, ref PlayerCountCacheLastUpdated, ref IsPlayerCountCacheStale);
-        InvalidateCacheIfSearchChanged();
+        this.CheckDelayedCacheClear();
+        InvalidateCacheIfStale(this.PlayerCountCache, ref this.PlayerCountCacheLastUpdated, ref this.IsPlayerCountCacheStale);
+        this.InvalidateCacheIfSearchChanged();
 
-        var filter = Config.PlayerListFilter;
-        var cacheKey = IsPlainList ?
+        var filter = this.Config.PlayerListFilter;
+        var cacheKey = this.IsPlainList ?
             filter.ToString() :
-            $"{filter}_{Config.SearchInput}_{Config.SearchType}_{PlayerListHiding.Key}";
+            $"{filter}_{this.Config.SearchInput}_{this.Config.SearchType}_{PlayerListHiding.Key}";
 
-        if (PlayerCountCache.TryGetValue(cacheKey, out var cachedCount))
+        if (this.PlayerCountCache.TryGetValue(cacheKey, out var cachedCount))
         {
             return cachedCount;
         }
 
         int count;
-        if (IsPlainList)
+        if (this.IsPlainList)
         {
-            count = Config.PlayerListFilter switch
+            count = this.Config.PlayerListFilter switch
             {
                 PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(),
                 PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(),
-                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(string.Empty, Config.SearchType),
-                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(string.Empty, Config.SearchType),
-                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId),
-                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId),
-                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(Config.FilterSocialListType, Config.SearchInput, Config.SearchType),
-                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, Config.FilterMarkerId, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(string.Empty, this.Config.SearchType),
+                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(string.Empty, this.Config.SearchType),
+                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(this.Config.FilterCategoryId),
+                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(this.Config.FilterTagId),
+                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(this.Config.FilterSocialListType, this.Config.SearchInput, this.Config.SearchType),
+                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, this.Config.FilterMarkerId, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(),
                 _ => 0,
             };
         }
         else
         {
-            count = Config.PlayerListFilter switch
+            count = this.Config.PlayerListFilter switch
             {
-                PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(Config.SearchInput, Config.SearchType),
-                PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(Config.SearchInput, Config.SearchType),
-                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(Config.SearchInput, Config.SearchType),
-                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(Config.SearchInput, Config.SearchType),
-                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(Config.FilterCategoryId, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(Config.FilterTagId, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(Config.FilterSocialListType, Config.SearchInput, Config.SearchType),
-                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, Config.FilterMarkerId, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(Config.SearchInput, Config.SearchType),
+                PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayersCount(this.Config.FilterCategoryId, this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(this.Config.FilterTagId, this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(this.Config.FilterSocialListType, this.Config.SearchInput, this.Config.SearchType),
+                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, this.Config.FilterMarkerId, this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(this.Config.SearchInput, this.Config.SearchType),
                 _ => 0,
             };
         }
 
-        PlayerCountCache[cacheKey] = count;
+        this.PlayerCountCache[cacheKey] = count;
         return count;
     }
 
     public List<Player> GetPlayersList(int start, int count)
     {
-        if (IsPlainList)
+        if (this.IsPlainList)
         {
-            return Config.PlayerListFilter switch
+            return this.Config.PlayerListFilter switch
             {
                 PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count),
                 PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count),
-                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, string.Empty, Config.SearchType),
-                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetMostSeenPlayers(start, count, string.Empty, Config.SearchType),
-                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count),
-                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count),
-                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),
-                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(Config.FilterSocialListType, start, count, Config.SearchInput, Config.SearchType),
-                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, Config.FilterMarkerId, start, count, Config.SearchInput, Config.SearchType),
+                PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, string.Empty, this.Config.SearchType),
+                PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetMostSeenPlayers(start, count, string.Empty, this.Config.SearchType),
+                PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(this.Config.FilterCategoryId, start, count),
+                PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(this.Config.FilterTagId, start, count),
+                PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, start, count, this.Config.SearchInput, this.Config.SearchType),
+                PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(this.Config.FilterSocialListType, start, count, this.Config.SearchInput, this.Config.SearchType),
+                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, this.Config.FilterMarkerId, start, count, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count),
                 _ => [],
             };
         }
 
-        return Config.PlayerListFilter switch
+        return this.Config.PlayerListFilter switch
         {
-            PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetMostSeenPlayers(start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(Config.FilterCategoryId, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(Config.FilterTagId, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(Config.FilterDutyCategory, Config.FilterDutyTerritoryId, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(Config.FilterSocialListType, start, count, Config.SearchInput, Config.SearchType),
-            var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, Config.FilterMarkerId, start, count, Config.SearchInput, Config.SearchType),
-            PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count, Config.SearchInput, Config.SearchType),
+            PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetMostSeenPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.PlayersByCategory => ServiceContext.PlayerCacheService.GetCategoryPlayers(this.Config.FilterCategoryId, start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(this.Config.FilterTagId, start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(this.Config.FilterSocialListType, start, count, this.Config.SearchInput, this.Config.SearchType),
+            var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, this.Config.FilterMarkerId, start, count, this.Config.SearchInput, this.Config.SearchType),
+            PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
             _ => [],
         };
     }
 
     public List<Player> GetPlayers(int displayStart, int displayEnd)
     {
-        if (!PlayerSearchService.IsValidSearch(Config.SearchInput))
+        if (!PlayerSearchService.IsValidSearch(this.Config.SearchInput))
         {
             return []; // Return empty if the search input is invalid
         }
 
-        InvalidateCacheIfStale(PlayerCache, ref PlayerCacheLastUpdated, ref IsPlayerCacheStale);
-        InvalidateCacheIfSearchChanged();
+        InvalidateCacheIfStale(this.PlayerCache, ref this.PlayerCacheLastUpdated, ref this.IsPlayerCacheStale);
+        this.InvalidateCacheIfSearchChanged();
 
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (IsPlayerCacheStale && currentTime - PlayerCacheLastUpdated > CacheTtl)
+        if (this.IsPlayerCacheStale && currentTime - this.PlayerCacheLastUpdated > CacheTtl)
         {
-            PlayerCache.Clear();
-            IsPlayerCacheStale = false;
-            PlayerCacheLastUpdated = currentTime;
+            this.PlayerCache.Clear();
+            this.IsPlayerCacheStale = false;
+            this.PlayerCacheLastUpdated = currentTime;
         }
 
         var playersCount = displayEnd - displayStart;
@@ -222,12 +213,12 @@ public class MainPresenter : IMainPresenter
 
         for (var chunkIndex = startChunkIndex; chunkIndex <= endChunkIndex; chunkIndex++)
         {
-            if (!PlayerCache.TryGetValue(chunkIndex, out var cachedChunk))
+            if (!this.PlayerCache.TryGetValue(chunkIndex, out var cachedChunk))
             {
                 var chunkStart = chunkIndex * CacheChunkSize;
-                var chunkEnd = Math.Min(chunkStart + CacheChunkSize, GetPlayersCount());
-                cachedChunk = GetPlayersList(chunkStart, chunkEnd - chunkStart);
-                PlayerCache[chunkIndex] = cachedChunk;
+                var chunkEnd = Math.Min(chunkStart + CacheChunkSize, this.GetPlayersCount());
+                cachedChunk = this.GetPlayersList(chunkStart, chunkEnd - chunkStart);
+                this.PlayerCache[chunkIndex] = cachedChunk;
             }
 
             var relativeStart = Math.Max(displayStart - chunkIndex * CacheChunkSize, 0);
@@ -244,197 +235,197 @@ public class MainPresenter : IMainPresenter
 
     public void ShowListingPlayers()
     {
-        SetListMode(MainListMode.Players);
-        if (Config.PlayerListFilter != PlayerListFilter.SelectedPartyFinder)
+        this.SetListMode(MainListMode.Players);
+        if (this.Config.PlayerListFilter != PlayerListFilter.SelectedPartyFinder)
         {
-            FilterBeforeListing = Config.PlayerListFilter;
+            this.FilterBeforeListing = this.Config.PlayerListFilter;
         }
 
-        ShowPlayerListFilter(PlayerListFilter.SelectedPartyFinder);
+        this.ShowPlayerListFilter(PlayerListFilter.SelectedPartyFinder);
     }
 
     public void ShowCurrentParty()
     {
-        SetListMode(MainListMode.Players);
-        ShowPlayerListFilter(PlayerListFilter.CurrentParty);
+        this.SetListMode(MainListMode.Players);
+        this.ShowPlayerListFilter(PlayerListFilter.CurrentParty);
     }
 
     public void RestoreListFilter()
     {
-        if (Config.PlayerListFilter == PlayerListFilter.SelectedPartyFinder)
+        if (this.Config.PlayerListFilter == PlayerListFilter.SelectedPartyFinder)
         {
-            ShowPlayerListFilter(FilterBeforeListing);
+            this.ShowPlayerListFilter(this.FilterBeforeListing);
         }
     }
 
     public void OpenPlayerInList(Player player, PlayerListFilter listFilter)
     {
-        SelectPlayer(player);
-        ShowPlayerListFilter(listFilter);
-        ScrollTargetPlayerId = player.Id;
-        ShowPanel(PanelType.Player);
+        this.SelectPlayer(player);
+        this.ShowPlayerListFilter(listFilter);
+        this.ScrollTargetPlayerId = player.Id;
+        this.ShowPanel(PanelType.Player);
     }
 
     public int? ConsumeScrollTargetIndex()
     {
-        if (ScrollTargetPlayerId == null)
+        if (this.ScrollTargetPlayerId == null)
         {
             return null;
         }
 
-        var targetPlayerId = ScrollTargetPlayerId.Value;
-        ScrollTargetPlayerId = null;
-        var index = GetPlayersList(0, GetPlayersCount()).FindIndex(player => player.Id == targetPlayerId);
+        var targetPlayerId = this.ScrollTargetPlayerId.Value;
+        this.ScrollTargetPlayerId = null;
+        var index = this.GetPlayersList(0, this.GetPlayersCount()).FindIndex(player => player.Id == targetPlayerId);
         return index >= 0 ? index : null;
     }
 
     public void OpenPlayer(Player player)
     {
-        SelectPlayer(player);
-        ShowPanel(PanelType.Player);
+        this.SelectPlayer(player);
+        this.ShowPanel(PanelType.Player);
     }
 
     public void OpenPlayerFromEncounter(Player player)
     {
-        OpenPlayer(player);
-        IsPlayerFromEncounter = true;
+        this.OpenPlayer(player);
+        this.IsPlayerFromEncounter = true;
     }
 
     public void OpenEncounter(int encounterId)
     {
-        IsEncounterFromPlayer = false;
-        IsEncounterFromSession = false;
-        IsPlayerFromEncounter = false;
-        ShowEncounter(encounterId);
+        this.IsEncounterFromPlayer = false;
+        this.IsEncounterFromSession = false;
+        this.IsPlayerFromEncounter = false;
+        this.ShowEncounter(encounterId);
     }
 
     public void OpenEncounterFromPlayer(int encounterId)
     {
-        var hasPlayer = SelectedPlayer != null;
-        RememberPlayerList();
-        ShowEncounter(encounterId);
-        IsEncounterFromPlayer = hasPlayer;
-        IsEncounterFromSession = false;
+        var hasPlayer = this.SelectedPlayer != null;
+        this.RememberPlayerList();
+        this.ShowEncounter(encounterId);
+        this.IsEncounterFromPlayer = hasPlayer;
+        this.IsEncounterFromSession = false;
     }
 
     public void OpenFarm(FarmParty farm)
     {
-        OpenEncounter(farm.Latest.EncounterId);
-        PlayerComponent.EncounterPage.OpenFarm(farm);
+        this.OpenEncounter(farm.Latest.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenFarm(farm);
     }
 
     public void OpenFarmFromPlayer(FarmParty farm)
     {
-        OpenEncounterFromPlayer(farm.Latest.EncounterId);
-        PlayerComponent.EncounterPage.OpenFarm(farm);
+        this.OpenEncounterFromPlayer(farm.Latest.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenFarm(farm);
     }
 
     public void ShowFarmInPlace(FarmParty farm)
     {
-        SelectedEncounterId = farm.Latest.EncounterId;
-        PlayerComponent.EncounterPage.OpenFarm(farm);
+        this.SelectedEncounterId = farm.Latest.EncounterId;
+        this.PlayerComponent.EncounterPage.OpenFarm(farm);
     }
 
     public void ShowEncounterInPlace(int encounterId)
     {
-        SelectedEncounterId = encounterId;
-        PlayerComponent.EncounterPage.Open(encounterId);
+        this.SelectedEncounterId = encounterId;
+        this.PlayerComponent.EncounterPage.Open(encounterId);
     }
 
     public void OpenSession(long started)
     {
-        SelectedSessionStarted = started;
-        SelectedEncounterId = 0;
-        IsEncounterFromSession = false;
-        IsEncounterFromPlayer = false;
-        IsPlayerFromEncounter = false;
-        LastEncounterMode = MainListMode.Overworld;
-        SetListMode(MainListMode.Overworld);
-        PlayerComponent.SessionPage.Open(started);
-        ShowPanel(PanelType.Session);
+        this.SelectedSessionStarted = started;
+        this.SelectedEncounterId = 0;
+        this.IsEncounterFromSession = false;
+        this.IsEncounterFromPlayer = false;
+        this.IsPlayerFromEncounter = false;
+        this.LastEncounterMode = MainListMode.Overworld;
+        this.SetListMode(MainListMode.Overworld);
+        this.PlayerComponent.SessionPage.Open(started);
+        this.ShowPanel(PanelType.Session);
     }
 
     public void CloseSession()
     {
-        SelectedSessionStarted = 0;
-        PlayerComponent.SessionPage.Close();
-        HidePanel();
+        this.SelectedSessionStarted = 0;
+        this.PlayerComponent.SessionPage.Close();
+        this.HidePanel();
     }
 
     public void OpenEncounterFromSession(int encounterId)
     {
-        ShowEncounter(encounterId);
-        IsEncounterFromPlayer = false;
-        IsPlayerFromEncounter = false;
-        IsEncounterFromSession = true;
+        this.ShowEncounter(encounterId);
+        this.IsEncounterFromPlayer = false;
+        this.IsPlayerFromEncounter = false;
+        this.IsEncounterFromSession = true;
     }
 
     public void ReturnToSession()
     {
-        if (CanReturnToSession)
+        if (this.CanReturnToSession)
         {
-            OpenSession(SelectedSessionStarted);
+            this.OpenSession(this.SelectedSessionStarted);
         }
     }
 
     public void OpenEvent(EncounterEvent encounterEvent)
     {
-        OpenEncounter(encounterEvent.EncounterId);
-        PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
+        this.OpenEncounter(encounterEvent.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
     }
 
     public void OpenEventFromPlayer(EncounterEvent encounterEvent)
     {
-        OpenEncounterFromPlayer(encounterEvent.EncounterId);
-        PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
+        this.OpenEncounterFromPlayer(encounterEvent.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenEvent(encounterEvent);
     }
 
     public void CloseEncounter()
     {
-        SelectedEncounterId = 0;
-        IsEncounterFromPlayer = false;
-        IsPlayerFromEncounter = false;
-        PlayerComponent.EncounterPage.Close();
-        HidePanel();
+        this.SelectedEncounterId = 0;
+        this.IsEncounterFromPlayer = false;
+        this.IsPlayerFromEncounter = false;
+        this.PlayerComponent.EncounterPage.Close();
+        this.HidePanel();
     }
 
     public void ReturnToPlayer()
     {
-        SetListMode(ListModeFor(SelectedPlayer?.IsYourCharacter == true), ListLeftByPlayer);
-        SelectedEncounterId = 0;
-        IsPlayerFromEncounter = true;
-        ShowPanel(PanelType.Player);
+        this.SetListMode(ListModeFor(this.SelectedPlayer?.IsYourCharacter == true), this.ListLeftByPlayer);
+        this.SelectedEncounterId = 0;
+        this.IsPlayerFromEncounter = true;
+        this.ShowPanel(PanelType.Player);
     }
 
     public void ReturnToEncounter()
     {
-        if (!IsPlayerFromEncounter)
+        if (!this.IsPlayerFromEncounter)
         {
             return;
         }
 
-        var hasPlayer = SelectedPlayer != null;
-        RememberPlayerList();
-        SetListMode(LastEncounterMode);
-        RestoreOpenItem(LastEncounterMode);
-        IsEncounterFromPlayer = hasPlayer;
-        IsPlayerFromEncounter = hasPlayer;
+        var hasPlayer = this.SelectedPlayer != null;
+        this.RememberPlayerList();
+        this.SetListMode(this.LastEncounterMode);
+        this.RestoreOpenItem(this.LastEncounterMode);
+        this.IsEncounterFromPlayer = hasPlayer;
+        this.IsPlayerFromEncounter = hasPlayer;
     }
 
     private void ShowEncounter(int encounterId)
     {
-        LastEncounterMode = ListModeForEncounter(encounterId);
-        SetListMode(LastEncounterMode);
-        SelectedEncounterId = encounterId;
-        PlayerComponent.EncounterPage.Open(encounterId);
-        ShowPanel(PanelType.Encounter);
+        this.LastEncounterMode = ListModeForEncounter(encounterId);
+        this.SetListMode(this.LastEncounterMode);
+        this.SelectedEncounterId = encounterId;
+        this.PlayerComponent.EncounterPage.Open(encounterId);
+        this.ShowPanel(PanelType.Encounter);
     }
 
-    public void TogglePanel(PanelType panelType) => CurrentPanelView().TogglePanel(panelType);
+    public void TogglePanel(PanelType panelType) => this.CurrentPanelView().TogglePanel(panelType);
 
-    public void HidePanel() => CurrentPanelView().HidePanel();
+    public void HidePanel() => this.CurrentPanelView().HidePanel();
 
-    public void ShowPanel(PanelType panelType) => CurrentPanelView().ShowPanel(panelType);
+    public void ShowPanel(PanelType panelType) => this.CurrentPanelView().ShowPanel(panelType);
 
     /// <summary>
     /// Clears the cache and triggers a rebuild.
@@ -446,39 +437,39 @@ public class MainPresenter : IMainPresenter
     /// </remarks>
     public void ClearCache()
     {
-        if (Environment.TickCount64 < LastCacheClear)
+        if (Environment.TickCount64 < this.LastCacheClear)
         {
-            PlayerCacheDelayedClear = true;
+            this.PlayerCacheDelayedClear = true;
             return;
         }
 
-        LastCacheClear = Environment.TickCount64 + OneSecond;
-        LastDelayedCacheClear = Environment.TickCount64 + OneSecond;
-        ClearCacheNow();
+        this.LastCacheClear = Environment.TickCount64 + OneSecond;
+        this.LastDelayedCacheClear = Environment.TickCount64 + OneSecond;
+        this.ClearCacheNow();
     }
 
     private void ClearCacheNow()
     {
-        IsPlayerCountCacheStale = true;
-        IsPlayerCacheStale = true;
-        PlayerCache.Clear();
-        PlayerCountCache.Clear();
+        this.IsPlayerCountCacheStale = true;
+        this.IsPlayerCacheStale = true;
+        this.PlayerCache.Clear();
+        this.PlayerCountCache.Clear();
     }
 
     public void RememberOpenItem()
     {
-        if (Config.PanelType == PanelType.Settings)
+        if (this.Config.PanelType == PanelType.Settings)
         {
             return;
         }
 
-        if (CurrentOpenItem() is not { } item)
+        if (this.CurrentOpenItem() is not { } item)
         {
-            OpenItems.Remove(Config.MainListMode);
+            this.OpenItems.Remove(this.Config.MainListMode);
         }
-        else if (BelongsTo(item, Config.MainListMode))
+        else if (BelongsTo(item, this.Config.MainListMode))
         {
-            OpenItems[Config.MainListMode] = item;
+            this.OpenItems[this.Config.MainListMode] = item;
         }
     }
 
@@ -497,11 +488,11 @@ public class MainPresenter : IMainPresenter
         return ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player && ListModeFor(player.IsYourCharacter) == mode;
     }
 
-    private OpenItem? CurrentOpenItem() => Config.PanelType switch
+    private OpenItem? CurrentOpenItem() => this.Config.PanelType switch
     {
-        PanelType.Player when SelectedPlayerId != 0 => ItemOn(PlayerComponent.PlayerTabs, playerId: SelectedPlayerId),
-        PanelType.Encounter when SelectedEncounterId != 0 => ItemOn(PlayerComponent.EncounterPage.Tabs, encounterId: SelectedEncounterId, openEvent: PlayerComponent.EncounterPage.CurrentEvent, isFarm: IsFarmOpen),
-        PanelType.Session when SelectedSessionStarted != 0 => ItemOn(PlayerComponent.SessionPage.Tabs, sessionStarted: SelectedSessionStarted),
+        PanelType.Player when this.SelectedPlayerId != 0 => ItemOn(this.PlayerComponent.PlayerTabs, playerId: this.SelectedPlayerId),
+        PanelType.Encounter when this.SelectedEncounterId != 0 => ItemOn(this.PlayerComponent.EncounterPage.Tabs, encounterId: this.SelectedEncounterId, openEvent: this.PlayerComponent.EncounterPage.CurrentEvent, isFarm: this.IsFarmOpen),
+        PanelType.Session when this.SelectedSessionStarted != 0 => ItemOn(this.PlayerComponent.SessionPage.Tabs, sessionStarted: this.SelectedSessionStarted),
         _ => null,
     };
 
@@ -510,54 +501,54 @@ public class MainPresenter : IMainPresenter
 
     public void RestoreOpenItem(MainListMode mode)
     {
-        if (!OpenItems.TryGetValue(mode, out var item) || !BelongsTo(item, mode))
+        if (!this.OpenItems.TryGetValue(mode, out var item) || !BelongsTo(item, mode))
         {
-            HidePanel();
+            this.HidePanel();
             return;
         }
 
         if (item.SessionStarted != 0)
         {
-            OpenSession(item.SessionStarted);
+            this.OpenSession(item.SessionStarted);
         }
         else if (item.Event is { } encounterEvent && PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
         {
-            OpenEvent(encounterEvent);
+            this.OpenEvent(encounterEvent);
         }
         else if (item.IsFarm && FarmParties.Find(item.EncounterId) is { } farm)
         {
-            OpenFarm(farm);
+            this.OpenFarm(farm);
         }
         else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
         {
-            OpenEncounter(item.EncounterId);
+            this.OpenEncounter(item.EncounterId);
         }
         else if (item.PlayerId != 0 && ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
         {
-            OpenPlayer(player);
+            this.OpenPlayer(player);
         }
         else
         {
-            HidePanel();
+            this.HidePanel();
             return;
         }
 
         item.Tabs.Select(item.TabIndex);
     }
 
-    private void RememberPlayerList() => ListLeftByPlayer = new PlayerListState(Config.PlayerListFilter, Config.SearchInput);
+    private void RememberPlayerList() => this.ListLeftByPlayer = new PlayerListState(this.Config.PlayerListFilter, this.Config.SearchInput);
 
     public void SelectPlayer(Player player)
     {
-        IsPlayerStillLoading = true;
+        this.IsPlayerStillLoading = true;
 
-        SetListMode(ListModeFor(player.IsYourCharacter));
-        IsPlayerFromEncounter = false;
-        SelectedPlayerId = player.Id;
-        SelectedEncounterId = 0;
-        PlayerComponent.ShowFirstTab();
+        this.SetListMode(ListModeFor(player.IsYourCharacter));
+        this.IsPlayerFromEncounter = false;
+        this.SelectedPlayerId = player.Id;
+        this.SelectedEncounterId = 0;
+        this.PlayerComponent.ShowFirstTab();
 
-        Task.Run(() => LoadPlayer(player));
+        Task.Run(() => this.LoadPlayer(player));
     }
 
     private static MainListMode ListModeForEncounter(int encounterId) =>
@@ -570,77 +561,77 @@ public class MainPresenter : IMainPresenter
 
     private bool SetListMode(MainListMode mode, PlayerListState? playerList = null)
     {
-        if (Config.MainListMode == mode)
+        if (this.Config.MainListMode == mode)
         {
             return false;
         }
 
-        RememberOpenItem();
-        Config.MainListMode = mode;
+        this.RememberOpenItem();
+        this.Config.MainListMode = mode;
         if (mode == MainListMode.Players)
         {
-            ShowPlayerList(playerList ?? EveryPlayer);
+            this.ShowPlayerList(playerList ?? EveryPlayer);
         }
         else
         {
-            SaveConfigAndClearCache();
+            this.SaveConfigAndClearCache();
         }
 
         return true;
     }
 
-    private void ShowPlayerListFilter(PlayerListFilter listFilter) => ShowPlayerList(new PlayerListState(listFilter, string.Empty));
+    private void ShowPlayerListFilter(PlayerListFilter listFilter) => this.ShowPlayerList(new PlayerListState(listFilter, string.Empty));
 
     private void ShowPlayerList(PlayerListState playerList)
     {
-        Config.PlayerListFilter = playerList.Filter;
-        Config.SearchInput = playerList.SearchInput;
+        this.Config.PlayerListFilter = playerList.Filter;
+        this.Config.SearchInput = playerList.SearchInput;
         ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
         ServiceContext.PlayerCacheService.Resort();
-        SaveConfigAndClearCache();
+        this.SaveConfigAndClearCache();
     }
 
     private void SaveConfigAndClearCache()
     {
-        ServiceContext.ConfigService.SaveConfig(Config);
-        ClearCache();
+        ServiceContext.ConfigService.SaveConfig(this.Config);
+        this.ClearCache();
     }
 
     public void OpenConfig(ConfigMenuOption configMenuOption)
     {
-        Settings.Select(configMenuOption);
-        ShowPanel(PanelType.Settings);
+        this.Settings.Select(configMenuOption);
+        this.ShowPanel(PanelType.Settings);
     }
 
     public void OpenBatchDelete(DataActionType action)
     {
-        Settings.ShowBatchDelete(action);
-        ShowPanel(PanelType.Settings);
+        this.Settings.ShowBatchDelete(action);
+        this.ShowPanel(PanelType.Settings);
     }
 
     public void ReloadPlayer()
     {
         Plugin.PluginLog.Verbose("Entering MainPresenter.ReloadPlayer()");
-        ClearCache();
-        if (SelectedPlayer == null)
+        this.ClearCache();
+        if (this.SelectedPlayer == null)
         {
             return;
         }
 
-        var player = ServiceContext.PlayerDataService.GetPlayer(SelectedPlayer.Id);
+        var player = ServiceContext.PlayerDataService.GetPlayer(this.SelectedPlayer.Id);
         if (player == null)
         {
             return;
         }
 
-        LoadPlayer(player);
+        this.LoadPlayer(player);
     }
 
     public void RefreshSelectedPlayer(int playerId)
     {
-        if (SelectedPlayerId == playerId && ServiceContext.PlayerDataService.GetPlayer(playerId) is { } player)
+        if (this.SelectedPlayerId == playerId && ServiceContext.PlayerDataService.GetPlayer(playerId) is { } player)
         {
-            Task.Run(() => LoadPlayer(player));
+            Task.Run(() => this.LoadPlayer(player));
         }
     }
 
@@ -657,50 +648,50 @@ public class MainPresenter : IMainPresenter
 
     private void InvalidateCacheIfSearchChanged()
     {
-        if (LastSearchInput != Config.SearchInput)
+        if (this.LastSearchInput != this.Config.SearchInput)
         {
-            ClearCacheNow();
-            LastSearchInput = Config.SearchInput;
+            this.ClearCacheNow();
+            this.LastSearchInput = this.Config.SearchInput;
         }
     }
 
-    private IViewWithPanel CurrentPanelView() => Config.IsWindowCombined ? Combined : PlayerList;
+    private IViewWithPanel CurrentPanelView() => this.Config.IsWindowCombined ? this.Combined : this.PlayerList;
 
     private void LoadPlayer(Player player)
     {
         var loadedPlayer = PlayerViewMapper.MapPlayer(player);
-        if (player.Id != SelectedPlayerId)
+        if (player.Id != this.SelectedPlayerId)
         {
             return;
         }
 
-        SelectedPlayer = loadedPlayer;
-        IsPlayerStillLoading = false;
+        this.SelectedPlayer = loadedPlayer;
+        this.IsPlayerStillLoading = false;
     }
 
     private void BuildComponents()
     {
-        PlayerComponent = new PlayerComponent(this);
-        AddPlayerComponent = new AddPlayerComponent();
-        Settings = new SettingsComponent();
+        this.PlayerComponent = new PlayerComponent(this);
+        this.AddPlayerComponent = new AddPlayerComponent();
+        this.Settings = new SettingsComponent();
     }
 
     private void BuildViews()
     {
-        Combined = new Combined("Have We Met##Combined", Config, PlayerComponent, AddPlayerComponent, this)
+        this.Combined = new Combined("Have We Met##Combined", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
         {
-            IsOpen = Config is { IsWindowCombined: true, PreserveMainWindowState: true },
+            IsOpen = this.Config is { IsWindowCombined: true, PreserveMainWindowState: true },
         };
-        PanelView = new PanelView("Have We Met##PanelView", Config, PlayerComponent, AddPlayerComponent, this)
+        this.PanelView = new PanelView("Have We Met##PanelView", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
         {
-            IsOpen = Config is { IsWindowCombined: false, PreserveMainWindowState: true },
+            IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
         };
-        PlayerList = new PlayerList("Have We Met##PlayerList", Config, this)
+        this.PlayerList = new PlayerList("Have We Met##PlayerList", this.Config, this)
         {
-            IsOpen = Config is { IsWindowCombined: false, PreserveMainWindowState: true },
+            IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
         };
 
-        PlayerList.OnOpenPanelView += () => PanelView.IsOpen = true;
+        this.PlayerList.OnOpenPanelView += () => this.PanelView.IsOpen = true;
     }
 
     /// <summary>
@@ -708,22 +699,22 @@ public class MainPresenter : IMainPresenter
     /// </summary>
     private void CheckDelayedCacheClear()
     {
-        if (!PlayerCacheDelayedClear)
+        if (!this.PlayerCacheDelayedClear)
         {
             return;
         }
 
-        if (Environment.TickCount64 < LastDelayedCacheClear)
+        if (Environment.TickCount64 < this.LastDelayedCacheClear)
         {
             return;
         }
 
-        PlayerCacheDelayedClear = false;
+        this.PlayerCacheDelayedClear = false;
 
-        IsPlayerCountCacheStale = true;
-        IsPlayerCacheStale = true;
-        PlayerCache.Clear();
-        PlayerCountCache.Clear();
+        this.IsPlayerCountCacheStale = true;
+        this.IsPlayerCacheStale = true;
+        this.PlayerCache.Clear();
+        this.PlayerCountCache.Clear();
     }
 
     #endregion

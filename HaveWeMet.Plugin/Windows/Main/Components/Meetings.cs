@@ -1,10 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Domain;
-using HaveWeMet.Windows.Helpers;
-using HaveWeMet.Windows.ViewModels;
 
-namespace HaveWeMet.Windows.Main.Components;
+namespace HaveWeMet;
 
 public static class Meetings
 {

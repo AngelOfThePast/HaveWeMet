@@ -1,10 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Domain.Common;
-using HaveWeMet.Extensions;
-using HaveWeMet.Infrastructure;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public readonly record struct RepeatMeetings(int PlayerId, uint TerritoryId, int Count);
 

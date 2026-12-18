@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public class DeepDungeonService
 {
@@ -35,7 +33,7 @@ public class DeepDungeonService
 
     public void Sync(DeepDungeonFrame? frame)
     {
-        lock (Gate)
+        lock (this.Gate)
         {
             if (frame == null)
             {
@@ -43,9 +41,9 @@ public class DeepDungeonService
             }
 
             var encounterId = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
-            if (encounterId != EncounterId)
+            if (encounterId != this.EncounterId)
             {
-                Reset(encounterId);
+                this.Reset(encounterId);
             }
 
             if (encounterId == 0)
@@ -55,70 +53,70 @@ public class DeepDungeonService
 
             if (ServiceContext.FieldOpService.OpenFloorSetId is var floorSetId and not 0)
             {
-                FloorSetId = floorSetId;
+                this.FloorSetId = floorSetId;
             }
 
-            LogPomChange(frame);
-            if (IsNextSet(frame))
+            this.LogPomChange(frame);
+            if (this.IsNextSet(frame))
             {
-                IsCompleted = false;
+                this.IsCompleted = false;
             }
 
-            LastFrame = frame;
-            EnteredPoms ??= frame.Poms;
-            if (!HasLooked && IsReadyToLook(frame))
+            this.LastFrame = frame;
+            this.EnteredPoms ??= frame.Poms;
+            if (!this.HasLooked && this.IsReadyToLook(frame))
             {
-                LookForSave(frame);
+                this.LookForSave(frame);
             }
 
-            if (HasLooked)
+            if (this.HasLooked)
             {
-                RecordProgress(frame);
+                this.RecordProgress(frame);
             }
         }
     }
 
-    public void LeaveSet() => FailSet("Left");
+    public void LeaveSet() => this.FailSet("Left");
 
-    public void RecordWipe() => FailSet("Wiped in");
+    public void RecordWipe() => this.FailSet("Wiped in");
 
     public void CompleteSet()
     {
-        lock (Gate)
+        lock (this.Gate)
         {
-            if (LastFrame is not { } frame || IsCompleted)
+            if (this.LastFrame is not { } frame || this.IsCompleted)
             {
                 return;
             }
 
-            if (!HasLooked)
+            if (!this.HasLooked)
             {
-                LookForSave(frame);
+                this.LookForSave(frame);
             }
 
-            IsCompleted = true;
-            MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkCleared);
+            this.IsCompleted = true;
+            this.MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkCleared);
             if (DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType))
             {
-                SetRunStatus(RunStatus.Cleared);
+                this.SetRunStatus(RunStatus.Cleared);
             }
 
-            if (SaveId == 0)
+            if (this.SaveId == 0)
             {
-                StartSave(frame);
+                this.StartSave(frame);
             }
             else
             {
-                Saves.RecordCompletion(SaveId, frame.Set.Index, frame.Party, frame.Poms);
+                Saves.RecordCompletion(this.SaveId, frame.Set.Index, frame.Party, frame.Poms);
             }
 
-            Log($"Completed {DescribeSet(frame.Set)} on save {SaveId} (party {frame.Party}, poms {frame.Poms}).");
+            Log($"Completed {DescribeSet(frame.Set)} on save {this.SaveId} (party {frame.Party}, poms {frame.Poms}).");
         }
     }
 
     public void ReconcileSaves(ulong contentId, uint deepDungeonId, List<SaveSlot> slots)
     {
-        lock (Gate)
+        lock (this.Gate)
         {
             foreach (var save in Saves.GetActiveSaves(contentId, deepDungeonId).Where(save => !slots.Any(slot => IsShownIn(save, slot))))
             {
@@ -129,7 +127,7 @@ public class DeepDungeonService
 
     public void AbandonSlot(ulong contentId, uint deepDungeonId, SaveSlot slot)
     {
-        lock (Gate)
+        lock (this.Gate)
         {
             foreach (var save in Saves.GetActiveSaves(contentId, deepDungeonId).Where(save => IsShownIn(save, slot)))
             {
@@ -140,65 +138,65 @@ public class DeepDungeonService
 
     private void FailSet(string how)
     {
-        lock (Gate)
+        lock (this.Gate)
         {
-            if (LastFrame is not { } frame || IsCompleted || HasFailed)
+            if (this.LastFrame is not { } frame || this.IsCompleted || this.HasFailed)
             {
                 return;
             }
 
-            if (!HasLooked)
+            if (!this.HasLooked)
             {
-                LookForSave(frame);
+                this.LookForSave(frame);
             }
 
-            HasFailed = true;
-            MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkWiped);
-            SetRunStatus(RunStatus.FloorWipe);
-            if (!frame.Set.IsRecoverable && SaveId != 0)
+            this.HasFailed = true;
+            this.MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkWiped);
+            this.SetRunStatus(RunStatus.FloorWipe);
+            if (!frame.Set.IsRecoverable && this.SaveId != 0)
             {
-                Saves.Deactivate(SaveId);
+                Saves.Deactivate(this.SaveId);
             }
 
             var outcome = frame.Set.IsRecoverable ? "the run can still continue from its last cleared set"
-                : SaveId == 0 ? "the run ends here" : $"save {SaveId} can't be continued";
+                : this.SaveId == 0 ? "the run ends here" : $"save {this.SaveId} can't be continued";
             Log($"{how} {DescribeSet(frame.Set)} before clearing it, so it's a floor wipe and {outcome}.");
         }
     }
 
     private void Reset(int encounterId)
     {
-        EncounterId = encounterId;
-        EnteredAt = Now();
-        HasLooked = false;
-        HasMarkedOngoing = false;
-        IsCompleted = false;
-        HasFailed = false;
-        SaveId = 0;
-        FloorSetId = 0;
-        EnteredPoms = null;
-        LastFrame = null;
+        this.EncounterId = encounterId;
+        this.EnteredAt = Now();
+        this.HasLooked = false;
+        this.HasMarkedOngoing = false;
+        this.IsCompleted = false;
+        this.HasFailed = false;
+        this.SaveId = 0;
+        this.FloorSetId = 0;
+        this.EnteredPoms = null;
+        this.LastFrame = null;
     }
 
-    private bool IsNextSet(DeepDungeonFrame frame) => LastFrame is { } last && frame.Set.Index != last.Set.Index;
+    private bool IsNextSet(DeepDungeonFrame frame) => this.LastFrame is { } last && frame.Set.Index != last.Set.Index;
 
     private bool IsReadyToLook(DeepDungeonFrame frame) =>
-        frame.IsPartyLoaded || Now() - EnteredAt >= PartyWaitMilliseconds;
+        frame.IsPartyLoaded || Now() - this.EnteredAt >= PartyWaitMilliseconds;
 
     private void LookForSave(DeepDungeonFrame frame)
     {
-        HasLooked = true;
+        this.HasLooked = true;
         var set = frame.Set;
-        var save = MatchingSave(frame);
+        var save = this.MatchingSave(frame);
         if (save == null)
         {
-            Log($"Entered {DescribeSet(set)}; no save matched (party {frame.Party}, poms on entry {EnteredPoms}), so a new run starts when this set is completed.");
+            Log($"Entered {DescribeSet(set)}; no save matched (party {frame.Party}, poms on entry {this.EnteredPoms}), so a new run starts when this set is completed.");
             return;
         }
 
-        SaveId = save.Id;
-        JoinRun(save);
-        Log($"Entered {DescribeSet(set)}; continuing save {SaveId} in encounter {EncounterId} (poms on entry {EnteredPoms}, saved {save.Poms}).");
+        this.SaveId = save.Id;
+        this.JoinRun(save);
+        Log($"Entered {DescribeSet(set)}; continuing save {this.SaveId} in encounter {this.EncounterId} (poms on entry {this.EnteredPoms}, saved {save.Poms}).");
     }
 
     private void RecordProgress(DeepDungeonFrame frame)
@@ -209,7 +207,7 @@ public class DeepDungeonService
         }
 
         var isNewFloor = frame.Floor > (DeepDungeonRun.FloorReached(run) ?? 0);
-        if (!isNewFloor && HasMarkedOngoing)
+        if (!isNewFloor && this.HasMarkedOngoing)
         {
             return;
         }
@@ -219,18 +217,18 @@ public class DeepDungeonService
             DeepDungeonRun.SetFloorReached(run, frame.Floor);
         }
 
-        if (!HasMarkedOngoing)
+        if (!this.HasMarkedOngoing)
         {
             DeepDungeonRun.SetStatus(run, RunStatus.Ongoing);
         }
 
-        HasMarkedOngoing = true;
+        this.HasMarkedOngoing = true;
         EncounterService.UpdateEncounter(run);
     }
 
     private void SetRunStatus(RunStatus status)
     {
-        if (RunEncounter() is not { } run)
+        if (this.RunEncounter() is not { } run)
         {
             return;
         }
@@ -240,19 +238,19 @@ public class DeepDungeonService
     }
 
     private Encounter? RunEncounter() =>
-        ServiceContext.EncounterService.CurrentEncounter is { } current && current.Id == EncounterId ? current : EncounterService.GetEncounter(EncounterId);
+        ServiceContext.EncounterService.CurrentEncounter is { } current && current.Id == this.EncounterId ? current : EncounterService.GetEncounter(this.EncounterId);
 
     private void JoinRun(DeepDungeonSave save)
     {
         if (save.EncounterId == 0)
         {
-            Saves.SetEncounter(save.Id, EncounterId);
+            Saves.SetEncounter(save.Id, this.EncounterId);
             return;
         }
 
         ServiceContext.EncounterService.FoldInto(save.EncounterId);
-        EncounterId = save.EncounterId;
-        ServiceContext.FieldOpService.MoveOpenEvent(EncounterId);
+        this.EncounterId = save.EncounterId;
+        ServiceContext.FieldOpService.MoveOpenEvent(this.EncounterId);
     }
 
     private static bool IsShownIn(DeepDungeonSave save, SaveSlot slot) =>
@@ -272,28 +270,28 @@ public class DeepDungeonService
 
     private void MarkOpenFloorSet(Action<int> mark)
     {
-        if (FloorSetId != 0)
+        if (this.FloorSetId != 0)
         {
-            mark(FloorSetId);
+            mark(this.FloorSetId);
         }
     }
 
     private DeepDungeonSave? MatchingSave(DeepDungeonFrame frame)
     {
-        var poms = EnteredPoms ?? frame.Poms;
+        var poms = this.EnteredPoms ?? frame.Poms;
         var candidates = Saves.FindCandidates(frame.YourContentId, frame.Set.DeepDungeonId, frame.Set.PreviousIndex, frame.Party);
-        return candidates.FirstOrDefault(save => save.EncounterId == EncounterId)
+        return candidates.FirstOrDefault(save => save.EncounterId == this.EncounterId)
             ?? candidates.FirstOrDefault(save => save.Poms == poms) ?? candidates.FirstOrDefault(save => DeepDungeonPoms.IsCloseTo(poms, save.Poms));
     }
 
     private void StartSave(DeepDungeonFrame frame)
     {
-        SaveId = Saves.CreateSave(EncounterId, frame.YourContentId, frame.Set.DeepDungeonId, frame.Set.Index, frame.Party, frame.Poms);
+        this.SaveId = Saves.CreateSave(this.EncounterId, frame.YourContentId, frame.Set.DeepDungeonId, frame.Set.Index, frame.Party, frame.Poms);
     }
 
     private void LogPomChange(DeepDungeonFrame frame)
     {
-        if (LastFrame is { } last && last.Poms != frame.Poms)
+        if (this.LastFrame is { } last && last.Poms != frame.Poms)
         {
             Log($"Poms changed in {DescribeSet(frame.Set)}: {last.Poms} -> {frame.Poms}.");
         }

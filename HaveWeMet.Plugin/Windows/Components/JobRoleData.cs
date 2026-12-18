@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public enum JobRole
 {

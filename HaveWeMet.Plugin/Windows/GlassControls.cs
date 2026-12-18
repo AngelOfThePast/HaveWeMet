@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility;
 using Glasswork;
 using Glasswork.Backend;
 
-namespace HaveWeMet.Windows;
+namespace HaveWeMet;
 
 public static class GlassControls
 {

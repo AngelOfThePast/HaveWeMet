@@ -1,9 +1,6 @@
 ﻿using System.Collections.Generic;
-using HaveWeMet.Data;
-using HaveWeMet.Domain;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Windows.ViewModels;
+namespace HaveWeMet;
 
 public class PlayerEncounterView
 {
@@ -37,7 +34,7 @@ public class PlayerEncounterView
 
     public IReadOnlyList<uint> YourJobIds { get; init; } = [];
 
-    public IReadOnlyList<uint> AllJobIds => JobIds.Count > 0 ? JobIds : [JobId];
+    public IReadOnlyList<uint> AllJobIds => this.JobIds.Count > 0 ? this.JobIds : [this.JobId];
 
     public IReadOnlyList<uint> MarkerIds { get; set; } = [];
 
@@ -59,7 +56,7 @@ public class PlayerEncounterView
 
     public bool IsFateFarm { get; init; }
 
-    public uint? RaidGameId => Raid?.GameId;
+    public uint? RaidGameId => this.Raid?.GameId;
 
     #endregion
 }

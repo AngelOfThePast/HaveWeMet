@@ -1,8 +1,5 @@
-﻿using HaveWeMet.Models;
-using HaveWeMet.Windows.Config.Components;
-using HaveWeMet.Windows.Components;
-
-namespace HaveWeMet.Windows.Main.Components;
+﻿
+namespace HaveWeMet;
 
 public class PanelComponent : ViewComponent
 {
@@ -18,9 +15,9 @@ public class PanelComponent : ViewComponent
 
     public PanelComponent(PlayerComponent playerComponent, AddPlayerComponent addPlayerComponent, SettingsComponent settingsComponent)
     {
-        SettingsComponent = settingsComponent;
-        PlayerComponent = playerComponent;
-        AddPlayerComponent = addPlayerComponent;
+        this.SettingsComponent = settingsComponent;
+        this.PlayerComponent = playerComponent;
+        this.AddPlayerComponent = addPlayerComponent;
     }
 
     #endregion
@@ -29,22 +26,22 @@ public class PanelComponent : ViewComponent
 
     public override void Draw()
     {
-        switch (Config.PanelType)
+        switch (this.Config.PanelType)
         {
             case PanelType.Player:
-                PlayerComponent.Draw();
+                this.PlayerComponent.Draw();
                 break;
             case PanelType.AddPlayer:
-                AddPlayerComponent.Draw();
+                this.AddPlayerComponent.Draw();
                 break;
             case PanelType.Encounter:
-                PlayerComponent.EncounterPage.Draw();
+                this.PlayerComponent.EncounterPage.Draw();
                 break;
             case PanelType.Session:
-                PlayerComponent.SessionPage.Draw();
+                this.PlayerComponent.SessionPage.Draw();
                 break;
             case PanelType.Settings:
-                SettingsComponent.DrawPage();
+                this.SettingsComponent.DrawPage();
                 break;
             case PanelType.None:
             default:

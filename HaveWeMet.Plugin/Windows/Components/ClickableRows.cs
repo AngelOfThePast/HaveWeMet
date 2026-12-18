@@ -4,7 +4,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 
-namespace HaveWeMet.Windows.Components;
+namespace HaveWeMet;
 
 public class ClickableRows
 {
@@ -25,7 +25,7 @@ public class ClickableRows
     {
         var rowMax = new Vector2(rowMin.X + rowWidth, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
         var isHovered = !isBlocked && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(rowMin, rowMax);
-        var amount = Animate(rowKey, isHovered || isSelected);
+        var amount = this.Animate(rowKey, isHovered || isSelected);
         if (amount > 0f)
         {
             DrawHighlight(rowMin, rowMax, amount);
@@ -42,11 +42,11 @@ public class ClickableRows
 
     private float Animate(int rowKey, bool isHovered)
     {
-        var current = HoverAmounts.GetValueOrDefault(rowKey);
+        var current = this.HoverAmounts.GetValueOrDefault(rowKey);
         var target = isHovered ? 1f : 0f;
         var step = ImGui.GetIO().DeltaTime * HoverSpeed;
         current = current < target ? Math.Min(target, current + step) : Math.Max(target, current - step);
-        HoverAmounts[rowKey] = current;
+        this.HoverAmounts[rowKey] = current;
         return current;
     }
 

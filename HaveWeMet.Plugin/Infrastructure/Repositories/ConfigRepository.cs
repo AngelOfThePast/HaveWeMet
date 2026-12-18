@@ -5,9 +5,8 @@ using AutoMapper;
 
 using Dapper;
 using FluentDapperLite.Repository;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Infrastructure;
+namespace HaveWeMet;
 
 public class ConfigRepository : BaseRepository
 {
@@ -25,7 +24,7 @@ public class ConfigRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM configs";
-            var configEntryDTOs = Connection.Query<ConfigEntryDTO>(sql).ToArray();
+            var configEntryDTOs = this.Connection.Query<ConfigEntryDTO>(sql).ToArray();
             return configEntryDTOs.Length == 0 ? null : ConfigMapper.ToModel(configEntryDTOs);
         }
         catch (Exception ex)
@@ -40,13 +39,13 @@ public class ConfigRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering ConfigRepository.UpdatePluginConfig()");
         var configEntryDTOs = ConfigMapper.ToDTOs(pluginConfig);
 
-        using var transaction = Connection.BeginTransaction();
+        using var transaction = this.Connection.BeginTransaction();
         try
         {
             foreach (var configEntryDTO in configEntryDTOs)
             {
                 const string sql = "INSERT OR REPLACE INTO configs (key, value) VALUES (@key, @value)";
-                Connection.Execute(sql, new { configEntryDTO.key, configEntryDTO.value }, transaction: transaction);
+                this.Connection.Execute(sql, new { configEntryDTO.key, configEntryDTO.value }, transaction: transaction);
             }
 
             transaction.Commit();

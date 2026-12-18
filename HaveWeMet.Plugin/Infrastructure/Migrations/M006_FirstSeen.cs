@@ -6,10 +6,8 @@ using System.Linq;
 using FluentDapperLite.Extension;
 using FluentMigrator;
 using Newtonsoft.Json;
-using HaveWeMet.Infrastructure;
-using HaveWeMet.Models;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20240723120000)]
 public class M006_FirstSeen: FluentMigrator.Migration
@@ -18,9 +16,9 @@ public class M006_FirstSeen: FluentMigrator.Migration
 
     public override void Up()
     {
-        Alter.Table("players")
+        this.Alter.Table("players")
             .AddColumn("first_seen").AsInt64().NotNullable().WithDefaultValue(0);
-        Execute.Sql(@"
+        this.Execute.Sql(@"
             UPDATE players
             SET first_seen = created
             WHERE seen_count > 0;

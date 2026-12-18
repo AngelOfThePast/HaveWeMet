@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace HaveWeMet.Repositories.Migrations;
+namespace HaveWeMet;
 
 [Migration(20270206120000)]
 public class M066_HuntGates : FluentMigrator.Migration
@@ -9,7 +9,7 @@ public class M066_HuntGates : FluentMigrator.Migration
 
     public override void Up()
     {
-        Execute.Sql("ALTER TABLE hunt_train_teleports ADD COLUMN by_gate INTEGER NOT NULL DEFAULT 0");
+        this.Execute.Sql("ALTER TABLE hunt_train_teleports ADD COLUMN by_gate INTEGER NOT NULL DEFAULT 0");
     }
 
     public override void Down()

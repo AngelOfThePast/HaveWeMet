@@ -5,10 +5,9 @@ using Dalamud.Game.Addon.Events;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using HaveWeMet.Domain;
 using Lumina.Excel.Sheets;
 
-namespace HaveWeMet.Handler;
+namespace HaveWeMet;
 
 public unsafe class DeepDungeonSaveMenuWatcher
 {

@@ -2,7 +2,7 @@ using System;
 using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
 
-namespace HaveWeMet.Domain;
+namespace HaveWeMet;
 
 public sealed record TeleportLanding(uint TerritoryId, Vector3 Position, bool ByGate, Vector3? Entrance = null);
 
