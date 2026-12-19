@@ -114,6 +114,52 @@ public class PlayerEncounterRepository : BaseRepository
         return this.GetOverworldEventPlayerCounts("hunt_train");
     }
 
+    public List<PlayerDutyCountDTO> GetDutyCounts(int player_id)
+    {
+        const string sql = @"
+            SELECT e.territory_type_id,
+                   COUNT(DISTINCT e.id) AS seen,
+                   COUNT(DISTINCT CASE WHEN e.cleared = 1 THEN e.id END) AS cleared
+            FROM player_encounters pe
+            JOIN encounters e ON e.id = pe.encounter_id
+            WHERE pe.player_id = @player_id
+              AND e.interaction = 0
+              AND e.zone_visit = 0
+              AND e.hunt_train = 0
+              AND e.fate_farm = 0
+            GROUP BY e.territory_type_id";
+
+        try
+        {
+            return this.Connection.Query<PlayerDutyCountDTO>(sql, new { player_id }).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to count a player's duties.");
+            return [];
+        }
+    }
+
+    public (int Hunts, int Fates) GetOverworldEventCounts(int player_id)
+    {
+        const string sql = @"
+            SELECT COUNT(DISTINCT CASE WHEN e.hunt_train != 0 THEN e.id END) AS Hunts,
+                   COUNT(DISTINCT CASE WHEN e.fate_farm != 0 THEN e.id END) AS Fates
+            FROM player_encounters pe
+            JOIN encounters e ON e.id = pe.encounter_id
+            WHERE pe.player_id = @player_id";
+
+        try
+        {
+            return this.Connection.QuerySingle<(int Hunts, int Fates)>(sql, new { player_id });
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to count a player's hunts and FATEs.");
+            return (0, 0);
+        }
+    }
+
     public Dictionary<int, int> GetFatePlayerCounts()
     {
         return this.GetOverworldEventPlayerCounts("fate_farm");

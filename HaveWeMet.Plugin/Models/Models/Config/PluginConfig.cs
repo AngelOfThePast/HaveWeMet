@@ -94,6 +94,8 @@ public class PluginConfig : IPluginConfig
 
     public PanelType PanelType { get; set; } = PanelType.None;
 
+    public List<MarkRule> MarkRules { get; set; } = [MarkRule.Known()];
+
     [JsonIgnore] public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Default);
 
     public PlayerListFilter PlayerListFilter { get; set; } = PlayerListFilter.AllPlayers;

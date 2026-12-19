@@ -54,44 +54,6 @@ public class PlayerConfigService
                          .ToArray();
     }
 
-    public static bool GetNameplateUseColor(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateColorShowColor(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateUseColor).PropertyValue;
-    }
-
-    public static NameplateMarkShape GetNameplateMark(Player player)
-    {
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateMark).PropertyValue;
-    }
-
-    public static NameplateMarkPlacement GetNameplateMarkPlacement(Player player)
-    {
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateMarkPlacement).PropertyValue;
-    }
-
-    public static uint GetNameplateColor(Player player)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetNameplateColor(): {player.Name}");
-        return ExtractPlayerProperty(
-            GetDefaultConfig(),
-            player.PlayerConfig,
-            CategoryConfigs(player),
-            x => x.NameplateColor).PropertyValue;
-    }
-
     public static uint GetCategoryColor(Category category)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetCategoryColor(): {category.Name}");
@@ -230,10 +192,6 @@ public class PlayerConfigService
             var changed = false;
             changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
             changed |= PruneListIcons(set, config);
-            changed |= PruneValue(set, x => x.NameplateMark, ref config.NameplateMark);
-            changed |= PruneValue(set, x => x.NameplateMarkPlacement, ref config.NameplateMarkPlacement);
-            changed |= PruneValue(set, x => x.NameplateColor, ref config.NameplateColor);
-            changed |= PruneValue(set, x => x.NameplateUseColor, ref config.NameplateUseColor);
 
             if (changed)
             {
@@ -265,10 +223,6 @@ public class PlayerConfigService
             var changed = false;
             changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
             changed |= PruneListIcons(set, config);
-            changed |= PruneValue(set, x => x.NameplateMark, ref config.NameplateMark);
-            changed |= PruneValue(set, x => x.NameplateMarkPlacement, ref config.NameplateMarkPlacement);
-            changed |= PruneValue(set, x => x.NameplateColor, ref config.NameplateColor);
-            changed |= PruneValue(set, x => x.NameplateUseColor, ref config.NameplateUseColor);
 
             if (!changed)
             {

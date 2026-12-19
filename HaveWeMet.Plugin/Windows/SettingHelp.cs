@@ -205,26 +205,6 @@ public static class SettingHelp
             return "Hide icons that have not been enabled.";
         }
 
-        if (label == "Mark")
-        {
-            return "A small mark on the nameplate of a player you know.";
-        }
-
-        if (label == "Placement")
-        {
-            return "Put the mark before the name, after it, or on both sides.";
-        }
-
-        if (label == "Color the Mark")
-        {
-            return "Give the mark its own color. Off, it matches the name.";
-        }
-
-        if (label == "Mark Color")
-        {
-            return "The color of the mark.";
-        }
-
         if (label == ShowEncounterFilterLabel)
         {
             return "Show the filter dropdown above the encounter list.";

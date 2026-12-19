@@ -11,46 +11,46 @@ public class PlayerNameplateService
     public static PlayerNameplate GetPlayerNameplate(Player player)
     {
         var nameplate = new PlayerNameplate();
-        var shape = PlayerConfigService.GetNameplateMark(player);
-        if (shape == NameplateMarkShape.None)
-        {
-            return nameplate;
-        }
-
-        var mark = new SeString();
-        var useColor = PlayerConfigService.GetNameplateUseColor(player);
-        if (useColor)
-        {
-            mark.Append(new UIForegroundPayload((ushort)PlayerConfigService.GetNameplateColor(player)));
-        }
-
-        mark.Append(GlyphOf(shape));
-        if (useColor)
-        {
-            mark.Append(UIForegroundPayload.UIForegroundOff);
-        }
-
-        var placement = PlayerConfigService.GetNameplateMarkPlacement(player);
+        var marks = MarkRuleMatcher.MarksHere(player);
         var start = new SeString();
         var end = new SeString();
-        if (placement != NameplateMarkPlacement.End)
+        var hasMark = false;
+        for (var index = 0; index < MarkRule.SlotCount; index++)
         {
-            start.Append(mark).Append(" ");
+            var slot = marks[index].Slot;
+            if (slot.Shape == NameplateMarkShape.None)
+            {
+                continue;
+            }
+
+            hasMark = true;
+            if (index < MarkRule.SlotsPerSide)
+            {
+                AppendMark(start, slot);
+                start.Append(" ");
+                continue;
+            }
+
+            end.Append(" ");
+            AppendMark(end, slot);
         }
 
-        if (placement != NameplateMarkPlacement.Start)
+        if (hasMark)
         {
-            end.Append(" ").Append(mark);
+            nameplate.NameTextWrap = (start, end);
         }
 
-        nameplate.NameTextWrap = (start, end);
         return nameplate;
     }
 
-    private static string GlyphOf(NameplateMarkShape shape)
+    public static string GlyphOf(NameplateMarkShape shape)
     {
         switch (shape)
         {
+            case NameplateMarkShape.Hexagon:
+            {
+                return SeIconChar.Hexagon.ToIconString();
+            }
             case NameplateMarkShape.Crystal:
             {
                 return SeIconChar.Hyadelyn.ToIconString();
@@ -65,9 +65,22 @@ public class PlayerNameplateService
             }
             default:
             {
-                return SeIconChar.Hexagon.ToIconString();
+                return string.Empty;
             }
         }
+    }
+
+    private static void AppendMark(SeString text, MarkSlot slot)
+    {
+        if (slot.ColorId == 0)
+        {
+            text.Append(GlyphOf(slot.Shape));
+            return;
+        }
+
+        text.Append(new UIForegroundPayload((ushort)slot.ColorId));
+        text.Append(GlyphOf(slot.Shape));
+        text.Append(UIForegroundPayload.UIForegroundOff);
     }
 
     #endregion

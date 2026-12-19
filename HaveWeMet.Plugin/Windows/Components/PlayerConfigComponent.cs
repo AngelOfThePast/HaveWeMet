@@ -78,11 +78,6 @@ public static class PlayerConfigComponent
         {
             new(Language.Display, () => DrawTabContent("Display", () => DrawDisplayTab(player_config_set), footer)),
         };
-        if (!display_only)
-        {
-            pills.Add(new(Language.Nameplate, () => DrawTabContent("Nameplate", () => DrawNameplateTab(player_config_set), footer)));
-        }
-
         if (extra_tab is { } extra)
         {
             pills.Add(new PillTab(extra.Label, () => DrawTabContent(extra.Label, extra.Content, footer)));
@@ -240,48 +235,6 @@ public static class PlayerConfigComponent
         config.IsChanged = true;
     }
 
-    private static void DrawNameplateTab(PlayerConfigSet player_config_set)
-    {
-        ImGuiHelpers.ScaledDummy(2f);
-
-        DrawCombo("Mark", player_config_set, pc => pc.NameplateMark,
-                  ref player_config_set.CurrentPlayerConfig.NameplateMark,
-                  ref player_config_set.CurrentPlayerConfig.IsChanged);
-        if (PlayerConfigService.ExtractProperty(player_config_set, pc => pc.NameplateMark).PropertyValue == NameplateMarkShape.None)
-        {
-            return;
-        }
-
-        DrawCombo("Placement", player_config_set, pc => pc.NameplateMarkPlacement,
-                  ref player_config_set.CurrentPlayerConfig.NameplateMarkPlacement,
-                  ref player_config_set.CurrentPlayerConfig.IsChanged);
-        DrawCheckbox("Color the Mark", player_config_set, pc => pc.NameplateUseColor,
-                     ref player_config_set.CurrentPlayerConfig.NameplateUseColor,
-                     ref player_config_set.CurrentPlayerConfig.IsChanged);
-        if (!PlayerConfigService.ExtractProperty(player_config_set, pc => pc.NameplateUseColor).PropertyValue)
-        {
-            return;
-        }
-
-        DrawColorPicker("Mark Color", player_config_set, pc => pc.NameplateColor,
-                        ref player_config_set.CurrentPlayerConfig.NameplateColor,
-                        ref player_config_set.CurrentPlayerConfig.IsChanged);
-    }
-
-    private static void DrawCheckbox(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<bool>> property_selector, ref ConfigValue<bool> config, ref bool is_changed)
-    {
-        var boolValue = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
-        using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
-        using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref config, ref is_changed);
-
-        if (Helper.Toggle($"##{key}_Toggle", ref boolValue))
-        {
-            config.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, boolValue);
-            config.Value = boolValue;
-            is_changed = true;
-        }
-    }
-
     private static void DrawColorPicker(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<uint>> property_selector, ref ConfigValue<uint> config, ref bool is_changed)
     {
         var colorId = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
@@ -294,23 +247,6 @@ public static class PlayerConfigComponent
             var selectedColorId = Sheets.FindClosestUiColor(color).Id;
             config.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, selectedColorId);
             config.Value = selectedColorId;
-            is_changed = true;
-        }
-    }
-
-    private static void DrawCombo<TEnum>(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<TEnum>> property_selector, ref ConfigValue<TEnum> config, ref bool is_changed) where TEnum : struct, Enum
-    {
-        var enumValue = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
-        using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
-        using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref config, ref is_changed);
-
-        var enumNames = Enum.GetNames<TEnum>();
-        var selectedIndex = Array.IndexOf(enumNames, enumValue.ToString());
-        if (Helper.Combo($"###{key}_ValueCombo", ref selectedIndex, enumNames.Select(Utils.GetLoc), 150, false, false))
-        {
-            var selectedEnum = Enum.Parse<TEnum>(enumNames[selectedIndex]);
-            config.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, selectedEnum);
-            config.Value = selectedEnum;
             is_changed = true;
         }
     }

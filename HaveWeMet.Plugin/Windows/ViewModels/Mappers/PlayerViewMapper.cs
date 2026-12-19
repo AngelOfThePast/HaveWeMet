@@ -63,6 +63,7 @@ public static class PlayerViewMapper
         }
         else
         {
+            playerView.Marks = MarkRuleMatcher.MarksAnywhere(player);
             AddEncounters(player.Id, playerView);
             AddRaids(player.Id, playerView);
             playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes, player.Id));
