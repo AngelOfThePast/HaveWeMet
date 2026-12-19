@@ -12,6 +12,8 @@ public class PlayerView
 
     public string Name { get; set; } = null!;
 
+    public PlayerMark[] Marks { get; set; } = [];
+
     public string HomeWorld { get; set; } = null!;
 
     public string FreeCompany { get; set; } = null!;

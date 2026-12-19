@@ -13,10 +13,6 @@ public class PlayerConfig
     public ConfigValue<uint> PlayerListNameColor;
     public const int ListIconSlotCount = 5;
     public ConfigValue<ListIconSlot>[] ListIcons = CreateListIcons(InheritOverride.Inherit);
-    public ConfigValue<NameplateMarkShape> NameplateMark;
-    public ConfigValue<NameplateMarkPlacement> NameplateMarkPlacement;
-    public ConfigValue<uint> NameplateColor;
-    public ConfigValue<bool> NameplateUseColor;
 
     #endregion
 
@@ -40,10 +36,6 @@ public class PlayerConfig
         var inheritOverride = this.PlayerConfigType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
         this.PlayerListNameColor = new ConfigValue<uint>(inheritOverride, 1);
         this.ListIcons = CreateListIcons(inheritOverride);
-        this.NameplateMark = new ConfigValue<NameplateMarkShape>(inheritOverride, NameplateMarkShape.Hexagon);
-        this.NameplateMarkPlacement = new ConfigValue<NameplateMarkPlacement>(inheritOverride, HaveWeMet.NameplateMarkPlacement.End);
-        this.NameplateColor = new ConfigValue<uint>(inheritOverride, 1);
-        this.NameplateUseColor = new ConfigValue<bool>(inheritOverride, false);
     }
 
     #endregion
@@ -69,11 +61,7 @@ public class PlayerConfig
     public bool HasOverrides()
     {
         return this.PlayerListNameColor.InheritOverride == InheritOverride.Override ||
-               this.ListIcons.Any(s => s.InheritOverride == InheritOverride.Override) ||
-               this.NameplateColor.InheritOverride == InheritOverride.Override ||
-               this.NameplateMark.InheritOverride == InheritOverride.Override ||
-               this.NameplateMarkPlacement.InheritOverride == InheritOverride.Override ||
-               this.NameplateUseColor.InheritOverride == InheritOverride.Override;
+               this.ListIcons.Any(s => s.InheritOverride == InheritOverride.Override);
     }
 
     #endregion

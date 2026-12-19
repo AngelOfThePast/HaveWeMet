@@ -25,8 +25,7 @@ public static class NameplateHandler
 
     public static void UpdateNameplate(uint entity_id, Player player)
     {
-        var nameplate = PlayerNameplateService.GetPlayerNameplate(player);
-        Nameplates.AddOrUpdate(entity_id, nameplate, (_, _) => nameplate);
+        Task.Run(() => SetNameplate(entity_id, player));
     }
 
     public static void RemoveNameplate(uint entity_id)
@@ -51,9 +50,15 @@ public static class NameplateHandler
                     continue;
                 }
 
-                UpdateNameplate(cachedNameplate.Key, player);
+                SetNameplate(cachedNameplate.Key, player);
             }
         });
+    }
+
+    private static void SetNameplate(uint entity_id, Player player)
+    {
+        var nameplate = PlayerNameplateService.GetPlayerNameplate(player);
+        Nameplates.AddOrUpdate(entity_id, nameplate, (_, _) => nameplate);
     }
 
     private static void UpdateNameplates(INamePlateUpdateContext name_plate_update_context, IReadOnlyList<INamePlateUpdateHandler> handlers)

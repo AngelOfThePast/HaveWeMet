@@ -12,14 +12,6 @@ public class PlayerConfigDTO : DTO
 
     public string player_list_icons { get; set; } = string.Empty;
 
-    public string nameplate_mark { get; set; } = string.Empty;
-
-    public string nameplate_mark_placement { get; set; } = string.Empty;
-
-    public string nameplate_color { get; set; } = string.Empty;
-
-    public string nameplate_use_color { get; set; } = string.Empty;
-
     public int? player_id { get; set; }
 
     public int? category_id { get; set; }

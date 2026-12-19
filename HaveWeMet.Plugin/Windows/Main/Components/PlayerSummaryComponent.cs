@@ -101,7 +101,7 @@ public class PlayerSummaryComponent : ViewComponent
     {
         List<InfoRow> info =
         [
-            new(Language.Name, player.Name, PreviousText(Language.PreviouslyKnownAs, player.PreviousNames)),
+            new(Language.Name, player.Name, PreviousText(Language.PreviouslyKnownAs, player.PreviousNames), player.Marks),
             new(Language.Homeworld, player.HomeWorld, PreviousText(Language.PreviouslyOn, player.PreviousWorlds)),
             new(Language.FreeCompany, player.FreeCompany),
             new(Language.Appearance, player.Appearance),
@@ -134,7 +134,7 @@ public class PlayerSummaryComponent : ViewComponent
     private static Columns LayOut(List<InfoRow> info, List<InfoRow> stats)
     {
         var infoValueX = MaxWidth(info, row => PanelText.HeadingWidth(row.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
-        var statsLabelX = infoValueX + MaxWidth(info, row => DefaultTagLabel.TextWidth(row.Value)) + (ColumnGap * ImGuiHelpers.GlobalScale);
+        var statsLabelX = infoValueX + MaxWidth(info, row => MarkedName.Width(row.Value, row.Marks ?? [])) + (ColumnGap * ImGuiHelpers.GlobalScale);
         var statsValueX = statsLabelX + MaxWidth(stats, row => PanelText.HeadingWidth(row.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
         return new Columns(infoValueX, statsLabelX, statsValueX);
     }
@@ -174,6 +174,12 @@ public class PlayerSummaryComponent : ViewComponent
         PanelText.Heading(row.Label);
         ImGui.SameLine();
         ImGui.SetCursorPos(new Vector2(value_x, label_pos.Y));
+        if (row.Marks != null)
+        {
+            MarkedName.Draw(row.Value, row.Tooltip, row.Marks, rowHeight);
+            return;
+        }
+
         DefaultTagLabel.Text(row.Value, null, rowHeight);
         if (row.Tooltip is { } tooltip)
         {
@@ -232,7 +238,7 @@ public class PlayerSummaryComponent : ViewComponent
 
     #region Nested Classes
 
-    private readonly record struct InfoRow(string Label, string Value, string? Tooltip = null);
+    private readonly record struct InfoRow(string Label, string Value, string? Tooltip = null, PlayerMark[]? Marks = null);
 
     private readonly record struct Columns(float InfoValueX, float StatsLabelX, float StatsValueX);
 

@@ -14,6 +14,7 @@ public class SettingsComponent : IDisposable
     private const string IconsTabLabel = "Icons";
     private const string TagsTabLabel = "Tags";
     private const string GroupsTabLabel = "Groups";
+    private const string MarksTabLabel = "Marks";
     private static readonly ConfigMenuOption[] MenuOptions =
     [
         ConfigMenuOption.WhatCountsAsMeeting,
@@ -32,6 +33,7 @@ public class SettingsComponent : IDisposable
     private readonly TagComponent TagComponent = new();
     private readonly PlayerDefaultsComponent PlayerDefaultsComponent = new();
     private readonly CategoryComponent CategoryComponent = new();
+    private readonly MarkRuleComponent MarkRuleComponent = new();
     private readonly WhatCountsAsMeetingComponent WhatCountsAsMeetingComponent = new();
     private readonly SocialListComponent SocialListComponent = new();
     private readonly BackupComponent BackupComponent = new();
@@ -55,6 +57,7 @@ public class SettingsComponent : IDisposable
     {
         this.BackupComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.CategoryComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
+        this.MarkRuleComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.ContextMenuComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.ContextMenuComponent.UpdateContextMenu += () => this.OnContextMenuUpdated?.Invoke();
         this.IconComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
@@ -143,6 +146,7 @@ public class SettingsComponent : IDisposable
     {
         Plugin.PluginInterface.LanguageChanged -= this.OnLanguageChanged;
         this.CategoryComponent.Dispose();
+        this.MarkRuleComponent.Dispose();
         this.PlayerDefaultsComponent.Dispose();
         this.TagComponent.Dispose();
         this.WhatCountsAsMeetingComponent.Dispose();
@@ -174,6 +178,7 @@ public class SettingsComponent : IDisposable
             new PillTab(GroupsTabLabel, this.CategoryComponent.Draw),
             new PillTab(TagsTabLabel, this.TagComponent.Draw),
             new PillTab(IconsTabLabel, this.IconComponent.Draw),
+            new PillTab(MarksTabLabel, this.MarkRuleComponent.Draw),
         ]);
     }
 
