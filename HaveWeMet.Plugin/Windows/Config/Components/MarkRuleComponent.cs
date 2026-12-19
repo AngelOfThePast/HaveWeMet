@@ -49,6 +49,8 @@ public class MarkRuleComponent : ConfigViewComponent
     private const string TypeLabel = "Rule Type";
     private const string ResolutionLabel = "Matches When";
     private const string ConditionsHeading = "Conditions";
+    private const string PickIconLabel = "Pick Icon";
+    private const string PickIconTooltip = "Choose the mark for the slot selected above.";
     private const string PickColorLabel = "Pick Color";
     private const string ColorPopupId = "##MarkSlotColors";
     private const string EmptySlotTooltip = "Empty";
@@ -836,12 +838,19 @@ public class MarkRuleComponent : ConfigViewComponent
         var width = ImGui.GetContentRegionAvail().X;
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var hoveredName = string.Empty;
+        var labelWidth = ImGui.CalcTextSize(PickIconLabel).X + spacing;
         Vector2 cell;
-        float left;
         using (Plugin.Fonts.Heading.Push())
         {
             cell = SlotSize();
-            left = start.X + Math.Max(0f, (width - ((cell.X + spacing) * (shapes.Length + 3))) / 2f);
+        }
+
+        var left = start.X + Math.Max(0f, (width - labelWidth - ((cell.X + spacing) * (shapes.Length + 3))) / 2f);
+        ImGui.SetCursorScreenPos(new Vector2(left, start.Y));
+        DrawInlineLabel(PickIconLabel, cell.Y, PickIconTooltip);
+        left += labelWidth;
+        using (Plugin.Fonts.Heading.Push())
+        {
             foreach (var shape in shapes)
             {
                 ImGui.SetCursorScreenPos(new Vector2(left, start.Y));
