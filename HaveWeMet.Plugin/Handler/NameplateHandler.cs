@@ -55,6 +55,11 @@ public static class NameplateHandler
         });
     }
 
+    public static void RedrawNameplates()
+    {
+        Plugin.NamePlateGuiHandler.RequestRedraw();
+    }
+
     private static void SetNameplate(uint entity_id, Player player)
     {
         var nameplate = PlayerNameplateService.GetPlayerNameplate(player);
@@ -63,7 +68,8 @@ public static class NameplateHandler
 
     private static void UpdateNameplates(INamePlateUpdateContext name_plate_update_context, IReadOnlyList<INamePlateUpdateHandler> handlers)
     {
-        if (Plugin.ClientStateHandler.IsPvP)
+        if (Plugin.ClientStateHandler.IsPvP ||
+            !ServiceContext.ConfigService.GetConfig().ShowNameplateMarks)
         {
             return;
         }
