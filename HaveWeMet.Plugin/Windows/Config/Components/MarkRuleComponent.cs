@@ -17,6 +17,7 @@ public class MarkRuleComponent : ConfigViewComponent
     #region Fields
 
     private const string Explanation = "Marks go before and after the names of players you know, on their nameplates. Each of the 10 slots shows the mark of the highest rule that matches the player. Drag the = to change priority, and click a rule to open it.";
+    private const string SwitchedOffNote = "Marks are off for nameplates. Turn them on in Integrations.";
     private const string AddRuleTooltip = "Add a new rule at the bottom of the list.";
     private const string OpenTooltip = "Open this rule to edit it.";
     private const string CloseTooltip = "Close this rule.";
@@ -105,6 +106,11 @@ public class MarkRuleComponent : ConfigViewComponent
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
         {
             Helper.TextWrapped(Explanation);
+        }
+
+        if (!this.Config.ShowNameplateMarks)
+        {
+            Helper.TextWrapped(SwitchedOffNote);
         }
 
         ImGuiHelpers.ScaledDummy(2f);

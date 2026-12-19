@@ -21,6 +21,7 @@ public class ContextMenuComponent : ConfigViewComponent
     {
         this.DrawContextMenuToggle();
         this.DrawPartyFinderToggle();
+        this.DrawNameplateMarksToggle();
     }
 
     private void DrawContextMenuToggle()
@@ -40,6 +41,17 @@ public class ContextMenuComponent : ConfigViewComponent
         {
             this.Config.ShowPartyFinderButton = showPartyFinderButton;
             ServiceContext.ConfigService.SaveConfig(this.Config);
+        }
+    }
+
+    private void DrawNameplateMarksToggle()
+    {
+        var showNameplateMarks = this.Config.ShowNameplateMarks;
+        if (Helper.Checkbox(SettingHelp.NameplateMarksLabel, ref showNameplateMarks))
+        {
+            this.Config.ShowNameplateMarks = showNameplateMarks;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
+            NameplateHandler.RedrawNameplates();
         }
     }
 

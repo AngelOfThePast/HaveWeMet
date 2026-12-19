@@ -118,6 +118,8 @@ public class PluginConfig : IPluginConfig
 
     public bool ShowPartyFinderButton { get; set; } = true;
 
+    public bool ShowNameplateMarks { get; set; }
+
     public bool ShowPlayerFilter { get; set; } = true;
 
     public bool ShowPlayerCountInFilter { get; set; }
