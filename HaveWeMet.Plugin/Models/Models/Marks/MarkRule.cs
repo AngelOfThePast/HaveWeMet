@@ -53,6 +53,8 @@ public class MarkCondition
 
     public uint TerritoryId { get; set; }
 
+    public uint? RaidId { get; set; }
+
     public int Count { get; set; } = 1;
 
     #endregion

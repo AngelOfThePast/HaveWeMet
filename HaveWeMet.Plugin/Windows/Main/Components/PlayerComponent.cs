@@ -130,13 +130,13 @@ public class PlayerComponent
         List<PillTab> tabs =
         [
             new(player.IsYourCharacter ? CharacterTabLabel : Language.PlayerInfo, this.PlayerSummaryComponent.Draw),
-            new("High End Duties", this.HighEndDutyComponent.Draw),
-            new("Regular Duties", this.RegularDutyComponent.Draw),
+            new("High End Duties", this.HighEndDutyComponent.Draw, !this.HighEndDutyComponent.HasAnything(player)),
+            new("Regular Duties", this.RegularDutyComponent.Draw, !this.RegularDutyComponent.HasAnything(player)),
         ];
 
         if (!player.IsYourCharacter)
         {
-            tabs.Add(new PillTab(Language.Overworld, this.OverworldComponent.Draw));
+            tabs.Add(new PillTab(Language.Overworld, this.OverworldComponent.Draw, !this.OverworldComponent.HasAnything(player)));
         }
 
         tabs.Add(new PillTab(Language.Notes, this.PlayerNotesComponent.Draw));

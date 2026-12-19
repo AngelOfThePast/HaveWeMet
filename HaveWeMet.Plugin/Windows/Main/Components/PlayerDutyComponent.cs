@@ -134,6 +134,13 @@ public class PlayerDutyComponent : ViewComponent
                summary.RaidGameId is { } raidId ? DutySettings.ForRaid(raidId).ShowClears : DutySettings.ShowsClears(summary.TerritoryId);
     }
 
+    public bool HasAnything(PlayerView player)
+    {
+        return DutyRows(player).Any(e => e.LocationType == this.DutyType) ||
+               (this.DutyType == LocationType.Overworld &&
+                this.PlayerInteractions.HasRows(player.Id));
+    }
+
     public override void Draw()
     {
         this.DeletePrompt.Draw();

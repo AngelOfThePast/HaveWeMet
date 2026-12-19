@@ -124,6 +124,7 @@ public static class MarkRuleMatcher
 
         private readonly int PlayerId;
         private Dictionary<uint, (int Seen, int Cleared)>? ByDuty;
+        private Dictionary<uint, (int Seen, int Cleared)>? ByRaid;
         private (int Hunts, int Fates)? OverworldEvents;
 
         #endregion
@@ -147,14 +148,25 @@ public static class MarkRuleMatcher
                 return this.EventCountOf(condition.Category, cleared);
             }
 
+            if (condition.RaidId != null)
+            {
+                return Pick(this.Raids().GetValueOrDefault(condition.RaidId.Value), cleared);
+            }
+
             var duties = this.Duties();
             if (condition.TerritoryId != 0)
             {
-                return Pick(duties.GetValueOrDefault(condition.TerritoryId), cleared);
+                return Pick(duties.GetValueOrDefault(DeepDungeonSets.DutyTerritory(condition.TerritoryId)), cleared);
             }
 
-            return duties.Where(d => DutyCategories.Of(d.Key) == condition.Category)
-                         .Sum(d => Pick(d.Value, cleared));
+            var count = duties.Where(d => DutyCategories.Of(d.Key) == condition.Category)
+                              .Sum(d => Pick(d.Value, cleared));
+            if (condition.Category == DutyCategory.FieldOperationRaid)
+            {
+                count += this.Raids().Values.Sum(r => Pick(r, cleared));
+            }
+
+            return count;
         }
 
         private int EventCountOf(DutyCategory category, bool cleared)
@@ -173,6 +185,12 @@ public static class MarkRuleMatcher
             return this.OverworldEvents.Value.Fates;
         }
 
+        private Dictionary<uint, (int Seen, int Cleared)> Raids()
+        {
+            this.ByRaid ??= RepositoryContext.PlayerEncounterRepository.GetFieldOpRaidCounts(this.PlayerId);
+            return this.ByRaid;
+        }
+
         private Dictionary<uint, (int Seen, int Cleared)> Duties()
         {
             if (this.ByDuty != null)
@@ -181,7 +199,8 @@ public static class MarkRuleMatcher
             }
 
             this.ByDuty = RepositoryContext.PlayerEncounterRepository.GetDutyCounts(this.PlayerId)
-                .ToDictionary(d => (uint)d.territory_type_id, d => (Seen: d.seen, Cleared: d.cleared));
+                .GroupBy(d => DeepDungeonSets.DutyTerritory((uint)d.territory_type_id))
+                .ToDictionary(g => g.Key, g => (Seen: g.Sum(d => d.seen), Cleared: g.Sum(d => d.cleared)));
             foreach (var repeat in FarmParties.AllRepeats.Where(r => r.PlayerId == this.PlayerId))
             {
                 if (!this.ByDuty.TryGetValue(repeat.TerritoryId, out var duty))

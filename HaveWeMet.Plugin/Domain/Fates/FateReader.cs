@@ -25,7 +25,7 @@ public readonly record struct FateStatus(FateState State, byte Progress)
 {
     #region Properties
 
-    public bool IsOngoing => this.State is FateState.Preparing or FateState.Running or FateState.Ending;
+    public bool IsOngoing => this.State is FateState.Preparing or FateState.Running or FateState.Ending or FateState.Unk6;
 
     public bool HasFailed => this.State == FateState.Failed;
 

@@ -81,7 +81,9 @@ public class EncounterPageComponent
     private const string VisitMapId = "###EncounterPageVisitMap";
     private const string FateHeading = "FATE";
     private const string FateBeatenHeading = "Beaten";
+    private const string FateFailedHeading = "Failed";
     private const string FatesBeatenLabel = "FATEs Beaten";
+    private const string FatesFailedLabel = "FATEs Failed";
     private const string VisitHeadingSeparator = " · ";
     private readonly ZoneVisitMap VisitMap = new();
     private float MapPickerDrawnWidth;
@@ -821,7 +823,7 @@ public class EncounterPageComponent
 
         if (this.FateTallies.Count > 0)
         {
-            tabs.Add(new PillTab(FateLabel.AllName, () => ScrollCanvas.Block(() => DrawCenteredTable(FateColumns(), this.FateTallies))));
+            tabs.Add(new PillTab(FateLabel.AllName, () => ScrollCanvas.Block(() => DrawCenteredTable(this.FateColumns(), this.FateTallies))));
         }
 
         tabs.Add(new PillTab(VisitPlayersTabLabel, () => this.DrawHuntPlayersTab(farm)));
@@ -853,7 +855,7 @@ public class EncounterPageComponent
                                          .Where(ZoneVisitMap.CanDraw)
                                          .ToList();
         this.FateTallies = this.FateTallies.OrderBy(t => this.HuntZones.IndexOf(t.TerritoryId))
-                                           .ThenByDescending(t => t.Beaten)
+                                           .ThenByDescending(t => t.Attempts)
                                            .ToList();
     }
 
@@ -1148,21 +1150,48 @@ public class EncounterPageComponent
 
     private static MapPin FatePin(FateTally tally)
     {
-        return new(tally.X, tally.Z, $"{FateLabel.Name(tally.FateId)}\nBeaten {TimesText(tally.Beaten)}", DutyCategories.FateIconId, tally.Beaten.ToString(CultureInfo.CurrentCulture));
+        var lines = new List<string> { FateLabel.Name(tally.FateId) };
+        if (tally.Beaten > 0)
+        {
+            lines.Add($"{FateBeatenHeading} {tally.Beaten}");
+        }
+
+        if (tally.Failed > 0)
+        {
+            lines.Add($"{FateFailedHeading} {tally.Failed}");
+        }
+
+        return new(tally.X, tally.Z, string.Join('\n', lines), DutyCategories.FateIconId, tally.Attempts.ToString(CultureInfo.CurrentCulture));
     }
 
-    private static string TimesText(int count)
+    private List<RowTable.RowColumn<FateTally>> FateColumns()
     {
-        return count == 1 ? "once" : $"{count} times";
+        List<RowTable.RowColumn<FateTally>> columns =
+        [
+            new(FateHeading, tally => FateLabel.Width(tally.FateId), tally => FateLabel.Pill(tally.FateId)),
+            RowTable.TextColumn<FateTally>(RouteLocationHeading, tally => ZoneName(tally.TerritoryId)),
+        ];
+        if (this.FateTallies.Any(t => t.Beaten > 0))
+        {
+            columns.Add(RowTable.TextColumn<FateTally>(FateBeatenHeading, tally => CountText(tally.Beaten)));
+        }
+
+        if (this.FateTallies.Any(t => t.Failed > 0))
+        {
+            columns.Add(RowTable.TextColumn<FateTally>(FateFailedHeading, tally => CountText(tally.Failed)));
+        }
+
+        return columns;
     }
 
-    private static List<RowTable.RowColumn<FateTally>> FateColumns()
+    private static string CountText(int count)
     {
-        return [
-        new(FateHeading, tally => FateLabel.Width(tally.FateId), tally => FateLabel.Pill(tally.FateId)),
-        RowTable.TextColumn<FateTally>(RouteLocationHeading, tally => ZoneName(tally.TerritoryId)),
-        RowTable.TextColumn<FateTally>(FateBeatenHeading, tally => tally.Beaten.ToString(CultureInfo.CurrentCulture)),
-    ];
+        if (count == 0)
+        {
+            return string.Empty;
+        }
+
+        return count.ToString(CultureInfo.CurrentCulture);
     }
 
     private void DrawHuntZoneStepper()
@@ -1362,8 +1391,17 @@ public class EncounterPageComponent
 
         if (this.IsFateFarm)
         {
-            LabelRow(FatesBeatenLabel, this.FateTallies.Sum(t => t.Beaten)
-                                                       .ToString(CultureInfo.CurrentCulture));
+            var beatenCount = this.FateTallies.Sum(t => t.Beaten);
+            if (beatenCount > 0)
+            {
+                LabelRow(FatesBeatenLabel, beatenCount.ToString(CultureInfo.CurrentCulture));
+            }
+
+            var failedCount = this.FateTallies.Sum(t => t.Failed);
+            if (failedCount > 0)
+            {
+                LabelRow(FatesFailedLabel, failedCount.ToString(CultureInfo.CurrentCulture));
+            }
         }
     }
 
