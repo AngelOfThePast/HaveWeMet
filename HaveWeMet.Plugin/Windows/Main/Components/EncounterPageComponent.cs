@@ -1283,8 +1283,19 @@ public class EncounterPageComponent
 
     private static List<HuntTrainMark> BillMarks(IEnumerable<HuntTrainMark> marks)
     {
-        return marks.DistinctBy(m => IsMinion(m) ? null : (HuntTrainMark?)m)
+        return marks.DistinctBy(BillKey)
                     .ToList();
+    }
+
+    private static (uint NameId, HuntTrainMark? Mark) BillKey(HuntTrainMark mark)
+    {
+        var nameId = HuntMarks.NameId(mark.MarkId);
+        if (IsMinion(mark))
+        {
+            return (nameId, null);
+        }
+
+        return (nameId, mark);
     }
 
     private static bool IsMinion(HuntTrainMark mark)

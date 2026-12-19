@@ -32,11 +32,11 @@ public static class HuntBills
     private static readonly Region DefaultPortraitFrame = new(0.13f, 0.128f, 0.74f, 0.55f);
     private static readonly Poster[] Posters =
     [
-        new("ui/uld/Mobhunt_hr1.tex", new Region(0, 0, 308, 352), new Region(616, 0, 32, 120), 0.217f, 0.383f, 0.37f, SealRight: 0.14f),
-        new("ui/uld/Mobhunt2_hr1.tex", new Region(308, 0, 308, 416), new Region(616, 0, 56, 120), 0.3f, 0.49f, 0.29f, BillTurn: Turn.Clockwise, SealTurn: Turn.CounterClockwise, NameWidth: 0.51f, FullWidthName: "The Pale Rider", SealBottom: 0.12f),
-        new("ui/uld/Mobhunt3_hr1.tex", new Region(308, 0, 308, 416), new Region(616, 0, 56, 120), 0.225f, 0.38f, 0.42f, SealRight: 0.325f, SealTurn: Turn.CounterClockwise, NameWidth: 0.76f, FullWidthName: "Salt and Light", NameShift: -0.025f, SealBottom: 0.12f, SealScale: 1.5f),
-        new("ui/uld/MobHunt4_hr1.tex", new Region(310, 0, 310, 310), new Region(112, 310, 72, 72), 0.275f, 0.48f, 0.375f),
-        new("ui/uld/MobHunt5_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 34, 120), 0.24f, 0.42f, 0.37f),
+        new("ui/uld/Mobhunt_hr1.tex", new Region(0, 0, 308, 352), new Region(616, 0, 32, 120), 0.217f, 0.383f, 0.37f, SealRight: 0.14f, PortraitFrame: new Region(0.1f, 0.165f, 0.8f, 0.36f)),
+        new("ui/uld/Mobhunt2_hr1.tex", new Region(308, 0, 308, 416), new Region(616, 0, 56, 120), 0.3f, 0.49f, 0.29f, BillTurn: Turn.Clockwise, SealTurn: Turn.CounterClockwise, NameWidth: 0.51f, FullWidthName: "The Pale Rider", SealBottom: 0.12f, PortraitFrame: new Region(0.275f, 0.27f, 0.45f, 0.46f)),
+        new("ui/uld/Mobhunt3_hr1.tex", new Region(308, 0, 308, 416), new Region(616, 0, 56, 120), 0.225f, 0.38f, 0.42f, SealRight: 0.325f, SealTurn: Turn.CounterClockwise, NameWidth: 0.76f, FullWidthName: "Salt and Light", NameShift: -0.025f, SealBottom: 0.12f, SealScale: 1.5f, PortraitFrame: new Region(0.122f, 0.195f, 0.72f, 0.33f)),
+        new("ui/uld/MobHunt4_hr1.tex", new Region(310, 0, 310, 310), new Region(112, 310, 72, 72), 0.275f, 0.48f, 0.375f, PortraitFrame: new Region(0.13f, 0.235f, 0.74f, 0.51f)),
+        new("ui/uld/MobHunt5_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 34, 120), 0.24f, 0.42f, 0.37f, PortraitFrame: new Region(0.145f, 0.19f, 0.71f, 0.465f)),
         new("ui/uld/MobHunt6_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 72, 72), 0.2f, 0.4f, 0.42f),
     ];
 
@@ -132,16 +132,17 @@ public static class HuntBills
         var top = origin.Y;
         foreach (var row in Rows(bills, height, gap, available))
         {
-            var rowWidth = row.Sum(b => WidthOf(b.Poster, height)) + (gap * (row.Count - 1));
+            var rowWidth = row.Sum(b => SizeOf(b.Poster, height).X) + (gap * (row.Count - 1));
+            var rowHeight = row.Max(b => SizeOf(b.Poster, height).Y);
             var left = origin.X + ((available - rowWidth) / 2f);
             foreach (var bill in row)
             {
-                var width = WidthOf(bill.Poster, height);
-                DrawBill(bill.Poster, bill.Mark, new Vector2(left, top), new Vector2(width, height));
-                left += width + gap;
+                var size = SizeOf(bill.Poster, height);
+                DrawBill(bill.Poster, bill.Mark, new Vector2(left, top + ((rowHeight - size.Y) / 2f)), size);
+                left += size.X + gap;
             }
 
-            top += height + gap;
+            top += rowHeight + gap;
         }
 
         ImGui.Dummy(new Vector2(available, top - origin.Y - gap));
@@ -154,7 +155,7 @@ public static class HuntBills
         var rowWidth = 0f;
         foreach (var bill in bills)
         {
-            var width = WidthOf(bill.Poster, height);
+            var width = SizeOf(bill.Poster, height).X;
             if (row.Count > 0 &&
                 rowWidth + gap + width > available)
             {
@@ -171,9 +172,10 @@ public static class HuntBills
         return rows;
     }
 
-    private static float WidthOf(Poster poster, float height)
+    private static Vector2 SizeOf(Poster poster, float height)
     {
-        return height * poster.Aspect;
+        var evenHeight = height * MathF.Sqrt(Posters[^1].Aspect / poster.Aspect);
+        return new Vector2(evenHeight * poster.Aspect, evenHeight);
     }
 
     private static Poster PosterOf(uint territory_id)
