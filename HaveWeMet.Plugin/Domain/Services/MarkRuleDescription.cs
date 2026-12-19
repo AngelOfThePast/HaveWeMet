@@ -134,10 +134,15 @@ public static class MarkRuleDescription
 
     private static string DutyOf(MarkCondition condition)
     {
+        if (condition.RaidId != null)
+        {
+            return FieldOpRaids.Name(condition.RaidId.Value);
+        }
+
         if (condition.TerritoryId != 0 &&
             Sheets.Locations.TryGetValue(condition.TerritoryId, out var location))
         {
-            return location.GetName();
+            return DeepDungeonSets.RunName(condition.TerritoryId) ?? location.GetName();
         }
 
         return CategoryNames.GetValueOrDefault(condition.Category, DutyCategories.Name(condition.Category));

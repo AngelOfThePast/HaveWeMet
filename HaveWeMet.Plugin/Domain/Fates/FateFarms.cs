@@ -3,7 +3,14 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public sealed record FateTally(uint FateId, uint TerritoryId, float X, float Z, int Beaten);
+public sealed record FateTally(uint FateId, uint TerritoryId, float X, float Z, int Beaten, int Failed)
+{
+    #region Properties
+
+    public int Attempts => this.Beaten + this.Failed;
+
+    #endregion
+}
 
 public static class FateFarms
 {
@@ -31,11 +38,10 @@ public static class FateFarms
     public static List<FateTally> Tallies(int encounter_id)
     {
         return MarksOf(encounter_id)
-        .Where(m => m.IsBeaten)
         .GroupBy(m => (m.FateId, m.TerritoryId))
         .Select(g => new FateTally(g.Key.FateId, g.Key.TerritoryId, g.Last()
                                                                      .X, g.Last()
-                                                                          .Z, g.Count()))
+                                                                          .Z, g.Count(m => m.IsBeaten), g.Count(m => !m.IsBeaten)))
         .ToList();
     }
 
@@ -49,7 +55,20 @@ public static class FateFarms
         var beaten = Beaten(encounter_id);
         var zones = ZonesOf(encounter_id);
         var place = zones.Count == 1 ? ZoneVisitNames.Name(zones[0], null) : $"{zones.Count} zones";
-        return $"{beaten} beaten, {place}";
+        var failed = MarksOf(encounter_id).Count() - beaten;
+        var parts = new List<string>();
+        if (beaten > 0)
+        {
+            parts.Add($"{beaten} beaten");
+        }
+
+        if (failed > 0)
+        {
+            parts.Add($"{failed} failed");
+        }
+
+        parts.Add(place);
+        return string.Join(", ", parts);
     }
 
     public static int Beaten(int encounter_id)

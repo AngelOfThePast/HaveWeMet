@@ -140,6 +140,30 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
+    public Dictionary<uint, (int Seen, int Cleared)> GetFieldOpRaidCounts(int player_id)
+    {
+        const string sql = @"
+            SELECT ev.game_id AS RaidId,
+                   COUNT(DISTINCT ev.id) AS Seen,
+                   COUNT(DISTINCT CASE WHEN ev.cleared = 1 THEN ev.id END) AS Cleared
+            FROM encounter_event_players ep
+            JOIN encounter_events ev ON ev.id = ep.event_id
+            WHERE ep.player_id = @player_id
+              AND ev.event_type = @raid_type
+            GROUP BY ev.game_id";
+
+        try
+        {
+            return this.Connection.Query<(long RaidId, int Seen, int Cleared)>(sql, new { player_id, raid_type = (int)EncounterEventType.FieldOpRaid })
+                                  .ToDictionary(r => (uint)r.RaidId, r => (r.Seen, r.Cleared));
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to count a player's field operation raids.");
+            return [];
+        }
+    }
+
     public (int Hunts, int Fates) GetOverworldEventCounts(int player_id)
     {
         const string sql = @"

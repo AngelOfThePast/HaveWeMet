@@ -121,20 +121,7 @@ public class DutyLayerSections
         var type = this.DutyTypes[this.SelectedTypeIndex - 1];
         var duties = DutySettings.DutiesOf(type).ToList();
         this.SelectedTypeIsHighEndOnly = duties.All(d => d.LocationType == LocationType.HighEndContent);
-        var dutyChoices = duties.Select(d => new DutyChoice(DeepDungeonSets.RunName(d.TerritoryId) ?? d.GetName(), d, 0))
-                                .ToList();
-        this.SelectedTypeDuties = type == DutyCategory.FieldOperationRaid ? InReleaseOrder(dutyChoices) : dutyChoices;
-    }
-
-    private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrum_duties)
-    {
-        var raids = FieldOpRaids.All.Select(r => new DutyChoice(r.Name, null, r.Id))
-                                    .ToList();
-        var delubrumIndex = raids.FindIndex(raid => raid.RaidId == FieldOpRaids.CastrumLacusLitoreId) + 1;
-        return raids.Take(delubrumIndex)
-                    .Concat(delubrum_duties)
-                    .Concat(raids.Skip(delubrumIndex))
-                    .ToList();
+        this.SelectedTypeDuties = DutySettings.ChoicesOf(type);
     }
 
     private DutyChoice? DrawDutyPicker()
@@ -166,7 +153,7 @@ public class DutyLayerSections
 
     private static DutyLayerTarget ChoiceTarget(DutyCategory type, DutyChoice choice)
     {
-        return choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId);
+        return choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId ?? 0);
     }
 
     private static DutyLayerTarget RaidTarget(uint raid_id)
@@ -245,12 +232,6 @@ public class DutyLayerSections
             () => target.Change(layer => layer.DefaultCategoryIds = groupIds, save),
             () => target.BeginChoice($"{target.Key}_Groups", own == null, layer => layer.DefaultCategoryIds, layer => layer.DefaultCategoryIds = null, save));
     }
-
-    #endregion
-
-    #region Nested Classes
-
-    private readonly record struct DutyChoice(string Name, LocationData? Duty, uint RaidId);
 
     #endregion
 }

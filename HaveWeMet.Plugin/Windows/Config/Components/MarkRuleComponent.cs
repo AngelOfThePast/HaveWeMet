@@ -29,7 +29,7 @@ public class MarkRuleComponent : ConfigViewComponent
     private const string DutyTooltip = "Pick one duty, or leave it on Any to count every duty of this type.";
     private const string ClearCountTooltip = "How many times you need to have cleared it with the player.";
     private const string SeenCountTooltip = "How many times you need to have seen the player in it.";
-    private const string AtLeastTooltip = "How many conditions the player needs to meet.";
+    private const string AtLeastTooltip = "How many of the conditions the player needs to meet. It can't be more than the rule has.";
     private const string AddConditionTooltip = "Add another duty for this rule to look for.";
     private const string DeleteRuleTooltip = "Delete this rule. It asks first.";
     private const string PreviewName = "Player Name";
@@ -600,11 +600,11 @@ public class MarkRuleComponent : ConfigViewComponent
         using var categoryId = ImRaii.PushId("Category");
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var hasDuties = DutyCategories.HasSpecificDuties(condition.Category);
-        var boxesWidth = ImGui.GetContentRegionAvail().X - (NumberWidth * ImGuiHelpers.GlobalScale) - ImGui.CalcTextSize(CountSign).X - this.RemoveButtonWidth - (spacing * 3f);
+        var boxesWidth = MathF.Floor(ImGui.GetContentRegionAvail().X - (NumberWidth * ImGuiHelpers.GlobalScale) - ImGui.CalcTextSize(CountSign).X - this.RemoveButtonWidth - (spacing * 3f));
         var categoryWidth = boxesWidth;
         if (hasDuties)
         {
-            categoryWidth = (boxesWidth - spacing) * CategoryWidthShare;
+            categoryWidth = MathF.Floor((boxesWidth - spacing) * CategoryWidthShare);
         }
 
         var categoryIndex = Math.Max(0, categories.ToList().IndexOf(condition.Category));
@@ -613,6 +613,7 @@ public class MarkRuleComponent : ConfigViewComponent
         {
             condition.Category = categories[categoryIndex];
             condition.TerritoryId = 0;
+            condition.RaidId = null;
             changed = true;
         }
 
@@ -620,10 +621,9 @@ public class MarkRuleComponent : ConfigViewComponent
 
         if (hasDuties)
         {
-            var duties = DutySettings.DutiesOf(condition.Category)
-                                     .ToList();
-            var dutyIndex = duties.FindIndex(d => d.TerritoryId == condition.TerritoryId) + 1;
-            var dutyNames = duties.Select(d => d.GetName())
+            var duties = DutySettings.ChoicesOf(condition.Category);
+            var dutyIndex = duties.FindIndex(d => IsChosen(d, condition)) + 1;
+            var dutyNames = duties.Select(d => d.Name)
                                   .Prepend(AnyDuty)
                                   .ToArray();
             ImGui.SameLine();
@@ -633,9 +633,11 @@ public class MarkRuleComponent : ConfigViewComponent
                 if (GlassControls.ComboBox(ref dutyIndex, dutyNames))
                 {
                     condition.TerritoryId = 0;
+                    condition.RaidId = null;
                     if (dutyIndex > 0)
                     {
-                        condition.TerritoryId = duties[dutyIndex - 1].TerritoryId;
+                        condition.TerritoryId = duties[dutyIndex - 1].Duty?.TerritoryId ?? 0;
+                        condition.RaidId = duties[dutyIndex - 1].RaidId;
                     }
 
                     changed = true;
@@ -679,8 +681,9 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         ImGui.SameLine();
+        rule.AtLeast = Math.Clamp(rule.AtLeast, 1, rule.Conditions.Count);
         var atLeast = rule.AtLeast;
-        if (this.DrawNumber("AtLeast", ref atLeast))
+        if (this.DrawNumber("AtLeast", ref atLeast, rule.Conditions.Count))
         {
             rule.AtLeast = atLeast;
             this.Save();
@@ -937,7 +940,7 @@ public class MarkRuleComponent : ConfigViewComponent
         this.Save();
     }
 
-    private bool DrawNumber(string id, ref int number)
+    private bool DrawNumber(string id, ref int number, int highest = int.MaxValue)
     {
         using var pushedId = ImRaii.PushId($"{id}_MarkNumber");
         var saved = number.ToString(CultureInfo.InvariantCulture);
@@ -958,7 +961,7 @@ public class MarkRuleComponent : ConfigViewComponent
             return false;
         }
 
-        typed = Math.Max(typed, 1);
+        typed = Math.Clamp(typed, 1, highest);
         if (typed == number)
         {
             return false;
@@ -966,6 +969,17 @@ public class MarkRuleComponent : ConfigViewComponent
 
         number = typed;
         return true;
+    }
+
+    private static bool IsChosen(DutyChoice choice, MarkCondition condition)
+    {
+        if (choice.Duty == null)
+        {
+            return choice.RaidId == condition.RaidId;
+        }
+
+        return condition.RaidId == null &&
+               choice.Duty.TerritoryId == condition.TerritoryId;
     }
 
     private static IReadOnlyList<DutyCategory> CategoriesFor(MarkRuleType type)

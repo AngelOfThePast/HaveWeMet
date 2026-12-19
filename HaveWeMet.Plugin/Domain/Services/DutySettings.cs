@@ -183,6 +183,29 @@ public static class DutySettings
             .OrderBy(l => DutyCategories.FinderOrder(l.TerritoryId));
     }
 
+    public static List<DutyChoice> ChoicesOf(DutyCategory type)
+    {
+        var duties = DutiesOf(type).Select(d => new DutyChoice(DeepDungeonSets.RunName(d.TerritoryId) ?? d.GetName(), d, null))
+                                   .ToList();
+        if (type == DutyCategory.FieldOperationRaid)
+        {
+            return InReleaseOrder(duties);
+        }
+
+        return duties;
+    }
+
+    private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrum_duties)
+    {
+        var raids = FieldOpRaids.All.Select(r => new DutyChoice(r.Name, null, r.Id))
+                                    .ToList();
+        var delubrumIndex = raids.FindIndex(r => r.RaidId == FieldOpRaids.CastrumLacusLitoreId) + 1;
+        return raids.Take(delubrumIndex)
+                    .Concat(delubrum_duties)
+                    .Concat(raids.Skip(delubrumIndex))
+                    .ToList();
+    }
+
     public static void Prune()
     {
         var config = Config;
