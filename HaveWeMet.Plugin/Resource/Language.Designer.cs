@@ -60,69 +60,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to About.
-        /// </summary>
-        internal static string About {
-            get {
-                return ResourceManager.GetString("About", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Author:.
-        /// </summary>
-        internal static string AboutAuthor {
-            get {
-                return ResourceManager.GetString("AboutAuthor", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Discord:.
-        /// </summary>
-        internal static string AboutDiscord {
-            get {
-                return ResourceManager.GetString("AboutDiscord", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Discord Thread.
-        /// </summary>
-        internal static string AboutDiscordThread {
-            get {
-                return ResourceManager.GetString("AboutDiscordThread", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Issues.
-        /// </summary>
-        internal static string AboutIssues {
-            get {
-                return ResourceManager.GetString("AboutIssues", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Ko-Fi Tip.
-        /// </summary>
-        internal static string AboutKoFi {
-            get {
-                return ResourceManager.GetString("AboutKoFi", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Version:.
-        /// </summary>
-        internal static string AboutVersion {
-            get {
-                return ResourceManager.GetString("AboutVersion", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Actions.
         /// </summary>
         internal static string Actions {
@@ -168,92 +105,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Use these symbols to refine your search:.
-        /// </summary>
-        internal static string AdvancedMatchingExplanation {
-            get {
-                return ResourceManager.GetString("AdvancedMatchingExplanation", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to *text*: Match anything containing &apos;text&apos;..
-        /// </summary>
-        internal static string AdvancedMatchingExplanationContains {
-            get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationContains", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to *text: Match anything ending with &apos;text&apos;..
-        /// </summary>
-        internal static string AdvancedMatchingExplanationEnd {
-            get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationEnd", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to text: Match exactly..
-        /// </summary>
-        internal static string AdvancedMatchingExplanationExact {
-            get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationExact", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to !text: Exclude matches with &apos;text&apos;..
-        /// </summary>
-        internal static string AdvancedMatchingExplanationExclude {
-            get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationExclude", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to text*: Match anything starting with &apos;text&apos;..
-        /// </summary>
-        internal static string AdvancedMatchingExplanationStart {
-            get {
-                return ResourceManager.GetString("AdvancedMatchingExplanationStart", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Advanced Matching for Special Commands.
-        /// </summary>
-        internal static string AdvancedMatchingTitle {
-            get {
-                return ResourceManager.GetString("AdvancedMatchingTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to ago.
         /// </summary>
         internal static string Ago {
             get {
                 return ResourceManager.GetString("Ago", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Alerts.
-        /// </summary>
-        internal static string Alerts {
-            get {
-                return ResourceManager.GetString("Alerts", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to All Players.
-        /// </summary>
-        internal static string AllPlayers {
-            get {
-                return ResourceManager.GetString("AllPlayers", ResourceCulture);
             }
         }
 
@@ -303,15 +159,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Banned.
-        /// </summary>
-        internal static string Banned {
-            get {
-                return ResourceManager.GetString("Banned", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Blacklist.
         /// </summary>
         internal static string BlackList {
@@ -326,24 +173,6 @@ namespace HaveWeMet {
         internal static string BlackListAbbreviation {
             get {
                 return ResourceManager.GetString("BlackList_Abbreviation", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Blocked.
-        /// </summary>
-        internal static string Blocked {
-            get {
-                return ResourceManager.GetString("Blocked", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Bottom.
-        /// </summary>
-        internal static string Bottom {
-            get {
-                return ResourceManager.GetString("Bottom", ResourceCulture);
             }
         }
 
@@ -366,56 +195,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Cancelled.
-        /// </summary>
-        internal static string Cancelled {
-            get {
-                return ResourceManager.GetString("Cancelled", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Categories.
         /// </summary>
         internal static string Categories {
             get {
                 return ResourceManager.GetString("Categories", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Category Name.
-        /// </summary>
-        internal static string CategoryName {
-            get {
-                return ResourceManager.GetString("CategoryName", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Inherited from the category {0}.
-        /// </summary>
-        internal static string CategorySpecificSetting {
-            get {
-                return ResourceManager.GetString("CategorySpecificSetting", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Chat.
-        /// </summary>
-        internal static string Chat {
-            get {
-                return ResourceManager.GetString("Chat", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Chat Channel.
-        /// </summary>
-        internal static string ChatChannel {
-            get {
-                return ResourceManager.GetString("ChatChannel", ResourceCulture);
             }
         }
 
@@ -465,15 +249,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to This will delete synced category. OK?.
-        /// </summary>
-        internal static string ConfirmUnsync {
-            get {
-                return ResourceManager.GetString("ConfirmUnsync", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Contains.
         /// </summary>
         internal static string Contains {
@@ -483,38 +258,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Content.
-        /// </summary>
-        internal static string Content {
-            get {
-                return ResourceManager.GetString("Content", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Context Menu.
         /// </summary>
         internal static string ContextMenu {
             get {
                 return ResourceManager.GetString("ContextMenu", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Contribute.
-        /// </summary>
-        internal static string Contribute {
-            get {
-                return ResourceManager.GetString("Contribute", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Most contributions will go towards covering server and coffee costs..
-        /// </summary>
-        internal static string ContributionUsage {
-            get {
-                return ResourceManager.GetString("ContributionUsage", ResourceCulture);
             }
         }
 
@@ -555,33 +303,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to I&apos;ve set up a project on Crowdin for anyone interested..
-        /// </summary>
-        internal static string CrowdinProject {
-            get {
-                return ResourceManager.GetString("CrowdinProject", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Current Party.
-        /// </summary>
-        internal static string CurrentParty {
-            get {
-                return ResourceManager.GetString("CurrentParty", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Custom Title.
-        /// </summary>
-        internal static string CustomTitle {
-            get {
-                return ResourceManager.GetString("CustomTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to CWLS.
         /// </summary>
         internal static string CWLS {
@@ -614,15 +335,6 @@ namespace HaveWeMet {
         internal static string DefaultCategory {
             get {
                 return ResourceManager.GetString("DefaultCategory", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Inherited from Player Settings Defaults.
-        /// </summary>
-        internal static string DefaultSetting {
-            get {
-                return ResourceManager.GetString("DefaultSetting", ResourceCulture);
             }
         }
 
@@ -690,29 +402,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Join Discord and choose the &apos;Translator&apos; role to learn more..
-        /// </summary>
-        internal static string DiscordRoleInfo {
-            get {
-                return ResourceManager.GetString("DiscordRoleInfo", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Display.
         /// </summary>
         internal static string Display {
             get {
                 return ResourceManager.GetString("Display", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Donations are always appreciated but never required..
-        /// </summary>
-        internal static string DonationsAppreciated {
-            get {
-                return ResourceManager.GetString("DonationsAppreciated", ResourceCulture);
             }
         }
 
@@ -735,15 +429,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Encounters.
-        /// </summary>
-        internal static string Encounters {
-            get {
-                return ResourceManager.GetString("Encounters", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Exact.
         /// </summary>
         internal static string Exact {
@@ -762,65 +447,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Here are some examples to help you get started:.
-        /// </summary>
-        internal static string ExamplesExplanation {
-            get {
-                return ResourceManager.GetString("ExamplesExplanation", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to notes:! =&gt; Find players without any notes..
-        /// </summary>
-        internal static string ExamplesExplanation1 {
-            get {
-                return ResourceManager.GetString("ExamplesExplanation1", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to notes:* =&gt; Find players with any notes..
-        /// </summary>
-        internal static string ExamplesExplanation2 {
-            get {
-                return ResourceManager.GetString("ExamplesExplanation2", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to fc:uwu =&gt; Find players in the Free Company &apos;uwu&apos;..
-        /// </summary>
-        internal static string ExamplesExplanation3 {
-            get {
-                return ResourceManager.GetString("ExamplesExplanation3", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Examples.
-        /// </summary>
-        internal static string ExamplesTitle {
-            get {
-                return ResourceManager.GetString("ExamplesTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Execute.
         /// </summary>
         internal static string Execute {
             get {
                 return ResourceManager.GetString("Execute", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Failed.
-        /// </summary>
-        internal static string Failed {
-            get {
-                return ResourceManager.GetString("Failed", ResourceCulture);
             }
         }
 
@@ -857,33 +488,6 @@ namespace HaveWeMet {
         internal static string FocusTargetPlayer {
             get {
                 return ResourceManager.GetString("FocusTargetPlayer", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to For Developers.
-        /// </summary>
-        internal static string ForDevelopersTitle {
-            get {
-                return ResourceManager.GetString("ForDevelopersTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to For Everyone.
-        /// </summary>
-        internal static string ForEveryoneTitle {
-            get {
-                return ResourceManager.GetString("ForEveryoneTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to For Translators.
-        /// </summary>
-        internal static string ForTranslatorsTitle {
-            get {
-                return ResourceManager.GetString("ForTranslatorsTitle", ResourceCulture);
             }
         }
 
@@ -951,42 +555,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Help.
-        /// </summary>
-        internal static string Help {
-            get {
-                return ResourceManager.GetString("Help", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to You can help submit or proofread translations for HaveWeMet..
-        /// </summary>
-        internal static string HelpWithTranslation {
-            get {
-                return ResourceManager.GetString("HelpWithTranslation", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to High-End Content.
-        /// </summary>
-        internal static string HighEndContent {
-            get {
-                return ResourceManager.GetString("HighEndContent", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to History.
-        /// </summary>
-        internal static string History {
-            get {
-                return ResourceManager.GetString("History", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Homeworld.
         /// </summary>
         internal static string Homeworld {
@@ -1005,56 +573,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to You can search by name or using special commands..
-        /// </summary>
-        internal static string HowToSearchExplanation {
-            get {
-                return ResourceManager.GetString("HowToSearchExplanation", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to How to Search.
-        /// </summary>
-        internal static string HowToSearchTitle {
-            get {
-                return ResourceManager.GetString("HowToSearchTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Icon.
-        /// </summary>
-        internal static string Icon {
-            get {
-                return ResourceManager.GetString("Icon", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Icons.
         /// </summary>
         internal static string Icons {
             get {
                 return ResourceManager.GetString("Icons", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Inherit.
-        /// </summary>
-        internal static string Inherit {
-            get {
-                return ResourceManager.GetString("Inherit", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Integrations.
-        /// </summary>
-        internal static string Integrations {
-            get {
-                return ResourceManager.GetString("Integrations", ResourceCulture);
             }
         }
 
@@ -1077,47 +600,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Keep Encounters.
-        /// </summary>
-        internal static string KeepEncounters {
-            get {
-                return ResourceManager.GetString("KeepEncounters", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to from last 90 days.
         /// </summary>
         internal static string KeepEncountersFromLast90Days {
             get {
                 return ResourceManager.GetString("KeepEncountersFromLast90Days", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to in high-end content.
-        /// </summary>
-        internal static string KeepEncountersInHighEndContent {
-            get {
-                return ResourceManager.GetString("KeepEncountersInHighEndContent", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to in normal content.
-        /// </summary>
-        internal static string KeepEncountersInNormalContent {
-            get {
-                return ResourceManager.GetString("KeepEncountersInNormalContent", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to in overworld.
-        /// </summary>
-        internal static string KeepEncountersInOverworld {
-            get {
-                return ResourceManager.GetString("KeepEncountersInOverworld", ResourceCulture);
             }
         }
 
@@ -1230,15 +717,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to If you&apos;re considering a larger feature, please reach out beforehand to discuss..
-        /// </summary>
-        internal static string LargeFeatureDiscussion {
-            get {
-                return ResourceManager.GetString("LargeFeatureDiscussion", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Last Location.
         /// </summary>
         internal static string LastLocation {
@@ -1257,33 +735,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Last Updated.
-        /// </summary>
-        internal static string LastUpdated {
-            get {
-                return ResourceManager.GetString("LastUpdated", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Never.
-        /// </summary>
-        internal static string LastUpdatedNever {
-            get {
-                return ResourceManager.GetString("LastUpdatedNever", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Lvl.
-        /// </summary>
-        internal static string Level {
-            get {
-                return ResourceManager.GetString("Level", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Linkshell.
         /// </summary>
         internal static string LinkShell {
@@ -1298,15 +749,6 @@ namespace HaveWeMet {
         internal static string LinkShellAbbreviation {
             get {
                 return ResourceManager.GetString("LinkShell_Abbreviation", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Your Characters.
-        /// </summary>
-        internal static string LocalPlayers {
-            get {
-                return ResourceManager.GetString("LocalPlayers", ResourceCulture);
             }
         }
 
@@ -1347,24 +789,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Lodestone.
-        /// </summary>
-        internal static string Lodestone {
-            get {
-                return ResourceManager.GetString("Lodestone", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Lodestone Locale.
-        /// </summary>
-        internal static string LodestoneLocale {
-            get {
-                return ResourceManager.GetString("LodestoneLocale", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to LS.
         /// </summary>
         internal static string LS {
@@ -1401,42 +825,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Merge.
-        /// </summary>
-        internal static string Merge {
-            get {
-                return ResourceManager.GetString("Merge", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Merge Players.
-        /// </summary>
-        internal static string MergePlayers {
-            get {
-                return ResourceManager.GetString("MergePlayers", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to You can&apos;t merge a player with themselves..
-        /// </summary>
-        internal static string MergePlayersDupe {
-            get {
-                return ResourceManager.GetString("MergePlayersDupe", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Select players to merge. This will copy over notes, encounters, and history..
-        /// </summary>
-        internal static string MergePlayersInstructions {
-            get {
-                return ResourceManager.GetString("MergePlayersInstructions", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to m.
         /// </summary>
         internal static string Minute {
@@ -1455,83 +843,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Name Change Alert.
-        /// </summary>
-        internal static string NameChangeAlert {
-            get {
-                return ResourceManager.GetString("NameChangeAlert", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Name Color.
         /// </summary>
         internal static string NameColor {
             get {
                 return ResourceManager.GetString("NameColor", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nameplate.
-        /// </summary>
-        internal static string Nameplate {
-            get {
-                return ResourceManager.GetString("Nameplate", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nameplate Color.
-        /// </summary>
-        internal static string NameplateColor {
-            get {
-                return ResourceManager.GetString("NameplateColor", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nameplate Colors.
-        /// </summary>
-        internal static string NameplateColors {
-            get {
-                return ResourceManager.GetString("NameplateColors", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nameplate Conditions.
-        /// </summary>
-        internal static string NameplateConditions {
-            get {
-                return ResourceManager.GetString("NameplateConditions", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nameplate Title.
-        /// </summary>
-        internal static string NameplateTitle {
-            get {
-                return ResourceManager.GetString("NameplateTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Use Nameplate Color.
-        /// </summary>
-        internal static string NameplateUseColor {
-            get {
-                return ResourceManager.GetString("NameplateUseColor", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Use Nameplate Color if Dead.
-        /// </summary>
-        internal static string NameplateUseColorIfDead {
-            get {
-                return ResourceManager.GetString("NameplateUseColorIfDead", ResourceCulture);
             }
         }
 
@@ -1581,15 +897,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to No Change.
-        /// </summary>
-        internal static string NoChange {
-            get {
-                return ResourceManager.GetString("NoChange", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to No encounters found..
         /// </summary>
         internal static string NoEncountersMessage {
@@ -1604,15 +911,6 @@ namespace HaveWeMet {
         internal static string NoHistoryMessage {
             get {
                 return ResourceManager.GetString("NoHistoryMessage", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to No icons enabled..
-        /// </summary>
-        internal static string NoIconsEnabledMessage {
-            get {
-                return ResourceManager.GetString("NoIconsEnabledMessage", ResourceCulture);
             }
         }
 
@@ -1635,38 +933,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to No players found..
-        /// </summary>
-        internal static string NoPlayersFound {
-            get {
-                return ResourceManager.GetString("NoPlayersFound", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to No records to delete..
         /// </summary>
         internal static string NoRecordsToDelete {
             get {
                 return ResourceManager.GetString("NoRecordsToDelete", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to There are no special perks for donating, except my gratitude..
-        /// </summary>
-        internal static string NoSpecialPerks {
-            get {
-                return ResourceManager.GetString("NoSpecialPerks", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to N/A.
-        /// </summary>
-        internal static string NotApplicable {
-            get {
-                return ResourceManager.GetString("NotApplicable", ResourceCulture);
             }
         }
 
@@ -1707,15 +978,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Records to delete: {0}/{1} ({2}%).
-        /// </summary>
-        internal static string NumberOfRecordsToBeDeleted {
-            get {
-                return ResourceManager.GetString("NumberOfRecordsToBeDeleted", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to OK.
         /// </summary>
         internal static string OK {
@@ -1739,24 +1001,6 @@ namespace HaveWeMet {
         internal static string OnlyShowLoggedIn {
             get {
                 return ResourceManager.GetString("OnlyShowLoggedIn", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to I&apos;m always open for help with development..
-        /// </summary>
-        internal static string OpenForDevHelp {
-            get {
-                return ResourceManager.GetString("OpenForDevHelp", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Open Lodestone.
-        /// </summary>
-        internal static string OpenLodestone {
-            get {
-                return ResourceManager.GetString("OpenLodestone", ResourceCulture);
             }
         }
 
@@ -1806,38 +1050,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Override.
-        /// </summary>
-        internal static string Override {
-            get {
-                return ResourceManager.GetString("Override", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Overworld.
         /// </summary>
         internal static string Overworld {
             get {
                 return ResourceManager.GetString("Overworld", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Looking to pitch in? Here are a couple of ways you can help out..
-        /// </summary>
-        internal static string PitchInIntro {
-            get {
-                return ResourceManager.GetString("PitchInIntro", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Player.
-        /// </summary>
-        internal static string Player {
-            get {
-                return ResourceManager.GetString("Player", ResourceCulture);
             }
         }
 
@@ -1887,33 +1104,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Players.
-        /// </summary>
-        internal static string Players {
-            get {
-                return ResourceManager.GetString("Players", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Players by Category.
-        /// </summary>
-        internal static string PlayersByCategory {
-            get {
-                return ResourceManager.GetString("PlayersByCategory", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Players by Tag.
-        /// </summary>
-        internal static string PlayersByTag {
-            get {
-                return ResourceManager.GetString("PlayersByTag", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Player Stats.
         /// </summary>
         internal static string PlayerStats {
@@ -1923,38 +1113,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Player Summary.
-        /// </summary>
-        internal static string PlayerSummary {
-            get {
-                return ResourceManager.GetString("PlayerSummary", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Player World.
         /// </summary>
         internal static string PlayerWorld {
             get {
                 return ResourceManager.GetString("PlayerWorld", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Preserve Config Window State on Next Load.
-        /// </summary>
-        internal static string PreserveConfigState {
-            get {
-                return ResourceManager.GetString("PreserveConfigState", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Preserve Main Window State on Next Load.
-        /// </summary>
-        internal static string PreserveMainWindowState {
-            get {
-                return ResourceManager.GetString("PreserveMainWindowState", ResourceCulture);
             }
         }
 
@@ -1977,128 +1140,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Proximity Alert.
-        /// </summary>
-        internal static string ProximityAlert {
-            get {
-                return ResourceManager.GetString("ProximityAlert", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to is nearby..
-        /// </summary>
-        internal static string ProximityAlertMessage {
-            get {
-                return ResourceManager.GetString("ProximityAlertMessage", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Purge.
-        /// </summary>
-        internal static string Purge {
-            get {
-                return ResourceManager.GetString("Purge", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Recent Players.
-        /// </summary>
-        internal static string RecentPlayers {
-            get {
-                return ResourceManager.GetString("RecentPlayers", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Recent Players Threshold (in Minutes).
-        /// </summary>
-        internal static string RecentPlayersThreshold {
-            get {
-                return ResourceManager.GetString("RecentPlayersThreshold", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Replace Game Title with Category Name.
-        /// </summary>
-        internal static string ReplaceGameTitleWithCategoryName {
-            get {
-                return ResourceManager.GetString("ReplaceGameTitleWithCategoryName", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Replace Game Title with Custom Title.
-        /// </summary>
-        internal static string ReplaceGameTitleWithCustomTitle {
-            get {
-                return ResourceManager.GetString("ReplaceGameTitleWithCustomTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to You can report any findings through feedback, Discord, or GitHub..
-        /// </summary>
-        internal static string ReportFindings {
-            get {
-                return ResourceManager.GetString("ReportFindings", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Reset.
         /// </summary>
         internal static string Reset {
             get {
                 return ResourceManager.GetString("Reset", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Reset category name to {0}.
-        /// </summary>
-        internal static string ResetCategoryTooltip {
-            get {
-                return ResourceManager.GetString("ResetCategoryTooltip", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Reset Lodestone.
-        /// </summary>
-        internal static string ResetLodestone {
-            get {
-                return ResourceManager.GetString("ResetLodestone", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Reset Players.
-        /// </summary>
-        internal static string ResetPlayers {
-            get {
-                return ResourceManager.GetString("ResetPlayers", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Review the GitHub issues for any bugs or features you want to work on..
-        /// </summary>
-        internal static string ReviewGitHub {
-            get {
-                return ResourceManager.GetString("ReviewGitHub", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Run Action.
-        /// </summary>
-        internal static string RunAction {
-            get {
-                return ResourceManager.GetString("RunAction", ResourceCulture);
             }
         }
 
@@ -2130,15 +1176,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Search.
-        /// </summary>
-        internal static string Search {
-            get {
-                return ResourceManager.GetString("Search", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to search icons.
         /// </summary>
         internal static string SearchIconsHint {
@@ -2148,110 +1185,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Use these options to narrow your search:.
-        /// </summary>
-        internal static string SearchOptionsExplanation {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanation", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to dc: Find players by their data center..
-        /// </summary>
-        internal static string SearchOptionsExplanationDC {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationDC", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to (default): Search by name if no option is provided..
-        /// </summary>
-        internal static string SearchOptionsExplanationDefault {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationDefault", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to fc: Find players in a specific Free Company..
-        /// </summary>
-        internal static string SearchOptionsExplanationFC {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationFC", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to gender: Search for players by character gender..
-        /// </summary>
-        internal static string SearchOptionsExplanationGender {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationGender", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to notes: Look for players with specific notes..
-        /// </summary>
-        internal static string SearchOptionsExplanationNotes {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationNotes", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to race: Search for players with by character race..
-        /// </summary>
-        internal static string SearchOptionsExplanationRace {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationRace", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to tags: Search for players with specific tags..
-        /// </summary>
-        internal static string SearchOptionsExplanationTags {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationTags", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to world: Find players by their home world..
-        /// </summary>
-        internal static string SearchOptionsExplanationWorld {
-            get {
-                return ResourceManager.GetString("SearchOptionsExplanationWorld", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Search Options.
-        /// </summary>
-        internal static string SearchOptionsTitle {
-            get {
-                return ResourceManager.GetString("SearchOptionsTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to search players.
         /// </summary>
         internal static string SearchPlayersHint {
             get {
                 return ResourceManager.GetString("SearchPlayersHint", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Start typing....
-        /// </summary>
-        internal static string SearchPlayersInputHint {
-            get {
-                return ResourceManager.GetString("SearchPlayersInputHint", ResourceCulture);
             }
         }
 
@@ -2283,24 +1221,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Select player to delete.
-        /// </summary>
-        internal static string SelectPlayerToDelete {
-            get {
-                return ResourceManager.GetString("SelectPlayerToDelete", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Select player to update.
-        /// </summary>
-        internal static string SelectPlayerToUpdate {
-            get {
-                return ResourceManager.GetString("SelectPlayerToUpdate", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         internal static string Settings {
@@ -2310,65 +1230,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Show Categories.
-        /// </summary>
-        internal static string ShowCategories {
-            get {
-                return ResourceManager.GetString("ShowCategories", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Show/Hide HaveWeMet.
         /// </summary>
         internal static string ShowHideHaveWeMet {
             get {
                 return ResourceManager.GetString("ShowHideHaveWeMet", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Show/Hide HaveWeMet Settings.
-        /// </summary>
-        internal static string ShowHideHaveWeMetConfig {
-            get {
-                return ResourceManager.GetString("ShowHideHaveWeMetConfig", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Show in Content.
-        /// </summary>
-        internal static string ShowInContent {
-            get {
-                return ResourceManager.GetString("ShowInContent", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Show in High End Content.
-        /// </summary>
-        internal static string ShowInHighEndContent {
-            get {
-                return ResourceManager.GetString("ShowInHighEndContent", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Show in Overworld.
-        /// </summary>
-        internal static string ShowInOverworld {
-            get {
-                return ResourceManager.GetString("ShowInOverworld", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Show Open Lodestone.
-        /// </summary>
-        internal static string ShowOpenLodestone {
-            get {
-                return ResourceManager.GetString("ShowOpenLodestone", ResourceCulture);
             }
         }
 
@@ -2409,24 +1275,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Show Tags.
-        /// </summary>
-        internal static string ShowTags {
-            get {
-                return ResourceManager.GetString("ShowTags", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Sign up for test releases to help find bugs before they go live..
-        /// </summary>
-        internal static string SignUpTest {
-            get {
-                return ResourceManager.GetString("SignUpTest", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Size.
         /// </summary>
         internal static string Size {
@@ -2463,24 +1311,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Keep list automatically synced with a category. These are special categories that you can&apos;t add/remove from manually..
-        /// </summary>
-        internal static string SocialListSyncCategoryHelpText {
-            get {
-                return ResourceManager.GetString("SocialListSyncCategoryHelpText", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Social Lists update at specific times. All lists will refresh when you open their respective screen. In addition, the Friends and Blacklist will update on login. For large Free Companies, ensure you open and fully load each of the three pages in the bottom right to update the list..
-        /// </summary>
-        internal static string SocialListWarning {
-            get {
-                return ResourceManager.GetString("SocialListWarning", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to SQL Executor.
         /// </summary>
         internal static string SQLExecutor {
@@ -2499,15 +1329,6 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to This helps ensure a stable experience for everyone..
-        /// </summary>
-        internal static string StableExperience {
-            get {
-                return ResourceManager.GetString("StableExperience", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Starts With.
         /// </summary>
         internal static string StartsWith {
@@ -2517,38 +1338,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Status.
-        /// </summary>
-        internal static string Status {
-            get {
-                return ResourceManager.GetString("Status", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Want to Support Further?.
-        /// </summary>
-        internal static string SupportFurtherTitle {
-            get {
-                return ResourceManager.GetString("SupportFurtherTitle", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Sync with Dynamic Category.
         /// </summary>
         internal static string SyncWithCategory {
             get {
                 return ResourceManager.GetString("SyncWithCategory", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Sync with Visibility.
-        /// </summary>
-        internal static string SyncWithVisibility {
-            get {
-                return ResourceManager.GetString("SyncWithVisibility", ResourceCulture);
             }
         }
 
@@ -2589,47 +1383,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Top.
-        /// </summary>
-        internal static string Top {
-            get {
-                return ResourceManager.GetString("Top", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Type.
         /// </summary>
         internal static string Type {
             get {
                 return ResourceManager.GetString("Type", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to click to remove category from this player.
-        /// </summary>
-        internal static string UnassignCategoryTooltip {
-            get {
-                return ResourceManager.GetString("UnassignCategoryTooltip", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to This is a dynamic category and can&apos;t be manually unassigned..
-        /// </summary>
-        internal static string UnassignDynamicCategoryTooltip {
-            get {
-                return ResourceManager.GetString("UnassignDynamicCategoryTooltip", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Unavailable.
-        /// </summary>
-        internal static string Unavailable {
-            get {
-                return ResourceManager.GetString("Unavailable", ResourceCulture);
             }
         }
 
@@ -2643,65 +1401,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Unverified.
-        /// </summary>
-        internal static string Unverified {
-            get {
-                return ResourceManager.GetString("Unverified", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Upgrade.
         /// </summary>
         internal static string Upgrade {
             get {
                 return ResourceManager.GetString("Upgrade", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Use Custom Chat Channel.
-        /// </summary>
-        internal static string UseCustomChatChannel {
-            get {
-                return ResourceManager.GetString("UseCustomChatChannel", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Verified.
-        /// </summary>
-        internal static string Verified {
-            get {
-                return ResourceManager.GetString("Verified", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Visibility.
-        /// </summary>
-        internal static string Visibility {
-            get {
-                return ResourceManager.GetString("Visibility", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Visibility Type.
-        /// </summary>
-        internal static string VisibilityType {
-            get {
-                return ResourceManager.GetString("VisibilityType", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Voidlist.
-        /// </summary>
-        internal static string Voidlist {
-            get {
-                return ResourceManager.GetString("Voidlist", ResourceCulture);
             }
         }
 
@@ -2715,29 +1419,11 @@ namespace HaveWeMet {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Whitelist.
-        /// </summary>
-        internal static string Whitelist {
-            get {
-                return ResourceManager.GetString("Whitelist", ResourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Window.
         /// </summary>
         internal static string Window {
             get {
                 return ResourceManager.GetString("Window", ResourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to World Transfer Alert.
-        /// </summary>
-        internal static string WorldTransferAlert {
-            get {
-                return ResourceManager.GetString("WorldTransferAlert", ResourceCulture);
             }
         }
 

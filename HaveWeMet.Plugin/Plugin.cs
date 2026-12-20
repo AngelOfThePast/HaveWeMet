@@ -90,8 +90,6 @@ public class Plugin : IDalamudPlugin
             return;
         }
 
-        LegacyDataImporter.ImportIfNeeded(PluginInterface);
-
         var isDatabaseLoadedSuccessfully = LoadDatabase();
         if (!isDatabaseLoadedSuccessfully)
         {
@@ -143,6 +141,7 @@ public class Plugin : IDalamudPlugin
         DisposePart(BrawlerResultsWatcher.Dispose, nameof(BrawlerResultsWatcher));
         DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
         DisposePart(HuntTrainShouts.Dispose, nameof(HuntTrainShouts));
+        DisposePart(FishingProbe.Dispose, nameof(FishingProbe));
         DisposePart(FateInteractions.Dispose, nameof(FateInteractions));
         DisposePart(EmoteMessages.Dispose, nameof(EmoteMessages));
         DisposePart(FirstClears.Dispose, nameof(FirstClears));
@@ -218,6 +217,7 @@ public class Plugin : IDalamudPlugin
         BrawlerResultsWatcher.Start();
         FieldOpRaidClears.Start();
         HuntTrainShouts.Start();
+        FishingProbe.Start();
         FateInteractions.Start();
         EmoteMessages.Start();
         FirstClears.Start();

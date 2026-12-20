@@ -6,7 +6,7 @@ Release comes once treasure dungeons and overworld tracking are both finished: t
 
 1. **Treasure dungeons.** No completions for now. They have their own things worth tracking, but not their own tab; what exactly is still to be decided.
 2. **Overworld tracking.**
-   - **Fishing:** an overworld event for fishing together at the same spot (such as camping a big fish window). Probably detected as you and nearby players fishing at the same fishing hole. Mining and botany won't be tracked.
+   - **Fishing:** an overworld event for fishing together at the same spot (such as camping a big fish window). Named after the big fish whose window it is, or just Fishing when there isn't one (rules in CLAUDE.local.md). The game only gives which fish live at each hole, so the windows need a table of big fish with their holes, hours and weather: the fish tracker's `private/fishData.yaml` (icykoneko/ff14-fish-tracker-app, MIT, so credit it) has about 1,100 fish through 7.55, GatherBuddy (Apache 2.0) is a second source. Weather can be worked out from the game's `WeatherRate`. First step is a probe while fishing: nearby Fishers' animations (`fishing/` and `fishing_chair/` timelines) and distance, and where the game says which hole you are at. Other players' holes aren't given, so anyone fishing near you counts as at yours. The game's `FishParameter.AchievementCredit` marks its 335 big fish; 333 are in the tracker's list. Only 10 of 294 holes ever have two unrelated ones up at once (checked over 2 years of weather): Dotharl Khaa, Halo, Isles of Umbra Southshore, Loch Seld, Mok Oogl Island, Sagolii Desert, Tharl Oom Khash, the Eblan Thaw, the Flagship and the Perfumed Tides. Ealad Skaan (Longmirror Lake) never came up in that check, so look at its entry. Only you decide the window: the rarest fish that is up at your hole and whose baits include yours (its mooch path and its intuition fishes' baits) names the event; any other bait, Versatile Lure included, is just Fishing. The probe needs to show your hole and bait, and which Fishers nearby are fishing. Mining and botany won't be tracked.
 3. **Faster, leaner player loading.** A refactor once the features are done. The player cache holds more than it needs, and anything stale is fixed by reloading every player (`PlayerDataService.RefreshAllPlayers`).
    - Keep only what lists, filters and nameplates need in the cache: id, name, world, last seen, group, tag ids.
    - Players hold tag ids, not full `Tag` copies, so renaming, recolouring or hiding a tag needs no player reload.
@@ -20,16 +20,15 @@ Release comes once treasure dungeons and overworld tracking are both finished: t
    - HW A ranks, HW S ranks
    - SB A ranks, SB S ranks
    - ShB A ranks, ShB S ranks
-   - EW A ranks, EW S ranks
+   - EW A ranks
 
 ## Before Release
 
-- **Restyle the whole plugin to the code style** (code-style.md), a chunk at a time on leftover tokens, along with the loading refactor (item 3). Needed to feel confident in the code before release.
-- **Remove the raid status probe** and the dead "Entering X()" log lines.
+- **Restyle the whole plugin to the code style** (code-style.md), a chunk at a time on leftover tokens, along with the loading refactor (item 3). Needed to feel confident in the code before release. Each file's player-facing text moves into `Language.resx` in the same pass: whole sentences with `{0}` for names and numbers, and a comment on each entry saying what it means and where it shows. Add a HwmLint rule that flags player-facing text written in the code.
+- **Remove the raid status probe, the fishing probe** (`FishingProbe.cs`) and the dead "Entering X()" log lines.
 - **Work on non-English clients.** Duty types are recognized by English words in duty names ("(Extreme)", "(Savage)", "Delubrum Reginae"), so 97 or 98 duties get the wrong type in Japanese, French and German. Deep dungeon floor sets are read from names like "(Floors 1-10)", which fails for all 50 in Japanese, 30 in French and 15 in German. Not being worked on now, since other languages can't be tested here. Plain game IDs cover only part of it: Delubrum Reginae (territory use 52 and 53) and deep dungeon floor sets (place name plus content ID order) work, Savage raids need a list of `ContentUICategory` IDs that grows every expansion, and nothing marks older Extreme trials. Handle with care.
-- **Translations.** On hold for the same reason. `TRANSLATION.md` lists all player-facing text with its meaning and official FF14 match. Once the wording settles: move the hardcoded text into `Language.resx`, fix the glued-together sentences, then translate Japanese, French and German first and have a native player check each.
-- **Remove unused strings** and PlayerTrack's leftover XML docs.
-- **Leave PlayerTrack behind:** drop `LegacyDataImporter` and the other PlayerTrack items; HWM won't import PlayerTrack data.
+- **Translations.** On hold for the same reason. The text moves into `Language.resx` during the restyle. After that, generate `TRANSLATION.md` from the entries and their comments instead of updating it by hand (it was last updated 2026-12-16 and is missing a few hundred pieces; keep its official FF14 matches), then translate Japanese, French and German first and have a native player check each.
+- **Remove PlayerTrack's leftover XML docs.**
 - **Squash every migration into one,** as the last step after all other schema changes. Mark it as applied in your own data.db first.
 - **README finishing touches** (screenshots with names hidden, install steps, anything tracked since the rewrite), and the **AI disclosure** block (your own words).
 
