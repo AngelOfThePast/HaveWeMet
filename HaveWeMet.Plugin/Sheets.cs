@@ -83,7 +83,7 @@ public static class Sheets
             return false;
         }
 
-        var region = WorldDcGroupTypeSheet.GetRowOrDefault(world.Value.DataCenter.RowId)?.Region.ValueNullable?.RowId ?? 0;
+        var region = DataCenterOf(world.Value)?.Region.RowId ?? 0;
         return region == 7;
     }
 
@@ -132,21 +132,32 @@ public static class Sheets
 
     private static Dictionary<uint, WorldData> LoadWorlds()
     {
-        var luminaWorlds = WorldSheet.Where(x => x.DataCenter.ValueNullable != null &&
-                                                 (x.DataCenter.ValueNullable?.Region.ValueNullable?.RowId ?? 0) != 0 &&
-                                                 !string.IsNullOrWhiteSpace(x.DataCenter.ValueNullable?.Name.ExtractText()) &&
+        var luminaWorlds = WorldSheet.Where(x => DataCenterOf(x) != null &&
+                                                 (DataCenterOf(x)?.Region.RowId ?? 0) != 0 &&
+                                                 !string.IsNullOrWhiteSpace(DataCenterOf(x)?.Name.ExtractText()) &&
                                                  !string.IsNullOrWhiteSpace(x.Name.ExtractText()) &&
                                                  !string.IsNullOrWhiteSpace(x.InternalName.ExtractText()) &&
                                                  !x.Name.ExtractText().Contains('-') &&
                                                  !x.Name.ExtractText().Contains('_'))
-                                     .Where(x => x.DataCenter.Value.Region.ValueNullable?.RowId != 5 ||
+                                     .Where(x => DataCenterOf(x)?.Region.RowId != 5 ||
                                          (x.RowId > 1000 &&
                                           x.RowId != 1200 &&
                                           IsCJKString(x.Name.ExtractText())));
 
         return luminaWorlds.ToDictionary(
             l => l.RowId,
-            l => new WorldData { Id = l.RowId, Name = Utils.Sanitize(l.Name), DataCenterId = l.DataCenter.RowId });
+            l => new WorldData { Id = l.RowId, Name = Utils.Sanitize(l.Name), DataCenterId = DataCenterOf(l)?.RowId ?? 0 });
+    }
+
+    private static WorldDCGroupType? DataCenterOf(World world)
+    {
+        if (WorldDcGroupTypeSheet.TryGetRow(world.Unknown0, out var dataCenter) &&
+            !dataCenter.Name.IsEmpty)
+        {
+            return dataCenter;
+        }
+
+        return world.DataCenter.ValueNullable;
     }
 
     /// <summary>
