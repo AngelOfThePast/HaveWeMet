@@ -198,10 +198,7 @@ public class HuntTrainRepository : BaseRepository
 
         #region Methods
 
-        public HuntTrainMark ToMark()
-        {
-            return new((uint)this.MarkId, (uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Started, this.Ended);
-        }
+        public HuntTrainMark ToMark() => new((uint)this.MarkId, (uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Started, this.Ended);
 
         #endregion
     }

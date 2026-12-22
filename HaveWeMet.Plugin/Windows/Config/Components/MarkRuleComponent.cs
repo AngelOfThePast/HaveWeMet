@@ -489,10 +489,7 @@ public class MarkRuleComponent : ConfigComponentBase
         ImGuiHelpers.ScaledDummy(SectionGap);
     }
 
-    private static void TooltipForLastItem(string tooltip)
-    {
-        Gw.TooltipFor(IsHovering(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
-    }
+    private static void TooltipForLastItem(string tooltip) => Gw.TooltipFor(IsHovering(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
 
     private static bool IsHovering(Vector2 min, Vector2 max)
     {

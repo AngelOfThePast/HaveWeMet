@@ -21,15 +21,9 @@ public static class PanelLabels
         return count == 1 ? Language.YourJob : Language.YourJobs;
     }
 
-    public static string Players(int count)
-    {
-        return string.Format(Language.PlayersCount, count);
-    }
+    public static string Players(int count) => string.Format(Language.PlayersCount, count);
 
-    public static string Hunters(int count)
-    {
-        return string.Format(Language.HuntersCount, count);
-    }
+    public static string Hunters(int count) => string.Format(Language.HuntersCount, count);
 
     #endregion
 }

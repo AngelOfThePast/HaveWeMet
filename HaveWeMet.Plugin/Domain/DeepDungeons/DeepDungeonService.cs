@@ -108,15 +108,9 @@ public class DeepDungeonService
         }
     }
 
-    public void LeaveSet()
-    {
-        this.FailSet("Left");
-    }
+    public void LeaveSet() => this.FailSet("Left");
 
-    public void RecordWipe()
-    {
-        this.FailSet("Wiped in");
-    }
+    public void RecordWipe() => this.FailSet("Wiped in");
 
     public void CompleteSet()
     {
@@ -300,15 +294,9 @@ public class DeepDungeonService
         return $"{DeepDungeonSets.Name(set.DeepDungeonId)} ({set.FloorRange})";
     }
 
-    private static void Log(string message)
-    {
-        Plugin.PluginLog.Information($"[Deep Dungeon] {message}");
-    }
+    private static void Log(string message) => Plugin.PluginLog.Information($"[Deep Dungeon] {message}");
 
-    private static long Now()
-    {
-        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-    }
+    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     #endregion
 }

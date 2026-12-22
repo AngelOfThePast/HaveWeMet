@@ -24,10 +24,7 @@ public class Group
 
     #region Methods
 
-    public bool IsDynamicGroup()
-    {
-        return this.SocialListId != 0;
-    }
+    public bool IsDynamicGroup() => this.SocialListId != 0;
 
     #endregion
 }

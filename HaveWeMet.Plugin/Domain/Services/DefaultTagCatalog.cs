@@ -138,10 +138,7 @@ public static class DefaultTagCatalog
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ContentType>().GetRowOrDefault(duty_type_id) is { } type ? NameOf(type) : OtherDutiesName;
     }
 
-    private static string NameOf(Lumina.Excel.Sheets.ContentType type)
-    {
-        return DutyTypeNames.GetValueOrDefault(type.RowId) ?? type.Name.ExtractText();
-    }
+    private static string NameOf(Lumina.Excel.Sheets.ContentType type) => DutyTypeNames.GetValueOrDefault(type.RowId) ?? type.Name.ExtractText();
 
     public static uint DutyTypeIcon(uint duty_type_id)
     {

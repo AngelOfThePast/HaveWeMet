@@ -159,10 +159,7 @@ public class SettingsComponent : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private void OnLanguageChanged(string language_code)
-    {
-        this.IsLanguageChanged = true;
-    }
+    private void OnLanguageChanged(string language_code) => this.IsLanguageChanged = true;
 
     private void DrawPlayerIdentifiers()
     {

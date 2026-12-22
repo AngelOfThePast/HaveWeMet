@@ -32,10 +32,7 @@ public class PlayerTrackingService
 
     #region Methods
 
-    public void RegisterCurrentPlayer(Player arriving_player)
-    {
-        this.OnCurrentPlayerAdded?.Invoke(arriving_player);
-    }
+    public void RegisterCurrentPlayer(Player arriving_player) => this.OnCurrentPlayerAdded?.Invoke(arriving_player);
 
     public void Dispose()
     {
@@ -45,10 +42,7 @@ public class PlayerTrackingService
         this.Locker.Dispose();
     }
 
-    public void Start()
-    {
-        Plugin.GameFramework.Update += this.ProcessCurrentPlayers;
-    }
+    public void Start() => Plugin.GameFramework.Update += this.ProcessCurrentPlayers;
 
     private void ProcessCurrentPlayers(IFramework framework)
     {
@@ -466,10 +460,7 @@ public class PlayerTrackingService
         ServiceContext.PlayerDataService.UpdatePlayer(known_player);
     }
 
-    private static bool IsZoneVisit()
-    {
-        return ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
-    }
+    private static bool IsZoneVisit() => ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
 
     private void CreateNewPlayer(PlayerData toad_player, string key, bool is_current, IReadOnlyCollection<int> default_group_ids, GroupSource default_group_source, Territory encounter_territory)
     {

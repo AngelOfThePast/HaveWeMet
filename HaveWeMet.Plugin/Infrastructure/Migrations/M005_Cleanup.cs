@@ -14,10 +14,7 @@ public class M005_Cleanup: FluentMigrator.Migration
 {
     #region Methods
 
-    public override void Up()
-    {
-        this.Delete.Table("lodestone_lookups");
-    }
+    public override void Up() => this.Delete.Table("lodestone_lookups");
 
     public override void Down()
     {

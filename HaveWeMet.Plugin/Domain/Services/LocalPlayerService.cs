@@ -93,10 +93,7 @@ public class LocalPlayerService
         return sharesName ? $"{character.Name} ({Sheets.GetWorldNameById(character.WorldId)})" : character.Name;
     }
 
-    public static LocalPlayer? GetLocalPlayer(ulong content_id)
-    {
-        return RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
-    }
+    public static LocalPlayer? GetLocalPlayer(ulong content_id) => RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
 
     public static string GetLocalPlayerFullName(ulong content_id)
     {
@@ -104,10 +101,7 @@ public class LocalPlayerService
         return $"{foundCharacter?.Name}@{Sheets.GetWorldNameById(foundCharacter?.WorldId ?? 0)}";
     }
 
-    public static List<LocalPlayer> GetLocalPlayers()
-    {
-        return RepositoryContext.LocalPlayerRepository.GetAllLocalPlayers();
-    }
+    public static List<LocalPlayer> GetLocalPlayers() => RepositoryContext.LocalPlayerRepository.GetAllLocalPlayers();
 
     public static List<string> GetLocalPlayerNames()
     {

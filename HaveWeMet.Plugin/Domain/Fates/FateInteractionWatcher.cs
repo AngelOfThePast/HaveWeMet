@@ -25,15 +25,9 @@ public static class FateInteractionWatcher
 
     #region Methods
 
-    public static void Start()
-    {
-        Plugin.ConditionHandler.ConditionChange += OnConditionChange;
-    }
+    public static void Start() => Plugin.ConditionHandler.ConditionChange += OnConditionChange;
 
-    public static void Dispose()
-    {
-        Plugin.ConditionHandler.ConditionChange -= OnConditionChange;
-    }
+    public static void Dispose() => Plugin.ConditionHandler.ConditionChange -= OnConditionChange;
 
     private static void OnConditionChange(ConditionFlag flag, bool is_on)
     {
@@ -85,10 +79,7 @@ public static class FateInteractionWatcher
                Vector3.Distance(you.Position, target.Position) <= InteractionReach + target.HitboxRadius;
     }
 
-    private static unsafe uint FateIdOf(IGameObject target)
-    {
-        return ((GameObject*)target.Address)->FateId;
-    }
+    private static unsafe uint FateIdOf(IGameObject target) => ((GameObject*)target.Address)->FateId;
 
     #endregion
 }

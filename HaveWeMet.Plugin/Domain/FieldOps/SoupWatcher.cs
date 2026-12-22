@@ -78,10 +78,7 @@ public class SoupWatcher
                DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter_event.Ended <= SupportEntryWindowMilliseconds;
     }
 
-    private static bool IsAlive(IBattleNpc? npc)
-    {
-        return npc is { CurrentHp: > 0 };
-    }
+    private static bool IsAlive(IBattleNpc? npc) => npc is { CurrentHp: > 0 };
 
     #endregion
 }

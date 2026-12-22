@@ -113,15 +113,9 @@ public class PlayerGroupService
     });
     }
 
-    public static void DeletePlayerGroupsByGroupId(int group_id)
-    {
-        RepositoryContext.PlayerGroupRepository.DeletePlayerGroupsByGroupId(group_id);
-    }
+    public static void DeletePlayerGroupsByGroupId(int group_id) => RepositoryContext.PlayerGroupRepository.DeletePlayerGroupsByGroupId(group_id);
 
-    public static void DeletePlayerGroupsByPlayerId(int player_id)
-    {
-        RepositoryContext.PlayerGroupRepository.DeletePlayerGroupsByPlayerId(player_id);
-    }
+    public static void DeletePlayerGroupsByPlayerId(int player_id) => RepositoryContext.PlayerGroupRepository.DeletePlayerGroupsByPlayerId(player_id);
 
     public static void SetPrimaryGroupId(Player player, Dictionary<int, int> group_ranks)
     {

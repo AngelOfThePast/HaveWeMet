@@ -40,10 +40,7 @@ public static unsafe class TreasureDungeonProbe
         Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
     }
 
-    private static bool IsTreasureDungeon()
-    {
-        return DutyCategories.Of(Plugin.ClientStateHandler.TerritoryType) == DutyCategory.TreasureDungeon;
-    }
+    private static bool IsTreasureDungeon() => DutyCategories.Of(Plugin.ClientStateHandler.TerritoryType) == DutyCategory.TreasureDungeon;
 
     private static bool IsWatching()
     {

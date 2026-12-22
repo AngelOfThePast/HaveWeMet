@@ -85,10 +85,7 @@ public class SideRailComponent : ComponentBase
         ImGui.SetCursorPosX(offset);
     }
 
-    private static ButtonStyle StyleFor(bool is_active)
-    {
-        return is_active ? ButtonStyle.Prominent : ButtonStyle.Default;
-    }
+    private static ButtonStyle StyleFor(bool is_active) => is_active ? ButtonStyle.Prominent : ButtonStyle.Default;
 
     #endregion
 }

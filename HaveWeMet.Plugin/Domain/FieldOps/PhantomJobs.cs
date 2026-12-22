@@ -40,10 +40,7 @@ public static class PhantomJobs
         return ByStatusId.Value.Values.FirstOrDefault(j => j.Id == phantom_job_id);
     }
 
-    public static void EnsureTag(uint phantom_job_id)
-    {
-        ServiceContext.TagService.GetOrCreateDefaultTag(TagType.PhantomJob, phantom_job_id);
-    }
+    public static void EnsureTag(uint phantom_job_id) => ServiceContext.TagService.GetOrCreateDefaultTag(TagType.PhantomJob, phantom_job_id);
 
     public static string Code(uint phantom_job_id)
     {

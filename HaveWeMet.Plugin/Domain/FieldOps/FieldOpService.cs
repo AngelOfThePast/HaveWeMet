@@ -45,10 +45,7 @@ public class FieldOpService
 
     #region Methods
 
-    public void Dispose()
-    {
-        this.CloseEvent();
-    }
+    public void Dispose() => this.CloseEvent();
 
     public static List<PlayerData> Admit(List<PlayerData> object_players, FieldOpFrame? frame)
     {
@@ -422,10 +419,7 @@ public class FieldOpService
             : present;
     }
 
-    private static long Now()
-    {
-        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-    }
+    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     #endregion
 

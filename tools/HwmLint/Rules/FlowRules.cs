@@ -2,6 +2,12 @@ namespace HwmLint;
 
 public class ArrowRule : Rule
 {
+    #region Fields
+
+    private const int LongestLine = 160;
+
+    #endregion
+
     #region Constructors
 
     public ArrowRule() : base("arrow", true)
@@ -45,13 +51,83 @@ public class ArrowRule : Rule
                symbol.DeclaredAccessibility == Accessibility.Private;
     }
 
+    // A wrapper is one plain step (a call, a read, a set) with at most one either/or, and no math.
+    public static bool IsPlainStep(ExpressionSyntax expression)
+    {
+        var parts = expression.DescendantNodesAndSelf().ToList();
+        if (expression.IsKind(SyntaxKind.InterpolatedStringExpression) ||
+            parts.Any(p => typeof(AnonymousFunctionExpressionSyntax).IsInstanceOfType(p) ||
+                           typeof(InitializerExpressionSyntax).IsInstanceOfType(p) ||
+                           p.IsKind(SyntaxKind.SwitchExpression) ||
+                           p.IsKind(SyntaxKind.CollectionExpression) ||
+                           p.IsKind(SyntaxKind.ThrowExpression) ||
+                           p.IsKind(SyntaxKind.AwaitExpression) ||
+                           p.IsKind(SyntaxKind.RefExpression) ||
+                           p.IsKind(SyntaxKind.QueryExpression) ||
+                           p.IsKind(SyntaxKind.AddExpression) ||
+                           p.IsKind(SyntaxKind.SubtractExpression) ||
+                           p.IsKind(SyntaxKind.MultiplyExpression) ||
+                           p.IsKind(SyntaxKind.DivideExpression) ||
+                           p.IsKind(SyntaxKind.ModuloExpression)))
+        {
+            return false;
+        }
+        return parts.Count(p => p.IsKind(SyntaxKind.ConditionalExpression) ||
+                                p.IsKind(SyntaxKind.IsPatternExpression) ||
+                                typeof(BinaryExpressionSyntax).IsInstanceOfType(p)) <= 1;
+    }
+
+    public static bool IsWrapper(MethodDeclarationSyntax method)
+    {
+        var step = WrapperRule.OnlyExpressionOf(method);
+        if (step == null ||
+            !IsPlainStep(step) ||
+            step.ToString().Contains('\n') ||
+            method.ConstraintClauses.Count > 0 ||
+            (method.Body != null && method.Body.DescendantTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia))))
+        {
+            return false;
+        }
+        var declaration = method.WithBody(null)
+                                .WithExpressionBody(null)
+                                .WithSemicolonToken(default)
+                                .WithAttributeLists(default)
+                                .ToString()
+                                .Trim();
+        return $"    {declaration} => {step};".Length <= LongestLine;
+    }
+
+    private static bool IsNeedlessArrow(SyntaxNode node, SemanticModel model)
+    {
+        var arrow = ArrowOf(node);
+        return arrow != null &&
+               !IsOwnPrivateMemberCall(arrow.Expression, model) &&
+               !(node.IsKind(SyntaxKind.MethodDeclaration) && IsWrapper((MethodDeclarationSyntax)node));
+    }
+
+    private static IEnumerable<MethodDeclarationSyntax> WrappersWithBraces(SyntaxNode root)
+    {
+        return root.DescendantNodes()
+                   .OfType<MethodDeclarationSyntax>()
+                   .Where(m => m.Body != null &&
+                               IsWrapper(m));
+    }
+
     public override IEnumerable<TextSpan> Find(FileContext file)
     {
         return file.Root.DescendantNodes()
-                        .Select(n => ArrowOf(n))
-                        .Where(a => a != null &&
-                                    !IsOwnPrivateMemberCall(a.Expression, file.Model))
-                        .Select(a => a!.ArrowToken.Span);
+                        .Where(n => IsNeedlessArrow(n, file.Model))
+                        .Select(n => ArrowOf(n)!.ArrowToken.Span)
+                        .Concat(WrappersWithBraces(file.Root).Select(m => m.Identifier.Span));
+    }
+
+    private static MethodDeclarationSyntax ToArrowBody(MethodDeclarationSyntax method)
+    {
+        var arrow = SyntaxFactory.ArrowExpressionClause(WrapperRule.OnlyExpressionOf(method)!.WithoutTrivia());
+        return method.WithParameterList(method.ParameterList.WithoutTrailingTrivia())
+                     .WithBody(null)
+                     .WithExpressionBody(arrow.WithArrowToken(SyntaxFactory.Token(SyntaxKind.EqualsGreaterThanToken).WithLeadingTrivia(SyntaxFactory.Space).WithTrailingTrivia(SyntaxFactory.Space)))
+                     .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken).WithTrailingTrivia(method.Body!.GetTrailingTrivia()));
     }
 
     public static bool BodyIsStatement(SyntaxNode original)
@@ -103,11 +179,13 @@ public class ArrowRule : Rule
 
     public override async Task<SourceText> Fix(FileContext file)
     {
-        var targets = file.Root.DescendantNodes()
-                               .Where(n => ArrowOf(n) != null &&
-                                           !IsOwnPrivateMemberCall(ArrowOf(n)!.Expression, file.Model))
-                               .ToList();
-        var blockRoot = file.Root.ReplaceNodes(targets, (original, rewritten) => ToBlockBody(original, rewritten).WithAdditionalAnnotations(Formatter.Annotation));
+        var needlessArrows = file.Root.DescendantNodes()
+                                      .Where(n => IsNeedlessArrow(n, file.Model))
+                                      .ToList();
+        var wrappers = WrappersWithBraces(file.Root).ToHashSet<SyntaxNode>();
+        var blockRoot = file.Root.ReplaceNodes(needlessArrows.Concat(wrappers), (original, rewritten) => wrappers.Contains(original)
+            ? ToArrowBody((MethodDeclarationSyntax)rewritten)
+            : ToBlockBody(original, rewritten).WithAdditionalAnnotations(Formatter.Annotation));
         var formatted = await Formatter.FormatAsync(file.Source.WithSyntaxRoot(blockRoot), Formatter.Annotation);
         return await formatted.GetTextAsync();
     }

@@ -23,15 +23,9 @@ public static class PvpModes
 
     #region Methods
 
-    public static string Name(PvpMode mode)
-    {
-        return Names[mode];
-    }
+    public static string Name(PvpMode mode) => Names[mode];
 
-    public static string WithRanked(string mode_name, bool is_ranked)
-    {
-        return is_ranked ? $"{mode_name} (Ranked)" : mode_name;
-    }
+    public static string WithRanked(string mode_name, bool is_ranked) => is_ranked ? $"{mode_name} (Ranked)" : mode_name;
 
     public static PvpMode? Of(uint territory_id)
     {

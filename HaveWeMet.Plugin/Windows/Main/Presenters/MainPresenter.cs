@@ -102,10 +102,7 @@ public class MainPresenter : IMainPresenter
 
     #region Methods
 
-    public PlayerView? GetSelectedPlayer()
-    {
-        return this.SelectedPlayer;
-    }
+    public PlayerView? GetSelectedPlayer() => this.SelectedPlayer;
 
     public void ClosePlayer()
     {
@@ -117,10 +114,7 @@ public class MainPresenter : IMainPresenter
         this.Config.PanelType = PanelType.None;
     }
 
-    public bool IsPlayerLoading()
-    {
-        return this.IsPlayerStillLoading;
-    }
+    public bool IsPlayerLoading() => this.IsPlayerStillLoading;
 
     public int GetPlayersCount()
     {
@@ -457,20 +451,11 @@ public class MainPresenter : IMainPresenter
         this.ShowPanel(PanelType.Encounter);
     }
 
-    public void TogglePanel(PanelType panel_type)
-    {
-        this.CurrentPanelView().TogglePanel(panel_type);
-    }
+    public void TogglePanel(PanelType panel_type) => this.CurrentPanelView().TogglePanel(panel_type);
 
-    public void HidePanel()
-    {
-        this.CurrentPanelView().HidePanel();
-    }
+    public void HidePanel() => this.CurrentPanelView().HidePanel();
 
-    public void ShowPanel(PanelType panel_type)
-    {
-        this.CurrentPanelView().ShowPanel(panel_type);
-    }
+    public void ShowPanel(PanelType panel_type) => this.CurrentPanelView().ShowPanel(panel_type);
 
     // Runs at most once a second: a call before then waits its turn.
     public void ClearCache()
@@ -583,10 +568,7 @@ public class MainPresenter : IMainPresenter
         rememberedItem.Tabs.Select(rememberedItem.TabIndex);
     }
 
-    private void RememberPlayerList()
-    {
-        this.ListLeftByPlayer = new PlayerListState(this.Config.PlayerListFilter, this.Config.SearchInput);
-    }
+    private void RememberPlayerList() => this.ListLeftByPlayer = new PlayerListState(this.Config.PlayerListFilter, this.Config.SearchInput);
 
     public void SelectPlayer(Player selected_player)
     {
@@ -612,10 +594,7 @@ public class MainPresenter : IMainPresenter
             : MainListMode.Encounters;
     }
 
-    private static MainListMode ListModeFor(bool is_your_character)
-    {
-        return is_your_character ? MainListMode.Characters : MainListMode.Players;
-    }
+    private static MainListMode ListModeFor(bool is_your_character) => is_your_character ? MainListMode.Characters : MainListMode.Players;
 
     private bool SetListMode(MainListMode mode, PlayerListState? player_list = null)
     {
@@ -638,10 +617,7 @@ public class MainPresenter : IMainPresenter
         return true;
     }
 
-    private void ShowPlayerListFilter(PlayerListFilter list_filter)
-    {
-        this.ShowPlayerList(new PlayerListState(list_filter, string.Empty));
-    }
+    private void ShowPlayerListFilter(PlayerListFilter list_filter) => this.ShowPlayerList(new PlayerListState(list_filter, string.Empty));
 
     private void ShowPlayerList(PlayerListState player_list)
     {
@@ -717,10 +693,7 @@ public class MainPresenter : IMainPresenter
         }
     }
 
-    private IWindowWithPanel CurrentPanelView()
-    {
-        return this.Config.IsWindowCombined ? this.MainWindow : this.ListWindow;
-    }
+    private IWindowWithPanel CurrentPanelView() => this.Config.IsWindowCombined ? this.MainWindow : this.ListWindow;
 
     private void LoadPlayer(Player player_to_load)
     {

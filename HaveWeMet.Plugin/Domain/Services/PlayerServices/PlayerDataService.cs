@@ -17,25 +17,16 @@ public class PlayerDataService
 
     #region Methods
 
-    public IEnumerable<Player> GetAllPlayers()
-    {
-        return ServiceContext.PlayerCacheService.GetPlayers();
-    }
+    public IEnumerable<Player> GetAllPlayers() => ServiceContext.PlayerCacheService.GetPlayers();
 
-    public Player? GetPlayer(int player_id)
-    {
-        return ServiceContext.PlayerCacheService.GetPlayer(player_id);
-    }
+    public Player? GetPlayer(int player_id) => ServiceContext.PlayerCacheService.GetPlayer(player_id);
 
     public Player? GetPlayer(ulong content_id)
     {
         return content_id == 0 ? null : ServiceContext.PlayerCacheService.GetPlayer(content_id);
     }
 
-    public Player? GetPlayer(uint entity_id)
-    {
-        return ServiceContext.PlayerCacheService.GetPlayer(entity_id);
-    }
+    public Player? GetPlayer(uint entity_id) => ServiceContext.PlayerCacheService.GetPlayer(entity_id);
 
     public Player? GetPlayer(string player_name, uint world_id)
     {
@@ -103,10 +94,7 @@ public class PlayerDataService
         }
     }
 
-    public void ClearGroupFromPlayers(int group_id)
-    {
-        ServiceContext.PlayerCacheService.RemoveGroup(group_id);
-    }
+    public void ClearGroupFromPlayers(int group_id) => ServiceContext.PlayerCacheService.RemoveGroup(group_id);
 
     public void RefreshAllPlayers()
     {

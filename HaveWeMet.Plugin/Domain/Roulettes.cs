@@ -13,10 +13,7 @@ public static class Roulettes
 
     #region Methods
 
-    public static bool IsTracked(uint roulette_id)
-    {
-        return Name(roulette_id) != null;
-    }
+    public static bool IsTracked(uint roulette_id) => Name(roulette_id) != null;
 
     public static string? Name(uint roulette_id)
     {

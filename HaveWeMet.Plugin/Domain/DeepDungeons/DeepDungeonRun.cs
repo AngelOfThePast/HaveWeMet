@@ -14,30 +14,15 @@ public static class DeepDungeonRun
 {
     #region Methods
 
-    public static bool IsDeepDungeonRun(this Encounter encounter)
-    {
-        return DeepDungeonSets.IsSet(encounter.TerritoryTypeId);
-    }
+    public static bool IsDeepDungeonRun(this Encounter encounter) => DeepDungeonSets.IsSet(encounter.TerritoryTypeId);
 
-    public static int? FloorReached(Encounter run)
-    {
-        return run.IsDeepDungeonRun() ? run.MiscInt1 : null;
-    }
+    public static int? FloorReached(Encounter run) => run.IsDeepDungeonRun() ? run.MiscInt1 : null;
 
-    public static DeepDungeonRunStatus? Status(Encounter run)
-    {
-        return run.IsDeepDungeonRun() ? (DeepDungeonRunStatus?)run.MiscInt2 : null;
-    }
+    public static DeepDungeonRunStatus? Status(Encounter run) => run.IsDeepDungeonRun() ? (DeepDungeonRunStatus?)run.MiscInt2 : null;
 
-    public static void SetFloorReached(Encounter run, int floor)
-    {
-        run.MiscInt1 = floor;
-    }
+    public static void SetFloorReached(Encounter run, int floor) => run.MiscInt1 = floor;
 
-    public static void SetStatus(Encounter run, DeepDungeonRunStatus status)
-    {
-        run.MiscInt2 = (int)status;
-    }
+    public static void SetStatus(Encounter run, DeepDungeonRunStatus status) => run.MiscInt2 = (int)status;
 
     public static EncounterMarker StatusMarker(DeepDungeonRunStatus status)
     {
@@ -62,10 +47,7 @@ public static class DeepDungeonRun
         return hasFloorSetsLeft;
     }
 
-    public static bool IsOnlyFloorSet(int encounter_id)
-    {
-        return FloorSetCount(encounter_id) == 1;
-    }
+    public static bool IsOnlyFloorSet(int encounter_id) => FloorSetCount(encounter_id) == 1;
 
     private static int FloorSetCount(int encounter_id)
     {

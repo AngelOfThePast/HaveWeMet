@@ -21,20 +21,14 @@ public static class BrawlerScores
 
     #region Methods
 
-    public static int? YourScore(Encounter match)
-    {
-        return DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId) ? match.MiscInt1 : null;
-    }
+    public static int? YourScore(Encounter match) => DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId) ? match.MiscInt1 : null;
 
     public static int? Score(uint territory_id, PlayerEncounter player_encounter)
     {
         return DutyCategories.IsKeyboundBrawler(territory_id) ? player_encounter.MiscInt3 : null;
     }
 
-    public static string Text(int? score)
-    {
-        return score?.ToString(NumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
-    }
+    public static string Text(int? score) => score?.ToString(NumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
 
     public static void Record(Encounter match, IReadOnlyList<AddonValue> values)
     {

@@ -30,15 +30,9 @@ public class Territory
 
     #region Methods
 
-    public bool InContent()
-    {
-        return this.ContentId != 0;
-    }
+    public bool InContent() => this.ContentId != 0;
 
-    public string GetName()
-    {
-        return !this.InContent() ? this.TerritoryName : this.ContentName;
-    }
+    public string GetName() => !this.InContent() ? this.TerritoryName : this.ContentName;
 
     #endregion
 }

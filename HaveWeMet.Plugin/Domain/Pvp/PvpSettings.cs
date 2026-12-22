@@ -34,15 +34,9 @@ public static class PvpSettings
         return mode is { } pvpMode ? ForMode(pvpMode) : Defaults();
     }
 
-    public static PvpTrackingSettings ForTerritory(uint territory_id)
-    {
-        return For(PvpModes.Of(territory_id));
-    }
+    public static PvpTrackingSettings ForTerritory(uint territory_id) => For(PvpModes.Of(territory_id));
 
-    public static PvpSettingsLayer? ModeLayer(PvpMode mode)
-    {
-        return Config.ModeSettings.GetValueOrDefault(mode);
-    }
+    public static PvpSettingsLayer? ModeLayer(PvpMode mode) => Config.ModeSettings.GetValueOrDefault(mode);
 
     public static PvpSettingsLayer EditModeLayer(PvpMode mode)
     {

@@ -129,10 +129,7 @@ public class PlayerSummaryComponent : ComponentBase
         }
     }
 
-    private static string? PreviousText(string format, string? previous)
-    {
-        return string.IsNullOrEmpty(previous) ? null : string.Format(format, previous);
-    }
+    private static string? PreviousText(string format, string? previous) => string.IsNullOrEmpty(previous) ? null : string.Format(format, previous);
 
     private static Columns LayOut(List<InfoRow> info, List<InfoRow> stats)
     {

@@ -114,10 +114,7 @@ public class SessionPageComponent
         this.SsRankCount = sRankRanks.Count(r => r == HuntRank.SS);
     }
 
-    public void Close()
-    {
-        this.Session = null;
-    }
+    public void Close() => this.Session = null;
 
     public void Draw()
     {
@@ -226,10 +223,7 @@ public class SessionPageComponent
         }
     }
 
-    private static bool IsDuty(SessionEntry entry)
-    {
-        return !entry.IsOverworld;
-    }
+    private static bool IsDuty(SessionEntry entry) => !entry.IsOverworld;
 
     private static IEnumerable<T> InSortOrder<T>(IEnumerable<T> oldest_first)
     {

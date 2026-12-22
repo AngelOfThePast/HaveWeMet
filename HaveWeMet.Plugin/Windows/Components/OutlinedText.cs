@@ -16,10 +16,7 @@ public static class OutlinedText
 
     #region Methods
 
-    public static void Draw(string text, Vector4 color)
-    {
-        Draw(text, color, DefaultOutlineColor, DefaultThickness);
-    }
+    public static void Draw(string text, Vector4 color) => Draw(text, color, DefaultOutlineColor, DefaultThickness);
 
     public static void Draw(string text, Vector4 color, Vector4 outline_color, float thickness)
     {

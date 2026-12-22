@@ -15,10 +15,7 @@ public class M011_GroupSettingsFlag : FluentMigrator.Migration
         this.Execute.Sql("UPDATE categories SET has_settings = 1");
     }
 
-    public override void Down()
-    {
-        this.Delete.Column("has_settings").FromTable("categories");
-    }
+    public override void Down() => this.Delete.Column("has_settings").FromTable("categories");
 
     #endregion
 }

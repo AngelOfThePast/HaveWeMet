@@ -61,15 +61,9 @@ public static class EmoteLabel
                       ImGui.IsMouseHoveringRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
     }
 
-    private static uint IconId(uint emote_id)
-    {
-        return SheetEmote(emote_id)?.Icon ?? 0;
-    }
+    private static uint IconId(uint emote_id) => SheetEmote(emote_id)?.Icon ?? 0;
 
-    private static Emote? SheetEmote(uint emote_id)
-    {
-        return Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emote_id);
-    }
+    private static Emote? SheetEmote(uint emote_id) => Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emote_id);
 
     #endregion
 }

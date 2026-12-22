@@ -41,10 +41,7 @@ public static class MarkedPlayerLists
 
     #region Methods
 
-    public static bool IsMarkList(PlayerListFilter filter)
-    {
-        return Lists.Contains(filter);
-    }
+    public static bool IsMarkList(PlayerListFilter filter) => Lists.Contains(filter);
 
     public static void Invalidate()
     {
@@ -75,25 +72,16 @@ public static class MarkedPlayerLists
         };
     }
 
-    public static bool HasAnyGroup(Player player)
-    {
-        return player.AssignedGroups.Count > 0;
-    }
+    public static bool HasAnyGroup(Player player) => player.AssignedGroups.Count > 0;
 
     public static bool HasYourTag(Player player)
     {
         return player.AssignedTags.Any(t => !t.IsDefault);
     }
 
-    private static bool HasNotes(Player player)
-    {
-        return !string.IsNullOrWhiteSpace(player.Notes);
-    }
+    private static bool HasNotes(Player player) => !string.IsNullOrWhiteSpace(player.Notes);
 
-    private static bool HasPinnedRun(Player player)
-    {
-        return PinnedRuns.Of(player.Id) != null;
-    }
+    private static bool HasPinnedRun(Player player) => PinnedRuns.Of(player.Id) != null;
 
     private static Func<Player, bool> HasAnyMark()
     {

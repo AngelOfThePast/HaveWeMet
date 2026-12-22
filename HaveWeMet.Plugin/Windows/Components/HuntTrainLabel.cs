@@ -19,30 +19,15 @@ public static class HuntTrainLabel
 
     #region Methods
 
-    public static void Pill(string? label = null)
-    {
-        TagPill.DrawStatic(TagFor(label));
-    }
+    public static void Pill(string? label = null) => TagPill.DrawStatic(TagFor(label));
 
-    public static float Width(string? label = null)
-    {
-        return TagPill.Width(TagFor(label));
-    }
+    public static float Width(string? label = null) => TagPill.Width(TagFor(label));
 
-    public static void Heading(string? label = null)
-    {
-        DefaultTagLabel.TagHeading(TagFor(label));
-    }
+    public static void Heading(string? label = null) => DefaultTagLabel.TagHeading(TagFor(label));
 
-    public static void MarkPill(HuntTrainMark mark)
-    {
-        TagPill.DrawStatic(MarkTagFor(mark));
-    }
+    public static void MarkPill(HuntTrainMark mark) => TagPill.DrawStatic(MarkTagFor(mark));
 
-    public static float MarkWidth(HuntTrainMark mark)
-    {
-        return TagPill.Width(MarkTagFor(mark));
-    }
+    public static float MarkWidth(HuntTrainMark mark) => TagPill.Width(MarkTagFor(mark));
 
     private static Tag MarkTagFor(HuntTrainMark mark)
     {

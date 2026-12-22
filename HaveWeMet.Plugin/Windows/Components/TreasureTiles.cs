@@ -127,15 +127,9 @@ public static class TreasureTiles
         return summonName.Length == 0 ? Language.Unknown : DefaultTagCatalog.CapitalizeFirst(summonName);
     }
 
-    private static bool HasTile(TreasureSummon summon)
-    {
-        return TileNumbers.ContainsKey(summon.Kind);
-    }
+    private static bool HasTile(TreasureSummon summon) => TileNumbers.ContainsKey(summon.Kind);
 
-    private static string ChamberText(int? chamber_reached)
-    {
-        return chamber_reached?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
-    }
+    private static string ChamberText(int? chamber_reached) => chamber_reached?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
 
     private static void DrawTile(uint territory_id, TreasureSummon summon, float tile_width)
     {

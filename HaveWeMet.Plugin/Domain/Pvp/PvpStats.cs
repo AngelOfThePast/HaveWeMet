@@ -36,20 +36,11 @@ public static class PvpStats
 
     #region Methods
 
-    public static bool IsPvpMatch(this Encounter match)
-    {
-        return DutyCategories.Of(match.TerritoryTypeId) == DutyCategory.PvP;
-    }
+    public static bool IsPvpMatch(this Encounter match) => DutyCategories.Of(match.TerritoryTypeId) == DutyCategory.PvP;
 
-    public static int? YourTeam(Encounter match)
-    {
-        return match.IsPvpMatch() ? match.MiscInt1 : null;
-    }
+    public static int? YourTeam(Encounter match) => match.IsPvpMatch() ? match.MiscInt1 : null;
 
-    public static int? WinningTeam(Encounter match)
-    {
-        return match.IsPvpMatch() ? match.MiscInt2 : null;
-    }
+    public static int? WinningTeam(Encounter match) => match.IsPvpMatch() ? match.MiscInt2 : null;
 
     public static PvpScore? YourScore(Encounter match)
     {
@@ -68,10 +59,7 @@ public static class PvpStats
         };
     }
 
-    public static int? Team(PlayerEncounter player_encounter)
-    {
-        return player_encounter.MiscInt1;
-    }
+    public static int? Team(PlayerEncounter player_encounter) => player_encounter.MiscInt1;
 
     public static PvpScore? Score(PlayerEncounter player_encounter)
     {
@@ -193,10 +181,7 @@ public static class PvpStats
         return player_encounter.MiscInt9 is { } tier ? new PvpTier(tier, player_encounter.MiscInt10 ?? 0) : null;
     }
 
-    private static int? ScoreOf(PvpMatch finished_match, int team)
-    {
-        return finished_match.TeamScores.TryGetValue(team, out var score) ? score : null;
-    }
+    private static int? ScoreOf(PvpMatch finished_match, int team) => finished_match.TeamScores.TryGetValue(team, out var score) ? score : null;
 
     public static PvpOutcome? MatchResult(Encounter match, int? team, PvpScore? score)
     {
@@ -204,10 +189,7 @@ public static class PvpStats
                                                                                                                       team == YourTeam(match)) : null;
     }
 
-    public static PvpOutcome? YourMatchResult(Encounter match)
-    {
-        return MatchResult(match, YourTeam(match), YourScore(match));
-    }
+    public static PvpOutcome? YourMatchResult(Encounter match) => MatchResult(match, YourTeam(match), YourScore(match));
 
     public static PvpOutcome? MatchResult(Encounter match, PlayerEncounter player_encounter)
     {

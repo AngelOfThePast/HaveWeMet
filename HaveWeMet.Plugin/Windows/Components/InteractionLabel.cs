@@ -23,20 +23,11 @@ public static class InteractionLabel
         DefaultTagLabel.TagHeading(TagFor(string.Format(HeadingFormat, time, names.Count == 1 ? names[0] : GroupName)));
     }
 
-    public static void Heading(string label)
-    {
-        DefaultTagLabel.TagHeading(TagFor(label));
-    }
+    public static void Heading(string label) => DefaultTagLabel.TagHeading(TagFor(label));
 
-    public static void Pill(string names)
-    {
-        TagPill.DrawStatic(TagFor(names));
-    }
+    public static void Pill(string names) => TagPill.DrawStatic(TagFor(names));
 
-    public static float Width(string names)
-    {
-        return TagPill.Width(TagFor(names));
-    }
+    public static float Width(string names) => TagPill.Width(TagFor(names));
 
     private static Tag TagFor(string label)
     {

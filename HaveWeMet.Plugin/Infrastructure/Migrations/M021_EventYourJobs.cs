@@ -7,10 +7,7 @@ public class M021_EventYourJobs : FluentMigrator.Migration
 {
     #region Methods
 
-    public override void Up()
-    {
-        this.Alter.Table("encounter_events").AddColumn("your_job_ids").AsString().NotNullable().WithDefaultValue(string.Empty);
-    }
+    public override void Up() => this.Alter.Table("encounter_events").AddColumn("your_job_ids").AsString().NotNullable().WithDefaultValue(string.Empty);
 
     public override void Down()
     {

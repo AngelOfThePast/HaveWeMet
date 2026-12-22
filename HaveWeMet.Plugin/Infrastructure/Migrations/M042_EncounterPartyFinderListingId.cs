@@ -7,10 +7,7 @@ public class M042_EncounterPartyFinderListingId : FluentMigrator.Migration
 {
     #region Methods
 
-    public override void Up()
-    {
-        this.Alter.Table("encounters").AddColumn("party_finder_listing_id").AsInt64().Nullable();
-    }
+    public override void Up() => this.Alter.Table("encounters").AddColumn("party_finder_listing_id").AsInt64().Nullable();
 
     public override void Down()
     {

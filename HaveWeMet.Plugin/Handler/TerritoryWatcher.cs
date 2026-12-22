@@ -31,10 +31,7 @@ public class TerritoryWatcher
         }
     }
 
-    public Territory? GetCurrentTerritory()
-    {
-        return Sheets.TerritoryLookup.GetValueOrDefault(this.CurrentTerritoryType);
-    }
+    public Territory? GetCurrentTerritory() => Sheets.TerritoryLookup.GetValueOrDefault(this.CurrentTerritoryType);
 
     public void Dispose()
     {
@@ -84,10 +81,7 @@ public class TerritoryWatcher
         SafeAction.Run(() => this.OnTerritoryEntered?.Invoke(enteredTerritory), $"Failed to start location {territory_type}.");
     }
 
-    private void OnDutyCompleted(IDutyStateEventArgs args)
-    {
-        SafeAction.Run(CompleteUnlessReplay, "Failed to record duty clear.");
-    }
+    private void OnDutyCompleted(IDutyStateEventArgs args) => SafeAction.Run(CompleteUnlessReplay, "Failed to record duty clear.");
 
     private static void CompleteUnlessReplay()
     {
@@ -116,10 +110,7 @@ public class TerritoryWatcher
         SafeAction.Run(ServiceContext.DeepDungeonService.RecordWipe, "Failed to record a floor set wipe.");
     }
 
-    private static bool IsReplayPlaying()
-    {
-        return Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback);
-    }
+    private static bool IsReplayPlaying() => Plugin.ConditionHandler.Any(ConditionFlag.DutyRecorderPlayback);
 
     private void OnLogin()
     {

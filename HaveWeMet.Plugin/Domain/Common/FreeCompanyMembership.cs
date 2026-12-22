@@ -6,10 +6,7 @@ public static class FreeCompanyMembership
 {
     #region Methods
 
-    public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, bool is_in_content)
-    {
-        return DetermineFCState(tag, is_in_content);
-    }
+    public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, bool is_in_content) => DetermineFCState(tag, is_in_content);
 
     public static KeyValuePair<FreeCompanyState, string> CheckFreeCompany(string tag, KeyValuePair<FreeCompanyState, string> previous_state, bool is_in_content)
     {

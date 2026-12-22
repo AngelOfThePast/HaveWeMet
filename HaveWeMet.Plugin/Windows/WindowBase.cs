@@ -43,10 +43,7 @@ public abstract class WindowBase : Window
 
     public abstract void Initialize();
 
-    public override bool DrawConditions()
-    {
-        return true;
-    }
+    public override bool DrawConditions() => true;
 
     public override void PreDraw()
     {
@@ -79,10 +76,7 @@ public abstract class WindowBase : Window
         this.Style.Dispose();
     }
 
-    protected static void DrawGlassBackground()
-    {
-        Plugin.Glass.DrawWindowBackground();
-    }
+    protected static void DrawGlassBackground() => Plugin.Glass.DrawWindowBackground();
 
     protected void SetWindowFlags()
     {

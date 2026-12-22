@@ -49,10 +49,7 @@ public sealed record FarmParty(IReadOnlyList<FarmRun> Runs, bool IsFromPartyFind
         return this.Runs.Any(r => r.EncounterId == encounter_id);
     }
 
-    public string NameWithCount(int run_count)
-    {
-        return this.IsUnrealPair ? this.Name : $"{this.Name} x{run_count}";
-    }
+    public string NameWithCount(int run_count) => this.IsUnrealPair ? this.Name : $"{this.Name} x{run_count}";
 
     #endregion
 }

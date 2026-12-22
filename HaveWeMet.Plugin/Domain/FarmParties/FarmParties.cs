@@ -26,20 +26,11 @@ public static class FarmParties
 
     #region Methods
 
-    public static FarmParty? Find(int encounter_id)
-    {
-        return Index.Get().ByRun.GetValueOrDefault(encounter_id);
-    }
+    public static FarmParty? Find(int encounter_id) => Index.Get().ByRun.GetValueOrDefault(encounter_id);
 
-    public static int MeetingId(int encounter_id)
-    {
-        return Find(encounter_id)?.Id ?? encounter_id;
-    }
+    public static int MeetingId(int encounter_id) => Find(encounter_id)?.Id ?? encounter_id;
 
-    public static int RepeatsWith(int player_id)
-    {
-        return Index.Get().RepeatsByPlayer.GetValueOrDefault(player_id);
-    }
+    public static int RepeatsWith(int player_id) => Index.Get().RepeatsByPlayer.GetValueOrDefault(player_id);
 
     private static FarmIndex ReadIndex()
     {
@@ -121,15 +112,9 @@ public static class FarmParties
         return new RunGroupKey(DutyKeyOf(duty), 0, party);
     }
 
-    private static long DutyKeyOf(FarmRunDTO duty)
-    {
-        return IsTreasureDungeon(duty) ? AnyTreasureDungeon : duty.territory_type_id;
-    }
+    private static long DutyKeyOf(FarmRunDTO duty) => IsTreasureDungeon(duty) ? AnyTreasureDungeon : duty.territory_type_id;
 
-    private static bool IsTreasureDungeon(FarmRunDTO duty)
-    {
-        return DutyCategories.Of((uint)duty.territory_type_id) == DutyCategory.TreasureDungeon;
-    }
+    private static bool IsTreasureDungeon(FarmRunDTO duty) => DutyCategories.Of((uint)duty.territory_type_id) == DutyCategory.TreasureDungeon;
 
     private static bool IsNeverGrouped(uint territory_id)
     {
@@ -138,10 +123,7 @@ public static class FarmParties
                DutyCategories.IsFieldOp(territory_id);
     }
 
-    private static FarmRun ToRun(FarmRunDTO duty)
-    {
-        return new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);
-    }
+    private static FarmRun ToRun(FarmRunDTO duty) => new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);
 
     #endregion
 

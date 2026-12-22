@@ -58,10 +58,7 @@ public class EncounterListComponent : ComponentBase
 
     #region Methods
 
-    public void Invalidate()
-    {
-        this.LoadedAt = 0;
-    }
+    public void Invalidate() => this.LoadedAt = 0;
 
     public override void Draw()
     {
@@ -230,10 +227,7 @@ public class EncounterListComponent : ComponentBase
         return RepositoryContext.EncounterEventRepository.GetEventsInEncounters(type, items.Select(i => i.Id)).ToLookup(e => e.EncounterId);
     }
 
-    private static bool IsRun(EncounterListItem listed_encounter)
-    {
-        return DeepDungeonSets.IsSet(listed_encounter.TerritoryId);
-    }
+    private static bool IsRun(EncounterListItem listed_encounter) => DeepDungeonSets.IsSet(listed_encounter.TerritoryId);
 
     private static EncounterListItem AsFloorSet(EncounterListItem run, EncounterEvent floor_set)
     {
@@ -332,10 +326,7 @@ public class EncounterListComponent : ComponentBase
         };
     }
 
-    private EncounterFilter ActiveFilter()
-    {
-        return this.Config.ShowEncounterFilter ? this.Config.EncounterFilter : EncounterFilter.AllEncounters;
-    }
+    private EncounterFilter ActiveFilter() => this.Config.ShowEncounterFilter ? this.Config.EncounterFilter : EncounterFilter.AllEncounters;
 
     private static bool MatchesFilter(EncounterListItem listed_encounter, EncounterFilter filter, DutyCategory category)
     {

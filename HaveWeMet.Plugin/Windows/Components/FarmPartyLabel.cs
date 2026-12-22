@@ -12,10 +12,7 @@ public static class FarmPartyLabel
 
     #region Methods
 
-    public static string Title(FarmParty farm, string duty_name)
-    {
-        return Label(farm, duty_name, farm.Name);
-    }
+    public static string Title(FarmParty farm, string duty_name) => Label(farm, duty_name, farm.Name);
 
     public static string DutyNames(FarmParty farm)
     {
@@ -23,15 +20,9 @@ public static class FarmPartyLabel
                                          .Distinct());
     }
 
-    public static void Pill(FarmParty farm, string duty_name)
-    {
-        Draw(farm, duty_name, farm.Name, PillSize.Normal);
-    }
+    public static void Pill(FarmParty farm, string duty_name) => Draw(farm, duty_name, farm.Name, PillSize.Normal);
 
-    public static void PillWithCount(FarmParty farm, string duty_name, int run_count)
-    {
-        Draw(farm, duty_name, farm.NameWithCount(run_count), PillSize.Normal);
-    }
+    public static void PillWithCount(FarmParty farm, string duty_name, int run_count) => Draw(farm, duty_name, farm.NameWithCount(run_count), PillSize.Normal);
 
     public static float WidthWithCount(FarmParty farm, string duty_name, int run_count)
     {

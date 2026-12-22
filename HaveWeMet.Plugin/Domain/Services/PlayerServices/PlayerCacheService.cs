@@ -218,10 +218,7 @@ public class PlayerCacheService
         }
     }
 
-    private Player? FindCachedPlayer(int player_id)
-    {
-        return this.PlayerCache.Get(player_id) ?? this.YourCharacters.GetValueOrDefault(player_id);
-    }
+    private Player? FindCachedPlayer(int player_id) => this.PlayerCache.Get(player_id) ?? this.YourCharacters.GetValueOrDefault(player_id);
 
     public List<Player> GetPlayers()
     {
@@ -369,10 +366,7 @@ public class PlayerCacheService
             .ToList();
     }
 
-    public int GetRecentPlayersCount(string search_text, SearchType search_type)
-    {
-        return this.CountFilteredPlayers(MatchesListSearch(search_text, search_type));
-    }
+    public int GetRecentPlayersCount(string search_text, SearchType search_type) => this.CountFilteredPlayers(MatchesListSearch(search_text, search_type));
 
     public List<Player> GetMostSeenPlayers(int start, int count, string search_text, SearchType search_type)
     {
@@ -561,40 +555,28 @@ public class PlayerCacheService
         return player => contentIds.Contains(player.ContentId);
     }
 
-    public List<Player> GetPartyPlayers(int start, int count)
-    {
-        return this.GetFilteredPlayers(IsInParty(), start, count);
-    }
+    public List<Player> GetPartyPlayers(int start, int count) => this.GetFilteredPlayers(IsInParty(), start, count);
 
     public List<Player> GetPartyPlayers(int start, int count, string search_text, SearchType search_type)
     {
         return this.GetFilteredPlayers(IsInPartyAndMatchesSearch(search_text, search_type), start, count);
     }
 
-    public int GetPartyPlayersCount()
-    {
-        return this.CountFilteredPlayers(IsInParty());
-    }
+    public int GetPartyPlayersCount() => this.CountFilteredPlayers(IsInParty());
 
     public int GetPartyPlayersCount(string search_text, SearchType search_type)
     {
         return this.CountFilteredPlayers(IsInPartyAndMatchesSearch(search_text, search_type));
     }
 
-    public List<Player> GetViewedListingPlayers(int start, int count)
-    {
-        return this.GetFilteredPlayers(IsInViewedListing(), start, count);
-    }
+    public List<Player> GetViewedListingPlayers(int start, int count) => this.GetFilteredPlayers(IsInViewedListing(), start, count);
 
     public List<Player> GetViewedListingPlayers(int start, int count, string search_text, SearchType search_type)
     {
         return this.GetFilteredPlayers(IsInViewedListingAndMatchesSearch(search_text, search_type), start, count);
     }
 
-    public int GetViewedListingPlayersCount()
-    {
-        return this.CountFilteredPlayers(IsInViewedListing());
-    }
+    public int GetViewedListingPlayersCount() => this.CountFilteredPlayers(IsInViewedListing());
 
     public int GetViewedListingPlayersCount(string search_text, SearchType search_type)
     {
@@ -955,15 +937,9 @@ public class PlayerCacheService
         return this.PlayerCache.Get(p => p.PlayerConfig.Id != 0).Count;
     }
 
-    public int GetPlayersForDeletionCount(IReadOnlyCollection<int> group_ids)
-    {
-        return this.GetPlayersForDeletion(group_ids).Count;
-    }
+    public int GetPlayersForDeletionCount(IReadOnlyCollection<int> group_ids) => this.GetPlayersForDeletion(group_ids).Count;
 
-    public int GetPlayerConfigsForDeletionCount(IReadOnlyCollection<int> group_ids)
-    {
-        return this.GetPlayerConfigsForDeletion(group_ids).Count;
-    }
+    public int GetPlayerConfigsForDeletionCount(IReadOnlyCollection<int> group_ids) => this.GetPlayerConfigsForDeletion(group_ids).Count;
 
     public void PopulateDerivedFields(Player player)
     {
@@ -1015,10 +991,7 @@ public class PlayerCacheService
         this.PlayerTagCache.Remove(player_to_remove);
     }
 
-    private void InitializeComparer()
-    {
-        this.Comparer = new PlayerComparer(ServiceContext.ConfigService.GetConfig().PlayerSortOrder);
-    }
+    private void InitializeComparer() => this.Comparer = new PlayerComparer(ServiceContext.ConfigService.GetConfig().PlayerSortOrder);
 
     private void AddPlayerToCaches(Player player_to_add)
     {

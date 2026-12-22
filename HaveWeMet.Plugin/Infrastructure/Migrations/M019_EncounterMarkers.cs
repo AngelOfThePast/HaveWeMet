@@ -7,10 +7,7 @@ public class M019_EncounterMarkers : FluentMigrator.Migration
 {
     #region Methods
 
-    public override void Up()
-    {
-        this.Alter.Table("player_encounters").AddColumn("marker_ids").AsString().NotNullable().WithDefaultValue(string.Empty);
-    }
+    public override void Up() => this.Alter.Table("player_encounters").AddColumn("marker_ids").AsString().NotNullable().WithDefaultValue(string.Empty);
 
     public override void Down()
     {

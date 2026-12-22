@@ -117,55 +117,31 @@ public static class DutySettings
                For(foundTerritory).ShowDeaths;
     }
 
-    public static TrackingSettings Defaults()
-    {
-        return FromLocation(Config.Content, LocationType.Content);
-    }
+    public static TrackingSettings Defaults() => FromLocation(Config.Content, LocationType.Content);
 
-    public static TrackingSettings ForType(DutyCategory type)
-    {
-        return Defaults().With(TypeLayer(type), GroupSource.DutyTypeDefault(type));
-    }
+    public static TrackingSettings ForType(DutyCategory type) => Defaults().With(TypeLayer(type), GroupSource.DutyTypeDefault(type));
 
     public static TrackingSettings ForDuty(uint territory_id)
     {
         return ForType(DutyCategories.Of(territory_id)).With(DutyLayer(territory_id), GroupSource.DutyDefault(DeepDungeonSets.DutyTerritory(territory_id)));
     }
 
-    public static ClearSettings ClearDefaults()
-    {
-        return ClearSettings.BuiltIn.With(Config.DutyClearDefaults);
-    }
+    public static ClearSettings ClearDefaults() => ClearSettings.BuiltIn.With(Config.DutyClearDefaults);
 
-    public static ClearSettings ClearsForType(DutyCategory type)
-    {
-        return ClearDefaults().With(TypeLayer(type));
-    }
+    public static ClearSettings ClearsForType(DutyCategory type) => ClearDefaults().With(TypeLayer(type));
 
-    public static ClearSettings ClearsFor(uint territory_id)
-    {
-        return ClearsForType(DutyCategories.Of(territory_id)).With(DutyLayer(territory_id));
-    }
+    public static ClearSettings ClearsFor(uint territory_id) => ClearsForType(DutyCategories.Of(territory_id)).With(DutyLayer(territory_id));
 
     public static TrackingSettings ForRaid(uint raid_id)
     {
         return ForType(DutyCategory.FieldOperationRaid).With(RaidLayer(raid_id), GroupSource.FieldOpRaidDefault(raid_id));
     }
 
-    public static DutySettingsLayer? TypeLayer(DutyCategory type)
-    {
-        return Config.DutyTypeSettings.GetValueOrDefault(type);
-    }
+    public static DutySettingsLayer? TypeLayer(DutyCategory type) => Config.DutyTypeSettings.GetValueOrDefault(type);
 
-    public static DutySettingsLayer? DutyLayer(uint territory_id)
-    {
-        return Config.DutySettings.GetValueOrDefault(DeepDungeonSets.DutyTerritory(territory_id));
-    }
+    public static DutySettingsLayer? DutyLayer(uint territory_id) => Config.DutySettings.GetValueOrDefault(DeepDungeonSets.DutyTerritory(territory_id));
 
-    public static DutySettingsLayer? RaidLayer(uint raid_id)
-    {
-        return Config.FieldOpRaidSettings.GetValueOrDefault(raid_id);
-    }
+    public static DutySettingsLayer? RaidLayer(uint raid_id) => Config.FieldOpRaidSettings.GetValueOrDefault(raid_id);
 
     public static bool IsHighEnd(uint territory_id)
     {

@@ -20,10 +20,7 @@ public static class JobPairFormat
         return $"{pair.JobId}{PairSeparator}{pair.PhantomJobId}";
     }
 
-    public static string Join(IEnumerable<JobPair> pairs)
-    {
-        return string.Join(Separator, pairs.Select(Format));
-    }
+    public static string Join(IEnumerable<JobPair> pairs) => string.Join(Separator, pairs.Select(Format));
 
     public static List<JobPair> Parse(string pairs_text)
     {

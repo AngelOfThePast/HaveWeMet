@@ -253,10 +253,7 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private void RebuildSummaries()
-    {
-        this.SummarizedEncounterCount = -1;
-    }
+    private void RebuildSummaries() => this.SummarizedEncounterCount = -1;
 
     private static DutyKey KeyOf(PlayerEncounterView encounter)
     {
@@ -296,10 +293,7 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private static IEnumerable<PlayerEncounterView> DutyRows(PlayerView player)
-    {
-        return player.Encounters.Concat(player.FieldOpRaids);
-    }
+    private static IEnumerable<PlayerEncounterView> DutyRows(PlayerView player) => player.Encounters.Concat(player.FieldOpRaids);
 
     private static DutyCategory CategoryOf(uint territory_id, uint? raid_game_id)
     {
@@ -581,15 +575,9 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private static IReadOnlyList<uint> VisibleMarkerIds(PlayerEncounterView encounter)
-    {
-        return MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
-    }
+    private static IReadOnlyList<uint> VisibleMarkerIds(PlayerEncounterView encounter) => MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
 
-    private static bool HasVisibleMarkers(PlayerEncounterView encounter)
-    {
-        return DefaultTagLabel.HasVisibleMarkers(VisibleMarkerIds(encounter));
-    }
+    private static bool HasVisibleMarkers(PlayerEncounterView encounter) => DefaultTagLabel.HasVisibleMarkers(VisibleMarkerIds(encounter));
 
     private float MarkersX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters)
     {
@@ -775,10 +763,7 @@ public class PlayerDutyComponent : ComponentBase
                                            .ToList());
     }
 
-    private static string HuntKind(PlayerEncounterView encounter)
-    {
-        return HuntNames.IsTrain(encounter.LocationName) ? HuntNames.Trains : HuntNames.SRanks;
-    }
+    private static string HuntKind(PlayerEncounterView encounter) => HuntNames.IsTrain(encounter.LocationName) ? HuntNames.Trains : HuntNames.SRanks;
 
     private static RowColumn<PlayerEncounterView> HuntColumn()
     {

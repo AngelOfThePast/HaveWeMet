@@ -13,10 +13,7 @@ public readonly record struct NearbyFate(uint FateId, Vector3 Center, float Radi
 {
     #region Methods
 
-    public bool Contains(Vector3 position)
-    {
-        return Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(this.Center.X, this.Center.Z)) <= this.Radius;
-    }
+    public bool Contains(Vector3 position) => Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(this.Center.X, this.Center.Z)) <= this.Radius;
 
     #endregion
 }
@@ -78,10 +75,7 @@ public static unsafe class FateReader
         return statuses;
     }
 
-    private static FateStatus StatusOf(FateContext* fate)
-    {
-        return new(fate->State, fate->Progress);
-    }
+    private static FateStatus StatusOf(FateContext* fate) => new(fate->State, fate->Progress);
 
     private static bool AreYouFighting(uint fate_id)
     {

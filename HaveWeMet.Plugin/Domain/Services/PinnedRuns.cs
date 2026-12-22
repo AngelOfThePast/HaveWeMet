@@ -14,15 +14,9 @@ public static class PinnedRuns
 
     #region Methods
 
-    public static int? Of(int player_id)
-    {
-        return Load().TryGetValue(player_id, out var encounterId) ? encounterId : null;
-    }
+    public static int? Of(int player_id) => Load().TryGetValue(player_id, out var encounterId) ? encounterId : null;
 
-    public static bool IsPinned(int player_id, int encounter_id)
-    {
-        return Of(player_id) == encounter_id;
-    }
+    public static bool IsPinned(int player_id, int encounter_id) => Of(player_id) == encounter_id;
 
     public static void Toggle(int player_id, int encounter_id)
     {

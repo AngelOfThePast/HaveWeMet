@@ -34,15 +34,9 @@ public class PlayerHistoryService
         });
     }
 
-    public static void DeleteCustomizeHistory(int player_id)
-    {
-        RepositoryContext.PlayerCustomizeHistoryRepository.DeleteCustomizeHistory(player_id);
-    }
+    public static void DeleteCustomizeHistory(int player_id) => RepositoryContext.PlayerCustomizeHistoryRepository.DeleteCustomizeHistory(player_id);
 
-    public static void DeleteNameWorldHistory(int player_id)
-    {
-        RepositoryContext.PlayerNameWorldHistoryRepository.DeleteNameWorldHistory(player_id);
-    }
+    public static void DeleteNameWorldHistory(int player_id) => RepositoryContext.PlayerNameWorldHistoryRepository.DeleteNameWorldHistory(player_id);
 
     public static string GetPreviousNames(int player_id, string current_name)
     {

@@ -27,15 +27,9 @@ public static class TreasureDungeonTracker
 
     #region Methods
 
-    public static void Start()
-    {
-        Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
-    }
+    public static void Start() => Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
 
-    public static void Dispose()
-    {
-        Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
-    }
+    public static void Dispose() => Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
 
     public static void WatchRareGuests()
     {

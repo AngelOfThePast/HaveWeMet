@@ -14,10 +14,7 @@ public static unsafe class BrawlerResultsWatcher
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostRefresh, BrawlerScores.ResultsAddon, OnResults);
     }
 
-    public static void Dispose()
-    {
-        Plugin.AddonLifecycle.UnregisterListener(OnResults);
-    }
+    public static void Dispose() => Plugin.AddonLifecycle.UnregisterListener(OnResults);
 
     private static void OnResults(AddonEvent event_type, AddonArgs args)
     {

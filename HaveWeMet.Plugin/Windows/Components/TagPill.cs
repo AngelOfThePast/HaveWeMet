@@ -5,20 +5,14 @@ public static class TagPill
 {
     #region Methods
 
-    public static TagIconChoice Icon(Tag tag)
-    {
-        return new(tag.IconType, tag.IconId);
-    }
+    public static TagIconChoice Icon(Tag tag) => new(tag.IconType, tag.IconId);
 
     public static float Width(Tag tag, PillSize pill_size = PillSize.Normal, string? label = null)
     {
         return Pill.Width(label ?? tag.Name, false, Icon(tag), pill_size);
     }
 
-    public static void Draw(string control_id, Tag tag)
-    {
-        Pill.Draw(control_id, tag.Name, PillStyle.FromUiColor(tag.Color), null, tag.Description, Icon(tag));
-    }
+    public static void Draw(string control_id, Tag tag) => Pill.Draw(control_id, tag.Name, PillStyle.FromUiColor(tag.Color), null, tag.Description, Icon(tag));
 
     public static void DrawStatic(Tag tag, PillSize pill_size = PillSize.Normal, string? label = null)
     {

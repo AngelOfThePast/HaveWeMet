@@ -49,10 +49,7 @@ public sealed class ScrollCanvas
         Require(left + needed_width);
     }
 
-    public static void RequireLastItem()
-    {
-        Require(LastItemRight());
-    }
+    public static void RequireLastItem() => Require(LastItemRight());
 
     public static float LastItemRight()
     {

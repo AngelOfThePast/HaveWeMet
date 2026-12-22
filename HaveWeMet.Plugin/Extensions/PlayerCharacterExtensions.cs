@@ -37,10 +37,7 @@ public static class PlayerCharacterExtensions
                                                     .ToArray();
     }
 
-    public static unsafe ulong GetContentId(this IPlayerCharacter character)
-    {
-        return ((Character*)character.Address)->ContentId;
-    }
+    public static unsafe ulong GetContentId(this IPlayerCharacter character) => ((Character*)character.Address)->ContentId;
 
     #endregion
 }

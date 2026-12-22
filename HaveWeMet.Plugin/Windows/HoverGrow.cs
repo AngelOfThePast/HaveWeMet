@@ -50,10 +50,7 @@ public static class HoverGrow
         return new Scope(key, true);
     }
 
-    public static Scope BeginForItemWidth(string control_id)
-    {
-        return Begin(control_id, ImGui.CalcItemWidth());
-    }
+    public static Scope BeginForItemWidth(string control_id) => Begin(control_id, ImGui.CalcItemWidth());
 
     public static Scope BeginForLogicalWidth(string control_id, float logical_width)
     {

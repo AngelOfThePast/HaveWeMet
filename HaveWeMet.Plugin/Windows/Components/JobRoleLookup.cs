@@ -61,15 +61,9 @@ public static class JobRoleLookup
 
     public static uint ResolveJob(uint class_job_id) => JobByBaseClass.GetValueOrDefault(class_job_id, class_job_id);
 
-    public static JobRole? RoleOf(uint class_job_id)
-    {
-        return RoleByJob.TryGetValue(ResolveJob(class_job_id), out var role) ? role : null;
-    }
+    public static JobRole? RoleOf(uint class_job_id) => RoleByJob.TryGetValue(ResolveJob(class_job_id), out var role) ? role : null;
 
-    public static string CodeOf(uint class_job_id)
-    {
-        return Sheets.JobLookup.TryGetValue(class_job_id, out var job) ? job.Code : class_job_id.ToString();
-    }
+    public static string CodeOf(uint class_job_id) => Sheets.JobLookup.TryGetValue(class_job_id, out var job) ? job.Code : class_job_id.ToString();
 
     #endregion
 

@@ -57,10 +57,7 @@ public static class Aetherytes
                marker.Distance <= GateReach;
     }
 
-    private static bool IsAetheryte(MapMarker marker)
-    {
-        return marker.DataType == AetheryteMarkerType;
-    }
+    private static bool IsAetheryte(MapMarker marker) => marker.DataType == AetheryteMarkerType;
 
     private static bool IsGate(MapMarker marker)
     {

@@ -176,10 +176,7 @@ public class InteractionTable
         return shown_interaction.TargetPlayerId is { } targetId ? ServiceContext.PlayerCacheService.GetPlayer(targetId) : null;
     }
 
-    private static Player? PlayerOf(Interaction shown_interaction)
-    {
-        return ServiceContext.PlayerCacheService.GetPlayer(shown_interaction.PlayerId);
-    }
+    private static Player? PlayerOf(Interaction shown_interaction) => ServiceContext.PlayerCacheService.GetPlayer(shown_interaction.PlayerId);
 
     #endregion
 }

@@ -48,10 +48,7 @@ public static class PartyFinderReader
         return PartyFinderTags.From(recruitment.CompletionStatus, recruitment.LootRule, recruitment.DutyFinderSettingFlags, recruitment.BeginnerFriendly != 0, recruitment.OnePlayerPerJob != 0, recruitment.LanguageFlags, YourLanguage());
     }
 
-    private static AgentLookingForGroup.Language YourLanguage()
-    {
-        return (AgentLookingForGroup.Language)(1 << (int)Plugin.ClientStateHandler.ClientLanguage);
-    }
+    private static AgentLookingForGroup.Language YourLanguage() => (AgentLookingForGroup.Language)(1 << (int)Plugin.ClientStateHandler.ClientLanguage);
 
     private static string ReadMessage(ReadOnlySpan<byte> comment)
     {

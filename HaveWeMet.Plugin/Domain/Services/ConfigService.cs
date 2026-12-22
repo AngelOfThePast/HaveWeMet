@@ -58,10 +58,7 @@ public class ConfigService
         }
     }
 
-    public PluginConfig GetConfig()
-    {
-        return this.PluginConfig;
-    }
+    public PluginConfig GetConfig() => this.PluginConfig;
 
     #endregion
 }

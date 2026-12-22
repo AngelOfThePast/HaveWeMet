@@ -85,10 +85,7 @@ public class EncounterEventRepository : BaseRepository
         this.Run("DELETE FROM encounter_event_players WHERE event_id = @id; DELETE FROM encounter_events WHERE id = @id;", new { id = event_id }, $"delete event {event_id}");
     }
 
-    public void MarkCleared(int event_id)
-    {
-        this.SetCleared(event_id, true);
-    }
+    public void MarkCleared(int event_id) => this.SetCleared(event_id, true);
 
     public void SetCleared(int event_id, bool is_cleared)
     {

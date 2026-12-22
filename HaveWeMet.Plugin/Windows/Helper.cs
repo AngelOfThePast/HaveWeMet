@@ -76,10 +76,7 @@ public static partial class Helper
         ImGui.TextUnformatted(text);
     }
 
-    public static bool Checkbox(string key, ref bool is_checked)
-    {
-        return ToggleRow(key, $"##{key}_Checkbox", ref is_checked);
-    }
+    public static bool Checkbox(string key, ref bool is_checked) => ToggleRow(key, $"##{key}_Checkbox", ref is_checked);
 
     public static bool Checkbox(string key, string suffix, ref bool is_checked, bool use_label = true, string? help = null)
     {
@@ -87,10 +84,7 @@ public static partial class Helper
         return use_label ? ToggleRow(key, controlId, ref is_checked, help) : GlassControls.Toggle(ref is_checked, controlId);
     }
 
-    public static bool Toggle(string control_id, ref bool is_on)
-    {
-        return GlassControls.Toggle(ref is_on, control_id);
-    }
+    public static bool Toggle(string control_id, ref bool is_on) => GlassControls.Toggle(ref is_on, control_id);
 
     public static bool GlassSearch(string control_id, string hint, ref string search_text, int max_length)
     {
@@ -981,10 +975,7 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
         return (from i in this.Rows from j in this.Columns select (i, j)).GetEnumerator();
     }
 
-    IEnumerator IEnumerable.GetEnumerator()
-    {
-        return this.GetEnumerator();
-    }
+    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
 
     public void Dispose()
     {

@@ -66,10 +66,7 @@ public unsafe class SocialListHandler
         this.InfoProxyBlackListEndRequestHook?.Dispose();
     }
 
-    public void Start()
-    {
-        this.IsEnabled = true;
-    }
+    public void Start() => this.IsEnabled = true;
 
     private static List<SocialListMemberData> ExtractInfoProxyMembers(InfoProxyCommonList info_proxy_common_list)
     {

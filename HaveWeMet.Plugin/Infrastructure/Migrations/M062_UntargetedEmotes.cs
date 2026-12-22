@@ -7,10 +7,7 @@ public class M062_UntargetedEmotes : FluentMigrator.Migration
 {
     #region Methods
 
-    public override void Up()
-    {
-        this.Alter.Table("interactions").AddColumn("is_untargeted").AsBoolean().NotNullable().WithDefaultValue(false);
-    }
+    public override void Up() => this.Alter.Table("interactions").AddColumn("is_untargeted").AsBoolean().NotNullable().WithDefaultValue(false);
 
     public override void Down()
     {

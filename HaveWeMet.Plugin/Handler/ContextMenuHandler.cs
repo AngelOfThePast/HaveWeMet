@@ -16,10 +16,7 @@ public static class ContextMenuHandler
 
     #region Methods
 
-    public static void Start()
-    {
-        Plugin.ContextMenu.OnMenuOpened += OnMenuOpen;
-    }
+    public static void Start() => Plugin.ContextMenu.OnMenuOpened += OnMenuOpen;
 
     public static void Restart()
     {
@@ -27,10 +24,7 @@ public static class ContextMenuHandler
         Start();
     }
 
-    public static void Dispose()
-    {
-        Plugin.ContextMenu.OnMenuOpened -= OnMenuOpen;
-    }
+    public static void Dispose() => Plugin.ContextMenu.OnMenuOpened -= OnMenuOpen;
 
     private static void OnMenuOpen(IMenuOpenedArgs menu_opened_args)
     {

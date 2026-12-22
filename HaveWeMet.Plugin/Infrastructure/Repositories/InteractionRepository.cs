@@ -112,10 +112,7 @@ public class InteractionRepository : BaseRepository
         }, transaction);
     }
 
-    public List<Interaction> GetByEncounter(int encounter_id)
-    {
-        return this.Find("i.encounter_id = @id", encounter_id);
-    }
+    public List<Interaction> GetByEncounter(int encounter_id) => this.Find("i.encounter_id = @id", encounter_id);
 
     public List<Interaction> GetByPlayer(int player_id)
     {

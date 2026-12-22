@@ -44,10 +44,7 @@ public class EncounterService
 
     #region Methods
 
-    public static void UpdateEncounter(Encounter changed_encounter)
-    {
-        RepositoryContext.EncounterRepository.UpdateEncounter(changed_encounter);
-    }
+    public static void UpdateEncounter(Encounter changed_encounter) => RepositoryContext.EncounterRepository.UpdateEncounter(changed_encounter);
 
     public static void EnsureNoOpenEncounters()
     {
@@ -68,10 +65,7 @@ public class EncounterService
         }
     }
 
-    public static Encounter? GetEncounter(int encounter_id)
-    {
-        return RepositoryContext.EncounterRepository.GetEncounter(encounter_id);
-    }
+    public static Encounter? GetEncounter(int encounter_id) => RepositoryContext.EncounterRepository.GetEncounter(encounter_id);
 
     public static List<CharacterEncounterDTO> GetCharacterDuties()
     {
@@ -90,25 +84,13 @@ public class EncounterService
             .ToDictionary(g => g.Key, g => g.Sum(r => r.Count));
     }
 
-    public static List<Encounter> GetEncountersForCharacter(ulong content_id)
-    {
-        return RepositoryContext.EncounterRepository.GetEncountersForCharacter(content_id);
-    }
+    public static List<Encounter> GetEncountersForCharacter(ulong content_id) => RepositoryContext.EncounterRepository.GetEncountersForCharacter(content_id);
 
-    public static void CreateEncounter(Encounter new_encounter)
-    {
-        RepositoryContext.EncounterRepository.CreateEncounter(new_encounter);
-    }
+    public static void CreateEncounter(Encounter new_encounter) => RepositoryContext.EncounterRepository.CreateEncounter(new_encounter);
 
-    public static int GetEncountersCount()
-    {
-        return RepositoryContext.EncounterRepository.GetAllEncounters()?.Count ?? 0;
-    }
+    public static int GetEncountersCount() => RepositoryContext.EncounterRepository.GetAllEncounters()?.Count ?? 0;
 
-    public int GetEncountersForDeletionCount()
-    {
-        return this.GetEncountersForDeletion().Count;
-    }
+    public int GetEncountersForDeletionCount() => this.GetEncountersForDeletion().Count;
 
     public int GetPlayersForDeletionCount()
     {
@@ -132,10 +114,7 @@ public class EncounterService
         return RepositoryContext.PlayerRepository.GetUnprotectedPlayers(leftIds);
     }
 
-    public void Dispose()
-    {
-        this.EndCurrentEncounter();
-    }
+    public void Dispose() => this.EndCurrentEncounter();
 
     public Encounter? GetCurrentEncounter()
     {
@@ -560,10 +539,7 @@ public class EncounterService
                DutyCategories.HasClears(cleared_territory.TerritoryId);
     }
 
-    private static void LogClear(string message)
-    {
-        Plugin.PluginLog.Information($"[Clears] {message}");
-    }
+    private static void LogClear(string message) => Plugin.PluginLog.Information($"[Clears] {message}");
 
     public void EndCurrentEncounter()
     {

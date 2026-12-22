@@ -14,10 +14,7 @@ public static class TagIcon
 
     #region Methods
 
-    public static bool Has(TagIconType icon_type)
-    {
-        return icon_type != TagIconType.None;
-    }
+    public static bool Has(TagIconType icon_type) => icon_type != TagIconType.None;
 
     public static void Draw(TagIconType icon_type, uint icon_id, Vector2 min, float icon_size, uint? symbol_color = null)
     {

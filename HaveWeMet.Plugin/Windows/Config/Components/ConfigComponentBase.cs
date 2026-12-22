@@ -27,15 +27,9 @@ public abstract class ConfigComponentBase : ComponentBase, IDisposable
         this.DebounceTimer = new Timer(this.DebounceCallback, null, this.DebounceDelay, Timeout.InfiniteTimeSpan);
     }
 
-    private void DisposeDebounceTimer()
-    {
-        this.DebounceTimer?.Dispose();
-    }
+    private void DisposeDebounceTimer() => this.DebounceTimer?.Dispose();
 
-    private void DebounceCallback(object? state)
-    {
-        this.OnPlayerConfigChanged();
-    }
+    private void DebounceCallback(object? state) => this.OnPlayerConfigChanged();
 
     #endregion
 }

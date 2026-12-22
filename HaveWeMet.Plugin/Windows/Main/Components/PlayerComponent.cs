@@ -60,10 +60,7 @@ public class PlayerComponent
 
     #region Methods
 
-    public void ShowFirstTab()
-    {
-        this.PlayerTabs.Select(FirstTabIndex);
-    }
+    public void ShowFirstTab() => this.PlayerTabs.Select(FirstTabIndex);
 
     public void Draw()
     {

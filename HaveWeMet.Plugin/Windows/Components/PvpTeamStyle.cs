@@ -25,10 +25,7 @@ public static class PvpTeamStyle
 
     #region Methods
 
-    public static bool HasFlag(PvpMode mode)
-    {
-        return mode == PvpMode.Frontline;
-    }
+    public static bool HasFlag(PvpMode mode) => mode == PvpMode.Frontline;
 
     public static void Crest(PvpMode mode, int team, float crest_height, string? score_text = null)
     {
@@ -124,10 +121,7 @@ public static class PvpTeamStyle
         }
     }
 
-    public static void RowCrest(PvpMode mode, int team)
-    {
-        Crest(mode, team, DefaultTagLabel.RowHeight);
-    }
+    public static void RowCrest(PvpMode mode, int team) => Crest(mode, team, DefaultTagLabel.RowHeight);
 
     public static void CrestAndName(PvpMode mode, int team)
     {
@@ -159,10 +153,7 @@ public static class PvpTeamStyle
         ImGui.GetWindowDrawList().AddImage(texture.Handle, shifted, shifted + banner_size, origin / texture.Size, (origin + shownPixels) / texture.Size, ImGui.GetColorU32(tint ?? Vector4.One));
     }
 
-    private static IDalamudTextureWrap Texture(string path)
-    {
-        return Plugin.TextureProvider.GetFromGame(path).GetWrapOrEmpty();
-    }
+    private static IDalamudTextureWrap Texture(string path) => Plugin.TextureProvider.GetFromGame(path).GetWrapOrEmpty();
 
     private static string HoverText(PvpMode mode, int team, string? score_text)
     {

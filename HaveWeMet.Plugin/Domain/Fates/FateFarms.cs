@@ -89,10 +89,7 @@ public static class FateFarms
                                     .ToList();
     }
 
-    private static IEnumerable<FateMark> MarksOf(int encounter_id)
-    {
-        return (MarksByFarm ??= RepositoryContext.FateRepository.GetAllMarks())[encounter_id];
-    }
+    private static IEnumerable<FateMark> MarksOf(int encounter_id) => (MarksByFarm ??= RepositoryContext.FateRepository.GetAllMarks())[encounter_id];
 
     #endregion
 }

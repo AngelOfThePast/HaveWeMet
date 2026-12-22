@@ -40,10 +40,7 @@ public class ConfirmPrompt
 
     #region Methods
 
-    public void Ask(string question, params PromptChoice[] choices)
-    {
-        this.AskWithNote(question, string.Empty, choices);
-    }
+    public void Ask(string question, params PromptChoice[] choices) => this.AskWithNote(question, string.Empty, choices);
 
     public void AskWithNote(string question, string note, params PromptChoice[] choices)
     {

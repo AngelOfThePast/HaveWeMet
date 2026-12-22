@@ -30,10 +30,7 @@ public static class GlassMenu
         return Helper.BeginCardPopup(popup_id);
     }
 
-    public static bool Item(string label, FontAwesomeIcon icon)
-    {
-        return Helper.CardMenuItem(label, icon);
-    }
+    public static bool Item(string label, FontAwesomeIcon icon) => Helper.CardMenuItem(label, icon);
 
     public static bool Submenu(string label, FontAwesomeIcon icon, string popup_id)
     {

@@ -26,15 +26,9 @@ public static class DefaultTagLabel
 
     #region Methods
 
-    public static float JobWidth(uint job_id)
-    {
-        return Width(VisibleTag(TagType.Job, job_id), JobRoleLookup.CodeOf(job_id));
-    }
+    public static float JobWidth(uint job_id) => Width(VisibleTag(TagType.Job, job_id), JobRoleLookup.CodeOf(job_id));
 
-    public static void Job(uint job_id)
-    {
-        Draw(VisibleTag(TagType.Job, job_id), JobRoleLookup.CodeOf(job_id));
-    }
+    public static void Job(uint job_id) => Draw(VisibleTag(TagType.Job, job_id), JobRoleLookup.CodeOf(job_id));
 
     public static void YourJobs(IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs)
     {
@@ -137,10 +131,7 @@ public static class DefaultTagLabel
         : Width(VisibleTag(TagType.Duty, territory_id), fallback_name);
     }
 
-    public static void Area(uint territory_id, string label)
-    {
-        Draw(VisibleTag(TagType.Area, territory_id), label, label);
-    }
+    public static void Area(uint territory_id, string label) => Draw(VisibleTag(TagType.Area, territory_id), label, label);
 
     public static bool ClickableArea(string control_id, uint territory_id, string label, string tooltip)
     {
@@ -152,35 +143,20 @@ public static class DefaultTagLabel
         return Pill.DrawClickable(control_id, label, PillStyle.FromUiColor(areaTag.Color), tooltip, TagPill.Icon(areaTag));
     }
 
-    public static float AreaWidth(uint territory_id, string label)
-    {
-        return LabelledWidth(VisibleTag(TagType.Area, territory_id), label);
-    }
+    public static float AreaWidth(uint territory_id, string label) => LabelledWidth(VisibleTag(TagType.Area, territory_id), label);
 
-    public static void AreaHeading(uint territory_id, string label)
-    {
-        CenteredHeading(VisibleTag(TagType.Area, territory_id), label, label);
-    }
+    public static void AreaHeading(uint territory_id, string label) => CenteredHeading(VisibleTag(TagType.Area, territory_id), label, label);
 
     public static void Duty(uint territory_id, string fallback_name)
     {
         Draw(VisibleTag(TagType.Duty, territory_id), fallback_name, DeepDungeonSets.RunName(territory_id));
     }
 
-    public static bool HasVisibleMarkers(IReadOnlyList<uint> marker_ids)
-    {
-        return VisibleMarkers(marker_ids).Any();
-    }
+    public static bool HasVisibleMarkers(IReadOnlyList<uint> marker_ids) => VisibleMarkers(marker_ids).Any();
 
-    public static float MarkerWidth(uint marker_id)
-    {
-        return Width(VisibleTag(TagType.Marker, marker_id), string.Empty);
-    }
+    public static float MarkerWidth(uint marker_id) => Width(VisibleTag(TagType.Marker, marker_id), string.Empty);
 
-    public static void Marker(uint marker_id, uint job_id = 0)
-    {
-        Draw(InClassColor(VisibleTag(TagType.Marker, marker_id), job_id), string.Empty);
-    }
+    public static void Marker(uint marker_id, uint job_id = 0) => Draw(InClassColor(VisibleTag(TagType.Marker, marker_id), job_id), string.Empty);
 
     public static void YourMarkers(IReadOnlyList<uint> marker_ids)
     {
@@ -236,10 +212,7 @@ public static class DefaultTagLabel
                          .OfType<Tag>();
     }
 
-    public static void Default(TagType type, uint game_id, string fallback_name)
-    {
-        Draw(VisibleTag(type, game_id), fallback_name);
-    }
+    public static void Default(TagType type, uint game_id, string fallback_name) => Draw(VisibleTag(type, game_id), fallback_name);
 
     public static float MapWidth(uint territory_id, string map_name, bool is_ranked)
     {
@@ -263,15 +236,9 @@ public static class DefaultTagLabel
         return PvpModes.WithRanked(VisibleTag(TagType.Duty, territory_id)?.Name ?? map_name, is_ranked);
     }
 
-    public static void PvpMode(uint territory_id, string mode_name)
-    {
-        Draw(VisibleTag(TagType.Duty, territory_id), mode_name, mode_name);
-    }
+    public static void PvpMode(uint territory_id, string mode_name) => Draw(VisibleTag(TagType.Duty, territory_id), mode_name, mode_name);
 
-    public static void PvpModeHeading(uint territory_id, string mode_name)
-    {
-        CenteredHeading(VisibleTag(TagType.Duty, territory_id), mode_name, mode_name);
-    }
+    public static void PvpModeHeading(uint territory_id, string mode_name) => CenteredHeading(VisibleTag(TagType.Duty, territory_id), mode_name, mode_name);
 
     public static void DutyHeading(uint territory_id, string fallback_name)
     {
@@ -307,15 +274,9 @@ public static class DefaultTagLabel
         return dutyTag == null ? GlassControls.Button($"{prefix}{fallback_name}") : TagPill.DrawClickable(control_id, dutyTag, $"{prefix}{DeepDungeonSets.RunName(territory_id) ?? dutyTag.Name}");
     }
 
-    public static void Heading(TagType type, uint game_id, string fallback_name)
-    {
-        CenteredHeading(VisibleTag(type, game_id), fallback_name);
-    }
+    public static void Heading(TagType type, uint game_id, string fallback_name) => CenteredHeading(VisibleTag(type, game_id), fallback_name);
 
-    public static void TagHeading(Tag tag)
-    {
-        CenteredHeading(tag, tag.Name);
-    }
+    public static void TagHeading(Tag tag) => CenteredHeading(tag, tag.Name);
 
     private static void CenteredHeading(Tag? tag, string fallback_name, string? label = null)
     {
@@ -349,10 +310,7 @@ public static class DefaultTagLabel
         return clicked;
     }
 
-    public static void Text(string text, Vector4? color = null)
-    {
-        Text(text, color, RowHeight);
-    }
+    public static void Text(string text, Vector4? color = null) => Text(text, color, RowHeight);
 
     public static void Text(string text, Vector4? color, float row_height)
     {

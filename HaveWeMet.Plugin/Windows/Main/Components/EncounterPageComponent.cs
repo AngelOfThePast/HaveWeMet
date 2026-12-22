@@ -365,10 +365,7 @@ public class EncounterPageComponent
         this.LoadPartyStyle();
     }
 
-    private List<Participant> LoadFarmParticipants(FarmRunList farm)
-    {
-        return this.WithGoats(this.WithYouInParty(farm.Players));
-    }
+    private List<Participant> LoadFarmParticipants(FarmRunList farm) => this.WithGoats(this.WithYouInParty(farm.Players));
 
     private void LoadStatistics(Encounter? opened_encounter)
     {
@@ -1230,10 +1227,7 @@ public class EncounterPageComponent
         return (nameId, mark);
     }
 
-    private static bool IsMinion(HuntTrainMark mark)
-    {
-        return HuntMarks.RankOf(mark.MarkId) == HuntRank.Minion;
-    }
+    private static bool IsMinion(HuntTrainMark mark) => HuntMarks.RankOf(mark.MarkId) == HuntRank.Minion;
 
     private void PlaceBills()
     {
@@ -1280,10 +1274,7 @@ public class EncounterPageComponent
         .ToList();
     }
 
-    private static string ZoneName(uint territory_id)
-    {
-        return ZoneVisitNames.Name(territory_id, null);
-    }
+    private static string ZoneName(uint territory_id) => ZoneVisitNames.Name(territory_id, null);
 
     private void DrawHuntPlayersTab(Encounter hunt)
     {
@@ -1410,10 +1401,7 @@ public class EncounterPageComponent
                participant.MarkerIds.Contains((uint)EncounterMarker.Conductor);
     }
 
-    private void DrawHuntRoute()
-    {
-        DrawCenteredTable(RouteColumns(), this.RouteMarks);
-    }
+    private void DrawHuntRoute() => DrawCenteredTable(RouteColumns(), this.RouteMarks);
 
     private static void DrawCenteredTable<T>(List<RowTable.RowColumn<T>> columns, List<T> table_items)
     {
@@ -1442,10 +1430,7 @@ public class EncounterPageComponent
     ];
     }
 
-    private static void LabelRow(string label, string value, Vector4? color = null)
-    {
-        PanelText.LabelValue(label, value, color);
-    }
+    private static void LabelRow(string label, string value, Vector4? color = null) => PanelText.LabelValue(label, value, color);
 
     private void DrawYourCharacter()
     {
@@ -1487,10 +1472,7 @@ public class EncounterPageComponent
             .ToList();
     }
 
-    private static bool IsRaidEvent(EncounterEvent encounter_event)
-    {
-        return encounter_event.Type == EncounterEventType.FieldOpRaid;
-    }
+    private static bool IsRaidEvent(EncounterEvent encounter_event) => encounter_event.Type == EncounterEventType.FieldOpRaid;
 
     private List<Participant> WithPreviousMarkers(List<Participant> participants, EncounterMarker[] shown)
     {
@@ -1548,10 +1530,7 @@ public class EncounterPageComponent
         return this.StandingsPiece(opened_encounter) ?? TreasureTiles.Piece(opened_encounter.TerritoryTypeId, this.Summons);
     }
 
-    private static void DrawPartyFinderTab(PartyFinderListingView listing)
-    {
-        ScrollCanvas.Block(listing.DrawPage);
-    }
+    private static void DrawPartyFinderTab(PartyFinderListingView listing) => ScrollCanvas.Block(listing.DrawPage);
 
     private Player? PartyFinderLeader()
     {
@@ -1860,10 +1839,7 @@ public class EncounterPageComponent
                index != count / 2 ? SideFlagDrop : 0f;
     }
 
-    private string WinnerTitle()
-    {
-        return this.IsDraw ? WinnersLabel : WinnerLabel;
-    }
+    private string WinnerTitle() => this.IsDraw ? WinnersLabel : WinnerLabel;
 
     private List<int> WinnersOf(Encounter match, int winner)
     {
@@ -1911,10 +1887,7 @@ public class EncounterPageComponent
         return mode == PvpMode.RivalWings ? team == PvpTeams.Falcons : team == this.YourTeam;
     }
 
-    private static bool StacksDraw(PvpMode mode)
-    {
-        return mode == PvpMode.CrystallineConflict;
-    }
+    private static bool StacksDraw(PvpMode mode) => mode == PvpMode.CrystallineConflict;
 
     private static float DrawCutOffset()
     {

@@ -214,15 +214,9 @@ public static class ParticipantList
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + participant.CenterShift);
     }
 
-    private static bool IsPartyFinderLeader(Participant participant)
-    {
-        return participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader);
-    }
+    private static bool IsPartyFinderLeader(Participant participant) => participant.MarkerIds.Contains((uint)EncounterMarker.PartyFinderLeader);
 
-    private static bool QueuedTogether(Participant participant)
-    {
-        return participant.MarkerIds.Contains((uint)EncounterMarker.QueuedTogether);
-    }
+    private static bool QueuedTogether(Participant participant) => participant.MarkerIds.Contains((uint)EncounterMarker.QueuedTogether);
 
     private static int IconsAfterName(Participant participant, bool marks_party)
     {

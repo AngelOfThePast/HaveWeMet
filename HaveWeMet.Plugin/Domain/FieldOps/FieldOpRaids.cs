@@ -33,25 +33,16 @@ public static class FieldOpRaids
 
     #region Methods
 
-    public static bool IsForkedTower(uint raid_id)
-    {
-        return raid_id is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
-    }
+    public static bool IsForkedTower(uint raid_id) => raid_id is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
 
     public static bool IsBaldesionArsenal(EncounterEvent encounter_event)
     {
         return encounter_event is { Type: EncounterEventType.FieldOpRaid, GameId: BaldesionArsenalId };
     }
 
-    public static bool IsBozjaRaid(uint raid_id)
-    {
-        return raid_id is CastrumLacusLitoreId or DalriadaId;
-    }
+    public static bool IsBozjaRaid(uint raid_id) => raid_id is CastrumLacusLitoreId or DalriadaId;
 
-    public static bool HasClearSignal(uint raid_id)
-    {
-        return FinalBossNameId(raid_id) != null;
-    }
+    public static bool HasClearSignal(uint raid_id) => FinalBossNameId(raid_id) != null;
 
     public static uint? FinalBossNameId(uint raid_id)
     {

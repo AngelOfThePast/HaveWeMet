@@ -190,10 +190,7 @@ public class Plugin : IDalamudPlugin
         PluginInterface.LanguageChanged -= this.LanguageChanged;
     }
 
-    private static void DisposePart(Action dispose, string part_name)
-    {
-        SafeAction.Run(dispose, $"Failed to dispose {part_name}.");
-    }
+    private static void DisposePart(Action dispose, string part_name) => SafeAction.Run(dispose, $"Failed to dispose {part_name}.");
 
     private void LanguageChanged(string lang_code)
     {

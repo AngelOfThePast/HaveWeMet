@@ -35,10 +35,7 @@ public static class HuntMarks
 
     #region Methods
 
-    public static HuntMarkInfo? Of(uint base_id)
-    {
-        return Load().TryGetValue(base_id, out var mark) ? mark : null;
-    }
+    public static HuntMarkInfo? Of(uint base_id) => Load().TryGetValue(base_id, out var mark) ? mark : null;
 
     public static string Name(uint mark_id)
     {
@@ -47,10 +44,7 @@ public static class HuntMarks
             : $"Hunt Mark {mark_id}";
     }
 
-    public static uint NameId(uint mark_id)
-    {
-        return Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(mark_id)?.BNpcName.RowId ?? 0;
-    }
+    public static uint NameId(uint mark_id) => Plugin.DataManager.GetExcelSheet<NotoriousMonster>().GetRowOrDefault(mark_id)?.BNpcName.RowId ?? 0;
 
     public static HuntRank? RankOf(uint mark_id)
     {

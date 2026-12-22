@@ -39,10 +39,7 @@ public class WindowManager
         this.IsEnabled = true;
     }
 
-    public void Disable()
-    {
-        this.IsEnabled = false;
-    }
+    public void Disable() => this.IsEnabled = false;
 
     public void AddWindows(params Window[] new_windows)
     {

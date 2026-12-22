@@ -99,10 +99,7 @@ public class DeepDungeonSaveRepository : BaseRepository
         }
     }
 
-    private static long Now()
-    {
-        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-    }
+    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     #endregion
 

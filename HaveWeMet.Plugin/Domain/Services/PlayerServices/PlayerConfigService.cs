@@ -89,10 +89,7 @@ public class PlayerConfigService
 
     }
 
-    public static void DeletePlayerConfig(int player_id)
-    {
-        RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByPlayerId(player_id);
-    }
+    public static void DeletePlayerConfig(int player_id) => RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByPlayerId(player_id);
 
     public static void UpdateConfig(int player_id, PlayerConfig config)
     {
@@ -125,10 +122,7 @@ public class PlayerConfigService
         ServiceContext.PlayerDataService.UpdatePlayer(changedPlayer);
     }
 
-    public static void DeletePlayerConfigByGroupId(int group_id)
-    {
-        RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByGroupId(group_id);
-    }
+    public static void DeletePlayerConfigByGroupId(int group_id) => RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByGroupId(group_id);
 
     public static void ResetPlayerConfig(int player_id)
     {
@@ -319,10 +313,7 @@ public class PlayerConfigService
         return new() { PlayerConfigType = PlayerConfigType.Default, PropertyValue = property_selector(default_player_config).Value };
     }
 
-    private static PlayerConfig GetDefaultConfig()
-    {
-        return ServiceContext.ConfigService.GetConfig().PlayerConfig;
-    }
+    private static PlayerConfig GetDefaultConfig() => ServiceContext.ConfigService.GetConfig().PlayerConfig;
 
     #endregion
 }

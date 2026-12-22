@@ -23,25 +23,13 @@ public class PlayerEncounterService
         RepositoryContext.EncounterEventRepository.UpdatePlayerId(original_player_id, new_player_id);
     }
 
-    public static List<PlayerEncounter>? GetPlayerEncountersByPlayer(int player_id)
-    {
-        return RepositoryContext.PlayerEncounterRepository.GetAllByPlayerId(player_id);
-    }
+    public static List<PlayerEncounter>? GetPlayerEncountersByPlayer(int player_id) => RepositoryContext.PlayerEncounterRepository.GetAllByPlayerId(player_id);
 
-    public static Dictionary<int, int> GetHuntPlayerCounts()
-    {
-        return RepositoryContext.PlayerEncounterRepository.GetHuntPlayerCounts();
-    }
+    public static Dictionary<int, int> GetHuntPlayerCounts() => RepositoryContext.PlayerEncounterRepository.GetHuntPlayerCounts();
 
-    public static Dictionary<int, int> GetFatePlayerCounts()
-    {
-        return RepositoryContext.PlayerEncounterRepository.GetFatePlayerCounts();
-    }
+    public static Dictionary<int, int> GetFatePlayerCounts() => RepositoryContext.PlayerEncounterRepository.GetFatePlayerCounts();
 
-    public static IEnumerable<PlayerTerritoryDTO> GetPlayerTerritories()
-    {
-        return RepositoryContext.PlayerEncounterRepository.GetPlayerTerritories();
-    }
+    public static IEnumerable<PlayerTerritoryDTO> GetPlayerTerritories() => RepositoryContext.PlayerEncounterRepository.GetPlayerTerritories();
 
     public static bool DeletePlayerEncounter(int player_encounter_id)
     {
@@ -58,20 +46,14 @@ public class PlayerEncounterService
         return was_deleted;
     }
 
-    public static Encounter? GetEncounter(int encounter_id)
-    {
-        return RepositoryContext.EncounterRepository.GetEncounter(encounter_id);
-    }
+    public static Encounter? GetEncounter(int encounter_id) => RepositoryContext.EncounterRepository.GetEncounter(encounter_id);
 
     public static List<PlayerEncounter> GetPlayerEncountersByEncounter(int encounter_id)
     {
         return RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounter_id) ?? [];
     }
 
-    public static List<EncounterListItemDTO> GetEncounterListItems()
-    {
-        return RepositoryContext.EncounterRepository.GetEncounterListItems();
-    }
+    public static List<EncounterListItemDTO> GetEncounterListItems() => RepositoryContext.EncounterRepository.GetEncounterListItems();
 
     public static bool SetEncounterCleared(int encounter_id, bool is_cleared)
     {
@@ -196,10 +178,7 @@ public class PlayerEncounterService
         }
     }
 
-    public static void MarkLeftEarly(PlayerEncounter player_encounter)
-    {
-        AddMarker(player_encounter, EncounterMarker.LeftEarly);
-    }
+    public static void MarkLeftEarly(PlayerEncounter player_encounter) => AddMarker(player_encounter, EncounterMarker.LeftEarly);
 
     public static void MarkSoup(int encounter_id, int player_id)
     {
@@ -334,10 +313,7 @@ public class PlayerEncounterService
                                                                                           .Append((uint)marker));
     }
 
-    private static bool HasMarker(PlayerEncounter player_encounter, EncounterMarker marker)
-    {
-        return player_encounter.MarkerIds.Contains((uint)marker);
-    }
+    private static bool HasMarker(PlayerEncounter player_encounter, EncounterMarker marker) => player_encounter.MarkerIds.Contains((uint)marker);
 
     private static void RemoveMarker(PlayerEncounter player_encounter, EncounterMarker marker)
     {
@@ -373,10 +349,7 @@ public class PlayerEncounterService
         }
     }
 
-    private static bool HasLeft(PlayerEncounter player_encounter)
-    {
-        return player_encounter.Ended != 0;
-    }
+    private static bool HasLeft(PlayerEncounter player_encounter) => player_encounter.Ended != 0;
 
     public static void AddDeath(Player dead_player)
     {
@@ -387,10 +360,7 @@ public class PlayerEncounterService
         }
     }
 
-    public static void SetInParty(Player party_player)
-    {
-        RepositoryContext.PlayerEncounterRepository.SetInParty(party_player.OpenPlayerEncounterId);
-    }
+    public static void SetInParty(Player party_player) => RepositoryContext.PlayerEncounterRepository.SetInParty(party_player.OpenPlayerEncounterId);
 
     public static void AddJobPair(Player player, JobPair pair)
     {

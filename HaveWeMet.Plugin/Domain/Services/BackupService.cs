@@ -27,10 +27,7 @@ public class BackupService
                       .ToList();
     }
 
-    public static List<Backup> GetUnprotectedBackups()
-    {
-        return RepositoryContext.BackupRepository.GetAllUnprotectedBackups() ?? new List<Backup>();
-    }
+    public static List<Backup> GetUnprotectedBackups() => RepositoryContext.BackupRepository.GetAllUnprotectedBackups() ?? new List<Backup>();
 
     public void Startup()
     {

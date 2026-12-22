@@ -132,15 +132,9 @@ public static class PvpResultsParser
             splits_damage ? Number(values, start + DamageToOtherOffset) : null);
     }
 
-    private static int Number(IReadOnlyList<AddonValue> values, int index)
-    {
-        return (int)values[index].Number;
-    }
+    private static int Number(IReadOnlyList<AddonValue> values, int index) => (int)values[index].Number;
 
-    private static int FrontlineScore(string score_text)
-    {
-        return int.TryParse(score_text.Split(ScoreSeparator)[0], out var score) ? score : 0;
-    }
+    private static int FrontlineScore(string score_text) => int.TryParse(score_text.Split(ScoreSeparator)[0], out var score) ? score : 0;
 
     private static int Progress(string progress_text)
     {

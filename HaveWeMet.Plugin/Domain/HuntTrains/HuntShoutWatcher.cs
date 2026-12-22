@@ -63,10 +63,7 @@ public static class HuntShoutWatcher
         }
     }
 
-    public static bool SsSpawnedSince(long since)
-    {
-        return Interlocked.Read(ref LastSsSpawnAt) >= since;
-    }
+    public static bool SsSpawnedSince(long since) => Interlocked.Read(ref LastSsSpawnAt) >= since;
 
     private static void OnLogMessage(ILogMessage message)
     {

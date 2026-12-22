@@ -135,10 +135,7 @@ public class GroupService : CacheServiceBase<Group>
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     }
 
-    public PlayerFilterChoices GetGroupFilters()
-    {
-        return this.GroupChoices;
-    }
+    public PlayerFilterChoices GetGroupFilters() => this.GroupChoices;
 
     public void CreateGroup(string group_name, int social_list_id = 0)
     {

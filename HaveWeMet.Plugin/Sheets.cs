@@ -60,10 +60,7 @@ public static class Sheets
 
     #region Methods
 
-    public static bool IsValidWorld(uint world_id)
-    {
-        return WorldLookup.ContainsKey(world_id);
-    }
+    public static bool IsValidWorld(uint world_id) => WorldLookup.ContainsKey(world_id);
 
     public static bool IsTestDc(uint world_id)
     {
@@ -100,10 +97,7 @@ public static class Sheets
         return "Etheirys";
     }
 
-    public static string GetWorldNameById(uint world_id)
-    {
-        return WorldLookup.TryGetValue(world_id, out var world) ? world.Name : "Etheirys";
-    }
+    public static string GetWorldNameById(uint world_id) => WorldLookup.TryGetValue(world_id, out var world) ? world.Name : "Etheirys";
 
     private static Dictionary<uint, GameWorld> LoadWorlds()
     {

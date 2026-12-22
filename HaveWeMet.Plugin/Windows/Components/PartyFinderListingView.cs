@@ -95,10 +95,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         return new(0f, Box.Scaled(BoxWidth), 1f, left => this.Draw(left, Box), PushesRowsBelow: true);
     }
 
-    public void DrawPage()
-    {
-        this.Draw(ImGui.GetCursorPosX(), Page);
-    }
+    public void DrawPage() => this.Draw(ImGui.GetCursorPosX(), Page);
 
     private void Draw(float left, Layout layout)
     {

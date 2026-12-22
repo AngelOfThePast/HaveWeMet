@@ -26,10 +26,7 @@ public static class GlassThemes
         return is_light ? family + LightSuffix : family;
     }
 
-    public static int IndexOf(string family)
-    {
-        return Math.Max(0, Array.IndexOf(Families, family));
-    }
+    public static int IndexOf(string family) => Math.Max(0, Array.IndexOf(Families, family));
 
     private static string ToLabel(string family)
     {

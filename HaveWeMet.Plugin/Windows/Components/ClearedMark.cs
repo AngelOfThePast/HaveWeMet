@@ -19,10 +19,7 @@ public static class ClearedMark
         return TagIcon.Has(Look(territory_id).DutyIcon.Type) ? ImGui.GetStyle().ItemSpacing.X + ListIconStrip.Width(1, DefaultTagLabel.RowHeight * IconShare) : 0f;
     }
 
-    public static Vector4 Color(uint territory_id)
-    {
-        return ColorOf(Look(territory_id).DutyColorId);
-    }
+    public static Vector4 Color(uint territory_id) => ColorOf(Look(territory_id).DutyColorId);
 
     public static Vector4 ColorOf(uint color_id)
     {

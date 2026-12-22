@@ -127,15 +127,9 @@ public class PlayerTagService
         }
     }
 
-    public static void DeletePlayerTagsByTagId(int tag_id)
-    {
-        RepositoryContext.PlayerTagRepository.DeletePlayerTag(tag_id);
-    }
+    public static void DeletePlayerTagsByTagId(int tag_id) => RepositoryContext.PlayerTagRepository.DeletePlayerTag(tag_id);
 
-    public static void DeletePlayerTagsByPlayerId(int player_id)
-    {
-        RepositoryContext.PlayerTagRepository.DeletePlayerTagByPlayerId(player_id);
-    }
+    public static void DeletePlayerTagsByPlayerId(int player_id) => RepositoryContext.PlayerTagRepository.DeletePlayerTagByPlayerId(player_id);
 
     #endregion
 }

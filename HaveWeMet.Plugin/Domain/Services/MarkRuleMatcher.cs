@@ -8,15 +8,9 @@ public static class MarkRuleMatcher
 {
     #region Methods
 
-    public static PlayerMark[] MarksHere(Player marked_player)
-    {
-        return MarksIn(CurrentPlace(), marked_player);
-    }
+    public static PlayerMark[] MarksHere(Player marked_player) => MarksIn(CurrentPlace(), marked_player);
 
-    public static PlayerMark[] MarksAnywhere(Player marked_player)
-    {
-        return MarksIn(MarkPlaces.All, marked_player);
-    }
+    public static PlayerMark[] MarksAnywhere(Player marked_player) => MarksIn(MarkPlaces.All, marked_player);
 
     private static PlayerMark[] MarksIn(MarkPlaces place, Player marked_player)
     {

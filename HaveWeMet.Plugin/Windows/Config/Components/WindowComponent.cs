@@ -329,10 +329,7 @@ public class WindowComponent : ConfigComponentBase
         }
     }
 
-    private int SavedMinimum(DutyCategory category)
-    {
-        return this.Config.ContentSeenMinimums.GetValueOrDefault(category, HaveWeMet.SeenMinimum.UsesDefault);
-    }
+    private int SavedMinimum(DutyCategory category) => this.Config.ContentSeenMinimums.GetValueOrDefault(category, HaveWeMet.SeenMinimum.UsesDefault);
 
     private void SaveMinimum(DutyCategory category, int minimum)
     {

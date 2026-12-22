@@ -61,10 +61,7 @@ public sealed class ZoneVisitMap
 
     #region Methods
 
-    public static bool CanDraw(uint territory_id)
-    {
-        return MapOf(territory_id) != null;
-    }
+    public static bool CanDraw(uint territory_id) => MapOf(territory_id) != null;
 
     public void Reset()
     {
@@ -232,10 +229,7 @@ public sealed class ZoneVisitMap
         }
     }
 
-    public static bool HasMapChoice(uint territory_id)
-    {
-        return MapsOf(territory_id).Count > 1;
-    }
+    public static bool HasMapChoice(uint territory_id) => MapsOf(territory_id).Count > 1;
 
     public void DrawMapPicker(uint territory_id, IReadOnlyList<MapDot> dots)
     {
@@ -471,10 +465,7 @@ public sealed class ZoneVisitMap
                          .Select(s => pin_share + new Vector2(NoteReachShare * s / NoteSamples * (NoteGoesLeft(pin_share) ? -1f : 1f), 0f));
     }
 
-    private static bool NoteGoesLeft(Vector2 pin_share)
-    {
-        return pin_share.X > NoteFlipShare;
-    }
+    private static bool NoteGoesLeft(Vector2 pin_share) => pin_share.X > NoteFlipShare;
 
     private static (Vector2 Min, Vector2 Max) DrawNote(ImDrawListPtr draw_list, PinNote note, Vector2 pin, bool goes_left)
     {
@@ -541,10 +532,7 @@ public sealed class ZoneVisitMap
         return new Vector2(((x + map.OffsetX) * scale) + HalfTexturePixels, ((z + map.OffsetY) * scale) + HalfTexturePixels);
     }
 
-    private static Map? MapOf(uint territory_id)
-    {
-        return Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.Map.ValueNullable;
-    }
+    private static Map? MapOf(uint territory_id) => Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.Map.ValueNullable;
 
     #endregion
 }

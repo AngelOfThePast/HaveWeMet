@@ -27,10 +27,7 @@ public static class EmoteMessageWatcher
         Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
     }
 
-    public static void Dispose()
-    {
-        Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
-    }
+    public static void Dispose() => Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
 
     public static bool WasShown(string player_name, uint world_id)
     {

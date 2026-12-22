@@ -30,25 +30,13 @@ public static class FieldOpEvents
                        .ToList(), v.Max(e => e.Started)));
     }
 
-    public static List<EncounterEvent> ForEncounter(int encounter_id)
-    {
-        return RepositoryContext.EncounterEventRepository.GetEvents(encounter_id);
-    }
+    public static List<EncounterEvent> ForEncounter(int encounter_id) => RepositoryContext.EncounterEventRepository.GetEvents(encounter_id);
 
-    public static List<EncounterEventPlayer> Players(int event_id)
-    {
-        return RepositoryContext.EncounterEventRepository.GetPlayers(event_id);
-    }
+    public static List<EncounterEventPlayer> Players(int event_id) => RepositoryContext.EncounterEventRepository.GetPlayers(event_id);
 
-    public static void Delete(int event_id)
-    {
-        RepositoryContext.EncounterEventRepository.DeleteEvent(event_id);
-    }
+    public static void Delete(int event_id) => RepositoryContext.EncounterEventRepository.DeleteEvent(event_id);
 
-    public static void SetCleared(int event_id, bool is_cleared)
-    {
-        RepositoryContext.EncounterEventRepository.SetCleared(event_id, is_cleared);
-    }
+    public static void SetCleared(int event_id, bool is_cleared) => RepositoryContext.EncounterEventRepository.SetCleared(event_id, is_cleared);
 
     public static string Name(EncounterEvent encounter_event)
     {

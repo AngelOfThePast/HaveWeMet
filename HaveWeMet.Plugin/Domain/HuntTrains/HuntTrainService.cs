@@ -186,10 +186,7 @@ public class HuntTrainService
         return inProgress;
     }
 
-    private HuntTrainRun? RunFor(HuntMarkInfo info)
-    {
-        return info.IsSRankFamily ? this.SRankRun : this.Run;
-    }
+    private HuntTrainRun? RunFor(HuntMarkInfo info) => info.IsSRankFamily ? this.SRankRun : this.Run;
 
     private void FinishMark(ulong object_id, long now, bool has_died)
     {
@@ -337,10 +334,7 @@ public class HuntTrainService
         }
     }
 
-    private static long Now()
-    {
-        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-    }
+    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     #endregion
 

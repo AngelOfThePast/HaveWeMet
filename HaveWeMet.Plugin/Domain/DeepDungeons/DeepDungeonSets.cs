@@ -49,15 +49,9 @@ public static partial class DeepDungeonSets
 
     #region Methods
 
-    public static DeepDungeonSet? Of(uint territory_id)
-    {
-        return ByTerritory.Value.TryGetValue(territory_id, out var set) ? set : null;
-    }
+    public static DeepDungeonSet? Of(uint territory_id) => ByTerritory.Value.TryGetValue(territory_id, out var set) ? set : null;
 
-    public static bool IsSet(uint territory_id)
-    {
-        return ByTerritory.Value.ContainsKey(territory_id);
-    }
+    public static bool IsSet(uint territory_id) => ByTerritory.Value.ContainsKey(territory_id);
 
     public static bool IsFinalSet(uint territory_id)
     {
@@ -85,10 +79,7 @@ public static partial class DeepDungeonSets
         return Names.Value.TryGetValue(deep_dungeon_id, out var deepDungeonName) ? deepDungeonName : $"Deep Dungeon {deep_dungeon_id}";
     }
 
-    public static string ShortName(uint deep_dungeon_id)
-    {
-        return ShortNames.TryGetValue(deep_dungeon_id, out var shortName) ? shortName : Name(deep_dungeon_id);
-    }
+    public static string ShortName(uint deep_dungeon_id) => ShortNames.TryGetValue(deep_dungeon_id, out var shortName) ? shortName : Name(deep_dungeon_id);
 
     [GeneratedRegex(@"\((?<word>\w+) (?<first>\d+)-(?<last>\d+)\)")]
     private static partial Regex FloorPattern();

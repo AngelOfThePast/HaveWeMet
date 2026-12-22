@@ -32,10 +32,7 @@ public class Tag
 
     #region Methods
 
-    public Tag Clone()
-    {
-        return (Tag)this.MemberwiseClone();
-    }
+    public Tag Clone() => (Tag)this.MemberwiseClone();
 
     #endregion
 }

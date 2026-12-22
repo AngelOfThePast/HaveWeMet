@@ -14,15 +14,9 @@ public readonly struct SettingsSection : IDisposable
         return new SettingsSection();
     }
 
-    public static void Heading(string title)
-    {
-        Gw.Heading(title);
-    }
+    public static void Heading(string title) => Gw.Heading(title);
 
-    public void Dispose()
-    {
-        Gw.EndSection();
-    }
+    public void Dispose() => Gw.EndSection();
 
     #endregion
 }

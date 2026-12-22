@@ -297,10 +297,7 @@ public class SocialListService
                     .ToHashSet();
     }
 
-    public static List<SocialList> GetSocialLists(ulong content_id)
-    {
-        return RepositoryContext.SocialListRepository.GetSocialLists(content_id);
-    }
+    public static List<SocialList> GetSocialLists(ulong content_id) => RepositoryContext.SocialListRepository.GetSocialLists(content_id);
 
     public static int AddOrUpdateSocialList(SocialList social_list)
     {

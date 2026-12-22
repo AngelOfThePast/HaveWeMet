@@ -19,15 +19,9 @@ public static class Utils
 
     #region Methods
 
-    public static string GetLoc(string key)
-    {
-        return Language.ResourceManager.GetString(key, CurrentCulture) ?? key;
-    }
+    public static string GetLoc(string key) => Language.ResourceManager.GetString(key, CurrentCulture) ?? key;
 
-    public static string Sanitize(ReadOnlySeString se_string)
-    {
-        return Plugin.PluginInterface.Sanitizer.Sanitize(se_string.ExtractText());
-    }
+    public static string Sanitize(ReadOnlySeString se_string) => Plugin.PluginInterface.Sanitizer.Sanitize(se_string.ExtractText());
 
     public static Vector4 UiColorToVector4(uint col)
     {

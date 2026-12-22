@@ -37,10 +37,7 @@ public class EncounterEventsComponent
 
     #region Methods
 
-    private string Heading(int count)
-    {
-        return this.IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
-    }
+    private string Heading(int count) => this.IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
 
     public void Load(int encounter_id, bool is_run)
     {
@@ -130,10 +127,7 @@ public class EncounterEventsComponent
         }
     }
 
-    private void DeleteFloorSet(EncounterEvent floor_set)
-    {
-        this.OnEventDeleted(DeepDungeonRun.DeleteFloorSet(floor_set.EncounterId, floor_set.Id));
-    }
+    private void DeleteFloorSet(EncounterEvent floor_set) => this.OnEventDeleted(DeepDungeonRun.DeleteFloorSet(floor_set.EncounterId, floor_set.Id));
 
     private void DeleteEvent(EncounterEvent encounter_event)
     {

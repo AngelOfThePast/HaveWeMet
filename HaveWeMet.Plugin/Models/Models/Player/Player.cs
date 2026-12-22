@@ -94,10 +94,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     #region Methods
 
-    public override int GetHashCode()
-    {
-        return this.Key.GetHashCode();
-    }
+    public override int GetHashCode() => this.Key.GetHashCode();
 
     public int CompareTo(Player? other_player)
     {
@@ -129,15 +126,9 @@ public class Player : IComparable<Player>, IEquatable<Player>
         return this.GetHashCode() == otherPlayer.GetHashCode();
     }
 
-    public string WorldName()
-    {
-        return Sheets.GetWorldNameById(this.WorldId);
-    }
+    public string WorldName() => Sheets.GetWorldNameById(this.WorldId);
 
-    public string DataCenterName()
-    {
-        return Sheets.GetDataCenterNameByWorldId(this.WorldId);
-    }
+    public string DataCenterName() => Sheets.GetDataCenterNameByWorldId(this.WorldId);
 
     public string FullyQualifiedName()
     {

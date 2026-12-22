@@ -86,10 +86,7 @@ public static class DutyCategories
                     .ThenBy(category_of);
     }
 
-    public static string Name(DutyCategory category)
-    {
-        return Names[category];
-    }
+    public static string Name(DutyCategory category) => Names[category];
 
     public static DutyCategory OfEncounter(Encounter encounter)
     {
@@ -169,35 +166,20 @@ public static class DutyCategories
         return Of(territory_id) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.Diadem or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);
     }
 
-    public static bool IsFieldOpVisit(uint territory_id)
-    {
-        return Of(territory_id) == DutyCategory.FieldOperation;
-    }
+    public static bool IsFieldOpVisit(uint territory_id) => Of(territory_id) == DutyCategory.FieldOperation;
 
-    public static bool IsFieldOp(uint territory_id)
-    {
-        return Of(territory_id) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
-    }
+    public static bool IsFieldOp(uint territory_id) => Of(territory_id) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
 
-    public static bool HasSpecificDuties(DutyCategory category)
-    {
-        return category is not (DutyCategory.Diadem or DutyCategory.OceanFishing or DutyCategory.Other);
-    }
+    public static bool HasSpecificDuties(DutyCategory category) => category is not (DutyCategory.Diadem or DutyCategory.OceanFishing or DutyCategory.Other);
 
     public static (ushort SortKey, uint RowId) FinderOrder(uint territory_id)
     {
         return DefaultTagCatalog.ContentFinderCondition(territory_id) is { } condition ? (condition.SortKey, condition.RowId) : (ushort.MaxValue, uint.MaxValue);
     }
 
-    public static bool HasDeaths(DutyCategory category)
-    {
-        return category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
-    }
+    public static bool HasDeaths(DutyCategory category) => category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
 
-    public static bool IsKeyboundBrawler(uint territory_id)
-    {
-        return territory_id == KeyboundBrawlerId;
-    }
+    public static bool IsKeyboundBrawler(uint territory_id) => territory_id == KeyboundBrawlerId;
 
     public static bool HasClears(uint territory_id)
     {
@@ -277,10 +259,7 @@ public static class DutyCategories
         };
     }
 
-    private static bool HasTag(string duty_name, string tag)
-    {
-        return duty_name.Contains(tag, StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool HasTag(string duty_name, string tag) => duty_name.Contains(tag, StringComparison.OrdinalIgnoreCase);
 
     #endregion
 }

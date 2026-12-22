@@ -68,10 +68,7 @@ public class SessionListComponent : ComponentBase
 
     #region Methods
 
-    public void Invalidate()
-    {
-        this.LoadedAt = 0;
-    }
+    public void Invalidate() => this.LoadedAt = 0;
 
     public override void Draw()
     {

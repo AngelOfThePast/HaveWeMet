@@ -37,15 +37,9 @@ public static class NameplateHandler
         ServiceContext.PlayerDataService.PlayerUpdated -= UpdateMarks;
     }
 
-    public static void RefreshNameplates()
-    {
-        FindMarks(Names.Keys.ToList());
-    }
+    public static void RefreshNameplates() => FindMarks(Names.Keys.ToList());
 
-    public static void RedrawNameplates()
-    {
-        Plugin.NamePlateGuiHandler.RequestRedraw();
-    }
+    public static void RedrawNameplates() => Plugin.NamePlateGuiHandler.RequestRedraw();
 
     private static void ForgetNames(Territory exited_territory)
     {

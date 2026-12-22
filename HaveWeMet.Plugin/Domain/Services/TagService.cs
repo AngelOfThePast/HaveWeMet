@@ -133,10 +133,7 @@ public class TagService : CacheServiceBase<Tag>
         });
     }
 
-    public PlayerFilterChoices GetTagFilters()
-    {
-        return this.TagChoices;
-    }
+    public PlayerFilterChoices GetTagFilters() => this.TagChoices;
 
     public void UpdateTag(Tag changed_tag)
     {
@@ -151,10 +148,7 @@ public class TagService : CacheServiceBase<Tag>
         PlayerTagService.ClearRedundantVisibility(changed_tag);
     }
 
-    public List<Tag> GetAllTags()
-    {
-        return this.Cache.Values.ToList();
-    }
+    public List<Tag> GetAllTags() => this.Cache.Values.ToList();
 
     public Tag? GetTagByName(string tag_name)
     {

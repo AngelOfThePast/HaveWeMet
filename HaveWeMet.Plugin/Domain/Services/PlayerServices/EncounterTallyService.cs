@@ -62,10 +62,7 @@ public static class EncounterTallyService
         AddJobTo(tallies.FieldOpJobs, job_id, count, last_seen);
     }
 
-    public static void RecordEventJob(Player seen_player, uint job_id, long seen_at)
-    {
-        AddJobTo(seen_player.EncounterTallies.Jobs, job_id, 1, seen_at);
-    }
+    public static void RecordEventJob(Player seen_player, uint job_id, long seen_at) => AddJobTo(seen_player.EncounterTallies.Jobs, job_id, 1, seen_at);
 
     private static void AddJobLists(EncounterTallies tallies, IEnumerable<(List<uint> JobIds, long Started)> job_lists)
     {

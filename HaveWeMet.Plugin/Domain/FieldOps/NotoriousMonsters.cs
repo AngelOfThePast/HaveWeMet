@@ -38,10 +38,7 @@ public static class NotoriousMonsters
         return NameIdsByFate.TryGetValue(fate_id, out var nameIds) ? string.Join(NameSeparator, nameIds.Select(MonsterName)) : FateName(fate_id);
     }
 
-    public static string? FateName(uint fate_id)
-    {
-        return Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fate_id)?.Name.ExtractText().Trim();
-    }
+    public static string? FateName(uint fate_id) => Plugin.DataManager.GetExcelSheet<Fate>().GetRowOrDefault(fate_id)?.Name.ExtractText().Trim();
 
     public static string FateDescription(uint fate_id)
     {

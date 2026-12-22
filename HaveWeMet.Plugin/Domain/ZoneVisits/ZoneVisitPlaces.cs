@@ -58,15 +58,9 @@ public static unsafe class ZoneVisitPlaces
             : null;
     }
 
-    public static bool IsHousing(uint territory_id)
-    {
-        return IsHousingUse(IntendedUse(territory_id));
-    }
+    public static bool IsHousing(uint territory_id) => IsHousingUse(IntendedUse(territory_id));
 
-    public static bool IsCity(uint territory_id)
-    {
-        return IntendedUse(territory_id) is TownUse or FirmamentUse;
-    }
+    public static bool IsCity(uint territory_id) => IntendedUse(territory_id) is TownUse or FirmamentUse;
 
     private static uint? OutdoorTerritory(uint territory_id, uint intended_use, uint world_id, VisitPlace? last_place)
     {
@@ -116,20 +110,11 @@ public static unsafe class ZoneVisitPlaces
         return outdoor;
     }
 
-    private static uint IntendedUse(uint territory_id)
-    {
-        return TerritoryTypeOf(territory_id)?.TerritoryIntendedUse.RowId ?? uint.MaxValue;
-    }
+    private static uint IntendedUse(uint territory_id) => TerritoryTypeOf(territory_id)?.TerritoryIntendedUse.RowId ?? uint.MaxValue;
 
-    private static TerritoryType? TerritoryTypeOf(uint territory_id)
-    {
-        return Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id);
-    }
+    private static TerritoryType? TerritoryTypeOf(uint territory_id) => Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id);
 
-    private static bool IsHousingUse(uint intended_use)
-    {
-        return intended_use is HousingWardUse or HousingInteriorUse;
-    }
+    private static bool IsHousingUse(uint intended_use) => intended_use is HousingWardUse or HousingInteriorUse;
 
     #endregion
 }

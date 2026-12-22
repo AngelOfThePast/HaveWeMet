@@ -57,10 +57,7 @@ public static class LoginSessions
 
     #region Methods
 
-    public static void Changed()
-    {
-        Version++;
-    }
+    public static void Changed() => Version++;
 
     public static bool Delete(IReadOnlyCollection<int> encounter_ids)
     {

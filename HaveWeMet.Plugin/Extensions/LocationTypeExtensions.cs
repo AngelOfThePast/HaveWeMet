@@ -5,10 +5,7 @@ public static class LocationTypeExtensions
 {
     #region Methods
 
-    public static bool IsDuty(this LocationType type)
-    {
-        return type is LocationType.Content or LocationType.HighEndContent;
-    }
+    public static bool IsDuty(this LocationType type) => type is LocationType.Content or LocationType.HighEndContent;
 
     public static bool IsDutyTerritory(uint territory_id)
     {

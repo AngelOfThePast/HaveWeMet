@@ -107,10 +107,7 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public Dictionary<int, int> GetHuntPlayerCounts()
-    {
-        return this.GetOverworldEventPlayerCounts("hunt_train");
-    }
+    public Dictionary<int, int> GetHuntPlayerCounts() => this.GetOverworldEventPlayerCounts("hunt_train");
 
     public List<PlayerDutyCountDTO> GetDutyCounts(int player_id)
     {
@@ -182,10 +179,7 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public Dictionary<int, int> GetFatePlayerCounts()
-    {
-        return this.GetOverworldEventPlayerCounts("fate_farm");
-    }
+    public Dictionary<int, int> GetFatePlayerCounts() => this.GetOverworldEventPlayerCounts("fate_farm");
 
     private Dictionary<int, int> GetOverworldEventPlayerCounts(string event_column)
     {

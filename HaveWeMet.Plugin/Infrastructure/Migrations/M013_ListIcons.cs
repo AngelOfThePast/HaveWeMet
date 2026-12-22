@@ -13,10 +13,7 @@ public class M013_ListIcons : FluentMigrator.Migration
         this.Execute.Sql("UPDATE player_config SET player_list_icons = ''");
     }
 
-    public override void Down()
-    {
-        this.Execute.Sql("ALTER TABLE player_config RENAME COLUMN player_list_icons TO player_list_icon");
-    }
+    public override void Down() => this.Execute.Sql("ALTER TABLE player_config RENAME COLUMN player_list_icons TO player_list_icon");
 
     #endregion
 }

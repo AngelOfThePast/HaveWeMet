@@ -18,10 +18,7 @@ public static class PanelText
 
     #region Methods
 
-    public static void SectionBreak()
-    {
-        ImGuiHelpers.ScaledDummy(SectionSpacing);
-    }
+    public static void SectionBreak() => ImGuiHelpers.ScaledDummy(SectionSpacing);
 
     public static void Heading(string heading)
     {
@@ -61,10 +58,7 @@ public static class PanelText
         return HeadingHeight() * LargeRowShare;
     }
 
-    public static void LargeRowSpace()
-    {
-        ImGui.Dummy(new Vector2(0f, LargeRowHeight()));
-    }
+    public static void LargeRowSpace() => ImGui.Dummy(new Vector2(0f, LargeRowHeight()));
 
     public static void LabelValue(string label, string value, Vector4? color = null)
     {

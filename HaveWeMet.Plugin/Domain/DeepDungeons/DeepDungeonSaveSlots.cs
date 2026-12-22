@@ -55,10 +55,7 @@ public static partial class DeepDungeonSaveSlots
     [GeneratedRegex(@"(?<floor>\d+)$")]
     private static partial Regex FloorPattern();
 
-    public static uint? DeepDungeonAt(uint territory_id)
-    {
-        return DeepDungeonByEntrance.TryGetValue(territory_id, out var deepDungeonId) ? deepDungeonId : null;
-    }
+    public static uint? DeepDungeonAt(uint territory_id) => DeepDungeonByEntrance.TryGetValue(territory_id, out var deepDungeonId) ? deepDungeonId : null;
 
     public static List<SaveSlot>? Parse(IReadOnlyList<AddonValue> values)
     {

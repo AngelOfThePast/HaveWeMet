@@ -118,10 +118,7 @@ public static class PlayerConfigComponent
         }
     }
 
-    private static bool CanInherit(PlayerConfigSet player_config_set)
-    {
-        return player_config_set.PlayerConfigType != PlayerConfigType.Default;
-    }
+    private static bool CanInherit(PlayerConfigSet player_config_set) => player_config_set.PlayerConfigType != PlayerConfigType.Default;
 
     private static bool IsUsingDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {

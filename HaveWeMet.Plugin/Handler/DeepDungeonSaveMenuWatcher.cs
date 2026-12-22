@@ -33,10 +33,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostReceiveEvent, ConfirmDialogName, OnConfirmClicked);
     }
 
-    public void Dispose()
-    {
-        Plugin.AddonLifecycle.UnregisterListener(OnSaveMenuShown, OnSaveMenuClicked, OnConfirmClicked);
-    }
+    public void Dispose() => Plugin.AddonLifecycle.UnregisterListener(OnSaveMenuShown, OnSaveMenuClicked, OnConfirmClicked);
 
     private static void OnSaveMenuShown(AddonEvent event_type, AddonArgs args)
     {

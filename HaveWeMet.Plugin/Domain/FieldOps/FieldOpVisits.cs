@@ -25,10 +25,7 @@ public static class FieldOpVisits
         return FindMergeable(PlayerEncounterService.GetEncounterListItems()).TryGetValue(encounter_id, out var earlierId) ? earlierId : null;
     }
 
-    public static void RequestMerge(int later_id, int earlier_id)
-    {
-        Requested = new VisitMerge(later_id, earlier_id);
-    }
+    public static void RequestMerge(int later_id, int earlier_id) => Requested = new VisitMerge(later_id, earlier_id);
 
     public static void MergeRequested()
     {

@@ -40,10 +40,7 @@ public class TagIconPicker
 
     #region Methods
 
-    public void Open()
-    {
-        this.OpenRequested = true;
-    }
+    public void Open() => this.OpenRequested = true;
 
     public static bool DrawButton(string control_id, TagIconChoice icon, uint? symbol_color = null)
     {

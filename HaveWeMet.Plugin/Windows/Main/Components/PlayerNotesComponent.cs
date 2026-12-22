@@ -212,10 +212,7 @@ public class PlayerNotesComponent : ComponentBase
         }
     }
 
-    private static float PillWidth(GroupPillView pill)
-    {
-        return Pill.Width(pill.ShownGroup.Name, PillActionFor(pill).HasValue);
-    }
+    private static float PillWidth(GroupPillView pill) => Pill.Width(pill.ShownGroup.Name, PillActionFor(pill).HasValue);
 
     private static PillAction? PillActionFor(GroupPillView pill)
     {

@@ -7,10 +7,7 @@ public class M018_YourCharacter : FluentMigrator.Migration
 {
     #region Methods
 
-    public override void Up()
-    {
-        this.Alter.Table("encounters").AddColumn("your_content_id").AsInt64().Nullable();
-    }
+    public override void Up() => this.Alter.Table("encounters").AddColumn("your_content_id").AsInt64().Nullable();
 
     public override void Down()
     {

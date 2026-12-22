@@ -32,10 +32,7 @@ public class TreasureDungeonRepository : BaseRepository
         });
     }
 
-    public void MarkBeaten(int summon_id)
-    {
-        this.Connection.Execute("UPDATE treasure_summons SET beaten = 1 WHERE id = @id", new { id = summon_id });
-    }
+    public void MarkBeaten(int summon_id) => this.Connection.Execute("UPDATE treasure_summons SET beaten = 1 WHERE id = @id", new { id = summon_id });
 
     public void MarkLatestBeaten(int encounter_id)
     {

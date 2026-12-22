@@ -256,10 +256,7 @@ public static class Interactions
         }
     }
 
-    private static long OpenSince(Encounter visit)
-    {
-        return Math.Max(visit.Created, ClosedAt);
-    }
+    private static long OpenSince(Encounter visit) => Math.Max(visit.Created, ClosedAt);
 
     private static void AddLink(EmoteBetweenOthers emote, Encounter visit)
     {
