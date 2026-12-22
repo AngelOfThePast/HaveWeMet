@@ -53,7 +53,7 @@
   <data name="BlackList" xml:space="preserve">
         <value>黑名单</value>
     </data>
-  <data name="BlackList_Abbreviation" xml:space="preserve">
+  <data name="BlackListAbbreviation" xml:space="preserve">
         <value>黑名单</value>
     </data>
   <data name="Byte" xml:space="preserve">
@@ -98,7 +98,7 @@
   <data name="CrossWorldLinkShell" xml:space="preserve">
         <value>跨服通讯贝</value>
     </data>
-  <data name="CrossWorldLinkShell_Abbreviation" xml:space="preserve">
+  <data name="CrossWorldLinkShellAbbreviation" xml:space="preserve">
         <value>跨服通讯贝</value>
     </data>
   <data name="Data" xml:space="preserve">
@@ -149,7 +149,7 @@
   <data name="Execute" xml:space="preserve">
         <value>执行</value>
     </data>
-  <data name="FL_BL_FC" xml:space="preserve">
+  <data name="FlBlFc" xml:space="preserve">
         <value>好友列表/黑名单/部队</value>
     </data>
   <data name="Female" xml:space="preserve">
@@ -164,13 +164,13 @@
   <data name="FreeCompany" xml:space="preserve">
         <value>部队</value>
     </data>
-  <data name="FreeCompany_Abbreviation" xml:space="preserve">
+  <data name="FreeCompanyAbbreviation" xml:space="preserve">
         <value>部队</value>
     </data>
   <data name="FriendList" xml:space="preserve">
         <value>好友列表</value>
     </data>
-  <data name="FriendList_Abbreviation" xml:space="preserve">
+  <data name="FriendListAbbreviation" xml:space="preserve">
         <value>好友列表</value>
     </data>
   <data name="FromNow" xml:space="preserve">
@@ -248,7 +248,7 @@
   <data name="LinkShell" xml:space="preserve">
         <value>通讯贝</value>
     </data>
-  <data name="LinkShell_Abbreviation" xml:space="preserve">
+  <data name="LinkShellAbbreviation" xml:space="preserve">
         <value>通讯贝</value>
     </data>
   <data name="Location" xml:space="preserve">

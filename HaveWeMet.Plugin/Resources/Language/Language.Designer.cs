@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace HaveWeMet.Resources.Language {
+namespace HaveWeMet {
     using System;
     
     
@@ -243,9 +243,9 @@ namespace HaveWeMet.Resources.Language {
         /// <summary>
         ///   Looks up a localized string similar to BL.
         /// </summary>
-        internal static string BlackList_Abbreviation {
+        internal static string BlackListAbbreviation {
             get {
-                return ResourceManager.GetString("BlackList_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("BlackListAbbreviation", resourceCulture);
             }
         }
         
@@ -531,9 +531,9 @@ namespace HaveWeMet.Resources.Language {
         /// <summary>
         ///   Looks up a localized string similar to CWLS.
         /// </summary>
-        internal static string CrossWorldLinkShell_Abbreviation {
+        internal static string CrossWorldLinkShellAbbreviation {
             get {
-                return ResourceManager.GetString("CrossWorldLinkShell_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("CrossWorldLinkShellAbbreviation", resourceCulture);
             }
         }
         
@@ -954,9 +954,9 @@ namespace HaveWeMet.Resources.Language {
         /// <summary>
         ///   Looks up a localized string similar to FL/BL/FC.
         /// </summary>
-        internal static string FL_BL_FC {
+        internal static string FlBlFc {
             get {
-                return ResourceManager.GetString("FL_BL_FC", resourceCulture);
+                return ResourceManager.GetString("FlBlFc", resourceCulture);
             }
         }
         
@@ -981,9 +981,9 @@ namespace HaveWeMet.Resources.Language {
         /// <summary>
         ///   Looks up a localized string similar to FC.
         /// </summary>
-        internal static string FreeCompany_Abbreviation {
+        internal static string FreeCompanyAbbreviation {
             get {
-                return ResourceManager.GetString("FreeCompany_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("FreeCompanyAbbreviation", resourceCulture);
             }
         }
         
@@ -999,9 +999,9 @@ namespace HaveWeMet.Resources.Language {
         /// <summary>
         ///   Looks up a localized string similar to FL.
         /// </summary>
-        internal static string FriendList_Abbreviation {
+        internal static string FriendListAbbreviation {
             get {
-                return ResourceManager.GetString("FriendList_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("FriendListAbbreviation", resourceCulture);
             }
         }
         
@@ -1296,9 +1296,9 @@ namespace HaveWeMet.Resources.Language {
         /// <summary>
         ///   Looks up a localized string similar to LS.
         /// </summary>
-        internal static string LinkShell_Abbreviation {
+        internal static string LinkShellAbbreviation {
             get {
-                return ResourceManager.GetString("LinkShell_Abbreviation", resourceCulture);
+                return ResourceManager.GetString("LinkShellAbbreviation", resourceCulture);
             }
         }
         

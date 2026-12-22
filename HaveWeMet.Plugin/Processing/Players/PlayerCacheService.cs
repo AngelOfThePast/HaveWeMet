@@ -946,7 +946,7 @@ public class PlayerCacheService
         PlayerGroupService.SetPrimaryGroupId(player, this.DbGroupRanks);
         var colorId = PlayerConfigService.GetNameColor(player);
         var color = Sheets.TextColorLookup.TryGetValue(colorId, out var uiColor) ? uiColor : new TextColor();
-        player.PlayerListNameColor = color.Foreground.ToVector4();
+        player.PlayerListNameColor = Sheets.ToColor(color.Foreground);
         player.ListIcons = ListIconResolver.Resolve(player);
     }
 

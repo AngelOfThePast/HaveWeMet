@@ -53,7 +53,7 @@
   <data name="BlackList" xml:space="preserve">
         <value>Blacklist</value>
     </data>
-  <data name="BlackList_Abbreviation" xml:space="preserve">
+  <data name="BlackListAbbreviation" xml:space="preserve">
         <value>BL</value>
     </data>
   <data name="Byte" xml:space="preserve">
@@ -98,7 +98,7 @@
   <data name="CrossWorldLinkShell" xml:space="preserve">
         <value>Cross-world Linkshell</value>
     </data>
-  <data name="CrossWorldLinkShell_Abbreviation" xml:space="preserve">
+  <data name="CrossWorldLinkShellAbbreviation" xml:space="preserve">
         <value>CWLS</value>
     </data>
   <data name="Data" xml:space="preserve">
@@ -149,7 +149,7 @@
   <data name="Execute" xml:space="preserve">
         <value>Execute</value>
     </data>
-  <data name="FL_BL_FC" xml:space="preserve">
+  <data name="FlBlFc" xml:space="preserve">
         <value>FL/BL/FC</value>
     </data>
   <data name="Female" xml:space="preserve">
@@ -164,13 +164,13 @@
   <data name="FreeCompany" xml:space="preserve">
         <value>ФК</value>
     </data>
-  <data name="FreeCompany_Abbreviation" xml:space="preserve">
+  <data name="FreeCompanyAbbreviation" xml:space="preserve">
         <value>FC</value>
     </data>
   <data name="FriendList" xml:space="preserve">
         <value>Friend List</value>
     </data>
-  <data name="FriendList_Abbreviation" xml:space="preserve">
+  <data name="FriendListAbbreviation" xml:space="preserve">
         <value>FL</value>
     </data>
   <data name="FromNow" xml:space="preserve">
@@ -248,7 +248,7 @@
   <data name="LinkShell" xml:space="preserve">
         <value>Linkshell</value>
     </data>
-  <data name="LinkShell_Abbreviation" xml:space="preserve">
+  <data name="LinkShellAbbreviation" xml:space="preserve">
         <value>LS</value>
     </data>
   <data name="Location" xml:space="preserve">

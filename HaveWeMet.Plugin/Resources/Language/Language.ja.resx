@@ -50,7 +50,7 @@
   <data name="Backups" xml:space="preserve">
         <value>バックアップ</value>
     </data>
-  <data name="BlackList_Abbreviation" xml:space="preserve">
+  <data name="BlackListAbbreviation" xml:space="preserve">
         <value>BL</value>
     </data>
   <data name="Byte" xml:space="preserve">
@@ -59,16 +59,16 @@
   <data name="CWLS" xml:space="preserve">
         <value>CWLS</value>
     </data>
-  <data name="CrossWorldLinkShell_Abbreviation" xml:space="preserve">
+  <data name="CrossWorldLinkShellAbbreviation" xml:space="preserve">
         <value>CWLS</value>
     </data>
-  <data name="FL_BL_FC" xml:space="preserve">
+  <data name="FlBlFc" xml:space="preserve">
         <value>FL/BL/FC</value>
     </data>
-  <data name="FreeCompany_Abbreviation" xml:space="preserve">
+  <data name="FreeCompanyAbbreviation" xml:space="preserve">
         <value>FC</value>
     </data>
-  <data name="FriendList_Abbreviation" xml:space="preserve">
+  <data name="FriendListAbbreviation" xml:space="preserve">
         <value>FL</value>
     </data>
   <data name="Gigabyte" xml:space="preserve">
@@ -80,7 +80,7 @@
   <data name="LS" xml:space="preserve">
         <value>LS</value>
     </data>
-  <data name="LinkShell_Abbreviation" xml:space="preserve">
+  <data name="LinkShellAbbreviation" xml:space="preserve">
         <value>LS</value>
     </data>
   <data name="Megabyte" xml:space="preserve">

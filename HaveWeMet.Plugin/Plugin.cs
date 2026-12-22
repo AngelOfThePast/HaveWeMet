@@ -197,7 +197,7 @@ public class Plugin : IDalamudPlugin
         var culture = new CultureInfo(lang_code);
 
         Language.Culture = culture;
-        Utils.CurrentCulture = culture;
+        LanguageLookup.CurrentCulture = culture;
     }
 
     private static bool LoadDatabase()
