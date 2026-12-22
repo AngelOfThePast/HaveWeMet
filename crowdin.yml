@@ -5,8 +5,8 @@
 
 files: [
  {
-  "source" : "/HaveWeMet.Plugin/Resource/Language.resx",
-  "translation" : "/HaveWeMet.Plugin/Resource/Language.%two_letters_code%.resx",
+  "source" : "/HaveWeMet.Plugin/Resources/Language/Language.resx",
+  "translation" : "/HaveWeMet.Plugin/Resources/Language/Language.%two_letters_code%.resx",
   "dest" : "/Language.resx",
   "skip_untranslated_strings": true,
  }

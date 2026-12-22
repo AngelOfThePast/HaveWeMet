@@ -17,7 +17,14 @@ for ($y = 0; $y -lt $image.Height; $y++) {
 }
 $bounds = New-Object System.Drawing.Rectangle $minX, $minY, ($maxX - $minX + 1), ($maxY - $minY + 1)
 $trimmed = $image.Clone($bounds, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-$target = Join-Path $PSScriptRoot "..\HaveWeMet.Plugin\HuntPortraits\$Number.png"
+foreach ($line in Get-Content (Join-Path $PSScriptRoot "..\HUNT_PORTRAITS.md")) {
+    if ($line -match "^### (.+)$") { $expansion = $Matches[1] }
+    elseif ($line -match "^#### (.+)$") { $rank = $Matches[1] }
+    elseif ($line -match "^- (.+ $Number)$") { $picture = "$expansion\$rank\$($Matches[1]).png" }
+}
+if (-not $picture) { throw "$Number is not a mark in HUNT_PORTRAITS.md." }
+$target = Join-Path $PSScriptRoot "..\HaveWeMet.Plugin\Resources\HuntPortraits\$picture"
+$null = New-Item -ItemType Directory -Force (Split-Path $target)
 $trimmed.Save($target, [System.Drawing.Imaging.ImageFormat]::Png)
 $image.Dispose(); $trimmed.Dispose()
-"Saved $Number.png ($($bounds.Width)x$($bounds.Height))"
+"Saved $picture ($($bounds.Width)x$($bounds.Height))"

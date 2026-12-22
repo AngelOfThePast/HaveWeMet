@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Dalamud.Interface.Textures.TextureWraps;
 
@@ -10,10 +12,10 @@ public static class HuntPortraits
 {
     #region Fields
 
-    private const string FolderName = "HuntPortraits";
-    private const string Extension = ".png";
+    private const string PicturePattern = "* *.png";
     private const long RecheckMs = 2000;
     private static readonly Dictionary<uint, Portrait> ByNameId = [];
+    private static readonly ExpiringValue<Dictionary<string, FileInfo>> FilesByNumber = new(FindFiles, RecheckMs);
 
     #endregion
 
@@ -34,6 +36,15 @@ public static class HuntPortraits
         ByNameId.Clear();
     }
 
+    // A picture is named for its mark and ends in the mark's number, such as "Neyoozoteel 12754.png".
+    private static Dictionary<string, FileInfo> FindFiles()
+    {
+        var folder = new DirectoryInfo(Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, "Resources", "HuntPortraits"));
+        return !folder.Exists ? [] : folder.EnumerateFiles(PicturePattern, SearchOption.AllDirectories)
+                                           .GroupBy(f => Path.GetFileNameWithoutExtension(f.Name).Split(' ').Last())
+                                           .ToDictionary(g => g.Key, g => g.First());
+    }
+
     private static Portrait Refresh(uint name_id)
     {
         if (!ByNameId.TryGetValue(name_id, out var portrait))
@@ -48,8 +59,8 @@ public static class HuntPortraits
         }
 
         portrait.CheckedAt = now;
-        var file = new FileInfo(Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, FolderName, name_id + Extension));
-        var writtenAt = file.Exists ? file.LastWriteTimeUtc : DateTime.MinValue;
+        var file = FilesByNumber.Get().GetValueOrDefault(name_id.ToString(CultureInfo.InvariantCulture));
+        var writtenAt = file?.LastWriteTimeUtc ?? DateTime.MinValue;
         if (writtenAt == portrait.WrittenAt)
         {
             return portrait;
@@ -57,7 +68,7 @@ public static class HuntPortraits
 
         Release(portrait);
         portrait.WrittenAt = writtenAt;
-        if (file.Exists)
+        if (file != null)
         {
             portrait.Texture = Plugin.TextureProvider.CreateFromImageAsync(File.ReadAllBytes(file.FullName));
         }

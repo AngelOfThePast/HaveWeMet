@@ -25,7 +25,7 @@ public static class WindowHeader
     private const float TitleSpacing = 10f;
     private const float IconMargin = 4f;
     private const float IconRounding = 7f;
-    private const string IconResource = "HaveWeMet.Resource.HeaderIcon.png";
+    private const string IconResource = "HaveWeMet.Resources.Icons.WindowHeaderIcon.png";
     private const float BottomSpacing = 4f;
     private const float SeparatorAlpha = 0.6f;
     private const string MinimizeTooltip = "Minimize";
