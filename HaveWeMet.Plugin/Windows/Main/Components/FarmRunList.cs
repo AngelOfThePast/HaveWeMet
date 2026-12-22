@@ -14,7 +14,7 @@ public sealed class FarmRunList
     private const string RunsHeading = "Runs";
     private const string BestScoreHeading = "Best Score";
     private const string YourScoreHeading = "Your Score";
-    private readonly List<FarmRunSummary> Rows;
+    private readonly List<FarmRunSummary> ListedRuns;
     private readonly Dictionary<int, int> RunsByPlayer;
 
     #endregion
@@ -75,13 +75,13 @@ public sealed class FarmRunList
                                    .OfType<Encounter>()
                                    .ToList();
         var players = this.Encounters.ToDictionary(r => r.Id, r => PlayerEncounterService.GetPlayerEncountersByEncounter(r.Id).ToList());
-        this.Rows = this.Encounters.Select(r => new FarmRunSummary(
+        this.ListedRuns = this.Encounters.Select(r => new FarmRunSummary(
                                        r,
                                        players[r.Id].Count,
                                        RepositoryContext.TreasureDungeonRepository.GetSummons(r.Id),
                                        RepositoryContext.TreasureDungeonRepository.GetChamberReached(r.Id)))
-                                   .Reverse()
-                                   .ToList();
+                                         .Reverse()
+                                         .ToList();
         var byPlayer = this.Encounters.SelectMany(r => players[r.Id])
                                       .GroupBy(p => p.PlayerId)
                                       .ToList();
@@ -99,13 +99,13 @@ public sealed class FarmRunList
 
     public void DrawList(Action<int> open_run)
     {
-        var layout = LayOut(this.YourBestScore == null ? this.Columns() : [.. this.Columns(), YourScoreColumn()], this.Rows);
+        var layout = LayOut(this.YourBestScore == null ? this.Columns() : [.. this.Columns(), YourScoreColumn()], this.ListedRuns);
         DrawHeadings(layout);
         ScrollCanvas.RequireLastItem();
-        foreach (var farmRun in this.Rows)
+        foreach (var farmRun in this.ListedRuns)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###FarmRun_{farmRun.Run.Id}"))
+            if (DefaultTagLabel.ClickableRow($"###FarmRun_{farmRun.Run.Id}"))
             {
                 open_run(farmRun.Run.Id);
             }
@@ -134,7 +134,7 @@ public sealed class FarmRunList
                     HoldsPills: true));
             }
 
-            var heading = this.Rows.Any(r => r.Rooms.Count > 0) ? Language.TreasureInvocations : Language.TreasureRooms;
+            var heading = this.ListedRuns.Any(r => r.Rooms.Count > 0) ? Language.TreasureInvocations : Language.TreasureRooms;
             columns.Add(new(heading, r => TreasureTiles.RoomsWidth(r.Rooms, r.ChamberReached), r => TreasureTiles.DrawRooms(r.Run.TerritoryTypeId, r.Rooms, r.ChamberReached)));
             return columns;
         }

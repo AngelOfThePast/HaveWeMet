@@ -30,8 +30,8 @@ public class EncounterRepository : BaseRepository
                                 WHERE ended = 0
                                 ORDER BY created DESC
                                 LIMIT 1";
-            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql);
-            return encounterDTO == null ? null : this.Mapper.Map<Encounter>(encounterDTO);
+            var openEncounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql);
+            return openEncounterDTO == null ? null : this.Mapper.Map<Encounter>(openEncounterDTO);
         }
         catch (Exception ex)
         {
@@ -44,8 +44,8 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters WHERE interaction = 0 ORDER BY MAX(ended, created) DESC, id DESC LIMIT 1");
-            return encounterDTO == null ? null : this.Mapper.Map<Encounter>(encounterDTO);
+            var latestEncounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>("SELECT * FROM encounters WHERE interaction = 0 ORDER BY MAX(ended, created) DESC, id DESC LIMIT 1");
+            return latestEncounterDTO == null ? null : this.Mapper.Map<Encounter>(latestEncounterDTO);
         }
         catch (Exception ex)
         {
@@ -73,7 +73,7 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<CharacterEncounterDTO> GetCharacterEncounterRows()
+    public List<CharacterEncounterDTO> GetCharacterEncounters()
     {
         try
         {
@@ -126,9 +126,9 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<EncounterListItemDTO> GetEncounterListRows()
+    public List<EncounterListItemDTO> GetEncounterListItems()
     {
-        Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
+        Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListItems()");
         try
         {
             const string sql = @"SELECT e.id AS id, e.created AS created, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.ranked AS ranked, e.hunt_train AS hunt_train, e.hunt_label AS hunt_label, e.fate_farm AS fate_farm, e.zone_visit AS zone_visit, e.interaction AS interaction, e.ward AS ward, e.world_id AS world_id, e.ended AS ended, e.your_content_id AS your_content_id, e.session_started AS session_started,
@@ -144,7 +144,7 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<FarmRunDTO> GetFarmRunRows()
+    public List<FarmRunDTO> GetFarmRuns()
     {
         try
         {
@@ -232,7 +232,7 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    private static void Run(string what, Action action)
+    private static void Run(string description, Action action)
     {
         try
         {
@@ -240,7 +240,7 @@ public class EncounterRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to {what}.");
+            Plugin.PluginLog.Error(ex, $"Failed to {description}.");
         }
     }
 
@@ -302,13 +302,13 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public bool SetCleared(int encounter_id, bool cleared)
+    public bool SetCleared(int encounter_id, bool is_cleared)
     {
-        Plugin.PluginLog.Verbose($"Entering EncounterRepository.SetCleared(): {encounter_id}, {cleared}");
+        Plugin.PluginLog.Verbose($"Entering EncounterRepository.SetCleared(): {encounter_id}, {is_cleared}");
         try
         {
             const string sql = "UPDATE encounters SET cleared = @cleared, updated = @updated WHERE id = @id";
-            this.Connection.Execute(sql, new { id = encounter_id, cleared = cleared ? 1 : 0, updated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+            this.Connection.Execute(sql, new { id = encounter_id, cleared = is_cleared ? 1 : 0, updated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
             return true;
         }
         catch (Exception ex)
@@ -323,8 +323,8 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering EncounterRepository.UpdateEncounter(), encounter: {changed_encounter.Id}");
         try
         {
-            var encounterDTO = this.Mapper.Map<EncounterDTO>(changed_encounter);
-            SetUpdateTimestamp(encounterDTO);
+            var changedEncounterDTO = this.Mapper.Map<EncounterDTO>(changed_encounter);
+            SetUpdateTimestamp(changedEncounterDTO);
             const string sql = @"
                                 UPDATE encounters
                                 SET
@@ -353,7 +353,7 @@ public class EncounterRepository : BaseRepository
                                     party_finder_listing_id = @party_finder_listing_id,
                                     updated = @updated
                                 WHERE id = @id";
-            this.Connection.Execute(sql, encounterDTO);
+            this.Connection.Execute(sql, changedEncounterDTO);
             return true;
         }
         catch (Exception ex)
@@ -372,8 +372,8 @@ public class EncounterRepository : BaseRepository
                                 SELECT *
                                 FROM encounters
                                 WHERE id = @id";
-            var encounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql, new { id = encounter_id });
-            return encounterDTO == null ? null : this.Mapper.Map<Encounter>(encounterDTO);
+            var savedEncounterDTO = this.Connection.QueryFirstOrDefault<EncounterDTO>(sql, new { id = encounter_id });
+            return savedEncounterDTO == null ? null : this.Mapper.Map<Encounter>(savedEncounterDTO);
         }
         catch (Exception ex)
         {
@@ -387,8 +387,8 @@ public class EncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose("Entering EncounterRepository.CreateEncounter()");
         try
         {
-            var encounterDTO = this.Mapper.Map<EncounterDTO>(new_encounter);
-            SetCreateTimestamp(encounterDTO);
+            var newEncounterDTO = this.Mapper.Map<EncounterDTO>(new_encounter);
+            SetCreateTimestamp(newEncounterDTO);
             const string insertSql = @"
         INSERT INTO encounters
         (
@@ -442,7 +442,7 @@ public class EncounterRepository : BaseRepository
             @session_started,
             @roulette_id
         ) RETURNING id";
-            return this.Connection.ExecuteScalar<int>(insertSql, encounterDTO);
+            return this.Connection.ExecuteScalar<int>(insertSql, newEncounterDTO);
         }
         catch (Exception ex)
         {

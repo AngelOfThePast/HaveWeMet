@@ -48,10 +48,10 @@ public static class RatingMark
     public static bool DrawCycleRow(ref EncounterRating rating)
     {
         using var rowScope = Helper.BeginSettingRow(CycleLabel, "###RatingCycleRow", CycleHelp);
-        var iconPos = ImGui.GetCursorScreenPos();
+        var iconPosition = ImGui.GetCursorScreenPos();
         if (rating != EncounterRating.None)
         {
-            ImGui.SetCursorScreenPos(iconPos + new Vector2(IconWidth(rating) + ImGui.GetStyle().ItemSpacing.X, 0f));
+            ImGui.SetCursorScreenPos(iconPosition + new Vector2(IconWidth(rating) + ImGui.GetStyle().ItemSpacing.X, 0f));
         }
 
         var clicked = GlassControls.Button($"{TextOf(rating)}###RatingCycle");
@@ -59,7 +59,7 @@ public static class RatingMark
         {
             using (ImRaii.PushFont(UiBuilder.IconFont))
             {
-                var position = new Vector2(iconPos.X, ImGui.GetItemRectMin().Y + ((ImGui.GetItemRectSize().Y - ImGui.GetTextLineHeight()) / 2f));
+                var position = new Vector2(iconPosition.X, ImGui.GetItemRectMin().Y + ((ImGui.GetItemRectSize().Y - ImGui.GetTextLineHeight()) / 2f));
                 ImGui.GetWindowDrawList().AddText(position, ImGui.ColorConvertFloat4ToU32(ColorOf(rating)), IconOf(rating).ToIconString());
             }
         }

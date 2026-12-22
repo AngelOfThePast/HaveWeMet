@@ -22,7 +22,7 @@ public static class FieldOpVisits
 
     public static int? EarlierVisit(int encounter_id)
     {
-        return FindMergeable(PlayerEncounterService.GetEncounterListRows()).TryGetValue(encounter_id, out var earlierId) ? earlierId : null;
+        return FindMergeable(PlayerEncounterService.GetEncounterListItems()).TryGetValue(encounter_id, out var earlierId) ? earlierId : null;
     }
 
     public static void RequestMerge(int later_id, int earlier_id)

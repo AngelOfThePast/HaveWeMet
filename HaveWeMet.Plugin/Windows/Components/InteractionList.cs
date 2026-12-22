@@ -32,7 +32,7 @@ public static class InteractionList
         foreach (var interaction in entries)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###InteractionEntry_{interaction.EncounterId}"))
+            if (DefaultTagLabel.ClickableRow($"###InteractionEntry_{interaction.EncounterId}"))
             {
                 clicked = interaction;
             }
@@ -48,12 +48,12 @@ public static class InteractionList
 
     private static ListedInteraction ToEntry(IGrouping<int, Interaction> interactions)
     {
-        var first = interactions.First();
+        var firstInteraction = interactions.First();
         return new ListedInteraction(
             interactions.Key,
             EncounterFormat.LocalTimeRange(interactions.Min(r => r.Created), interactions.Max(r => r.Created)),
-            first.TerritoryId,
-            ZoneVisitNames.Name(first.TerritoryId, first.Ward),
+            firstInteraction.TerritoryId,
+            ZoneVisitNames.Name(firstInteraction.TerritoryId, firstInteraction.Ward),
             Interactions.JoinNames(interactions.Select(r => r.PlayerId)
                                                .Distinct()),
             interactions.Count());

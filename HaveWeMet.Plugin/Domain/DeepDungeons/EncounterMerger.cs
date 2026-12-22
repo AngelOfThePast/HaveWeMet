@@ -10,34 +10,34 @@ public static class EncounterMerger
     public static Dictionary<int, int> Move(int from_encounter_id, int into_encounter_id)
     {
         var players = RepositoryContext.PlayerEncounterRepository;
-        var kept = (players.GetAllByEncounterId(into_encounter_id) ?? []).ToDictionary(p => p.PlayerId);
+        var keptVisits = (players.GetAllByEncounterId(into_encounter_id) ?? []).ToDictionary(p => p.PlayerId);
         var replacedIds = new Dictionary<int, int>();
-        foreach (var moving in players.GetAllByEncounterId(from_encounter_id) ?? [])
+        foreach (var movedVisit in players.GetAllByEncounterId(from_encounter_id) ?? [])
         {
-            if (!kept.TryGetValue(moving.PlayerId, out var keep))
+            if (!keptVisits.TryGetValue(movedVisit.PlayerId, out var keptVisit))
             {
-                players.MoveToEncounter(moving.Id, into_encounter_id);
+                players.MoveToEncounter(movedVisit.Id, into_encounter_id);
                 continue;
             }
 
-            foreach (var jobId in moving.AllJobIds)
+            foreach (var jobId in movedVisit.AllJobIds)
             {
-                players.AddJob(keep.Id, jobId);
+                players.AddJob(keptVisit.Id, jobId);
             }
 
-            foreach (var pair in moving.JobPairs)
+            foreach (var pair in movedVisit.JobPairs)
             {
-                players.AddJobPair(keep.Id, pair);
+                players.AddJobPair(keptVisit.Id, pair);
             }
 
-            players.SetMarkers(keep.Id, keep.MarkerIds.Union(moving.MarkerIds));
-            players.MergeInto(moving.Id, keep.Id);
-            if (ServiceContext.PlayerCacheService.GetPlayer(moving.PlayerId) is { SeenCount: > 0 } movedPlayer)
+            players.SetMarkers(keptVisit.Id, keptVisit.MarkerIds.Union(movedVisit.MarkerIds));
+            players.MergeInto(movedVisit.Id, keptVisit.Id);
+            if (ServiceContext.PlayerCacheService.GetPlayer(movedVisit.PlayerId) is { SeenCount: > 0 } movedPlayer)
             {
                 movedPlayer.SeenCount -= 1;
             }
 
-            replacedIds[moving.Id] = keep.Id;
+            replacedIds[movedVisit.Id] = keptVisit.Id;
         }
 
         RepositoryContext.EncounterEventRepository.MoveToEncounter(from_encounter_id, into_encounter_id);

@@ -56,7 +56,7 @@ public static class PullTracker
         BossHpTenths = (int)Math.Ceiling((double)boss.CurrentHp * TenthsPerWhole / boss.MaxHp);
     }
 
-    public static void EndPull(bool cleared)
+    public static void EndPull(bool was_cleared)
     {
         if (PullStartedAt == 0 ||
             LastInCombatAt <= PullStartedAt ||
@@ -66,8 +66,8 @@ public static class PullTracker
             return;
         }
 
-        var pull = new LongestPull((currentEncounter.Wipes ?? 0) + 1, LastInCombatAt - PullStartedAt, BossNameId, cleared ? 0 : BossHpTenths);
-        Plugin.PluginLog.Information($"[Pulls] Pull {pull.Number} {(cleared ? "cleared" : "wiped")} after {TimeSpan.FromMilliseconds(pull.Milliseconds):m\\:ss} on boss {pull.BossNameId} at {pull.HpTenths / 10f:0.0}%.");
+        var pull = new LongestPull((currentEncounter.Wipes ?? 0) + 1, LastInCombatAt - PullStartedAt, BossNameId, was_cleared ? 0 : BossHpTenths);
+        Plugin.PluginLog.Information($"[Pulls] Pull {pull.Number} {(was_cleared ? "cleared" : "wiped")} after {TimeSpan.FromMilliseconds(pull.Milliseconds):m\\:ss} on boss {pull.BossNameId} at {pull.HpTenths / 10f:0.0}%.");
         RepositoryContext.EncounterRepository.KeepLongestPull(currentEncounter.Id, pull);
         Forget();
     }

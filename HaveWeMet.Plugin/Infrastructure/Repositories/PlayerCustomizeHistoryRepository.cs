@@ -40,12 +40,12 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerCustomizeHistoryRepository.CreatePlayerCustomizeHistory(): {player_customize_history}.");
         try
         {
-            var historyDto = this.Mapper.Map<PlayerCustomizeHistoryDTO>(player_customize_history);
-            SetCreateTimestamp(historyDto);
+            var historyDTO = this.Mapper.Map<PlayerCustomizeHistoryDTO>(player_customize_history);
+            SetCreateTimestamp(historyDTO);
             const string sql = @"
                     INSERT INTO player_customize_histories (is_migrated, player_id, customize, created, updated)
                     VALUES (@is_migrated, @player_id, @customize, @created, @updated)";
-            this.Connection.Execute(sql, historyDto);
+            this.Connection.Execute(sql, historyDTO);
             return true;
         }
         catch (Exception ex)

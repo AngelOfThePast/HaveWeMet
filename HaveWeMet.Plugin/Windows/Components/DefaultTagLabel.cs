@@ -341,7 +341,7 @@ public static class DefaultTagLabel
         ScrollCanvas.RequireFrom(left, heading_width);
     }
 
-    public static bool Row(string control_id, bool is_selected = false)
+    public static bool ClickableRow(string control_id, bool is_selected = false)
     {
         var rowStartX = ImGui.GetCursorPosX();
         var clicked = ImGui.Selectable(control_id, is_selected, ImGuiSelectableFlags.None, new Vector2(0, RowHeight));

@@ -50,11 +50,11 @@ public static class EmoteMessageWatcher
         {
             var sourceName = source.Name.ExtractText();
             var now = Environment.TickCount64;
-            foreach (var old in LastMessages.Where(e => now - e.Value > MatchWindowMs)
-                                            .Select(e => e.Key)
-                                            .ToList())
+            foreach (var oldMessage in LastMessages.Where(e => now - e.Value > MatchWindowMs)
+                                                   .Select(e => e.Key)
+                                                   .ToList())
             {
-                LastMessages.Remove(old);
+                LastMessages.Remove(oldMessage);
             }
 
             LastMessages[(sourceName, source.HomeWorldId)] = now;

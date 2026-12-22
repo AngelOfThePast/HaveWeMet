@@ -13,9 +13,9 @@ public static class LetterRange
             return null;
         }
 
-        var first = FirstLetter(sorted_names[0]);
-        var last = FirstLetter(sorted_names[^1]);
-        return first == last ? first : $"{first}-{last}";
+        var firstLetter = FirstLetter(sorted_names[0]);
+        var lastLetter = FirstLetter(sorted_names[^1]);
+        return firstLetter == lastLetter ? firstLetter : $"{firstLetter}-{lastLetter}";
     }
 
     private static string FirstLetter(string player_name)

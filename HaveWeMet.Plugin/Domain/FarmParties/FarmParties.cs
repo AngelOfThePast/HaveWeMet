@@ -43,7 +43,7 @@ public static class FarmParties
 
     private static FarmIndex ReadIndex()
     {
-        var farmsByRun = RepositoryContext.EncounterRepository.GetFarmRunRows()
+        var farmsByRun = RepositoryContext.EncounterRepository.GetFarmRuns()
                       .Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
                       .GroupBy(r => r.your_content_id)
                       .SelectMany(FarmsIn)

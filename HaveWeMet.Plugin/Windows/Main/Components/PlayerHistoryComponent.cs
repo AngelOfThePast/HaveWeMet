@@ -50,11 +50,11 @@ public class PlayerHistoryComponent : ComponentBase
         }
         else
         {
-            foreach (var ph in player.PlayerNameWorldHistories)
+            foreach (var pastName in player.PlayerNameWorldHistories)
             {
-                ImGui.TextUnformatted(ph.Time);
+                ImGui.TextUnformatted(pastName.Time);
                 LineLayout.SameLineAt(SameLineOffset1);
-                ImGui.TextUnformatted(ph.NameWorld);
+                ImGui.TextUnformatted(pastName.NameWorld);
             }
         }
 
@@ -69,11 +69,11 @@ public class PlayerHistoryComponent : ComponentBase
         }
         else
         {
-            foreach (var ph in player.PlayerCustomizeHistories)
+            foreach (var pastAppearance in player.PlayerCustomizeHistories)
             {
-                ImGui.TextUnformatted(ph.Time);
+                ImGui.TextUnformatted(pastAppearance.Time);
                 LineLayout.SameLineAt(SameLineOffset1);
-                ImGui.TextUnformatted(ph.Appearance);
+                ImGui.TextUnformatted(pastAppearance.Appearance);
             }
         }
     }

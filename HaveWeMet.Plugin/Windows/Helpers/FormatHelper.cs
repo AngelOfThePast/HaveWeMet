@@ -30,18 +30,18 @@ public static class FormatHelper
     public static string ToDuration(this long milliseconds)
     {
         var parts = new List<string>();
-        void Add(int val, string unit)
+        void Add(int amount, string unit)
         {
-            if (val > 0)
+            if (amount > 0)
             {
-                parts.Add($"{val}{unit}");
+                parts.Add($"{amount}{unit}");
             }
         }
 
-        var t = TimeSpan.FromMilliseconds(milliseconds);
-        Add(t.Days, Language.Day);
-        Add(t.Hours, Language.Hour);
-        Add(t.Minutes, Language.Minute);
+        var duration = TimeSpan.FromMilliseconds(milliseconds);
+        Add(duration.Days, Language.Day);
+        Add(duration.Hours, Language.Hour);
+        Add(duration.Minutes, Language.Minute);
         var timeSpan = string.Join(" ", parts);
         return string.IsNullOrEmpty(timeSpan) ? $"< 1 {Language.Minute}" : timeSpan;
     }

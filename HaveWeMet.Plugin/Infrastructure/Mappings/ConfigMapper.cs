@@ -16,8 +16,8 @@ public static class ConfigMapper
         var config = new PluginConfig();
         foreach (var property in typeof(PluginConfig).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            var configEntryDTO = config_entry_dt_os.FirstOrDefault(d => d.key == property.Name);
-            if (configEntryDTO == null)
+            var savedSettingDTO = config_entry_dt_os.FirstOrDefault(d => d.key == property.Name);
+            if (savedSettingDTO == null)
             {
                 continue;
             }
@@ -25,11 +25,11 @@ public static class ConfigMapper
             object typedValue;
             if (property.PropertyType.IsPrimitive || property.PropertyType == typeof(string))
             {
-                typedValue = Convert.ChangeType(configEntryDTO.value, property.PropertyType);
+                typedValue = Convert.ChangeType(savedSettingDTO.value, property.PropertyType);
             }
             else
             {
-                typedValue = JsonConvert.DeserializeObject(configEntryDTO.value, property.PropertyType) ?? string.Empty;
+                typedValue = JsonConvert.DeserializeObject(savedSettingDTO.value, property.PropertyType) ?? string.Empty;
             }
 
             property.SetValue(config, typedValue);

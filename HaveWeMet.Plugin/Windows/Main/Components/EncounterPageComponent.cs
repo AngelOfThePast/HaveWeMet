@@ -1499,9 +1499,9 @@ public class EncounterPageComponent
             return participants;
         }
 
-        var previous = LeadMarkers.PreviousMarkers(shown, this.OpenedEncounter.TerritoryTypeId, this.OpenedEncounter.Created, participants.Select(p => p.PlayerId));
+        var previousMarkers = LeadMarkers.PreviousMarkers(shown, this.OpenedEncounter.TerritoryTypeId, this.OpenedEncounter.Created, participants.Select(p => p.PlayerId));
         return participants
-            .Select(p => previous.TryGetValue(p.PlayerId, out var markerIds) &&
+            .Select(p => previousMarkers.TryGetValue(p.PlayerId, out var markerIds) &&
                          markerIds.Count > 0
                 ? p with { MarkerIds = p.MarkerIds.Concat(markerIds)
                                                   .ToList() }
@@ -1606,8 +1606,8 @@ public class EncounterPageComponent
 
     private static string DescribePull(LongestPull pull)
     {
-        var details = PullDetails(pull);
-        return pull.Number is { } pullNumber ? $"Pull {pullNumber} ({details})" : details;
+        var pullDetails = PullDetails(pull);
+        return pull.Number is { } pullNumber ? $"Pull {pullNumber} ({pullDetails})" : pullDetails;
     }
 
     private static string PullDetails(LongestPull pull)
@@ -1746,13 +1746,13 @@ public class EncounterPageComponent
         }
 
         var rowTop = ImGui.GetCursorPosY();
-        var others = this.OtherTeams();
-        var offsets = PlaceOffsetsFor(others.Count);
-        for (var index = 0; index < others.Count; index++)
+        var otherTeams = this.OtherTeams();
+        var offsets = PlaceOffsetsFor(otherTeams.Count);
+        for (var index = 0; index < otherTeams.Count; index++)
         {
             var placeCenter = center + (offsets[index] * ImGuiHelpers.GlobalScale);
             ImGui.SetCursorPos(new Vector2(placeCenter - (PlaceWidth() / 2f), rowTop));
-            DrawPlace(this.PlaceLabel(others[index]), mode, others[index], this.ShownScore(mode, others[index]));
+            DrawPlace(this.PlaceLabel(otherTeams[index]), mode, otherTeams[index], this.ShownScore(mode, otherTeams[index]));
         }
     }
 
@@ -1879,10 +1879,10 @@ public class EncounterPageComponent
             return [winner];
         }
 
-        var tied = this.TeamOrder.Where(t => PvpStats.Placing(match, t) == PvpPlacing.First)
-                                 .Order()
-                                 .ToList();
-        return tied.Count == 0 ? [winner] : tied;
+        var tiedTeams = this.TeamOrder.Where(t => PvpStats.Placing(match, t) == PvpPlacing.First)
+                                      .Order()
+                                      .ToList();
+        return tiedTeams.Count == 0 ? [winner] : tiedTeams;
     }
 
     private void DrawWinnerBanner(float center, PvpMode mode, int winner, WinnerArt art)

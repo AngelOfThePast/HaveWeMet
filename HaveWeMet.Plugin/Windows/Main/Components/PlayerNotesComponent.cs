@@ -349,9 +349,9 @@ public class PlayerNotesComponent : ComponentBase
         return true;
     }
 
-    private IEnumerable<Tag> ShownTags(PlayerView player, bool hidden)
+    private IEnumerable<Tag> ShownTags(PlayerView player, bool is_hidden)
     {
-        return CurrentTags(player).Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == hidden &&
+        return CurrentTags(player).Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == is_hidden &&
                                               this.MatchesTagSearch(t));
     }
 

@@ -74,15 +74,15 @@ public static partial class DeepDungeonSaveSlots
         for (var order = 0; order < slotStarts.Count; order++)
         {
             var end = order + 1 < slotStarts.Count ? slotStarts[order + 1] : values.Count;
-            var block = values.Skip(slotStarts[order])
-                              .Take(end - slotStarts[order])
-                              .ToList();
-            if (block.Count <= FloorOffset)
+            var slotValues = values.Skip(slotStarts[order])
+                                   .Take(end - slotStarts[order])
+                                   .ToList();
+            if (slotValues.Count <= FloorOffset)
             {
                 return null;
             }
 
-            var floorText = block[FloorOffset].Text.Trim();
+            var floorText = slotValues[FloorOffset].Text.Trim();
             if (floorText == EntranceText.Value)
             {
                 continue;
@@ -94,8 +94,8 @@ public static partial class DeepDungeonSaveSlots
             }
 
             var nextFloor = int.Parse(floor.Groups["floor"].Value);
-            var lastSet = ((nextFloor - 1) / FloorsPerSet) - (block[ClearedFlagOffset].Number == ClearedFlag ? 0 : 1);
-            slots.Add(new SaveSlot(order, lastSet, JobsIn(block)));
+            var lastSet = ((nextFloor - 1) / FloorsPerSet) - (slotValues[ClearedFlagOffset].Number == ClearedFlag ? 0 : 1);
+            slots.Add(new SaveSlot(order, lastSet, JobsIn(slotValues)));
         }
 
         return slots;

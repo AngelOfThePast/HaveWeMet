@@ -9,15 +9,15 @@ public static class EncounterTallyService
 
     public static void LoadAll(IEnumerable<Player> players)
     {
-        var rowsByPlayer = RepositoryContext.PlayerEncounterRepository.GetEncounterTallies().ToLookup(r => r.player_id);
-        var rowsByCharacter = EncounterService.GetCharacterDutyRows().ToLookup(r => (ulong)r.content_id);
+        var talliesByPlayer = RepositoryContext.PlayerEncounterRepository.GetEncounterTallies().ToLookup(r => r.player_id);
+        var dutiesByCharacter = EncounterService.GetCharacterDuties().ToLookup(r => (ulong)r.content_id);
         var raidsByPlayer = RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.RaidTypes).ToLookup(r => r.Owner);
         var raidsByCharacter = RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.RaidTypes).ToLookup(r => r.Owner);
         var visitEventsByPlayer = RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes).ToLookup(v => v.Owner);
         var visitEventsByCharacter = RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes).ToLookup(v => v.Owner);
         foreach (var player in players)
         {
-            player.EncounterTallies = Build(rowsByPlayer[player.Id]);
+            player.EncounterTallies = Build(talliesByPlayer[player.Id]);
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachRaid(raidsByPlayer[player.Id]));
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachVisit(visitEventsByPlayer[player.Id]));
             if (player.ContentId == 0)
@@ -26,13 +26,13 @@ public static class EncounterTallyService
             }
 
             var tallies = player.EncounterTallies;
-            foreach (var jobTally in rowsByCharacter[player.ContentId])
+            foreach (var characterDuty in dutiesByCharacter[player.ContentId])
             {
-                var territoryId = (uint)jobTally.territory_type_id;
-                AddDutyType(tallies, territoryId, jobTally.count, jobTally.last_played);
-                foreach (var jobId in jobTally.JobIds)
+                var territoryId = (uint)characterDuty.territory_type_id;
+                AddDutyType(tallies, territoryId, characterDuty.count, characterDuty.last_played);
+                foreach (var jobId in characterDuty.JobIds)
                 {
-                    AddJob(tallies, jobId, territoryId, jobTally.count, jobTally.last_played);
+                    AddJob(tallies, jobId, territoryId, characterDuty.count, characterDuty.last_played);
                 }
             }
 
@@ -81,19 +81,19 @@ public static class EncounterTallyService
     private static EncounterTallies Build(IEnumerable<EncounterTallyDTO> job_tallies)
     {
         var tallies = new EncounterTallies();
-        foreach (var jobTally in job_tallies)
+        foreach (var characterDuty in job_tallies)
         {
-            if (jobTally.hunt_train != 0)
+            if (characterDuty.hunt_train != 0)
             {
-                AddOverworldEvent(tallies, DefaultTagCatalog.HuntDutyTypeId, (uint)jobTally.job_id, jobTally.seen, jobTally.last_seen);
+                AddOverworldEvent(tallies, DefaultTagCatalog.HuntDutyTypeId, (uint)characterDuty.job_id, characterDuty.seen, characterDuty.last_seen);
             }
-            else if (jobTally.fate_farm != 0)
+            else if (characterDuty.fate_farm != 0)
             {
-                AddOverworldEvent(tallies, DefaultTagCatalog.FateDutyTypeId, (uint)jobTally.job_id, jobTally.seen, jobTally.last_seen);
+                AddOverworldEvent(tallies, DefaultTagCatalog.FateDutyTypeId, (uint)characterDuty.job_id, characterDuty.seen, characterDuty.last_seen);
             }
             else
             {
-                Add(tallies, (uint)jobTally.job_id, (uint)jobTally.territory_type_id, jobTally.seen, jobTally.last_seen);
+                Add(tallies, (uint)characterDuty.job_id, (uint)characterDuty.territory_type_id, characterDuty.seen, characterDuty.last_seen);
             }
         }
 

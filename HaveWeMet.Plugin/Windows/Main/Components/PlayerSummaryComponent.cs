@@ -152,13 +152,13 @@ public class PlayerSummaryComponent : ComponentBase
         var left = ImGui.GetCursorPosX();
         var top = ImGui.GetCursorPosY();
         DrawCell(info, new Vector2(left, top), left + columns.InfoValueX);
-        if (stats is not { } statsRow)
+        if (stats is not { } shownStats)
         {
             return;
         }
 
         ImGui.SameLine();
-        DrawCell(statsRow, new Vector2(left + columns.StatsLabelX, top), left + columns.StatsValueX);
+        DrawCell(shownStats, new Vector2(left + columns.StatsLabelX, top), left + columns.StatsValueX);
     }
 
     private static void DrawCell(InfoRow info_line, Vector2 label_pos, float value_x)

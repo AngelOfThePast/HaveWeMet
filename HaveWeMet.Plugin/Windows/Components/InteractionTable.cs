@@ -28,7 +28,7 @@ public class InteractionTable
         new(EmoteHeading, i => EmoteLabel.Width(i.EmoteId, i.IsMessageHidden), i => EmoteLabel.Draw(i.EmoteId, i.IsFromYou, i.IsMessageHidden)),
         new(MessageHeading, MessageWidth, DrawMessage, HoldsPills: true),
     ];
-    private List<Interaction> Rows = [];
+    private List<Interaction> ListedInteractions = [];
     private int LoadedId;
     private long LoadedAt;
 
@@ -36,13 +36,13 @@ public class InteractionTable
 
     #region Properties
 
-    public int PlayerCount => this.Rows.Select(r => r.PlayerId)
-                                       .Distinct()
-                                       .Count();
+    public int PlayerCount => this.ListedInteractions.Select(i => i.PlayerId)
+                                                     .Distinct()
+                                                     .Count();
 
-    public int EncounterCount => this.Rows.Select(r => r.EncounterId)
-                                          .Distinct()
-                                          .Count();
+    public int EncounterCount => this.ListedInteractions.Select(i => i.EncounterId)
+                                                        .Distinct()
+                                                        .Count();
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
 
@@ -65,15 +65,15 @@ public class InteractionTable
         {
             this.LoadedId = encounter_id;
             this.LoadedAt = Environment.TickCount64;
-            this.Rows = this.Load(encounter_id);
+            this.ListedInteractions = this.Load(encounter_id);
         }
 
-        return this.Rows.Count > 0;
+        return this.ListedInteractions.Count > 0;
     }
 
     public void DrawEncounter(uint? world_id, Action<int> open_player, Action? open_session, Action? open_visit)
     {
-        var timeRange = EncounterFormat.LocalTimeRange(this.Rows.Min(r => r.Created), this.Rows.Max(r => r.Created));
+        var timeRange = EncounterFormat.LocalTimeRange(this.ListedInteractions.Min(i => i.Created), this.ListedInteractions.Max(i => i.Created));
         if (open_session == null)
         {
             PanelText.LabelValue(TimeLabel, timeRange);
@@ -83,7 +83,7 @@ public class InteractionTable
             open_session();
         }
 
-        var newestInteraction = this.Rows[0];
+        var newestInteraction = this.ListedInteractions[0];
         var area = ZoneVisitNames.Name(newestInteraction.TerritoryId, newestInteraction.Ward);
         PanelText.LabelCenteredOn(AreaLabel, DefaultTagLabel.RowHeight);
         if (open_visit == null)
@@ -108,7 +108,7 @@ public class InteractionTable
             ServiceContext.ConfigService.SaveConfig(Config);
         }
 
-        var layout = LayOut(Columns, this.Rows);
+        var layout = LayOut(Columns, this.ListedInteractions);
         DrawHeadings(layout);
         if (DrawRows(this.InOrder(Config.ShowNewestEmotesFirst), layout) is { } clicked)
         {
@@ -130,9 +130,9 @@ public class InteractionTable
 
     private List<Interaction> InOrder(bool is_newest_first)
     {
-        return is_newest_first ? this.Rows : this.Rows.AsEnumerable()
-                                                      .Reverse()
-                                                      .ToList();
+        return is_newest_first ? this.ListedInteractions : this.ListedInteractions.AsEnumerable()
+                                                                                  .Reverse()
+                                                                                  .ToList();
     }
 
     private static bool? DrawSortCombo(bool is_newest_first)
@@ -147,7 +147,7 @@ public class InteractionTable
         foreach (var listedInteraction in interactions)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###Interaction_{listedInteraction.Id}"))
+            if (DefaultTagLabel.ClickableRow($"###Interaction_{listedInteraction.Id}"))
             {
                 clicked = listedInteraction;
             }

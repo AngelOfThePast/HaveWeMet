@@ -917,11 +917,11 @@ public class MarkRuleComponent : ConfigComponentBase
     private bool DrawNumber(string control_id, ref int edited_number, int highest = int.MaxValue)
     {
         using var pushedId = ImRaii.PushId($"{control_id}_MarkNumber");
-        var saved = edited_number.ToString(CultureInfo.InvariantCulture);
-        var typedText = saved;
+        var savedText = edited_number.ToString(CultureInfo.InvariantCulture);
+        var typedText = savedText;
         if (ImGui.IsAnyItemActive())
         {
-            typedText = this.TypedNumbers.GetValueOrDefault(control_id, saved);
+            typedText = this.TypedNumbers.GetValueOrDefault(control_id, savedText);
         }
 
         ImGui.SetNextItemWidth(NumberWidth * ImGuiHelpers.GlobalScale);

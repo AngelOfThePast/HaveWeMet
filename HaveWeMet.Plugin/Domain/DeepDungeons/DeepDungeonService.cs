@@ -175,7 +175,7 @@ public class DeepDungeonService
         }
     }
 
-    private void FailSet(string how)
+    private void FailSet(string failure)
     {
         lock (this.Gate)
         {
@@ -201,7 +201,7 @@ public class DeepDungeonService
 
             var outcome = frame.Set.IsRecoverable ? "the run can still continue from its last cleared set"
                 : this.SaveId == 0 ? "the run ends here" : $"save {this.SaveId} can't be continued";
-            Log($"{how} {DescribeSet(frame.Set)} before clearing it, so it's a floor wipe and {outcome}.");
+            Log($"{failure} {DescribeSet(frame.Set)} before clearing it, so it's a floor wipe and {outcome}.");
         }
     }
 

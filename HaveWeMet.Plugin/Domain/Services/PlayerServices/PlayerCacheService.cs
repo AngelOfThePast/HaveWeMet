@@ -477,8 +477,8 @@ public class PlayerCacheService
         }
 
         var territoryPlayerIds = new Dictionary<uint, HashSet<int>>();
-        var territoryRows = PlayerEncounterService.GetPlayerTerritories().ToList();
-        foreach (var dutyVisits in territoryRows)
+        var territoryVisits = PlayerEncounterService.GetPlayerTerritories().ToList();
+        foreach (var dutyVisits in territoryVisits)
         {
             var territoryId = (uint)dutyVisits.territory_type_id;
             if (!territoryPlayerIds.TryGetValue(territoryId, out var playerIds))
@@ -498,7 +498,7 @@ public class PlayerCacheService
                                                                               .ToList());
         this.CategoryPlayerIds = dutiesByCategory.ToDictionary(g => g.Key, g => g.SelectMany(t => territoryPlayerIds[t])
                                                                                  .ToHashSet());
-        this.PlayerContentCounts = ReadPlayerContentCounts(territoryRows);
+        this.PlayerContentCounts = ReadPlayerContentCounts(territoryVisits);
         this.ContentPlayerSetsUpdated = Environment.TickCount64;
     }
 
@@ -553,11 +553,11 @@ public class PlayerCacheService
 
     private Func<Player, bool> IsInSocialList(SocialListType list_type)
     {
-        var lists = this.SocialListContentIds.Get();
+        var contentIdsByList = this.SocialListContentIds.Get();
         var contentIds = list_type == SocialListType.None
-            ? lists.Values.SelectMany(i => i)
-                          .ToHashSet()
-            : lists.GetValueOrDefault(list_type) ?? [];
+            ? contentIdsByList.Values.SelectMany(i => i)
+                                     .ToHashSet()
+            : contentIdsByList.GetValueOrDefault(list_type) ?? [];
         return player => contentIds.Contains(player.ContentId);
     }
 

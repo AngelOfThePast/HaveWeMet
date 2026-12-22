@@ -110,7 +110,7 @@ public class EncounterListComponent : ComponentBase
     private void Reload()
     {
         this.LoadedAt = Environment.TickCount64;
-        this.AllItems = WithFarms(WithEvents(PlayerEncounterService.GetEncounterListRows()
+        this.AllItems = WithFarms(WithEvents(PlayerEncounterService.GetEncounterListItems()
             .Select(ToItem)
             .OfType<EncounterListItem>()
             .Where(i => !(i.Category == DutyCategory.ZoneVisit))
@@ -219,10 +219,10 @@ public class EncounterListComponent : ComponentBase
         .ToList();
     }
 
-    private static EncounterListItem WithFarm(EncounterListItem item)
+    private static EncounterListItem WithFarm(EncounterListItem listed_encounter)
     {
-        return item.Event == null &&
-               FarmParties.Find(item.Id) is { } farm ? item with { Farm = farm, IsCleared = farm.Clears > 0 } : item;
+        return listed_encounter.Event == null &&
+               FarmParties.Find(listed_encounter.Id) is { } farm ? listed_encounter with { Farm = farm, IsCleared = farm.Clears > 0 } : listed_encounter;
     }
 
     private static ILookup<int, EncounterEvent> EventsIn(EncounterEventType type, IEnumerable<EncounterListItem> items)
@@ -230,9 +230,9 @@ public class EncounterListComponent : ComponentBase
         return RepositoryContext.EncounterEventRepository.GetEventsInEncounters(type, items.Select(i => i.Id)).ToLookup(e => e.EncounterId);
     }
 
-    private static bool IsRun(EncounterListItem item)
+    private static bool IsRun(EncounterListItem listed_encounter)
     {
-        return DeepDungeonSets.IsSet(item.TerritoryId);
+        return DeepDungeonSets.IsSet(listed_encounter.TerritoryId);
     }
 
     private static EncounterListItem AsFloorSet(EncounterListItem run, EncounterEvent floor_set)
@@ -337,18 +337,18 @@ public class EncounterListComponent : ComponentBase
         return this.Config.ShowEncounterFilter ? this.Config.EncounterFilter : EncounterFilter.AllEncounters;
     }
 
-    private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category)
+    private static bool MatchesFilter(EncounterListItem listed_encounter, EncounterFilter filter, DutyCategory category)
     {
-        return item.HasPlayers == (filter != EncounterFilter.SoloEncounters) &&
-               MatchesChosenFilter(item, filter, category);
+        return listed_encounter.HasPlayers == (filter != EncounterFilter.SoloEncounters) &&
+               MatchesChosenFilter(listed_encounter, filter, category);
     }
 
-    private static bool MatchesChosenFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category)
+    private static bool MatchesChosenFilter(EncounterListItem listed_encounter, EncounterFilter filter, DutyCategory category)
     {
         return filter switch
         {
-            EncounterFilter.ClearedEncounters => IsShownCleared(item),
-            EncounterFilter.ByDutyType => item.Category == category,
+            EncounterFilter.ClearedEncounters => IsShownCleared(listed_encounter),
+            EncounterFilter.ByDutyType => listed_encounter.Category == category,
             _ => true,
         };
     }
@@ -358,10 +358,10 @@ public class EncounterListComponent : ComponentBase
         return this.FilterCategories.Contains(this.Config.EncounterDutyCategoryFilter) ? this.Config.EncounterDutyCategoryFilter : this.FilterCategories.FirstOrDefault();
     }
 
-    private static bool MatchesSearch(EncounterListItem item, string search, SearchType search_type)
+    private static bool MatchesSearch(EncounterListItem listed_encounter, string search, SearchType search_type)
     {
         return search.Length == 0 ||
-               PlayerSearchService.Match(item.DisplayName, search, search_type);
+               PlayerSearchService.Match(listed_encounter.DisplayName, search, search_type);
     }
 
     private void ShowSelectedEncounter()
@@ -467,65 +467,65 @@ public class EncounterListComponent : ComponentBase
         }
     }
 
-    private void DrawItem(EncounterListItem item)
+    private void DrawItem(EncounterListItem listed_encounter)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(item.TerritoryId), IsShownCleared(item));
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(listed_encounter.TerritoryId), IsShownCleared(listed_encounter));
 
-        var isSelected = this.IsSelected(item);
+        var isSelected = this.IsSelected(listed_encounter);
         var rowMin = ImGui.GetCursorScreenPos();
-        if (ImGui.Selectable($"###EncounterListRow_{item.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.ItemHeight)))
+        if (ImGui.Selectable($"###EncounterListRow_{listed_encounter.RowKey}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.ItemHeight)))
         {
-            this.ToggleOpen(item);
+            this.ToggleOpen(listed_encounter);
         }
 
-        GlassMenu.OpenOnRightClick(MenuId(item));
+        GlassMenu.OpenOnRightClick(MenuId(listed_encounter));
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         if (this.ShowsTimeLine)
         {
-            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), this.TimeLine(item.Created));
+            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), this.TimeLine(listed_encounter.Created));
         }
 
         ImGui.SetCursorScreenPos(rowMin + new Vector2(0, this.DateLineHeight));
-        RatingMark.DrawBefore(RatingOf(item));
+        RatingMark.DrawBefore(RatingOf(listed_encounter));
 
-        if (item.Farm is { } farm)
+        if (listed_encounter.Farm is { } farm)
         {
-            FarmPartyLabel.Pill(farm, item.DutyName);
+            FarmPartyLabel.Pill(farm, listed_encounter.DutyName);
         }
-        else if (item.IsHuntTrain)
+        else if (listed_encounter.IsHuntTrain)
         {
-            HuntTrainLabel.Pill(item.DutyName);
+            HuntTrainLabel.Pill(listed_encounter.DutyName);
         }
-        else if (item.IsFateFarm)
+        else if (listed_encounter.IsFateFarm)
         {
             FateLabel.AllPill();
         }
-        else if (item.Event is { } encounterEvent &&
+        else if (listed_encounter.Event is { } encounterEvent &&
                  FieldOpEvents.TagTypeOf(encounterEvent.Type) is { } eventTagType)
         {
-            DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, item.DutyName);
+            DefaultTagLabel.Default(eventTagType, encounterEvent.GameId, listed_encounter.DutyName);
         }
-        else if (item.IsRanked)
+        else if (listed_encounter.IsRanked)
         {
-            DefaultTagLabel.Map(item.TerritoryId, item.DutyName, item.IsRanked);
+            DefaultTagLabel.Map(listed_encounter.TerritoryId, listed_encounter.DutyName, listed_encounter.IsRanked);
         }
         else
         {
-            DefaultTagLabel.Duty(item.TerritoryId, item.DutyName);
+            DefaultTagLabel.Duty(listed_encounter.TerritoryId, listed_encounter.DutyName);
         }
 
-        if (IsShownCleared(item))
+        if (IsShownCleared(listed_encounter))
         {
-            ClearedMark.DrawInPillRow(item.TerritoryId);
+            ClearedMark.DrawInPillRow(listed_encounter.TerritoryId);
         }
 
         ImGui.SetCursorScreenPos(nextRowStart);
     }
 
-    private static EncounterRating RatingOf(EncounterListItem item)
+    private static EncounterRating RatingOf(EncounterListItem listed_encounter)
     {
-        return item.IsRaid ? EncounterRating.None : item.Farm is { } farm ? RatingOf(farm) : EncounterRatings.Of(item.Id);
+        return listed_encounter.IsRaid ? EncounterRating.None : listed_encounter.Farm is { } farm ? RatingOf(farm) : EncounterRatings.Of(listed_encounter.Id);
     }
 
     private static EncounterRating RatingOf(FarmParty farm)
@@ -540,11 +540,11 @@ public class EncounterListComponent : ComponentBase
         return ratings.Contains(EncounterRating.Hated) ? EncounterRating.Hated : EncounterRating.None;
     }
 
-    private bool IsSelected(EncounterListItem item)
+    private bool IsSelected(EncounterListItem listed_encounter)
     {
-        return item.IsRaid
-        ? this.Presenter.SelectedEventId == item.Event!.Id
-        : item.Holds(this.Presenter.SelectedEncounterId) &&
+        return listed_encounter.IsRaid
+        ? this.Presenter.SelectedEventId == listed_encounter.Event!.Id
+        : listed_encounter.Holds(this.Presenter.SelectedEncounterId) &&
           !this.IsRaidOpen;
     }
 
@@ -578,9 +578,9 @@ public class EncounterListComponent : ComponentBase
         }
     }
 
-    private static string MenuId(EncounterListItem item)
+    private static string MenuId(EncounterListItem listed_encounter)
     {
-        return $"###EncounterListMenu_{item.RowKey}";
+        return $"###EncounterListMenu_{listed_encounter.RowKey}";
     }
 
     private void DrawItemMenu(EncounterListItem clicked_item)
@@ -630,26 +630,26 @@ public class EncounterListComponent : ComponentBase
         }
     }
 
-    private static bool IsShownCleared(EncounterListItem item)
+    private static bool IsShownCleared(EncounterListItem listed_encounter)
     {
-        return item.IsCleared &&
-               ShowsClears(item);
+        return listed_encounter.IsCleared &&
+               ShowsClears(listed_encounter);
     }
 
-    private static bool ShowsClears(EncounterListItem item)
+    private static bool ShowsClears(EncounterListItem listed_encounter)
     {
-        return !item.IsHuntTrain &&
-               item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
+        return !listed_encounter.IsHuntTrain &&
+               listed_encounter.IsRaid ? DutySettings.ForRaid(listed_encounter.Event!.GameId).ShowClears : DutySettings.ShowsClears(listed_encounter.TerritoryId);
     }
 
-    private static bool SetCleared(EncounterListItem changed_item, bool cleared)
+    private static bool SetCleared(EncounterListItem changed_item, bool is_cleared)
     {
         if (!changed_item.IsRaid)
         {
-            return PlayerEncounterService.SetEncounterCleared(changed_item.Id, cleared);
+            return PlayerEncounterService.SetEncounterCleared(changed_item.Id, is_cleared);
         }
 
-        FieldOpEvents.SetCleared(changed_item.Event!.Id, cleared);
+        FieldOpEvents.SetCleared(changed_item.Event!.Id, is_cleared);
         return true;
     }
 

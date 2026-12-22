@@ -42,10 +42,10 @@ public class ConfigRepository : BaseRepository
         using var transaction = this.Connection.BeginTransaction();
         try
         {
-            foreach (var configEntryDTO in configEntryDTOs)
+            foreach (var changedSettingDTO in configEntryDTOs)
             {
                 const string sql = "INSERT OR REPLACE INTO configs (key, value) VALUES (@key, @value)";
-                this.Connection.Execute(sql, new { configEntryDTO.key, configEntryDTO.value }, transaction: transaction);
+                this.Connection.Execute(sql, new { changedSettingDTO.key, changedSettingDTO.value }, transaction: transaction);
             }
 
             transaction.Commit();

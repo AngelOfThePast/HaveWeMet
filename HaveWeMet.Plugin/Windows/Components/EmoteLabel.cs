@@ -44,12 +44,12 @@ public static class EmoteLabel
 
     public static string Name(uint emote_id)
     {
-        return Row(emote_id)?.Name.ExtractText() is { Length: > 0 } emoteName ? emoteName : string.Format(UnknownFormat, emote_id);
+        return SheetEmote(emote_id)?.Name.ExtractText() is { Length: > 0 } emoteName ? emoteName : string.Format(UnknownFormat, emote_id);
     }
 
     private static string Command(uint emote_id)
     {
-        return Row(emote_id)?.TextCommand.ValueNullable?.Command.ExtractText() is { Length: > 0 } command ? command : Name(emote_id);
+        return SheetEmote(emote_id)?.TextCommand.ValueNullable?.Command.ExtractText() is { Length: > 0 } command ? command : Name(emote_id);
     }
 
     private static void DrawIcon(uint icon_id, string tooltip, bool is_mirrored = false)
@@ -63,10 +63,10 @@ public static class EmoteLabel
 
     private static uint IconId(uint emote_id)
     {
-        return Row(emote_id)?.Icon ?? 0;
+        return SheetEmote(emote_id)?.Icon ?? 0;
     }
 
-    private static Emote? Row(uint emote_id)
+    private static Emote? SheetEmote(uint emote_id)
     {
         return Plugin.DataManager.GetExcelSheet<Emote>().GetRowOrDefault(emote_id);
     }

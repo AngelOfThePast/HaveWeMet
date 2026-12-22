@@ -70,12 +70,12 @@ public class RenamePrompt
         var submitted = Helper.EnterPressedOnLastItem();
         ImGui.Separator();
 
-        var save = GlassControls.Button(SaveLabel) ||
-                   submitted;
+        var saveClicked = GlassControls.Button(SaveLabel) ||
+                          submitted;
         ImGui.SameLine();
         var cancel = GlassControls.Button(CancelLabel);
 
-        if (save)
+        if (saveClicked)
         {
             var typedName = this.Text.Trim();
             if (typedName.Length > 0)
@@ -84,7 +84,7 @@ public class RenamePrompt
             }
         }
 
-        if (save || cancel)
+        if (saveClicked || cancel)
         {
             ImGui.CloseCurrentPopup();
         }

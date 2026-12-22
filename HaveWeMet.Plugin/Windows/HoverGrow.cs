@@ -40,13 +40,13 @@ public static class HoverGrow
             return new Scope(key, false);
         }
 
-        var spec = new TiltSpec
+        var tilt = new TiltSpec
         {
             MaxDegrees = NoTurnDegrees,
             Lift = LiftFor(width_pixels),
             Sheen = 0f,
         };
-        Gw.BeginTilt(control_id, ref spec);
+        Gw.BeginTilt(control_id, ref tilt);
         return new Scope(key, true);
     }
 
@@ -71,7 +71,7 @@ public static class HoverGrow
     {
         var min = ImGui.GetItemRectMin();
         var max = ImGui.GetItemRectMax();
-        var lastHovered = Activities.TryGetValue(key, out var previous) ? previous.LastHovered : double.MinValue;
+        var lastHovered = Activities.TryGetValue(key, out var lastActivity) ? lastActivity.LastHovered : double.MinValue;
         if (ImGui.IsMouseHoveringRect(min, max))
         {
             lastHovered = ImGui.GetTime();

@@ -217,15 +217,15 @@ public class SocialListComponent : ConfigComponentBase
             return null;
         }
 
-        var match = this.SocialLists.FirstOrDefault(x => x.ListType == type &&
-                                                         x.ContentId == this.Player.ContentId &&
-                                                         (list_number == -1 ||
-                                                          x.ListNumber == list_number) &&
-                                                         (type != SocialListType.CrossWorldLinkShell ||
-                                                          x.DataCenterId == this.SelectedDataCenterId));
-        if (match != null)
+        var savedList = this.SocialLists.FirstOrDefault(x => x.ListType == type &&
+                                                             x.ContentId == this.Player.ContentId &&
+                                                             (list_number == -1 ||
+                                                              x.ListNumber == list_number) &&
+                                                             (type != SocialListType.CrossWorldLinkShell ||
+                                                              x.DataCenterId == this.SelectedDataCenterId));
+        if (savedList != null)
         {
-            return match;
+            return savedList;
         }
 
         var legacyMatch = this.FindLegacyCrossWorldLinkShell(type, list_number);

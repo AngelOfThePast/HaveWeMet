@@ -27,18 +27,18 @@ public class ClickableRows
         var isHovered = !is_blocked &&
                         ImGui.IsWindowHovered() &&
                         ImGui.IsMouseHoveringRect(row_min, rowMax);
-        var amount = this.Animate(row_key, isHovered ||
-                                           is_selected);
-        if (amount > 0f)
+        var hoverAmount = this.Animate(row_key, isHovered ||
+                                                is_selected);
+        if (hoverAmount > 0f)
         {
-            var grow = GrowPixels * ImGuiHelpers.GlobalScale * amount;
+            var grow = GrowPixels * ImGuiHelpers.GlobalScale * hoverAmount;
             var min = row_min - new Vector2(grow, grow);
             var max = rowMax + new Vector2(grow, grow);
             var accent = Plugin.Glass.Look.Accent;
             var rounding = Rounding * ImGuiHelpers.GlobalScale;
             var drawList = ImGui.GetWindowDrawList();
-            drawList.AddRectFilled(min, max, accent.WithAlpha(FillAlpha * amount).ToAbgr(), rounding);
-            drawList.AddRect(min, max, accent.WithAlpha(BorderAlpha * amount).ToAbgr(), rounding);
+            drawList.AddRectFilled(min, max, accent.WithAlpha(FillAlpha * hoverAmount).ToAbgr(), rounding);
+            drawList.AddRect(min, max, accent.WithAlpha(BorderAlpha * hoverAmount).ToAbgr(), rounding);
         }
 
         if (!isHovered)
@@ -53,12 +53,12 @@ public class ClickableRows
 
     private float Animate(int row_key, bool is_hovered)
     {
-        var current = this.HoverAmounts.GetValueOrDefault(row_key);
+        var hoverAmount = this.HoverAmounts.GetValueOrDefault(row_key);
         var target = is_hovered ? 1f : 0f;
         var step = ImGui.GetIO().DeltaTime * HoverSpeed;
-        current = current < target ? Math.Min(target, current + step) : Math.Max(target, current - step);
-        this.HoverAmounts[row_key] = current;
-        return current;
+        hoverAmount = hoverAmount < target ? Math.Min(target, hoverAmount + step) : Math.Max(target, hoverAmount - step);
+        this.HoverAmounts[row_key] = hoverAmount;
+        return hoverAmount;
     }
 
     #endregion

@@ -183,10 +183,10 @@ public class GroupService : CacheServiceBase<Group>
         Plugin.PluginLog.Verbose($"Entering GroupService.DeleteGroup(): {group_to_delete.Name}");
         var filteredGroups = this.GetGroups().Where(c => c.Rank > group_to_delete.Rank)
                                              .ToList();
-        foreach (var cat in filteredGroups)
+        foreach (var filteredGroup in filteredGroups)
         {
-            cat.Rank -= 1;
-            this.UpdateGroup(cat);
+            filteredGroup.Rank -= 1;
+            this.UpdateGroup(filteredGroup);
         }
 
         PlayerGroupService.DeletePlayerGroupsByGroupId(group_to_delete.Id);
@@ -284,14 +284,14 @@ public class GroupService : CacheServiceBase<Group>
             this.Cache = new ConcurrentDictionary<int, Group>();
         }
 
-        var collection = new ConcurrentDictionary<int, Group>(groups!.ToDictionary(c => c.Id));
+        var loadedGroups = new ConcurrentDictionary<int, Group>(groups!.ToDictionary(c => c.Id));
 
-        foreach (var loadedGroup in collection.Values)
+        foreach (var loadedGroup in loadedGroups.Values)
         {
             PopulateDerivedFields(loadedGroup);
         }
 
-        this.Cache = collection;
+        this.Cache = loadedGroups;
         this.BuildGroupFilters();
         this.BuildGroupNames();
     });

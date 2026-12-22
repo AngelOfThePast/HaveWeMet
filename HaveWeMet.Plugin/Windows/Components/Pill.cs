@@ -150,12 +150,12 @@ public static class Pill
         }
     }
 
-    private static void DrawBody(Vector2 min, Vector2 size, string label, PillStyle style, TagIconChoice? icon, PillSize pill_size = PillSize.Normal, TagIconChoice? paired_icon = null)
+    private static void DrawBody(Vector2 min, Vector2 body_size, string label, PillStyle style, TagIconChoice? icon, PillSize pill_size = PillSize.Normal, TagIconChoice? paired_icon = null)
     {
         var drawList = ImGui.GetWindowDrawList();
         var textColor = ImGui.GetColorU32(style.Text);
         var scale = ScaleOf(pill_size);
-        drawList.AddRectFilled(min, min + size, ImGui.GetColorU32(style.Background), size.Y * 0.5f);
+        drawList.AddRectFilled(min, min + body_size, ImGui.GetColorU32(style.Background), body_size.Y * 0.5f);
         if (HasIcon(icon))
         {
             DrawLeadingIcon(icon!.Value, min, textColor, scale);
@@ -166,7 +166,7 @@ public static class Pill
             DrawLeadingIcon(paired_icon!.Value, min + new Vector2(PairedIconShift() * scale, 0), textColor, scale);
         }
 
-        DrawLabel(drawList, label, new Vector2(min.X + (LeadingWidth(icon, paired_icon) * scale), min.Y), size.Y, textColor, pill_size);
+        DrawLabel(drawList, label, new Vector2(min.X + (LeadingWidth(icon, paired_icon) * scale), min.Y), body_size.Y, textColor, pill_size);
     }
 
     private static bool HasIcon(TagIconChoice? icon)
@@ -243,13 +243,13 @@ public static class Pill
         };
     }
 
-    private static void ShowTooltip(bool hovered, bool is_over_action, PillAction? action, string label_tooltip)
+    private static void ShowTooltip(bool is_hovered, bool is_over_action, PillAction? action, string label_tooltip)
     {
         if (is_over_action && action.HasValue)
         {
             ImGui.SetTooltip(action.Value.Tooltip);
         }
-        else if (hovered && label_tooltip.Length > 0)
+        else if (is_hovered && label_tooltip.Length > 0)
         {
             ImGui.SetTooltip(label_tooltip);
         }

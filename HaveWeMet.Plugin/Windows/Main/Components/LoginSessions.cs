@@ -86,7 +86,7 @@ public static class LoginSessions
     public static List<LoginSession> Load()
     {
         var interactionNames = Interactions.NamesByEncounter();
-        return PlayerEncounterService.GetEncounterListRows()
+        return PlayerEncounterService.GetEncounterListItems()
             .Where(r => r.session_started != null)
             .GroupBy(r => r.session_started!.Value)
             .Select(r => ToSession(r, interactionNames))

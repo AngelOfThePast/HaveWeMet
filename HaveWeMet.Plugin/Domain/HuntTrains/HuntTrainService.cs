@@ -46,7 +46,7 @@ public class HuntTrainService
             {
                 foreach (var objectId in this.ActiveMarks.Keys.ToList())
                 {
-                    this.FinishMark(objectId, state.StoredAt, died: false);
+                    this.FinishMark(objectId, state.StoredAt, has_died: false);
                 }
             }
 
@@ -123,14 +123,14 @@ public class HuntTrainService
                 this.RunFor(inProgress.Info)?.SeeRiders(object_players, inProgress.RiderIds);
                 if (mark.IsDead)
                 {
-                    this.FinishMark(mark.ObjectId, now, died: true);
+                    this.FinishMark(mark.ObjectId, now, has_died: true);
                 }
             }
 
             foreach (var goneId in this.ActiveMarks.Keys.Where(i => !seenIds.Contains(i))
                                                         .ToList())
             {
-                this.FinishMark(goneId, now, died: false);
+                this.FinishMark(goneId, now, has_died: false);
             }
 
             if (this.Run is { } run)
@@ -191,7 +191,7 @@ public class HuntTrainService
         return info.IsSRankFamily ? this.SRankRun : this.Run;
     }
 
-    private void FinishMark(ulong object_id, long now, bool died)
+    private void FinishMark(ulong object_id, long now, bool has_died)
     {
         if (!this.ActiveMarks.Remove(object_id, out var mark) ||
             this.RunFor(mark.Info) is not { } run)
@@ -201,7 +201,7 @@ public class HuntTrainService
 
         run.AddMark(new HuntMarkFought(mark.Info, mark.TerritoryId, mark.Position, mark.Started, now, mark.RiderIds.ToHashSet()));
         Plugin.PluginLog.Information($"[HuntTrain] {HuntMarks.Name(mark.Info.MarkId)} fought with {mark.RiderIds.Count} players nearby (mark {run.MarkCount}).");
-        if (!died)
+        if (!has_died)
         {
             return;
         }
@@ -293,7 +293,7 @@ public class HuntTrainService
                                                  .Select(e => e.Key)
                                                  .ToList())
         {
-            this.FinishMark(objectId, Now(), died: false);
+            this.FinishMark(objectId, Now(), has_died: false);
         }
 
         if (this.Run is not { } run)

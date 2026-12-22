@@ -117,8 +117,8 @@ public class ConfirmPrompt
 
     private bool DrawChoice(int index, PromptChoice choice)
     {
-        var remaining = (choice.DelaySeconds * MillisecondsPerSecond) - (Environment.TickCount64 - this.OpenedAt);
-        var secondsLeft = remaining > 0 ? (int)Math.Ceiling(remaining / (double)MillisecondsPerSecond) : 0;
+        var msLeft = (choice.DelaySeconds * MillisecondsPerSecond) - (Environment.TickCount64 - this.OpenedAt);
+        var secondsLeft = msLeft > 0 ? (int)Math.Ceiling(msLeft / (double)MillisecondsPerSecond) : 0;
         var label = secondsLeft > 0 ? $"{choice.Label} ({secondsLeft})" : choice.Label;
         using var disabled = ImRaii.Disabled(secondsLeft > 0);
         return GlassControls.Button($"{label}###PromptChoice{index}") &&

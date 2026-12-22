@@ -73,9 +73,9 @@ public class EncounterService
         return RepositoryContext.EncounterRepository.GetEncounter(encounter_id);
     }
 
-    public static List<CharacterEncounterDTO> GetCharacterDutyRows()
+    public static List<CharacterEncounterDTO> GetCharacterDuties()
     {
-        return RepositoryContext.EncounterRepository.GetCharacterEncounterRows()
+        return RepositoryContext.EncounterRepository.GetCharacterEncounters()
             .Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
             .ToList();
     }
@@ -83,7 +83,7 @@ public class EncounterService
     public static Dictionary<ulong, int> GetDutyCountsByCharacter()
     {
         var raidCounts = RepositoryContext.EncounterEventRepository.GetEventCountsByCharacter(EncounterEventType.FieldOpRaid);
-        return GetCharacterDutyRows()
+        return GetCharacterDuties()
             .Select(r => (ContentId: (ulong)r.content_id, Count: r.count))
             .Concat(raidCounts.Select(r => (ContentId: r.Key, Count: r.Value)))
             .GroupBy(r => r.ContentId)
@@ -123,10 +123,10 @@ public class EncounterService
 
     private static List<int> PlayersLeftWithout(List<int> encounter_ids)
     {
-        var deleted = encounter_ids.ToHashSet();
+        var deletedIds = encounter_ids.ToHashSet();
         var leftIds = RepositoryContext.EncounterRepository
             .GetEncounterIdsByPlayer()
-            .Where(p => p.Value.All(deleted.Contains))
+            .Where(p => p.Value.All(deletedIds.Contains))
             .Select(p => p.Key)
             .ToList();
         return RepositoryContext.PlayerRepository.GetUnprotectedPlayers(leftIds);
@@ -255,15 +255,15 @@ public class EncounterService
     private Encounter? ContinueVisit(VisitPlace place)
     {
         var lastId = this.LastVisitPlace == place ? this.LastVisitId : 0;
-        var last = lastId != 0 ? GetEncounter(lastId) : RepositoryContext.EncounterRepository.GetLatestEncounter();
-        if (last == null || !IsSamePlace(last, place) || (lastId == 0 && !IsWithinResumeWindow(last)))
+        var lastEncounter = lastId != 0 ? GetEncounter(lastId) : RepositoryContext.EncounterRepository.GetLatestEncounter();
+        if (lastEncounter == null || !IsSamePlace(lastEncounter, place) || (lastId == 0 && !IsWithinResumeWindow(lastEncounter)))
         {
             return null;
         }
 
-        last.Ended = 0;
-        UpdateEncounter(last);
-        return last;
+        lastEncounter.Ended = 0;
+        UpdateEncounter(lastEncounter);
+        return lastEncounter;
     }
 
     private static bool IsSamePlace(Encounter earlier_visit, VisitPlace place)

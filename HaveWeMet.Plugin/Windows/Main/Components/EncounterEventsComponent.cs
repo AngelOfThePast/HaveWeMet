@@ -20,7 +20,7 @@ public class EncounterEventsComponent
     private readonly Action<EncounterEvent> OpenEvent;
     private readonly Action<bool> OnEventDeleted;
     private readonly ConfirmPrompt DeletePrompt = new("##EventDeletePrompt");
-    private List<ListedEvent> Rows = [];
+    private List<ListedEvent> ListedEvents = [];
     private bool IsRun;
 
     #endregion
@@ -45,7 +45,7 @@ public class EncounterEventsComponent
     public void Load(int encounter_id, bool is_run)
     {
         this.IsRun = is_run;
-        this.Rows = FieldOpEvents.ForEncounter(encounter_id)
+        this.ListedEvents = FieldOpEvents.ForEncounter(encounter_id)
             .Select(e => new ListedEvent(e, FieldOpEvents.Name(e), FieldOpEvents.TypeName(e.Type)))
             .ToList();
     }
@@ -53,21 +53,21 @@ public class EncounterEventsComponent
     public void Draw()
     {
         this.DeletePrompt.Draw();
-        if (this.Rows.Count == 0)
+        if (this.ListedEvents.Count == 0)
         {
             ImGui.TextDisabled(this.IsRun ? NoFloorSetsText : NoEventsText);
             return;
         }
 
-        var layout = LayOut(this.Columns(), this.Rows);
+        var layout = LayOut(this.Columns(), this.ListedEvents);
         DrawHeadings(layout);
         ScrollCanvas.RequireLastItem();
 
-        for (var index = 0; index < this.Rows.Count; index++)
+        for (var index = 0; index < this.ListedEvents.Count; index++)
         {
-            var shownEvent = this.Rows[index];
+            var shownEvent = this.ListedEvents[index];
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###EncounterEvent_{index}"))
+            if (DefaultTagLabel.ClickableRow($"###EncounterEvent_{index}"))
             {
                 this.OpenEvent(shownEvent.Event);
             }
@@ -86,7 +86,7 @@ public class EncounterEventsComponent
                 ScrollCanvas.RequireLastItem();
             }
 
-            this.DrawEventMenu(index, this.Rows[index].Event);
+            this.DrawEventMenu(index, this.ListedEvents[index].Event);
         }
     }
 
@@ -95,7 +95,7 @@ public class EncounterEventsComponent
         var columns = new List<RowColumn<ListedEvent>>
         {
             TextColumn<ListedEvent>(TimeHeading, e => EncounterFormat.LocalTime(e.Event.Started)),
-            new(this.Heading(this.Rows.Count), e => DefaultTagLabel.EventWidth(e.Event, e.Name), e => DefaultTagLabel.Event(e.Event, e.Name)),
+            new(this.Heading(this.ListedEvents.Count), e => DefaultTagLabel.EventWidth(e.Event, e.Name), e => DefaultTagLabel.Event(e.Event, e.Name)),
         };
         if (this.IsRun)
         {
@@ -122,7 +122,7 @@ public class EncounterEventsComponent
 
         if (this.IsRun && GlassMenu.Item(Language.DeleteFloorSet, FontAwesomeIcon.Trash))
         {
-            this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(this.Rows.Count == 1), () => this.DeleteFloorSet(encounter_event));
+            this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(this.ListedEvents.Count == 1), () => this.DeleteFloorSet(encounter_event));
         }
         else if (!this.IsRun && GlassMenu.Item(Language.DeleteEvent, FontAwesomeIcon.Trash))
         {

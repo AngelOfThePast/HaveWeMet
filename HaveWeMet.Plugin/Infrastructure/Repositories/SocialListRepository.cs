@@ -20,15 +20,15 @@ public class SocialListRepository : BaseRepository
     public SocialList? GetSocialList(int social_list_id)
     {
         const string sql = "SELECT * FROM social_lists WHERE id = @id";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { id = social_list_id });
-        return socialListDTO == null ? null : this.ToModel(socialListDTO);
+        var savedListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { id = social_list_id });
+        return savedListDTO == null ? null : this.ToModel(savedListDTO);
     }
 
     public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id AND list_type = @list_type";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type });
-        return socialListDTO == null ? null : this.ToModel(socialListDTO);
+        var savedListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type });
+        return savedListDTO == null ? null : this.ToModel(savedListDTO);
     }
 
     public List<SocialList> GetSocialLists(ulong content_id)
@@ -41,33 +41,33 @@ public class SocialListRepository : BaseRepository
     public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type, ushort list_number, uint data_center_id)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id AND list_type = @list_type AND data_center_id = @data_center_id AND list_number = @list_number";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type, data_center_id = data_center_id, list_number = list_number });
-        return socialListDTO == null ? null : this.ToModel(socialListDTO);
+        var savedListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type, data_center_id = data_center_id, list_number = list_number });
+        return savedListDTO == null ? null : this.ToModel(savedListDTO);
     }
 
     public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type, ushort list_number)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id AND list_type = @list_type AND list_number = @list_number";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type, list_number = list_number });
-        return socialListDTO == null ? null : this.ToModel(socialListDTO);
+        var savedListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { content_id = content_id, list_type = social_list_type, list_number = list_number });
+        return savedListDTO == null ? null : this.ToModel(savedListDTO);
     }
 
     public int CreateSocialList(SocialList social_list)
     {
-        var socialListDTO = this.Mapper.Map<SocialListDTO>(social_list);
-        SetCreateTimestamp(socialListDTO);
+        var newListDTO = this.Mapper.Map<SocialListDTO>(social_list);
+        SetCreateTimestamp(newListDTO);
         const string sql = @"
             INSERT INTO social_lists (content_id, list_type, data_center_id, list_number, page_count, add_players, sync_with_category, page_last_updated, created, updated)
             VALUES (@content_id, @list_type, @data_center_id, @list_number, @page_count, @add_players, @sync_with_category, @page_last_updated, @created, @updated) RETURNING id";
-        var newListId = this.Connection.ExecuteScalar<int>(sql, socialListDTO);
+        var newListId = this.Connection.ExecuteScalar<int>(sql, newListDTO);
         this.ReplaceDefaultGroupIds(newListId, social_list.DefaultGroupIds);
         return newListId;
     }
 
     public void UpdateSocialList(SocialList social_list)
     {
-        var socialListDTO = this.Mapper.Map<SocialListDTO>(social_list);
-        SetUpdateTimestamp(socialListDTO);
+        var changedListDTO = this.Mapper.Map<SocialListDTO>(social_list);
+        SetUpdateTimestamp(changedListDTO);
         const string sql = @"
             UPDATE social_lists
             SET list_type = @list_type,
@@ -78,7 +78,7 @@ public class SocialListRepository : BaseRepository
                 page_last_updated = @page_last_updated,
                 updated = @updated
             WHERE id = @id;";
-        this.Connection.Execute(sql, socialListDTO);
+        this.Connection.Execute(sql, changedListDTO);
         this.ReplaceDefaultGroupIds(social_list.Id, social_list.DefaultGroupIds);
     }
 
@@ -96,10 +96,10 @@ public class SocialListRepository : BaseRepository
 
     private SocialList ToModel(SocialListDTO social_list_dto)
     {
-        var socialList = this.Mapper.Map<SocialList>(social_list_dto);
+        var loadedList = this.Mapper.Map<SocialList>(social_list_dto);
         const string sql = "SELECT category_id FROM social_list_default_groups WHERE social_list_id = @socialListId";
-        socialList.DefaultGroupIds = this.Connection.Query<int>(sql, new { socialListId = socialList.Id }).ToList();
-        return socialList;
+        loadedList.DefaultGroupIds = this.Connection.Query<int>(sql, new { socialListId = loadedList.Id }).ToList();
+        return loadedList;
     }
 
     private void ReplaceDefaultGroupIds(int social_list_id, IEnumerable<int> group_ids)

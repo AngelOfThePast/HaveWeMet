@@ -366,10 +366,10 @@ public class PlayerTrackingService
     public void AddOrUpdatePlayer(PlayerData toad_player, bool is_current = true, bool is_user_request = false, PlayerListFilter list_filter = PlayerListFilter.AllPlayers)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTrackingService.AddOrUpdatePlayer(): {toad_player.ContentId}, {toad_player.Name}, {toad_player.HomeWorld}, {is_user_request}");
-        var enc = ServiceContext.EncounterService.GetCurrentEncounter();
+        var currentEncounter = ServiceContext.EncounterService.GetCurrentEncounter();
         var knownPlayer = ServiceContext.PlayerDataService.GetPlayer(toad_player.ContentId, toad_player.Name, toad_player.HomeWorld);
 
-        if (enc == null)
+        if (currentEncounter == null)
         {
             HandleContentIdUpdateOnly(knownPlayer, toad_player);
             Plugin.PluginLog.Verbose("Encounter is missing.");
@@ -377,14 +377,14 @@ public class PlayerTrackingService
         }
 
         var raidSettings = ServiceContext.FieldOpService.RaidSettingsFor(toad_player);
-        if (!(raidSettings?.AddPlayers ?? enc.SavePlayers) && !is_user_request)
+        if (!(raidSettings?.AddPlayers ?? currentEncounter.SavePlayers) && !is_user_request)
         {
             HandleContentIdUpdateOnly(knownPlayer, toad_player);
             Plugin.PluginLog.Verbose("Encounter is not set to save players.");
             return;
         }
 
-        if (PlayerEncounterService.TerritoryOf(enc) is not { } encounterTerritory)
+        if (PlayerEncounterService.TerritoryOf(currentEncounter) is not { } encounterTerritory)
         {
             HandleContentIdUpdateOnly(knownPlayer, toad_player);
             return;
@@ -396,7 +396,7 @@ public class PlayerTrackingService
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");
             var key = PlayerKeyBuilder.Build(toad_player.Name, toad_player.HomeWorld);
-            this.CreateNewPlayer(toad_player, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultGroupIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, encounterTerritory);
+            this.CreateNewPlayer(toad_player, key, isSighting, raidSettings?.DefaultGroupIds ?? currentEncounter.DefaultGroupIds, raidSettings?.DefaultGroupSource ?? currentEncounter.DefaultGroupSource, encounterTerritory);
             knownPlayer = ServiceContext.PlayerDataService.GetPlayer(toad_player.ContentId, toad_player.Name, toad_player.HomeWorld);
             if (knownPlayer != null)
             {
@@ -404,7 +404,7 @@ public class PlayerTrackingService
                 {
                     this.OnPlayerSelected?.Invoke(knownPlayer, list_filter);
                 }
-                else if (enc.SaveEncounter)
+                else if (currentEncounter.SaveEncounter)
                 {
                     knownPlayer.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, knownPlayer);
                 }
@@ -418,7 +418,7 @@ public class PlayerTrackingService
             {
                 this.OnPlayerSelected?.Invoke(knownPlayer, list_filter);
             }
-            else if (enc.SaveEncounter)
+            else if (currentEncounter.SaveEncounter)
             {
                 knownPlayer.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, knownPlayer);
             }

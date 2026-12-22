@@ -181,7 +181,7 @@ public class PlayerConfigService
         foreach (var prunedGroup in ServiceContext.GroupService.GetGroups().ToList())
         {
             var config = prunedGroup.PlayerConfig;
-            var set = new PlayerConfigSet
+            var comparedConfigs = new PlayerConfigSet
             {
                 PlayerConfigType = PlayerConfigType.Group,
                 CurrentPlayerConfig = config,
@@ -189,8 +189,8 @@ public class PlayerConfigService
             };
 
             var changed = false;
-            changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
-            changed |= PruneListIcons(set, config);
+            changed |= PruneValue(comparedConfigs, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
+            changed |= PruneListIcons(comparedConfigs, config);
 
             if (changed)
             {
@@ -212,7 +212,7 @@ public class PlayerConfigService
                 continue;
             }
 
-            var set = new PlayerConfigSet
+            var comparedConfigs = new PlayerConfigSet
             {
                 PlayerConfigType = PlayerConfigType.Player,
                 CurrentPlayerConfig = config,
@@ -220,8 +220,8 @@ public class PlayerConfigService
             };
 
             var changed = false;
-            changed |= PruneValue(set, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
-            changed |= PruneListIcons(set, config);
+            changed |= PruneValue(comparedConfigs, x => x.PlayerListNameColor, ref config.PlayerListNameColor);
+            changed |= PruneListIcons(comparedConfigs, config);
 
             if (!changed)
             {

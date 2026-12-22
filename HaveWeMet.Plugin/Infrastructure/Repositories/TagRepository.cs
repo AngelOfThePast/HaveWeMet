@@ -75,10 +75,10 @@ public class TagRepository : BaseRepository
         const string sql =
             $"INSERT INTO tags ({InsertColumns}, created, updated) VALUES ({InsertValues}, @created, @updated) RETURNING id";
 
-        var tagDTO = this.Mapper.Map<TagDTO>(new_tag);
-        SetCreateTimestamp(tagDTO);
+        var newTagDTO = this.Mapper.Map<TagDTO>(new_tag);
+        SetCreateTimestamp(newTagDTO);
 
-        return this.Connection.ExecuteScalar<int>(sql, tagDTO);
+        return this.Connection.ExecuteScalar<int>(sql, newTagDTO);
     }
 
     public bool UpdateTag(Tag changed_tag)
@@ -86,14 +86,14 @@ public class TagRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering TagRepository.UpdateTag(): {changed_tag.Name}.");
         try
         {
-            var tagDTO = this.Mapper.Map<TagDTO>(changed_tag);
-            SetUpdateTimestamp(tagDTO);
+            var changedTagDTO = this.Mapper.Map<TagDTO>(changed_tag);
+            SetUpdateTimestamp(changedTagDTO);
             const string sql = @"
             UPDATE tags
             SET name = @name, color = @color, description = @description, icon_type = @icon_type,
                 icon_id = @icon_id, is_hidden = @is_hidden, updated = @updated
             WHERE id = @id";
-            this.Connection.Execute(sql, tagDTO);
+            this.Connection.Execute(sql, changedTagDTO);
             return true;
         }
         catch (Exception ex)

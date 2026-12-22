@@ -90,9 +90,9 @@ public class EncounterEventRepository : BaseRepository
         this.SetCleared(event_id, true);
     }
 
-    public void SetCleared(int event_id, bool cleared)
+    public void SetCleared(int event_id, bool is_cleared)
     {
-        this.Run("UPDATE encounter_events SET cleared = @cleared WHERE id = @id", new { id = event_id, cleared }, $"set event {event_id} cleared to {cleared}");
+        this.Run("UPDATE encounter_events SET cleared = @cleared WHERE id = @id", new { id = event_id, cleared = is_cleared }, $"set event {event_id} cleared to {is_cleared}");
     }
 
     public void MarkWiped(int event_id)
@@ -153,12 +153,12 @@ public class EncounterEventRepository : BaseRepository
         return this.QueryEvents("event_type = @event_type AND encounter_id IN @encounter_ids", new { event_type = (int)type, encounter_ids = encounter_ids.ToList() }, $"{type} events in encounters");
     }
 
-    private List<EncounterEvent> QueryEvents(string where, object parameters, string description)
+    private List<EncounterEvent> QueryEvents(string condition, object parameters, string description)
     {
         try
         {
-            return this.Connection.Query<EncounterEventDTO>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(r => r.ToEvent())
-                                                                                                                         .ToList();
+            return this.Connection.Query<EncounterEventDTO>($"{SelectEvents} WHERE {condition} ORDER BY started", parameters).Select(r => r.ToEvent())
+                                                                                                                             .ToList();
         }
         catch (Exception ex)
         {

@@ -280,8 +280,8 @@ public class SessionPageComponent
                 shownWorld = zone.WorldId;
             }
 
-            var first = zone.First;
-            listedAreas.Add(new TableRow(first.Id, null, first.Created, () => DrawArea(first), AreaWidth(first), [zone.Ids.Count.ToString(), zone.People.ToString(), zone.NewPeople.ToString()], () => this.Presenter.OpenEncounterFromSession(first.Id), zone.Ids, zone.Ids.Count == 1 ? DeleteVisitLabel : DeleteZoneLabel));
+            var firstVisit = zone.First;
+            listedAreas.Add(new TableRow(firstVisit.Id, null, firstVisit.Created, () => DrawArea(firstVisit), AreaWidth(firstVisit), [zone.Ids.Count.ToString(), zone.People.ToString(), zone.NewPeople.ToString()], () => this.Presenter.OpenEncounterFromSession(firstVisit.Id), zone.Ids, zone.Ids.Count == 1 ? DeleteVisitLabel : DeleteZoneLabel));
         }
 
         return listedAreas;

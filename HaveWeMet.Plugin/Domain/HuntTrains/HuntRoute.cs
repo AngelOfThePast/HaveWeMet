@@ -32,12 +32,12 @@ public static class HuntRoute
         foreach (var (mark, index) in marks.Select((m, i) => (m, i)))
         {
             var nextMarkAt = index + 1 < marks.Count ? marks[index + 1].Started : long.MaxValue;
-            var next = arrivals.Where(a => a.Landed >= mark.Started &&
+            var nextArrivals = arrivals.Where(a => a.Landed >= mark.Started &&
                                            a.Landed < nextMarkAt)
-                               .OrderBy(a => a.Landed)
-                               .Take(1)
-                               .ToList();
-            if (next is [{ ByGate: false } teleport])
+                                       .OrderBy(a => a.Landed)
+                                       .Take(1)
+                                       .ToList();
+            if (nextArrivals is [{ ByGate: false } teleport])
             {
                 teleports[mark] = teleport;
             }

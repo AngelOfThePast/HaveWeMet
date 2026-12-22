@@ -78,7 +78,7 @@ public sealed class FateRun
         return !status.IsOngoing;
     }
 
-    public void Note(NearbyFate current, uint your_job_id, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id, long now)
+    public void Note(NearbyFate nearby_fate, uint your_job_id, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id, long now)
     {
         this.LastInsideAt = now;
         this.PartyContentIds.UnionWith(party_ids);
@@ -93,7 +93,7 @@ public sealed class FateRun
         }
 
         foreach (var player in object_players.Where(p => !p.IsOutOfSight &&
-                                                         current.Contains(p.Position)))
+                                                         nearby_fate.Contains(p.Position)))
         {
             this.People[player.ContentId] = player;
         }

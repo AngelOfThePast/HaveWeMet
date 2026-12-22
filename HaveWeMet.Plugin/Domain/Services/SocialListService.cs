@@ -35,10 +35,10 @@ public class SocialListService
 
     private static SocialList? GetCrossWorldLinkShell(ulong content_id, ushort list_number, uint logical_data_center, uint physical_data_center)
     {
-        var current = RepositoryContext.SocialListRepository.GetSocialList(content_id, SocialListType.CrossWorldLinkShell, list_number, physical_data_center);
-        if (current != null)
+        var linkShell = RepositoryContext.SocialListRepository.GetSocialList(content_id, SocialListType.CrossWorldLinkShell, list_number, physical_data_center);
+        if (linkShell != null)
         {
-            return current;
+            return linkShell;
         }
 
         // lists saved before cwls moved to physical data centers are keyed by the logical data center

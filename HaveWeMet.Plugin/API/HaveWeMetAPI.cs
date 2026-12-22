@@ -106,9 +106,9 @@ public class HaveWeMetAPI : IHaveWeMetAPI
             return;
         }
 
-        const string msg = "API is not initialized.";
-        Plugin.PluginLog.Warning(msg);
-        throw new InvalidOperationException(msg);
+        const string notReadyMessage = "API is not initialized.";
+        Plugin.PluginLog.Warning(notReadyMessage);
+        throw new InvalidOperationException(notReadyMessage);
     }
 
     #endregion

@@ -42,7 +42,7 @@ public static class RecentHistory
         foreach (var meeting in meetings)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###RecentHistory_{meeting.RaidGameId}_{meeting.Id}"))
+            if (DefaultTagLabel.ClickableRow($"###RecentHistory_{meeting.RaidGameId}_{meeting.Id}"))
             {
                 open(meeting);
             }

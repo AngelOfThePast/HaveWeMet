@@ -122,7 +122,7 @@ public static class HuntBills
         var available = Math.Max(ImGui.GetContentRegionAvail().X, height);
         var origin = ImGui.GetCursorScreenPos();
         var top = origin.Y;
-        foreach (var billRow in Rows(bills, height, gap, available))
+        foreach (var billRow in SplitIntoRows(bills, height, gap, available))
         {
             var rowWidth = billRow.Sum(b => SizeOf(b.Poster, height).X) + (gap * (billRow.Count - 1));
             var rowHeight = billRow.Max(b => SizeOf(b.Poster, height).Y);
@@ -140,7 +140,7 @@ public static class HuntBills
         ImGui.Dummy(new Vector2(available, top - origin.Y - gap));
     }
 
-    private static List<List<(HuntTrainMark Mark, Poster Poster)>> Rows(List<(HuntTrainMark Mark, Poster Poster)> bills, float height, float gap, float available)
+    private static List<List<(HuntTrainMark Mark, Poster Poster)>> SplitIntoRows(List<(HuntTrainMark Mark, Poster Poster)> bills, float height, float gap, float available)
     {
         var billRows = new List<List<(HuntTrainMark Mark, Poster Poster)>>();
         var billRow = new List<(HuntTrainMark Mark, Poster Poster)>();
@@ -203,11 +203,11 @@ public static class HuntBills
         }
     }
 
-    private static void DrawRegion(ImDrawListPtr draw_list, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap texture, Region region, Vector2 min, Vector2 size, Turn turn)
+    private static void DrawRegion(ImDrawListPtr draw_list, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap texture, Region region, Vector2 min, Vector2 drawn_size, Turn turn)
     {
         var uvMin = new Vector2(region.U, region.V) * HighResolutionScale / texture.Size;
         var uvMax = (new Vector2(region.U, region.V) + new Vector2(region.W, region.H)) * HighResolutionScale / texture.Size;
-        var max = min + size;
+        var max = min + drawn_size;
         var topRight = new Vector2(max.X, min.Y);
         var bottomLeft = new Vector2(min.X, max.Y);
         if (turn == Turn.Clockwise)

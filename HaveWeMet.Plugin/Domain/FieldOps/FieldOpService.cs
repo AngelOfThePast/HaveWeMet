@@ -190,23 +190,23 @@ public class FieldOpService
     {
         var wasResumed = current_encounter.WasResumed;
         current_encounter.WasResumed = false;
-        var last = RepositoryContext.EncounterEventRepository.GetEvents(current_encounter.Id).MaxBy(e => e.Started);
-        if (last == null || last.Type != field_op_event.Type || last.GameId != field_op_event.GameId)
+        var lastEvent = RepositoryContext.EncounterEventRepository.GetEvents(current_encounter.Id).MaxBy(e => e.Started);
+        if (lastEvent == null || lastEvent.Type != field_op_event.Type || lastEvent.GameId != field_op_event.GameId)
         {
             return null;
         }
 
-        if (!wasResumed && !this.IsRejoin(last, current_encounter))
+        if (!wasResumed && !this.IsRejoin(lastEvent, current_encounter))
         {
             return null;
         }
 
-        RepositoryContext.EncounterEventRepository.ReopenEvent(last.Id);
-        this.YourJobIds.AddRange(last.YourJobIds);
-        this.YourJobPairs.AddRange(last.YourJobPairs);
-        this.RecordedPlayerIds.UnionWith(FieldOpEvents.Players(last.Id).Select(p => p.PlayerId));
-        Plugin.PluginLog.Information($"[Tracking] Reopened event {last.Id} in encounter {current_encounter.Id}.");
-        return last.Id;
+        RepositoryContext.EncounterEventRepository.ReopenEvent(lastEvent.Id);
+        this.YourJobIds.AddRange(lastEvent.YourJobIds);
+        this.YourJobPairs.AddRange(lastEvent.YourJobPairs);
+        this.RecordedPlayerIds.UnionWith(FieldOpEvents.Players(lastEvent.Id).Select(p => p.PlayerId));
+        Plugin.PluginLog.Information($"[Tracking] Reopened event {lastEvent.Id} in encounter {current_encounter.Id}.");
+        return lastEvent.Id;
     }
 
     private bool IsRejoin(EncounterEvent last, Encounter current_encounter)

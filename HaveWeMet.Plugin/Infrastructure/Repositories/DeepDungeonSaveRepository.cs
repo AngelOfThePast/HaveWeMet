@@ -73,12 +73,12 @@ public class DeepDungeonSaveRepository : BaseRepository
         this.Run("UPDATE deep_dungeon_saves SET active = 0, updated = @now WHERE id = @id", new { id = save_id, now = Now() }, $"deactivate save {save_id}");
     }
 
-    private List<DeepDungeonSave> QuerySaves(string where, object parameters, string description)
+    private List<DeepDungeonSave> QuerySaves(string condition, object parameters, string description)
     {
         try
         {
-            return this.Connection.Query<DeepDungeonSaveDTO>($"{SelectSaves} WHERE {where}", parameters).Select(r => r.ToSave())
-                                                                                                        .ToList();
+            return this.Connection.Query<DeepDungeonSaveDTO>($"{SelectSaves} WHERE {condition}", parameters).Select(r => r.ToSave())
+                                                                                                            .ToList();
         }
         catch (Exception ex)
         {

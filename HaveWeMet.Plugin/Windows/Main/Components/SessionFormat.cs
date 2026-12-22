@@ -28,9 +28,9 @@ public static class SessionFormat
         return EncounterFormat.Duration(session.Started, session.Ended);
     }
 
-    public static string Count(int count, string one, string many)
+    public static string Count(int count, string singular, string plural)
     {
-        return $"{count} {(count == 1 ? one : many)}";
+        return $"{count} {(count == 1 ? singular : plural)}";
     }
 
     public static string Clock(long unix_ms)

@@ -25,10 +25,10 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         VALUES (@created, @updated, @is_migrated, @player_name, @world_id, @player_id)
         RETURNING id";
 
-        var historyDto = this.Mapper.Map<PlayerNameWorldHistoryDTO>(player_name_world_history);
-        SetCreateTimestamp(historyDto);
+        var historyDTO = this.Mapper.Map<PlayerNameWorldHistoryDTO>(player_name_world_history);
+        SetCreateTimestamp(historyDTO);
 
-        return this.Connection.ExecuteScalar<int>(sql, historyDto);
+        return this.Connection.ExecuteScalar<int>(sql, historyDTO);
     }
 
     public int UpdatePlayerId(int original_player_id, int new_player_id)

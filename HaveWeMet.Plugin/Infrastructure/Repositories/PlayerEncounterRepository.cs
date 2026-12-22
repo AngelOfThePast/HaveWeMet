@@ -294,8 +294,8 @@ public class PlayerEncounterRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.UpdatePlayerEncounter(): {player_encounter.Id}");
         try
         {
-            var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(player_encounter);
-            SetUpdateTimestamp(playerEncounterDTO);
+            var changedVisitDTO = this.Mapper.Map<PlayerEncounterDTO>(player_encounter);
+            SetUpdateTimestamp(changedVisitDTO);
             const string sql = @"
             UPDATE player_encounters
             SET
@@ -306,7 +306,7 @@ public class PlayerEncounterRepository : BaseRepository
                 updated = @updated,
                 ended = @ended
             WHERE id = @id";
-            this.Connection.Execute(sql, playerEncounterDTO);
+            this.Connection.Execute(sql, changedVisitDTO);
             return true;
         }
         catch (Exception ex)
@@ -556,15 +556,15 @@ public class PlayerEncounterRepository : BaseRepository
     public int CreatePlayerEncounter(PlayerEncounter player_encounter)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.CreatePlayerEncounter(): {player_encounter.Id}");
-        var playerEncounterDTO = this.Mapper.Map<PlayerEncounterDTO>(player_encounter);
-        SetCreateTimestamp(playerEncounterDTO);
+        var newVisitDTO = this.Mapper.Map<PlayerEncounterDTO>(player_encounter);
+        SetCreateTimestamp(newVisitDTO);
         const string sql = @"
         INSERT INTO player_encounters
         (job_id, job_lvl, player_id, encounter_id, created, updated, ended, deaths, marker_ids, x, z, map_id)
         VALUES
         (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids, @x, @z, @map_id) RETURNING id";
 
-        return this.Connection.ExecuteScalar<int>(sql, playerEncounterDTO);
+        return this.Connection.ExecuteScalar<int>(sql, newVisitDTO);
     }
 
     public PlayerEncounter? GetByPlayerIdAndEncId(int player_id, int encounter_id)
@@ -573,10 +573,10 @@ public class PlayerEncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_encounters WHERE player_id = @player_id AND encounter_id = @encounter_id LIMIT 1";
-            var playerEncounterDTO = this.Connection.QueryFirstOrDefault<PlayerEncounterDTO>(
+            var savedVisitDTO = this.Connection.QueryFirstOrDefault<PlayerEncounterDTO>(
                 sql,
                 new { player_id = player_id, encounter_id = encounter_id });
-            return playerEncounterDTO == null ? null : this.Mapper.Map<PlayerEncounter>(playerEncounterDTO);
+            return savedVisitDTO == null ? null : this.Mapper.Map<PlayerEncounter>(savedVisitDTO);
         }
         catch (Exception ex)
         {

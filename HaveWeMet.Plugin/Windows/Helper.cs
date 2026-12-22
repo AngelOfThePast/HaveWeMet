@@ -76,15 +76,15 @@ public static partial class Helper
         ImGui.TextUnformatted(text);
     }
 
-    public static bool Checkbox(string key, ref bool bool_value)
+    public static bool Checkbox(string key, ref bool is_checked)
     {
-        return ToggleRow(key, $"##{key}_Checkbox", ref bool_value);
+        return ToggleRow(key, $"##{key}_Checkbox", ref is_checked);
     }
 
-    public static bool Checkbox(string key, string suffix, ref bool bool_value, bool use_label = true, string? help = null)
+    public static bool Checkbox(string key, string suffix, ref bool is_checked, bool use_label = true, string? help = null)
     {
         var controlId = $"##{key}_{suffix}_Checkbox";
-        return use_label ? ToggleRow(key, controlId, ref bool_value, help) : GlassControls.Toggle(ref bool_value, controlId);
+        return use_label ? ToggleRow(key, controlId, ref is_checked, help) : GlassControls.Toggle(ref is_checked, controlId);
     }
 
     public static bool Toggle(string control_id, ref bool is_on)
@@ -107,28 +107,28 @@ public static partial class Helper
             : ImGui.CalcTextSize(label).X + (FooterButtonPadding * ImGuiHelpers.GlobalScale);
     }
 
-    public static bool FooterButton(string label, string tooltip, bool enabled = true, float right_inset_pixels = 0f)
+    public static bool FooterButton(string label, string tooltip, bool is_enabled = true, float right_inset_pixels = 0f)
     {
         ImGui.SetCursorPosX(ImGui.GetContentRegionMax().X - right_inset_pixels - FooterButtonWidth(label));
-        return DrawFooterButton(label, tooltip, enabled);
+        return DrawFooterButton(label, tooltip, is_enabled);
     }
 
-    public static bool FooterButtonLeft(string label, string tooltip, bool enabled = true)
+    public static bool FooterButtonLeft(string label, string tooltip, bool is_enabled = true)
     {
         ImGui.SetCursorPosX(ImGui.GetWindowContentRegionMin().X);
-        return DrawFooterButton(label, tooltip, enabled);
+        return DrawFooterButton(label, tooltip, is_enabled);
     }
 
-    public static bool FooterButtonAfter(string label, string tooltip, bool enabled = true)
+    public static bool FooterButtonAfter(string label, string tooltip, bool is_enabled = true)
     {
         ImGui.SameLine();
-        return DrawFooterButton(label, tooltip, enabled);
+        return DrawFooterButton(label, tooltip, is_enabled);
     }
 
-    private static bool DrawFooterButton(string label, string tooltip, bool enabled)
+    private static bool DrawFooterButton(string label, string tooltip, bool is_enabled)
     {
         bool clicked;
-        using (ImRaii.Disabled(!enabled))
+        using (ImRaii.Disabled(!is_enabled))
         {
             clicked = GlassControls.Button(label);
         }
@@ -141,7 +141,7 @@ public static partial class Helper
 
         Gw.TooltipFor(isHovered, tooltip);
         return clicked &&
-               enabled;
+               is_enabled;
     }
 
     public static SettingRowScope BeginSettingRow(string title, string control_id, string? help = null)
@@ -342,13 +342,13 @@ public static partial class Helper
     private static bool GlassCombo(string label, ref int selected, string[] labels, int combo_width, bool inline = false, string? help = null)
     {
         var visibleText = VisibleText(label);
-        var asRow = visibleText.Length > 0 &&
-                    !inline;
-        var comboWidth = ResolveComboWidth(labels, combo_width, asRow ? visibleText : null);
+        var showsLabel = visibleText.Length > 0 &&
+                        !inline;
+        var comboWidth = ResolveComboWidth(labels, combo_width, showsLabel ? visibleText : null);
 
         ImGui.PushID(label);
         bool changed;
-        if (asRow)
+        if (showsLabel)
         {
             changed = DrawComboRow(visibleText, label, ref selected, labels, comboWidth, help);
         }
@@ -526,11 +526,11 @@ public static partial class Helper
             widest = Math.Max(widest, TextPaint.Measure(option, ComboTextStyle, in look, ImGuiHelpers.GlobalScale).X);
         }
 
-        var wanted = Math.Max(CalcScaledComboWidth(combo_width), widest + (ComboChromeWidth * ImGuiHelpers.GlobalScale));
-        var cap = row_title != null
+        var wantedWidth = Math.Max(CalcScaledComboWidth(combo_width), widest + (ComboChromeWidth * ImGuiHelpers.GlobalScale));
+        var maxWidth = row_title != null
             ? (ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(row_title).X - (RowLabelGap * ImGuiHelpers.GlobalScale))
             : ImGui.GetWindowWidth() * StandaloneComboMaxShare;
-        return cap > 0f ? Math.Min(wanted, cap) : wanted;
+        return maxWidth > 0f ? Math.Min(wantedWidth, maxWidth) : wantedWidth;
     }
 
     private static void DrawVisibleLabel(string label)
@@ -946,12 +946,12 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
     {
         get
         {
-            var cols = (this.ItemRemainder == 0 ||
-                        this.CurrentRows != this.DisplayEnd ||
-                        this.CurrentRow != this.DisplayEnd - 1) ? this.CurrentColumns : this.ItemRemainder;
-            for (var j = 0; j < cols; j++)
+            var columnCount = (this.ItemRemainder == 0 ||
+                               this.CurrentRows != this.DisplayEnd ||
+                               this.CurrentRow != this.DisplayEnd - 1) ? this.CurrentColumns : this.ItemRemainder;
+            for (var column = 0; column < columnCount; column++)
             {
-                yield return j;
+                yield return column;
             }
         }
     }
@@ -960,12 +960,12 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
 
     #region Constructors
 
-    public ListClipper(int items, int cols = 1, bool two_d = false, float item_height = 0)
+    public ListClipper(int item_count, int column_count = 1, bool two_d = false, float item_height = 0)
     {
         this.TwoDimensional = two_d;
-        this.CurrentColumns = cols;
-        this.CurrentRows = this.TwoDimensional ? items : (int)MathF.Ceiling((float)items / this.CurrentColumns);
-        this.ItemRemainder = !this.TwoDimensional ? items % this.CurrentColumns : 0;
+        this.CurrentColumns = column_count;
+        this.CurrentRows = this.TwoDimensional ? item_count : (int)MathF.Ceiling((float)item_count / this.CurrentColumns);
+        this.ItemRemainder = !this.TwoDimensional ? item_count % this.CurrentColumns : 0;
         this.Clipper = new ImGuiListClipperPtr(ImGuiNative.ImGuiListClipper());
         this.Clipper.Begin(this.CurrentRows, item_height);
     }

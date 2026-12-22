@@ -326,24 +326,24 @@ public class PlayerListComponent : ComponentBase
             return;
         }
 
-        var current = MarkedPlayerLists.IsMarkList(this.Config.PlayerListFilter) ? PlayerListFilter.MarkedPlayers : this.Config.PlayerListFilter;
-        if (!FilterLabels.ContainsKey(current))
+        var shownFilter = MarkedPlayerLists.IsMarkList(this.Config.PlayerListFilter) ? PlayerListFilter.MarkedPlayers : this.Config.PlayerListFilter;
+        if (!FilterLabels.ContainsKey(shownFilter))
         {
             this.OnPlayerFilterSelect(PlayerListFilter.AllPlayers);
         }
 
-        var filters = FilterOrder.Where(f => f == current ||
+        var filters = FilterOrder.Where(f => f == shownFilter ||
                                              IsFilterAvailable(f))
                                  .ToList();
         var labels = filters.Select(f => FilterLabels[f])
                             .ToArray();
-        var selected = Math.Max(filters.IndexOf(current), 0);
+        var selected = Math.Max(filters.IndexOf(shownFilter), 0);
         if (this.Config.ShowPlayerCountInFilter)
         {
             labels[selected] = $"{labels[selected]} ({players_count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
         }
 
-        if (this.DrawFilterCombo(ref selected, labels) && filters[selected] != current)
+        if (this.DrawFilterCombo(ref selected, labels) && filters[selected] != shownFilter)
         {
             this.OnPlayerFilterSelect(filters[selected]);
         }
@@ -459,15 +459,15 @@ public class PlayerListComponent : ComponentBase
     private void DrawMarkListFilter()
     {
         var usedLists = ServiceContext.PlayerCacheService.GetUsedMarkLists();
-        var lists = MarkedPlayerLists.Lists.Where(l => l is PlayerListFilter.MarkedPlayers ||
+        var shownLists = MarkedPlayerLists.Lists.Where(l => l is PlayerListFilter.MarkedPlayers ||
                                                        l == this.Config.PlayerListFilter ||
                                                        usedLists.Contains(l))
-                                           .ToList();
-        var listIndex = lists.IndexOf(this.Config.PlayerListFilter);
-        Helper.PlainCombo("###PlayerList_MarkListFilter", ref listIndex, lists.Select(l => MarkListLabels[l]));
-        if (lists[listIndex] != this.Config.PlayerListFilter)
+                                                .ToList();
+        var listIndex = shownLists.IndexOf(this.Config.PlayerListFilter);
+        Helper.PlainCombo("###PlayerList_MarkListFilter", ref listIndex, shownLists.Select(l => MarkListLabels[l]));
+        if (shownLists[listIndex] != this.Config.PlayerListFilter)
         {
-            this.OnPlayerFilterSelect(lists[listIndex]);
+            this.OnPlayerFilterSelect(shownLists[listIndex]);
         }
     }
 

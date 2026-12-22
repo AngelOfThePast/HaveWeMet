@@ -331,9 +331,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         ImGui.TextUnformatted(text);
     }
 
-    private static void WrappedText(string text, Vector4 color, float width)
+    private static void WrappedText(string text, Vector4 color, float wrap_width)
     {
-        using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + width);
+        using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + wrap_width);
         ColoredText(text, color);
     }
 

@@ -92,11 +92,11 @@ public static unsafe class EmoteWatcher
     {
         var controller = ((Character*)character.Address)->EmoteController;
         var emote = new CurrentEmote(controller.EmoteId, controller.Target);
-        var wasPresent = LastEmotes.TryGetValue(character.GameObjectId, out var last);
+        var wasPresent = LastEmotes.TryGetValue(character.GameObjectId, out var lastEmote);
         LastEmotes[character.GameObjectId] = emote;
         return wasPresent &&
                emote.EmoteId != 0 &&
-               emote != last ? new NewEmote(emote.EmoteId, emote.TargetId, emote.EmoteId == last.EmoteId) : null;
+               emote != lastEmote ? new NewEmote(emote.EmoteId, emote.TargetId, emote.EmoteId == lastEmote.EmoteId) : null;
     }
 
     private static PlayerData? OtherPlayer(IPlayerCharacter character, NewEmote emote, IPlayerCharacter you, List<PlayerData> players)

@@ -40,10 +40,10 @@ public class PlayerRepository : BaseRepository
                 players.Add(player.Id, player);
             }
 
-            var tagDict = this.Connection.Query<TagDTO>("SELECT * FROM tags")
+            var playerTags = this.Connection.Query<TagDTO>("SELECT * FROM tags")
                                          .ToDictionary<TagDTO, int, Tag>(t => t.id, t => this.Mapper.Map<Tag>(t));
 
-            var groupDict = this.Connection.Query<GroupDTO>("SELECT * FROM categories")
+            var groupsById = this.Connection.Query<GroupDTO>("SELECT * FROM categories")
                                               .ToDictionary<GroupDTO, int, Group>(c => c.id, c => this.Mapper.Map<Group>(c));
 
             const string tagSql = "SELECT * FROM player_tags";
@@ -51,7 +51,7 @@ public class PlayerRepository : BaseRepository
             {
                 if (players.TryGetValue(dto.player_id, out var player))
                 {
-                    player.AssignedTags.Add(tagDict[dto.tag_id]);
+                    player.AssignedTags.Add(playerTags[dto.tag_id]);
                     if (dto.visibility != (int)TagVisibility.Inherit)
                     {
                         player.TagVisibilities[dto.tag_id] = (TagVisibility)dto.visibility;
@@ -60,7 +60,7 @@ public class PlayerRepository : BaseRepository
             }
 
             const string groupConfigSql = "SELECT * FROM player_config WHERE category_id IS NOT NULL";
-            var groupConfigDict = this.Connection.Query<PlayerConfigDTO>(groupConfigSql)
+            var configsByGroup = this.Connection.Query<PlayerConfigDTO>(groupConfigSql)
                 .Where(d => d.category_id.HasValue)
                 .ToDictionary(
                     d => d.category_id!.Value,
@@ -77,8 +77,8 @@ public class PlayerRepository : BaseRepository
                         continue;
                     }
 
-                    var assignedGroup = groupDict[dto.category_id];
-                    if (groupConfigDict.TryGetValue(assignedGroup.Id, out var config))
+                    var assignedGroup = groupsById[dto.category_id];
+                    if (configsByGroup.TryGetValue(assignedGroup.Id, out var config))
                     {
                         assignedGroup.PlayerConfig = config;
                     }
@@ -115,8 +115,8 @@ public class PlayerRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering PlayerRepository.UpdatePlayer(): {changed_player.Id}");
         try
         {
-            var playerDto = this.Mapper.Map<PlayerDTO>(changed_player);
-            SetUpdateTimestamp(playerDto);
+            var changedPlayerDTO = this.Mapper.Map<PlayerDTO>(changed_player);
+            SetUpdateTimestamp(changedPlayerDTO);
             const string sql = @"
         UPDATE players
         SET
@@ -136,7 +136,7 @@ public class PlayerRepository : BaseRepository
             content_id = @content_id,
             entity_id = @entity_id
         WHERE id = @id";
-            this.Connection.Execute(sql, playerDto);
+            this.Connection.Execute(sql, changedPlayerDTO);
             return true;
         }
         catch (Exception ex)
@@ -216,10 +216,10 @@ public class PlayerRepository : BaseRepository
             return existingId.Value;
         }
 
-        var playerDto = this.Mapper.Map<PlayerDTO>(new_player);
+        var newPlayerDTO = this.Mapper.Map<PlayerDTO>(new_player);
         if (set_timestamps)
         {
-            SetCreateTimestamp(playerDto);
+            SetCreateTimestamp(newPlayerDTO);
         }
 
         const string sql = @"
@@ -266,7 +266,7 @@ public class PlayerRepository : BaseRepository
             @entity_id)
         RETURNING id";
 
-        return this.Connection.ExecuteScalar<int>(sql, playerDto);
+        return this.Connection.ExecuteScalar<int>(sql, newPlayerDTO);
     }
 
     public Tuple<int, string> CreateExistingPlayer(Player player)
@@ -284,7 +284,7 @@ public class PlayerRepository : BaseRepository
                 return new Tuple<int, string>(existingId.Value, string.Empty);
             }
 
-            var playerDto = this.Mapper.Map<PlayerDTO>(player);
+            var existingPlayerDTO = this.Mapper.Map<PlayerDTO>(player);
 
             const string sql = @"
             -- lodestone_* are legacy NOT NULL columns that are no longer used, so they are always 0.
@@ -331,7 +331,7 @@ public class PlayerRepository : BaseRepository
                 @content_id,
                 @entity_id)";
 
-            this.Connection.Execute(sql, playerDto, transaction);
+            this.Connection.Execute(sql, existingPlayerDTO, transaction);
 
             var newId = this.Connection.ExecuteScalar<int>("SELECT last_insert_rowid()", transaction: transaction);
 
@@ -341,18 +341,18 @@ public class PlayerRepository : BaseRepository
         catch (SQLiteException sqliteEx)
         {
             var playerDataJson = Newtonsoft.Json.JsonConvert.SerializeObject(player);
-            var errorMsg = $"SQLite Error: {sqliteEx.ErrorCode} - {sqliteEx.Message} - {sqliteEx.InnerException} - {sqliteEx.StackTrace} - {playerDataJson}";
-            Plugin.PluginLog.Error(errorMsg);
+            var errorMessage = $"SQLite Error: {sqliteEx.ErrorCode} - {sqliteEx.Message} - {sqliteEx.InnerException} - {sqliteEx.StackTrace} - {playerDataJson}";
+            Plugin.PluginLog.Error(errorMessage);
             transaction.Rollback();
-            return new Tuple<int, string>(0, errorMsg);
+            return new Tuple<int, string>(0, errorMessage);
         }
         catch (Exception ex)
         {
             var playerDataJson = Newtonsoft.Json.JsonConvert.SerializeObject(player);
-            var errorMsg = $"General Error: {ex.Message} - {ex.InnerException} - {ex.StackTrace} - {playerDataJson}";
-            Plugin.PluginLog.Error(ex, $"Failed to create new player with Key {player.Key}.", errorMsg);
+            var errorMessage = $"General Error: {ex.Message} - {ex.InnerException} - {ex.StackTrace} - {playerDataJson}";
+            Plugin.PluginLog.Error(ex, $"Failed to create new player with Key {player.Key}.", errorMessage);
             transaction.Rollback();
-            return new Tuple<int, string>(0, errorMsg);
+            return new Tuple<int, string>(0, errorMessage);
         }
     }
 

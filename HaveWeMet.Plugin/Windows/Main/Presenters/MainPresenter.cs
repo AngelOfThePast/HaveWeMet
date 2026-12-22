@@ -511,19 +511,19 @@ public class MainPresenter : IMainPresenter
         }
     }
 
-    private static bool BelongsTo(OpenItem item, MainListMode mode)
+    private static bool BelongsTo(OpenItem open_item, MainListMode mode)
     {
-        if (item.SessionStarted != 0)
+        if (open_item.SessionStarted != 0)
         {
             return mode == MainListMode.Overworld;
         }
 
-        if (item.EncounterId != 0)
+        if (open_item.EncounterId != 0)
         {
-            return ListModeForEncounter(item.EncounterId) == mode;
+            return ListModeForEncounter(open_item.EncounterId) == mode;
         }
 
-        return ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player &&
+        return ServiceContext.PlayerCacheService.GetPlayer(open_item.PlayerId) is { } player &&
                ListModeFor(player.IsYourCharacter) == mode;
     }
 

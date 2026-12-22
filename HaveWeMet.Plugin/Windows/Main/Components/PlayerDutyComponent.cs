@@ -320,7 +320,7 @@ public class PlayerDutyComponent : ComponentBase
     private void DrawInteractionsRow(ListColumns columns, bool has_row_above)
     {
         DrawCategoryLabel(InteractionsName, has_row_above);
-        if (DefaultTagLabel.Row($"###DutyRow_{this.IdPrefix}_Interactions"))
+        if (DefaultTagLabel.ClickableRow($"###DutyRow_{this.IdPrefix}_Interactions"))
         {
             this.IsInteractionsOpen = true;
         }
@@ -353,7 +353,7 @@ public class PlayerDutyComponent : ComponentBase
 
     private bool DrawSummaryRow(DutySummary summary, string control_id, ListColumns columns, string? menu_id = null)
     {
-        var clicked = DefaultTagLabel.Row(control_id);
+        var clicked = DefaultTagLabel.ClickableRow(control_id);
         if (menu_id != null)
         {
             GlassMenu.OpenOnRightClick(menu_id);
@@ -484,7 +484,7 @@ public class PlayerDutyComponent : ComponentBase
             for (var index = 0; index < maps.Count; index++)
             {
                 var left = ImGui.GetCursorPosX();
-                if (DefaultTagLabel.Row($"###MapRow_{this.IdPrefix}_{index}"))
+                if (DefaultTagLabel.ClickableRow($"###MapRow_{this.IdPrefix}_{index}"))
                 {
                     this.OpenedMap = new DutySummary(maps[index].TerritoryId, null, maps[index].Name, DutyCategory.PvP, maps[index].Matches, 0, IsRanked: maps[index].IsRanked);
                 }
@@ -868,7 +868,7 @@ public class PlayerDutyComponent : ComponentBase
                                                                                                         encounter.Cleared);
 
         var left = ImGui.GetCursorPosX();
-        if (DefaultTagLabel.Row($"###EncounterRow_{this.IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
+        if (DefaultTagLabel.ClickableRow($"###EncounterRow_{this.IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
         {
             if (encounter.Raid is { } raid)
             {
@@ -973,11 +973,11 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private static void SetRowsCleared(IEnumerable<PlayerEncounterView> changed_encounters, bool cleared)
+    private static void SetRowsCleared(IEnumerable<PlayerEncounterView> changed_encounters, bool is_cleared)
     {
         foreach (var changedEncounter in changed_encounters)
         {
-            changedEncounter.Cleared = cleared;
+            changedEncounter.Cleared = is_cleared;
         }
     }
 

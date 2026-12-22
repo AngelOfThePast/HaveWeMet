@@ -140,11 +140,11 @@ public static class MarkRuleMatcher
 
         #region Methods
 
-        public int CountOf(MarkCondition condition, bool cleared)
+        public int CountOf(MarkCondition condition, bool counts_clears)
         {
             if (condition.Category == DutyCategory.HuntTrain || condition.Category == DutyCategory.Fate)
             {
-                if (cleared)
+                if (counts_clears)
                 {
                     return 0;
                 }
@@ -160,18 +160,18 @@ public static class MarkRuleMatcher
 
             if (condition.RaidId != null)
             {
-                return Pick(this.Raids().GetValueOrDefault(condition.RaidId.Value), cleared);
+                return Pick(this.Raids().GetValueOrDefault(condition.RaidId.Value), counts_clears);
             }
 
             var duties = this.Duties();
             if (condition.TerritoryId != 0)
             {
-                return Pick(duties.GetValueOrDefault(DeepDungeonSets.DutyTerritory(condition.TerritoryId)), cleared);
+                return Pick(duties.GetValueOrDefault(DeepDungeonSets.DutyTerritory(condition.TerritoryId)), counts_clears);
             }
 
             var count = duties.Where(d => DutyCategories.Of(d.Key) == condition.Category)
-                              .Sum(d => Pick(d.Value, cleared));
-            if (!cleared)
+                              .Sum(d => Pick(d.Value, counts_clears));
+            if (!counts_clears)
             {
                 count -= FarmParties.AllRepeats.Where(r => r.PlayerId == this.PlayerId &&
                                                            r.IsAcrossDuties &&
@@ -181,7 +181,7 @@ public static class MarkRuleMatcher
 
             if (condition.Category == DutyCategory.FieldOperationRaid)
             {
-                count += this.Raids().Values.Sum(r => Pick(r, cleared));
+                count += this.Raids().Values.Sum(r => Pick(r, counts_clears));
             }
 
             return count;
@@ -217,9 +217,9 @@ public static class MarkRuleMatcher
             return this.ByDuty;
         }
 
-        private static int Pick((int Seen, int Cleared) duty, bool cleared)
+        private static int Pick((int Seen, int Cleared) duty, bool counts_clears)
         {
-            if (cleared)
+            if (counts_clears)
             {
                 return duty.Cleared;
             }

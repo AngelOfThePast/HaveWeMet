@@ -32,17 +32,17 @@ public class IconComponent : ConfigComponentBase
         this.Icons.Remove(FontAwesomeIcon.None);
         this.EnabledIcons = this.Config.Icons;
 
-        var iconsDict = this.IconCategories.ToDictionary(c => c, _ => new List<FontAwesomeIcon>());
+        var iconsByCategory = this.IconCategories.ToDictionary(c => c, _ => new List<FontAwesomeIcon>());
 
         foreach (var icon in this.Icons)
         {
             foreach (var category in icon.GetCategories())
             {
-                iconsDict[category].Add(icon);
+                iconsByCategory[category].Add(icon);
             }
         }
 
-        this.CategorizedIcons = iconsDict;
+        this.CategorizedIcons = iconsByCategory;
     }
 
     #endregion

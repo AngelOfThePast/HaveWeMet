@@ -33,13 +33,13 @@ public class SocialListMemberRepository : BaseRepository
 
     public int CreateSocialListMember(SocialListMember member)
     {
-        var socialListMemberDTO = this.Mapper.Map<SocialListMemberDTO>(member);
-        SetCreateTimestamp(socialListMemberDTO);
+        var newMemberDTO = this.Mapper.Map<SocialListMemberDTO>(member);
+        SetCreateTimestamp(newMemberDTO);
         const string sql = @"
             INSERT INTO social_list_members (content_id, key, name, world_id, page_number, social_list_id, created, updated)
             VALUES (@content_id, @key, @name, @world_id, @page_number, @social_list_id, @created, @updated)
             RETURNING id;";
-        return this.Connection.ExecuteScalar<int>(sql, socialListMemberDTO);
+        return this.Connection.ExecuteScalar<int>(sql, newMemberDTO);
     }
 
     public void DeleteSocialListMember(int member_id)

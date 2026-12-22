@@ -45,9 +45,9 @@ public static class FieldOpEvents
         RepositoryContext.EncounterEventRepository.DeleteEvent(event_id);
     }
 
-    public static void SetCleared(int event_id, bool cleared)
+    public static void SetCleared(int event_id, bool is_cleared)
     {
-        RepositoryContext.EncounterEventRepository.SetCleared(event_id, cleared);
+        RepositoryContext.EncounterEventRepository.SetCleared(event_id, is_cleared);
     }
 
     public static string Name(EncounterEvent encounter_event)

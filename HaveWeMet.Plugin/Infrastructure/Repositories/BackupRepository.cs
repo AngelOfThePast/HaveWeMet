@@ -56,10 +56,10 @@ public class BackupRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering BackupRepository.CreateBackup(), backup: {new_backup.Name}");
         try
         {
-            var backupDTO = this.Mapper.Map<BackupDTO>(new_backup);
+            var newBackupDTO = this.Mapper.Map<BackupDTO>(new_backup);
             if (set_timestamps)
             {
-                SetCreateTimestamp(backupDTO);
+                SetCreateTimestamp(newBackupDTO);
             }
 
             const string insertSql = @"INSERT INTO backups
@@ -67,7 +67,7 @@ public class BackupRepository : BaseRepository
                                 VALUES (@created, @updated, @backup_type, @name, @size, @is_restorable, @is_protected, @notes)
                                 RETURNING id";
 
-            return this.Connection.ExecuteScalar<int>(insertSql, backupDTO);
+            return this.Connection.ExecuteScalar<int>(insertSql, newBackupDTO);
         }
         catch (Exception ex)
         {
@@ -98,8 +98,8 @@ public class BackupRepository : BaseRepository
         try
         {
             const string sql = @"SELECT * FROM backups ORDER BY created DESC LIMIT 1";
-            var backupDTO = this.Connection.QueryFirstOrDefault<BackupDTO>(sql);
-            return backupDTO != null ? this.Mapper.Map<Backup>(backupDTO) : null;
+            var latestBackupDTO = this.Connection.QueryFirstOrDefault<BackupDTO>(sql);
+            return latestBackupDTO != null ? this.Mapper.Map<Backup>(latestBackupDTO) : null;
         }
         catch (Exception ex)
         {

@@ -81,8 +81,8 @@ public class SeenMinimumRow
     private bool DrawNumber(string control_id, ref int minimum, int lowest)
     {
         using var pushedId = ImRaii.PushId($"{control_id}_SeenMinimumNumber");
-        var saved = minimum.ToString(CultureInfo.InvariantCulture);
-        var typedText = ImGui.IsAnyItemActive() ? this.TypedNumbers.GetValueOrDefault(control_id, saved) : saved;
+        var savedText = minimum.ToString(CultureInfo.InvariantCulture);
+        var typedText = ImGui.IsAnyItemActive() ? this.TypedNumbers.GetValueOrDefault(control_id, savedText) : savedText;
         ImGui.SetNextItemWidth(NumberWidth * ImGuiHelpers.GlobalScale);
         var changed = GlassControls.TextField(ref typedText, string.Empty, MaxDigits);
         this.TypedNumbers[control_id] = typedText = new string(typedText.Where(char.IsAsciiDigit)

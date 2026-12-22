@@ -146,10 +146,10 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     public string RaceName()
     {
-        var customizeArr = this.Customize;
-        if (customizeArr is { Length: > 0 })
+        var appearanceBytes = this.Customize;
+        if (appearanceBytes is { Length: > 0 })
         {
-            var savedAppearance = CharacterAppearance.MapCustomizeData(customizeArr);
+            var savedAppearance = CharacterAppearance.MapCustomizeData(appearanceBytes);
             return savedAppearance.Gender switch
             {
                 0 => Sheets.RaceLookup[savedAppearance.Race].MasculineName,
@@ -163,10 +163,10 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     public string GenderName()
     {
-        var customizeArr = this.Customize;
-        if (customizeArr is { Length: > 0 })
+        var appearanceBytes = this.Customize;
+        if (appearanceBytes is { Length: > 0 })
         {
-            return CharacterAppearance.MapCustomizeData(customizeArr).Gender switch
+            return CharacterAppearance.MapCustomizeData(appearanceBytes).Gender switch
             {
                 0 => Language.Male,
                 1 => Language.Female,

@@ -207,17 +207,17 @@ public static class Interactions
         }
     }
 
-    private static void RememberPartner(ulong from, ulong to)
+    private static void RememberPartner(ulong player_id, ulong partner_id)
     {
-        if (from == 0 || to == 0)
+        if (player_id == 0 || partner_id == 0)
         {
             return;
         }
 
         lock (LinkLock)
         {
-            LastPartners[from] = to;
-            LastPartners.TryAdd(to, from);
+            LastPartners[player_id] = partner_id;
+            LastPartners.TryAdd(partner_id, player_id);
         }
     }
 

@@ -46,10 +46,10 @@ public static class PartyFinderParty
     {
         var partyIds = PartyRoster.ReadCurrentContentIds();
         partyIds.Add(your_content_id);
-        var own = NotDropped(PartyFinderReader.ReadOwn(your_content_id));
+        var ownListing = NotDropped(PartyFinderReader.ReadOwn(your_content_id));
 
         if (partyIds.Count > 1 ||
-            own != null ||
+            ownListing != null ||
             Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
             Plugin.ConditionHandler[ConditionFlag.BetweenAreas51])
         {
@@ -70,7 +70,7 @@ public static class PartyFinderParty
                  !partyIds.Contains(Joined.LeaderContentId) ||
                  Joined.LeaderContentId == your_content_id)
         {
-            listing = own ?? Joined;
+            listing = ownListing ?? Joined;
         }
 
         if (listing != Joined)

@@ -72,10 +72,10 @@ public class PlayerTagRepository : BaseRepository
     VALUES (@player_id, @tag_id, @created, @updated)
     RETURNING id";
 
-        var playerTagDto = new PlayerTagDTO { player_id = player_id, tag_id = tag_id };
-        SetCreateTimestamp(playerTagDto);
+        var assignedTagDTO = new PlayerTagDTO { player_id = player_id, tag_id = tag_id };
+        SetCreateTimestamp(assignedTagDTO);
 
-        return this.Connection.ExecuteScalar<int>(sql, playerTagDto);
+        return this.Connection.ExecuteScalar<int>(sql, assignedTagDTO);
     }
 
     public bool DeletePlayerTagByPlayerId(int player_id)

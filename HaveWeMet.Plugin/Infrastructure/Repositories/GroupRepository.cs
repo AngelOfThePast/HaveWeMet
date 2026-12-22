@@ -40,11 +40,11 @@ public class GroupRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering GroupRepository.CreateGroup(): {new_group.Name}");
         try
         {
-            var groupDTO = this.Mapper.Map<GroupDTO>(new_group);
-            SetCreateTimestamp(groupDTO);
+            var newGroupDTO = this.Mapper.Map<GroupDTO>(new_group);
+            SetCreateTimestamp(newGroupDTO);
             const string insertSql = "INSERT INTO categories (name, rank, social_list_id, has_settings, created, updated) VALUES (@name, @rank, @social_list_id, @has_settings, @created, @updated) RETURNING id";
 
-            return this.Connection.ExecuteScalar<int>(insertSql, groupDTO);
+            return this.Connection.ExecuteScalar<int>(insertSql, newGroupDTO);
         }
         catch (Exception ex)
         {
@@ -58,10 +58,10 @@ public class GroupRepository : BaseRepository
         Plugin.PluginLog.Verbose($"Entering GroupRepository.UpdateGroup(): {changed_group.Name}");
         try
         {
-            var groupDTO = this.Mapper.Map<GroupDTO>(changed_group);
-            SetUpdateTimestamp(groupDTO);
+            var changedGroupDTO = this.Mapper.Map<GroupDTO>(changed_group);
+            SetUpdateTimestamp(changedGroupDTO);
             const string sql = "UPDATE categories SET name = @name, rank = @rank, social_list_id = @social_list_id, has_settings = @has_settings, updated = @updated WHERE id = @id";
-            this.Connection.Execute(sql, groupDTO);
+            this.Connection.Execute(sql, changedGroupDTO);
             return true;
         }
         catch (Exception ex)

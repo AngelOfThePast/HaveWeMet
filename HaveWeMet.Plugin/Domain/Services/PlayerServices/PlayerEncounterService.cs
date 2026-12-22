@@ -48,14 +48,14 @@ public class PlayerEncounterService
         return RefreshPlayersAfter(RepositoryContext.PlayerEncounterRepository.DeleteById(player_encounter_id));
     }
 
-    private static bool RefreshPlayersAfter(bool deleted)
+    private static bool RefreshPlayersAfter(bool was_deleted)
     {
-        if (deleted)
+        if (was_deleted)
         {
             ServiceContext.PlayerDataService.RefreshAllPlayers();
         }
 
-        return deleted;
+        return was_deleted;
     }
 
     public static Encounter? GetEncounter(int encounter_id)
@@ -68,19 +68,19 @@ public class PlayerEncounterService
         return RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounter_id) ?? [];
     }
 
-    public static List<EncounterListItemDTO> GetEncounterListRows()
+    public static List<EncounterListItemDTO> GetEncounterListItems()
     {
-        return RepositoryContext.EncounterRepository.GetEncounterListRows();
+        return RepositoryContext.EncounterRepository.GetEncounterListItems();
     }
 
-    public static bool SetEncounterCleared(int encounter_id, bool cleared)
+    public static bool SetEncounterCleared(int encounter_id, bool is_cleared)
     {
-        if (!RepositoryContext.EncounterRepository.SetCleared(encounter_id, cleared))
+        if (!RepositoryContext.EncounterRepository.SetCleared(encounter_id, is_cleared))
         {
             return false;
         }
 
-        if (cleared &&
+        if (is_cleared &&
             GetEncounter(encounter_id) is { } changedEncounter)
         {
             ClearRewards.Apply(changedEncounter);
@@ -474,14 +474,14 @@ public class PlayerEncounterService
             return;
         }
 
-        var pEnc = RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(leaving_player.Id, ended_encounter.Id);
-        if (pEnc == null || HasLeft(pEnc))
+        var playerEncounter = RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(leaving_player.Id, ended_encounter.Id);
+        if (playerEncounter == null || HasLeft(playerEncounter))
         {
             return;
         }
 
-        pEnc.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(pEnc);
+        playerEncounter.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(playerEncounter);
     }
 
     #endregion

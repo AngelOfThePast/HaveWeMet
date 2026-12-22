@@ -27,25 +27,25 @@ public class LocalPlayerRepository : BaseRepository
     public LocalPlayer? GetLocalPlayer(ulong content_id)
     {
         const string sql = "SELECT * FROM local_players WHERE content_id = @contentId";
-        var localPlayerDTO = this.Connection.QuerySingleOrDefault<LocalPlayerDTO>(sql, new { contentId = content_id });
-        return localPlayerDTO == null ? null : this.Mapper.Map<LocalPlayer>(localPlayerDTO);
+        var savedCharacterDTO = this.Connection.QuerySingleOrDefault<LocalPlayerDTO>(sql, new { contentId = content_id });
+        return savedCharacterDTO == null ? null : this.Mapper.Map<LocalPlayer>(savedCharacterDTO);
     }
 
     public int CreateLocalPlayer(LocalPlayer local_player)
     {
-        var localPlayerDTO = this.Mapper.Map<LocalPlayerDTO>(local_player);
-        SetCreateTimestamp(localPlayerDTO);
+        var newCharacterDTO = this.Mapper.Map<LocalPlayerDTO>(local_player);
+        SetCreateTimestamp(newCharacterDTO);
         const string sql = @"
             INSERT INTO local_players (content_id, name, world_id, customize, key, created, updated)
             VALUES (@content_id, @name, @world_id, @customize, @key, @created, @updated)
             RETURNING id;";
-        return this.Connection.ExecuteScalar<int>(sql, localPlayerDTO);
+        return this.Connection.ExecuteScalar<int>(sql, newCharacterDTO);
     }
 
     public void UpdateLocalPlayer(LocalPlayer local_player)
     {
-        var localPlayerDTO = this.Mapper.Map<LocalPlayerDTO>(local_player);
-        SetUpdateTimestamp(localPlayerDTO);
+        var changedCharacterDTO = this.Mapper.Map<LocalPlayerDTO>(local_player);
+        SetUpdateTimestamp(changedCharacterDTO);
         const string sql = @"
             UPDATE local_players
             SET name = @name,
@@ -54,7 +54,7 @@ public class LocalPlayerRepository : BaseRepository
                 key = @key,
                 updated = @updated
             WHERE id = @id;";
-        this.Connection.Execute(sql, localPlayerDTO);
+        this.Connection.Execute(sql, changedCharacterDTO);
     }
 
     public void DeleteLocalPlayer(int local_player_id)

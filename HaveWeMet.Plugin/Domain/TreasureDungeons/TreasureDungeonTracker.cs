@@ -85,25 +85,25 @@ public static class TreasureDungeonTracker
             return;
         }
 
-        message.TryGetIntParameter(0, out var first);
-        message.TryGetIntParameter(1, out var second);
+        message.TryGetIntParameter(0, out var firstNumber);
+        message.TryGetIntParameter(1, out var secondNumber);
         switch (message.LogMessageId)
         {
             case SummonAppearsMessage:
             case SummonReplacedMessage:
-                AddSummon(encounterId, (uint)second, (TreasureSummonKind)first);
+                AddSummon(encounterId, (uint)secondNumber, (TreasureSummonKind)firstNumber);
                 break;
             case SlotSummonAppearsMessage:
                 // The slot machine's kinds start at Lesser, one below the other dungeons' numbers.
-                AddSummon(encounterId, (uint)second, (TreasureSummonKind)(first + 1));
+                AddSummon(encounterId, (uint)secondNumber, (TreasureSummonKind)(firstNumber + 1));
                 break;
-            case SummonGoneMessage when first == 0:
+            case SummonGoneMessage when firstNumber == 0:
             case SlotSummonBeatenMessage:
                 RepositoryContext.TreasureDungeonRepository.MarkLatestBeaten(encounterId);
                 break;
             case GateOpensMessage:
             case LaterGateOpensMessage:
-                RepositoryContext.TreasureDungeonRepository.ReachChamber(encounterId, first + 1);
+                RepositoryContext.TreasureDungeonRepository.ReachChamber(encounterId, firstNumber + 1);
                 break;
             case TrappedMessage:
                 RepositoryContext.TreasureDungeonRepository.ReachChamber(encounterId, FirstChamber);

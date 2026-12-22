@@ -61,11 +61,11 @@ public static class PlayerSearchService
     private static Func<Player, bool> CreateSingleFilter(string token, SearchType search_type)
     {
         var (isNegated, key, searchedValue) = ParseSearchString(token);
-        if (Handlers.TryGetValue(key, out var h))
+        if (Handlers.TryGetValue(key, out var handler))
         {
             return player =>
             {
-                var isMatch = searchedValue == "!" ? !h.hasValue(player) : h.match(player, searchedValue);
+                var isMatch = searchedValue == "!" ? !handler.hasValue(player) : handler.match(player, searchedValue);
                 return isNegated ? !isMatch : isMatch;
             };
         }
