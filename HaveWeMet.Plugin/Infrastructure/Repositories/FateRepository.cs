@@ -105,7 +105,7 @@ public class FateRepository : BaseRepository
     {
         foreach (var participant in fate.Participants)
         {
-            var row = new
+            var savedParticipant = new
             {
                 job = (long)participant.JobId,
                 job_lvl = (int)participant.Level,
@@ -117,15 +117,15 @@ public class FateRepository : BaseRepository
             };
             const string updateSql = @"UPDATE player_encounters SET ended = MAX(ended, @ended), updated = MAX(updated, @ended), in_party = MAX(in_party, @in_party)
                                        WHERE encounter_id = @encounter_id AND player_id = @player_id";
-            if (this.Connection.Execute(updateSql, row, transaction) > 0)
+            if (this.Connection.Execute(updateSql, savedParticipant, transaction) > 0)
             {
-                this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE encounter_id = @encounter_id AND player_id = @player_id AND {JobListSql.IsNew}", row, transaction);
+                this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE encounter_id = @encounter_id AND player_id = @player_id AND {JobListSql.IsNew}", savedParticipant, transaction);
                 continue;
             }
 
             const string insertSql = @"INSERT INTO player_encounters (job_id, job_lvl, player_id, encounter_id, created, updated, ended, marker_ids, in_party)
                                        VALUES (@job, @job_lvl, @player_id, @encounter_id, @started, @ended, @ended, '', @in_party)";
-            this.Connection.Execute(insertSql, row, transaction);
+            this.Connection.Execute(insertSql, savedParticipant, transaction);
         }
     }
 

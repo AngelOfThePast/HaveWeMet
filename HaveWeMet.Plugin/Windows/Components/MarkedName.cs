@@ -17,7 +17,7 @@ public static class MarkedName
 
     #region Methods
 
-    public static void Draw(string name, string? name_tooltip, IReadOnlyList<PlayerMark> marks, float row_height)
+    public static void Draw(string player_name, string? name_tooltip, IReadOnlyList<PlayerMark> marks, float row_height)
     {
         var gap = MarkGap * ImGuiHelpers.GlobalScale;
         foreach (var mark in Drawn(marks.Take(MarkRule.SlotsPerSide)))
@@ -26,7 +26,7 @@ public static class MarkedName
             ImGui.SameLine(0f, gap);
         }
 
-        DefaultTagLabel.Text(name, null, row_height);
+        DefaultTagLabel.Text(player_name, null, row_height);
         if (name_tooltip != null)
         {
             Gw.Tooltip(name_tooltip);
@@ -39,10 +39,10 @@ public static class MarkedName
         }
     }
 
-    public static float Width(string name, IReadOnlyList<PlayerMark> marks)
+    public static float Width(string player_name, IReadOnlyList<PlayerMark> marks)
     {
         var gap = MarkGap * ImGuiHelpers.GlobalScale;
-        return DefaultTagLabel.TextWidth(name) + Drawn(marks).Sum(m => DefaultTagLabel.TextWidth(PlayerNameplateService.GlyphOf(m.Slot.Shape)) + gap);
+        return DefaultTagLabel.TextWidth(player_name) + Drawn(marks).Sum(m => DefaultTagLabel.TextWidth(PlayerNameplateService.GlyphOf(m.Slot.Shape)) + gap);
     }
 
     public static Vector4 ColorOf(MarkSlot slot)

@@ -23,17 +23,17 @@ public static class PanelText
         ImGuiHelpers.ScaledDummy(SectionSpacing);
     }
 
-    public static void Heading(string text)
+    public static void Heading(string heading)
     {
         using var font = Plugin.Fonts.RowText.Push();
         using var color = ImRaii.PushColor(ImGuiCol.Text, Plugin.Glass.Look.Accent.ToAbgr());
-        ImGui.TextUnformatted(text);
+        ImGui.TextUnformatted(heading);
     }
 
-    public static float HeadingWidth(string text)
+    public static float HeadingWidth(string heading)
     {
         using var font = Plugin.Fonts.RowText.Push();
-        return ImGui.CalcTextSize(text).X;
+        return ImGui.CalcTextSize(heading).X;
     }
 
     public static void Label(string label)

@@ -56,7 +56,7 @@ public class SocialListService
     private static void HandleMembersListInternal(SocialListType list_type, List<SocialListMemberData> toad_members, ushort list_number, ushort page, ushort page_count, LocalPlayerData local_player, ulong local_player_content_id)
     {
          // get data center
-        var dataCenter = Sheets.Worlds.Values.FirstOrDefault(x => x.Id == local_player.HomeWorld)?.DataCenterId ?? 0;
+        var dataCenter = Sheets.WorldLookup.Values.FirstOrDefault(x => x.Id == local_player.HomeWorld)?.DataCenterId ?? 0;
         if (dataCenter == 0)
         {
             Plugin.PluginLog.Warning("HandleMembersList: DataCenter is 0");
@@ -326,23 +326,23 @@ public class SocialListService
         return list_number == 0 ? socialListName : $"{socialListName} [{list_number}]";
     }
 
-    public static Category ResetCategoryName(Category category)
+    public static Category ResetCategoryName(Category synced_category)
     {
-        category.Name = GetCategoryName(category);
-        ServiceContext.CategoryService.UpdateCategory(category);
-        return category;
+        synced_category.Name = GetCategoryName(synced_category);
+        ServiceContext.CategoryService.UpdateCategory(synced_category);
+        return synced_category;
     }
 
-    public static string GetCategoryName(Category category)
+    public static string GetCategoryName(Category synced_category)
     {
-        var socialList = RepositoryContext.SocialListRepository.GetSocialList(category.SocialListId);
-        return socialList == null ? category.Name : GetCategoryName(socialList.ContentId, socialList.ListType, socialList.ListNumber);
+        var syncedList = RepositoryContext.SocialListRepository.GetSocialList(synced_category.SocialListId);
+        return syncedList == null ? synced_category.Name : GetCategoryName(syncedList.ContentId, syncedList.ListType, syncedList.ListNumber);
     }
 
     public static string GetCategoryName(ulong content_id, SocialListType social_list_type, int list_number)
     {
-        var localPlayer = LocalPlayerService.GetLocalPlayer(content_id);
-        if (localPlayer == null)
+        var listOwner = LocalPlayerService.GetLocalPlayer(content_id);
+        if (listOwner == null)
         {
             return string.Empty;
         }
@@ -368,21 +368,21 @@ public class SocialListService
     public static void DeleteSocialLists(ulong local_player_content_id)
     {
         var socialLists = RepositoryContext.SocialListRepository.GetSocialLists(local_player_content_id);
-        foreach (var socialList in socialLists)
+        foreach (var listToDelete in socialLists)
         {
-            var syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(socialList.Id);
+            var syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(listToDelete.Id);
             if (syncedCategory != null)
             {
                 ServiceContext.CategoryService.DeleteCategory(syncedCategory);
             }
 
-            foreach (var defaultCategoryId in socialList.DefaultCategoryIds)
+            foreach (var defaultCategoryId in listToDelete.DefaultCategoryIds)
             {
-                PlayerCategoryService.ConvertSourceToManual(defaultCategoryId, GroupSource.SocialListDefault(socialList.Id));
+                PlayerCategoryService.ConvertSourceToManual(defaultCategoryId, GroupSource.SocialListDefault(listToDelete.Id));
             }
 
-            RepositoryContext.SocialListMemberRepository.DeleteSocialListMembers(socialList.Id);
-            RepositoryContext.SocialListRepository.DeleteSocialList(socialList.Id);
+            RepositoryContext.SocialListMemberRepository.DeleteSocialListMembers(listToDelete.Id);
+            RepositoryContext.SocialListRepository.DeleteSocialList(listToDelete.Id);
         }
     }
 

@@ -122,13 +122,13 @@ public static class MarkRuleDescription
 
     private static string DescribeCondition(MarkCondition condition)
     {
-        var text = $"{DutyOf(condition)} with them";
+        var conditionText = $"{DutyOf(condition)} with them";
         if (condition.Count > 1)
         {
-            return $"{text} at least {condition.Count} times";
+            return $"{conditionText} at least {condition.Count} times";
         }
 
-        return text;
+        return conditionText;
     }
 
     private static string DutyOf(MarkCondition condition)
@@ -138,9 +138,9 @@ public static class MarkRuleDescription
             return FieldOpRaids.Name(condition.RaidId.Value);
         }
 
-        if (condition.TerritoryId != 0 && Sheets.Locations.TryGetValue(condition.TerritoryId, out var location))
+        if (condition.TerritoryId != 0 && Sheets.TerritoryLookup.TryGetValue(condition.TerritoryId, out var dutyTerritory))
         {
-            return DeepDungeonSets.RunName(condition.TerritoryId) ?? location.GetName();
+            return DeepDungeonSets.RunName(condition.TerritoryId) ?? dutyTerritory.GetName();
         }
 
         return CategoryNames.GetValueOrDefault(condition.Category, DutyCategories.Name(condition.Category));

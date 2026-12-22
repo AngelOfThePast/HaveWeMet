@@ -47,7 +47,7 @@ public static class RatingMark
 
     public static bool DrawCycleRow(ref EncounterRating rating)
     {
-        using var row = Helper.BeginSettingRow(CycleLabel, "###RatingCycleRow", CycleHelp);
+        using var rowScope = Helper.BeginSettingRow(CycleLabel, "###RatingCycleRow", CycleHelp);
         var iconPos = ImGui.GetCursorScreenPos();
         if (rating != EncounterRating.None)
         {

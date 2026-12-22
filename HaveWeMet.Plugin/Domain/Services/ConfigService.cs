@@ -25,16 +25,16 @@ public class ConfigService
         }
         else
         {
-            var playerConfig = RepositoryContext.PlayerConfigRepository.GetDefaultPlayerConfig();
-            if (playerConfig == null)
+            var defaultPlayerConfig = RepositoryContext.PlayerConfigRepository.GetDefaultPlayerConfig();
+            if (defaultPlayerConfig == null)
             {
                 Plugin.PluginLog.Verbose("Player config not found, creating default.");
                 config.PlayerConfig.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(config.PlayerConfig);
             }
             else
             {
-                Plugin.PluginLog.Verbose($"Player config found with id {playerConfig.Id}.");
-                config.PlayerConfig = playerConfig;
+                Plugin.PluginLog.Verbose($"Player config found with id {defaultPlayerConfig.Id}.");
+                config.PlayerConfig = defaultPlayerConfig;
             }
 
             this.PluginConfig = config;

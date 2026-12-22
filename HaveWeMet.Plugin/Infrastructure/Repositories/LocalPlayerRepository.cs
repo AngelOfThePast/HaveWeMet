@@ -58,10 +58,10 @@ public class LocalPlayerRepository : BaseRepository
         this.Connection.Execute(sql, localPlayerDTO);
     }
 
-    public void DeleteLocalPlayer(int id)
+    public void DeleteLocalPlayer(int local_player_id)
     {
         const string sql = "DELETE FROM local_players WHERE id = @id";
-        this.Connection.Execute(sql, new { id });
+        this.Connection.Execute(sql, new { id = local_player_id });
     }
 
     #endregion

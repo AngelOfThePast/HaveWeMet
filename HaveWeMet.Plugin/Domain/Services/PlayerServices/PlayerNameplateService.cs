@@ -70,17 +70,17 @@ public class PlayerNameplateService
         }
     }
 
-    private static void AppendMark(SeString text, MarkSlot slot)
+    private static void AppendMark(SeString nameplate_text, MarkSlot slot)
     {
         if (slot.ColorId == 0)
         {
-            text.Append(GlyphOf(slot.Shape));
+            nameplate_text.Append(GlyphOf(slot.Shape));
             return;
         }
 
-        text.Append(new UIForegroundPayload((ushort)slot.ColorId));
-        text.Append(GlyphOf(slot.Shape));
-        text.Append(UIForegroundPayload.UIForegroundOff);
+        nameplate_text.Append(new UIForegroundPayload((ushort)slot.ColorId));
+        nameplate_text.Append(GlyphOf(slot.Shape));
+        nameplate_text.Append(UIForegroundPayload.UIForegroundOff);
     }
 
     #endregion

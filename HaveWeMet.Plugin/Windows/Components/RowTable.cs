@@ -16,9 +16,9 @@ public static class RowTable
 
     #region Methods
 
-    public static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text)
+    public static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text_of)
     {
-        return new(heading, item => DefaultTagLabel.TextWidth(text(item)), item => DefaultTagLabel.Text(text(item)));
+        return new(heading, item => DefaultTagLabel.TextWidth(text_of(item)), item => DefaultTagLabel.Text(text_of(item)));
     }
 
     public static RowLayout<T> LayOut<T>(List<RowColumn<T>> columns, List<T> items)
@@ -28,11 +28,11 @@ public static class RowTable
         var x = 0f;
         foreach (var column in columns)
         {
-            var width = items.Select(column.Width)
-                             .Append(PanelText.HeadingWidth(column.Heading))
-                             .Max();
-            placed.Add(new PlacedColumn<T>(column, x, width));
-            x += width + gap;
+            var columnWidth = items.Select(column.Width)
+                                   .Append(PanelText.HeadingWidth(column.Heading))
+                                   .Max();
+            placed.Add(new PlacedColumn<T>(column, x, columnWidth));
+            x += columnWidth + gap;
         }
 
         return new RowLayout<T>(placed, x);
@@ -51,9 +51,9 @@ public static class RowTable
     public static void DrawHeadings<T>(RowLayout<T> layout, params (float X, string Heading)[] trailing)
     {
         var left = ImGui.GetCursorPosX();
-        foreach (var (column, x, width) in layout.Columns)
+        foreach (var (column, x, columnWidth) in layout.Columns)
         {
-            MoveTo(left, x + AlignmentShift(column, width, PanelText.HeadingWidth(column.Heading)), x == 0f);
+            MoveTo(left, x + AlignmentShift(column, columnWidth, PanelText.HeadingWidth(column.Heading)), x == 0f);
             PanelText.Heading(column.Heading);
         }
 
@@ -64,12 +64,12 @@ public static class RowTable
         }
     }
 
-    public static void DrawCells<T>(RowLayout<T> layout, T item, float left)
+    public static void DrawCells<T>(RowLayout<T> layout, T listed_item, float left)
     {
-        foreach (var (column, x, width) in layout.Columns)
+        foreach (var (column, x, columnWidth) in layout.Columns)
         {
-            MoveTo(left, x + AlignmentShift(column, width, column.Width(item)), false);
-            column.Draw(item);
+            MoveTo(left, x + AlignmentShift(column, columnWidth, column.Width(listed_item)), false);
+            column.Draw(listed_item);
         }
     }
 

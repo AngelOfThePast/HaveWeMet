@@ -47,17 +47,17 @@ public static class NameplateHandler
         Plugin.NamePlateGuiHandler.RequestRedraw();
     }
 
-    private static void ForgetNames(LocationData location)
+    private static void ForgetNames(Territory left_territory)
     {
         Names.Clear();
         QueueRedraw();
     }
 
-    private static void UpdateMarks(Player player)
+    private static void UpdateMarks(Player changed_player)
     {
-        if (Names.ContainsKey(player.ContentId))
+        if (Names.ContainsKey(changed_player.ContentId))
         {
-            FindMarks([player.ContentId]);
+            FindMarks([changed_player.ContentId]);
         }
     }
 
@@ -80,10 +80,10 @@ public static class NameplateHandler
         }
 
         var nameplate = new PlayerNameplate();
-        var player = ServiceContext.PlayerDataService.GetPlayer(content_id, seenName.Name, seenName.WorldId);
-        if (player != null && !player.IsYourCharacter)
+        var knownPlayer = ServiceContext.PlayerDataService.GetPlayer(content_id, seenName.Name, seenName.WorldId);
+        if (knownPlayer != null && !knownPlayer.IsYourCharacter)
         {
-            nameplate = PlayerNameplateService.GetPlayerNameplate(player);
+            nameplate = PlayerNameplateService.GetPlayerNameplate(knownPlayer);
         }
 
         if (!Names.ContainsKey(content_id))

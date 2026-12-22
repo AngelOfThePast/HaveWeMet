@@ -189,7 +189,7 @@ public static unsafe class FishingProbe
 
         var numbers = Enumerable.Range(0, message.ParameterCount)
                                 .Where(i => message.TryGetIntParameter(i, out _))
-                                .Select(i => message.TryGetIntParameter(i, out var number) ? $"{i}={number}" : string.Empty);
+                                .Select(i => message.TryGetIntParameter(i, out var messageNumber) ? $"{i}={messageNumber}" : string.Empty);
         Write($"Message {message.LogMessageId} ({string.Join(", ", numbers)}): {message.FormatLogMessageForDebugging()}");
     }
 

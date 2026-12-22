@@ -54,35 +54,35 @@ public class BackupService
         var files = Directory.GetFiles(this.BackupDir);
         foreach (var file in files)
         {
-            var fileInfo = new FileInfo(file);
-            if (!fileInfo.Extension.Equals(".zip", StringComparison.Ordinal))
+            var foundFile = new FileInfo(file);
+            if (!foundFile.Extension.Equals(".zip", StringComparison.Ordinal))
             {
-                Plugin.PluginLog.Warning($"Found unknown file in backup directory: {fileInfo.Name}");
+                Plugin.PluginLog.Warning($"Found unknown file in backup directory: {foundFile.Name}");
                 continue;
             }
 
-            var backup = GetBackups().FirstOrDefault(b => b.Name.Equals(fileInfo.Name, StringComparison.Ordinal));
+            var backup = GetBackups().FirstOrDefault(b => b.Name.Equals(foundFile.Name, StringComparison.Ordinal));
             if (backup != null)
             {
                 continue;
             }
 
-            DateTimeOffset creationTime = fileInfo.CreationTimeUtc;
-            DateTimeOffset modificationTime = fileInfo.LastWriteTimeUtc;
+            DateTimeOffset creationTime = foundFile.CreationTimeUtc;
+            DateTimeOffset modificationTime = foundFile.LastWriteTimeUtc;
             var creationTimestamp = creationTime.ToUnixTimeMilliseconds();
             var modificationTimestamp = modificationTime.ToUnixTimeMilliseconds();
-            var backupType = fileInfo.Name switch
+            var backupType = foundFile.Name switch
             {
-                { } name when name.Contains("UPGRADE") => BackupType.Upgrade,
-                { } name when name.Contains("AUTOMATIC") => BackupType.Automatic,
+                { } backupName when backupName.Contains("UPGRADE") => BackupType.Upgrade,
+                { } backupName when backupName.Contains("AUTOMATIC") => BackupType.Automatic,
                 _ => BackupType.Unknown,
             };
 
-            var regex = new Regex(@"\d{13}", RegexOptions.Compiled);
-            var match = regex.Match(fileInfo.Name);
-            if (match.Success)
+            var timestampPattern = new Regex(@"\d{13}", RegexOptions.Compiled);
+            var timestampMatch = timestampPattern.Match(foundFile.Name);
+            if (timestampMatch.Success)
             {
-                if (long.TryParse(match.Value, out var filenameTimestamp))
+                if (long.TryParse(timestampMatch.Value, out var filenameTimestamp))
                 {
                     creationTimestamp = filenameTimestamp;
                     modificationTimestamp = filenameTimestamp;
@@ -91,8 +91,8 @@ public class BackupService
 
             backup = new Backup
             {
-                Name = fileInfo.Name,
-                Size = fileInfo.Length,
+                Name = foundFile.Name,
+                Size = foundFile.Length,
                 BackupType = backupType,
                 IsProtected = true,
                 Created = creationTimestamp,
@@ -155,18 +155,18 @@ public class BackupService
         }
     }
 
-    public bool DeleteBackup(Backup backup)
+    public bool DeleteBackup(Backup backup_to_delete)
     {
-        Plugin.PluginLog.Verbose($"Entering BackupService.DeleteBackup(): {backup.Name}");
+        Plugin.PluginLog.Verbose($"Entering BackupService.DeleteBackup(): {backup_to_delete.Name}");
         try
         {
-            File.Delete(Path.Combine(this.BackupDir, backup.Name));
-            RepositoryContext.BackupRepository.DeleteBackup(backup.Id);
+            File.Delete(Path.Combine(this.BackupDir, backup_to_delete.Name));
+            RepositoryContext.BackupRepository.DeleteBackup(backup_to_delete.Id);
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error($"Failed to delete {backup.Name}.", ex);
+            Plugin.PluginLog.Error($"Failed to delete {backup_to_delete.Name}.", ex);
             return false;
         }
     }
@@ -174,17 +174,17 @@ public class BackupService
     public void RunBackup(BackupType backup_type)
     {
         Plugin.PluginLog.Verbose($"Entering BackupService.RunBackup(): {backup_type}");
-        var backup = this.CreateBackupEntry(backup_type);
+        var newBackup = this.CreateBackupEntry(backup_type);
         if (!File.Exists(Path.Combine(this.BackupDir, "data.db")))
         {
             File.Copy(Path.Combine(this.PluginDir, "data.db"), Path.Combine(this.BackupDir, "data.db"));
         }
 
-        FileHelper.CompressFile(Path.Combine(this.BackupDir, "data.db"), backup.Name);
-        var fileInfo = new FileInfo(Path.Combine(this.BackupDir, backup.Name));
-        backup.Size = fileInfo.Length;
+        FileHelper.CompressAndDeleteFile(Path.Combine(this.BackupDir, "data.db"), newBackup.Name);
+        var savedFile = new FileInfo(Path.Combine(this.BackupDir, newBackup.Name));
+        newBackup.Size = savedFile.Length;
 
-        RepositoryContext.BackupRepository.CreateBackup(backup);
+        RepositoryContext.BackupRepository.CreateBackup(newBackup);
     }
 
     private Backup CreateBackupEntry(BackupType type)
@@ -204,7 +204,7 @@ public class BackupService
                 break;
         }
 
-        var backup = new Backup
+        var newBackup = new Backup
         {
             BackupType = type,
             Created = currentTime,
@@ -214,7 +214,7 @@ public class BackupService
             Name = $"v{this.PluginVersion}_{currentTime}.zip",
         };
 
-        return backup;
+        return newBackup;
     }
 
     private void MigrateBackups(string old_backup_dir)

@@ -1,56 +1,20 @@
 ﻿namespace HaveWeMet;
 
-/// <summary>
-/// Subset of key properties from IPlayerCharacter for eventing.
-/// </summary>
 // ReSharper disable ConditionIsAlwaysTrueOrFalse
 public class PlayerData
 {
     #region Fields
 
-    /// <summary>
-    /// Player Job ID.
-    /// </summary>
     public uint ClassJob;
-    /// <summary>
-    /// Player Free Company.
-    /// </summary>
     public string CompanyTag = null!;
-    /// <summary>
-    /// Player Customize Array.
-    /// </summary>
     public byte[]? Customize;
-    /// <summary>
-    /// Player HomeWorld ID.
-    /// </summary>
     public uint HomeWorld;
-    /// <summary>
-    /// Player Entity ID assigned to networked GameObjects.
-    /// </summary>
     public uint EntityId;
-    /// <summary>
-    /// Player GameObject ID.
-    /// </summary>
     public ulong GameObjectId;
-    /// <summary>
-    /// Is Player Dead.
-    /// </summary>
     public bool IsDead;
-    /// <summary>
-    /// Is Local Player.
-    /// </summary>
     public bool IsLocalPlayer;
-    /// <summary>
-    /// Player Job Level.
-    /// </summary>
     public byte Level;
-    /// <summary>
-    /// Player Name.
-    /// </summary>
     public string Name = null!;
-    /// <summary>
-    /// Player Content ID.
-    /// </summary>
     public ulong ContentId;
     public System.Numerics.Vector3 Position;
     public uint[] StatusIds = [];
@@ -60,13 +24,7 @@ public class PlayerData
 
     #region Methods
 
-    /// <summary>
-    /// Is Player Valid.
-    /// </summary>
-    /// <remarks>
-    /// Use Dalamud's IsValidCharacterName() for more robust checks.
-    /// </remarks>
-    /// <returns>Indicator if player is valid.</returns>
+    // Only checks that there is a name. IsValidCharacterName() is stricter.
     public bool IsValid()
     {
         return this.ContentId > 0 &&

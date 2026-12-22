@@ -102,10 +102,10 @@ public class WindowComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum
+    private static bool DrawEnumPillRow<T>(string label, ref T chosen_value) where T : struct, Enum
     {
-        return Helper.DrawEnumPillRow(label, ref value, Enum.GetNames<T>().Select(Utils.GetLoc)
-                                                                          .ToArray());
+        return Helper.DrawEnumPillRow(label, ref chosen_value, Enum.GetNames<T>().Select(Utils.GetLoc)
+                                                                                 .ToArray());
     }
 
     private void DrawGeneralTab()
@@ -169,21 +169,21 @@ public class WindowComponent : ConfigViewComponent
         }
     }
 
-    private void DrawSettingToggle(string label, bool value, Action<bool> apply)
+    private void DrawSettingToggle(string label, bool is_on, Action<bool> apply)
     {
-        if (!Helper.Checkbox(label, ref value))
+        if (!Helper.Checkbox(label, ref is_on))
         {
             return;
         }
 
-        apply(value);
+        apply(is_on);
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private static bool DrawChoiceRow(string label, string id, ref int selected, string[] choices)
+    private static bool DrawChoiceRow(string label, string control_id, ref int selected, string[] choices)
     {
-        using var row = Helper.BeginSettingRow(label, $"{id}_Row");
-        return Helper.Combo(id, ref selected, choices, DateChoiceWidth, false, false);
+        using var rowScope = Helper.BeginSettingRow(label, $"{control_id}_Row");
+        return Helper.Combo(control_id, ref selected, choices, DateChoiceWidth, false, false);
     }
 
     private void SaveSetting(Action apply)
@@ -218,10 +218,10 @@ public class WindowComponent : ConfigViewComponent
         {
             this.DrawSettingToggle(Language.ShowSearchBox, this.Config.ShowSearchBox, value => this.Config.ShowSearchBox = value);
 
-            var searchType = this.Config.SearchType;
-            if (DrawEnumPillRow(Language.SearchType, ref searchType))
+            var playerSearchType = this.Config.SearchType;
+            if (DrawEnumPillRow(Language.SearchType, ref playerSearchType))
             {
-                this.SaveSetting(() => this.Config.SearchType = searchType);
+                this.SaveSetting(() => this.Config.SearchType = playerSearchType);
             }
         }
 
@@ -275,10 +275,10 @@ public class WindowComponent : ConfigViewComponent
         {
             this.DrawSettingToggle(Language.ShowEncounterSearch, this.Config.ShowEncounterSearchBox, value => this.Config.ShowEncounterSearchBox = value);
 
-            var searchType = this.Config.EncounterSearchType;
-            if (DrawEnumPillRow(Language.EncounterSearchType, ref searchType))
+            var encounterSearchType = this.Config.EncounterSearchType;
+            if (DrawEnumPillRow(Language.EncounterSearchType, ref encounterSearchType))
             {
-                this.SaveSetting(() => this.Config.EncounterSearchType = searchType);
+                this.SaveSetting(() => this.Config.EncounterSearchType = encounterSearchType);
             }
         }
 
@@ -311,21 +311,21 @@ public class WindowComponent : ConfigViewComponent
 
     private void DrawOverrideSeenIcons()
     {
-        var value = this.Config.MatchIconsToSeenLists;
-        if (!Helper.Checkbox(OverrideSeenIconsLabel, "OverrideSeenIcons", ref value, true, OverrideSeenIconsHelp))
+        var matchesIcons = this.Config.MatchIconsToSeenLists;
+        if (!Helper.Checkbox(OverrideSeenIconsLabel, "OverrideSeenIcons", ref matchesIcons, true, OverrideSeenIconsHelp))
         {
             return;
         }
 
-        this.SaveSetting(() => this.Config.MatchIconsToSeenLists = value);
+        this.SaveSetting(() => this.Config.MatchIconsToSeenLists = matchesIcons);
         ServiceContext.PlayerCacheService.Resort();
     }
 
-    private void DrawTimesSeenSwitch(string label, string id, bool value, Action<bool> apply, string help)
+    private void DrawTimesSeenSwitch(string label, string control_id, bool is_on, Action<bool> apply, string help)
     {
-        if (Helper.Checkbox(label, id, ref value, true, help))
+        if (Helper.Checkbox(label, control_id, ref is_on, true, help))
         {
-            this.SaveContentFilter(() => apply(value));
+            this.SaveContentFilter(() => apply(is_on));
         }
     }
 

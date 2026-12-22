@@ -12,8 +12,8 @@ public static class LocationTypeExtension
 
     public static bool IsDutyTerritory(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
-               location.LocationType.IsDuty();
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
+               foundTerritory.LocationType.IsDuty();
     }
 
     #endregion

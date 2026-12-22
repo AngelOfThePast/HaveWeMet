@@ -5,18 +5,11 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-/// <inheritdoc />
 public abstract class WindowEx : Window
 {
     #region Fields
 
-    /// <summary>
-    /// Plugin Configuration.
-    /// </summary>
     protected readonly IPluginConfig Config;
-    /// <summary>
-    /// Default window flags.
-    /// </summary>
     protected readonly ImGuiWindowFlags DefaultFlags;
     private const float IndentSpacing = 21f;
     private const float ChildBorderSize = 1;
@@ -36,14 +29,8 @@ public abstract class WindowEx : Window
 
     #region Constructors
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="WindowEx" /> class.
-    /// </summary>
-    /// <param name="name">window name.</param>
-    /// <param name="config">plugin configuration.</param>
-    /// <param name="flags">window flags.</param>
     // ReSharper disable once UnusedParameter.Local
-    protected WindowEx(string name, IPluginConfig config, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, flags | ImGuiWindowFlags.NoBackground)
+    protected WindowEx(string window_name, IPluginConfig config, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(window_name, flags | ImGuiWindowFlags.NoBackground)
     {
         this.Config = config;
         this.DefaultFlags = flags | ImGuiWindowFlags.NoBackground;
@@ -54,27 +41,13 @@ public abstract class WindowEx : Window
 
     #region Methods
 
-    /// <summary>
-    /// Function to invoke on pre-enable.
-    /// </summary>
     public abstract void Initialize();
 
-    /// <summary>
-    /// Additional conditions for the window to be drawn, regardless of its open-state.
-    /// Checks if logged in and logged in state toggle.
-    /// </summary>
-    /// <returns>
-    /// True if the window should be drawn, false otherwise.
-    /// </returns>
     public override bool DrawConditions()
     {
         return true;
     }
 
-    /// <summary>
-    /// Code to be executed before conditionals are applied and the window is drawn.
-    /// Enforces default padding and spacing styles.
-    /// </summary>
     public override void PreDraw()
     {
         this.Style = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, this.WindowPadding)
@@ -99,10 +72,6 @@ public abstract class WindowEx : Window
         ImGui.PushStyleColor(ImGuiCol.HeaderActive, accent.WithAlpha(RowActiveAlpha).ToAbgr());
     }
 
-    /// <summary>
-    /// Code to be executed after the window is drawn.
-    /// Enforces default padding and spacing styles.
-    /// </summary>
     public override void PostDraw()
     {
         ImGui.PopStyleColor(GlassStyleColorCount);
@@ -115,9 +84,6 @@ public abstract class WindowEx : Window
         Plugin.Glass.DrawWindowBackground();
     }
 
-    /// <summary>
-    /// Updates dynamic window flags.
-    /// </summary>
     protected void SetWindowFlags()
     {
         var flags = this.DefaultFlags;

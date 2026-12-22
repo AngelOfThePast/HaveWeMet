@@ -36,12 +36,12 @@ public class CategoryRepository : BaseRepository
         }
     }
 
-    public int CreateCategory(Category category)
+    public int CreateCategory(Category new_category)
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryRepository.CreateCategory(): {category.Name}");
+        Plugin.PluginLog.Verbose($"Entering CategoryRepository.CreateCategory(): {new_category.Name}");
         try
         {
-            var categoryDTO = this.Mapper.Map<CategoryDTO>(category);
+            var categoryDTO = this.Mapper.Map<CategoryDTO>(new_category);
             SetCreateTimestamp(categoryDTO);
             const string insertSql = "INSERT INTO categories (name, rank, social_list_id, has_settings, created, updated) VALUES (@name, @rank, @social_list_id, @has_settings, @created, @updated) RETURNING id";
 
@@ -49,17 +49,17 @@ public class CategoryRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to create new category.", category);
+            Plugin.PluginLog.Error(ex, "Failed to create new category.", new_category);
             return 0;
         }
     }
 
-    public bool UpdateCategory(Category category)
+    public bool UpdateCategory(Category changed_category)
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryRepository.UpdateCategory(): {category.Name}");
+        Plugin.PluginLog.Verbose($"Entering CategoryRepository.UpdateCategory(): {changed_category.Name}");
         try
         {
-            var categoryDTO = this.Mapper.Map<CategoryDTO>(category);
+            var categoryDTO = this.Mapper.Map<CategoryDTO>(changed_category);
             SetUpdateTimestamp(categoryDTO);
             const string sql = "UPDATE categories SET name = @name, rank = @rank, social_list_id = @social_list_id, has_settings = @has_settings, updated = @updated WHERE id = @id";
             this.Connection.Execute(sql, categoryDTO);
@@ -67,7 +67,7 @@ public class CategoryRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to update category.", category);
+            Plugin.PluginLog.Error(ex, "Failed to update category.", changed_category);
             return false;
         }
     }

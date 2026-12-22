@@ -44,10 +44,10 @@ public class SocialListMemberRepository : BaseRepository
         return this.Connection.ExecuteScalar<int>(sql, socialListMemberDTO);
     }
 
-    public void DeleteSocialListMember(int id)
+    public void DeleteSocialListMember(int member_id)
     {
         const string sql = "DELETE FROM social_list_members WHERE id = @id";
-        this.Connection.Execute(sql, new { id });
+        this.Connection.Execute(sql, new { id = member_id });
     }
 
     public void DeleteSocialListMembers(int social_list_id)

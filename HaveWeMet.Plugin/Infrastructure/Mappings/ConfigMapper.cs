@@ -54,19 +54,19 @@ public static class ConfigMapper
             var key = property.Name;
             var propertyValue = property.GetValue(plugin_config);
 
-            string value;
+            string savedValue;
             if (property.PropertyType.IsPrimitive || property.PropertyType == typeof(string))
             {
-                value = Convert.ToString(propertyValue) ?? string.Empty;
+                savedValue = Convert.ToString(propertyValue) ?? string.Empty;
             }
             else
             {
-                value = JsonConvert.SerializeObject(propertyValue);
+                savedValue = JsonConvert.SerializeObject(propertyValue);
             }
 
-            if (!string.IsNullOrEmpty(value))
+            if (!string.IsNullOrEmpty(savedValue))
             {
-                configEntryDTOs.Add(new ConfigEntryDTO { key = key, value = value, });
+                configEntryDTOs.Add(new ConfigEntryDTO { key = key, value = savedValue, });
             }
         }
 

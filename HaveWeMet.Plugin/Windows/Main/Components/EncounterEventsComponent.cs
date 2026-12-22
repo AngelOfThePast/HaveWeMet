@@ -65,21 +65,21 @@ public class EncounterEventsComponent
 
         for (var index = 0; index < this.Rows.Count; index++)
         {
-            var row = this.Rows[index];
+            var shownEvent = this.Rows[index];
             var left = ImGui.GetCursorPosX();
             if (DefaultTagLabel.Row($"###EncounterEvent_{index}"))
             {
-                this.OpenEvent(row.Event);
+                this.OpenEvent(shownEvent.Event);
             }
 
-            if (!ServiceContext.FieldOpService.IsOpenEvent(row.Event.Id))
+            if (!ServiceContext.FieldOpService.IsOpenEvent(shownEvent.Event.Id))
             {
                 GlassMenu.OpenOnRightClick(MenuId(index));
             }
 
-            DrawCells(layout, row, left);
+            DrawCells(layout, shownEvent, left);
             ScrollCanvas.RequireLastItem();
-            if (row.Event.Wiped)
+            if (shownEvent.Event.Wiped)
             {
                 MoveTo(left, layout.EndX, false);
                 DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, FloorWipeName);
@@ -94,16 +94,16 @@ public class EncounterEventsComponent
     {
         var columns = new List<RowColumn<EventRow>>
         {
-            TextColumn<EventRow>(TimeHeading, row => EncounterFormat.LocalTime(row.Event.Started)),
-            new(this.Heading(this.Rows.Count), row => DefaultTagLabel.EventWidth(row.Event, row.Name), row => DefaultTagLabel.Event(row.Event, row.Name)),
+            TextColumn<EventRow>(TimeHeading, e => EncounterFormat.LocalTime(e.Event.Started)),
+            new(this.Heading(this.Rows.Count), e => DefaultTagLabel.EventWidth(e.Event, e.Name), e => DefaultTagLabel.Event(e.Event, e.Name)),
         };
         if (this.IsRun)
         {
             return columns;
         }
 
-        columns.Add(TextColumn<EventRow>(TypeHeading, row => row.Type));
-        columns.Add(TextColumn<EventRow>(PlayersHeading, row => row.Event.PlayerCount.ToString()));
+        columns.Add(TextColumn<EventRow>(TypeHeading, e => e.Type));
+        columns.Add(TextColumn<EventRow>(PlayersHeading, e => e.Event.PlayerCount.ToString()));
         return columns;
     }
 

@@ -28,14 +28,14 @@ public unsafe class PvpResultsWatcher
     private static void RememberTiers(AtkUnitBase* addon)
     {
         if (addon == null ||
-            ServiceContext.EncounterService.CurrentEncounter is not { } encounter ||
-            !encounter.IsPvpMatch())
+            ServiceContext.EncounterService.CurrentEncounter is not { } match ||
+            !match.IsPvpMatch())
         {
             return;
         }
 
-        PvpTiers.Remember(encounter.Id, AddonValues.Read(addon));
-        PvpStats.SaveRanks(encounter);
+        PvpTiers.Remember(match.Id, AddonValues.Read(addon));
+        PvpStats.SaveRanks(match);
     }
 
     private static void OnResults(AddonEvent event_type, AddonArgs args)
@@ -46,20 +46,20 @@ public unsafe class PvpResultsWatcher
     private static void Record(string addon_name, AtkUnitBase* addon)
     {
         if (addon == null ||
-            ServiceContext.EncounterService.CurrentEncounter is not { SaveEncounter: true } encounter ||
-            !encounter.IsPvpMatch())
+            ServiceContext.EncounterService.CurrentEncounter is not { SaveEncounter: true } match ||
+            !match.IsPvpMatch())
         {
             return;
         }
 
-        if (PvpRecord.Parse(addon_name, AddonValues.Read(addon)) is not { } result)
+        if (PvpRecord.Parse(addon_name, AddonValues.Read(addon)) is not { } matchResult)
         {
             Plugin.PluginLog.Information($"[PvP] Couldn't read the {addon_name} results screen, so nothing was saved.");
             return;
         }
 
-        PvpStats.Record(encounter, result);
-        Plugin.PluginLog.Information($"[PvP] Saved {PvpModes.Name(result.Mode)} results for encounter {encounter.Id}: {result.Rows.Count} players, your team {encounter.MiscInt1}, winner {result.WinningTeam}.");
+        PvpStats.Record(match, matchResult);
+        Plugin.PluginLog.Information($"[PvP] Saved {PvpModes.Name(matchResult.Mode)} results for encounter {match.Id}: {matchResult.Rows.Count} players, your team {match.MiscInt1}, winner {matchResult.WinningTeam}.");
     }
 
     #endregion

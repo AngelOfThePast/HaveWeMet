@@ -114,18 +114,18 @@ public class BackupComponent : ConfigViewComponent
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
 
-            foreach (var backup in this.Backups)
+            foreach (var listedBackup in this.Backups)
             {
-                ImGui.TextUnformatted(Utils.GetLoc(backup.BackupType.ToString()));
+                ImGui.TextUnformatted(Utils.GetLoc(listedBackup.BackupType.ToString()));
                 ImGui.TableNextColumn();
-                ImGui.TextUnformatted(backup.DisplayName);
+                ImGui.TextUnformatted(listedBackup.DisplayName);
                 ImGui.TableNextColumn();
-                ImGui.TextUnformatted(backup.Created.ToTimeSpan());
+                ImGui.TextUnformatted(listedBackup.Created.ToTimeSpan());
                 ImGui.TableNextColumn();
-                ImGui.TextUnformatted(backup.Size.FormatFileSize());
+                ImGui.TextUnformatted(listedBackup.Size.FormatFileSize());
                 ImGui.TableNextColumn();
 
-                Helper.Confirm(backup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref this.BackupToDelete);
+                Helper.Confirm(listedBackup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref this.BackupToDelete);
                 if (this.BackupToDelete?.Item1 == ActionRequest.Confirmed)
                 {
                     this.DeleteBackup();
@@ -142,10 +142,10 @@ public class BackupComponent : ConfigViewComponent
 
     private void DeleteBackup()
     {
-        var backup = this.BackupToDelete?.Item2;
-        var result = backup != null &&
-                     ServiceContext.BackupService.DeleteBackup(backup);
-        if (!result)
+        var backupToDelete = this.BackupToDelete?.Item2;
+        var wasDeleted = backupToDelete != null &&
+                         ServiceContext.BackupService.DeleteBackup(backupToDelete);
+        if (!wasDeleted)
         {
             this.ShowError = true;
         }

@@ -66,26 +66,26 @@ public class PlayerConfigService
     public static void UpdateCategoryConfig(int category_id, PlayerConfig config)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {category_id}, {config.Id}");
-        var category = ServiceContext.CategoryService.GetCategory(category_id);
-        if (category == null)
+        var changedCategory = ServiceContext.CategoryService.GetCategory(category_id);
+        if (changedCategory == null)
         {
             return;
         }
 
-        if (category.PlayerConfig.Id == 0)
+        if (changedCategory.PlayerConfig.Id == 0)
         {
-            category.PlayerConfig.CategoryId = category.Id;
+            changedCategory.PlayerConfig.CategoryId = changedCategory.Id;
             config.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(config);
         }
         else
         {
-            config.Id = category.PlayerConfig.Id;
+            config.Id = changedCategory.PlayerConfig.Id;
             RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(config);
         }
 
-        category.PlayerConfig = config;
-        ServiceContext.CategoryService.UpdateCategory(category);
-        CategoryUpdated?.Invoke(category.Id);
+        changedCategory.PlayerConfig = config;
+        ServiceContext.CategoryService.UpdateCategory(changedCategory);
+        CategoryUpdated?.Invoke(changedCategory.Id);
 
     }
 
@@ -103,13 +103,13 @@ public class PlayerConfigService
             return;
         }
 
-        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
-        if (player == null)
+        var changedPlayer = ServiceContext.PlayerDataService.GetPlayer(player_id);
+        if (changedPlayer == null)
         {
             return;
         }
 
-        if (player.PlayerConfig.Id == 0)
+        if (changedPlayer.PlayerConfig.Id == 0)
         {
             config.PlayerId = player_id;
             RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(config);
@@ -117,12 +117,12 @@ public class PlayerConfigService
         }
         else
         {
-            config.Id = player.PlayerConfig.Id;
+            config.Id = changedPlayer.PlayerConfig.Id;
             RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(config);
         }
 
-        player.PlayerConfig = config;
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
+        changedPlayer.PlayerConfig = config;
+        ServiceContext.PlayerDataService.UpdatePlayer(changedPlayer);
     }
 
     public static void DeletePlayerConfigByCategoryId(int category_id)
@@ -133,8 +133,8 @@ public class PlayerConfigService
     public static void ResetPlayerConfig(int player_id)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.ResetPlayerConfig(): {player_id}");
-        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
-        if (player == null)
+        var changedPlayer = ServiceContext.PlayerDataService.GetPlayer(player_id);
+        if (changedPlayer == null)
         {
             return;
         }
@@ -145,19 +145,19 @@ public class PlayerConfigService
     public static void RestorePlayerDefaults(int player_id)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.RestorePlayerDefaults(): {player_id}");
-        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
-        if (player == null)
+        var restoredPlayer = ServiceContext.PlayerDataService.GetPlayer(player_id);
+        if (restoredPlayer == null)
         {
             return;
         }
 
-        if (player.PlayerConfig.Id != 0)
+        if (restoredPlayer.PlayerConfig.Id != 0)
         {
             DeletePlayerConfig(player_id);
         }
 
-        player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = player_id, };
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
+        restoredPlayer.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = player_id, };
+        ServiceContext.PlayerDataService.UpdatePlayer(restoredPlayer);
     }
 
     public static T GetInheritedValue<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
@@ -254,10 +254,10 @@ public class PlayerConfigService
             RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(batch.ToList());
         }
 
-        foreach (var player in players)
+        foreach (var restoredPlayer in players)
         {
-            player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = player.Id, };
-            ServiceContext.PlayerCacheService.UpdatePlayer(player);
+            restoredPlayer.PlayerConfig = new PlayerConfig(PlayerConfigType.Player) { PlayerId = restoredPlayer.Id, };
+            ServiceContext.PlayerCacheService.UpdatePlayer(restoredPlayer);
         }
     }
 

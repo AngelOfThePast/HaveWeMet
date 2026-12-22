@@ -152,7 +152,7 @@ public class SessionPageComponent
             Description = isCurrent ? CurrentSessionDescription : PastSessionDescription,
             IconType = TagIconType.Uld,
             IconId = isCurrent ? UldIcon.Footsteps : UldIcon.Travel,
-            Color = Sheets.FindClosestUiColor(isCurrent ? CurrentSessionColor : PastSessionColor).Id,
+            Color = Sheets.FindClosestTextColor(isCurrent ? CurrentSessionColor : PastSessionColor).Id,
         };
     }
 
@@ -171,19 +171,19 @@ public class SessionPageComponent
 
         PanelText.SectionBreak();
         string[] headings;
-        List<TableRow> rows;
+        List<TableRow> listedAreas;
         if (View == SessionView.ByZone)
         {
             headings = [TimeHeading, AreaHeading, VisitsHeading, PeopleHeading, NewPeopleHeading];
-            rows = this.ZoneRows();
+            listedAreas = this.ZoneRows();
         }
         else
         {
             headings = [TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading];
-            rows = this.TimelineRows(session);
+            listedAreas = this.TimelineRows(session);
         }
 
-        this.DrawTable(headings, rows);
+        this.DrawTable(headings, listedAreas);
     }
 
     private void DrawAreaStats(LoginSession session)
@@ -252,39 +252,39 @@ public class SessionPageComponent
 
     private List<TableRow> TimelineRows(LoginSession session)
     {
-        var rows = new List<TableRow>();
+        var listedAreas = new List<TableRow>();
         uint? shownWorld = null;
         foreach (var (entry, worldNow) in InSortOrder(EntriesWithWorlds(session)))
         {
             if (worldNow != null && worldNow != shownWorld)
             {
-                rows.Add(WorldRow(worldNow.Value));
+                listedAreas.Add(WorldRow(worldNow.Value));
                 shownWorld = worldNow;
             }
 
-            rows.Add(new TableRow(entry.Id, null, entry.Created, () => DrawArea(entry), AreaWidth(entry), [this.PeopleIn(entry).Count.ToString(), this.NewPeopleByEntry.GetValueOrDefault(entry.Id).ToString()], () => this.Presenter.OpenEncounterFromSession(entry.Id), [entry.Id], entry.IsZoneVisit ? DeleteVisitLabel : Language.DeleteEncounter));
+            listedAreas.Add(new TableRow(entry.Id, null, entry.Created, () => DrawArea(entry), AreaWidth(entry), [this.PeopleIn(entry).Count.ToString(), this.NewPeopleByEntry.GetValueOrDefault(entry.Id).ToString()], () => this.Presenter.OpenEncounterFromSession(entry.Id), [entry.Id], entry.IsZoneVisit ? DeleteVisitLabel : Language.DeleteEncounter));
         }
 
-        return rows;
+        return listedAreas;
     }
 
     private List<TableRow> ZoneRows()
     {
-        var rows = new List<TableRow>();
+        var listedAreas = new List<TableRow>();
         uint? shownWorld = null;
         foreach (var zone in this.Zones)
         {
             if (zone.WorldId != null && zone.WorldId != shownWorld)
             {
-                rows.Add(WorldRow(zone.WorldId.Value));
+                listedAreas.Add(WorldRow(zone.WorldId.Value));
                 shownWorld = zone.WorldId;
             }
 
             var first = zone.First;
-            rows.Add(new TableRow(first.Id, null, first.Created, () => DrawArea(first), AreaWidth(first), [zone.Ids.Count.ToString(), zone.People.ToString(), zone.NewPeople.ToString()], () => this.Presenter.OpenEncounterFromSession(first.Id), zone.Ids, zone.Ids.Count == 1 ? DeleteVisitLabel : DeleteZoneLabel));
+            listedAreas.Add(new TableRow(first.Id, null, first.Created, () => DrawArea(first), AreaWidth(first), [zone.Ids.Count.ToString(), zone.People.ToString(), zone.NewPeople.ToString()], () => this.Presenter.OpenEncounterFromSession(first.Id), zone.Ids, zone.Ids.Count == 1 ? DeleteVisitLabel : DeleteZoneLabel));
         }
 
-        return rows;
+        return listedAreas;
     }
 
     private static TableRow WorldRow(uint world_id)
@@ -292,28 +292,28 @@ public class SessionPageComponent
         return new(-(int)world_id, world_id, 0, () => { }, 0f, [], null);
     }
 
-    private void DrawTable(string[] headings, List<TableRow> rows)
+    private void DrawTable(string[] headings, List<TableRow> listed_areas)
     {
         var scale = ImGuiHelpers.GlobalScale;
         var gap = ColumnGap * scale;
-        var timeWidth = rows.Where(r => r.WorldBreak == null)
-                            .Select(r => DefaultTagLabel.TextWidth(SessionFormat.Clock(r.Time)))
-                            .Append(PanelText.HeadingWidth(headings[0]))
-                            .Max();
-        var areaWidth = rows.Select(r => r.AreaWidth)
-                            .Append(PanelText.HeadingWidth(headings[1]))
-                            .Max();
+        var timeWidth = listed_areas.Where(r => r.WorldBreak == null)
+                                    .Select(r => DefaultTagLabel.TextWidth(SessionFormat.Clock(r.Time)))
+                                    .Append(PanelText.HeadingWidth(headings[0]))
+                                    .Max();
+        var areaWidth = listed_areas.Select(r => r.AreaWidth)
+                                    .Append(PanelText.HeadingWidth(headings[1]))
+                                    .Max();
         var numberWidths = headings.Skip(2)
-                                   .Select((h, i) => rows.Where(r => r.Numbers.Length > i)
-                                                         .Select(r => DefaultTagLabel.TextWidth(r.Numbers[i]))
-                                                         .Append(PanelText.HeadingWidth(h))
-                                                         .Max())
+                                   .Select((h, i) => listed_areas.Where(r => r.Numbers.Length > i)
+                                                                 .Select(r => DefaultTagLabel.TextWidth(r.Numbers[i]))
+                                                                 .Append(PanelText.HeadingWidth(h))
+                                                                 .Max())
                                    .ToList();
         var columnLefts = new List<float> { 0f, timeWidth + gap };
-        foreach (var width in numberWidths.Prepend(areaWidth)
-                                          .SkipLast(1))
+        foreach (var numberWidth in numberWidths.Prepend(areaWidth)
+                                                .SkipLast(1))
         {
-            columnLefts.Add(columnLefts[^1] + width + gap);
+            columnLefts.Add(columnLefts[^1] + numberWidth + gap);
         }
 
         var columnWidths = new List<float> { timeWidth, areaWidth }.Concat(numberWidths)
@@ -329,81 +329,81 @@ public class SessionPageComponent
             PanelText.Heading(headings[index]);
         }
 
-        foreach (var row in rows)
+        foreach (var listedArea in listed_areas)
         {
-            if (row.WorldBreak is { } worldId)
+            if (listedArea.WorldBreak is { } worldId)
             {
                 DrawServerRow(worldId, columnLefts[^1] + columnWidths[^1]);
             }
             else
             {
-                this.DrawEntryRow(row, columnLefts, columnWidths, left);
+                this.DrawEntryRow(listedArea, columnLefts, columnWidths, left);
             }
         }
 
         ScrollCanvas.RequireFrom(left, columnLefts[^1] + columnWidths[^1]);
     }
 
-    private static void DrawServerRow(uint world_id, float width)
+    private static void DrawServerRow(uint world_id, float table_width)
     {
         ImGuiHelpers.ScaledDummy(2f);
-        Pill.DrawStaticSpanning(width, string.Format(ServerFormat, Sheets.GetWorldNameById(world_id)), ServerStyle, ServerDescription);
+        Pill.DrawStaticSpanning(table_width, string.Format(ServerFormat, Sheets.GetWorldNameById(world_id)), ServerStyle, ServerDescription);
     }
 
-    private void DrawEntryRow(TableRow row, List<float> column_lefts, List<float> column_widths, float left)
+    private void DrawEntryRow(TableRow listed_area, List<float> column_lefts, List<float> column_widths, float left)
     {
         var height = DefaultTagLabel.RowHeight;
         var top = ImGui.GetCursorPosY();
-        if (ImGui.Selectable($"###SessionRow_{row.Key}", false, ImGuiSelectableFlags.None, new Vector2(0, height)))
+        if (ImGui.Selectable($"###SessionRow_{listed_area.Key}", false, ImGuiSelectableFlags.None, new Vector2(0, height)))
         {
-            row.Open?.Invoke();
+            listed_area.Open?.Invoke();
         }
 
-        GlassMenu.OpenOnRightClick(RowMenuId(row));
-        this.DrawRowMenu(row);
+        GlassMenu.OpenOnRightClick(RowMenuId(listed_area));
+        this.DrawRowMenu(listed_area);
 
         var next = ImGui.GetCursorPos();
         ImGui.SetCursorPos(new Vector2(left + column_lefts[0], top));
-        DefaultTagLabel.Text(SessionFormat.Clock(row.Time));
-        ImGui.SetCursorPos(new Vector2(left + column_lefts[1] + ((column_widths[1] - row.AreaWidth) / 2f), top));
-        row.DrawArea();
-        for (var index = 0; index < row.Numbers.Length; index++)
+        DefaultTagLabel.Text(SessionFormat.Clock(listed_area.Time));
+        ImGui.SetCursorPos(new Vector2(left + column_lefts[1] + ((column_widths[1] - listed_area.AreaWidth) / 2f), top));
+        listed_area.DrawArea();
+        for (var index = 0; index < listed_area.Numbers.Length; index++)
         {
             var column = index + 2;
-            var shift = (column_widths[column] - DefaultTagLabel.TextWidth(row.Numbers[index])) / 2f;
+            var shift = (column_widths[column] - DefaultTagLabel.TextWidth(listed_area.Numbers[index])) / 2f;
             ImGui.SetCursorPos(new Vector2(left + column_lefts[column] + shift, top));
-            DefaultTagLabel.Text(row.Numbers[index]);
+            DefaultTagLabel.Text(listed_area.Numbers[index]);
         }
 
         ImGui.SetCursorPos(next);
     }
 
-    private static string RowMenuId(TableRow row)
+    private static string RowMenuId(TableRow listed_area)
     {
-        return $"###SessionRowMenu_{row.Key}";
+        return $"###SessionRowMenu_{listed_area.Key}";
     }
 
-    private void DrawRowMenu(TableRow row)
+    private void DrawRowMenu(TableRow listed_area)
     {
-        using var popup = GlassMenu.Begin(RowMenuId(row));
+        using var popup = GlassMenu.Begin(RowMenuId(listed_area));
         if (!popup.Success)
         {
             return;
         }
 
-        if (row.Open != null && GlassMenu.Item(OpenLabel, FontAwesomeIcon.FolderOpen))
+        if (listed_area.Open != null && GlassMenu.Item(OpenLabel, FontAwesomeIcon.FolderOpen))
         {
-            row.Open();
+            listed_area.Open();
         }
 
-        if (row.DeleteIds is not { Count: > 0 } ids)
+        if (listed_area.DeleteIds is not { Count: > 0 } ids)
         {
             return;
         }
 
         using var disabled = ImRaii.Disabled(ids.Contains(ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0) &&
                                              ids.Count == 1);
-        if (GlassMenu.Item(row.DeleteLabel, FontAwesomeIcon.Trash))
+        if (GlassMenu.Item(listed_area.DeleteLabel, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDelete(ids.Count == 1 ? DeleteRowQuestion : DeleteZoneQuestion, () => this.DeleteRows(ids));
         }
@@ -426,9 +426,9 @@ public class SessionPageComponent
 
     private void OpenPlayer(int player_id)
     {
-        if (ServiceContext.PlayerCacheService.GetPlayer(player_id) is { } player)
+        if (ServiceContext.PlayerCacheService.GetPlayer(player_id) is { } clickedPlayer)
         {
-            this.Presenter.OpenPlayerFromEncounter(player);
+            this.Presenter.OpenPlayerFromEncounter(clickedPlayer);
         }
     }
 

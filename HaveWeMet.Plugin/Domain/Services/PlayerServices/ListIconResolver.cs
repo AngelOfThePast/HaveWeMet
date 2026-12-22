@@ -17,10 +17,10 @@ public static class ListIconResolver
 
     #region Methods
 
-    public static List<ListIcon> Resolve(Player player)
+    public static List<ListIcon> Resolve(Player listed_player)
     {
-        return PlayerConfigService.GetListIcons(player)
-            .Select(s => Resolve(s, player.EncounterTallies))
+        return PlayerConfigService.GetListIcons(listed_player)
+            .Select(s => Resolve(s, listed_player.EncounterTallies))
             .OfType<ListIcon>()
             .ToList();
     }
@@ -83,9 +83,9 @@ public static class ListIconResolver
         .FirstOrDefault();
     }
 
-    private static string Explained(string reason, string name)
+    private static string Explained(string reason, string icon_name)
     {
-        return $"{reason}: {name}";
+        return $"{reason}: {icon_name}";
     }
 
     #endregion

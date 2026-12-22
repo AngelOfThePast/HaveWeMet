@@ -3,30 +3,22 @@ using Dalamud.Utility;
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Provides extension methods for <see cref="IMenuItemClickedArgs"/>.
-/// </summary>
 public static class MenuItemClickedArgsExtension
 {
     #region Methods
 
-    /// <summary>
-    /// Gets the player from the menu item clicked arguments.
-    /// </summary>
-    /// <param name="menuOpenedArgs">The menu item clicked arguments.</param>
-    /// <returns>The player or <see langword="null" /> if the player is invalid.</returns>
     public static PlayerData? GetPlayer(this IMenuItemClickedArgs menu_opened_args)
     {
-        if (menu_opened_args.Target is not MenuTargetDefault menuTargetDefault)
+        if (menu_opened_args.Target is not MenuTargetDefault clickedTarget)
         {
             Plugin.PluginLog.Warning("ContextMenu: Invalid target");
             return null;
         }
 
-        var playerName = menuTargetDefault.TargetName;
-        var worldId = menuTargetDefault.TargetHomeWorld.RowId;
-        var contentId = menuTargetDefault.TargetContentId;
-        var objectId = menuTargetDefault.TargetObjectId;
+        var playerName = clickedTarget.TargetName;
+        var worldId = clickedTarget.TargetHomeWorld.RowId;
+        var contentId = clickedTarget.TargetContentId;
+        var objectId = clickedTarget.TargetObjectId;
         if (playerName.IsValidCharacterName() && Sheets.IsValidWorld(worldId) && contentId != 0 && objectId != 0)
         {
             return new PlayerData

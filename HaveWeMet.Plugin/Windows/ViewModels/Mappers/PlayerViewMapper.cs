@@ -26,59 +26,59 @@ public static class PlayerViewMapper
 
     #region Methods
 
-    public static PlayerView MapPlayer(Player player)
+    public static PlayerView MapPlayer(Player shown_player)
     {
         Na = Language.NotAvailable;
         var playerView = new PlayerView
         {
-            Id = player.Id,
-            IsYourCharacter = player.IsYourCharacter,
-            Name = player.Name,
-            PrimaryCategoryId = player.PrimaryCategoryId,
-            PlayerConfig = player.PlayerConfig,
-            HomeWorld = GetHomeWorld(player.WorldId),
-            FreeCompany = GetFreeCompany(player.FreeCompany),
-            Appearance = GetAppearance(player.Customize),
-            FirstSeen = TimesSeen.HasMet(player) &&
-                        player.FirstSeen != 0 ? player.FirstSeen.ToTimeSpan() : Na,
-            LastSeen = TimesSeen.HasMet(player) &&
-                       player.LastSeen != 0 ? player.LastSeen.ToTimeSpan() : Na,
-            LastLocation = GetLastLocation(player.LastTerritoryType),
-            LastLocationNote = LastLocationNote(player),
-            SeenCount = player.SeenCount != 0 ? $"{TimesSeen.Meetings(player)}x" : Na,
-            OverworldSeenCount = player.OverworldSeenCount != 0 ? $"{player.OverworldSeenCount}x" : string.Empty,
-            Notes = player.Notes,
-            PreviousNames = PlayerChangeService.GetPreviousNames(player.Id, player.Name),
-            PreviousWorlds = PlayerChangeService.GetPreviousWorlds(player.Id, GetHomeWorld(player.WorldId))
+            Id = shown_player.Id,
+            IsYourCharacter = shown_player.IsYourCharacter,
+            Name = shown_player.Name,
+            PrimaryCategoryId = shown_player.PrimaryCategoryId,
+            PlayerConfig = shown_player.PlayerConfig,
+            HomeWorld = GetHomeWorld(shown_player.WorldId),
+            FreeCompany = GetFreeCompany(shown_player.FreeCompany),
+            Appearance = GetAppearance(shown_player.Customize),
+            FirstSeen = TimesSeen.HasMet(shown_player) &&
+                        shown_player.FirstSeen != 0 ? shown_player.FirstSeen.ToTimeSpan() : Na,
+            LastSeen = TimesSeen.HasMet(shown_player) &&
+                       shown_player.LastSeen != 0 ? shown_player.LastSeen.ToTimeSpan() : Na,
+            LastLocation = GetLastLocation(shown_player.LastTerritoryType),
+            LastLocationNote = LastLocationNote(shown_player),
+            SeenCount = shown_player.SeenCount != 0 ? $"{TimesSeen.Meetings(shown_player)}x" : Na,
+            OverworldSeenCount = shown_player.OverworldSeenCount != 0 ? $"{shown_player.OverworldSeenCount}x" : string.Empty,
+            Notes = shown_player.Notes,
+            PreviousNames = PlayerChangeService.GetPreviousNames(shown_player.Id, shown_player.Name),
+            PreviousWorlds = PlayerChangeService.GetPreviousWorlds(shown_player.Id, GetHomeWorld(shown_player.WorldId))
         };
 
-        IReadOnlyCollection<Tag> assignedTags = player.AssignedTags;
+        IReadOnlyCollection<Tag> assignedTags = shown_player.AssignedTags;
         var tags = ServiceContext.TagService.GetAllTags();
         if (tags.Count != 0)
         {
-            foreach (var tag in tags)
+            foreach (var assignedTag in tags)
             {
-                if (assignedTags.Any(t => t.Id == tag.Id))
+                if (assignedTags.Any(t => t.Id == assignedTag.Id))
                 {
-                    playerView.AssignedTags.Add(tag);
+                    playerView.AssignedTags.Add(assignedTag);
                 }
                 else
                 {
-                    playerView.UnassignedTags.Add(tag);
+                    playerView.UnassignedTags.Add(assignedTag);
                 }
             }
         }
 
-        playerView.TagVisibilities = new Dictionary<int, TagVisibility>(player.TagVisibilities);
+        playerView.TagVisibilities = new Dictionary<int, TagVisibility>(shown_player.TagVisibilities);
 
-        var playerAddedIds = player.GroupLinks
+        var playerAddedIds = shown_player.GroupLinks
             .Where(l => l.Source == GroupSource.Manual)
             .Select(l => l.CategoryId)
             .ToHashSet();
 
         foreach (var cat in ServiceContext.CategoryService.GetCategories())
         {
-            var isAssigned = player.AssignedCategories.Any(c => c.Id == cat.Id);
+            var isAssigned = shown_player.AssignedCategories.Any(c => c.Id == cat.Id);
             if (!isAssigned)
             {
                 if (!cat.IsDynamicCategory())
@@ -90,27 +90,27 @@ public static class PlayerViewMapper
             }
 
             playerView.AssignedCategories.Add(cat);
-            var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(player, cat.Id), !cat.IsDynamicCategory());
+            var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(shown_player, cat.Id), !cat.IsDynamicCategory());
             playerView.GroupPills.Add(pill);
         }
 
-        if (player.IsYourCharacter)
+        if (shown_player.IsYourCharacter)
         {
-            AddCharacterEncounters(player, playerView);
+            AddCharacterEncounters(shown_player, playerView);
 
             playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, playerView.Encounters.Select(e => e.EncounterId))
                 .Select(r => ToRaidView(r, playerView.Id, r.YourJobIds))
                 .OfType<PlayerEncounterView>()
                 .ToList();
 
-            playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes, player.ContentId));
+            playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes, shown_player.ContentId));
         }
         else
         {
-            playerView.Marks = MarkRuleMatcher.MarksAnywhere(player);
+            playerView.Marks = MarkRuleMatcher.MarksAnywhere(shown_player);
 
             playerView.Encounters = [];
-            var pEncs = PlayerEncounterService.GetPlayerEncountersByPlayer(player.Id);
+            var pEncs = PlayerEncounterService.GetPlayerEncountersByPlayer(shown_player.Id);
             if (pEncs != null && pEncs.Count != 0)
             {
                 foreach (var pEnc in pEncs)
@@ -150,34 +150,34 @@ public static class PlayerViewMapper
                 }
             }
 
-            var playerId = player.Id;
+            var playerId = shown_player.Id;
             playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)
                 .Select(r => ToRaidView(r, playerId, JobsOf(playerId, r)))
                 .OfType<PlayerEncounterView>()
                 .ToList();
 
-            playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes, player.Id));
+            playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes, shown_player.Id));
         }
 
         MarkGoatRuns(playerView);
-        AddPlayerHistory(player.Id, playerView);
+        AddPlayerHistory(shown_player.Id, playerView);
 
         return playerView;
     }
 
-    private static string? LastLocationNote(Player player)
+    private static string? LastLocationNote(Player shown_player)
     {
-        if (GetLastLocation(player.LastTerritoryType) != Na)
+        if (GetLastLocation(shown_player.LastTerritoryType) != Na)
         {
             return null;
         }
 
-        return TimesSeen.HasMet(player) ? NoLocationNote : NotMetYetNote;
+        return TimesSeen.HasMet(shown_player) ? NoLocationNote : NotMetYetNote;
     }
 
     public static string GetLastLocation(uint last_territory_type)
     {
-        var locationName = last_territory_type != 0 ? Sheets.Locations[last_territory_type].GetName() : null;
+        var locationName = last_territory_type != 0 ? Sheets.TerritoryLookup[last_territory_type].GetName() : null;
         return string.IsNullOrEmpty(locationName) ? Na : locationName;
     }
 
@@ -208,8 +208,8 @@ public static class PlayerViewMapper
             var customize = CharaCustomizeData.MapCustomizeData(customize_arr);
             return customize.Gender switch
             {
-                0 => $"{Sheets.Races[customize.Race].MasculineName} {MaleSymbol}",
-                1 => $"{Sheets.Races[customize.Race].FeminineName} {FemaleSymbol}",
+                0 => $"{Sheets.RaceLookup[customize.Race].MasculineName} {MaleSymbol}",
+                1 => $"{Sheets.RaceLookup[customize.Race].FeminineName} {FemaleSymbol}",
                 _ => Na,
             };
         }
@@ -217,9 +217,9 @@ public static class PlayerViewMapper
         return Na;
     }
 
-    private static string DescribeInheritedSources(Player player, int category_id)
+    private static string DescribeInheritedSources(Player shown_player, int category_id)
     {
-        var sourceNames = player.GroupLinks
+        var sourceNames = shown_player.GroupLinks
             .Where(l => l.CategoryId == category_id &&
                         l.Source != GroupSource.Manual)
             .Select(l => DescribeSource(l.Source))
@@ -259,20 +259,20 @@ public static class PlayerViewMapper
 
     public static string DutyName(uint territory_id)
     {
-        return DeepDungeonSets.RunName(territory_id) ?? (Sheets.Locations.TryGetValue(territory_id, out var location) ? location.GetName() : territory_id.ToString());
+        return DeepDungeonSets.RunName(territory_id) ?? (Sheets.TerritoryLookup.TryGetValue(territory_id, out var dutyTerritory) ? dutyTerritory.GetName() : territory_id.ToString());
     }
 
     private static string SocialListName(int social_list_id)
     {
-        var socialList = RepositoryContext.SocialListRepository.GetSocialList(social_list_id);
-        if (socialList == null)
+        var syncedList = RepositoryContext.SocialListRepository.GetSocialList(social_list_id);
+        if (syncedList == null)
         {
             return UnknownSocialListName;
         }
 
-        var typeName = socialList.ListType.ToLocalizedString();
-        var hasNumberedLists = socialList.ListType is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell;
-        return hasNumberedLists ? $"{typeName} {socialList.ListNumber}" : typeName;
+        var typeName = syncedList.ListType.ToLocalizedString();
+        var hasNumberedLists = syncedList.ListType is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell;
+        return hasNumberedLists ? $"{typeName} {syncedList.ListNumber}" : typeName;
     }
 
     private static void MarkGoatRuns(PlayerView player_view)
@@ -302,13 +302,13 @@ public static class PlayerViewMapper
         return (ended - player_encounter.Created).ToDuration();
     }
 
-    private static void AddCharacterEncounters(Player player, PlayerView player_view)
+    private static void AddCharacterEncounters(Player shown_player, PlayerView player_view)
     {
-        var markersByEncounter = (PlayerEncounterService.GetPlayerEncountersByPlayer(player.Id) ?? [])
+        var markersByEncounter = (PlayerEncounterService.GetPlayerEncountersByPlayer(shown_player.Id) ?? [])
                               .GroupBy(p => p.EncounterId)
                               .ToDictionary(g => g.Key, g => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(g.SelectMany(p => p.MarkerIds)
                                                                                                                        .Distinct()));
-        player_view.Encounters = EncounterService.GetEncountersForCharacter(player.ContentId)
+        player_view.Encounters = EncounterService.GetEncountersForCharacter(shown_player.ContentId)
             .Where(e => LocationTypeExtension.IsDutyTerritory(e.TerritoryTypeId))
             .Select(e => ToCharacterEncounterView(e, markersByEncounter.GetValueOrDefault(e.Id, [])))
             .ToList();
@@ -335,7 +335,7 @@ public static class PlayerViewMapper
             return null;
         }
 
-        var name = FieldOpEvents.Name(raid);
+        var raidName = FieldOpEvents.Name(raid);
         return new PlayerEncounterView
         {
             Id = raid.Id,
@@ -345,11 +345,11 @@ public static class PlayerViewMapper
             JobIds = job_ids,
             YourJobIds = raid.YourJobIds,
             Level = string.Empty,
-            Location = name,
+            Location = raidName,
             EncounterId = visit.Id,
             MeetingId = -raid.Id,
             TerritoryTypeId = visit.TerritoryTypeId,
-            LocationName = name,
+            LocationName = raidName,
             LocationType = LocationTypeOf(visit.TerritoryTypeId),
             CreatedAt = raid.Started,
             Raid = raid,
@@ -360,7 +360,7 @@ public static class PlayerViewMapper
 
     private static LocationType LocationTypeOf(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var locationData) ? locationData.LocationType : LocationType.None;
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) ? foundTerritory.LocationType : LocationType.None;
     }
 
     private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter, IReadOnlyList<uint> marker_ids)

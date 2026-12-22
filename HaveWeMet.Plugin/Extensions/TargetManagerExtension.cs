@@ -6,19 +6,11 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Target manager extension to provide additional functionality.
-/// </summary>
 public static class TargetManagerExtension
 {
     #region Methods
 
-    /// <summary>
-    /// Sets the target to the specified object ID. If the object ID is already targeted, it will clear the target.
-    /// </summary>
-    /// <param name="manager">this</param>
-    /// <param name="objectId">The object ID to target</param>
-    public static void SetTarget(this ITargetManager manager, uint object_id)
+    public static void ToggleTarget(this ITargetManager manager, uint object_id)
     {
         var obj = Plugin.ObjectCollection.SearchById(object_id);
         if (obj == null)
@@ -35,13 +27,7 @@ public static class TargetManagerExtension
         manager.Target = obj;
     }
 
-    /// <summary>
-    /// Sets the focus target to the specified object ID. If the object ID is already focused, it will clear the focus
-    /// target.
-    /// </summary>
-    /// <param name="manager">this</param>
-    /// <param name="objectId">The object ID to set as focus target.</param>
-    public static void SetFocusTarget(this ITargetManager manager, uint object_id)
+    public static void ToggleFocusTarget(this ITargetManager manager, uint object_id)
     {
         var obj = Plugin.ObjectCollection.SearchById(object_id);
         if (obj == null)
@@ -58,11 +44,6 @@ public static class TargetManagerExtension
         manager.FocusTarget = obj;
     }
 
-    /// <summary>
-    /// Opens the plate window for the specified object ID.
-    /// </summary>
-    /// <param name="manager">this</param>
-    /// <param name="objectId">The object ID for which to open the plate window.</param>
     public static unsafe void OpenPlateWindow(this ITargetManager manager, uint object_id)
     {
         var obj = Plugin.ObjectCollection.FirstOrDefault(i => i.EntityId == object_id);
@@ -81,11 +62,6 @@ public static class TargetManagerExtension
         }
     }
 
-    /// <summary>
-    /// Examines the specified object ID.
-    /// </summary>
-    /// <param name="manager">this</param>
-    /// <param name="objectId">The object ID to examine.</param>
     public static unsafe void ExamineTarget(this ITargetManager manager, uint object_id)
     {
         var obj = Plugin.ObjectCollection.FirstOrDefault(i => i.EntityId == object_id);

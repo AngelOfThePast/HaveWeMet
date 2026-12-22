@@ -29,9 +29,9 @@ public class PillTabs
 
     #region Constructors
 
-    public PillTabs(string id)
+    public PillTabs(string control_id)
     {
-        this.Id = id;
+        this.Id = control_id;
     }
 
     #endregion
@@ -77,10 +77,10 @@ public class PillTabs
         ImGui.PushID(this.Id);
         var minWidth = labels.Sum(l => ImGui.CalcTextSize(l).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
         var start = ImGui.GetCursorPosX();
-        var width = Math.Max(minWidth, ScrollCanvas.VisibleWidth() - start);
+        var rowWidth = Math.Max(minWidth, ScrollCanvas.VisibleWidth() - start);
         ScrollCanvas.RequireFrom(start, minWidth);
-        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(start, width));
-        ImGui.SetNextItemWidth(width);
+        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(start, rowWidth));
+        ImGui.SetNextItemWidth(rowWidth);
         var position = visible_tabs.IndexOf(this.ShownIndex);
         GlassControls.Segmented(ref position, labels);
         if (visible_tabs[position] != this.ShownIndex)

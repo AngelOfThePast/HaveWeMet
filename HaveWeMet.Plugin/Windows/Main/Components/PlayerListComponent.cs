@@ -237,11 +237,11 @@ public class PlayerListComponent : ViewComponent
             {
                 using var group = ImRaii.Group();
 
-                var player = players[i];
+                var listedPlayer = players[i];
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-                if (player != null)
+                if (listedPlayer != null)
                 {
-                    if (showsSeparator && i > 0 && player.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
+                    if (showsSeparator && i > 0 && listedPlayer.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
                     {
                         var start = ImGui.GetCursorScreenPos();
                         var lineY = start.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
@@ -253,18 +253,18 @@ public class PlayerListComponent : ViewComponent
                     using (ImRaii.Group())
                     {
                         using var font = Plugin.Fonts.PlayerList.Push();
-                        isSelected = this.Presenter.GetSelectedPlayer()?.Id == player.Id;
-                        if (ImGui.Selectable($"###PlayerSelectable{player.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
+                        isSelected = this.Presenter.GetSelectedPlayer()?.Id == listedPlayer.Id;
+                        if (ImGui.Selectable($"###PlayerSelectable{listedPlayer.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), 0)))
                         {
-                            this.ToggleOpenPlayer(player, isSelected);
+                            this.ToggleOpenPlayer(listedPlayer, isSelected);
                         }
 
-                        PlayerNameText.Draw(player);
+                        PlayerNameText.Draw(listedPlayer);
                     }
 
-                    var menuId = $"###PlayerList_Popup_{player.Id}";
+                    var menuId = $"###PlayerList_Popup_{listedPlayer.Id}";
                     GlassMenu.OpenOnRightClick(menuId);
-                    this.DrawPlayerMenu(menuId, player, isSelected);
+                    this.DrawPlayerMenu(menuId, listedPlayer, isSelected);
 
                     anyPlayerDrawn = true;
                 }
@@ -729,7 +729,7 @@ public class PlayerListComponent : ViewComponent
         return displayName.Length > 0 ? displayName : character.Name;
     }
 
-    private void ToggleOpenPlayer(Player player, bool is_selected)
+    private void ToggleOpenPlayer(Player clicked_player, bool is_selected)
     {
         if (is_selected && this.Config.PanelType == PanelType.Player)
         {
@@ -738,11 +738,11 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        this.Presenter.SelectPlayer(player);
+        this.Presenter.SelectPlayer(clicked_player);
         this.Presenter.ShowPanel(PanelType.Player);
     }
 
-    private void DrawPlayerMenu(string menu_id, Player player, bool is_selected)
+    private void DrawPlayerMenu(string menu_id, Player clicked_player, bool is_selected)
     {
         using var popup = GlassMenu.Begin(menu_id);
         if (!popup.Success)
@@ -750,40 +750,40 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        this.DrawOpenOrClose(player, is_selected);
-        if (player.IsCurrent)
+        this.DrawOpenOrClose(clicked_player, is_selected);
+        if (clicked_player.IsCurrent)
         {
             if (GlassMenu.Item(Language.TargetPlayer, FontAwesomeIcon.Crosshairs))
             {
-                Plugin.TargetManager.SetTarget(player.EntityId);
+                Plugin.TargetManager.ToggleTarget(clicked_player.EntityId);
             }
 
             if (GlassMenu.Item(Language.FocusTargetPlayer, FontAwesomeIcon.Bullseye))
             {
-                Plugin.TargetManager.SetFocusTarget(player.EntityId);
+                Plugin.TargetManager.ToggleFocusTarget(clicked_player.EntityId);
             }
 
             if (GlassMenu.Item(Language.ExaminePlayer, FontAwesomeIcon.Search))
             {
-                Plugin.TargetManager.ExamineTarget(player.EntityId);
+                Plugin.TargetManager.ExamineTarget(clicked_player.EntityId);
             }
 
             if (GlassMenu.Item(Language.OpenPlayerPlate, FontAwesomeIcon.IdCard))
             {
-                Plugin.TargetManager.OpenPlateWindow(player.EntityId);
+                Plugin.TargetManager.OpenPlateWindow(clicked_player.EntityId);
             }
         }
 
-        PlayerAssignMenus.Draw(player);
-        if (!player.IsYourCharacter && GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
+        PlayerAssignMenus.Draw(clicked_player);
+        if (!clicked_player.IsYourCharacter && GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
-            this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.DeletePlayer(player), () => this.Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
+            this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, clicked_player.Name), ConfirmPrompt.PlayersName, () => this.DeletePlayer(clicked_player), () => this.Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
         }
     }
 
-    private void CloseIfOpen(Player player)
+    private void CloseIfOpen(Player clicked_player)
     {
-        if (this.Presenter.GetSelectedPlayer()?.Id != player.Id)
+        if (this.Presenter.GetSelectedPlayer()?.Id != clicked_player.Id)
         {
             return;
         }
@@ -792,13 +792,13 @@ public class PlayerListComponent : ViewComponent
         this.Presenter.HidePanel();
     }
 
-    private void DeletePlayer(Player player)
+    private void DeletePlayer(Player player_to_delete)
     {
-        this.CloseIfOpen(player);
-        ServiceContext.PlayerDataService.DeletePlayer(player.Id);
+        this.CloseIfOpen(player_to_delete);
+        ServiceContext.PlayerDataService.DeletePlayer(player_to_delete.Id);
     }
 
-    private void DrawOpenOrClose(Player player, bool is_selected)
+    private void DrawOpenOrClose(Player clicked_player, bool is_selected)
     {
         if (is_selected)
         {
@@ -817,7 +817,7 @@ public class PlayerListComponent : ViewComponent
             return;
         }
 
-        this.Presenter.SelectPlayer(player);
+        this.Presenter.SelectPlayer(clicked_player);
         this.Presenter.ShowPanel(PanelType.Player);
     }
 

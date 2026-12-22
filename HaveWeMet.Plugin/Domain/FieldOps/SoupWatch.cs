@@ -31,20 +31,20 @@ public class SoupWatch
 
     #region Methods
 
-    public void Start(Encounter encounter, bool was_resumed)
+    public void Start(Encounter started_encounter, bool was_resumed)
     {
-        this.EncounterId = encounter.Id;
+        this.EncounterId = started_encounter.Id;
         this.SawRaidenAlive = false;
         this.SawVirtueAlive = false;
         this.IsRaidenDead = was_resumed;
         this.IsVirtueDead = false;
 
-        var supportFate = FieldOpEvents.ForEncounter(encounter.Id).LastOrDefault(IsRecentSupportFate);
+        var supportFate = FieldOpEvents.ForEncounter(started_encounter.Id).LastOrDefault(IsRecentSupportFate);
         this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId)
                                                                                                 .ToHashSet();
         if (supportFate != null)
         {
-            PlayerEncounterService.MarkYourselfSoup(encounter, supportFate.YourJobIds.LastOrDefault());
+            PlayerEncounterService.MarkYourselfSoup(started_encounter, supportFate.YourJobIds.LastOrDefault());
         }
     }
 
@@ -65,10 +65,10 @@ public class SoupWatch
 
     public void MarkLateArrivals(IEnumerable<Player> new_players)
     {
-        foreach (var player in new_players.Where(p => this.IsBetweenRaidenAndVirtueDeaths ||
-                                                      this.SupportPlayerIds.Contains(p.Id)))
+        foreach (var newPlayer in new_players.Where(p => this.IsBetweenRaidenAndVirtueDeaths ||
+                                                         this.SupportPlayerIds.Contains(p.Id)))
         {
-            PlayerEncounterService.MarkSoup(this.EncounterId, player.Id);
+            PlayerEncounterService.MarkSoup(this.EncounterId, newPlayer.Id);
         }
     }
 

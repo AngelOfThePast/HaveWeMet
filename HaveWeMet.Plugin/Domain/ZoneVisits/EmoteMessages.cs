@@ -32,9 +32,9 @@ public static class EmoteMessages
         Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
     }
 
-    public static bool WasShown(string name, uint world_id)
+    public static bool WasShown(string player_name, uint world_id)
     {
-        return LastMessages.TryGetValue((name, world_id), out var shownAt) &&
+        return LastMessages.TryGetValue((player_name, world_id), out var shownAt) &&
                Environment.TickCount64 - shownAt <= MatchWindowMs;
     }
 
@@ -48,7 +48,7 @@ public static class EmoteMessages
         if (MessageIds.Contains(message.LogMessageId) &&
             message.SourceEntity is { IsPlayer: true } source)
         {
-            var name = source.Name.ExtractText();
+            var sourceName = source.Name.ExtractText();
             var now = Environment.TickCount64;
             foreach (var old in LastMessages.Where(e => now - e.Value > MatchWindowMs)
                                             .Select(e => e.Key)
@@ -57,7 +57,7 @@ public static class EmoteMessages
                 LastMessages.Remove(old);
             }
 
-            LastMessages[(name, source.HomeWorldId)] = now;
+            LastMessages[(sourceName, source.HomeWorldId)] = now;
         }
     }
 

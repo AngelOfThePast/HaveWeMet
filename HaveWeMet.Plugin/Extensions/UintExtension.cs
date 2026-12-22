@@ -2,18 +2,10 @@
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Uint Extensions.
-/// </summary>
 public static class UintExtensions
 {
     #region Methods
 
-    /// <summary>
-    /// Convert a UIColor (uint) to a Vector4.
-    /// </summary>
-    /// <param name="col">color.</param>
-    /// <returns>color as vector4.</returns>
     public static Vector4 ToVector4(this uint col)
     {
         const float inv255 = 1 / 255f;

@@ -40,12 +40,12 @@ public static class InteractionLabel
 
     private static Tag TagFor(string label)
     {
-        if (!Tags.TryGetValue(label, out var tag))
+        if (!Tags.TryGetValue(label, out var interactionTag))
         {
-            Tags[label] = tag = new Tag { Type = TagType.Marker, Name = label, Description = Description, IconType = TagIconType.Game, IconId = IconId, Color = Sheets.FindClosestUiColor(Color).Id };
+            Tags[label] = interactionTag = new Tag { Type = TagType.Marker, Name = label, Description = Description, IconType = TagIconType.Game, IconId = IconId, Color = Sheets.FindClosestTextColor(Color).Id };
         }
 
-        return tag;
+        return interactionTag;
     }
 
     #endregion

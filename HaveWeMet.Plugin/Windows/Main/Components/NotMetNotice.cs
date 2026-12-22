@@ -26,8 +26,8 @@ public static class NotMetNotice
 
     public static void Draw(int player_id)
     {
-        if (ServiceContext.PlayerDataService.GetPlayer(player_id) is not { } player ||
-            TimesSeen.HasMet(player))
+        if (ServiceContext.PlayerDataService.GetPlayer(player_id) is not { } shownPlayer ||
+            TimesSeen.HasMet(shownPlayer))
         {
             return;
         }
@@ -40,15 +40,15 @@ public static class NotMetNotice
 
         using (Plugin.Fonts.Heading.Push())
         {
-            ImGui.TextWrapped(Explanation(player));
+            ImGui.TextWrapped(Explanation(shownPlayer));
         }
 
         PanelText.SectionBreak();
     }
 
-    private static string Explanation(Player player)
+    private static string Explanation(Player shown_player)
     {
-        if (!IsNearby(player))
+        if (!IsNearby(shown_player))
         {
             return NotNearbyText;
         }
@@ -65,18 +65,18 @@ public static class NotMetNotice
             };
         }
 
-        return ServiceContext.EncounterService.GetCurrentEncounter() is { SavePlayers: false } encounter
-            ? string.Format(SettingsOffFormat, SettingsTab(encounter.TerritoryTypeId))
+        return ServiceContext.EncounterService.GetCurrentEncounter() is { SavePlayers: false } currentEncounter
+            ? string.Format(SettingsOffFormat, SettingsTab(currentEncounter.TerritoryTypeId))
             : NearbyText;
     }
 
-    private static bool IsNearby(Player player)
+    private static bool IsNearby(Player shown_player)
     {
         return Plugin.ObjectCollection.GetPlayers().Any(n =>
-            (player.ContentId != 0 &&
-             n.ContentId == player.ContentId) ||
-            (n.Name == player.Name &&
-             n.HomeWorld == player.WorldId));
+            (shown_player.ContentId != 0 &&
+             n.ContentId == shown_player.ContentId) ||
+            (n.Name == shown_player.Name &&
+             n.HomeWorld == shown_player.WorldId));
     }
 
     private static string SettingsTab(uint territory_id)
@@ -91,8 +91,8 @@ public static class NotMetNotice
             return PvpTab;
         }
 
-        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
-               location.LocationType == LocationType.Overworld
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
+               foundTerritory.LocationType == LocationType.Overworld
             ? Language.Overworld
             : DutiesTab;
     }

@@ -54,22 +54,22 @@ public static class PlayerListHiding
         return player => IsKept(player, SeenCounts(player, contentCounts), contentMinimums, defaultMinimum);
     }
 
-    private static IEnumerable<(DutyCategory Category, int Count)> SeenCounts(Player player, Dictionary<int, Dictionary<DutyCategory, int>> content_counts)
+    private static IEnumerable<(DutyCategory Category, int Count)> SeenCounts(Player listed_player, Dictionary<int, Dictionary<DutyCategory, int>> content_counts)
     {
-        var counts = content_counts.GetValueOrDefault(player.Id) ?? [];
+        var counts = content_counts.GetValueOrDefault(listed_player.Id) ?? [];
         foreach (var (category, count) in counts)
         {
             yield return (category, count);
         }
 
-        var onlyPassed = player.OverworldSeenCount - counts.GetValueOrDefault(DutyCategory.Interaction);
+        var onlyPassed = listed_player.OverworldSeenCount - counts.GetValueOrDefault(DutyCategory.Interaction);
         if (onlyPassed > 0)
         {
             yield return (DutyCategory.ZoneVisit, onlyPassed);
         }
     }
 
-    private static bool IsKept(Player player, IEnumerable<(DutyCategory Category, int Count)> seen_counts, Dictionary<DutyCategory, int> content_minimums, int default_minimum)
+    private static bool IsKept(Player listed_player, IEnumerable<(DutyCategory Category, int Count)> seen_counts, Dictionary<DutyCategory, int> content_minimums, int default_minimum)
     {
         var wasSeen = false;
         var countTowardDefault = 0;
@@ -87,7 +87,7 @@ public static class PlayerListHiding
         }
 
         return wasSeen ? countTowardDefault >= default_minimum : default_minimum <= NoMinimum ||
-                                                                 TimesSeen.Meetings(player) >= default_minimum;
+                                                                 TimesSeen.Meetings(listed_player) >= default_minimum;
     }
 
     #endregion

@@ -77,10 +77,10 @@ public class RenamePrompt
 
         if (save)
         {
-            var name = this.Text.Trim();
-            if (name.Length > 0)
+            var typedName = this.Text.Trim();
+            if (typedName.Length > 0)
             {
-                this.OnSave?.Invoke(name);
+                this.OnSave?.Invoke(typedName);
             }
         }
 

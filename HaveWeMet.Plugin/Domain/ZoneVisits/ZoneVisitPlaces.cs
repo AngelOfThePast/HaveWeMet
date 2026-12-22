@@ -41,7 +41,7 @@ public static unsafe class ZoneVisitPlaces
         if (worldId == 0 ||
             Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
             Plugin.ConditionHandler[ConditionFlag.BetweenAreas51] ||
-            Sheets.Locations.GetValueOrDefault(territoryId)?.LocationType != LocationType.Overworld)
+            Sheets.TerritoryLookup.GetValueOrDefault(territoryId)?.LocationType != LocationType.Overworld)
         {
             return null;
         }
@@ -75,9 +75,9 @@ public static unsafe class ZoneVisitPlaces
             HousingInteriorUse => HouseOutdoorTerritory() ?? OutdoorInZone(territory_id, HousingWardUse),
             InnUse when last_place is { } last &&
                         last.WorldId == world_id &&
-                        Territory(last.TerritoryId)?.PlaceNameZone.RowId is { } zone &&
+                        TerritoryTypeOf(last.TerritoryId)?.PlaceNameZone.RowId is { } zone &&
                         zone != 0 &&
-                        zone == Territory(territory_id)?.PlaceNameZone.RowId &&
+                        zone == TerritoryTypeOf(territory_id)?.PlaceNameZone.RowId &&
                         IntendedUse(last.TerritoryId) == TownUse => last.TerritoryId,
             InnUse => OutdoorInZone(territory_id, TownUse),
             _ => territory_id,
@@ -99,7 +99,7 @@ public static unsafe class ZoneVisitPlaces
 
     private static uint? OutdoorInZone(uint territory_id, uint outdoor_use)
     {
-        var zoneId = Territory(territory_id)?.PlaceNameZone.RowId ?? 0;
+        var zoneId = TerritoryTypeOf(territory_id)?.PlaceNameZone.RowId ?? 0;
         var key = zoneId * 100 + outdoor_use;
         if (OutdoorByZone.TryGetValue(key, out var cached))
         {
@@ -118,10 +118,10 @@ public static unsafe class ZoneVisitPlaces
 
     private static uint IntendedUse(uint territory_id)
     {
-        return Territory(territory_id)?.TerritoryIntendedUse.RowId ?? uint.MaxValue;
+        return TerritoryTypeOf(territory_id)?.TerritoryIntendedUse.RowId ?? uint.MaxValue;
     }
 
-    private static TerritoryType? Territory(uint territory_id)
+    private static TerritoryType? TerritoryTypeOf(uint territory_id)
     {
         return Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id);
     }

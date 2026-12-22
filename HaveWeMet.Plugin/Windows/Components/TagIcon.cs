@@ -19,39 +19,39 @@ public static class TagIcon
         return icon_type != TagIconType.None;
     }
 
-    public static void Draw(TagIconType icon_type, uint icon_id, Vector2 min, float size, uint? symbol_color = null)
+    public static void Draw(TagIconType icon_type, uint icon_id, Vector2 min, float icon_size, uint? symbol_color = null)
     {
         switch (icon_type)
         {
             case TagIconType.Game:
-                Helper.DrawGameIcon(icon_id, min, size);
+                Helper.DrawGameIcon(icon_id, min, icon_size);
                 break;
             case TagIconType.Region:
-                UldIcon.DrawRegion(icon_id, min, size);
+                UldIcon.DrawRegion(icon_id, min, icon_size);
                 break;
             case TagIconType.Area:
-                UldIcon.DrawArea(icon_id, min, size);
+                UldIcon.DrawArea(icon_id, min, icon_size);
                 break;
             case TagIconType.Uld:
-                UldIcon.Draw(icon_id, min, size);
+                UldIcon.Draw(icon_id, min, icon_size);
                 break;
             case TagIconType.FontAwesome:
-                DrawSymbol((FontAwesomeIcon)icon_id, min, size, symbol_color ?? ImGui.GetColorU32(ImGuiCol.Text));
+                DrawSymbol((FontAwesomeIcon)icon_id, min, icon_size, symbol_color ?? ImGui.GetColorU32(ImGuiCol.Text));
                 break;
         }
     }
 
-    private static void DrawSymbol(FontAwesomeIcon icon, Vector2 min, float size, uint color)
+    private static void DrawSymbol(FontAwesomeIcon icon, Vector2 min, float icon_size, uint color)
     {
-        var text = icon.ToIconString();
+        var symbolText = icon.ToIconString();
         var font = UiBuilder.IconFont;
-        var fontSize = size * SymbolShare;
+        var fontSize = icon_size * SymbolShare;
         ImGui.PushFont(font);
-        var textSize = ImGui.CalcTextSize(text) * (fontSize / font.FontSize);
+        var textSize = ImGui.CalcTextSize(symbolText) * (fontSize / font.FontSize);
         ImGui.PopFont();
 
-        var position = min + ((new Vector2(size, size) - textSize) / 2f);
-        ImGui.GetWindowDrawList().AddText(font, fontSize, position, color, text);
+        var position = min + ((new Vector2(icon_size, icon_size) - textSize) / 2f);
+        ImGui.GetWindowDrawList().AddText(font, fontSize, position, color, symbolText);
     }
 
     #endregion

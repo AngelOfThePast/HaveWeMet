@@ -50,12 +50,12 @@ public class LocalPlayerService
         }
     }
 
-    private static void EnsureCharacterPlayer(ulong content_id, string name, uint world_id)
+    private static void EnsureCharacterPlayer(ulong content_id, string character_name, uint world_id)
     {
         ServiceContext.PlayerCacheService.MarkAsYourCharacter(content_id);
         if (ServiceContext.PlayerDataService.GetPlayer(content_id) == null)
         {
-            PlayerProcessService.CreateNewPlayer(name, world_id, content_id, false);
+            PlayerProcessService.CreateNewPlayer(character_name, world_id, content_id, false);
         }
     }
 
@@ -71,9 +71,9 @@ public class LocalPlayerService
             PlayerEncounterService.DeleteEncountersForEveryone(encounterIds);
         }
 
-        if (GetLocalPlayer(character.ContentId) is { } localPlayer)
+        if (GetLocalPlayer(character.ContentId) is { } characterToDelete)
         {
-            RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(localPlayer.Id);
+            RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(characterToDelete.Id);
         }
 
         ServiceContext.PlayerDataService.DeletePlayer(character.Id);
@@ -100,9 +100,9 @@ public class LocalPlayerService
 
     public static string GetLocalPlayerFullName(ulong content_id)
     {
-        var localPlayer = RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
-        var worldName = Sheets.GetWorldNameById(localPlayer?.WorldId ?? 0);
-        return $"{localPlayer?.Name}@{worldName}";
+        var foundCharacter = RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
+        var worldName = Sheets.GetWorldNameById(foundCharacter?.WorldId ?? 0);
+        return $"{foundCharacter?.Name}@{worldName}";
     }
 
     public static List<LocalPlayer> GetLocalPlayers()
@@ -113,10 +113,10 @@ public class LocalPlayerService
     public static List<string> GetLocalPlayerNames()
     {
         var names = new List<string>();
-        foreach (var localPlayer in GetLocalPlayers())
+        foreach (var yourCharacter in GetLocalPlayers())
         {
-            var worldName = Sheets.GetWorldNameById(localPlayer.WorldId);
-            names.Add($"{localPlayer.Name}@{worldName}");
+            var worldName = Sheets.GetWorldNameById(yourCharacter.WorldId);
+            names.Add($"{yourCharacter.Name}@{worldName}");
         }
 
         return names;
@@ -125,7 +125,7 @@ public class LocalPlayerService
     public static uint GetLocalPlayerDataCenter()
     {
         var localPlayer = Plugin.ClientStateHandler.GetLocalPlayer();
-        return localPlayer == null ? 0 : Sheets.Worlds[localPlayer.HomeWorld].DataCenterId;
+        return localPlayer == null ? 0 : Sheets.WorldLookup[localPlayer.HomeWorld].DataCenterId;
     }
 
     public static void DeleteLocalPlayer(LocalPlayer local_player)

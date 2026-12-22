@@ -42,13 +42,13 @@ public static class PlayerBatch
     {
         foreach (var playerId in player_ids)
         {
-            var player = ServiceContext.PlayerDataService.GetPlayer(playerId);
-            if (player == null)
+            var changedPlayer = ServiceContext.PlayerDataService.GetPlayer(playerId);
+            if (changedPlayer == null)
             {
                 continue;
             }
 
-            var config = player.PlayerConfig;
+            var config = changedPlayer.PlayerConfig;
             change(config);
             PlayerConfigService.UpdateConfig(playerId, config);
         }

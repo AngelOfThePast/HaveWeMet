@@ -32,9 +32,9 @@ public class PlayerProcessService
 
     #region Methods
 
-    public void RegisterCurrentPlayer(Player player)
+    public void RegisterCurrentPlayer(Player arriving_player)
     {
-        this.OnCurrentPlayerAdded?.Invoke(player);
+        this.OnCurrentPlayerAdded?.Invoke(arriving_player);
     }
 
     public void Dispose()
@@ -221,14 +221,14 @@ public class PlayerProcessService
                 continue;
             }
 
-            var player = current_players.FirstOrDefault(c => c.ContentId == objectPlayer.ContentId);
-            if (player == null)
+            var currentPlayer = current_players.FirstOrDefault(c => c.ContentId == objectPlayer.ContentId);
+            if (currentPlayer == null)
             {
                 continue;
             }
 
-            SafeAction.Run(() => PlayerEncounterService.AddDeath(player), $"Failed to record a death for player {player.Id}.");
-            SafeAction.Run(() => ServiceContext.FieldOpService.RecordDeath(player.Id), $"Failed to record an event death for player {player.Id}.");
+            SafeAction.Run(() => PlayerEncounterService.AddDeath(currentPlayer), $"Failed to record a death for player {currentPlayer.Id}.");
+            SafeAction.Run(() => ServiceContext.FieldOpService.RecordDeath(currentPlayer.Id), $"Failed to record an event death for player {currentPlayer.Id}.");
         }
     }
 
@@ -243,14 +243,14 @@ public class PlayerProcessService
                 continue;
             }
 
-            var player = current_players.FirstOrDefault(c => c.ContentId == objectPlayer.ContentId);
-            if (player == null)
+            var currentPlayer = current_players.FirstOrDefault(c => c.ContentId == objectPlayer.ContentId);
+            if (currentPlayer == null)
             {
                 continue;
             }
 
-            SafeAction.Run(() => PlayerEncounterService.AddJob(player, objectPlayer.ClassJob), $"Failed to record a job change for player {player.Id}.");
-            SafeAction.Run(() => ServiceContext.FieldOpService.RecordJob(player.Id, objectPlayer.ClassJob), $"Failed to record an event job change for player {player.Id}.");
+            SafeAction.Run(() => PlayerEncounterService.AddJob(currentPlayer, objectPlayer.ClassJob), $"Failed to record a job change for player {currentPlayer.Id}.");
+            SafeAction.Run(() => ServiceContext.FieldOpService.RecordJob(currentPlayer.Id, objectPlayer.ClassJob), $"Failed to record an event job change for player {currentPlayer.Id}.");
         }
     }
 
@@ -263,29 +263,29 @@ public class PlayerProcessService
                 continue;
             }
 
-            var player = current_players.FirstOrDefault(c => c.ContentId == objectPlayer.ContentId);
+            var currentPlayer = current_players.FirstOrDefault(c => c.ContentId == objectPlayer.ContentId);
             var pair = new JobPair(objectPlayer.ClassJob, phantomJobId);
-            if (player is { OpenPlayerEncounterId: not 0 } &&
-                this.RecordedJobPairs.Add((player.OpenPlayerEncounterId, pair)))
+            if (currentPlayer is { OpenPlayerEncounterId: not 0 } &&
+                this.RecordedJobPairs.Add((currentPlayer.OpenPlayerEncounterId, pair)))
             {
-                SafeAction.Run(() => PlayerEncounterService.AddJobPair(player, pair), $"Failed to record a job pair for player {player.Id}.");
+                SafeAction.Run(() => PlayerEncounterService.AddJobPair(currentPlayer, pair), $"Failed to record a job pair for player {currentPlayer.Id}.");
             }
         }
     }
 
     private void RemovePlayersFromLastEncounter()
     {
-        if (ServiceContext.EncounterService.GetCurrentEncounter() is not { } encounter ||
-            encounter.Id == this.LastEncounterId)
+        if (ServiceContext.EncounterService.GetCurrentEncounter() is not { } lastEncounter ||
+            lastEncounter.Id == this.LastEncounterId)
         {
             return;
         }
 
-        this.LastEncounterId = encounter.Id;
-        foreach (var player in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(p => !IsOpenIn(p, encounter.Id))
-                                                                                    .ToList())
+        this.LastEncounterId = lastEncounter.Id;
+        foreach (var remainingPlayer in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(p => !IsOpenIn(p, lastEncounter.Id))
+                                                                                             .ToList())
         {
-            SafeAction.Run(() => this.RemoveCurrentPlayer(player), $"Failed to remove player {player.Id} from the last encounter.");
+            SafeAction.Run(() => this.RemoveCurrentPlayer(remainingPlayer), $"Failed to remove player {remainingPlayer.Id} from the last encounter.");
         }
     }
 
@@ -301,9 +301,9 @@ public class PlayerProcessService
             .Where(c => object_players.All(o => o.ContentId != c.ContentId))
             .ToList();
 
-        foreach (var player in playersWhoLeft)
+        foreach (var playerWhoLeft in playersWhoLeft)
         {
-            SafeAction.Run(() => this.RemoveCurrentPlayer(player), $"Failed to remove current player {player.Id}.");
+            SafeAction.Run(() => this.RemoveCurrentPlayer(playerWhoLeft), $"Failed to remove current player {playerWhoLeft.Id}.");
         }
     }
 
@@ -319,13 +319,13 @@ public class PlayerProcessService
         }
     }
 
-    public static void CreateNewPlayer(string name, uint world_id, ulong content_id = 0, bool is_seen = true)
+    public static void CreateNewPlayer(string player_name, uint world_id, ulong content_id = 0, bool is_seen = true)
     {
-        var key = PlayerKeyBuilder.Build(name, world_id);
-        var player = new Player
+        var key = PlayerKeyBuilder.Build(player_name, world_id);
+        var newPlayer = new Player
         {
             Key = key,
-            Name = name,
+            Name = player_name,
             WorldId = world_id,
             ContentId = content_id,
             Created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
@@ -333,46 +333,46 @@ public class PlayerProcessService
 
         if (is_seen)
         {
-            player.FirstSeen = player.Created;
+            newPlayer.FirstSeen = newPlayer.Created;
         }
 
-        ServiceContext.PlayerDataService.AddPlayer(player);
+        ServiceContext.PlayerDataService.AddPlayer(newPlayer);
     }
 
-    public void SelectPlayer(string name, string world_name)
+    public void SelectPlayer(string player_name, string world_name)
     {
         var worldId = Sheets.GetWorldIdByName(world_name);
-        var player = ServiceContext.PlayerDataService.GetPlayer(name, worldId);
-        if (player == null)
+        var selectedPlayer = ServiceContext.PlayerDataService.GetPlayer(player_name, worldId);
+        if (selectedPlayer == null)
         {
             Plugin.PluginLog.Verbose("Player not found.");
             return;
         }
 
-        this.OnPlayerSelected?.Invoke(player, PlayerListFilter.AllPlayers);
+        this.OnPlayerSelected?.Invoke(selectedPlayer, PlayerListFilter.AllPlayers);
     }
 
     public void SelectPlayer(int player_id)
     {
-        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
-        if (player == null)
+        var selectedPlayer = ServiceContext.PlayerDataService.GetPlayer(player_id);
+        if (selectedPlayer == null)
         {
             Plugin.PluginLog.Verbose("Player not found.");
             return;
         }
 
-        this.OnPlayerSelected?.Invoke(player, PlayerListFilter.AllPlayers);
+        this.OnPlayerSelected?.Invoke(selectedPlayer, PlayerListFilter.AllPlayers);
     }
 
     public void AddOrUpdatePlayer(PlayerData toad_player, bool is_current = true, bool is_user_request = false, PlayerListFilter list_filter = PlayerListFilter.AllPlayers)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerProcessService.AddOrUpdatePlayer(): {toad_player.ContentId}, {toad_player.Name}, {toad_player.HomeWorld}, {is_user_request}");
         var enc = ServiceContext.EncounterService.GetCurrentEncounter();
-        var player = ServiceContext.PlayerDataService.GetPlayer(toad_player.ContentId, toad_player.Name, toad_player.HomeWorld);
+        var knownPlayer = ServiceContext.PlayerDataService.GetPlayer(toad_player.ContentId, toad_player.Name, toad_player.HomeWorld);
 
         if (enc == null)
         {
-            HandleContentIdUpdateOnly(player, toad_player);
+            HandleContentIdUpdateOnly(knownPlayer, toad_player);
             Plugin.PluginLog.Verbose("Encounter is missing.");
             return;
         }
@@ -380,48 +380,48 @@ public class PlayerProcessService
         var raidSettings = ServiceContext.FieldOpService.RaidSettingsFor(toad_player);
         if (!(raidSettings?.AddPlayers ?? enc.SavePlayers) && !is_user_request)
         {
-            HandleContentIdUpdateOnly(player, toad_player);
+            HandleContentIdUpdateOnly(knownPlayer, toad_player);
             Plugin.PluginLog.Verbose("Encounter is not set to save players.");
             return;
         }
 
-        if (PlayerEncounterService.LocationOf(enc) is not { } loc)
+        if (PlayerEncounterService.TerritoryOf(enc) is not { } encounterTerritory)
         {
-            HandleContentIdUpdateOnly(player, toad_player);
+            HandleContentIdUpdateOnly(knownPlayer, toad_player);
             return;
         }
 
         var isSighting = is_current &&
                          !is_user_request;
-        if (player == null)
+        if (knownPlayer == null)
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");
             var key = PlayerKeyBuilder.Build(toad_player.Name, toad_player.HomeWorld);
-            this.CreateNewPlayer(toad_player, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, loc);
-            player = ServiceContext.PlayerDataService.GetPlayer(toad_player.ContentId, toad_player.Name, toad_player.HomeWorld);
-            if (player != null)
+            this.CreateNewPlayer(toad_player, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, encounterTerritory);
+            knownPlayer = ServiceContext.PlayerDataService.GetPlayer(toad_player.ContentId, toad_player.Name, toad_player.HomeWorld);
+            if (knownPlayer != null)
             {
                 if (is_user_request)
                 {
-                    this.OnPlayerSelected?.Invoke(player, list_filter);
+                    this.OnPlayerSelected?.Invoke(knownPlayer, list_filter);
                 }
                 else if (enc.SaveEncounter)
                 {
-                    player.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, player);
+                    knownPlayer.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, knownPlayer);
                 }
             }
         }
-        else if (is_user_request || !player.IsCurrent)
+        else if (is_user_request || !knownPlayer.IsCurrent)
         {
             Plugin.PluginLog.Verbose(is_user_request ? "Force load player, used for player search." : "Player found, updating existing player.");
-            player = this.UpdateExistingPlayer(player, toad_player, isSighting, loc);
+            knownPlayer = this.UpdateExistingPlayer(knownPlayer, toad_player, isSighting, encounterTerritory);
             if (is_user_request)
             {
-                this.OnPlayerSelected?.Invoke(player, list_filter);
+                this.OnPlayerSelected?.Invoke(knownPlayer, list_filter);
             }
             else if (enc.SaveEncounter)
             {
-                player.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, player);
+                knownPlayer.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, knownPlayer);
             }
         }
     }
@@ -429,42 +429,42 @@ public class PlayerProcessService
     internal void RemoveCurrentPlayer(uint entity_id)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerProcessService.RemoveCurrentPlayer(): {entity_id}");
-        var player = ServiceContext.PlayerDataService.GetPlayer(entity_id);
-        if (player == null)
+        var leavingPlayer = ServiceContext.PlayerDataService.GetPlayer(entity_id);
+        if (leavingPlayer == null)
         {
             Plugin.PluginLog.Verbose("Player not found.");
             return;
         }
 
-        if (!player.IsCurrent)
+        if (!leavingPlayer.IsCurrent)
         {
             Plugin.PluginLog.Verbose("Player is not current.");
             return;
         }
 
-        this.RemoveCurrentPlayer(player);
+        this.RemoveCurrentPlayer(leavingPlayer);
     }
 
-    internal void RemoveCurrentPlayer(Player player)
+    internal void RemoveCurrentPlayer(Player leaving_player)
     {
-        PlayerEncounterService.EndPlayerEncounter(player, ServiceContext.EncounterService.GetCurrentEncounter());
-        player.IsCurrent = false;
-        player.LastSeen = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        player.OpenPlayerEncounterId = 0;
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
-        this.OnCurrentPlayerRemoved?.Invoke(player);
+        PlayerEncounterService.EndPlayerEncounter(leaving_player, ServiceContext.EncounterService.GetCurrentEncounter());
+        leaving_player.IsCurrent = false;
+        leaving_player.LastSeen = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        leaving_player.OpenPlayerEncounterId = 0;
+        ServiceContext.PlayerDataService.UpdatePlayer(leaving_player);
+        this.OnCurrentPlayerRemoved?.Invoke(leaving_player);
     }
 
-    private static void HandleContentIdUpdateOnly(Player? player, PlayerData toad_player)
+    private static void HandleContentIdUpdateOnly(Player? known_player, PlayerData toad_player)
     {
-        if (player is not { ContentId: 0 })
+        if (known_player is not { ContentId: 0 })
         {
             return;
         }
 
-        player.ContentId = toad_player.ContentId;
-        Plugin.PluginLog.Verbose($"Player content id updated: {player.Name}@{player.WorldId}");
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
+        known_player.ContentId = toad_player.ContentId;
+        Plugin.PluginLog.Verbose($"Player content id updated: {known_player.Name}@{known_player.WorldId}");
+        ServiceContext.PlayerDataService.UpdatePlayer(known_player);
     }
 
     private static bool IsZoneVisit()
@@ -472,20 +472,20 @@ public class PlayerProcessService
         return ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
     }
 
-    private void CreateNewPlayer(PlayerData toad_player, string key, bool is_current, IReadOnlyCollection<int> default_category_ids, GroupSource default_group_source, LocationData loc)
+    private void CreateNewPlayer(PlayerData toad_player, string key, bool is_current, IReadOnlyCollection<int> default_category_ids, GroupSource default_group_source, Territory encounter_territory)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var player = new Player
+        var newPlayer = new Player
         {
             Key = key,
             EntityId = toad_player.EntityId,
             ContentId = toad_player.ContentId,
             Name = toad_player.Name,
             WorldId = toad_player.HomeWorld,
-            FreeCompany = PlayerFCHelper.CheckFreeCompany(toad_player.CompanyTag, loc.InContent() ||
+            FreeCompany = PlayerFCHelper.CheckFreeCompany(toad_player.CompanyTag, encounter_territory.InContent() ||
                                                                                   toad_player.IsOutOfSight),
             Customize = toad_player.Customize,
-            LastTerritoryType = (ushort)(is_current ? loc.TerritoryId : 0),
+            LastTerritoryType = (ushort)(is_current ? encounter_territory.TerritoryId : 0),
             Created = currentTime,
             FirstSeen = is_current ? currentTime : 0,
             IsCurrent = is_current,
@@ -496,26 +496,26 @@ public class PlayerProcessService
                                  IsZoneVisit() ? 1 : 0,
         };
 
-        ServiceContext.PlayerDataService.AddPlayer(player);
-        PlayerCategoryService.AssignCategoriesToPlayer(player.Id, default_category_ids, default_group_source);
-        this.OnCurrentPlayerAdded?.Invoke(player);
+        ServiceContext.PlayerDataService.AddPlayer(newPlayer);
+        PlayerCategoryService.AssignCategoriesToPlayer(newPlayer.Id, default_category_ids, default_group_source);
+        this.OnCurrentPlayerAdded?.Invoke(newPlayer);
     }
 
-    private static void ApplyAppearance(Player player, PlayerData toad_player, LocationData loc)
+    private static void ApplyAppearance(Player changed_player, PlayerData toad_player, Territory encounter_territory)
     {
-        if (player.Customize != null &&
-            !StructuralComparisons.StructuralEqualityComparer.Equals(player.Customize, toad_player.Customize))
+        if (changed_player.Customize != null &&
+            !StructuralComparisons.StructuralEqualityComparer.Equals(changed_player.Customize, toad_player.Customize))
         {
-            PlayerChangeService.AddCustomizeHistory(player.Id, player.Customize);
+            PlayerChangeService.AddCustomizeHistory(changed_player.Id, changed_player.Customize);
         }
 
-        player.Customize = toad_player.Customize;
-        player.FreeCompany = PlayerFCHelper.CheckFreeCompany(toad_player.CompanyTag, player.FreeCompany, loc.InContent());
+        changed_player.Customize = toad_player.Customize;
+        changed_player.FreeCompany = PlayerFCHelper.CheckFreeCompany(toad_player.CompanyTag, changed_player.FreeCompany, encounter_territory.InContent());
     }
 
     private void FillAppearancesOnceSeen(List<Player> current_players, List<PlayerData> players)
     {
-        if (PlayerEncounterService.FindEncounterLocation() is not { } loc)
+        if (PlayerEncounterService.FindEncounterTerritory() is not { } encounterTerritory)
         {
             return;
         }
@@ -523,66 +523,66 @@ public class PlayerProcessService
         foreach (var seen in players.Where(p => !p.IsOutOfSight &&
                                                 this.OutOfSightContentIds.Remove(p.ContentId)))
         {
-            var player = current_players.FirstOrDefault(c => c.ContentId == seen.ContentId);
-            if (player == null)
+            var currentPlayer = current_players.FirstOrDefault(c => c.ContentId == seen.ContentId);
+            if (currentPlayer == null)
             {
                 continue;
             }
 
-            ApplyAppearance(player, seen, loc);
-            SafeAction.Run(() => ServiceContext.PlayerDataService.UpdatePlayer(player), $"Failed to fill in the appearance of player {player.Id}.");
+            ApplyAppearance(currentPlayer, seen, encounterTerritory);
+            SafeAction.Run(() => ServiceContext.PlayerDataService.UpdatePlayer(currentPlayer), $"Failed to fill in the appearance of player {currentPlayer.Id}.");
         }
 
         this.OutOfSightContentIds.UnionWith(players.Where(p => p.IsOutOfSight)
                                                    .Select(p => p.ContentId));
     }
 
-    private Player UpdateExistingPlayer(Player player, PlayerData toad_player, bool is_current, LocationData loc)
+    private Player UpdateExistingPlayer(Player existing_player, PlayerData toad_player, bool is_current, Territory encounter_territory)
     {
         if (is_current)
         {
-            if (player.Name != toad_player.Name || player.WorldId != toad_player.HomeWorld)
+            if (existing_player.Name != toad_player.Name || existing_player.WorldId != toad_player.HomeWorld)
             {
-                PlayerChangeService.AddNameWorldHistory(player.Id, player.Name, player.WorldId);
+                PlayerChangeService.AddNameWorldHistory(existing_player.Id, existing_player.Name, existing_player.WorldId);
             }
 
             var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            player.Key = PlayerKeyBuilder.Build(toad_player.Name, toad_player.HomeWorld);
-            player.Name = toad_player.Name;
-            player.WorldId = toad_player.HomeWorld;
+            existing_player.Key = PlayerKeyBuilder.Build(toad_player.Name, toad_player.HomeWorld);
+            existing_player.Name = toad_player.Name;
+            existing_player.WorldId = toad_player.HomeWorld;
             if (!toad_player.IsOutOfSight)
             {
-                ApplyAppearance(player, toad_player, loc);
+                ApplyAppearance(existing_player, toad_player, encounter_territory);
             }
 
-            player.EntityId = toad_player.EntityId;
-            player.ContentId = toad_player.ContentId;
-            if (!PlayerEncounterService.AlreadyMetThisEncounter(player) && !(IsZoneVisit() && Interactions.IsOpenWith(player)))
+            existing_player.EntityId = toad_player.EntityId;
+            existing_player.ContentId = toad_player.ContentId;
+            if (!PlayerEncounterService.AlreadyMetThisEncounter(existing_player) && !(IsZoneVisit() && Interactions.IsOpenWith(existing_player)))
             {
                 if (IsZoneVisit())
                 {
-                    player.OverworldSeenCount += 1;
+                    existing_player.OverworldSeenCount += 1;
                 }
                 else
                 {
-                    player.SeenCount += 1;
+                    existing_player.SeenCount += 1;
                 }
             }
 
-            player.LastTerritoryType = loc.TerritoryId;
-            player.LastSeen = currentTime;
-            player.IsCurrent = true;
-            if (player.FirstSeen == 0)
+            existing_player.LastTerritoryType = encounter_territory.TerritoryId;
+            existing_player.LastSeen = currentTime;
+            existing_player.IsCurrent = true;
+            if (existing_player.FirstSeen == 0)
             {
-                player.FirstSeen = currentTime;
+                existing_player.FirstSeen = currentTime;
             }
 
-            ServiceContext.PlayerDataService.UpdatePlayer(player);
+            ServiceContext.PlayerDataService.UpdatePlayer(existing_player);
         }
 
-        player = ServiceContext.PlayerDataService.GetPlayer(player.Id) ?? player;
-        this.OnCurrentPlayerAdded?.Invoke(player);
-        return player;
+        existing_player = ServiceContext.PlayerDataService.GetPlayer(existing_player.Id) ?? existing_player;
+        this.OnCurrentPlayerAdded?.Invoke(existing_player);
+        return existing_player;
     }
 
     #endregion

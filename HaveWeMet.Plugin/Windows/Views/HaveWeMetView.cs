@@ -12,7 +12,7 @@ public abstract class HaveWeMetView : WindowEx
 
     #region Constructors
 
-    protected HaveWeMetView(string name, PluginConfig config, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags)
+    protected HaveWeMetView(string window_name, PluginConfig config, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(window_name, config, flags)
     {
         this.Config = config;
     }

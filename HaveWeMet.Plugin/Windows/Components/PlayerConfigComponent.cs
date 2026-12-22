@@ -88,7 +88,7 @@ public static class PlayerConfigComponent
         return player_config_set.CurrentPlayerConfig;
     }
 
-    private static void DrawTabContent(string id, Action content, Action? footer)
+    private static void DrawTabContent(string control_id, Action content, Action? footer)
     {
         if (footer == null)
         {
@@ -96,7 +96,7 @@ public static class PlayerConfigComponent
             return;
         }
 
-        using (var child = ImRaii.Child($"###ConfigTab_{id}", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
+        using (var child = ImRaii.Child($"###ConfigTab_{control_id}", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
         {
             if (child.Success)
             {
@@ -179,7 +179,7 @@ public static class PlayerConfigComponent
     {
         Func<PlayerConfig, ConfigValue<ListIconSlot>> selector = pc => pc.ListIcons[index];
         var slot = PlayerConfigService.ExtractProperty(player_config_set, selector).PropertyValue;
-        using var row = Helper.BeginSettingRow(string.Format(ListIconLabel, index + 1), $"###ListIcon{index}_SettingRow", ListIconHelp);
+        using var rowScope = Helper.BeginSettingRow(string.Format(ListIconLabel, index + 1), $"###ListIcon{index}_SettingRow", ListIconHelp);
 
         var canInherit = CanInherit(player_config_set);
         var firstSourceIndex = canInherit ? 1 : 0;
@@ -238,13 +238,13 @@ public static class PlayerConfigComponent
     private static void DrawColorPicker(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<uint>> property_selector, ref ConfigValue<uint> config, ref bool is_changed)
     {
         var colorId = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
-        using var row = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
+        using var rowScope = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
         using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref config, ref is_changed);
 
         var color = Sheets.GetUiColorAsVector4(colorId);
         if (Helper.SimpleUiColorPicker(key, ref color, false))
         {
-            var selectedColorId = Sheets.FindClosestUiColor(color).Id;
+            var selectedColorId = Sheets.FindClosestTextColor(color).Id;
             config.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, selectedColorId);
             config.Value = selectedColorId;
             is_changed = true;

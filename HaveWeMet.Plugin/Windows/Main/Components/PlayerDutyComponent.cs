@@ -272,9 +272,9 @@ public class PlayerDutyComponent : ViewComponent
     private static DutySummary Summarize(IGrouping<DutyKey, PlayerEncounterView> group)
     {
         var first = group.First();
-        var name = group.Key.IsFateFarm ? FateLabel.AllName : group.Key.HuntName ?? (group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName);
+        var summaryName = group.Key.IsFateFarm ? FateLabel.AllName : group.Key.HuntName ?? (group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName);
         var category = group.Key.IsFateFarm ? DutyCategory.Fate : group.Key.IsHuntTrain ? DutyCategory.HuntTrain : first.LocationType == LocationType.Overworld ? DutyCategory.ZoneVisit : group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
-        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, name, category, ClassBreakdown.MeetingCount(group), group.Count(e => e.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain, group.Key.IsFateFarm);
+        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, summaryName, category, ClassBreakdown.MeetingCount(group), group.Count(e => e.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain, group.Key.IsFateFarm);
     }
 
     private void CloseDuty()
@@ -336,14 +336,14 @@ public class PlayerDutyComponent : ViewComponent
                this.Summaries[index].Category != this.Summaries[index - 1].Category;
     }
 
-    private static void DrawCategoryLabel(string name, bool has_row_above)
+    private static void DrawCategoryLabel(string category_name, bool has_row_above)
     {
         if (has_row_above)
         {
             ImGuiHelpers.ScaledDummy(CategorySpacing);
         }
 
-        ImGui.TextDisabled(name);
+        ImGui.TextDisabled(category_name);
     }
 
     private static float ColumnWidth(string heading)
@@ -351,9 +351,9 @@ public class PlayerDutyComponent : ViewComponent
         return Math.Max(CountColumnWidth * ImGuiHelpers.GlobalScale, PanelText.HeadingWidth(heading) + (ColumnGap * ImGuiHelpers.GlobalScale));
     }
 
-    private bool DrawSummaryRow(DutySummary summary, string id, ListColumns columns, string? menu_id = null)
+    private bool DrawSummaryRow(DutySummary summary, string control_id, ListColumns columns, string? menu_id = null)
     {
-        var clicked = DefaultTagLabel.Row(id);
+        var clicked = DefaultTagLabel.Row(control_id);
         if (menu_id != null)
         {
             GlassMenu.OpenOnRightClick(menu_id);
@@ -513,7 +513,7 @@ public class PlayerDutyComponent : ViewComponent
 
         var classes = encounters
                .Where(StayedOnOneClass)
-               .GroupBy(e => JobRoleData.ResolveJob(e.AllJobIds[0]))
+               .GroupBy(e => JobRoleLookup.ResolveJob(e.AllJobIds[0]))
                .Select(g => new ClassRow(g.Key, g.Count(), AverageText(g.Select(e => e.Pvp)
                                                                         .OfType<PvpMatchResult>()) ?? string.Empty))
                .OrderByDescending(r => r.Matches)
@@ -527,17 +527,17 @@ public class PlayerDutyComponent : ViewComponent
         PanelText.SectionBreak();
         var layout = LayOut(ClassColumns(), classes);
         DrawHeadings(layout);
-        foreach (var row in classes)
+        foreach (var playedClass in classes)
         {
             var left = ImGui.GetCursorPosX();
             ImGui.Dummy(Vector2.Zero);
-            DrawCells(layout, row, left);
+            DrawCells(layout, playedClass, left);
         }
     }
 
     private static bool StayedOnOneClass(PlayerEncounterView encounter)
     {
-        return encounter.AllJobIds.Select(JobRoleData.ResolveJob)
+        return encounter.AllJobIds.Select(JobRoleLookup.ResolveJob)
                                   .Distinct()
                                   .Count() == 1;
     }
@@ -545,9 +545,9 @@ public class PlayerDutyComponent : ViewComponent
     private static List<RowColumn<ClassRow>> ClassColumns()
     {
         return [
-        new(Language.Job, row => DefaultTagLabel.JobWidth(row.JobId), row => DefaultTagLabel.Job(row.JobId), HoldsPills: true),
-        TextColumn<ClassRow>(MatchesPlayedLabel, row => row.Matches.ToString()),
-        TextColumn<ClassRow>(AverageKdaLabel, row => row.AverageKda),
+        new(Language.Job, c => DefaultTagLabel.JobWidth(c.JobId), c => DefaultTagLabel.Job(c.JobId), HoldsPills: true),
+        TextColumn<ClassRow>(MatchesPlayedLabel, c => c.Matches.ToString()),
+        TextColumn<ClassRow>(AverageKdaLabel, c => c.AverageKda),
     ];
     }
 
@@ -703,7 +703,7 @@ public class PlayerDutyComponent : ViewComponent
         if (this.OpenedDutyShowsClears)
         {
             PanelText.LabelValue(Language.DutyCompletions, encounters.Count(e => e.Cleared)
-                                                                        .ToString());
+                                                                     .ToString());
         }
     }
 
@@ -723,7 +723,7 @@ public class PlayerDutyComponent : ViewComponent
                                         .Select(m => (MarkerId: m, JobId: m == (uint)EncounterMarker.StarPlayer ? e.AllJobIds[^1] : 0)))
             .Where(g => !PvpMarkers.IsMedal(g.MarkerId) &&
                         IsShown(g.MarkerId))
-            .GroupBy(g => (g.MarkerId, Role: JobRoleData.RoleOf(g.JobId)))
+            .GroupBy(g => (g.MarkerId, Role: JobRoleLookup.RoleOf(g.JobId)))
             .OrderByDescending(g => g.Key.MarkerId == GoatMarks.MarkerId)
             .ThenByDescending(g => g.Count())
             .ThenBy(g => g.Key.MarkerId)
@@ -973,11 +973,11 @@ public class PlayerDutyComponent : ViewComponent
         }
     }
 
-    private static void SetRowsCleared(IEnumerable<PlayerEncounterView> rows, bool cleared)
+    private static void SetRowsCleared(IEnumerable<PlayerEncounterView> changed_encounters, bool cleared)
     {
-        foreach (var row in rows)
+        foreach (var changedEncounter in changed_encounters)
         {
-            row.Cleared = cleared;
+            changedEncounter.Cleared = cleared;
         }
     }
 

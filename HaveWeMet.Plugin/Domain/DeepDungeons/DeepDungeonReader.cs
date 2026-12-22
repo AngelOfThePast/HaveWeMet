@@ -75,9 +75,9 @@ public static unsafe class DeepDungeonReader
     private static string ReadPoms(Span<InstanceContentDeepDungeon.DeepDungeonItemInfo> items)
     {
         var poms = new List<(byte, byte)>();
-        foreach (var item in items)
+        foreach (var pomander in items)
         {
-            poms.Add((item.ItemId, item.Count));
+            poms.Add((pomander.ItemId, pomander.Count));
         }
 
         return DeepDungeonPoms.Format(poms);

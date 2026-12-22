@@ -65,26 +65,26 @@ public static class HuntMarks
             return MarksByBaseId;
         }
 
-        var rows = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(m => m.RowId)
-                                                                       .ToList();
+        var notoriousMonsters = Plugin.DataManager.GetExcelSheet<NotoriousMonster>().OrderBy(m => m.RowId)
+                                                                                    .ToList();
 
         var ranks = new Dictionary<uint, HuntRank>();
-        for (var index = 0; index < rows.Count; index++)
+        for (var index = 0; index < notoriousMonsters.Count; index++)
         {
-            var rank = rows[index].Rank;
+            var rank = notoriousMonsters[index].Rank;
             if (rank == SheetA)
             {
-                ranks[rows[index].RowId] = HuntRank.A;
+                ranks[notoriousMonsters[index].RowId] = HuntRank.A;
             }
             else if (rank == SheetS)
             {
-                ranks[rows[index].RowId] = MarkMinionsBefore(rows, index, ranks) ? HuntRank.SS : HuntRank.S;
+                ranks[notoriousMonsters[index].RowId] = MarkMinionsBefore(notoriousMonsters, index, ranks) ? HuntRank.SS : HuntRank.S;
             }
         }
 
         RanksByMarkId = ranks;
 
-        MarksByBaseId = rows
+        MarksByBaseId = notoriousMonsters
             .Where(m => m.BNpcBase.RowId != 0 &&
                         RanksByMarkId.ContainsKey(m.RowId))
             .GroupBy(m => m.BNpcBase.RowId)
@@ -94,13 +94,13 @@ public static class HuntMarks
         return MarksByBaseId;
     }
 
-    private static bool MarkMinionsBefore(List<NotoriousMonster> rows, int ss_index, Dictionary<uint, HuntRank> ranks)
+    private static bool MarkMinionsBefore(List<NotoriousMonster> notorious_monsters, int ss_index, Dictionary<uint, HuntRank> ranks)
     {
         var hasMinions = false;
         for (var index = ss_index - 1; index >= 0 &&
-                                       rows[index].Rank == SheetB; index--)
+                                       notorious_monsters[index].Rank == SheetB; index--)
         {
-            ranks[rows[index].RowId] = HuntRank.Minion;
+            ranks[notorious_monsters[index].RowId] = HuntRank.Minion;
             hasMinions = true;
         }
 

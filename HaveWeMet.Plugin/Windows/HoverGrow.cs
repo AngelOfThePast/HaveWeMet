@@ -25,14 +25,14 @@ public static class HoverGrow
 
     #region Methods
 
-    public static Scope Begin(string id, float width_pixels)
+    public static Scope Begin(string control_id, float width_pixels)
     {
         if (IsOpen)
         {
             return default;
         }
 
-        var key = ImGui.GetID(id);
+        var key = ImGui.GetID(control_id);
         IsOpen = true;
         if (!IsActive(key))
         {
@@ -46,18 +46,18 @@ public static class HoverGrow
             Lift = LiftFor(width_pixels),
             Sheen = 0f,
         };
-        Gw.BeginTilt(id, ref spec);
+        Gw.BeginTilt(control_id, ref spec);
         return new Scope(key, true);
     }
 
-    public static Scope BeginForItemWidth(string id)
+    public static Scope BeginForItemWidth(string control_id)
     {
-        return Begin(id, ImGui.CalcItemWidth());
+        return Begin(control_id, ImGui.CalcItemWidth());
     }
 
-    public static Scope BeginForLogicalWidth(string id, float logical_width)
+    public static Scope BeginForLogicalWidth(string control_id, float logical_width)
     {
-        return Begin(id, logical_width * ImGuiHelpers.GlobalScale);
+        return Begin(control_id, logical_width * ImGuiHelpers.GlobalScale);
     }
 
     private static bool IsActive(uint key)
@@ -82,8 +82,8 @@ public static class HoverGrow
 
     private static float LiftFor(float width_pixels)
     {
-        var width = Math.Max(width_pixels, 1f);
-        return Math.Clamp(1f + (GrowPixels * ImGuiHelpers.GlobalScale / width), MinLift, MaxLift);
+        var safeWidth = Math.Max(width_pixels, 1f);
+        return Math.Clamp(1f + (GrowPixels * ImGuiHelpers.GlobalScale / safeWidth), MinLift, MaxLift);
     }
 
     #endregion

@@ -30,26 +30,26 @@ public static class PvpTeamStyle
         return mode == PvpMode.Frontline;
     }
 
-    public static void Crest(PvpMode mode, int team, float size, string? score_text = null)
+    public static void Crest(PvpMode mode, int team, float crest_height, string? score_text = null)
     {
         var min = ImGui.GetCursorScreenPos();
         if (PvpTeams.Icon(mode, team) is { } iconId)
         {
-            Helper.DrawGameIcon(iconId, min, size);
+            Helper.DrawGameIcon(iconId, min, crest_height);
         }
         else if (ArtFor(mode, team) is { } art)
         {
             var texture = Texture(art.Path);
             if (texture.Size.X > 0f && texture.Size.Y > 0f)
             {
-                var width = size * art.SpritePixels.X / art.SpritePixels.Y;
-                var topLeft = min + new Vector2((size - width) / 2f, 0f);
+                var crestWidth = crest_height * art.SpritePixels.X / art.SpritePixels.Y;
+                var topLeft = min + new Vector2((crest_height - crestWidth) / 2f, 0f);
                 var origin = art.SpriteOrigins[team - FirstTeam];
-                ImGui.GetWindowDrawList().AddImage(texture.Handle, topLeft, topLeft + new Vector2(width, size), origin / texture.Size, (origin + art.SpritePixels) / texture.Size);
+                ImGui.GetWindowDrawList().AddImage(texture.Handle, topLeft, topLeft + new Vector2(crestWidth, crest_height), origin / texture.Size, (origin + art.SpritePixels) / texture.Size);
             }
         }
 
-        ImGui.Dummy(new Vector2(size, size));
+        ImGui.Dummy(new Vector2(crest_height, crest_height));
         if (ImGui.IsItemHovered())
         {
             ImGui.SetTooltip(HoverText(mode, team, score_text));
@@ -61,36 +61,36 @@ public static class PvpTeamStyle
         return height * BannerPixels.X / BannerPixels.Y;
     }
 
-    public static void Banner(PvpMode mode, int team, float width, string? score_text = null, float? height = null, Vector4? tint = null)
+    public static void Banner(PvpMode mode, int team, float banner_width, string? score_text = null, float? height = null, Vector4? tint = null)
     {
         var min = ImGui.GetCursorScreenPos();
-        var fullSize = BannerSize(width);
-        var size = new Vector2(fullSize.X, height ?? fullSize.Y);
+        var fullSize = BannerSize(banner_width);
+        var bannerSize = new Vector2(fullSize.X, height ?? fullSize.Y);
         if (ArtFor(mode, team) is { } art)
         {
-            DrawBannerArt(art, team, min, size, size.Y / fullSize.Y, tint);
+            DrawBannerArt(art, team, min, bannerSize, bannerSize.Y / fullSize.Y, tint);
         }
 
-        ImGui.Dummy(size);
+        ImGui.Dummy(bannerSize);
         if (ImGui.IsItemHovered())
         {
             ImGui.SetTooltip(HoverText(mode, team, score_text));
         }
     }
 
-    public static void BannerSlice(PvpMode mode, int team, Vector2 min, float width, float left, float right)
+    public static void BannerSlice(PvpMode mode, int team, Vector2 min, float banner_width, float left, float right)
     {
         if (ArtFor(mode, team) is not { } art)
         {
             return;
         }
 
-        var size = BannerSize(width);
+        var bannerSize = BannerSize(banner_width);
         var clipMin = new Vector2(left, min.Y);
-        var clipMax = new Vector2(right, min.Y + size.Y);
+        var clipMax = new Vector2(right, min.Y + bannerSize.Y);
         var drawList = ImGui.GetWindowDrawList();
         drawList.PushClipRect(clipMin, clipMax, true);
-        DrawBannerArt(art, team, min, size);
+        DrawBannerArt(art, team, min, bannerSize);
         drawList.PopClipRect();
         if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(clipMin, clipMax))
         {
@@ -98,27 +98,27 @@ public static class PvpTeamStyle
         }
     }
 
-    private static Vector2 BannerSize(float width)
+    private static Vector2 BannerSize(float banner_width)
     {
-        return new(width, width * BannerPixels.Y / BannerPixels.X);
+        return new(banner_width, banner_width * BannerPixels.Y / BannerPixels.X);
     }
 
     public static float FlagWidth(float height)
     {
-        var size = Texture(FrontlineFlagsPath).Size;
-        return height * (size.Y <= 0 ? 1f : size.X / FrontlineFlagCount / size.Y);
+        var textureSize = Texture(FrontlineFlagsPath).Size;
+        return height * (textureSize.Y <= 0 ? 1f : textureSize.X / FrontlineFlagCount / textureSize.Y);
     }
 
     public static void Flag(int team, float height, float layout_height, string? score_text = null)
     {
         var texture = Texture(FrontlineFlagsPath);
-        var size = new Vector2(FlagWidth(height), height);
+        var flagSize = new Vector2(FlagWidth(height), height);
         var min = ImGui.GetCursorScreenPos();
         var share = 1f / FrontlineFlagCount;
         var left = (team - FirstTeam) * share;
-        ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + size, new Vector2(left, 0f), new Vector2(left + share, 1f));
-        ImGui.Dummy(new Vector2(size.X, layout_height));
-        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + flagSize, new Vector2(left, 0f), new Vector2(left + share, 1f));
+        ImGui.Dummy(new Vector2(flagSize.X, layout_height));
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + flagSize))
         {
             ImGui.SetTooltip(HoverText(PvpMode.Frontline, team, score_text));
         }
@@ -145,7 +145,7 @@ public static class PvpTeamStyle
                team - FirstTeam < art.SpriteOrigins.Length ? art : null;
     }
 
-    private static void DrawBannerArt(TeamArt art, int team, Vector2 min, Vector2 size, float shown_share = 1f, Vector4? tint = null)
+    private static void DrawBannerArt(TeamArt art, int team, Vector2 min, Vector2 banner_size, float shown_share = 1f, Vector4? tint = null)
     {
         var texture = Texture(art.Path);
         if (texture.Size.X <= 0f || texture.Size.Y <= 0f)
@@ -156,7 +156,7 @@ public static class PvpTeamStyle
         var shownPixels = new Vector2(BannerPixels.X, BannerPixels.Y * shown_share);
         var origin = art.BannerOrigins[team - FirstTeam] + new Vector2(0f, (BannerPixels.Y - shownPixels.Y) / 2f);
         var shifted = min + new Vector2(art.BannerShifts[team - FirstTeam] * ImGuiHelpers.GlobalScale, 0f);
-        ImGui.GetWindowDrawList().AddImage(texture.Handle, shifted, shifted + size, origin / texture.Size, (origin + shownPixels) / texture.Size, ImGui.GetColorU32(tint ?? Vector4.One));
+        ImGui.GetWindowDrawList().AddImage(texture.Handle, shifted, shifted + banner_size, origin / texture.Size, (origin + shownPixels) / texture.Size, ImGui.GetColorU32(tint ?? Vector4.One));
     }
 
     private static IDalamudTextureWrap Texture(string path)

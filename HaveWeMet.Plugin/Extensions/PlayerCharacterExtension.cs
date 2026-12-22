@@ -4,18 +4,10 @@ using FFXIVClientStructs.FFXIV.Client.Game.Character;
 
 namespace HaveWeMet;
 
-/// <summary>
-/// PlayerCharacter extensions.
-/// </summary>
 public static class PlayerCharacterExtension
 {
     #region Methods
 
-    /// <summary>
-    /// Convert IPlayerCharacter to PlayerData.
-    /// </summary>
-    /// <param name="character">IPlayerCharacter.</param>
-    /// <returns>PlayerData.</returns>
     public static PlayerData ToPlayerData(this IPlayerCharacter character)
     {
         return new()
@@ -36,11 +28,7 @@ public static class PlayerCharacterExtension
         };
     }
 
-    /// <summary>
-    /// Get active status ids. Characters in cutscenes can have no status list at all.
-    /// </summary>
-    /// <param name="character">IPlayerCharacter.</param>
-    /// <returns>status ids.</returns>
+    // Characters in cutscenes can have no status list at all.
     public static uint[] GetStatusIds(this IPlayerCharacter character)
     {
         var statuses = character.StatusList;
@@ -49,11 +37,6 @@ public static class PlayerCharacterExtension
                                                     .ToArray();
     }
 
-    /// <summary>
-    /// Get content id.
-    /// </summary>
-    /// <param name="character">IPlayerCharacter.</param>
-    /// <returns>content id.</returns>
     public static unsafe ulong GetContentId(this IPlayerCharacter character)
     {
         return ((Character*)character.Address)->ContentId;

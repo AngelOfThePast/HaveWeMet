@@ -16,7 +16,7 @@ public readonly record struct Participant(int PlayerId, Player? Player, string N
     public float CenterShift => (this.RowHeight - DefaultTagLabel.RowHeight) / 2f;
 
     public int RoleOrder =>
-        JobRoleData.RoleOf(this.JobIds[0]) is { } role ? Array.IndexOf(JobRoleData.DisplayOrder, role) : int.MaxValue;
+        JobRoleLookup.RoleOf(this.JobIds[0]) is { } role ? Array.IndexOf(JobRoleLookup.DisplayOrder, role) : int.MaxValue;
 
     #endregion
 
@@ -24,8 +24,8 @@ public readonly record struct Participant(int PlayerId, Player? Player, string N
 
     public static Participant Create(int player_id, IReadOnlyList<uint> job_ids, IReadOnlyList<JobPair> job_pairs, int? deaths, IReadOnlyList<uint> marker_ids)
     {
-        var player = ServiceContext.PlayerCacheService.GetPlayer(player_id);
-        return new Participant(player_id, player, player?.Name ?? $"Player {player_id}", job_ids, job_pairs, deaths, marker_ids);
+        var knownPlayer = ServiceContext.PlayerCacheService.GetPlayer(player_id);
+        return new Participant(player_id, knownPlayer, knownPlayer?.Name ?? $"Player {player_id}", job_ids, job_pairs, deaths, marker_ids);
     }
 
     #endregion
@@ -133,11 +133,11 @@ public static class ParticipantList
                 PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
             }
 
-            if (participant.Player is { SeenCount: > 0 } player &&
+            if (participant.Player is { SeenCount: > 0 } knownPlayer &&
                 ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover &&
                 ImGui.IsItemHovered())
             {
-                ImGui.SetTooltip(MetText(TimesSeen.Meetings(player)));
+                ImGui.SetTooltip(MetText(TimesSeen.Meetings(knownPlayer)));
             }
 
             var iconSize = DefaultTagLabel.RowHeight;
@@ -199,7 +199,7 @@ public static class ParticipantList
 
     private static float NameWidth(Participant participant, bool marks_party)
     {
-        var nameWidth = participant.Player is { } player ? PlayerNameText.WidthInPillRow(player) : DefaultTagLabel.TextWidth(participant.Name);
+        var nameWidth = participant.Player is { } knownPlayer ? PlayerNameText.WidthInPillRow(knownPlayer) : DefaultTagLabel.TextWidth(participant.Name);
         return nameWidth + (IconsAfterName(participant, marks_party) * DefaultTagLabel.RowHeight);
     }
 
@@ -237,11 +237,11 @@ public static class ParticipantList
         ShowOnHover(icon_min, icon_size, hover_text);
     }
 
-    private static void ShowOnHover(Vector2 icon_min, float icon_size, string text)
+    private static void ShowOnHover(Vector2 icon_min, float icon_size, string tooltip)
     {
         if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
         {
-            ImGui.SetTooltip(text);
+            ImGui.SetTooltip(tooltip);
         }
     }
 

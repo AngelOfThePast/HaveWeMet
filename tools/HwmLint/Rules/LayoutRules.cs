@@ -339,6 +339,27 @@ public class DeclarationRule : Rule
     #endregion
 }
 
+public class SummaryCommentRule : Rule
+{
+    #region Constructors
+
+    public SummaryCommentRule() : base("summary", false)
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        return file.Text.Lines.Where(l => l.ToString().TrimStart().StartsWith("/// <summary>") && !file.RelativePath.EndsWith(".Designer.cs"))
+                              .Select(l => l.Span);
+    }
+
+    #endregion
+}
+
 public class ConditionsRule : Rule
 {
     #region Constructors

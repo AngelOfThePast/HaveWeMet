@@ -43,38 +43,38 @@ public static class HuntTrainSaver
         var started = marks.Min(m => m.Started);
         var ended = marks.Max(m => m.Ended);
         var territoryId = marks[0].TerritoryId;
-        var location = Sheets.Locations.GetValueOrDefault(territoryId);
-        if (location == null)
+        var huntTerritory = Sheets.TerritoryLookup.GetValueOrDefault(territoryId);
+        if (huntTerritory == null)
         {
             return;
         }
 
-        var riders = Hunters(run, marks).Select(p => ToRider(p, run, location, ended))
+        var riders = Hunters(run, marks).Select(p => ToRider(p, run, huntTerritory, ended))
                                         .ToList();
 
         var conductors = shouters.Where(s => s.Count >= ConductorShoutCount)
                                  .ToList();
         var marker = conductors.Count == 1 ? EncounterMarker.Conductor : EncounterMarker.CoConductor;
-        foreach (var shouter in conductors)
+        foreach (var conductor in conductors)
         {
-            var rider = riders.FirstOrDefault(e => e.Player.Name == shouter.Name &&
-                                                   e.Player.WorldId == shouter.WorldId);
+            var rider = riders.FirstOrDefault(e => e.Player.Name == conductor.Name &&
+                                                   e.Player.WorldId == conductor.WorldId);
             if (rider == null &&
-                run.SeenRiders.Values.FirstOrDefault(s => s.Name == shouter.Name &&
-                                                          s.HomeWorld == shouter.WorldId) is { } seenConductor)
+                run.SeenRiders.Values.FirstOrDefault(s => s.Name == conductor.Name &&
+                                                          s.HomeWorld == conductor.WorldId) is { } seenConductor)
             {
-                rider = ToRider(seenConductor, run, location, ended);
+                rider = ToRider(seenConductor, run, huntTerritory, ended);
                 riders.Add(rider);
             }
 
             if (rider == null)
             {
-                var player = ServiceContext.PlayerDataService.GetPlayer(shouter.Name, shouter.WorldId) is { } known
-                    ? OverworldEventPlayers.SeeAgain(known, null, location, ended)
-                    : OverworldEventPlayers.Create(shouter.Name, shouter.WorldId, 0, location, ended, null);
-                ServiceContext.PlayerDataService.UpdatePlayer(player);
-                AddToHuntGroups(player);
-                rider = new RiderEntry(player, 0, 0, [], false);
+                var conductorPlayer = ServiceContext.PlayerDataService.GetPlayer(conductor.Name, conductor.WorldId) is { } known
+                    ? OverworldEventPlayers.SeeAgain(known, null, huntTerritory, ended)
+                    : OverworldEventPlayers.Create(conductor.Name, conductor.WorldId, 0, huntTerritory, ended, null);
+                ServiceContext.PlayerDataService.UpdatePlayer(conductorPlayer);
+                AddToHuntGroups(conductorPlayer);
+                rider = new RiderEntry(conductorPlayer, 0, 0, [], false);
                 riders.Add(rider);
             }
 
@@ -119,18 +119,18 @@ public static class HuntTrainSaver
             OverworldEventPlayers.IsAdmitted(p, run.WasInParty(p.ContentId), admitted));
     }
 
-    private static RiderEntry ToRider(PlayerData seen, HuntTrainRun run, LocationData location, long ended)
+    private static RiderEntry ToRider(PlayerData seen, HuntTrainRun run, Territory hunt_territory, long ended)
     {
-        var player = OverworldEventPlayers.SeeOrCreate(seen, location, ended);
-        EncounterTallyService.RecordHunt(player, seen.ClassJob, ended);
-        AddToHuntGroups(player);
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
-        return new RiderEntry(player, seen.ClassJob, seen.Level, [], run.WasInParty(seen.ContentId));
+        var ridingPlayer = OverworldEventPlayers.SeeOrCreate(seen, hunt_territory, ended);
+        EncounterTallyService.RecordHunt(ridingPlayer, seen.ClassJob, ended);
+        AddToHuntGroups(ridingPlayer);
+        ServiceContext.PlayerDataService.UpdatePlayer(ridingPlayer);
+        return new RiderEntry(ridingPlayer, seen.ClassJob, seen.Level, [], run.WasInParty(seen.ContentId));
     }
 
-    private static void AddToHuntGroups(Player player)
+    private static void AddToHuntGroups(Player hunter)
     {
-        OverworldEventPlayers.AddToGroups(player, ServiceContext.ConfigService.GetConfig().HuntDefaultGroupIds, GroupSource.HuntDefault);
+        OverworldEventPlayers.AddToGroups(hunter, ServiceContext.ConfigService.GetConfig().HuntDefaultGroupIds, GroupSource.HuntDefault);
     }
 
     #endregion

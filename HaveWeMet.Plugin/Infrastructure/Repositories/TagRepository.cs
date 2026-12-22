@@ -70,24 +70,24 @@ public class TagRepository : BaseRepository
         }
     }
 
-    public int CreateTag(Tag tag)
+    public int CreateTag(Tag new_tag)
     {
         const string sql =
             $"INSERT INTO tags ({InsertColumns}, created, updated) VALUES ({InsertValues}, @created, @updated) RETURNING id";
 
-        var tagDTO = this.Mapper.Map<TagDTO>(tag);
+        var tagDTO = this.Mapper.Map<TagDTO>(new_tag);
         SetCreateTimestamp(tagDTO);
 
         var newId = this.Connection.ExecuteScalar<int>(sql, tagDTO);
         return newId;
     }
 
-    public bool UpdateTag(Tag tag)
+    public bool UpdateTag(Tag changed_tag)
     {
-        Plugin.PluginLog.Verbose($"Entering TagRepository.UpdateTag(): {tag.Name}.");
+        Plugin.PluginLog.Verbose($"Entering TagRepository.UpdateTag(): {changed_tag.Name}.");
         try
         {
-            var tagDTO = this.Mapper.Map<TagDTO>(tag);
+            var tagDTO = this.Mapper.Map<TagDTO>(changed_tag);
             SetUpdateTimestamp(tagDTO);
             const string sql = @"
             UPDATE tags
@@ -99,23 +99,23 @@ public class TagRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to update tag {tag.Name}.", tag);
+            Plugin.PluginLog.Error(ex, $"Failed to update tag {changed_tag.Name}.", changed_tag);
             return false;
         }
     }
 
-    public bool DeleteTag(int id)
+    public bool DeleteTag(int tag_id)
     {
-        Plugin.PluginLog.Verbose($"Entering TagRepository.DeleteTag(): {id}.");
+        Plugin.PluginLog.Verbose($"Entering TagRepository.DeleteTag(): {tag_id}.");
         try
         {
             const string sql = "DELETE FROM tags WHERE id = @id";
-            this.Connection.Execute(sql, new { id });
+            this.Connection.Execute(sql, new { id = tag_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete tag by ID {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete tag by ID {tag_id}.");
             return false;
         }
     }

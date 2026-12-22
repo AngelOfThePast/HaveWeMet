@@ -31,10 +31,10 @@ public static unsafe class BrawlerResultsWatcher
             return;
         }
 
-        if (ServiceContext.EncounterService.CurrentEncounter is { SaveEncounter: true } encounter &&
-            DutyCategories.IsKeyboundBrawler(encounter.TerritoryTypeId))
+        if (ServiceContext.EncounterService.CurrentEncounter is { SaveEncounter: true } match &&
+            DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId))
         {
-            BrawlerScores.Record(encounter, AddonValues.Read(addon));
+            BrawlerScores.Record(match, AddonValues.Read(addon));
         }
     }
 

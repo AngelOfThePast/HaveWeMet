@@ -26,7 +26,7 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
     #region Constructors
 
-    public Combined(string name, PluginConfig config, PlayerComponent player_component, AddPlayerComponent add_player_component, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
+    public Combined(string window_name, PluginConfig config, PlayerComponent player_component, AddPlayerComponent add_player_component, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(window_name, config, flags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
     {
         this.Presenter = presenter;
         this.PlayerListComponent = new PlayerListComponent(this.Presenter);

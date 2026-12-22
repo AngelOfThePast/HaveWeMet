@@ -103,7 +103,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     private void Draw(float left, Layout layout)
     {
         var padding = layout.Scaled(Padding);
-        var width = layout.Scaled(BoxWidth);
+        var boxWidth = layout.Scaled(BoxWidth);
         ImGui.SetCursorPosX(left);
         var start = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
@@ -112,10 +112,10 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         ImGui.SetCursorPos(ImGui.GetCursorPos() + new Vector2(padding, padding));
         using (ImRaii.Group())
         {
-            this.DrawContent(width - (padding * 2f), layout);
+            this.DrawContent(boxWidth - (padding * 2f), layout);
         }
 
-        var end = new Vector2(start.X + width, ImGui.GetItemRectMax().Y + padding);
+        var end = new Vector2(start.X + boxWidth, ImGui.GetItemRectMax().Y + padding);
         drawList.ChannelsSetCurrent(PanelChannel);
         drawList.AddRectFilled(start, end, ImGui.GetColorU32(PanelFill), layout.Scaled(OuterRounding));
 
@@ -131,7 +131,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         drawList.AddRect(start, end, ImGui.GetColorU32(PanelBorder), layout.Scaled(OuterRounding), ImDrawFlags.None, layout.Scaled(OuterBorder));
         drawList.ChannelsMerge();
         ImGui.SetCursorScreenPos(new Vector2(start.X, end.Y));
-        ImGui.Dummy(new Vector2(width, 0f));
+        ImGui.Dummy(new Vector2(boxWidth, 0f));
     }
 
     private void DrawContent(float inner_width, Layout layout)
@@ -223,10 +223,10 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         using var font = layout.Fonts.Languages.Push();
         var languages = PartyFinderTags.Languages(this.Flags);
         var gap = layout.Scaled(LanguageGap);
-        var width = languages.Sum(l => ImGui.CalcTextSize(l.Letter).X) + (gap * (languages.Length - 1));
+        var languagesWidth = languages.Sum(l => ImGui.CalcTextSize(l.Letter).X) + (gap * (languages.Length - 1));
         var lineHeight = ImGui.GetTextLineHeight();
         var origin = ImGui.GetCursorScreenPos();
-        var position = new Vector2(origin.X + (right - ImGui.GetCursorPosX()) - width, origin.Y);
+        var position = new Vector2(origin.X + (right - ImGui.GetCursorPosX()) - languagesWidth, origin.Y);
         var light = LightSource(languages, position, gap);
         foreach (var language in languages)
         {
@@ -345,9 +345,9 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     {
         #region Methods
 
-        public float Scaled(float value)
+        public float Scaled(float unscaled_length)
         {
-            return value * this.Size * ImGuiHelpers.GlobalScale;
+            return unscaled_length * this.Size * ImGuiHelpers.GlobalScale;
         }
 
         #endregion

@@ -27,9 +27,9 @@ public sealed class ScrollCanvas
 
     #region Constructors
 
-    public ScrollCanvas(string id)
+    public ScrollCanvas(string control_id)
     {
-        this.Id = id;
+        this.Id = control_id;
     }
 
     #endregion
@@ -44,9 +44,9 @@ public sealed class ScrollCanvas
         }
     }
 
-    public static void RequireFrom(float left, float width)
+    public static void RequireFrom(float left, float needed_width)
     {
-        Require(left + width);
+        Require(left + needed_width);
     }
 
     public static void RequireLastItem()
@@ -70,7 +70,7 @@ public sealed class ScrollCanvas
         return Active.TryPeek(out var canvas) ? canvas.ViewWidth : ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
     }
 
-    public static float StickyLeft(float natural_left, float width)
+    public static float StickyLeft(float natural_left, float sticky_width)
     {
         if (!Active.TryPeek(out var canvas))
         {
@@ -82,7 +82,7 @@ public sealed class ScrollCanvas
             return natural_left + canvas.BlockShift;
         }
 
-        var overflow = Math.Max(0f, natural_left + width - canvas.ViewWidth);
+        var overflow = Math.Max(0f, natural_left + sticky_width - canvas.ViewWidth);
         return natural_left + Math.Max(0f, canvas.ScrollX - overflow);
     }
 
@@ -133,13 +133,13 @@ public sealed class ScrollCanvas
         }
     }
 
-    public void Draw(Vector2 size, Action content)
+    public void Draw(Vector2 canvas_size, Action content)
     {
-        var visibleWidth = (size.X > 0f ? size.X : ImGui.GetContentRegionAvail().X) - (this.HadVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0f) - this.ViewCorrection;
+        var visibleWidth = (canvas_size.X > 0f ? canvas_size.X : ImGui.GetContentRegionAvail().X) - (this.HadVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0f) - this.ViewCorrection;
         var fits = this.RequiredWidth <= visibleWidth;
         var usedVerticalScrollbar = this.HadVerticalScrollbar;
         ImGui.SetNextWindowContentSize(new Vector2(Math.Max(visibleWidth, this.RequiredWidth), 0f));
-        using var child = ImRaii.Child(this.Id, size, false, fits ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
+        using var child = ImRaii.Child(this.Id, canvas_size, false, fits ? ImGuiWindowFlags.None : ImGuiWindowFlags.HorizontalScrollbar);
         if (!child.Success)
         {
             return;

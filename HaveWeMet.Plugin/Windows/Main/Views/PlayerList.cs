@@ -20,7 +20,7 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
 
     #region Constructors
 
-    public PlayerList(string name, PluginConfig config, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags)
+    public PlayerList(string window_name, PluginConfig config, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(window_name, config, flags)
     {
         this.Presenter = presenter;
         this.PlayerListComponent = new PlayerListComponent(presenter);

@@ -83,8 +83,8 @@ public static class Aetherytes
 
     private static (MapMarker Marker, Vector2 Spot, float Distance)? Nearest(uint territory_id, Func<MapMarker, bool> is_wanted, float x, float z)
     {
-        if (Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.Map.ValueNullable is not { } map ||
-            Plugin.DataManager.GetSubrowExcelSheet<MapMarker>().GetRowOrDefault(map.MapMarkerRange) is not { } markers)
+        if (Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.Map.ValueNullable is not { } territoryMap ||
+            Plugin.DataManager.GetSubrowExcelSheet<MapMarker>().GetRowOrDefault(territoryMap.MapMarkerRange) is not { } markers)
         {
             return null;
         }
@@ -92,16 +92,16 @@ public static class Aetherytes
         var from = new Vector2(x, z);
         return markers
             .Where(is_wanted)
-            .Select(m => (Marker: m, Spot: SpotOf(m, map)))
+            .Select(m => (Marker: m, Spot: SpotOf(m, territoryMap)))
             .Select(e => ((MapMarker Marker, Vector2 Spot, float Distance)?)(e.Marker, e.Spot, Vector2.Distance(from, e.Spot)))
             .OrderBy(e => e!.Value.Distance)
             .FirstOrDefault();
     }
 
-    private static Vector2 SpotOf(MapMarker marker, Map map)
+    private static Vector2 SpotOf(MapMarker marker, Map territory_map)
     {
-        var scale = map.SizeFactor / SizeFactorScale;
-        return new Vector2(((marker.X - MapCenter) / scale) - map.OffsetX, ((marker.Y - MapCenter) / scale) - map.OffsetY);
+        var scale = territory_map.SizeFactor / SizeFactorScale;
+        return new Vector2(((marker.X - MapCenter) / scale) - territory_map.OffsetX, ((marker.Y - MapCenter) / scale) - territory_map.OffsetY);
     }
 
     private static string AetheryteName(uint aetheryte_id)

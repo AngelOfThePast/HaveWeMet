@@ -21,9 +21,9 @@ public static class BrawlerScores
 
     #region Methods
 
-    public static int? YourScore(Encounter encounter)
+    public static int? YourScore(Encounter match)
     {
-        return DutyCategories.IsKeyboundBrawler(encounter.TerritoryTypeId) ? encounter.MiscInt1 : null;
+        return DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId) ? match.MiscInt1 : null;
     }
 
     public static int? Score(uint territory_id, PlayerEncounter player_encounter)
@@ -36,7 +36,7 @@ public static class BrawlerScores
         return score?.ToString(NumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
     }
 
-    public static void Record(Encounter encounter, IReadOnlyList<AddonValue> values)
+    public static void Record(Encounter match, IReadOnlyList<AddonValue> values)
     {
         var scores = Parse(values);
         if (scores.Count == 0)
@@ -47,11 +47,11 @@ public static class BrawlerScores
 
         if (scores.TryGetValue(Plugin.PlayerState.ContentId, out var yourScore))
         {
-            encounter.MiscInt1 = yourScore;
-            EncounterService.UpdateEncounter(encounter);
+            match.MiscInt1 = yourScore;
+            EncounterService.UpdateEncounter(match);
         }
 
-        foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id))
+        foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(match.Id))
         {
             if (ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId) is { } player &&
                 scores.TryGetValue(player.ContentId, out var score))
@@ -60,7 +60,7 @@ public static class BrawlerScores
             }
         }
 
-        Plugin.PluginLog.Information($"[Brawler] Saved {scores.Count} scores for encounter {encounter.Id}.");
+        Plugin.PluginLog.Information($"[Brawler] Saved {scores.Count} scores for encounter {match.Id}.");
     }
 
     private static Dictionary<ulong, int> Parse(IReadOnlyList<AddonValue> values)

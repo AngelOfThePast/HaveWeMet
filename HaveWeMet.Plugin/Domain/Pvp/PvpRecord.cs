@@ -75,24 +75,24 @@ public static class PvpRecord
 
     private static PvpResult ParseFrontline(IReadOnlyList<AddonValue> values)
     {
-        var rows = ((uint)Plugin.ClientStateHandler.TerritoryType == FieldsOfGlory)
+        var playerResults = ((uint)Plugin.ClientStateHandler.TerritoryType == FieldsOfGlory)
             ? ReadShatterRows(values)
             : ReadRows(values, start => Number(values, start + OccupationsOffset), splits_damage: false);
         var teams = Enumerable.Range(0, FrontlineTeams)
                               .ToList();
         var winner = teams.First(t => values[RowsEnd + TeamResultsAfterRows + t].Number == WinningPlace) + FirstTeam;
         var scores = teams.ToDictionary(t => t + FirstTeam, t => FrontlineScore(values[RowsEnd + FrontlineScoresAfterRows + t].Text));
-        return new PvpResult(PvpMode.Frontline, winner, scores, rows);
+        return new PvpResult(PvpMode.Frontline, winner, scores, playerResults);
     }
 
     private static PvpResult ParseCrystallineConflict(IReadOnlyList<AddonValue> values)
     {
-        var rows = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text), splits_damage: false);
+        var playerResults = ReadRows(values, start => Seconds(values[start + CrystalTimeOffset].Text), splits_damage: false);
         var scores = Enumerable.Range(0, CrystallineConflictTeams)
                                .ToDictionary(t => t + FirstTeam, t => Progress(values[RowsEnd + TeamResultsAfterRows + t].Text));
         var winner = scores.MaxBy(s => s.Value)
                            .Key;
-        return new PvpResult(PvpMode.CrystallineConflict, winner, scores, rows);
+        return new PvpResult(PvpMode.CrystallineConflict, winner, scores, playerResults);
     }
 
     private static PvpResult ParseRivalWings(IReadOnlyList<AddonValue> values)
@@ -102,8 +102,8 @@ public static class PvpRecord
                                 .Where(t => header.StartsWith(values[RowsEnd + RivalWingsTeamNamesAfterRows + t].Text, StringComparison.Ordinal))
                                 .ToList();
         var winner = winners is [var team] ? team + FirstTeam : PvpStats.NoWinner;
-        var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splits_damage: true);
-        return new PvpResult(PvpMode.RivalWings, winner, [], rows);
+        var playerResults = ReadRows(values, start => Number(values, start + CeruleumOffset), splits_damage: true);
+        return new PvpResult(PvpMode.RivalWings, winner, [], playerResults);
     }
 
     private static List<PvpResultRow> ReadShatterRows(IReadOnlyList<AddonValue> values)
@@ -137,29 +137,29 @@ public static class PvpRecord
         return (int)values[index].Number;
     }
 
-    private static int FrontlineScore(string text)
+    private static int FrontlineScore(string score_text)
     {
-        return int.TryParse(text.Split(ScoreSeparator)[0], out var score) ? score : 0;
+        return int.TryParse(score_text.Split(ScoreSeparator)[0], out var score) ? score : 0;
     }
 
-    private static int Progress(string text)
+    private static int Progress(string progress_text)
     {
-        return decimal.TryParse(text.TrimEnd(PercentSign), NumberStyles.Number, CultureInfo.InvariantCulture, out var percent) ? (int)(percent * PvpTeams.ProgressScale) : 0;
+        return decimal.TryParse(progress_text.TrimEnd(PercentSign), NumberStyles.Number, CultureInfo.InvariantCulture, out var percent) ? (int)(percent * PvpTeams.ProgressScale) : 0;
     }
 
-    private static int Seconds(string text)
+    private static int Seconds(string time_text)
     {
-        return text.Split(TimeSeparator) is [var minutes, var seconds] &&
+        return time_text.Split(TimeSeparator) is [var minutes, var seconds] &&
                int.TryParse(minutes, out var wholeMinutes) &&
                int.TryParse(seconds, out var wholeSeconds)
             ? (wholeMinutes * SecondsPerMinute) + wholeSeconds
             : 0;
     }
 
-    public static string WithoutGlyphs(string text)
+    public static string WithoutGlyphs(string addon_text)
     {
-        return new string(text.Where(c => c is < FirstGlyph or > LastGlyph)
-                              .ToArray()).Trim();
+        return new string(addon_text.Where(c => c is < FirstGlyph or > LastGlyph)
+                                    .ToArray()).Trim();
     }
 
     #endregion

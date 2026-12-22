@@ -162,9 +162,9 @@ public class ListPager
         }
 
         var barMax = ImGui.GetItemRectMax();
-        var width = barMax.X - barMin.X;
+        var barWidth = barMax.X - barMin.X;
         ImGui.SetNextWindowPos(new Vector2(barMin.X, barMax.Y), ImGuiCond.Always, new Vector2(0f, 1f));
-        ImGui.SetNextWindowSize(new Vector2(width, 0f));
+        ImGui.SetNextWindowSize(new Vector2(barWidth, 0f));
         using var popup = Helper.BeginCardPopup(this.PageListId);
         if (!popup.Success)
         {

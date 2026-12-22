@@ -108,14 +108,14 @@ public class TagEditPanel
         {
             if (content.Success)
             {
-                var tag = this.WorkingTag;
-                TagPill.Draw("##TagEditPreview", tag);
+                var editedTag = this.WorkingTag;
+                TagPill.Draw("##TagEditPreview", editedTag);
                 ImGui.SameLine();
-                ImGui.TextDisabled(PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tag.Id)));
+                ImGui.TextDisabled(PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(editedTag.Id)));
                 ImGuiHelpers.ScaledDummy(HeaderSpacing);
                 using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
                 {
-                    Helper.TextWrapped(Caption(tag.Type));
+                    Helper.TextWrapped(Caption(editedTag.Type));
                 }
 
                 this.DrawFields(this.WorkingTag);
@@ -176,20 +176,20 @@ public class TagEditPanel
         };
     }
 
-    private void DrawFields(Tag tag)
+    private void DrawFields(Tag edited_tag)
     {
         Gw.BeginCard(0f, null);
-        var name = tag.Name;
-        if (DrawTextRow(NameLabel, NameHelp, ref name, string.Empty, tag.IsDefault ? MaxDefaultNameLength : MaxNameLength) &&
-            !string.IsNullOrWhiteSpace(name))
+        var typedName = edited_tag.Name;
+        if (DrawTextRow(NameLabel, NameHelp, ref typedName, string.Empty, edited_tag.IsDefault ? MaxDefaultNameLength : MaxNameLength) &&
+            !string.IsNullOrWhiteSpace(typedName))
         {
-            this.Change(() => tag.Name = name.Trim());
+            this.Change(() => edited_tag.Name = typedName.Trim());
         }
 
-        var description = tag.Description;
+        var description = edited_tag.Description;
         if (DrawTextRow(DescriptionLabel, DescriptionHelp, ref description, DescriptionPlaceholder, MaxDescriptionLength))
         {
-            this.Change(() => tag.Description = description);
+            this.Change(() => edited_tag.Description = description);
         }
 
         var rowLeft = ImGui.GetCursorScreenPos().X;
@@ -199,7 +199,7 @@ public class TagEditPanel
         ImGui.BeginGroup();
         var groupStart = new Vector2(rowLeft, ImGui.GetCursorScreenPos().Y);
         DrawHalfLabel(ColorLabel, ColorHelp, groupStart, halfWidth);
-        var colorClicked = ImGui.ColorButton("##TagEditColorSwatch", Sheets.GetUiColorAsVector4(tag.Color), ImGuiColorEditFlags.NoTooltip);
+        var colorClicked = ImGui.ColorButton("##TagEditColorSwatch", Sheets.GetUiColorAsVector4(edited_tag.Color), ImGuiColorEditFlags.NoTooltip);
 
         var secondHalfStart = groupStart + new Vector2(halfWidth + (HalfGap * ImGuiHelpers.GlobalScale), 0f);
 
@@ -209,7 +209,7 @@ public class TagEditPanel
         ImGui.GetWindowDrawList().AddLine(new Vector2(x, top), new Vector2(x, bottom), ImGui.GetColorU32(ImGuiCol.Separator));
 
         DrawHalfLabel(IconLabel, IconHelp, secondHalfStart, halfWidth);
-        var iconClicked = TagIconPicker.DrawButton("##TagEditIconButton", TagPill.Icon(tag));
+        var iconClicked = TagIconPicker.DrawButton("##TagEditIconButton", TagPill.Icon(edited_tag));
         ImGui.EndGroup();
         Gw.EndRow();
 
@@ -223,37 +223,37 @@ public class TagEditPanel
             this.IconPicker.Open();
         }
 
-        var color = Sheets.GetUiColorAsVector4(tag.Color);
+        var color = Sheets.GetUiColorAsVector4(edited_tag.Color);
         if (Helper.UiColorPalettePopup(ColorPopupId, ref color))
         {
-            this.Change(() => tag.Color = Sheets.FindClosestUiColor(color).Id);
+            this.Change(() => edited_tag.Color = Sheets.FindClosestTextColor(color).Id);
         }
 
         var choice = this.IconPicker.Draw();
         if (choice.HasValue)
         {
-            this.Change(() => (tag.IconType, tag.IconId) = (choice.Value.Type, choice.Value.Id));
+            this.Change(() => (edited_tag.IconType, edited_tag.IconId) = (choice.Value.Type, choice.Value.Id));
         }
 
-        var isHidden = tag.IsHidden;
+        var isHidden = edited_tag.IsHidden;
         if (Helper.Checkbox(HiddenLabel, "TagEdit", ref isHidden, true, HiddenHelp))
         {
-            this.Change(() => tag.IsHidden = isHidden);
+            this.Change(() => edited_tag.IsHidden = isHidden);
         }
 
         Gw.EndCard();
     }
 
-    private static bool DrawTextRow(string label, string help, ref string text, string placeholder, int max_length)
+    private static bool DrawTextRow(string label, string help, ref string typed_text, string placeholder, int max_length)
     {
         var scale = ImGuiHelpers.GlobalScale;
         var widestLabel = Math.Max(ImGui.CalcTextSize(NameLabel).X, ImGui.CalcTextSize(DescriptionLabel).X);
         var spaceAfterLabel = ImGui.GetContentRegionAvail().X - widestLabel - ((LabelGap + RowInset * 2f) * scale);
         var fieldWidth = Math.Min(FieldWidth * scale, spaceAfterLabel);
 
-        using var row = Helper.BeginSettingRow(label, $"##TagEdit{label}", help);
+        using var rowScope = Helper.BeginSettingRow(label, $"##TagEdit{label}", help);
         ImGui.SetNextItemWidth(fieldWidth);
-        return GlassControls.TextField(ref text, placeholder, max_length);
+        return GlassControls.TextField(ref typed_text, placeholder, max_length);
     }
 
     private static void DrawHalfLabel(string label, string help, Vector2 half_start, float half_width)
@@ -274,9 +274,9 @@ public class TagEditPanel
         this.HasUnsavedChanges = true;
     }
 
-    private void Delete(Tag tag)
+    private void Delete(Tag tag_to_delete)
     {
-        ServiceContext.TagService.DeleteTag(tag);
+        ServiceContext.TagService.DeleteTag(tag_to_delete);
         this.Select(0);
         this.OnTagChanged();
     }

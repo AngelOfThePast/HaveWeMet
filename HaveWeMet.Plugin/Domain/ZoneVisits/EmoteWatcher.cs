@@ -52,9 +52,9 @@ public static unsafe class EmoteWatcher
             var isFromYou = character.GameObjectId == you.GameObjectId;
             var isMessageHidden = !EmoteMessages.WasShown(character.Name.TextValue, character.HomeWorld.RowId);
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            if (OtherPlayer(character, emote, you, players) is { } other)
+            if (OtherPlayer(character, emote, you, players) is { } otherPlayer)
             {
-                seen.Add(new SeenEmote(other, emote.EmoteId, isFromYou, isMessageHidden, now, new Vector2(other.Position.X, other.Position.Z), Plugin.ClientStateHandler.MapId));
+                seen.Add(new SeenEmote(otherPlayer, emote.EmoteId, isFromYou, isMessageHidden, now, new Vector2(otherPlayer.Position.X, otherPlayer.Position.Z), Plugin.ClientStateHandler.MapId));
             }
             else if (!isFromYou &&
                      emote.TargetId != character.GameObjectId &&

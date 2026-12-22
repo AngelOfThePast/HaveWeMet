@@ -57,13 +57,13 @@ public static class ContextMenuHandler
             return Language.OpenHaveWeMet;
         }
 
-        var player = ServiceContext.PlayerDataService.GetPlayer(target.TargetContentId, target.TargetName, target.TargetHomeWorld.RowId);
-        if (player == null || !TimesSeen.HasMet(player))
+        var clickedPlayer = ServiceContext.PlayerDataService.GetPlayer(target.TargetContentId, target.TargetName, target.TargetHomeWorld.RowId);
+        if (clickedPlayer == null || !TimesSeen.HasMet(clickedPlayer))
         {
             return string.Format(NotMetFormat, Language.OpenHaveWeMet);
         }
 
-        return TimesSeen.Meetings(player) switch
+        return TimesSeen.Meetings(clickedPlayer) switch
         {
             0 => Language.OpenHaveWeMet,
             1 => string.Format(MetOnceFormat, Language.OpenHaveWeMet),

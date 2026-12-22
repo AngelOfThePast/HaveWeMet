@@ -19,58 +19,58 @@ public static class OverworldEventPlayers
         };
     }
 
-    public static Player SeeOrCreate(PlayerData seen, LocationData location, long ended)
+    public static Player SeeOrCreate(PlayerData seen, Territory event_territory, long ended)
     {
         return ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld) is { } known
-            ? SeeAgain(known, seen, location, ended)
-            : Create(seen.Name, seen.HomeWorld, seen.ContentId, location, ended, seen);
+            ? SeeAgain(known, seen, event_territory, ended)
+            : Create(seen.Name, seen.HomeWorld, seen.ContentId, event_territory, ended, seen);
     }
 
-    public static Player SeeAgain(Player player, PlayerData? seen, LocationData location, long ended)
+    public static Player SeeAgain(Player known_player, PlayerData? seen, Territory event_territory, long ended)
     {
-        player.SeenCount += 1;
-        player.LastSeen = ended;
-        player.LastTerritoryType = location.TerritoryId;
-        if (player.FirstSeen == 0)
+        known_player.SeenCount += 1;
+        known_player.LastSeen = ended;
+        known_player.LastTerritoryType = event_territory.TerritoryId;
+        if (known_player.FirstSeen == 0)
         {
-            player.FirstSeen = ended;
+            known_player.FirstSeen = ended;
         }
 
         if (seen is { ContentId: not 0 } &&
-            player.ContentId == 0)
+            known_player.ContentId == 0)
         {
-            player.ContentId = seen.ContentId;
+            known_player.ContentId = seen.ContentId;
         }
 
-        return player;
+        return known_player;
     }
 
-    public static Player Create(string name, uint world_id, ulong content_id, LocationData location, long ended, PlayerData? seen)
+    public static Player Create(string player_name, uint world_id, ulong content_id, Territory event_territory, long ended, PlayerData? seen)
     {
-        var player = new Player
+        var newPlayer = new Player
         {
-            Key = PlayerKeyBuilder.Build(name, world_id),
+            Key = PlayerKeyBuilder.Build(player_name, world_id),
             ContentId = content_id,
-            Name = name,
+            Name = player_name,
             WorldId = world_id,
             Customize = seen?.Customize,
             FreeCompany = PlayerFCHelper.CheckFreeCompany(seen?.CompanyTag ?? string.Empty, false),
-            LastTerritoryType = location.TerritoryId,
+            LastTerritoryType = event_territory.TerritoryId,
             Created = ended,
             FirstSeen = ended,
             LastSeen = ended,
             SeenCount = 1,
         };
 
-        ServiceContext.PlayerDataService.AddPlayer(player);
-        return player;
+        ServiceContext.PlayerDataService.AddPlayer(newPlayer);
+        return newPlayer;
     }
 
-    public static void AddToGroups(Player player, List<int> group_ids, GroupSource source)
+    public static void AddToGroups(Player event_player, List<int> group_ids, GroupSource source)
     {
         if (group_ids.Count > 0)
         {
-            PlayerCategoryService.AssignCategoriesToPlayer(player.Id, group_ids.ToList(), source);
+            PlayerCategoryService.AssignCategoriesToPlayer(event_player.Id, group_ids.ToList(), source);
         }
     }
 
@@ -86,13 +86,13 @@ public static class OverworldEventPlayers
                                                                              .ToList());
         foreach (var group in meetings.GroupBy(m => m.PlayerId))
         {
-            if (ServiceContext.PlayerDataService.GetPlayer(group.Key) is not { } player)
+            if (ServiceContext.PlayerDataService.GetPlayer(group.Key) is not { } metPlayer)
             {
                 continue;
             }
 
-            player.OverworldSeenCount = System.Math.Max(0, player.OverworldSeenCount - group.Count());
-            ServiceContext.PlayerDataService.UpdatePlayer(player);
+            metPlayer.OverworldSeenCount = System.Math.Max(0, metPlayer.OverworldSeenCount - group.Count());
+            ServiceContext.PlayerDataService.UpdatePlayer(metPlayer);
         }
 
         Plugin.PluginLog.Information($"[Overworld] Replaced {meetings.Count} zone visit meetings with the event they were at.");

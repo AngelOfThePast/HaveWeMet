@@ -77,7 +77,7 @@ public class SocialListComponent : ConfigViewComponent
             }
         }
 
-        using var row = Helper.BeginSettingRow(CharacterRowLabel, "###SocialListCharacterRow", CharacterRowHelp);
+        using var rowScope = Helper.BeginSettingRow(CharacterRowLabel, "###SocialListCharacterRow", CharacterRowHelp);
         if (this.LocalPlayerToRemove != null)
         {
             ImGui.AlignTextToFramePadding();
@@ -114,14 +114,14 @@ public class SocialListComponent : ConfigViewComponent
         this.GroupOptions = ServiceContext.CategoryService.GetCategories()
             .Select(c => new Helper.CheckOption(c.Id, c.Name))
             .ToList();
-        this.DataCenterNames = Sheets.PhysicalDataCenters.Select(x => x.Value.Name)
-                                                         .OrderBy(x => x)
-                                                         .ToList();
+        this.DataCenterNames = Sheets.PhysicalDataCenterLookup.Select(x => x.Value.Name)
+                                                              .OrderBy(x => x)
+                                                              .ToList();
         if (this.SelectedDataCenterId == 0)
         {
             this.SelectedDataCenterId = Sheets.GetPhysicalDataCenterKey(LocalPlayerService.GetLocalPlayerDataCenter());
             if (this.SelectedDataCenterId == 0 ||
-                !Sheets.PhysicalDataCenters.TryGetValue(this.SelectedDataCenterId, out var physicalDataCenter))
+                !Sheets.PhysicalDataCenterLookup.TryGetValue(this.SelectedDataCenterId, out var physicalDataCenter))
             {
                 return;
             }
@@ -185,13 +185,13 @@ public class SocialListComponent : ConfigViewComponent
             {
                 foreach (var type in social_list_types.Where(t => t is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell))
                 {
-                    var socialList = this.GetSocialList(type, i);
-                    if (socialList == null)
+                    var shownList = this.GetSocialList(type, i);
+                    if (shownList == null)
                     {
                         continue;
                     }
 
-                    this.DrawSocialList(socialList);
+                    this.DrawSocialList(shownList);
                 }
             }
         }
@@ -199,13 +199,13 @@ public class SocialListComponent : ConfigViewComponent
         {
             foreach (var type in social_list_types)
             {
-                var socialList = this.GetSocialList(type);
-                if (socialList == null)
+                var shownList = this.GetSocialList(type);
+                if (shownList == null)
                 {
                     continue;
                 }
 
-                this.DrawSocialList(socialList);
+                this.DrawSocialList(shownList);
             }
         }
     }
@@ -279,8 +279,8 @@ public class SocialListComponent : ConfigViewComponent
             if (Helper.Combo("##DataCenter", ref this.SelectedDataCenterIndex, this.DataCenterNames, 140, false, false))
             {
                 var dataCenterName = this.DataCenterNames.ElementAt(this.SelectedDataCenterIndex);
-                this.SelectedDataCenterId = Sheets.PhysicalDataCenters.FirstOrDefault(x => x.Value.Name == dataCenterName)
-                                                                      .Key;
+                this.SelectedDataCenterId = Sheets.PhysicalDataCenterLookup.FirstOrDefault(x => x.Value.Name == dataCenterName)
+                                                                           .Key;
             }
             ImGuiHelpers.ScaledDummy(1f);
         }

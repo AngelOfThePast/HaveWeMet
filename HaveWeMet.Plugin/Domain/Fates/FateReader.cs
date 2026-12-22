@@ -54,8 +54,8 @@ public static unsafe class FateReader
 
     private static bool IsOverworld(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
-               location.LocationType == LocationType.Overworld;
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
+               foundTerritory.LocationType == LocationType.Overworld;
     }
 
     private static NearbyFate? ReadCurrent(FateManager* manager)

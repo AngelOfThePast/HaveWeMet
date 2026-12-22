@@ -31,13 +31,13 @@ internal readonly record struct DutyLayerTarget(string Key, DutySettingsLayer? L
     public void DrawToggle(string label, Func<DutySettingsLayer, bool?> field, Action<DutySettingsLayer, bool?> set_field, bool inherited, Action save)
     {
         var own = this.Layer == null ? null : field(this.Layer);
-        var value = own ?? inherited;
+        var shownValue = own ?? inherited;
         var key = $"{this.Key}_{label}";
-        using var row = Helper.BeginSettingRow(label, $"###{key}_Row");
+        using var rowScope = Helper.BeginSettingRow(label, $"###{key}_Row");
         using var choice = this.BeginChoice(key, own == null, layer => field(layer), layer => set_field(layer, null), save);
-        if (Helper.Toggle($"##{key}_Toggle", ref value))
+        if (Helper.Toggle($"##{key}_Toggle", ref shownValue))
         {
-            this.Change(layer => set_field(layer, value), save);
+            this.Change(layer => set_field(layer, shownValue), save);
         }
     }
 

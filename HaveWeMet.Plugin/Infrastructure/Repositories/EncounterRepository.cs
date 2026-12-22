@@ -166,26 +166,26 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public void SetRating(int id, EncounterRating rating)
+    public void SetRating(int encounter_id, EncounterRating rating)
     {
-        Run($"save the rating of encounter {id}", () => this.Connection.Execute("UPDATE encounters SET rating = @rating WHERE id = @id", new { id, rating = rating == EncounterRating.None ? (int?)null : (int)rating }));
+        Run($"save the rating of encounter {encounter_id}", () => this.Connection.Execute("UPDATE encounters SET rating = @rating WHERE id = @id", new { id = encounter_id, rating = rating == EncounterRating.None ? (int?)null : (int)rating }));
     }
 
-    public void SetNotes(int id, string notes)
+    public void SetNotes(int encounter_id, string notes)
     {
-        Run($"save the notes of encounter {id}", () => this.Connection.Execute("UPDATE encounters SET notes = @notes WHERE id = @id", new { id, notes = notes.Length == 0 ? null : notes }));
+        Run($"save the notes of encounter {encounter_id}", () => this.Connection.Execute("UPDATE encounters SET notes = @notes WHERE id = @id", new { id = encounter_id, notes = notes.Length == 0 ? null : notes }));
     }
 
-    public (EncounterRating Rating, string Notes) GetMemory(int id)
+    public (EncounterRating Rating, string Notes) GetMemory(int encounter_id)
     {
         try
         {
-            var row = this.Connection.QueryFirstOrDefault<MemoryRow>("SELECT rating AS Rating, notes AS Notes FROM encounters WHERE id = @id", new { id });
-            return ((EncounterRating)(row?.Rating ?? 0), row?.Notes ?? string.Empty);
+            var savedMemory = this.Connection.QueryFirstOrDefault<MemoryRow>("SELECT rating AS Rating, notes AS Notes FROM encounters WHERE id = @id", new { id = encounter_id });
+            return ((EncounterRating)(savedMemory?.Rating ?? 0), savedMemory?.Notes ?? string.Empty);
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to load the notes of encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to load the notes of encounter {encounter_id}.");
             return (EncounterRating.None, string.Empty);
         }
     }
@@ -244,31 +244,31 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public void KeepLongestPull(int id, LongestPull pull)
+    public void KeepLongestPull(int encounter_id, LongestPull pull)
     {
         try
         {
             const string sql = @"UPDATE encounters SET longest_pull_number = @number, longest_pull_ms = @ms, longest_pull_boss = @boss, longest_pull_hp = @hp
                                  WHERE id = @id AND (longest_pull_ms IS NULL OR longest_pull_ms < @ms)";
-            this.Connection.Execute(sql, new { id, number = pull.Number, ms = pull.Milliseconds, boss = (long)pull.BossNameId, hp = pull.HpTenths });
+            this.Connection.Execute(sql, new { id = encounter_id, number = pull.Number, ms = pull.Milliseconds, boss = (long)pull.BossNameId, hp = pull.HpTenths });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to save the longest pull for encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to save the longest pull for encounter {encounter_id}.");
         }
     }
 
-    public LongestPull? GetLongestPull(int id)
+    public LongestPull? GetLongestPull(int encounter_id)
     {
         try
         {
             const string sql = "SELECT longest_pull_number AS Number, longest_pull_ms AS Milliseconds, longest_pull_boss AS BossNameId, longest_pull_hp AS HpTenths FROM encounters WHERE id = @id AND longest_pull_ms IS NOT NULL";
-            return this.Connection.Query<PullRow>(sql, new { id }).Select(r => new LongestPull(r.Number, r.Milliseconds, (uint)r.BossNameId, r.HpTenths))
-                                                                  .FirstOrDefault();
+            return this.Connection.Query<PullRow>(sql, new { id = encounter_id }).Select(r => new LongestPull(r.Number, r.Milliseconds, (uint)r.BossNameId, r.HpTenths))
+                                                                                 .FirstOrDefault();
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get the longest pull for encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get the longest pull for encounter {encounter_id}.");
             return null;
         }
     }
@@ -302,28 +302,28 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public bool SetCleared(int id, bool cleared)
+    public bool SetCleared(int encounter_id, bool cleared)
     {
-        Plugin.PluginLog.Verbose($"Entering EncounterRepository.SetCleared(): {id}, {cleared}");
+        Plugin.PluginLog.Verbose($"Entering EncounterRepository.SetCleared(): {encounter_id}, {cleared}");
         try
         {
             const string sql = "UPDATE encounters SET cleared = @cleared, updated = @updated WHERE id = @id";
-            this.Connection.Execute(sql, new { id, cleared = cleared ? 1 : 0, updated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+            this.Connection.Execute(sql, new { id = encounter_id, cleared = cleared ? 1 : 0, updated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to set cleared state for encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to set cleared state for encounter {encounter_id}.");
             return false;
         }
     }
 
-    public bool UpdateEncounter(Encounter encounter)
+    public bool UpdateEncounter(Encounter changed_encounter)
     {
-        Plugin.PluginLog.Verbose($"Entering EncounterRepository.UpdateEncounter(), encounter: {encounter.Id}");
+        Plugin.PluginLog.Verbose($"Entering EncounterRepository.UpdateEncounter(), encounter: {changed_encounter.Id}");
         try
         {
-            var encounterDTO = this.Mapper.Map<EncounterDTO>(encounter);
+            var encounterDTO = this.Mapper.Map<EncounterDTO>(changed_encounter);
             SetUpdateTimestamp(encounterDTO);
             const string sql = @"
                                 UPDATE encounters
@@ -358,7 +358,7 @@ public class EncounterRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to update encounter.", encounter);
+            Plugin.PluginLog.Error(ex, "Failed to update encounter.", changed_encounter);
             return false;
         }
     }
@@ -382,12 +382,12 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public int CreateEncounter(Encounter encounter)
+    public int CreateEncounter(Encounter new_encounter)
     {
         Plugin.PluginLog.Verbose("Entering EncounterRepository.CreateEncounter()");
         try
         {
-            var encounterDTO = this.Mapper.Map<EncounterDTO>(encounter);
+            var encounterDTO = this.Mapper.Map<EncounterDTO>(new_encounter);
             SetCreateTimestamp(encounterDTO);
             const string insertSql = @"
         INSERT INTO encounters
@@ -447,7 +447,7 @@ public class EncounterRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to create and retrieve encounter based on created date.", encounter);
+            Plugin.PluginLog.Error(ex, "Failed to create and retrieve encounter based on created date.", new_encounter);
             return 0;
         }
     }

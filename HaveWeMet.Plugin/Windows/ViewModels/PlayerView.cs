@@ -68,18 +68,18 @@ public class PlayerView
 
     #region Methods
 
-    public void MarkGroupPlayerAdded(Category category)
+    public void MarkGroupPlayerAdded(Category added_group)
     {
-        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == category.Id);
+        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == added_group.Id);
         if (pillIndex >= 0)
         {
             this.GroupPills[pillIndex] = this.GroupPills[pillIndex] with { IsPlayerAdded = true };
             return;
         }
 
-        this.GroupPills.Add(new GroupPillView(category, true, string.Empty, true));
-        this.AssignedCategories.Add(category);
-        this.UnassignedCategories.RemoveAll(unassigned => unassigned.Id == category.Id);
+        this.GroupPills.Add(new GroupPillView(added_group, true, string.Empty, true));
+        this.AssignedCategories.Add(added_group);
+        this.UnassignedCategories.RemoveAll(unassigned => unassigned.Id == added_group.Id);
     }
 
     public void UnmarkGroupPlayerAdded(int category_id)

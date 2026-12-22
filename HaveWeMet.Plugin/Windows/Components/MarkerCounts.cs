@@ -26,21 +26,21 @@ public static class MarkerCounts
         var start = ImGui.GetCursorPos();
         var available = ImGui.GetContentRegionAvail().X;
         var spacing = ImGui.GetStyle().ItemSpacing.Y;
-        var rows = counts.Select(ToItem)
-                         .Chunk(MarkersPerRow)
-                         .Select(r => r.ToList())
-                         .ToList();
-        var boxWidth = Math.Min(rows.Select(RowWidth)
-                                    .DefaultIfEmpty(0f)
-                                    .Max(), available);
+        var markerRows = counts.Select(ToItem)
+                               .Chunk(MarkersPerRow)
+                               .Select(r => r.ToList())
+                               .ToList();
+        var boxWidth = Math.Min(markerRows.Select(RowWidth)
+                                          .DefaultIfEmpty(0f)
+                                          .Max(), available);
         var boxLeft = start.X + available - boxWidth;
 
         ImGui.SetCursorPos(new Vector2(boxLeft + ((boxWidth - PanelText.HeadingWidth(heading)) / 2f), start.Y));
         PanelText.Heading(heading);
         var y = start.Y + PanelText.HeadingHeight() + spacing;
-        foreach (var row in rows)
+        foreach (var markerRow in markerRows)
         {
-            DrawRow(row, boxLeft + ((boxWidth - RowWidth(row)) / 2f), y);
+            DrawRow(markerRow, boxLeft + ((boxWidth - RowWidth(markerRow)) / 2f), y);
             y += DefaultTagLabel.RowHeight + spacing;
         }
 
@@ -49,32 +49,32 @@ public static class MarkerCounts
 
     private static MarkerItem ToItem(MarkerCount marker)
     {
-        var text = marker.Count?.ToString() ?? string.Empty;
+        var countText = marker.Count?.ToString() ?? string.Empty;
         var pillWidth = DefaultTagLabel.MarkerWidth(marker.MarkerId);
-        var countWidth = text.Length == 0 ? 0f : Scaled(CountGap) + DefaultTagLabel.TextWidth(text);
-        return new MarkerItem(marker, text, pillWidth, pillWidth + countWidth);
+        var countWidth = countText.Length == 0 ? 0f : Scaled(CountGap) + DefaultTagLabel.TextWidth(countText);
+        return new MarkerItem(marker, countText, pillWidth, pillWidth + countWidth);
     }
 
-    private static float RowWidth(List<MarkerItem> row)
+    private static float RowWidth(List<MarkerItem> marker_row)
     {
-        return row.Sum(i => i.Width) + (Scaled(ItemGap) * (row.Count - 1));
+        return marker_row.Sum(i => i.Width) + (Scaled(ItemGap) * (marker_row.Count - 1));
     }
 
-    private static void DrawRow(List<MarkerItem> row, float x, float y)
+    private static void DrawRow(List<MarkerItem> marker_row, float x, float y)
     {
-        foreach (var item in row)
+        foreach (var markerCount in marker_row)
         {
             ImGui.SetCursorPos(new Vector2(x, y));
-            DefaultTagLabel.Marker(item.Marker.MarkerId, item.Marker.JobId);
-            ImGui.SetCursorPos(new Vector2(x + item.PillWidth + Scaled(CountGap), y));
-            DefaultTagLabel.Text(item.Count);
-            x += item.Width + Scaled(ItemGap);
+            DefaultTagLabel.Marker(markerCount.Marker.MarkerId, markerCount.Marker.JobId);
+            ImGui.SetCursorPos(new Vector2(x + markerCount.PillWidth + Scaled(CountGap), y));
+            DefaultTagLabel.Text(markerCount.Count);
+            x += markerCount.Width + Scaled(ItemGap);
         }
     }
 
-    private static float Scaled(float value)
+    private static float Scaled(float unscaled_length)
     {
-        return value * ImGuiHelpers.GlobalScale;
+        return unscaled_length * ImGuiHelpers.GlobalScale;
     }
 
     #endregion

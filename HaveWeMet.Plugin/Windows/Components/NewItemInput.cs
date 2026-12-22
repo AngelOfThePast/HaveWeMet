@@ -23,13 +23,13 @@ public class NewItemInput
 
     #region Constructors
 
-    public NewItemInput(string id, string placeholder, string add_tooltip, string hint, int max_length)
+    public NewItemInput(string control_id, string placeholder, string add_tooltip, string hint, int max_length)
     {
         this.MaxLength = max_length;
         this.Hint = hint;
         this.AddTooltip = add_tooltip;
         this.Placeholder = placeholder;
-        this.Id = id;
+        this.Id = control_id;
     }
 
     #endregion
@@ -55,9 +55,9 @@ public class NewItemInput
             return null;
         }
 
-        var name = this.Text.Trim();
+        var typedName = this.Text.Trim();
         this.Text = string.Empty;
-        return name;
+        return typedName;
     }
 
     #endregion

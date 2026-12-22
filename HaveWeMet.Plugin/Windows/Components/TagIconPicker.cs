@@ -45,18 +45,18 @@ public class TagIconPicker
         this.OpenRequested = true;
     }
 
-    public static bool DrawButton(string id, TagIconChoice icon, uint? symbol_color = null)
+    public static bool DrawButton(string control_id, TagIconChoice icon, uint? symbol_color = null)
     {
-        var size = Helper.ControlHeight;
+        var buttonSize = Helper.ControlHeight;
         var min = ImGui.GetCursorScreenPos();
-        var clicked = GlassControls.SquareButton(id, size);
+        var clicked = GlassControls.SquareButton(control_id, buttonSize);
         if (TagIcon.Has(icon.Type))
         {
-            TagIcon.Draw(icon.Type, icon.Id, min, size, symbol_color);
+            TagIcon.Draw(icon.Type, icon.Id, min, buttonSize, symbol_color);
         }
         else
         {
-            ImGui.GetWindowDrawList().AddText(min + ((new Vector2(size, size) - ImGui.CalcTextSize(NoIconText)) / 2f), ImGui.GetColorU32(ImGuiCol.TextDisabled), NoIconText);
+            ImGui.GetWindowDrawList().AddText(min + ((new Vector2(buttonSize, buttonSize) - ImGui.CalcTextSize(NoIconText)) / 2f), ImGui.GetColorU32(ImGuiCol.TextDisabled), NoIconText);
         }
 
         return clicked;
@@ -136,10 +136,10 @@ public class TagIconPicker
 
     private static bool DrawCell(TagIconChoice choice)
     {
-        var size = CellSize * ImGuiHelpers.GlobalScale;
+        var cellSize = CellSize * ImGuiHelpers.GlobalScale;
         var min = ImGui.GetCursorScreenPos();
-        var max = min + new Vector2(size, size);
-        ImGui.Dummy(new Vector2(size, size));
+        var max = min + new Vector2(cellSize, cellSize);
+        ImGui.Dummy(new Vector2(cellSize, cellSize));
 
         var isHovered = ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem) &&
                         ImGui.IsMouseHoveringRect(min, max);
@@ -150,7 +150,7 @@ public class TagIconPicker
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         }
 
-        TagIcon.Draw(choice.Type, choice.Id, min, size);
+        TagIcon.Draw(choice.Type, choice.Id, min, cellSize);
         return isHovered &&
                ImGui.IsMouseClicked(ImGuiMouseButton.Left);
     }

@@ -125,10 +125,10 @@ public static class GuiController
         PanelView?.ResetWindow();
     }
 
-    private static void OnPlayerSelected(Player player, PlayerListFilter list_filter)
+    private static void OnPlayerSelected(Player selected_player, PlayerListFilter list_filter)
     {
-        Plugin.PluginLog.Verbose($"Entering GuiController.OnPlayerSelected(): {player.Id}");
-        Presenter.OpenPlayerInList(player, list_filter);
+        Plugin.PluginLog.Verbose($"Entering GuiController.OnPlayerSelected(): {selected_player.Id}");
+        Presenter.OpenPlayerInList(selected_player, list_filter);
     }
 
     private static void OpenSettings()

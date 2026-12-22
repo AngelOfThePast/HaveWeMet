@@ -135,12 +135,12 @@ public class InteractionRepository : BaseRepository
                                   AND m.created >= v.created AND (v.ended = 0 OR m.created <= v.ended) WHERE v.id = @id)", visit_id);
     }
 
-    private List<Interaction> Find(string filter, int id)
+    private List<Interaction> Find(string filter, int searched_id)
     {
         try
         {
-            return this.Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {filter} ORDER BY i.created DESC", new { id }).Select(r => r.ToInteraction())
-                                                                                                                                    .ToList();
+            return this.Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {filter} ORDER BY i.created DESC", new { id = searched_id }).Select(r => r.ToInteraction())
+                                                                                                                                                  .ToList();
         }
         catch (Exception ex)
         {

@@ -37,9 +37,9 @@ public class PlayerDataService
         return ServiceContext.PlayerCacheService.GetPlayer(entity_id);
     }
 
-    public Player? GetPlayer(string name, uint world_id)
+    public Player? GetPlayer(string player_name, uint world_id)
     {
-        var players = ServiceContext.PlayerCacheService.GetPlayers(name, world_id);
+        var players = ServiceContext.PlayerCacheService.GetPlayers(player_name, world_id);
         return players.Count switch
         {
             0 => null,
@@ -49,7 +49,7 @@ public class PlayerDataService
         };
     }
 
-    public Player? GetPlayer(ulong content_id, string name, uint world_id)
+    public Player? GetPlayer(ulong content_id, string player_name, uint world_id)
     {
         if (content_id != 0)
         {
@@ -59,11 +59,11 @@ public class PlayerDataService
                 return playerFromContentId;
             }
 
-            var playerFromNameWorldId = this.GetPlayer(name, world_id);
+            var playerFromNameWorldId = this.GetPlayer(player_name, world_id);
             return playerFromNameWorldId?.ContentId == 0 ? playerFromNameWorldId : null;
         }
 
-        return this.GetPlayer(name, world_id);
+        return this.GetPlayer(player_name, world_id);
     }
 
     public void DeletePlayer(int player_id)
@@ -79,27 +79,27 @@ public class PlayerDataService
         ServiceContext.PlayerCacheService.RemovePlayer(player_id);
     }
 
-    public void UpdatePlayer(Player player)
+    public void UpdatePlayer(Player changed_player)
     {
-        Plugin.PluginLog.Verbose($"PlayerDataService.UpdatePlayer(): {player.Id}");
-        ServiceContext.PlayerCacheService.UpdatePlayer(player);
-        RepositoryContext.PlayerRepository.UpdatePlayer(player);
-        this.PlayerUpdated?.Invoke(player);
+        Plugin.PluginLog.Verbose($"PlayerDataService.UpdatePlayer(): {changed_player.Id}");
+        ServiceContext.PlayerCacheService.UpdatePlayer(changed_player);
+        RepositoryContext.PlayerRepository.UpdatePlayer(changed_player);
+        this.PlayerUpdated?.Invoke(changed_player);
     }
 
-    public void AddPlayer(Player player)
+    public void AddPlayer(Player new_player)
     {
-        Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): {player.Id}");
-        player.Id = RepositoryContext.PlayerRepository.CreatePlayer(player, player.ContentId);
-        player.PlayerConfig.PlayerId = player.Id;
-        ServiceContext.PlayerCacheService.AddPlayer(player);
-        if (player.PrimaryCategoryId != 0)
+        Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): {new_player.Id}");
+        new_player.Id = RepositoryContext.PlayerRepository.CreatePlayer(new_player, new_player.ContentId);
+        new_player.PlayerConfig.PlayerId = new_player.Id;
+        ServiceContext.PlayerCacheService.AddPlayer(new_player);
+        if (new_player.PrimaryCategoryId != 0)
         {
-            PlayerCategoryService.AssignCategoryToPlayer(player.Id, player.PrimaryCategoryId, GroupSource.Manual);
+            PlayerCategoryService.AssignCategoryToPlayer(new_player.Id, new_player.PrimaryCategoryId, GroupSource.Manual);
         }
         else
         {
-            Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): No category assigned to player: {player.Id}");
+            Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): No category assigned to player: {new_player.Id}");
         }
     }
 
@@ -166,15 +166,15 @@ public class PlayerDataService
     public void UpdatePlayerNotes(int player_id, string notes)
     {
         Plugin.PluginLog.Verbose($"PlayerDataService.UpdatePlayerNotes(): {player_id}");
-        var player = ServiceContext.PlayerCacheService.GetPlayer(player_id);
-        if (player == null)
+        var changedPlayer = ServiceContext.PlayerCacheService.GetPlayer(player_id);
+        if (changedPlayer == null)
         {
             return;
         }
 
-        player.Notes = notes;
-        RepositoryContext.PlayerRepository.UpdatePlayer(player);
-        ServiceContext.PlayerCacheService.UpdatePlayer(player);
+        changedPlayer.Notes = notes;
+        RepositoryContext.PlayerRepository.UpdatePlayer(changedPlayer);
+        ServiceContext.PlayerCacheService.UpdatePlayer(changedPlayer);
     }
 
     public void DeleteHistory(int player_id)

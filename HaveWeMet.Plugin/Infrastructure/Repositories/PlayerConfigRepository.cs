@@ -25,9 +25,9 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "SELECT id FROM player_config WHERE player_id = @player_id";
-            var id = this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = player_id });
+            var configId = this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = player_id });
 
-            return id;
+            return configId;
         }
         catch (Exception ex)
         {

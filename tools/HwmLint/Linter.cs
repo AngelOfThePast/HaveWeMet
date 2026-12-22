@@ -6,7 +6,7 @@ public class Linter : IDisposable
 
     public const string ProjectFileName = "HaveWeMet.Plugin.csproj";
 
-    public static readonly List<Rule> AllRules = [new BracesRule(), new RegionsRule(), new DeclarationRule(), new ConditionsRule(), new LinqChainRule(), new NamingRule(), new LambdaRule(), new RowRule(), new NameTypeRule(), new GenericNameRule(), new NamespaceRule(), new ArrowRule(), new ThisRule(), new IsAsRule(), new PrimaryConstructorRule(), new ContinueRule(), new SingleUseRule(), new OneCallerRule(), new UnusedRule(), new WrapperRule(), new LabelVariableRule()];
+    public static readonly List<Rule> AllRules = [new BracesRule(), new RegionsRule(), new DeclarationRule(), new ConditionsRule(), new SummaryCommentRule(), new LinqChainRule(), new NamingRule(), new LambdaRule(), new RowRule(), new NameTypeRule(), new GenericNameRule(), new NamespaceRule(), new ArrowRule(), new ThisRule(), new IsAsRule(), new PrimaryConstructorRule(), new ContinueRule(), new SingleUseRule(), new OneCallerRule(), new UnusedRule(), new WrapperRule(), new LabelVariableRule()];
 
     #endregion
 
@@ -46,17 +46,24 @@ public class Linter : IDisposable
         if (command != "check" &&
             command != "list" &&
             command != "fix" &&
-            command != "inline")
+            command != "inline" &&
+            command != "variables" &&
+            command != "rename")
         {
-            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep]");
+            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep] | variables <type, or = for names that repeat their type> [path] | rename <list file>");
             Console.WriteLine("rules (* can fix): " + string.Join(", ", AllRules.Select(r => r.Name + (r.CanFix ? "*" : ""))));
             return 1;
         }
 
         var ruleName = "";
         var pathPrefix = args.ElementAtOrDefault(1) ?? "";
-        if (command == "list" ||
-            command == "fix")
+        if (command == "variables" ||
+            command == "rename")
+        {
+            pathPrefix = command == "rename" ? "" : args.ElementAtOrDefault(2) ?? "";
+        }
+        else if (command == "list" ||
+                 command == "fix")
         {
             ruleName = args.ElementAtOrDefault(1) ?? "";
             pathPrefix = args.ElementAtOrDefault(2) ?? "";
@@ -79,6 +86,14 @@ public class Linter : IDisposable
         else if (command == "inline")
         {
             await new MethodInliner(linter, int.Parse(args[2]), args.Skip(3)).InlineAll();
+        }
+        else if (command == "variables")
+        {
+            new NameChanger(linter).ListVariables(args[1]);
+        }
+        else if (command == "rename")
+        {
+            await new NameChanger(linter).RenameAll(args[1]);
         }
         else if (command == "list")
         {

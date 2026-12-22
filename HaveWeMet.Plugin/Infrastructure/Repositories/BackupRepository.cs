@@ -53,12 +53,12 @@ public class BackupRepository : BaseRepository
         }
     }
 
-    public int CreateBackup(Backup backup, bool set_timestamps = true)
+    public int CreateBackup(Backup new_backup, bool set_timestamps = true)
     {
-        Plugin.PluginLog.Verbose($"Entering BackupRepository.CreateBackup(), backup: {backup.Name}");
+        Plugin.PluginLog.Verbose($"Entering BackupRepository.CreateBackup(), backup: {new_backup.Name}");
         try
         {
-            var backupDTO = this.Mapper.Map<BackupDTO>(backup);
+            var backupDTO = this.Mapper.Map<BackupDTO>(new_backup);
             if (set_timestamps)
             {
                 SetCreateTimestamp(backupDTO);
@@ -73,7 +73,7 @@ public class BackupRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, "Failed to create backup.", backup);
+            Plugin.PluginLog.Error(ex, "Failed to create backup.", new_backup);
             return 0;
         }
     }

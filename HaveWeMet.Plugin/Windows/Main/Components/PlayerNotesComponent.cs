@@ -155,14 +155,14 @@ public class PlayerNotesComponent : ViewComponent
 
     private static void AddPlayerGroup(PlayerView player, int category_id)
     {
-        var category = ServiceContext.CategoryService.GetCategoryById(category_id);
-        if (category == null)
+        var addedGroup = ServiceContext.CategoryService.GetCategoryById(category_id);
+        if (addedGroup == null)
         {
             return;
         }
 
         PlayerCategoryService.AssignCategoryToPlayer(player.Id, category_id, GroupSource.Manual);
-        player.MarkGroupPlayerAdded(category);
+        player.MarkGroupPlayerAdded(addedGroup);
     }
 
     private static void RemovePlayerGroup(PlayerView player, int category_id)
@@ -255,30 +255,30 @@ public class PlayerNotesComponent : ViewComponent
             return;
         }
 
-        var tag = ServiceContext.TagService.GetTagById(this.MenuTagId);
-        if (tag == null)
+        var clickedTag = ServiceContext.TagService.GetTagById(this.MenuTagId);
+        if (clickedTag == null)
         {
             ImGui.CloseCurrentPopup();
             return;
         }
 
-        var isHidden = PlayerTagService.IsHidden(tag, player.TagVisibilities);
+        var isHidden = PlayerTagService.IsHidden(clickedTag, player.TagVisibilities);
         if (Helper.CardMenuItem(isHidden ? UnhideTagLabel : HideTagLabel, isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
         {
-            var visibility = PlayerTagService.ToggleHidden(player.Id, tag, player.TagVisibilities);
+            var visibility = PlayerTagService.ToggleHidden(player.Id, clickedTag, player.TagVisibilities);
             if (visibility == TagVisibility.Inherit)
             {
-                player.TagVisibilities.Remove(tag.Id);
+                player.TagVisibilities.Remove(clickedTag.Id);
             }
             else
             {
-                player.TagVisibilities[tag.Id] = visibility;
+                player.TagVisibilities[clickedTag.Id] = visibility;
             }
         }
 
-        if (!tag.IsDefault && Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
+        if (!clickedTag.IsDefault && Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
         {
-            RemovePlayerTag(player, tag.Id);
+            RemovePlayerTag(player, clickedTag.Id);
         }
     }
 
@@ -356,12 +356,12 @@ public class PlayerNotesComponent : ViewComponent
                                               this.MatchesTagSearch(t));
     }
 
-    private bool MatchesTagSearch(Tag tag)
+    private bool MatchesTagSearch(Tag listed_tag)
     {
         var search = this.TagSearchText.Trim();
         return search.Length == 0 ||
-               tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
+               listed_tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+               listed_tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
     private static List<Tag> CurrentTags(PlayerView player)
@@ -397,11 +397,11 @@ public class PlayerNotesComponent : ViewComponent
 
         foreach (var addedId in assignedIds.Except(previousIds))
         {
-            var tag = ServiceContext.TagService.GetTagById(addedId);
-            if (tag != null && !player.AssignedTags.Any(a => a.Id == addedId))
+            var addedTag = ServiceContext.TagService.GetTagById(addedId);
+            if (addedTag != null && !player.AssignedTags.Any(a => a.Id == addedId))
             {
                 PlayerTagService.AssignTag(player.Id, addedId);
-                player.AssignedTags.Add(tag);
+                player.AssignedTags.Add(addedTag);
                 player.UnassignedTags.RemoveAll(unassigned => unassigned.Id == addedId);
             }
         }
@@ -414,15 +414,15 @@ public class PlayerNotesComponent : ViewComponent
 
     private static void RemovePlayerTag(PlayerView player, int tag_id)
     {
-        var tag = player.AssignedTags.FirstOrDefault(a => a.Id == tag_id);
-        if (tag == null)
+        var removedTag = player.AssignedTags.FirstOrDefault(a => a.Id == tag_id);
+        if (removedTag == null)
         {
             return;
         }
 
         PlayerTagService.UnassignTagFromPlayer(player.Id, tag_id);
-        player.AssignedTags.Remove(tag);
-        player.UnassignedTags.Add(tag);
+        player.AssignedTags.Remove(removedTag);
+        player.UnassignedTags.Add(removedTag);
     }
 
     #endregion

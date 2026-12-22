@@ -25,11 +25,11 @@ public static class JobPairFormat
         return string.Join(Separator, pairs.Select(Format));
     }
 
-    public static List<JobPair> Parse(string text)
+    public static List<JobPair> Parse(string pairs_text)
     {
-        return text.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(ParsePair)
-                                                                           .OfType<JobPair>()
-                                                                           .ToList();
+        return pairs_text.Split(Separator, StringSplitOptions.RemoveEmptyEntries).Select(ParsePair)
+                                                                                 .OfType<JobPair>()
+                                                                                 .ToList();
     }
 
     public static string Append(string column)
@@ -42,9 +42,9 @@ public static class JobPairFormat
         return $"('{Separator}' || {column} || '{Separator}') NOT LIKE ('%{Separator}' || @pair || '{Separator}%')";
     }
 
-    private static JobPair? ParsePair(string text)
+    private static JobPair? ParsePair(string pair_text)
     {
-        var parts = text.Split(PairSeparator);
+        var parts = pair_text.Split(PairSeparator);
         return parts.Length == 2 &&
                uint.TryParse(parts[0], out var jobId) &&
                uint.TryParse(parts[1], out var phantomJobId)

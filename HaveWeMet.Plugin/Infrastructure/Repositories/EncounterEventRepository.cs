@@ -108,14 +108,14 @@ public class EncounterEventRepository : BaseRepository
     public void AddPlayers(int event_id, IEnumerable<(int PlayerId, uint JobId)> players, int? deaths)
     {
         const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id, job_id, deaths) VALUES (@event_id, @player_id, @job_id, @deaths)";
-        var rows = players.Select(p => new { event_id = event_id, player_id = p.PlayerId, job_id = (int)p.JobId, deaths })
+        var eventPlayers = players.Select(p => new { event_id = event_id, player_id = p.PlayerId, job_id = (int)p.JobId, deaths })
                           .ToList();
-        if (rows.Count == 0)
+        if (eventPlayers.Count == 0)
         {
             return;
         }
 
-        this.Run(sql, rows, $"add players to event {event_id}");
+        this.Run(sql, eventPlayers, $"add players to event {event_id}");
     }
 
     public void AddJob(int event_id, int player_id, uint job_id)

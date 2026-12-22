@@ -30,9 +30,9 @@ public class CategoryService : CacheService<Category>
 
     #region Methods
 
-    public Category? GetCategory(int id)
+    public Category? GetCategory(int category_id)
     {
-        return this.Cache.Values.FirstOrDefault(c => c.Id == id);
+        return this.Cache.Values.FirstOrDefault(c => c.Id == category_id);
     }
 
     public Category? GetSyncedCategory(int social_list_id)
@@ -87,9 +87,9 @@ public class CategoryService : CacheService<Category>
         this.ApplyRanks(settings.Concat(this.PlainCategoriesByRank()));
     }
 
-    public void MoveCategoryToSettings(int id)
+    public void MoveCategoryToSettings(int category_id)
     {
-        var category = this.GetCategoryById(id);
+        var category = this.GetCategoryById(category_id);
         if (category is not { HasSettings: false })
         {
             return;
@@ -101,19 +101,19 @@ public class CategoryService : CacheService<Category>
                                 .Concat(this.PlainCategoriesByRank()));
     }
 
-    public void RemoveCategorySettings(int id)
+    public void RemoveCategorySettings(int category_id)
     {
-        var category = this.GetCategoryById(id);
+        var category = this.GetCategoryById(category_id);
         if (category is not { HasSettings: true })
         {
             return;
         }
 
-        PlayerConfigService.DeletePlayerConfigByCategoryId(id);
+        PlayerConfigService.DeletePlayerConfigByCategoryId(category_id);
         category.PlayerConfig = new PlayerConfig(PlayerConfigType.Category);
         category.HasSettings = false;
         this.ApplyRanks(this.GetSettingsCategories().Append(category)
-                                                    .Concat(this.PlainCategoriesByRank().Where(c => c.Id != id)));
+                                                    .Concat(this.PlainCategoriesByRank().Where(c => c.Id != category_id)));
     }
 
     private IEnumerable<Category> PlainCategoriesByRank()
@@ -126,10 +126,10 @@ public class CategoryService : CacheService<Category>
     private void ApplyRanks(IEnumerable<Category> ordered_categories)
     {
         var rank = 1;
-        foreach (var category in ordered_categories.ToList())
+        foreach (var rankedCategory in ordered_categories.ToList())
         {
-            category.Rank = rank++;
-            this.UpdateCategoryInCacheAndRepository(category);
+            rankedCategory.Rank = rank++;
+            this.UpdateCategoryInCacheAndRepository(rankedCategory);
         }
 
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
@@ -140,9 +140,9 @@ public class CategoryService : CacheService<Category>
         return this.PlayerCategoryFilter;
     }
 
-    public void CreateCategory(string name, int social_list_id = 0)
+    public void CreateCategory(string category_name, int social_list_id = 0)
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryService.CreateCategory(): {name}");
+        Plugin.PluginLog.Verbose($"Entering CategoryService.CreateCategory(): {category_name}");
 
         var rank = 1;
         var categories = this.GetCategories();
@@ -153,37 +153,37 @@ public class CategoryService : CacheService<Category>
             rank += maxCategory.Rank;
         }
 
-        var category = new Category
+        var newCategory = new Category
         {
             Rank = rank,
-            Name = name,
+            Name = category_name,
             SocialListId = social_list_id,
         };
 
-        category.Id = RepositoryContext.CategoryRepository.CreateCategory(category);
-        category.PlayerConfig = new PlayerConfig(PlayerConfigType.Category);
-        PopulateDerivedFields(category);
-        this.Cache.TryAdd(category.Id, category);
+        newCategory.Id = RepositoryContext.CategoryRepository.CreateCategory(newCategory);
+        newCategory.PlayerConfig = new PlayerConfig(PlayerConfigType.Category);
+        PopulateDerivedFields(newCategory);
+        this.Cache.TryAdd(newCategory.Id, newCategory);
         this.BuildCategoryFilters();
         this.BuildCategoryNames();
-        ServiceContext.PlayerCacheService.AddCategory(category.Id);
+        ServiceContext.PlayerCacheService.AddCategory(newCategory.Id);
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     }
 
-    public void UpdateCategory(Category category)
+    public void UpdateCategory(Category changed_category)
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryService.UpdateCategory(): {category.Name}");
-        this.UpdateCategoryInCacheAndRepository(category);
+        Plugin.PluginLog.Verbose($"Entering CategoryService.UpdateCategory(): {changed_category.Name}");
+        this.UpdateCategoryInCacheAndRepository(changed_category);
     }
 
-    public void DeleteCategory(Category category)
+    public void DeleteCategory(Category category_to_delete)
     {
         Task.Run(() =>
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryService.DeleteCategory(): {category.Name}");
+        Plugin.PluginLog.Verbose($"Entering CategoryService.DeleteCategory(): {category_to_delete.Name}");
         var categories = this.GetCategories();
 
-        var filteredCategories = categories.Where(c => c.Rank > category.Rank)
+        var filteredCategories = categories.Where(c => c.Rank > category_to_delete.Rank)
                                            .ToList();
         foreach (var cat in filteredCategories)
         {
@@ -191,17 +191,17 @@ public class CategoryService : CacheService<Category>
             this.UpdateCategory(cat);
         }
 
-        PlayerCategoryService.DeletePlayerCategoryByCategoryId(category.Id);
-        PlayerConfigService.DeletePlayerConfigByCategoryId(category.Id);
-        RepositoryContext.SocialListRepository.RemoveDefaultCategory(category.Id);
-        RepositoryContext.CategoryRepository.DeleteCategory(category.Id);
+        PlayerCategoryService.DeletePlayerCategoryByCategoryId(category_to_delete.Id);
+        PlayerConfigService.DeletePlayerConfigByCategoryId(category_to_delete.Id);
+        RepositoryContext.SocialListRepository.RemoveDefaultCategory(category_to_delete.Id);
+        RepositoryContext.CategoryRepository.DeleteCategory(category_to_delete.Id);
         var config = ServiceContext.ConfigService.GetConfig();
-        config.ClearCategoryIds(category.Id);
+        config.ClearCategoryIds(category_to_delete.Id);
         DutySettings.Prune();
         ServiceContext.ConfigService.SaveConfig(config);
-        this.Cache.TryRemove(category.Id, out _);
+        this.Cache.TryRemove(category_to_delete.Id, out _);
         ServiceContext.CategoryService.RefreshCategories();
-        ServiceContext.PlayerDataService.ClearCategoryFromPlayers(category.Id);
+        ServiceContext.PlayerDataService.ClearCategoryFromPlayers(category_to_delete.Id);
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     });
     }
@@ -222,15 +222,15 @@ public class CategoryService : CacheService<Category>
         this.ReloadCategoryCache();
     }
 
-    public Category? GetCategoryByName(string name)
+    public Category? GetCategoryByName(string category_name)
     {
-        return this.Cache.Values.FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? null;
+        return this.Cache.Values.FirstOrDefault(c => c.Name.Equals(category_name, StringComparison.OrdinalIgnoreCase)) ?? null;
     }
 
     public Category? GetCategoryById(int category_id)
     {
-        this.Cache.TryGetValue(category_id, out var value);
-        return value;
+        this.Cache.TryGetValue(category_id, out var cachedCategory);
+        return cachedCategory;
     }
 
     private static void PopulateDerivedFields(Category category)
@@ -303,22 +303,22 @@ public class CategoryService : CacheService<Category>
     });
     }
 
-    private void UpdateCategoryInCacheAndRepository(Category category)
+    private void UpdateCategoryInCacheAndRepository(Category changed_category)
     {
-        Plugin.PluginLog.Verbose($"Entering CategoryService.UpdateCategoryInCacheAndRepository(): {category.Name}");
+        Plugin.PluginLog.Verbose($"Entering CategoryService.UpdateCategoryInCacheAndRepository(): {changed_category.Name}");
 
-        if (this.Cache.TryGetValue(category.Id, out var existingValue))
+        if (this.Cache.TryGetValue(changed_category.Id, out var existingValue))
         {
-            this.Cache.TryUpdate(category.Id, category, existingValue);
+            this.Cache.TryUpdate(changed_category.Id, changed_category, existingValue);
         }
 
-        RepositoryContext.CategoryRepository.UpdateCategory(category);
+        RepositoryContext.CategoryRepository.UpdateCategory(changed_category);
         this.BuildCategoryFilters();
         this.BuildCategoryNames();
-        var players = ServiceContext.PlayerCacheService.GetCategoryPlayers(category.Id);
-        foreach (var player in players)
+        var players = ServiceContext.PlayerCacheService.GetCategoryPlayers(changed_category.Id);
+        foreach (var affectedPlayer in players)
         {
-            ServiceContext.PlayerCacheService.PopulateDerivedFields(player);
+            ServiceContext.PlayerCacheService.PopulateDerivedFields(affectedPlayer);
         }
     }
 

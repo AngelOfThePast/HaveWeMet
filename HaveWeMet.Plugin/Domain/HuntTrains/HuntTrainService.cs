@@ -330,10 +330,10 @@ public class HuntTrainService
 
     private static void RunSave(Action save, bool wait_for_save)
     {
-        var task = Task.Run(() => SafeAction.Run(save, "Failed to save a hunt."));
+        var saveTask = Task.Run(() => SafeAction.Run(save, "Failed to save a hunt."));
         if (wait_for_save)
         {
-            task.Wait();
+            saveTask.Wait();
         }
     }
 

@@ -23,31 +23,31 @@ public static class UldIcon
 
     #region Methods
 
-    public static void Draw(uint icon_id, Vector2 min, float size)
+    public static void Draw(uint icon_id, Vector2 min, float icon_size)
     {
         if (Parts.TryGetValue(icon_id, out var part))
         {
-            DrawPart(part.TexturePath, part.U, part.V, part.Size, min, size);
+            DrawPart(part.TexturePath, part.U, part.V, part.Size, min, icon_size);
         }
     }
 
-    public static void DrawRegion(uint region_id, Vector2 min, float size)
+    public static void DrawRegion(uint region_id, Vector2 min, float icon_size)
     {
         if (RegionEmblems.Of(region_id) is { } emblem)
         {
-            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, size);
+            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, icon_size);
         }
     }
 
-    public static void DrawArea(uint territory_id, Vector2 min, float size)
+    public static void DrawArea(uint territory_id, Vector2 min, float icon_size)
     {
         if (RegionEmblems.OfArea(territory_id) is { } emblem)
         {
-            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, size);
+            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, icon_size);
         }
     }
 
-    private static void DrawPart(string texture_path, ushort u, ushort v, ushort part_size, Vector2 min, float size)
+    private static void DrawPart(string texture_path, ushort u, ushort v, ushort part_size, Vector2 min, float icon_size)
     {
         var texture = Plugin.TextureProvider.GetFromGame(texture_path).GetWrapOrEmpty();
         if (texture.Size.X <= 0 || texture.Size.Y <= 0)
@@ -57,7 +57,7 @@ public static class UldIcon
 
         var corner = new Vector2(u, v) * HighResolutionScale;
         var extent = new Vector2(part_size, part_size) * HighResolutionScale;
-        ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + new Vector2(size, size), corner / texture.Size, (corner + extent) / texture.Size);
+        ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + new Vector2(icon_size, icon_size), corner / texture.Size, (corner + extent) / texture.Size);
     }
 
     #endregion

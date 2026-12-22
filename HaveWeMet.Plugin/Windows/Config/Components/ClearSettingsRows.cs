@@ -18,11 +18,11 @@ internal class ClearSettingsRows
 
     #region Constructors
 
-    public ClearSettingsRows(string id)
+    public ClearSettingsRows(string control_id)
     {
-        this.DutyIconPicker = new($"##{id}_ClearedDutyIconPicker");
+        this.DutyIconPicker = new($"##{control_id}_ClearedDutyIconPicker");
         this.PlayerIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-                                           .Select(s => new TagIconPicker($"##{id}_ClearedPlayerIconPicker{s}"))
+                                           .Select(s => new TagIconPicker($"##{control_id}_ClearedPlayerIconPicker{s}"))
                                            .ToArray();
     }
 
@@ -89,7 +89,7 @@ internal class ClearSettingsRows
                 return;
             }
 
-            var chosenId = Sheets.FindClosestUiColor(chosen).Id;
+            var chosenId = Sheets.FindClosestTextColor(chosen).Id;
             target.Change(layer => set_field(layer, chosenId), save);
         });
     }

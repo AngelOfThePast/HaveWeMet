@@ -47,39 +47,39 @@ public static class HuntTrainLabel
     private static Tag MarkTagFor(HuntTrainMark mark)
     {
         var key = $"{mark.MarkId}_{mark.TerritoryId}";
-        if (MarkTags.TryGetValue(key, out var tag))
+        if (MarkTags.TryGetValue(key, out var markTag))
         {
-            return tag;
+            return markTag;
         }
 
-        tag = HuntTag(HuntMarks.Name(mark.MarkId), HuntDescriptions.Of(mark));
-        MarkTags[key] = tag;
-        return tag;
+        markTag = HuntTag(HuntMarks.Name(mark.MarkId), HuntDescriptions.Of(mark));
+        MarkTags[key] = markTag;
+        return markTag;
     }
 
     private static Tag TagFor(string? label)
     {
-        var name = string.IsNullOrEmpty(label) ? Name : label;
-        if (Tags.TryGetValue(name, out var tag))
+        var huntName = string.IsNullOrEmpty(label) ? Name : label;
+        if (Tags.TryGetValue(huntName, out var trainTag))
         {
-            return tag;
+            return trainTag;
         }
 
-        tag = HuntTag(name, HuntNames.IsTrain(name) ? TrainDescription : SRankDescription);
-        Tags[name] = tag;
-        return tag;
+        trainTag = HuntTag(huntName, HuntNames.IsTrain(huntName) ? TrainDescription : SRankDescription);
+        Tags[huntName] = trainTag;
+        return trainTag;
     }
 
-    private static Tag HuntTag(string name, string description)
+    private static Tag HuntTag(string hunt_name, string description)
     {
         return new()
         {
             Type = TagType.Marker,
-            Name = name,
+            Name = hunt_name,
             Description = description,
             IconType = TagIconType.Game,
             IconId = HuntIconId,
-            Color = Sheets.FindClosestUiColor(HuntColor).Id,
+            Color = Sheets.FindClosestTextColor(HuntColor).Id,
         };
     }
 

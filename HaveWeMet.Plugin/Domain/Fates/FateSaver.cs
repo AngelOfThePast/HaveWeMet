@@ -18,7 +18,7 @@ public static class FateSaver
     {
         lock (Lock)
         {
-            if (Sheets.Locations.TryGetValue(run.TerritoryId, out var location))
+            if (Sheets.TerritoryLookup.TryGetValue(run.TerritoryId, out var fateTerritory))
             {
                 var admitted = ServiceContext.ConfigService.GetConfig().FateEncounters;
                 var people = run.SeenPeople
@@ -28,8 +28,8 @@ public static class FateSaver
                 var farmId = RepositoryContext.FateRepository.FindFarm(run.YourContentId, run.Started - FarmBreakMilliseconds);
                 if (people.Count != 0 || run.IsBeaten || farmId != null)
                 {
-                    var alreadyInFarm = farmId is { } id ? RepositoryContext.FateRepository.GetPlayerIds(id) : [];
-                    var participants = people.Select(p => ToParticipant(p, run, location, alreadyInFarm))
+                    var alreadyInFarm = farmId is { } openFarmId ? RepositoryContext.FateRepository.GetPlayerIds(openFarmId) : [];
+                    var participants = people.Select(p => ToParticipant(p, run, fateTerritory, alreadyInFarm))
                                              .DistinctBy(p => p.PlayerId)
                                              .ToList();
                     var playerIds = participants.Select(p => p.PlayerId)
@@ -49,28 +49,28 @@ public static class FateSaver
         }
     }
 
-    private static FateParticipant ToParticipant(PlayerData seen, FateRun run, LocationData location, HashSet<int> already_in_farm)
+    private static FateParticipant ToParticipant(PlayerData seen, FateRun run, Territory fate_territory, HashSet<int> already_in_farm)
     {
         var known = ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld);
-        var player = known != null &&
-                     already_in_farm.Contains(known.Id) ? StillHere(known, location, run.LastInsideAt) : Meet(seen, run, location);
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
-        return new FateParticipant(player.Id, seen.ClassJob, seen.Level, run.WasInParty(seen.ContentId));
+        var fatePlayer = known != null &&
+                         already_in_farm.Contains(known.Id) ? StillHere(known, fate_territory, run.LastInsideAt) : Meet(seen, run, fate_territory);
+        ServiceContext.PlayerDataService.UpdatePlayer(fatePlayer);
+        return new FateParticipant(fatePlayer.Id, seen.ClassJob, seen.Level, run.WasInParty(seen.ContentId));
     }
 
-    private static Player StillHere(Player player, LocationData location, long seen_at)
+    private static Player StillHere(Player player, Territory fate_territory, long seen_at)
     {
         player.LastSeen = seen_at;
-        player.LastTerritoryType = location.TerritoryId;
+        player.LastTerritoryType = fate_territory.TerritoryId;
         return player;
     }
 
-    private static Player Meet(PlayerData seen, FateRun run, LocationData location)
+    private static Player Meet(PlayerData seen, FateRun run, Territory fate_territory)
     {
-        var player = OverworldEventPlayers.SeeOrCreate(seen, location, run.LastInsideAt);
-        EncounterTallyService.RecordFate(player, seen.ClassJob, run.LastInsideAt);
-        OverworldEventPlayers.AddToGroups(player, ServiceContext.ConfigService.GetConfig().FateDefaultGroupIds, GroupSource.FateDefault);
-        return player;
+        var metPlayer = OverworldEventPlayers.SeeOrCreate(seen, fate_territory, run.LastInsideAt);
+        EncounterTallyService.RecordFate(metPlayer, seen.ClassJob, run.LastInsideAt);
+        OverworldEventPlayers.AddToGroups(metPlayer, ServiceContext.ConfigService.GetConfig().FateDefaultGroupIds, GroupSource.FateDefault);
+        return metPlayer;
     }
 
     #endregion

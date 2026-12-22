@@ -12,14 +12,14 @@ public static unsafe class AddonValues
         var values = new List<AddonValue>(addon->AtkValuesCount);
         for (var index = 0; index < addon->AtkValuesCount; index++)
         {
-            var value = addon->AtkValues[index];
-            var number = value.Type switch
+            var atkValue = addon->AtkValues[index];
+            var valueNumber = atkValue.Type switch
             {
-                AtkValueType.UInt => value.UInt,
-                AtkValueType.Int => (uint)value.Int,
+                AtkValueType.UInt => atkValue.UInt,
+                AtkValueType.Int => (uint)atkValue.Int,
                 _ => 0u,
             };
-            values.Add(new AddonValue(value.GetValueAsString() ?? string.Empty, number));
+            values.Add(new AddonValue(atkValue.GetValueAsString() ?? string.Empty, valueNumber));
         }
 
         return values;

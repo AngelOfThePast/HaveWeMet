@@ -18,9 +18,9 @@ public static class LetterRange
         return first == last ? first : $"{first}-{last}";
     }
 
-    private static string FirstLetter(string name)
+    private static string FirstLetter(string player_name)
     {
-        return name.Length == 0 ? string.Empty : name[..1].ToUpperInvariant();
+        return player_name.Length == 0 ? string.Empty : player_name[..1].ToUpperInvariant();
     }
 
     #endregion

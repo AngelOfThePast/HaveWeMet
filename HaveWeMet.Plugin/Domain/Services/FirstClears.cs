@@ -43,22 +43,22 @@ public static class FirstClears
             return;
         }
 
-        var name = earner.Name.ExtractText();
+        var earnerName = earner.Name.ExtractText();
         var isFirstClear = Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(((uint)achievementId)) is { } achievement &&
                            (achievement.Type == DutyAchievementType ||
                             (achievement.Type == CountAchievementType &&
                              achievement.Data[0].RowId == FirstCount));
-        Plugin.PluginLog.Information($"[FirstClear] {name} earned achievement {achievementId} (first clear: {isFirstClear}).");
+        Plugin.PluginLog.Information($"[FirstClear] {earnerName} earned achievement {achievementId} (first clear: {isFirstClear}).");
         if (!isFirstClear ||
-            ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } encounter ||
-            encounter.IsPvpMatch())
+            ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } currentEncounter ||
+            currentEncounter.IsPvpMatch())
         {
             return;
         }
 
-        if (ServiceContext.PlayerDataService.GetPlayer(name, earner.HomeWorldId) is { } player)
+        if (ServiceContext.PlayerDataService.GetPlayer(earnerName, earner.HomeWorldId) is { } achiever)
         {
-            PlayerEncounterService.AddMarker(encounter.Id, player.Id, EncounterMarker.FirstTimeClear);
+            PlayerEncounterService.AddMarker(currentEncounter.Id, achiever.Id, EncounterMarker.FirstTimeClear);
         }
     }
 

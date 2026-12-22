@@ -8,17 +8,17 @@ public static class MarkRuleMatcher
 {
     #region Methods
 
-    public static PlayerMark[] MarksHere(Player player)
+    public static PlayerMark[] MarksHere(Player marked_player)
     {
-        return MarksIn(CurrentPlace(), player);
+        return MarksIn(CurrentPlace(), marked_player);
     }
 
-    public static PlayerMark[] MarksAnywhere(Player player)
+    public static PlayerMark[] MarksAnywhere(Player marked_player)
     {
-        return MarksIn(MarkPlaces.All, player);
+        return MarksIn(MarkPlaces.All, marked_player);
     }
 
-    private static PlayerMark[] MarksIn(MarkPlaces place, Player player)
+    private static PlayerMark[] MarksIn(MarkPlaces place, Player marked_player)
     {
         var marks = new PlayerMark[MarkRule.SlotCount];
         var rules = ServiceContext.ConfigService.GetConfig().MarkRules.ToList();
@@ -27,7 +27,7 @@ public static class MarkRuleMatcher
             return marks;
         }
 
-        var counts = new DutyCounts(player.Id);
+        var counts = new DutyCounts(marked_player.Id);
         foreach (var rule in rules.Where(r => (r.ShownIn & place) != MarkPlaces.None))
         {
             if (!Matches(rule, counts))
@@ -51,18 +51,18 @@ public static class MarkRuleMatcher
 
     private static MarkPlaces CurrentPlace()
     {
-        var location = Plugin.PlayerLocationManager.GetCurrentLocation();
-        if (location == null)
+        var currentTerritory = Plugin.PlayerLocationManager.GetCurrentLocation();
+        if (currentTerritory == null)
         {
             return MarkPlaces.None;
         }
 
-        if (DutyCategories.IsFieldOpVisit(location.TerritoryId))
+        if (DutyCategories.IsFieldOpVisit(currentTerritory.TerritoryId))
         {
             return MarkPlaces.FieldOps;
         }
 
-        switch (location.LocationType)
+        switch (currentTerritory.LocationType)
         {
             case LocationType.Overworld:
             {

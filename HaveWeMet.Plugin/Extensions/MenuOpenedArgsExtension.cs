@@ -2,23 +2,14 @@
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Provides extension methods for <see cref="IMenuOpenedArgs"/>.
-/// </summary>
 public static class MenuOpenedArgsExtensions
 {
     #region Methods
 
-    /// <summary>
-    /// Determines whether the context menu is a valid player menu.
-    /// </summary>
-    /// <param name="menuOpenedArgs">The menu opened arguments.</param>
-    /// <param name="includeSelf">if set to <see langword="true" />, include the local player in the check.</param>
-    /// <returns><see langword="true" /> if the context menu is a valid player menu; otherwise, <see langword="false" />.</returns>
     public static bool IsValidPlayerMenu(this IMenuOpenedArgs menu_opened_args, bool include_self = false)
     {
         if (!Plugin.PluginInterface.UiBuilder.ShouldModifyUi ||
-            menu_opened_args.Target is not MenuTargetDefault menuTargetDefault)
+            menu_opened_args.Target is not MenuTargetDefault clickedTarget)
         {
             return false;
         }
@@ -39,13 +30,13 @@ public static class MenuOpenedArgsExtensions
             case "CrossWorldLinkshell":
             case "ContentMemberList":
             case "BeginnerChatList":
-                if (menuTargetDefault.TargetName != string.Empty && Sheets.IsValidWorld(menuTargetDefault.TargetHomeWorld.RowId))
+                if (clickedTarget.TargetName != string.Empty && Sheets.IsValidWorld(clickedTarget.TargetHomeWorld.RowId))
                 {
                     if (!include_self && Plugin.PlayerState.IsLoaded)
                     {
-                        var name = Plugin.PlayerState.CharacterName;
+                        var yourName = Plugin.PlayerState.CharacterName;
                         var worldId = Plugin.PlayerState.HomeWorld.RowId;
-                        if (menuTargetDefault.TargetName == name && menuTargetDefault.TargetHomeWorld.RowId == worldId)
+                        if (clickedTarget.TargetName == yourName && clickedTarget.TargetHomeWorld.RowId == worldId)
                         {
                             Plugin.PluginLog.Verbose("ContextMenu: Self context menu.");
                             return false;

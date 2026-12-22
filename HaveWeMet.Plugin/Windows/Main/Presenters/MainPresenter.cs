@@ -294,11 +294,11 @@ public class MainPresenter : IMainPresenter
         }
     }
 
-    public void OpenPlayerInList(Player player, PlayerListFilter list_filter)
+    public void OpenPlayerInList(Player player_to_open, PlayerListFilter list_filter)
     {
-        this.SelectPlayer(player);
+        this.SelectPlayer(player_to_open);
         this.ShowPlayerListFilter(list_filter);
-        this.ScrollTargetPlayerId = player.Id;
+        this.ScrollTargetPlayerId = player_to_open.Id;
         this.ShowPanel(PanelType.Player);
     }
 
@@ -315,15 +315,15 @@ public class MainPresenter : IMainPresenter
         return index >= 0 ? index : null;
     }
 
-    public void OpenPlayer(Player player)
+    public void OpenPlayer(Player player_to_open)
     {
-        this.SelectPlayer(player);
+        this.SelectPlayer(player_to_open);
         this.ShowPanel(PanelType.Player);
     }
 
-    public void OpenPlayerFromEncounter(Player player)
+    public void OpenPlayerFromEncounter(Player player_to_open)
     {
-        this.OpenPlayer(player);
+        this.OpenPlayer(player_to_open);
         this.IsPlayerFromEncounter = true;
     }
 
@@ -472,14 +472,7 @@ public class MainPresenter : IMainPresenter
         this.CurrentPanelView().ShowPanel(panel_type);
     }
 
-    /// <summary>
-    /// Clears the cache and triggers a rebuild.
-    /// </summary>
-    /// <remarks>
-    /// Only allowed once every 1 second.
-    /// If the cooldown is active, any new clear request will be
-    /// pushed into a delayed pool which gets processed after 1 second
-    /// </remarks>
+    // Runs at most once a second: a call before then waits its turn.
     public void ClearCache()
     {
         if (Environment.TickCount64 < this.LastCacheClear)
@@ -508,13 +501,13 @@ public class MainPresenter : IMainPresenter
             return;
         }
 
-        if (this.CurrentOpenItem() is not { } item)
+        if (this.CurrentOpenItem() is not { } currentItem)
         {
             this.OpenItems.Remove(this.Config.MainListMode);
         }
-        else if (BelongsTo(item, this.Config.MainListMode))
+        else if (BelongsTo(currentItem, this.Config.MainListMode))
         {
-            this.OpenItems[this.Config.MainListMode] = item;
+            this.OpenItems[this.Config.MainListMode] = currentItem;
         }
     }
 
@@ -552,34 +545,34 @@ public class MainPresenter : IMainPresenter
 
     public void RestoreOpenItem(MainListMode mode)
     {
-        if (!this.OpenItems.TryGetValue(mode, out var item) || !BelongsTo(item, mode))
+        if (!this.OpenItems.TryGetValue(mode, out var rememberedItem) || !BelongsTo(rememberedItem, mode))
         {
             this.HidePanel();
             return;
         }
 
-        if (item.SessionStarted != 0)
+        if (rememberedItem.SessionStarted != 0)
         {
-            this.OpenSession(item.SessionStarted);
+            this.OpenSession(rememberedItem.SessionStarted);
         }
-        else if (item.Event is { } encounterEvent &&
+        else if (rememberedItem.Event is { } encounterEvent &&
                  PlayerEncounterService.GetEncounter(encounterEvent.EncounterId) != null)
         {
             this.OpenEvent(encounterEvent);
         }
-        else if (item.IsFarm &&
-                 FarmParties.Find(item.EncounterId) is { } farm)
+        else if (rememberedItem.IsFarm &&
+                 FarmParties.Find(rememberedItem.EncounterId) is { } farm)
         {
             this.OpenFarm(farm);
         }
-        else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
+        else if (rememberedItem.EncounterId != 0 && PlayerEncounterService.GetEncounter(rememberedItem.EncounterId) != null)
         {
-            this.OpenEncounter(item.EncounterId);
+            this.OpenEncounter(rememberedItem.EncounterId);
         }
-        else if (item.PlayerId != 0 &&
-                 ServiceContext.PlayerCacheService.GetPlayer(item.PlayerId) is { } player)
+        else if (rememberedItem.PlayerId != 0 &&
+                 ServiceContext.PlayerCacheService.GetPlayer(rememberedItem.PlayerId) is { } playerToOpen)
         {
-            this.OpenPlayer(player);
+            this.OpenPlayer(playerToOpen);
         }
         else
         {
@@ -587,7 +580,7 @@ public class MainPresenter : IMainPresenter
             return;
         }
 
-        item.Tabs.Select(item.TabIndex);
+        rememberedItem.Tabs.Select(rememberedItem.TabIndex);
     }
 
     private void RememberPlayerList()
@@ -595,17 +588,17 @@ public class MainPresenter : IMainPresenter
         this.ListLeftByPlayer = new PlayerListState(this.Config.PlayerListFilter, this.Config.SearchInput);
     }
 
-    public void SelectPlayer(Player player)
+    public void SelectPlayer(Player selected_player)
     {
         this.IsPlayerStillLoading = true;
 
-        this.SetListMode(ListModeFor(player.IsYourCharacter));
+        this.SetListMode(ListModeFor(selected_player.IsYourCharacter));
         this.IsPlayerFromEncounter = false;
-        this.SelectedPlayerId = player.Id;
+        this.SelectedPlayerId = selected_player.Id;
         this.SelectedEncounterId = 0;
         this.PlayerComponent.ShowFirstTab();
 
-        Task.Run(() => this.LoadPlayer(player));
+        Task.Run(() => this.LoadPlayer(selected_player));
     }
 
     private static MainListMode ListModeForEncounter(int encounter_id)
@@ -686,21 +679,21 @@ public class MainPresenter : IMainPresenter
             return;
         }
 
-        var player = ServiceContext.PlayerDataService.GetPlayer(this.SelectedPlayer.Id);
-        if (player == null)
+        var reloadedPlayer = ServiceContext.PlayerDataService.GetPlayer(this.SelectedPlayer.Id);
+        if (reloadedPlayer == null)
         {
             return;
         }
 
-        this.LoadPlayer(player);
+        this.LoadPlayer(reloadedPlayer);
     }
 
     public void RefreshSelectedPlayer(int player_id)
     {
         if (this.SelectedPlayerId == player_id &&
-            ServiceContext.PlayerDataService.GetPlayer(player_id) is { } player)
+            ServiceContext.PlayerDataService.GetPlayer(player_id) is { } selectedPlayer)
         {
-            Task.Run(() => this.LoadPlayer(player));
+            Task.Run(() => this.LoadPlayer(selectedPlayer));
         }
     }
 
@@ -729,10 +722,10 @@ public class MainPresenter : IMainPresenter
         return this.Config.IsWindowCombined ? this.Combined : this.PlayerList;
     }
 
-    private void LoadPlayer(Player player)
+    private void LoadPlayer(Player player_to_load)
     {
-        var loadedPlayer = PlayerViewMapper.MapPlayer(player);
-        if (player.Id != this.SelectedPlayerId)
+        var loadedPlayer = PlayerViewMapper.MapPlayer(player_to_load);
+        if (player_to_load.Id != this.SelectedPlayerId)
         {
             return;
         }

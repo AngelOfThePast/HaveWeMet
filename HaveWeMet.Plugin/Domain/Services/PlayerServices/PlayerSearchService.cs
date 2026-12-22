@@ -60,20 +60,20 @@ public static class PlayerSearchService
 
     private static Func<Player, bool> CreateSingleFilter(string token, SearchType search_type)
     {
-        var (isNegated, key, value) = ParseSearchString(token);
+        var (isNegated, key, searchedValue) = ParseSearchString(token);
         if (Handlers.TryGetValue(key, out var h))
         {
             return player =>
             {
-                var result = value == "!" ? !h.hasValue(player) : h.match(player, value);
-                return isNegated ? !result : result;
+                var isMatch = searchedValue == "!" ? !h.hasValue(player) : h.match(player, searchedValue);
+                return isNegated ? !isMatch : isMatch;
             };
         }
 
         return player =>
         {
-            var result = Match(player.Name, value, search_type);
-            return isNegated ? !result : result;
+            var isMatch = Match(player.Name, searchedValue, search_type);
+            return isNegated ? !isMatch : isMatch;
         };
     }
 
@@ -88,15 +88,15 @@ public static class PlayerSearchService
         }
 
         var key = parts[0].ToLowerInvariant();
-        var value = parts[1];
-        var isValueNegated = value.StartsWith('!');
+        var searchedValue = parts[1];
+        var isValueNegated = searchedValue.StartsWith('!');
         if (isValueNegated)
         {
-            value = value[1..];
+            searchedValue = searchedValue[1..];
         }
 
         return (isGloballyNegated ||
-                isValueNegated, key, value);
+                isValueNegated, key, searchedValue);
     }
 
     private static bool MatchPrefix(string field, string pattern)

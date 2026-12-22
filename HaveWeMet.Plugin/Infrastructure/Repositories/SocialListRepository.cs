@@ -17,10 +17,10 @@ public class SocialListRepository : BaseRepository
 
     #region Methods
 
-    public SocialList? GetSocialList(int id)
+    public SocialList? GetSocialList(int social_list_id)
     {
         const string sql = "SELECT * FROM social_lists WHERE id = @id";
-        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { id });
+        var socialListDTO = this.Connection.QuerySingleOrDefault<SocialListDTO>(sql, new { id = social_list_id });
         return socialListDTO == null ? null : this.ToModel(socialListDTO);
     }
 
@@ -60,9 +60,9 @@ public class SocialListRepository : BaseRepository
         const string sql = @"
             INSERT INTO social_lists (content_id, list_type, data_center_id, list_number, page_count, add_players, sync_with_category, page_last_updated, created, updated)
             VALUES (@content_id, @list_type, @data_center_id, @list_number, @page_count, @add_players, @sync_with_category, @page_last_updated, @created, @updated) RETURNING id";
-        var id = this.Connection.ExecuteScalar<int>(sql, socialListDTO);
-        this.ReplaceDefaultCategoryIds(id, social_list.DefaultCategoryIds);
-        return id;
+        var newListId = this.Connection.ExecuteScalar<int>(sql, socialListDTO);
+        this.ReplaceDefaultCategoryIds(newListId, social_list.DefaultCategoryIds);
+        return newListId;
     }
 
     public void UpdateSocialList(SocialList social_list)
@@ -83,10 +83,10 @@ public class SocialListRepository : BaseRepository
         this.ReplaceDefaultCategoryIds(social_list.Id, social_list.DefaultCategoryIds);
     }
 
-    public void DeleteSocialList(int id)
+    public void DeleteSocialList(int social_list_id)
     {
-        this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @id", new { id });
-        this.Connection.Execute("DELETE FROM social_lists WHERE id = @id", new { id });
+        this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @id", new { id = social_list_id });
+        this.Connection.Execute("DELETE FROM social_lists WHERE id = @id", new { id = social_list_id });
     }
 
     public void RemoveDefaultCategory(int category_id)

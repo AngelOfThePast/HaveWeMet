@@ -39,13 +39,13 @@ public static class HuntTrainReader
         }
 
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
-        var location = Sheets.Locations.GetValueOrDefault(territoryId);
-        var isOverworld = location?.LocationType == LocationType.Overworld;
+        var currentTerritory = Sheets.TerritoryLookup.GetValueOrDefault(territoryId);
+        var isOverworld = currentTerritory?.LocationType == LocationType.Overworld;
         return new HuntFrame(
             territoryId,
             Plugin.PlayerState.CurrentWorld.RowId,
             isOverworld,
-            location?.LocationType.IsDuty() ?? false,
+            currentTerritory?.LocationType.IsDuty() ?? false,
             IsCity(territoryId),
             your_job_id,
             isOverworld ? ReadMarks() : [],

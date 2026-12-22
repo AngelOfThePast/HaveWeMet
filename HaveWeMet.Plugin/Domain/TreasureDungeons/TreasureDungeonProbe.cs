@@ -88,23 +88,23 @@ public static unsafe class TreasureDungeonProbe
         var yourPosition = you.Position;
         var isInDungeon = IsTreasureDungeon();
         var present = new HashSet<ulong>();
-        foreach (var item in Plugin.ObjectTable)
+        foreach (var nearbyObject in Plugin.ObjectTable)
         {
-            if (!IsWorthNoting(item, isInDungeon, yourPosition))
+            if (!IsWorthNoting(nearbyObject, isInDungeon, yourPosition))
             {
                 continue;
             }
 
-            present.Add(item.GameObjectId);
-            var gameObject = (GameObject*)item.Address;
-            var state = $"{item.ObjectKind} {item.BaseId} \"{item.Name}\", targetable {item.IsTargetable}, dead {item.IsDead}, event state {gameObject->EventState}, draws {gameObject->RenderFlags}";
-            if (SeenObjects.TryGetValue(item.GameObjectId, out var lastState) && lastState == state)
+            present.Add(nearbyObject.GameObjectId);
+            var gameObject = (GameObject*)nearbyObject.Address;
+            var state = $"{nearbyObject.ObjectKind} {nearbyObject.BaseId} \"{nearbyObject.Name}\", targetable {nearbyObject.IsTargetable}, dead {nearbyObject.IsDead}, event state {gameObject->EventState}, draws {gameObject->RenderFlags}";
+            if (SeenObjects.TryGetValue(nearbyObject.GameObjectId, out var lastState) && lastState == state)
             {
                 continue;
             }
 
-            SeenObjects[item.GameObjectId] = state;
-            Write($"    {(lastState == null ? "New" : "Changed")} {item.GameObjectId:X}: {state}, {Vector3.Distance(item.Position, yourPosition):F0}y at {item.Position.X:F1},{item.Position.Y:F1},{item.Position.Z:F1}");
+            SeenObjects[nearbyObject.GameObjectId] = state;
+            Write($"    {(lastState == null ? "New" : "Changed")} {nearbyObject.GameObjectId:X}: {state}, {Vector3.Distance(nearbyObject.Position, yourPosition):F0}y at {nearbyObject.Position.X:F1},{nearbyObject.Position.Y:F1},{nearbyObject.Position.Z:F1}");
         }
 
         foreach (var goneId in SeenObjects.Keys.Where(k => !present.Contains(k))
@@ -132,21 +132,21 @@ public static unsafe class TreasureDungeonProbe
         return $"director {director->InstanceContentType}, content {director->ContentDirector.Director.ContentId}, sequence {director->ContentDirector.Director.Sequence}";
     }
 
-    private static bool IsWorthNoting(IGameObject item, bool is_in_dungeon, Vector3 your_position)
+    private static bool IsWorthNoting(IGameObject nearby_object, bool is_in_dungeon, Vector3 your_position)
     {
-        if (item.ObjectKind == ObjectKind.Treasure)
+        if (nearby_object.ObjectKind == ObjectKind.Treasure)
         {
             return true;
         }
 
-        if (item.ObjectKind == ObjectKind.EventObj)
+        if (nearby_object.ObjectKind == ObjectKind.EventObj)
         {
             return is_in_dungeon ||
-                   Vector3.Distance(item.Position, your_position) < OverworldRange;
+                   Vector3.Distance(nearby_object.Position, your_position) < OverworldRange;
         }
 
         return is_in_dungeon &&
-               item.ObjectKind == ObjectKind.BattleNpc;
+               nearby_object.ObjectKind == ObjectKind.BattleNpc;
     }
 
     private static void OnLogMessage(ILogMessage message)
@@ -162,7 +162,7 @@ public static unsafe class TreasureDungeonProbe
         }
 
         var numbers = Enumerable.Range(0, message.ParameterCount)
-                                .Select(i => message.TryGetIntParameter(i, out var number) ? $"{i}={number}" : $"{i}=text");
+                                .Select(i => message.TryGetIntParameter(i, out var messageNumber) ? $"{i}={messageNumber}" : $"{i}=text");
         Write($"Message {message.LogMessageId} ({string.Join(", ", numbers)}): {message.FormatLogMessageForDebugging()}");
     }
 

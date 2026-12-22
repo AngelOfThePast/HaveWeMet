@@ -13,14 +13,14 @@ public static class Sheets
 {
     #region Fields
 
-    public static readonly ReadOnlyDictionary<uint, WorldData> Worlds;
-    public static readonly ReadOnlyDictionary<uint, DCData> DataCenters;
-    public static readonly ReadOnlyDictionary<uint, DCData> PhysicalDataCenters;
+    public static readonly ReadOnlyDictionary<uint, GameWorld> WorldLookup;
+    public static readonly ReadOnlyDictionary<uint, DataCenter> DataCenterLookup;
+    public static readonly ReadOnlyDictionary<uint, DataCenter> PhysicalDataCenterLookup;
     public const uint PhysicalDataCenterKeyBase = 1000;
-    public static readonly ReadOnlyDictionary<uint, RaceData> Races;
-    public static readonly ReadOnlyDictionary<uint, UiColorData> UiColor;
-    public static readonly ReadOnlyDictionary<uint, ClassJobData> ClassJobs;
-    public static readonly ReadOnlyDictionary<uint, LocationData> Locations;
+    public static readonly ReadOnlyDictionary<uint, CharacterRace> RaceLookup;
+    public static readonly ReadOnlyDictionary<uint, TextColor> TextColorLookup;
+    public static readonly ReadOnlyDictionary<uint, Job> JobLookup;
+    public static readonly ReadOnlyDictionary<uint, Territory> TerritoryLookup;
     public static readonly ExcelSheet<Race> RaceSheet;
     public static readonly ExcelSheet<Addon> AddonSheet;
     public static readonly ExcelSheet<Tribe> TribeSheet;
@@ -47,34 +47,24 @@ public static class Sheets
         WorldDcGroupTypeSheet = Plugin.DataManager.GetExcelSheet<WorldDCGroupType>();
         ContentFinderSheet = Plugin.DataManager.GetExcelSheet<ContentFinderCondition>();
 
-        Worlds = new(LoadWorlds());
-        DataCenters = new(LoadDataCenters());
-        PhysicalDataCenters = new(LoadPhysicalDataCenters());
-        Races = new(LoadRaces());
-        UiColor = new(LoadUiColors());
-        Locations = new(LoadLocations());
-        ClassJobs = new(LoadClassJobs());
+        WorldLookup = new(LoadWorlds());
+        DataCenterLookup = new(LoadDataCenters());
+        PhysicalDataCenterLookup = new(LoadPhysicalDataCenters());
+        RaceLookup = new(LoadRaces());
+        TextColorLookup = new(LoadTextColors());
+        TerritoryLookup = new(LoadTerritories());
+        JobLookup = new(LoadJobs());
     }
 
     #endregion
 
     #region Methods
 
-    /// <summary>
-    /// Validates if the world id is a valid world.
-    /// </summary>
-    /// <param name="worldId">world id.</param>
-    /// <returns>indicator whether world is valid.</returns>
     public static bool IsValidWorld(uint world_id)
     {
-        return Worlds.ContainsKey(world_id);
+        return WorldLookup.ContainsKey(world_id);
     }
 
-    /// <summary>
-    /// Get indicator whether world is a test data center.
-    /// </summary>
-    /// <param name="worldId">world id.</param>
-    /// <returns>indicator whether world is a test data center.</returns>
     public static bool IsTestDc(uint world_id)
     {
         var world = WorldSheet.GetRowOrDefault(world_id);
@@ -87,14 +77,9 @@ public static class Sheets
         return region == 7;
     }
 
-    /// <summary>
-    /// Gets the world id by name.
-    /// </summary>
-    /// <param name="worldName">world name.</param>
-    /// <returns>world id.</returns>
     public static uint GetWorldIdByName(string world_name)
     {
-        foreach (var world in Worlds)
+        foreach (var world in WorldLookup)
         {
             if (world.Value.Name.Equals(world_name, StringComparison.OrdinalIgnoreCase))
             {
@@ -105,32 +90,22 @@ public static class Sheets
         return 0;
     }
 
-    /// <summary>
-    /// Gets the data center name by world id.
-    /// </summary>
-    /// <param name="id">world id.</param>
-    /// <returns>data center name.</returns>
-    public static string GetDataCenterNameByWorldId(uint id)
+    public static string GetDataCenterNameByWorldId(uint world_id)
     {
-        if (Worlds.TryGetValue(id, out var world))
+        if (WorldLookup.TryGetValue(world_id, out var world))
         {
-            return DataCenters.TryGetValue(world.DataCenterId, out var dataCenter) ? dataCenter.Name : "Etheirys";
+            return DataCenterLookup.TryGetValue(world.DataCenterId, out var worldDataCenter) ? worldDataCenter.Name : "Etheirys";
         }
 
         return "Etheirys";
     }
 
-    /// <summary>
-    /// Gets the world name by id.
-    /// </summary>
-    /// <param name="id">world id.</param>
-    /// <returns>world name.</returns>
-    public static string GetWorldNameById(uint id)
+    public static string GetWorldNameById(uint world_id)
     {
-        return Worlds.TryGetValue(id, out var world) ? world.Name : "Etheirys";
+        return WorldLookup.TryGetValue(world_id, out var world) ? world.Name : "Etheirys";
     }
 
-    private static Dictionary<uint, WorldData> LoadWorlds()
+    private static Dictionary<uint, GameWorld> LoadWorlds()
     {
         var luminaWorlds = WorldSheet.Where(x => DataCenterOf(x) != null &&
                                                  (DataCenterOf(x)?.Region.RowId ?? 0) != 0 &&
@@ -146,7 +121,7 @@ public static class Sheets
 
         return luminaWorlds.ToDictionary(
             l => l.RowId,
-            l => new WorldData { Id = l.RowId, Name = Utils.Sanitize(l.Name), DataCenterId = DataCenterOf(l)?.RowId ?? 0 });
+            l => new GameWorld { Id = l.RowId, Name = Utils.Sanitize(l.Name), DataCenterId = DataCenterOf(l)?.RowId ?? 0 });
     }
 
     private static WorldDCGroupType? DataCenterOf(World world)
@@ -159,29 +134,18 @@ public static class Sheets
         return world.DataCenter.ValueNullable;
     }
 
-    /// <summary>
-    /// Checks if a character is a CJK character.
-    /// </summary>
-    /// <param name="c">The character to check.</param>
-    /// <returns>True if the character is a CJK character.</returns>
     private static bool IsCJKCharacter(char c)
     {
         return (c >= 0x4E00 &&
                 c <= 0x9FFF);
     }
 
-    /// <summary>
-    /// Finds the closest color from the UIColors to the input color by foreground.
-    /// </summary>
-    /// <param name="inputColor">The input color to find the closest match for.</param>
-    /// <param name="usedColorIds">Used colors to exclude.</param>
-    /// <returns>The closest matching color from the UIColor foregrounds.</returns>
-    public static UiColorData FindClosestUiColor(Vector4 input_color, HashSet<uint>? used_color_ids = null)
+    public static TextColor FindClosestTextColor(Vector4 input_color, HashSet<uint>? used_color_ids = null)
     {
-        UiColorData? closestColor = null;
+        TextColor? closestColor = null;
         var minDistance = float.MaxValue;
 
-        foreach (var colorPair in UiColor)
+        foreach (var colorPair in TextColorLookup)
         {
             if (used_color_ids != null && used_color_ids.Contains(colorPair.Key))
             {
@@ -197,31 +161,16 @@ public static class Sheets
             }
         }
 
-        return closestColor ?? UiColor.First()
-                                      .Value;
+        return closestColor ?? TextColorLookup.First()
+                                              .Value;
     }
 
-    /// <summary>
-    /// Gets the UI color as a vector4.
-    /// </summary>
-    /// <param name="colorId">color id.</param>
-    /// <returns>color as vector4.</returns>
     public static Vector4 GetUiColorAsVector4(uint color_id)
     {
-        var uiColor = UiColor.TryGetValue(color_id, out var color) ? color : new UiColorData();
+        var uiColor = TextColorLookup.TryGetValue(color_id, out var color) ? color : new TextColor();
         return Utils.UiColorToVector4(uiColor.Foreground);
     }
 
-    /// <summary>
-    /// Returns a Vector4 representing a legible font color that contrasts with the given background color.
-    /// </summary>
-    /// <param name="backgroundColor">
-    /// The background color as a Vector4 (in RGBA format) against which the font color needs to be legible.
-    /// </param>
-    /// <returns>
-    /// A Vector4 representing a legible font color (either black or white) that contrasts with the provided
-    /// background color.
-    /// </returns>
     public static Vector4 GetLegibleFontColor(Vector4 background_color)
     {
         var luminance = 0.299f * background_color.X + 0.587f * background_color.Y + 0.114f * background_color.Z;
@@ -234,15 +183,11 @@ public static class Sheets
         return new Vector4(1, 1, 1, 1);
     }
 
-    /// <summary>
-    /// Gets a random UI color.
-    /// </summary>
-    /// <returns>A ToadUIColor object representing a random UI color.</returns>
-    public static UiColorData GetRandomUiColor()
+    public static TextColor GetRandomTextColor()
     {
-        var randomIndex = new Random().Next(0, UiColor.Count);
-        var randomColorId = UiColor.Keys.ElementAt(randomIndex);
-        return UiColor[randomColorId];
+        var randomIndex = new Random().Next(0, TextColorLookup.Count);
+        var randomColorId = TextColorLookup.Keys.ElementAt(randomIndex);
+        return TextColorLookup[randomColorId];
     }
 
     public static uint GetPhysicalDataCenterKey(uint logical_data_center_id)
@@ -251,7 +196,7 @@ public static class Sheets
         return region == 0 ? 0 : PhysicalDataCenterKeyBase + region;
     }
 
-    private static Dictionary<uint, DCData> LoadPhysicalDataCenters()
+    private static Dictionary<uint, DataCenter> LoadPhysicalDataCenters()
     {
         var logicalDataCenters = WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
                                                                   d.Region.RowId != 0 &&
@@ -259,7 +204,7 @@ public static class Sheets
         return logicalDataCenters.GroupBy(d => d.Region.RowId)
                                  .ToDictionary(
             g => PhysicalDataCenterKeyBase + g.Key,
-            g => new DCData
+            g => new DataCenter
             {
                 Id = PhysicalDataCenterKeyBase + g.Key,
                 Name = string.Join(", ", g.Select(d => Utils.Sanitize(d.Name))
@@ -267,7 +212,7 @@ public static class Sheets
             });
     }
 
-    private static Dictionary<uint, DCData> LoadDataCenters()
+    private static Dictionary<uint, DataCenter> LoadDataCenters()
     {
         var luminaDataCenters = WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
                                                                  d.Region.RowId != 0 &&
@@ -275,14 +220,14 @@ public static class Sheets
 
         return luminaDataCenters.ToDictionary(
             l => l.RowId,
-            l => new DCData() { Id = l.RowId, Name = Utils.Sanitize(l.Name) });
+            l => new DataCenter() { Id = l.RowId, Name = Utils.Sanitize(l.Name) });
     }
 
-    private static Dictionary<uint, ClassJobData> LoadClassJobs()
+    private static Dictionary<uint, Job> LoadJobs()
     {
         return ClassJobSheet.ToDictionary(
             l => l.RowId,
-            l => new ClassJobData
+            l => new Job
             {
                 Id = l.RowId,
                 Name = Utils.Sanitize(l.Name),
@@ -290,11 +235,11 @@ public static class Sheets
             });
     }
 
-    private static Dictionary<uint, RaceData> LoadRaces()
+    private static Dictionary<uint, CharacterRace> LoadRaces()
     {
         return RaceSheet.ToDictionary(
             l => l.RowId,
-            l => new RaceData
+            l => new CharacterRace
             {
                 Id = l.RowId,
                 MasculineName = Utils.Sanitize(l.Masculine),
@@ -302,11 +247,11 @@ public static class Sheets
             });
     }
 
-    private static Dictionary<uint, TribeData> LoadTribes()
+    private static Dictionary<uint, CharacterTribe> LoadTribes()
     {
         return TribeSheet.ToDictionary(
             l => l.RowId,
-            l => new TribeData
+            l => new CharacterTribe
             {
                 Id = l.RowId,
                 MasculineName = Utils.Sanitize(l.Masculine),
@@ -314,35 +259,35 @@ public static class Sheets
             });
     }
 
-    private static Dictionary<uint, UiColorData> LoadUiColors()
+    private static Dictionary<uint, TextColor> LoadTextColors()
     {
         return UiColorSheet.ToDictionary(
             u => u.RowId,
-            u => new UiColorData { Id = u.RowId, Foreground = u.Dark, Glow = u.Light });
+            u => new TextColor { Id = u.RowId, Foreground = u.Dark, Glow = u.Light });
     }
 
-    private static Dictionary<uint, LocationData> LoadLocations()
+    private static Dictionary<uint, Territory> LoadTerritories()
     {
         return TerritoryTypeSheet.ToDictionary(
             t => t.RowId,
             t =>
             {
-                var location = new LocationData { TerritoryId = t.RowId };
-                location.TerritoryName = TerritoryTypeSheet.GetRowOrDefault(location.TerritoryId)?.PlaceName.Value.Name.ExtractText() ?? string.Empty;
-                var cfcFound = ContentFinderSheet.TryGetFirst(c => c.TerritoryType.RowId == location.TerritoryId, out var cfc);
+                var loadedTerritory = new Territory { TerritoryId = t.RowId };
+                loadedTerritory.TerritoryName = TerritoryTypeSheet.GetRowOrDefault(loadedTerritory.TerritoryId)?.PlaceName.Value.Name.ExtractText() ?? string.Empty;
+                var cfcFound = ContentFinderSheet.TryGetFirst(c => c.TerritoryType.RowId == loadedTerritory.TerritoryId, out var cfc);
                 if (cfcFound && cfc.RowId != 0)
                 {
-                    location.ContentId = cfc.RowId;
-                    location.ContentName = Plugin.PluginInterface.Sanitizer.Sanitize(cfc.Name.ExtractText());
-                    location.LocationType = cfc.HighEndDuty ? LocationType.HighEndContent : LocationType.Content;
+                    loadedTerritory.ContentId = cfc.RowId;
+                    loadedTerritory.ContentName = Plugin.PluginInterface.Sanitizer.Sanitize(cfc.Name.ExtractText());
+                    loadedTerritory.LocationType = cfc.HighEndDuty ? LocationType.HighEndContent : LocationType.Content;
                 }
                 else
                 {
-                    location.LocationType = LocationType.Overworld;
+                    loadedTerritory.LocationType = LocationType.Overworld;
                 }
 
-                location.TerritoryName = Plugin.PluginInterface.Sanitizer.Sanitize(location.TerritoryName);
-                return location;
+                loadedTerritory.TerritoryName = Plugin.PluginInterface.Sanitizer.Sanitize(loadedTerritory.TerritoryName);
+                return loadedTerritory;
             });
     }
 

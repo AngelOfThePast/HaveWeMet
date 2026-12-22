@@ -60,22 +60,22 @@ public static class PullTracker
     {
         if (PullStartedAt == 0 ||
             LastInCombatAt <= PullStartedAt ||
-            ServiceContext.EncounterService.CurrentEncounter is not { } encounter)
+            ServiceContext.EncounterService.CurrentEncounter is not { } currentEncounter)
         {
             Forget();
             return;
         }
 
-        var pull = new LongestPull((encounter.Wipes ?? 0) + 1, LastInCombatAt - PullStartedAt, BossNameId, cleared ? 0 : BossHpTenths);
+        var pull = new LongestPull((currentEncounter.Wipes ?? 0) + 1, LastInCombatAt - PullStartedAt, BossNameId, cleared ? 0 : BossHpTenths);
         Plugin.PluginLog.Information($"[Pulls] Pull {pull.Number} {(cleared ? "cleared" : "wiped")} after {TimeSpan.FromMilliseconds(pull.Milliseconds):m\\:ss} on boss {pull.BossNameId} at {pull.HpTenths / 10f:0.0}%.");
-        RepositoryContext.EncounterRepository.KeepLongestPull(encounter.Id, pull);
+        RepositoryContext.EncounterRepository.KeepLongestPull(currentEncounter.Id, pull);
         Forget();
     }
 
     private static bool IsHighEndDuty()
     {
-        return Sheets.Locations.TryGetValue((uint)Plugin.ClientStateHandler.TerritoryType, out var location) &&
-               location.LocationType == LocationType.HighEndContent;
+        return Sheets.TerritoryLookup.TryGetValue((uint)Plugin.ClientStateHandler.TerritoryType, out var currentTerritory) &&
+               currentTerritory.LocationType == LocationType.HighEndContent;
     }
 
     private static void Forget()

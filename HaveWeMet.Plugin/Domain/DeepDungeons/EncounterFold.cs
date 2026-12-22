@@ -32,9 +32,9 @@ public static class EncounterFold
 
             players.SetMarkers(keep.Id, keep.MarkerIds.Union(moving.MarkerIds));
             players.MergeInto(moving.Id, keep.Id);
-            if (ServiceContext.PlayerCacheService.GetPlayer(moving.PlayerId) is { SeenCount: > 0 } player)
+            if (ServiceContext.PlayerCacheService.GetPlayer(moving.PlayerId) is { SeenCount: > 0 } movedPlayer)
             {
-                player.SeenCount -= 1;
+                movedPlayer.SeenCount -= 1;
             }
 
             replacedIds[moving.Id] = keep.Id;

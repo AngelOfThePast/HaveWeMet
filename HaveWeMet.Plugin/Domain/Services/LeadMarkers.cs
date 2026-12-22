@@ -54,8 +54,8 @@ public static class LeadMarkers
     private static bool IsRaid(uint territory_id, DutyCategory category)
     {
         return category is DutyCategory.FieldOperationRaid or DutyCategory.NormalRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid or DutyCategory.UltimateRaid ||
-               (Sheets.Locations.TryGetValue(territory_id, out var location) &&
-                location.LocationType == LocationType.HighEndContent);
+               (Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
+                foundTerritory.LocationType == LocationType.HighEndContent);
     }
 
     #endregion

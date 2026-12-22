@@ -6,20 +6,11 @@ using Dalamud.Plugin.Services;
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Dalamud IChatGui extensions.
-/// </summary>
 public static class ChatGuiExtensions
 {
     #region Methods
 
-    /// <summary>
-    /// Print message with plugin name to the configured chat channel
-    /// (defaults to <see cref="XivChatType.Notice"/>).
-    /// </summary>
-    /// <param name="value">chat gui service.</param>
-    /// <param name="payloads">list of payloads.</param>
-    public static void PluginPrintNotice(this IChatGui value, IEnumerable<Payload> payloads)
+    public static void PluginPrintNotice(this IChatGui chat_gui, IEnumerable<Payload> payloads)
     {
         var builder = new SeStringBuilder();
         builder.AddUiForeground(548);
@@ -27,7 +18,7 @@ public static class ChatGuiExtensions
         builder.Append(payloads);
         builder.AddUiForegroundOff();
 
-        value.Print(new XivChatEntry
+        chat_gui.Print(new XivChatEntry
         {
             Message = builder.BuiltString,
             Type = XivChatType.Notice,

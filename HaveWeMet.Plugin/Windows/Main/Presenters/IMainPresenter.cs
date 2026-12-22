@@ -20,16 +20,16 @@ public interface IMainPresenter
 
     void HidePanel();
 
-    void SelectPlayer(Player player);
+    void SelectPlayer(Player selected_player);
     int SelectedEncounterId { get; }
 
     int SelectedEventId { get; }
-    void OpenPlayer(Player player);
-    void OpenPlayerInList(Player player, PlayerListFilter list_filter);
+    void OpenPlayer(Player player_to_open);
+    void OpenPlayerInList(Player player_to_open, PlayerListFilter list_filter);
     int? ConsumeScrollTargetIndex();
     void ShowListingPlayers();
     void RestoreListFilter();
-    void OpenPlayerFromEncounter(Player player);
+    void OpenPlayerFromEncounter(Player player_to_open);
     void OpenEncounter(int encounter_id);
     void OpenFarm(FarmParty farm);
     void OpenFarmFromPlayer(FarmParty farm);

@@ -128,75 +128,75 @@ public class EncounterListComponent : ViewComponent
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private static EncounterListItem? ToItem(EncounterListRow row)
+    private static EncounterListItem? ToItem(EncounterListRow saved_encounter)
     {
-        var territoryId = (uint)row.territory_type_id;
-        if (row.hunt_train != 0)
+        var territoryId = (uint)saved_encounter.territory_type_id;
+        if (saved_encounter.hunt_train != 0)
         {
             return new(
-            row.id,
-            row.created,
+            saved_encounter.id,
+            saved_encounter.created,
             territoryId,
             DutyCategory.HuntTrain,
-            row.hunt_label ?? HuntTrainLabel.Name,
+            saved_encounter.hunt_label ?? HuntTrainLabel.Name,
             LocationType.Overworld,
             false,
-            row.has_players != 0,
-            row.id.ToString(CultureInfo.InvariantCulture),
+            saved_encounter.has_players != 0,
+            saved_encounter.id.ToString(CultureInfo.InvariantCulture),
             IsHuntTrain: true);
         }
 
-        if (row.fate_farm != 0)
+        if (saved_encounter.fate_farm != 0)
         {
             return new(
-            row.id,
-            row.created,
+            saved_encounter.id,
+            saved_encounter.created,
             territoryId,
             DutyCategory.Fate,
             FateLabel.AllName,
             LocationType.Overworld,
             false,
-            row.has_players != 0,
-            row.id.ToString(CultureInfo.InvariantCulture),
+            saved_encounter.has_players != 0,
+            saved_encounter.id.ToString(CultureInfo.InvariantCulture),
             IsFateFarm: true);
         }
 
-        if (row.interaction != 0)
+        if (saved_encounter.interaction != 0)
         {
             return null;
         }
 
-        if (row.zone_visit != 0)
+        if (saved_encounter.zone_visit != 0)
         {
             return new(
-            row.id,
-            row.created,
+            saved_encounter.id,
+            saved_encounter.created,
             territoryId,
             DutyCategory.ZoneVisit,
-            ZoneVisitNames.Name(territoryId, row.ward),
+            ZoneVisitNames.Name(territoryId, saved_encounter.ward),
             LocationType.Overworld,
             false,
-            row.has_players != 0,
-            row.id.ToString(CultureInfo.InvariantCulture));
+            saved_encounter.has_players != 0,
+            saved_encounter.id.ToString(CultureInfo.InvariantCulture));
         }
 
-        if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
+        if (!Sheets.TerritoryLookup.TryGetValue(territoryId, out var encounterTerritory) || !encounterTerritory.LocationType.IsDuty())
         {
             return null;
         }
 
-        var dutyName = DeepDungeonSets.RunName(territoryId) ?? location.GetName();
+        var dutyName = DeepDungeonSets.RunName(territoryId) ?? encounterTerritory.GetName();
         return new EncounterListItem(
-            row.id,
-            row.created,
+            saved_encounter.id,
+            saved_encounter.created,
             territoryId,
             DutyCategories.Of(territoryId),
             string.IsNullOrEmpty(dutyName) ? Language.Unknown : dutyName,
-            location.LocationType,
-            row.cleared != 0,
-            row.has_players != 0,
-            row.id.ToString(CultureInfo.InvariantCulture),
-            IsRanked: row.ranked != 0);
+            encounterTerritory.LocationType,
+            saved_encounter.cleared != 0,
+            saved_encounter.has_players != 0,
+            saved_encounter.id.ToString(CultureInfo.InvariantCulture),
+            IsRanked: saved_encounter.ranked != 0);
     }
 
     private static List<EncounterListItem> WithEvents(List<EncounterListItem> items)
@@ -242,7 +242,7 @@ public class EncounterListComponent : ViewComponent
         return run with
         {
             Created = floor_set.Started,
-            DutyName = Sheets.Locations.TryGetValue(floor_set.GameId, out var location) ? location.GetName() : FieldOpEvents.Name(floor_set),
+            DutyName = Sheets.TerritoryLookup.TryGetValue(floor_set.GameId, out var floorSetTerritory) ? floorSetTerritory.GetName() : FieldOpEvents.Name(floor_set),
             IsCleared = floor_set.Cleared &&
                         DeepDungeonSets.IsFinalSet(floor_set.GameId),
             RowKey = $"{run.Id}_{floor_set.Id}",
@@ -550,10 +550,10 @@ public class EncounterListComponent : ViewComponent
           !this.IsRaidOpen;
     }
 
-    private void ToggleOpen(EncounterListItem item)
+    private void ToggleOpen(EncounterListItem clicked_item)
     {
-        var isOpen = this.IsSelected(item) &&
-                     (item.Farm == null ||
+        var isOpen = this.IsSelected(clicked_item) &&
+                     (clicked_item.Farm == null ||
                       this.Presenter.IsFarmOpen);
         if (isOpen && this.Config.PanelType == PanelType.Encounter)
         {
@@ -561,22 +561,22 @@ public class EncounterListComponent : ViewComponent
             return;
         }
 
-        this.Open(item);
+        this.Open(clicked_item);
     }
 
-    private void Open(EncounterListItem item)
+    private void Open(EncounterListItem item_to_open)
     {
-        if (item.IsRaid)
+        if (item_to_open.IsRaid)
         {
-            this.Presenter.OpenEvent(item.Event!);
+            this.Presenter.OpenEvent(item_to_open.Event!);
         }
-        else if (item.Farm is { } farm)
+        else if (item_to_open.Farm is { } farm)
         {
             this.Presenter.OpenFarm(farm);
         }
         else
         {
-            this.Presenter.OpenEncounter(item.Id);
+            this.Presenter.OpenEncounter(item_to_open.Id);
         }
     }
 
@@ -585,9 +585,9 @@ public class EncounterListComponent : ViewComponent
         return $"###EncounterListMenu_{item.RowKey}";
     }
 
-    private void DrawItemMenu(EncounterListItem item)
+    private void DrawItemMenu(EncounterListItem clicked_item)
     {
-        using var popup = GlassMenu.Begin(MenuId(item));
+        using var popup = GlassMenu.Begin(MenuId(clicked_item));
         if (!popup.Success)
         {
             return;
@@ -595,40 +595,40 @@ public class EncounterListComponent : ViewComponent
 
         if (GlassMenu.Item(OpenEncounterLabel, FontAwesomeIcon.FolderOpen))
         {
-            this.Open(item);
+            this.Open(clicked_item);
         }
 
-        if (item.Farm != null)
+        if (clicked_item.Farm != null)
         {
             return;
         }
 
-        var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
+        var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == clicked_item.Id;
         using var disabled = ImRaii.Disabled(isInProgress);
-        if (!item.IsFloorSet && ShowsClears(item))
+        if (!clicked_item.IsFloorSet && ShowsClears(clicked_item))
         {
-            var label = item.IsCleared ? Language.MarkAsNotCleared : Language.MarkAsCleared;
-            if (GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check) &&
-                SetCleared(item, !item.IsCleared))
+            var label = clicked_item.IsCleared ? Language.MarkAsNotCleared : Language.MarkAsCleared;
+            if (GlassMenu.Item(label, clicked_item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check) &&
+                SetCleared(clicked_item, !clicked_item.IsCleared))
             {
                 this.Invalidate();
-                if (this.IsSelected(item))
+                if (this.IsSelected(clicked_item))
                 {
-                    this.Open(item);
+                    this.Open(clicked_item);
                 }
             }
         }
 
-        if (item.IsFloorSet)
+        if (clicked_item.IsFloorSet)
         {
             if (GlassMenu.Item(Language.DeleteFloorSet, FontAwesomeIcon.Trash))
             {
-                this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => this.DeleteFloorSet(item));
+                this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(clicked_item.Id)), () => this.DeleteFloorSet(clicked_item));
             }
         }
-        else if (!item.IsRaid && GlassMenu.Item(Language.DeleteEncounter, FontAwesomeIcon.Trash))
+        else if (!clicked_item.IsRaid && GlassMenu.Item(Language.DeleteEncounter, FontAwesomeIcon.Trash))
         {
-            this.DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => this.DeleteEncounter(item), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+            this.DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => this.DeleteEncounter(clicked_item), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
         }
     }
 
@@ -644,25 +644,25 @@ public class EncounterListComponent : ViewComponent
                item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
     }
 
-    private static bool SetCleared(EncounterListItem item, bool cleared)
+    private static bool SetCleared(EncounterListItem changed_item, bool cleared)
     {
-        if (!item.IsRaid)
+        if (!changed_item.IsRaid)
         {
-            return PlayerEncounterService.SetEncounterCleared(item.Id, cleared);
+            return PlayerEncounterService.SetEncounterCleared(changed_item.Id, cleared);
         }
 
-        FieldOpEvents.SetCleared(item.Event!.Id, cleared);
+        FieldOpEvents.SetCleared(changed_item.Event!.Id, cleared);
         return true;
     }
 
-    private void DeleteFloorSet(EncounterListItem item)
+    private void DeleteFloorSet(EncounterListItem item_to_delete)
     {
-        var runRemains = DeepDungeonRun.DeleteFloorSet(item.Id, item.Event!.Id);
-        if (this.Presenter.SelectedEncounterId == item.Id)
+        var runRemains = DeepDungeonRun.DeleteFloorSet(item_to_delete.Id, item_to_delete.Event!.Id);
+        if (this.Presenter.SelectedEncounterId == item_to_delete.Id)
         {
             if (runRemains)
             {
-                this.Presenter.OpenEncounter(item.Id);
+                this.Presenter.OpenEncounter(item_to_delete.Id);
             }
             else
             {
@@ -673,14 +673,14 @@ public class EncounterListComponent : ViewComponent
         this.Invalidate();
     }
 
-    private void DeleteEncounter(EncounterListItem item)
+    private void DeleteEncounter(EncounterListItem item_to_delete)
     {
-        if (!PlayerEncounterService.DeleteEncounterForEveryone(item.Id))
+        if (!PlayerEncounterService.DeleteEncounterForEveryone(item_to_delete.Id))
         {
             return;
         }
 
-        if (this.Presenter.SelectedEncounterId == item.Id)
+        if (this.Presenter.SelectedEncounterId == item_to_delete.Id)
         {
             this.Presenter.HidePanel();
         }

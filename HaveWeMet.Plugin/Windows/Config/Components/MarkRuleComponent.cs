@@ -122,7 +122,7 @@ public class MarkRuleComponent : ConfigViewComponent
         Gw.BeginCard(0f, null);
         for (var index = 0; index < rules.Count; index++)
         {
-            using var id = ImRaii.PushId(index);
+            using var idScope = ImRaii.PushId(index);
             if (index > 0)
             {
                 DrawDivider();
@@ -247,12 +247,12 @@ public class MarkRuleComponent : ConfigViewComponent
 
     private bool DrawNameField(MarkRule rule)
     {
-        using var id = ImRaii.PushId("Name");
-        var name = rule.Name;
+        using var idScope = ImRaii.PushId("Name");
+        var typedName = rule.Name;
         ImGui.SetNextItemWidth(NameWidth * ImGuiHelpers.GlobalScale);
-        if (GlassControls.TextField(ref name, NamePlaceholder, MaxNameLength))
+        if (GlassControls.TextField(ref typedName, NamePlaceholder, MaxNameLength))
         {
-            rule.Name = name;
+            rule.Name = typedName;
             this.Save();
         }
 
@@ -266,17 +266,17 @@ public class MarkRuleComponent : ConfigViewComponent
     private static void DrawDivider()
     {
         var start = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
-        ImGui.GetWindowDrawList().AddLine(start, start + new Vector2(width, 0f), ImGui.GetColorU32(ImGuiCol.Separator), ImGuiHelpers.GlobalScale);
-        ImGui.Dummy(new Vector2(width, ImGuiHelpers.GlobalScale));
+        var dividerWidth = ImGui.GetContentRegionAvail().X;
+        ImGui.GetWindowDrawList().AddLine(start, start + new Vector2(dividerWidth, 0f), ImGui.GetColorU32(ImGuiCol.Separator), ImGuiHelpers.GlobalScale);
+        ImGui.Dummy(new Vector2(dividerWidth, ImGuiHelpers.GlobalScale));
     }
 
     private static void DrawIconCentered(FontAwesomeIcon icon, Vector2 box_min, float box_size)
     {
         using var font = ImRaii.PushFont(UiBuilder.IconFont);
-        var text = icon.ToIconString();
-        var position = box_min + ((new Vector2(box_size, box_size) - ImGui.CalcTextSize(text)) / 2f);
-        ImGui.GetWindowDrawList().AddText(position, ImGui.GetColorU32(ImGuiCol.Text), text);
+        var iconText = icon.ToIconString();
+        var position = box_min + ((new Vector2(box_size, box_size) - ImGui.CalcTextSize(iconText)) / 2f);
+        ImGui.GetWindowDrawList().AddText(position, ImGui.GetColorU32(ImGuiCol.Text), iconText);
     }
 
     private static string LabelOf(MarkRule rule, int index)
@@ -382,7 +382,7 @@ public class MarkRuleComponent : ConfigViewComponent
 
     private void DrawEditor(MarkRule rule)
     {
-        using var id = ImRaii.PushId("MarkRuleEditor");
+        using var idScope = ImRaii.PushId("MarkRuleEditor");
         ImGuiHelpers.ScaledDummy(SectionGap);
 
         var bigFont = Plugin.Fonts.BannerTitle;
@@ -419,10 +419,10 @@ public class MarkRuleComponent : ConfigViewComponent
         var settingsTop = ImGui.GetCursorScreenPos().Y;
 
         DrawInlineLabel(ShownInLabel, this.CheckboxHeight, ShownInTooltip);
-        foreach (var (place, name, help) in PlaceNames)
+        foreach (var (place, placeName, help) in PlaceNames)
         {
             var isShown = (rule.ShownIn & place) != MarkPlaces.None;
-            if (GlassControls.Checkbox(ref isShown, name))
+            if (GlassControls.Checkbox(ref isShown, placeName))
             {
                 rule.ShownIn ^= place;
                 this.Save();
@@ -450,17 +450,17 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         var isHovered = IsHovering(hoverMin, center + new Vector2(half, half));
-        var size = half * 2f;
+        var previewSize = half * 2f;
         if (isHovered)
         {
-            size *= HelpIconGrow;
+            previewSize *= HelpIconGrow;
         }
 
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
             var icon = FontAwesomeIcon.QuestionCircle.ToIconString();
-            var iconSize = ImGui.CalcTextSize(icon) * (size / ImGui.GetFontSize());
-            ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), size, center - (iconSize / 2f), Plugin.Glass.Look.Accent.ToAbgr(), icon);
+            var iconSize = ImGui.CalcTextSize(icon) * (previewSize / ImGui.GetFontSize());
+            ImGui.GetWindowDrawList().AddText(ImGui.GetFont(), previewSize, center - (iconSize / 2f), Plugin.Glass.Look.Accent.ToAbgr(), icon);
         }
 
         Gw.TooltipFor(isHovered, MarkRuleDescription.Of(rule));
@@ -489,9 +489,9 @@ public class MarkRuleComponent : ConfigViewComponent
         ImGuiHelpers.ScaledDummy(SectionGap);
     }
 
-    private static void TooltipForLastItem(string text)
+    private static void TooltipForLastItem(string tooltip)
     {
-        Gw.TooltipFor(IsHovering(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), text);
+        Gw.TooltipFor(IsHovering(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
     }
 
     private static bool IsHovering(Vector2 min, Vector2 max)
@@ -541,7 +541,7 @@ public class MarkRuleComponent : ConfigViewComponent
     private void DrawType(MarkRule rule)
     {
         DrawInlineLabel(TypeLabel, this.BoxHeight, TypeTooltip(rule.Type));
-        using var id = ImRaii.PushId("Type");
+        using var idScope = ImRaii.PushId("Type");
         var type = (int)rule.Type;
         ImGui.SetNextItemWidth(ComboWidth * ImGuiHelpers.GlobalScale);
         if (GlassControls.ComboBox(ref type, TypeNames))
@@ -554,13 +554,13 @@ public class MarkRuleComponent : ConfigViewComponent
         TooltipForLastItem(TypeTooltip(rule.Type));
     }
 
-    private static void DrawInlineLabel(string text, float height, string help)
+    private static void DrawInlineLabel(string label, float height, string help)
     {
         var start = ImGui.GetCursorScreenPos();
-        var size = ImGui.CalcTextSize(text);
-        ImGui.GetWindowDrawList().AddText(new Vector2(start.X, start.Y + ((height - size.Y) / 2f)), ImGui.GetColorU32(ImGuiCol.Text), text);
-        Gw.TooltipFor(IsHovering(start, start + new Vector2(size.X, height)), help);
-        ImGui.SetCursorScreenPos(new Vector2(start.X + size.X + ImGui.GetStyle().ItemSpacing.X, start.Y));
+        var labelSize = ImGui.CalcTextSize(label);
+        ImGui.GetWindowDrawList().AddText(new Vector2(start.X, start.Y + ((height - labelSize.Y) / 2f)), ImGui.GetColorU32(ImGuiCol.Text), label);
+        Gw.TooltipFor(IsHovering(start, start + new Vector2(labelSize.X, height)), help);
+        ImGui.SetCursorScreenPos(new Vector2(start.X + labelSize.X + ImGui.GetStyle().ItemSpacing.X, start.Y));
     }
 
     private void DrawConditions(MarkRule rule)
@@ -576,7 +576,7 @@ public class MarkRuleComponent : ConfigViewComponent
         var categories = CategoriesFor(rule.Type);
         for (var index = 0; index < rule.Conditions.Count; index++)
         {
-            using var id = ImRaii.PushId($"Condition{index}");
+            using var idScope = ImRaii.PushId($"Condition{index}");
             if (this.DrawCondition(rule.Conditions[index], index, categories, countTooltip))
             {
                 this.Save();
@@ -678,7 +678,7 @@ public class MarkRuleComponent : ConfigViewComponent
     private void DrawResolution(MarkRule rule)
     {
         DrawInlineLabel(ResolutionLabel, this.BoxHeight, ResolutionTooltip(rule.Resolution));
-        using var id = ImRaii.PushId("Resolution");
+        using var idScope = ImRaii.PushId("Resolution");
         var resolution = (int)rule.Resolution;
         ImGui.SetNextItemWidth(ComboWidth * ImGuiHelpers.GlobalScale);
         if (GlassControls.ComboBox(ref resolution, ResolutionNames))
@@ -752,7 +752,7 @@ public class MarkRuleComponent : ConfigViewComponent
         return new Vector2(height * SlotWidthShare, height);
     }
 
-    private static bool DrawSlotCell(string id, MarkSlot slot, bool is_selected, float resting_alpha, out bool is_hovered)
+    private static bool DrawSlotCell(string control_id, MarkSlot slot, bool is_selected, float resting_alpha, out bool is_hovered)
     {
         var glyph = PlayerNameplateService.GlyphOf(slot.Shape);
         var color = ImGui.GetColorU32(MarkedName.ColorOf(slot));
@@ -763,22 +763,22 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         var offset = GlyphCenter(glyph);
-        return DrawCell(id, SlotSize(), glyph, offset, color, is_selected, resting_alpha, out is_hovered);
+        return DrawCell(control_id, SlotSize(), glyph, offset, color, is_selected, resting_alpha, out is_hovered);
     }
 
-    private static bool DrawTextCell(string id, string text, float height, out bool is_hovered)
+    private static bool DrawTextCell(string control_id, string cell_text, float height, out bool is_hovered)
     {
-        var textSize = ImGui.CalcTextSize(text);
-        var size = new Vector2(textSize.X + (ButtonTextPadding * ImGuiHelpers.GlobalScale), height);
-        return DrawCell(id, size, text, textSize / 2f, ImGui.GetColorU32(ImGuiCol.Text), false, ButtonAlpha, out is_hovered);
+        var textSize = ImGui.CalcTextSize(cell_text);
+        var cellSize = new Vector2(textSize.X + (ButtonTextPadding * ImGuiHelpers.GlobalScale), height);
+        return DrawCell(control_id, cellSize, cell_text, textSize / 2f, ImGui.GetColorU32(ImGuiCol.Text), false, ButtonAlpha, out is_hovered);
     }
 
-    private static bool DrawCell(string id, Vector2 size, string text, Vector2 text_center, uint color, bool is_selected, float resting_alpha, out bool is_hovered)
+    private static bool DrawCell(string control_id, Vector2 cell_size, string cell_text, Vector2 text_center, uint color, bool is_selected, float resting_alpha, out bool is_hovered)
     {
-        using var pushedId = ImRaii.PushId(id);
-        using var grow = HoverGrow.Begin(CellGrowId, size.X);
+        using var pushedId = ImRaii.PushId(control_id);
+        using var grow = HoverGrow.Begin(CellGrowId, cell_size.X);
         var min = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton("##Cell", size);
+        var clicked = ImGui.InvisibleButton("##Cell", cell_size);
         is_hovered = ImGui.IsItemHovered();
         var alpha = resting_alpha;
         if (is_hovered)
@@ -793,8 +793,8 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         var drawList = ImGui.GetWindowDrawList();
-        drawList.AddRectFilled(min, min + size, Plugin.Glass.Look.Accent.WithAlpha(alpha).ToAbgr(), SlotRounding * ImGuiHelpers.GlobalScale);
-        drawList.AddText(min + (size / 2f) - text_center, color, text);
+        drawList.AddRectFilled(min, min + cell_size, Plugin.Glass.Look.Accent.WithAlpha(alpha).ToAbgr(), SlotRounding * ImGuiHelpers.GlobalScale);
+        drawList.AddText(min + (cell_size / 2f) - text_center, color, cell_text);
         return clicked;
     }
 
@@ -813,11 +813,11 @@ public class MarkRuleComponent : ConfigViewComponent
 
     private void DrawSlotEditor(MarkRule rule)
     {
-        using var id = ImRaii.PushId("SlotEditor");
+        using var idScope = ImRaii.PushId("SlotEditor");
         var slot = rule.Slots.ElementAtOrDefault(this.SelectedSlot);
         var shapes = Enum.GetValues<NameplateMarkShape>();
         var start = ImGui.GetCursorScreenPos();
-        var width = ImGui.GetContentRegionAvail().X;
+        var editorWidth = ImGui.GetContentRegionAvail().X;
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var hoveredName = string.Empty;
         var labelWidth = ImGui.CalcTextSize(PickIconLabel).X + spacing;
@@ -827,7 +827,7 @@ public class MarkRuleComponent : ConfigViewComponent
             cell = SlotSize();
         }
 
-        var left = start.X + Math.Max(0f, (width - labelWidth - ((cell.X + spacing) * (shapes.Length + 3))) / 2f);
+        var left = start.X + Math.Max(0f, (editorWidth - labelWidth - ((cell.X + spacing) * (shapes.Length + 3))) / 2f);
         ImGui.SetCursorScreenPos(new Vector2(left, start.Y));
         DrawInlineLabel(PickIconLabel, cell.Y, PickIconTooltip);
         left += labelWidth;
@@ -866,7 +866,7 @@ public class MarkRuleComponent : ConfigViewComponent
             var color = MarkedName.ColorOf(slot);
             if (Helper.UiColorPalettePopup(ColorPopupId, ref color))
             {
-                this.SetSlot(rule, this.SelectedSlot, slot with { ColorId = Sheets.FindClosestUiColor(color).Id });
+                this.SetSlot(rule, this.SelectedSlot, slot with { ColorId = Sheets.FindClosestTextColor(color).Id });
             }
 
             if (slot.ColorId != 0)
@@ -888,7 +888,7 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         ImGui.SetCursorScreenPos(start);
-        ImGui.Dummy(new Vector2(width, cell.Y));
+        ImGui.Dummy(new Vector2(editorWidth, cell.Y));
     }
 
     private static string NameOf(NameplateMarkShape shape)
@@ -914,33 +914,33 @@ public class MarkRuleComponent : ConfigViewComponent
         this.Save();
     }
 
-    private bool DrawNumber(string id, ref int number, int highest = int.MaxValue)
+    private bool DrawNumber(string control_id, ref int edited_number, int highest = int.MaxValue)
     {
-        using var pushedId = ImRaii.PushId($"{id}_MarkNumber");
-        var saved = number.ToString(CultureInfo.InvariantCulture);
-        var text = saved;
+        using var pushedId = ImRaii.PushId($"{control_id}_MarkNumber");
+        var saved = edited_number.ToString(CultureInfo.InvariantCulture);
+        var typedText = saved;
         if (ImGui.IsAnyItemActive())
         {
-            text = this.TypedNumbers.GetValueOrDefault(id, saved);
+            typedText = this.TypedNumbers.GetValueOrDefault(control_id, saved);
         }
 
         ImGui.SetNextItemWidth(NumberWidth * ImGuiHelpers.GlobalScale);
-        var changed = GlassControls.TextField(ref text, string.Empty, MaxDigits);
-        text = new string(text.Where(char.IsAsciiDigit)
-                              .ToArray());
-        this.TypedNumbers[id] = text;
-        if (!changed || !int.TryParse(text, CultureInfo.InvariantCulture, out var typed))
+        var changed = GlassControls.TextField(ref typedText, string.Empty, MaxDigits);
+        typedText = new string(typedText.Where(char.IsAsciiDigit)
+                                        .ToArray());
+        this.TypedNumbers[control_id] = typedText;
+        if (!changed || !int.TryParse(typedText, CultureInfo.InvariantCulture, out var typed))
         {
             return false;
         }
 
         typed = Math.Clamp(typed, 1, highest);
-        if (typed == number)
+        if (typed == edited_number)
         {
             return false;
         }
 
-        number = typed;
+        edited_number = typed;
         return true;
     }
 

@@ -226,9 +226,9 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public bool DeleteById(int id)
+    public bool DeleteById(int player_encounter_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.DeleteById(): {id}");
+        Plugin.PluginLog.Verbose($"Entering PlayerEncounterRepository.DeleteById(): {player_encounter_id}");
         try
         {
             const string eventPlayersSql = @"
@@ -238,29 +238,29 @@ public class PlayerEncounterRepository : BaseRepository
                     FROM player_encounters
                     JOIN encounter_events ON encounter_events.encounter_id = player_encounters.encounter_id
                     WHERE player_encounters.id = @id)";
-            this.Connection.Execute(eventPlayersSql, new { id });
+            this.Connection.Execute(eventPlayersSql, new { id = player_encounter_id });
 
             const string sql = "DELETE FROM player_encounters WHERE id = @id";
-            this.Connection.Execute(sql, new { id });
+            this.Connection.Execute(sql, new { id = player_encounter_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete player encounter {player_encounter_id}.");
             return false;
         }
     }
 
-    public bool MoveToEncounter(int id, int encounter_id)
+    public bool MoveToEncounter(int player_encounter_id, int encounter_id)
     {
         try
         {
-            this.Connection.Execute("UPDATE player_encounters SET encounter_id = @encounter_id WHERE id = @id", new { id, encounter_id = encounter_id });
+            this.Connection.Execute("UPDATE player_encounters SET encounter_id = @encounter_id WHERE id = @id", new { id = player_encounter_id, encounter_id = encounter_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to move player encounter {id} to encounter {encounter_id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to move player encounter {player_encounter_id} to encounter {encounter_id}.");
             return false;
         }
     }
@@ -318,76 +318,76 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public bool AddDeath(int id)
+    public bool AddDeath(int player_encounter_id)
     {
         try
         {
             const string sql = "UPDATE player_encounters SET deaths = COALESCE(deaths, 0) + 1 WHERE id = @id";
-            this.Connection.Execute(sql, new { id });
+            this.Connection.Execute(sql, new { id = player_encounter_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to add a death to player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to add a death to player encounter {player_encounter_id}.");
             return false;
         }
     }
 
-    public bool SetInParty(int id)
+    public bool SetInParty(int player_encounter_id)
     {
         try
         {
-            this.Connection.Execute("UPDATE player_encounters SET in_party = 1 WHERE id = @id", new { id });
+            this.Connection.Execute("UPDATE player_encounters SET in_party = 1 WHERE id = @id", new { id = player_encounter_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to mark player encounter {id} as in your party.");
+            Plugin.PluginLog.Error(ex, $"Failed to mark player encounter {player_encounter_id} as in your party.");
             return false;
         }
     }
 
-    public bool SetDeathsAndMisc(int id, int deaths, IReadOnlyList<int?> misc)
+    public bool SetDeathsAndMisc(int player_encounter_id, int deaths, IReadOnlyList<int?> misc)
     {
         try
         {
             const string sql = @"UPDATE player_encounters SET deaths = @deaths, misc_int_1 = @misc_int_1, misc_int_2 = @misc_int_2, misc_int_3 = @misc_int_3,
                 misc_int_4 = @misc_int_4, misc_int_5 = @misc_int_5, misc_int_6 = @misc_int_6, misc_int_7 = @misc_int_7, misc_int_8 = @misc_int_8, misc_int_9 = @misc_int_9, misc_int_10 = @misc_int_10 WHERE id = @id";
-            this.Connection.Execute(sql, new { id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6), misc_int_8 = MiscAt(misc, 7), misc_int_9 = MiscAt(misc, 8), misc_int_10 = MiscAt(misc, 9) });
+            this.Connection.Execute(sql, new { id = player_encounter_id, deaths, misc_int_1 = MiscAt(misc, 0), misc_int_2 = MiscAt(misc, 1), misc_int_3 = MiscAt(misc, 2), misc_int_4 = MiscAt(misc, 3), misc_int_5 = MiscAt(misc, 4), misc_int_6 = MiscAt(misc, 5), misc_int_7 = MiscAt(misc, 6), misc_int_8 = MiscAt(misc, 7), misc_int_9 = MiscAt(misc, 8), misc_int_10 = MiscAt(misc, 9) });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to set results on player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to set results on player encounter {player_encounter_id}.");
             return false;
         }
     }
 
-    public bool SetBrawlerScore(int id, int score)
+    public bool SetBrawlerScore(int player_encounter_id, int score)
     {
         try
         {
-            this.Connection.Execute("UPDATE player_encounters SET misc_int_3 = @score WHERE id = @id", new { id, score });
+            this.Connection.Execute("UPDATE player_encounters SET misc_int_3 = @score WHERE id = @id", new { id = player_encounter_id, score });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to set the Keybound Brawler score on player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to set the Keybound Brawler score on player encounter {player_encounter_id}.");
             return false;
         }
     }
 
-    public bool SetTier(int id, int tier, int rank)
+    public bool SetTier(int player_encounter_id, int tier, int rank)
     {
         try
         {
             const string sql = "UPDATE player_encounters SET misc_int_9 = @tier, misc_int_10 = @rank WHERE id = @id";
-            this.Connection.Execute(sql, new { id, tier, rank });
+            this.Connection.Execute(sql, new { id = player_encounter_id, tier, rank });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to set the PvP tier on player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to set the PvP tier on player encounter {player_encounter_id}.");
             return false;
         }
     }
@@ -512,45 +512,45 @@ public class PlayerEncounterRepository : BaseRepository
         }
     }
 
-    public bool SetMarkers(int id, IEnumerable<uint> marker_ids)
+    public bool SetMarkers(int player_encounter_id, IEnumerable<uint> marker_ids)
     {
         try
         {
             const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
-            this.Connection.Execute(sql, new { id, marker_ids = IdListFormat.Join(marker_ids) });
+            this.Connection.Execute(sql, new { id = player_encounter_id, marker_ids = IdListFormat.Join(marker_ids) });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to set markers on player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to set markers on player encounter {player_encounter_id}.");
             return false;
         }
     }
 
-    public bool AddJobPair(int id, JobPair pair)
+    public bool AddJobPair(int player_encounter_id, JobPair pair)
     {
         try
         {
-            this.Connection.Execute($"UPDATE player_encounters SET {JobPairFormat.Append("job_pairs")} WHERE id = @id AND {JobPairFormat.IsNew("job_pairs")}", new { id, pair = JobPairFormat.Format(pair) });
+            this.Connection.Execute($"UPDATE player_encounters SET {JobPairFormat.Append("job_pairs")} WHERE id = @id AND {JobPairFormat.IsNew("job_pairs")}", new { id = player_encounter_id, pair = JobPairFormat.Format(pair) });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to add job pair {JobPairFormat.Format(pair)} to player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to add job pair {JobPairFormat.Format(pair)} to player encounter {player_encounter_id}.");
             return false;
         }
     }
 
-    public bool AddJob(int id, uint job_id)
+    public bool AddJob(int player_encounter_id, uint job_id)
     {
         try
         {
-            this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id, job = (int)job_id });
+            this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id = player_encounter_id, job = (int)job_id });
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to add job {job_id} to player encounter {id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to add job {job_id} to player encounter {player_encounter_id}.");
             return false;
         }
     }

@@ -5,10 +5,6 @@ using Dalamud.Game.DutyState;
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Manages player locations based on territory changes and game data.
-/// Provides events for location start and end points.
-/// </summary>
 public class PlayerLocationManager
 {
     #region Fields
@@ -22,9 +18,6 @@ public class PlayerLocationManager
 
     #region Methods
 
-    /// <summary>
-    /// Starts the location manager and begins processing territory changes.
-    /// </summary>
     public void Start()
     {
         Plugin.ClientStateHandler.TerritoryChanged += this.ProcessTerritoryChange;
@@ -38,18 +31,11 @@ public class PlayerLocationManager
         }
     }
 
-    /// <summary>
-    /// Retrieves the current location based on the territory type.
-    /// </summary>
-    /// <returns>The current location as a <see cref="LocationData" />.</returns>
-    public LocationData? GetCurrentLocation()
+    public Territory? GetCurrentLocation()
     {
-        return Sheets.Locations.GetValueOrDefault(this.CurrentTerritoryType);
+        return Sheets.TerritoryLookup.GetValueOrDefault(this.CurrentTerritoryType);
     }
 
-    /// <summary>
-    /// Disposes the location manager and stops processing territory changes.
-    /// </summary>
     public void Dispose()
     {
         Plugin.ClientStateHandler.TerritoryChanged -= this.ProcessTerritoryChange;
@@ -72,9 +58,9 @@ public class PlayerLocationManager
         SafeAction.Run(ServiceContext.DeepDungeonService.LeaveSet, "Failed to record leaving a floor set.");
 
         var territoryType = this.CurrentTerritoryType;
-        if (territoryType != 0 && Sheets.Locations.TryGetValue(territoryType, out var location))
+        if (territoryType != 0 && Sheets.TerritoryLookup.TryGetValue(territoryType, out var leftTerritory))
         {
-            SafeAction.Run(() => this.OnLocationEnded?.Invoke(location), $"Failed to end location {territoryType}.");
+            SafeAction.Run(() => this.OnLocationEnded?.Invoke(leftTerritory), $"Failed to end location {territoryType}.");
         }
 
         this.StartLocation(new_territory_type);
@@ -88,14 +74,14 @@ public class PlayerLocationManager
             return;
         }
 
-        if (!Sheets.Locations.TryGetValue(territory_type, out var location))
+        if (!Sheets.TerritoryLookup.TryGetValue(territory_type, out var enteredTerritory))
         {
             Plugin.PluginLog.Warning($"[Tracking] Territory {territory_type} is not in the location sheet, so no encounter was started.");
             return;
         }
 
-        Plugin.PluginLog.Information($"[Tracking] Location started: territory {territory_type} ({location.LocationType}).");
-        SafeAction.Run(() => this.OnLocationStarted?.Invoke(location), $"Failed to start location {territory_type}.");
+        Plugin.PluginLog.Information($"[Tracking] Location started: territory {territory_type} ({enteredTerritory.LocationType}).");
+        SafeAction.Run(() => this.OnLocationStarted?.Invoke(enteredTerritory), $"Failed to start location {territory_type}.");
     }
 
     private void OnDutyCompleted(IDutyStateEventArgs args)
@@ -154,7 +140,7 @@ public class PlayerLocationManager
 
     #region Nested Classes
 
-    public delegate void LocationDelegate(LocationData toad_location);
+    public delegate void LocationDelegate(Territory changed_territory);
 
     #endregion
 }

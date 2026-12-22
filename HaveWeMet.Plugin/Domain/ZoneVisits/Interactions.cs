@@ -142,14 +142,14 @@ public static class Interactions
 
     public static bool IsInDuty()
     {
-        var encounter = ServiceContext.EncounterService.GetCurrentEncounter();
-        if (encounter != null)
+        var currentEncounter = ServiceContext.EncounterService.GetCurrentEncounter();
+        if (currentEncounter != null)
         {
-            var location = Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId);
-            if (location != null)
+            var encounterTerritory = Sheets.TerritoryLookup.GetValueOrDefault(currentEncounter.TerritoryTypeId);
+            if (encounterTerritory != null)
             {
-                return location.LocationType != LocationType.Overworld &&
-                       location.LocationType != LocationType.None &&
+                return encounterTerritory.LocationType != LocationType.Overworld &&
+                       encounterTerritory.LocationType != LocationType.None &&
                        ServiceContext.ConfigService.GetConfig().SaveAllInteractions;
             }
         }
@@ -159,13 +159,13 @@ public static class Interactions
 
     private static Encounter? CurrentVisit()
     {
-        var encounter = ServiceContext.EncounterService.GetCurrentEncounter();
-        if (encounter != null)
+        var currentEncounter = ServiceContext.EncounterService.GetCurrentEncounter();
+        if (currentEncounter != null)
         {
-            if (Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld ||
+            if (Sheets.TerritoryLookup.GetValueOrDefault(currentEncounter.TerritoryTypeId)?.LocationType == LocationType.Overworld ||
                 IsInDuty())
             {
-                return encounter;
+                return currentEncounter;
             }
         }
 
@@ -174,23 +174,23 @@ public static class Interactions
 
     private static void Save(SeenEmote emote, Encounter visit, ulong your_content_id)
     {
-        var player = ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) ?? Create(emote);
-        if (!IsOpenWith(player, visit) && !WasMetAsPasserby(player, visit))
+        var interactingPlayer = ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) ?? Create(emote);
+        if (!IsOpenWith(interactingPlayer, visit) && !WasMetAsPasserby(interactingPlayer, visit))
         {
-            player.OverworldSeenCount += 1;
-            player.LastSeen = emote.At;
-            player.LastTerritoryType = visit.TerritoryTypeId;
-            if (player.FirstSeen == 0)
+            interactingPlayer.OverworldSeenCount += 1;
+            interactingPlayer.LastSeen = emote.At;
+            interactingPlayer.LastTerritoryType = visit.TerritoryTypeId;
+            if (interactingPlayer.FirstSeen == 0)
             {
-                player.FirstSeen = emote.At;
+                interactingPlayer.FirstSeen = emote.At;
             }
 
-            ServiceContext.PlayerDataService.UpdatePlayer(player);
+            ServiceContext.PlayerDataService.UpdatePlayer(interactingPlayer);
         }
 
-        var encounterId = RepositoryContext.InteractionRepository.SaveEmote(visit, your_content_id, OpenSince(visit), player.Id, emote);
+        var encounterId = RepositoryContext.InteractionRepository.SaveEmote(visit, your_content_id, OpenSince(visit), interactingPlayer.Id, emote);
         LoginSessions.Changed();
-        Plugin.PluginLog.Information($"[Interactions] Saved {(emote.IsUntargeted ? "untargeted " : string.Empty)}emote {emote.EmoteId} {(emote.IsFromYou ? "to" : "from")} player {player.Id} in interaction {encounterId}.");
+        Plugin.PluginLog.Information($"[Interactions] Saved {(emote.IsUntargeted ? "untargeted " : string.Empty)}emote {emote.EmoteId} {(emote.IsFromYou ? "to" : "from")} player {interactingPlayer.Id} in interaction {encounterId}.");
     }
 
     private static void RememberPartners(EmoteFrame emotes, ulong your_content_id)
@@ -236,21 +236,21 @@ public static class Interactions
             return;
         }
 
-        var other = emote.Player ?? players.FirstOrDefault(p => p.ContentId == partnerId &&
-                                                                !p.IsOutOfSight);
-        if (other == null)
+        var emotingPlayer = emote.Player ?? players.FirstOrDefault(p => p.ContentId == partnerId &&
+                                                                        !p.IsOutOfSight);
+        if (emotingPlayer == null)
         {
             return;
         }
 
-        var seen = new SeenEmote(other, emote.EmoteId, emote.Player == null, emote.IsMessageHidden, emote.At, new Vector2(other.Position.X, other.Position.Z), emote.MapId, IsUntargeted: true);
+        var seen = new SeenEmote(emotingPlayer, emote.EmoteId, emote.Player == null, emote.IsMessageHidden, emote.At, new Vector2(emotingPlayer.Position.X, emotingPlayer.Position.Z), emote.MapId, IsUntargeted: true);
         var isWithYou = emote.Player == null ||
                         partnerId == your_content_id;
         if (!isWithYou && ServiceContext.ConfigService.GetConfig().GroupInteractions)
         {
             Hold(seen, partnerId, visit);
         }
-        else if (isWithYou && OpenInteraction(other.ContentId, visit) != null)
+        else if (isWithYou && OpenInteraction(emotingPlayer.ContentId, visit) != null)
         {
             Save(seen, visit, your_content_id);
         }
@@ -323,7 +323,7 @@ public static class Interactions
 
     private static Player Create(SeenEmote emote)
     {
-        var player = new Player
+        var newPlayer = new Player
         {
             Key = PlayerKeyBuilder.Build(emote.Player.Name, emote.Player.HomeWorld),
             EntityId = emote.Player.EntityId,
@@ -337,8 +337,8 @@ public static class Interactions
             LastSeen = emote.At,
         };
 
-        ServiceContext.PlayerDataService.AddPlayer(player);
-        return player;
+        ServiceContext.PlayerDataService.AddPlayer(newPlayer);
+        return newPlayer;
     }
 
     public static string JoinNames(IEnumerable<int> player_ids)

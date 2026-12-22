@@ -44,7 +44,7 @@ public static class EmoteLabel
 
     public static string Name(uint emote_id)
     {
-        return Row(emote_id)?.Name.ExtractText() is { Length: > 0 } name ? name : string.Format(UnknownFormat, emote_id);
+        return Row(emote_id)?.Name.ExtractText() is { Length: > 0 } emoteName ? emoteName : string.Format(UnknownFormat, emote_id);
     }
 
     private static string Command(uint emote_id)
@@ -54,9 +54,9 @@ public static class EmoteLabel
 
     private static void DrawIcon(uint icon_id, string tooltip, bool is_mirrored = false)
     {
-        var size = DefaultTagLabel.RowHeight;
-        Helper.DrawGameIcon(icon_id, ImGui.GetCursorScreenPos(), size, is_mirrored: is_mirrored);
-        ImGui.Dummy(new Vector2(size, size));
+        var iconSize = DefaultTagLabel.RowHeight;
+        Helper.DrawGameIcon(icon_id, ImGui.GetCursorScreenPos(), iconSize, is_mirrored: is_mirrored);
+        ImGui.Dummy(new Vector2(iconSize, iconSize));
         Gw.TooltipFor(ImGui.IsWindowHovered() &&
                       ImGui.IsMouseHoveringRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
     }

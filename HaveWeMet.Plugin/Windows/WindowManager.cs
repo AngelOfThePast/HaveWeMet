@@ -2,9 +2,6 @@
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Wrapper for WindowSystem using implementations to simplify ImGui windowing.
-/// </summary>
 public class WindowManager
 {
     #region Fields
@@ -21,9 +18,6 @@ public class WindowManager
 
     #region Constructors
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="WindowManager" /> class.
-    /// </summary>
     public WindowManager()
     {
         this.WindowSystem = new WindowSystem(Plugin.PluginInterface.InternalName);
@@ -34,9 +28,6 @@ public class WindowManager
 
     #region Methods
 
-    /// <summary>
-    /// Enable windows.
-    /// </summary>
     public void Enable()
     {
         foreach (var window in this.WindowSystem.Windows)
@@ -48,41 +39,27 @@ public class WindowManager
         this.IsEnabled = true;
     }
 
-    /// <summary>
-    /// Disable windows.
-    /// </summary>
     public void Disable()
     {
         this.IsEnabled = false;
     }
 
-    /// <summary>
-    /// Add a window to this <see cref="Dalamud.Interface.Windowing.WindowSystem" />.
-    /// </summary>
-    /// <param name="newWindows">The window(s) to add.</param>
     public void AddWindows(params Window[] new_windows)
     {
-        foreach (var window in new_windows)
+        foreach (var newWindow in new_windows)
         {
-            this.WindowSystem.AddWindow(window);
+            this.WindowSystem.AddWindow(newWindow);
         }
     }
 
-    /// <summary>
-    /// Remove window to this <see cref="Dalamud.Interface.Windowing.WindowSystem" />.
-    /// </summary>
-    /// <param name="windows">The window(s) to remove.</param>
     public void RemoveWindows(params Window[] windows)
     {
-        foreach (var window in windows)
+        foreach (var removedWindow in windows)
         {
-            this.WindowSystem.RemoveWindow(window);
+            this.WindowSystem.RemoveWindow(removedWindow);
         }
     }
 
-    /// <summary>
-    /// Clean up windows and events.
-    /// </summary>
     public void Dispose()
     {
         this.Disable();

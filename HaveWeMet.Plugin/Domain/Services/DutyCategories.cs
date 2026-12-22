@@ -109,7 +109,7 @@ public static class DutyCategories
         }
 
         if (encounter.IsZoneVisit ||
-            Sheets.Locations.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld)
+            Sheets.TerritoryLookup.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld)
         {
             return DutyCategory.ZoneVisit;
         }
@@ -218,8 +218,8 @@ public static class DutyCategories
             return DutyCategory.Other;
         }
 
-        var name = condition.Name.ExtractText();
-        if (FieldOperationRaidNames.Contains(name))
+        var dutyName = condition.Name.ExtractText();
+        if (FieldOperationRaidNames.Contains(dutyName))
         {
             return DutyCategory.FieldOperationRaid;
         }
@@ -228,8 +228,8 @@ public static class DutyCategories
         {
             DungeonsType => DutyCategory.Dungeon,
             GuildhestsType => DutyCategory.Guildhest,
-            TrialsType => TrialCategory(name, condition.HighEndDuty),
-            RaidsType => RaidCategory(name, condition),
+            TrialsType => TrialCategory(dutyName, condition.HighEndDuty),
+            RaidsType => RaidCategory(dutyName, condition),
             PvPType => DutyCategory.PvP,
             GoldSaucerType => DutyCategory.GoldSaucer,
             DisciplesOfTheLandType => GatheringCategory(condition),
@@ -244,28 +244,28 @@ public static class DutyCategories
         };
     }
 
-    private static DutyCategory TrialCategory(string name, bool is_high_end)
+    private static DutyCategory TrialCategory(string duty_name, bool is_high_end)
     {
-        if (HasTag(name, UnrealTag))
+        if (HasTag(duty_name, UnrealTag))
         {
             return DutyCategory.UnrealTrial;
         }
 
         return is_high_end ||
-               HasTag(name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
+               HasTag(duty_name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
     }
 
-    private static DutyCategory RaidCategory(string name, ContentFinderCondition condition)
+    private static DutyCategory RaidCategory(string duty_name, ContentFinderCondition condition)
     {
         var isAlliance = condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount;
         if (isAlliance)
         {
             return condition.HighEndDuty ||
-                   HasTag(name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
+                   HasTag(duty_name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
         }
 
         return condition.HighEndDuty ||
-               HasTag(name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
+               HasTag(duty_name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
     }
 
     private static DutyCategory GatheringCategory(ContentFinderCondition condition)
@@ -278,9 +278,9 @@ public static class DutyCategories
         };
     }
 
-    private static bool HasTag(string name, string tag)
+    private static bool HasTag(string duty_name, string tag)
     {
-        return name.Contains(tag, StringComparison.OrdinalIgnoreCase);
+        return duty_name.Contains(tag, StringComparison.OrdinalIgnoreCase);
     }
 
     #endregion

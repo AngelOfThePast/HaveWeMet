@@ -52,10 +52,10 @@ public class PlayerTagCache : IGroupedPlayerCache
             }
             else
             {
-                foreach (var tag in player_to_add.AssignedTags)
+                foreach (var assignedTag in player_to_add.AssignedTags)
                 {
-                    this.TagPlayersDict[tag.Id].TryAdd(player_to_add.Id, player_to_add);
-                    this.TagPlayersSortedSet[tag.Id].Add(player_to_add);
+                    this.TagPlayersDict[assignedTag.Id].TryAdd(player_to_add.Id, player_to_add);
+                    this.TagPlayersSortedSet[assignedTag.Id].Add(player_to_add);
                 }
             }
         }
@@ -123,7 +123,7 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.FirstOrDefault(filter) : null;
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var taggedPlayers) ? taggedPlayers.FirstOrDefault(filter) : null;
         }
         finally
         {
@@ -136,10 +136,10 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Where(filter)
-                                                                                                .Skip(start)
-                                                                                                .Take(count)
-                                                                                                .ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var taggedPlayers) ? taggedPlayers.Where(filter)
+                                                                                                        .Skip(start)
+                                                                                                        .Take(count)
+                                                                                                        .ToList() : new List<Player>();
         }
         finally
         {
@@ -152,7 +152,7 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var taggedPlayers) ? taggedPlayers.ToList() : new List<Player>();
         }
         finally
         {
@@ -193,9 +193,9 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Skip(start)
-                                                                                                .Take(count)
-                                                                                                .ToList() : new List<Player>();
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var taggedPlayers) ? taggedPlayers.Skip(start)
+                                                                                                        .Take(count)
+                                                                                                        .ToList() : new List<Player>();
         }
         finally
         {
@@ -222,7 +222,7 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Count : 0;
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var taggedPlayers) ? taggedPlayers.Count : 0;
         }
         finally
         {
@@ -235,7 +235,7 @@ public class PlayerTagCache : IGroupedPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.TagPlayersSortedSet.TryGetValue(group_id, out var sortedSet) ? sortedSet.Count(filter) : 0;
+            return this.TagPlayersSortedSet.TryGetValue(group_id, out var taggedPlayers) ? taggedPlayers.Count(filter) : 0;
         }
         finally
         {

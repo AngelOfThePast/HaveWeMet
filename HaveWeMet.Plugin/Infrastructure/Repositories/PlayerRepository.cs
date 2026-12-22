@@ -116,12 +116,12 @@ public class PlayerRepository : BaseRepository
         return players.Values;
     }
 
-    public bool UpdatePlayer(Player player)
+    public bool UpdatePlayer(Player changed_player)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerRepository.UpdatePlayer(): {player.Id}");
+        Plugin.PluginLog.Verbose($"Entering PlayerRepository.UpdatePlayer(): {changed_player.Id}");
         try
         {
-            var playerDto = this.Mapper.Map<PlayerDTO>(player);
+            var playerDto = this.Mapper.Map<PlayerDTO>(changed_player);
             SetUpdateTimestamp(playerDto);
             const string sql = @"
         UPDATE players
@@ -147,7 +147,7 @@ public class PlayerRepository : BaseRepository
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to update player with PlayerID {player.Id} ({player.Key}).");
+            Plugin.PluginLog.Error(ex, $"Failed to update player with PlayerID {changed_player.Id} ({changed_player.Key}).");
             return false;
         }
     }
@@ -212,17 +212,17 @@ public class PlayerRepository : BaseRepository
         }
     }
 
-    public int CreatePlayer(Player player, ulong content_id, bool set_timestamps = true)
+    public int CreatePlayer(Player new_player, ulong content_id, bool set_timestamps = true)
     {
         const string checkExistenceSql = "SELECT id FROM players WHERE key = @key AND content_id = @content_id";
-        var existingId = this.Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = player.Key, content_id = content_id });
+        var existingId = this.Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = new_player.Key, content_id = content_id });
 
         if (existingId.HasValue)
         {
             return existingId.Value;
         }
 
-        var playerDto = this.Mapper.Map<PlayerDTO>(player);
+        var playerDto = this.Mapper.Map<PlayerDTO>(new_player);
         if (set_timestamps)
         {
             SetCreateTimestamp(playerDto);

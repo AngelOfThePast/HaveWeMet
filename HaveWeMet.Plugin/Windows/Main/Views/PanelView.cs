@@ -16,7 +16,7 @@ public class PanelView : HaveWeMetView
 
     #region Constructors
 
-    public PanelView(string name, PluginConfig config, PlayerComponent player_component, AddPlayerComponent add_player_component, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(name, config, flags)
+    public PanelView(string window_name, PluginConfig config, PlayerComponent player_component, AddPlayerComponent add_player_component, IMainPresenter presenter, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : base(window_name, config, flags)
     {
         this.Size = new Vector2(730f, 380f);
         this.Presenter = presenter;

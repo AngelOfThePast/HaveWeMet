@@ -6,15 +6,15 @@ public static class ClearRewards
 {
     #region Methods
 
-    public static void Apply(Encounter encounter)
+    public static void Apply(Encounter cleared_encounter)
     {
-        var settings = DutySettings.ClearsFor(encounter.TerritoryTypeId);
+        var settings = DutySettings.ClearsFor(cleared_encounter.TerritoryTypeId);
         if (!settings.Use)
         {
             return;
         }
 
-        var playerIds = PlayerEncounterService.GetPlayerEncountersByEncounter(encounter.Id)
+        var playerIds = PlayerEncounterService.GetPlayerEncountersByEncounter(cleared_encounter.Id)
             .Select(p => p.PlayerId)
             .Distinct()
             .ToList();
@@ -23,7 +23,7 @@ public static class ClearRewards
             return;
         }
 
-        PlayerBatch.Assign(playerIds, settings.GroupIds.ToList(), settings.TagIds.ToList(), GroupSource.ClearedDuty(encounter.TerritoryTypeId));
+        PlayerBatch.Assign(playerIds, settings.GroupIds.ToList(), settings.TagIds.ToList(), GroupSource.ClearedDuty(cleared_encounter.TerritoryTypeId));
         if (settings.PlayerColorId != ClearSettings.NoColorId)
         {
             PlayerBatch.SetNameColor(playerIds, settings.PlayerColorId);

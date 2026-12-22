@@ -57,9 +57,9 @@ public class PlayerSummaryComponent : ViewComponent
             ];
             var columns = LayOut(info, []);
             PanelText.Heading(Language.PlayerInfo);
-            foreach (var row in info)
+            foreach (var infoLine in info)
             {
-                DrawLine(row, null, columns);
+                DrawLine(infoLine, null, columns);
             }
         }
         else
@@ -136,15 +136,15 @@ public class PlayerSummaryComponent : ViewComponent
 
     private static Columns LayOut(List<InfoRow> info, List<InfoRow> stats)
     {
-        var infoValueX = MaxWidth(info, row => PanelText.HeadingWidth(row.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
-        var statsLabelX = infoValueX + MaxWidth(info, row => MarkedName.Width(row.Value, row.Marks ?? [])) + (ColumnGap * ImGuiHelpers.GlobalScale);
-        var statsValueX = statsLabelX + MaxWidth(stats, row => PanelText.HeadingWidth(row.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
+        var infoValueX = MaxWidth(info, i => PanelText.HeadingWidth(i.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
+        var statsLabelX = infoValueX + MaxWidth(info, i => MarkedName.Width(i.Value, i.Marks ?? [])) + (ColumnGap * ImGuiHelpers.GlobalScale);
+        var statsValueX = statsLabelX + MaxWidth(stats, i => PanelText.HeadingWidth(i.Label)) + (LabelGap * ImGuiHelpers.GlobalScale);
         return new Columns(infoValueX, statsLabelX, statsValueX);
     }
 
-    private static float MaxWidth(List<InfoRow> rows, Func<InfoRow, float> width)
+    private static float MaxWidth(List<InfoRow> info_lines, Func<InfoRow, float> width_of)
     {
-        return rows.Count == 0 ? 0f : rows.Max(width);
+        return info_lines.Count == 0 ? 0f : info_lines.Max(width_of);
     }
 
     private static void DrawLine(InfoRow info, InfoRow? stats, Columns columns)
@@ -161,21 +161,21 @@ public class PlayerSummaryComponent : ViewComponent
         DrawCell(statsRow, new Vector2(left + columns.StatsLabelX, top), left + columns.StatsValueX);
     }
 
-    private static void DrawCell(InfoRow row, Vector2 label_pos, float value_x)
+    private static void DrawCell(InfoRow info_line, Vector2 label_pos, float value_x)
     {
         var rowHeight = PanelText.LargeRowHeight();
         ImGui.SetCursorPos(label_pos with { Y = label_pos.Y + ((rowHeight - PanelText.HeadingHeight()) / 2f) });
-        PanelText.Heading(row.Label);
+        PanelText.Heading(info_line.Label);
         ImGui.SameLine();
         ImGui.SetCursorPos(new Vector2(value_x, label_pos.Y));
-        if (row.Marks != null)
+        if (info_line.Marks != null)
         {
-            MarkedName.Draw(row.Value, row.Tooltip, row.Marks, rowHeight);
+            MarkedName.Draw(info_line.Value, info_line.Tooltip, info_line.Marks, rowHeight);
             return;
         }
 
-        DefaultTagLabel.Text(row.Value, null, rowHeight);
-        if (row.Tooltip is { } tooltip)
+        DefaultTagLabel.Text(info_line.Value, null, rowHeight);
+        if (info_line.Tooltip is { } tooltip)
         {
             Gw.Tooltip(tooltip);
         }

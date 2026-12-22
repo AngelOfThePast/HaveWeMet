@@ -25,7 +25,7 @@ public static class FieldOpEvents
         return events
         .GroupBy(v => v.EncounterId)
         .Select(v => (v.SelectMany(e => e.JobIds)
-                       .Select(JobRoleData.ResolveJob)
+                       .Select(JobRoleLookup.ResolveJob)
                        .Distinct()
                        .ToList(), v.Max(e => e.Started)));
     }
@@ -62,14 +62,14 @@ public static class FieldOpEvents
             return FieldOpRaids.Name(encounter_event.GameId);
         }
 
-        var name = encounter_event.Type switch
+        var eventName = encounter_event.Type switch
         {
             EncounterEventType.NotoriousMonster => NotoriousMonsters.Name(encounter_event.GameId),
             EncounterEventType.Fate => NotoriousMonsters.FateName(encounter_event.GameId),
             _ => Plugin.DataManager.GetExcelSheet<DynamicEvent>().GetRowOrDefault(encounter_event.GameId)?.Name.ExtractText(),
         };
 
-        return string.IsNullOrEmpty(name) ? $"{TypeName(encounter_event.Type)} {encounter_event.GameId}" : name;
+        return string.IsNullOrEmpty(eventName) ? $"{TypeName(encounter_event.Type)} {encounter_event.GameId}" : eventName;
     }
 
     public static TagType? TagTypeOf(EncounterEventType type)

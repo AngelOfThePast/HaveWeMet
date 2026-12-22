@@ -56,7 +56,7 @@ public static class FieldOpRaidClears
     private static IEnumerable<int> NumberParameters(ILogMessage message)
     {
         return Enumerable.Range(0, message.ParameterCount)
-                         .Select(i => message.TryGetIntParameter(i, out var number) ? number : 0)
+                         .Select(i => message.TryGetIntParameter(i, out var messageNumber) ? messageNumber : 0)
                          .Where(n => n > 0);
     }
 

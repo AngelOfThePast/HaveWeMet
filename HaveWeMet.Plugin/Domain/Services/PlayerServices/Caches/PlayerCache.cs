@@ -77,7 +77,7 @@ public class PlayerCache : IBasicPlayerCache
         this.CacheLock.EnterReadLock();
         try
         {
-            return this.PlayersDict.TryGetValue(player_id, out var player) ? player : null;
+            return this.PlayersDict.TryGetValue(player_id, out var cachedPlayer) ? cachedPlayer : null;
         }
         finally
         {

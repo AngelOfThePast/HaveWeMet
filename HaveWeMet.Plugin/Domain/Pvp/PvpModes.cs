@@ -28,9 +28,9 @@ public static class PvpModes
         return Names[mode];
     }
 
-    public static string WithRanked(string name, bool is_ranked)
+    public static string WithRanked(string mode_name, bool is_ranked)
     {
-        return is_ranked ? $"{name} (Ranked)" : name;
+        return is_ranked ? $"{mode_name} (Ranked)" : mode_name;
     }
 
     public static PvpMode? Of(uint territory_id)

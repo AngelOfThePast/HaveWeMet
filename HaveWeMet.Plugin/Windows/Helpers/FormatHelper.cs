@@ -7,7 +7,7 @@ public static class FormatHelper
 {
     #region Methods
 
-    public static string FormatFileSize(this long value)
+    public static string FormatFileSize(this long byte_count)
     {
         string[] sizes =
         [
@@ -17,17 +17,17 @@ public static class FormatHelper
         ];
 
         var order = 0;
-        while (value >= 1024 &&
+        while (byte_count >= 1024 &&
                order < sizes.Length - 1)
         {
             order++;
-            value /= 1024;
+            byte_count /= 1024;
         }
 
-        return $"{value:0.##} {sizes[order]}";
+        return $"{byte_count:0.##} {sizes[order]}";
     }
 
-    public static string ToDuration(this long value)
+    public static string ToDuration(this long milliseconds)
     {
         var parts = new List<string>();
         void Add(int val, string unit)
@@ -38,7 +38,7 @@ public static class FormatHelper
             }
         }
 
-        var t = TimeSpan.FromMilliseconds(value);
+        var t = TimeSpan.FromMilliseconds(milliseconds);
         Add(t.Days, Language.Day);
         Add(t.Hours, Language.Hour);
         Add(t.Minutes, Language.Minute);
@@ -46,36 +46,36 @@ public static class FormatHelper
         return string.IsNullOrEmpty(timeSpan) ? $"< 1 {Language.Minute}" : timeSpan;
     }
 
-    public static string ToTimeSpan(this long value)
+    public static string ToTimeSpan(this long unix_milliseconds)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         string timeSpan;
-        if (currentTime > value)
+        if (currentTime > unix_milliseconds)
         {
-            timeSpan = ConvertToShortTimeSpan(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - value);
+            timeSpan = ConvertToShortTimeSpan(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - unix_milliseconds);
             return string.IsNullOrEmpty(timeSpan) ? Language.Now : $"{timeSpan} {Language.Ago}";
         }
 
-        timeSpan = ConvertToShortTimeSpan(value - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        timeSpan = ConvertToShortTimeSpan(unix_milliseconds - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         return string.IsNullOrEmpty(timeSpan) ? Language.Now : $"{timeSpan} {Language.FromNow}";
     }
 
-    private static string ConvertToShortTimeSpan(long value)
+    private static string ConvertToShortTimeSpan(long milliseconds)
     {
-        var timeSpan = TimeSpan.FromMilliseconds(value);
-        if (timeSpan.Days > 0)
+        var duration = TimeSpan.FromMilliseconds(milliseconds);
+        if (duration.Days > 0)
         {
-            return timeSpan.Hours > 0 ? $"{timeSpan.Days}{Language.Day} {timeSpan.Hours}{Language.Hour}" : $"{timeSpan.Days}{Language.Day}";
+            return duration.Hours > 0 ? $"{duration.Days}{Language.Day} {duration.Hours}{Language.Hour}" : $"{duration.Days}{Language.Day}";
         }
 
-        if (timeSpan.Hours > 0)
+        if (duration.Hours > 0)
         {
-            return $"{timeSpan.Hours}{Language.Hour}";
+            return $"{duration.Hours}{Language.Hour}";
         }
 
-        if (timeSpan.Minutes > 0)
+        if (duration.Minutes > 0)
         {
-            return $"{timeSpan.Minutes}{Language.Minute}";
+            return $"{duration.Minutes}{Language.Minute}";
         }
 
         return string.Empty;

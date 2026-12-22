@@ -44,27 +44,27 @@ public static class FateLabel
 
     public static string Name(uint fate_id)
     {
-        return NotoriousMonsters.FateName(fate_id) is { Length: > 0 } name ? name : DutyCategories.Name(DutyCategory.Fate);
+        return NotoriousMonsters.FateName(fate_id) is { Length: > 0 } fateName ? fateName : DutyCategories.Name(DutyCategory.Fate);
     }
 
     private static Tag TagFor(uint fate_id)
     {
-        if (Tags.TryGetValue(fate_id, out var tag))
+        if (Tags.TryGetValue(fate_id, out var fateTag))
         {
-            return tag;
+            return fateTag;
         }
 
-        tag = new Tag
+        fateTag = new Tag
         {
             Type = TagType.Marker,
             Name = fate_id == AllFates ? AllName : Name(fate_id),
             Description = fate_id == AllFates ? AllDescription : NotoriousMonsters.FateDescription(fate_id),
             IconType = TagIconType.Game,
             IconId = DutyCategories.FateIconId,
-            Color = Sheets.FindClosestUiColor(FateColor).Id,
+            Color = Sheets.FindClosestTextColor(FateColor).Id,
         };
-        Tags[fate_id] = tag;
-        return tag;
+        Tags[fate_id] = fateTag;
+        return fateTag;
     }
 
     #endregion

@@ -46,17 +46,17 @@ public static class InteractionList
         }
     }
 
-    private static Entry ToEntry(IGrouping<int, Interaction> rows)
+    private static Entry ToEntry(IGrouping<int, Interaction> interactions)
     {
-        var first = rows.First();
+        var first = interactions.First();
         return new Entry(
-            rows.Key,
-            EncounterFormat.LocalTimeRange(rows.Min(r => r.Created), rows.Max(r => r.Created)),
+            interactions.Key,
+            EncounterFormat.LocalTimeRange(interactions.Min(r => r.Created), interactions.Max(r => r.Created)),
             first.TerritoryId,
             ZoneVisitNames.Name(first.TerritoryId, first.Ward),
-            Interactions.JoinNames(rows.Select(r => r.PlayerId)
-                                       .Distinct()),
-            rows.Count());
+            Interactions.JoinNames(interactions.Select(r => r.PlayerId)
+                                               .Distinct()),
+            interactions.Count());
     }
 
     #endregion

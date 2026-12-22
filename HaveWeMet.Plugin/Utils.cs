@@ -19,31 +19,16 @@ public static class Utils
 
     #region Methods
 
-    /// <summary>
-    /// Get the localized string for a resource key.
-    /// </summary>
-    /// <param name="key">Localization resource name.</param>
-    /// <returns>The localized string, or the original if not found.</returns>
     public static string GetLoc(string key)
     {
         return Language.ResourceManager.GetString(key, CurrentCulture) ?? key;
     }
 
-    /// <summary>
-    /// Sanitize string to remove unprintable characters (short hand method).
-    /// </summary>
-    /// <param name="seString">A lumina SeString to sanitize.</param>
-    /// <returns>Indicator if player character is valid.</returns>
     public static string Sanitize(ReadOnlySeString se_string)
     {
         return Plugin.PluginInterface.Sanitizer.Sanitize(se_string.ExtractText());
     }
 
-    /// <summary>
-    /// Convert a UI color to a Vector4.
-    /// </summary>
-    /// <param name="col">color.</param>
-    /// <returns>vector4.</returns>
     public static Vector4 UiColorToVector4(uint col)
     {
         var fa = (col & 255) / 255f;
@@ -53,13 +38,6 @@ public static class Utils
         return new Vector4(fr, fg, fb, fa);
     }
 
-    /// <summary>
-    /// Checks if two colors are similar in tone.
-    /// </summary>
-    /// <param name="a">color</param>
-    /// <param name="b">color</param>
-    /// <param name="tolerance">similarity tolerance</param>
-    /// <returns>true if similar</returns>
     public static bool AreColorsSimilar(Vector4 a, Vector4 b, float tolerance = 0.05f)
     {
         return Math.Abs(a.X - b.X) < tolerance &&
@@ -67,12 +45,6 @@ public static class Utils
                Math.Abs(a.Z - b.Z) < tolerance;
     }
 
-    /// <summary>
-    /// Calculates the similarity distance between two colors.
-    /// </summary>
-    /// <param name="a">color</param>
-    /// <param name="b">color</param>
-    /// <returns>true if similar</returns>
     public static float ColorDistance(Vector4 a, Vector4 b)
     {
         var rDiff = a.X - b.X;
@@ -83,11 +55,6 @@ public static class Utils
         return (float)Math.Sqrt(rDiff * rDiff + gDiff * gDiff + bDiff * bDiff + aDiff * aDiff);
     }
 
-    /// <summary>
-    /// Converts a color Vector4 to Hue.
-    /// </summary>
-    /// <param name="color">color</param>
-    /// <returns>hue as float</returns>
     public static float ColorToHue(Vector4 color)
     {
         var r = color.X;
@@ -121,46 +88,24 @@ public static class Utils
         return ((hue * 60) + 360) % 360;
     }
 
-    /// <summary>
-    /// Get the plugin version as number.
-    /// </summary>
-    /// <param name="value">Dalamud plugin interface.</param>
-    /// <returns>Plugin version as int.</returns>
-    public static int GetPluginVersion(this IDalamudPluginInterface value)
+    public static int GetPluginVersion(this IDalamudPluginInterface plugin_interface)
     {
-        var version = value.IsTesting ? value.Manifest.TestingAssemblyVersion : value.Manifest.AssemblyVersion;
-        return (version!.Major * 1000000) + (version.Minor * 10000) + (version.Build * 100) + version.Revision;
+        var currentVersion = plugin_interface.IsTesting ? plugin_interface.Manifest.TestingAssemblyVersion : plugin_interface.Manifest.AssemblyVersion;
+        return (currentVersion!.Major * 1000000) + (currentVersion.Minor * 10000) + (currentVersion.Build * 100) + currentVersion.Revision;
     }
 
     #endregion
 }
 
-/// <summary>
-/// A helper class for file operations.
-/// </summary>
 public static class FileHelper
 {
     #region Methods
 
-    /// <summary>
-    /// Moves the specified file from the source directory to the destination directory and compresses into a zip file.
-    /// </summary>
-    /// <param name="sourceDirectory">The source directory.</param>
-    /// <param name="fileName">File name including extension.</param>
-    /// <param name="destinationDirectory">The destination directory.</param>
     public static void MoveAndCompressFile(string source_directory, string file_name, string destination_directory)
     {
         MoveAndCompressFiles(source_directory, new List<string> { file_name }, destination_directory, $"{file_name}.zip");
     }
 
-    /// <summary>
-    /// Moves the specified files from the source directory to the destination directory and compresses them into a zip
-    /// file.
-    /// </summary>
-    /// <param name="sourceDirectory">The source directory.</param>
-    /// <param name="fileNames">The list of file names including extensions.</param>
-    /// <param name="destinationDirectory">The destination directory.</param>
-    /// <param name="outputZipFileName">The output zip file name.</param>
     public static void MoveAndCompressFiles(string source_directory, List<string> file_names, string destination_directory, string output_zip_file_name)
     {
         if (!Directory.Exists(destination_directory))
@@ -196,14 +141,7 @@ public static class FileHelper
         Directory.Delete(tempDirectory, true);
     }
 
-    /// <summary>
-    /// Compresses the specified file into a zip file with the given destination file name and removes the original
-    /// uncompressed file.
-    /// </summary>
-    /// <param name="filePath">The path of the file to compress.</param>
-    /// <param name="destinationFileName">The name of the compressed zip file.</param>
-    /// <exception cref="FileNotFoundException">Thrown when the specified file does not exist.</exception>
-    public static void CompressFile(string file_path, string destination_file_name)
+    public static void CompressAndDeleteFile(string file_path, string destination_file_name)
     {
         if (!File.Exists(file_path))
         {
@@ -230,12 +168,6 @@ public static class FileHelper
         Directory.Delete(tempDirectory, true);
     }
 
-    /// <summary>
-    /// Moves all files from the source directory to the destination directory and compresses them into a zip file.
-    /// </summary>
-    /// <param name="sourceDirectory">The source directory.</param>
-    /// <param name="destinationDirectory">The destination directory.</param>
-    /// <param name="outputZipFileName">The output zip file name.</param>
     public static void MoveAndCompressDirectory(string source_directory, string destination_directory, string output_zip_file_name)
     {
         if (!Directory.Exists(destination_directory))
@@ -257,12 +189,6 @@ public static class FileHelper
         }
     }
 
-    /// <summary>
-    /// Decompresses the files from the specified zip file and deletes the compressed version.
-    /// </summary>
-    /// <param name="zipFilePath">The path to the zip file.</param>
-    /// <param name="destinationDirectory">The destination directory to extract the files.</param>
-    /// <param name="deleteZipFile">Whether to delete zip file after.</param>
     public static void MoveAndDecompressFiles(string zip_file_path, string destination_directory, bool delete_zip_file = true)
     {
         if (File.Exists(zip_file_path))
@@ -279,11 +205,6 @@ public static class FileHelper
         }
     }
 
-    /// <summary>
-    /// Verifies if the application has read and write access to a specified file.
-    /// </summary>
-    /// <param name="fileName">The name or path of the file to check.</param>
-    /// <returns>True if the application has read and write access, otherwise false.</returns>
     public static bool VerifyFileAccess(string file_name)
     {
         try

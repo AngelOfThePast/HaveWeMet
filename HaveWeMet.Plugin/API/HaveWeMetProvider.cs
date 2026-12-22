@@ -6,59 +6,24 @@ using Dalamud.Plugin.Ipc;
 // ReSharper disable InconsistentNaming
 namespace HaveWeMet;
 
-/// <summary>
-/// IPC for HaveWeMet plugin.
-/// </summary>
 public class HaveWeMetProvider
 {
     #region Fields
 
-    /// <summary>
-    /// API Version.
-    /// </summary>
     public const string LabelProviderApiVersion = "HaveWeMet.APIVersion";
-    /// <summary>
-    /// GetPlayerCurrentNameWorld.
-    /// </summary>
     public const string LabelProviderGetPlayerCurrentNameWorld = "HaveWeMet.GetPlayerCurrentNameWorld";
-    /// <summary>
-    /// GetPlayerNotes.
-    /// </summary>
     public const string LabelProviderGetPlayerNotes = "HaveWeMet.GetPlayerNotes";
-    /// <summary>
-    /// GetAllPlayerNameWorldHistories.
-    /// </summary>
     public const string LabelProviderGetAllPlayerNameWorldHistories = "HaveWeMet.GetAllPlayerNameWorldHistories";
-    /// <summary>
-    /// API.
-    /// </summary>
     public readonly IHaveWeMetAPI API;
-    /// <summary>
-    /// ProviderAPIVersion.
-    /// </summary>
     public readonly ICallGateProvider<int>? ProviderAPIVersion;
-    /// <summary>
-    /// GetPlayerCurrentNameWorld.
-    /// </summary>
     public readonly ICallGateProvider<string, uint, string>? ProviderGetPlayerCurrentNameWorld;
-    /// <summary>
-    /// GetPlayerNotes.
-    /// </summary>
     public readonly ICallGateProvider<string, uint, string>? ProviderGetPlayerNotes;
-    /// <summary>
-    /// ProviderGetAllPlayerNameWorldHistories.
-    /// </summary>
     public readonly ICallGateProvider<((string, uint), (string, uint)[])[]>? ProviderGetAllPlayerNameWorldHistories;
 
     #endregion
 
     #region Constructors
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="HaveWeMetProvider"/> class.
-    /// </summary>
-    /// <param name="pluginInterface">plugin interface.</param>
-    /// <param name="api">plugin api.</param>
     public HaveWeMetProvider(IDalamudPluginInterface plugin_interface, IHaveWeMetAPI api)
     {
         Plugin.PluginLog.Verbose("Entering HaveWeMetProvider");
@@ -109,9 +74,6 @@ public class HaveWeMetProvider
 
     #region Methods
 
-    /// <summary>
-    /// Dispose IPC.
-    /// </summary>
     public void Dispose()
     {
         Plugin.PluginLog.Verbose("Entering HaveWeMetProvider.Dispose");

@@ -39,9 +39,9 @@ public class TagService : CacheService<Tag>
                 .Concat(DefaultTagCatalog.Markers())
                 .Concat(FieldOpEvents.TagsForRecordedEvents())
                 .Where(t => this.GetDefaultTag(t.Type, t.GameId) == null);
-            foreach (var tag in missingTags)
+            foreach (var missingTag in missingTags)
             {
-                repository.CreateTag(tag);
+                repository.CreateTag(missingTag);
             }
 
             repository.LinkPlayersToJobTags();
@@ -79,36 +79,36 @@ public class TagService : CacheService<Tag>
 
     public Tag? GetOrCreateDefaultTag(TagType type, uint game_id)
     {
-        var tag = this.GetDefaultTag(type, game_id);
-        if (tag != null)
+        var defaultTag = this.GetDefaultTag(type, game_id);
+        if (defaultTag != null)
         {
-            return tag;
+            return defaultTag;
         }
 
-        tag = DefaultTagCatalog.Create(type, game_id);
-        if (tag != null)
+        defaultTag = DefaultTagCatalog.Create(type, game_id);
+        if (defaultTag != null)
         {
-            this.AddTagToCacheAndRepository(tag);
+            this.AddTagToCacheAndRepository(defaultTag);
         }
 
-        return tag;
+        return defaultTag;
     }
 
-    public void ResetDefaultTag(Tag tag)
+    public void ResetDefaultTag(Tag tag_to_reset)
     {
-        var original = DefaultTagCatalog.Create(tag.Type, tag.GameId);
+        var original = DefaultTagCatalog.Create(tag_to_reset.Type, tag_to_reset.GameId);
         if (original == null)
         {
             return;
         }
 
-        tag.Name = original.Name;
-        tag.Description = original.Description;
-        tag.Color = original.Color;
-        tag.IconType = original.IconType;
-        tag.IconId = original.IconId;
-        tag.IsHidden = false;
-        this.UpdateTag(tag);
+        tag_to_reset.Name = original.Name;
+        tag_to_reset.Description = original.Description;
+        tag_to_reset.Color = original.Color;
+        tag_to_reset.IconType = original.IconType;
+        tag_to_reset.IconId = original.IconId;
+        tag_to_reset.IsHidden = false;
+        this.UpdateTag(tag_to_reset);
     }
 
     private static Tag BlacklistedMeTag()
@@ -123,13 +123,13 @@ public class TagService : CacheService<Tag>
         };
     }
 
-    public void CreateTag(string name)
+    public void CreateTag(string tag_name)
     {
-        Plugin.PluginLog.Verbose($"Entering TagService.CreateTag(): {name}");
+        Plugin.PluginLog.Verbose($"Entering TagService.CreateTag(): {tag_name}");
         this.AddTagToCacheAndRepository(new Tag
         {
-            Name = name,
-            Color = Sheets.GetRandomUiColor().Id,
+            Name = tag_name,
+            Color = Sheets.GetRandomTextColor().Id,
         });
     }
 
@@ -138,17 +138,17 @@ public class TagService : CacheService<Tag>
         return this.PlayerTagFilter;
     }
 
-    public void UpdateTag(Tag tag)
+    public void UpdateTag(Tag changed_tag)
     {
-        if (this.Cache.TryGetValue(tag.Id, out var existingValue))
+        if (this.Cache.TryGetValue(changed_tag.Id, out var existingValue))
         {
-            this.Cache.TryUpdate(tag.Id, tag, existingValue);
+            this.Cache.TryUpdate(changed_tag.Id, changed_tag, existingValue);
         }
 
-        RepositoryContext.TagRepository.UpdateTag(tag);
+        RepositoryContext.TagRepository.UpdateTag(changed_tag);
         ServiceContext.PlayerDataService.RefreshAllPlayers();
 
-        PlayerTagService.ClearRedundantVisibility(tag);
+        PlayerTagService.ClearRedundantVisibility(changed_tag);
     }
 
     public List<Tag> GetAllTags()
@@ -156,40 +156,40 @@ public class TagService : CacheService<Tag>
         return this.Cache.Values.ToList();
     }
 
-    public Tag? GetTagByName(string name)
+    public Tag? GetTagByName(string tag_name)
     {
-        return this.Cache.Values.FirstOrDefault(t => t.Name == name);
+        return this.Cache.Values.FirstOrDefault(t => t.Name == tag_name);
     }
 
-    public Tag? GetTagById(int id)
+    public Tag? GetTagById(int tag_id)
     {
-        return this.Cache.Values.FirstOrDefault(t => t.Id == id);
+        return this.Cache.Values.FirstOrDefault(t => t.Id == tag_id);
     }
 
-    public void DeleteTag(Tag tag)
+    public void DeleteTag(Tag tag_to_delete)
     {
-        Plugin.PluginLog.Verbose($"Entering TagService.DeleteTag(): {tag.Name}");
-        if (tag.IsDefault)
+        Plugin.PluginLog.Verbose($"Entering TagService.DeleteTag(): {tag_to_delete.Name}");
+        if (tag_to_delete.IsDefault)
         {
             return;
         }
 
-        PlayerTagService.DeletePlayerTagsByTagId(tag.Id);
+        PlayerTagService.DeletePlayerTagsByTagId(tag_to_delete.Id);
 
         var config = ServiceContext.ConfigService.GetConfig();
-        config.ClearTagIds(tag.Id);
+        config.ClearTagIds(tag_to_delete.Id);
         DutySettings.Prune();
         ServiceContext.ConfigService.SaveConfig(config);
 
-        this.Cache.TryRemove(tag.Id, out _);
-        RepositoryContext.TagRepository.DeleteTag(tag.Id);
+        this.Cache.TryRemove(tag_to_delete.Id, out _);
+        RepositoryContext.TagRepository.DeleteTag(tag_to_delete.Id);
     }
 
-    private void AddTagToCacheAndRepository(Tag tag)
+    private void AddTagToCacheAndRepository(Tag new_tag)
     {
-        tag.Id = RepositoryContext.TagRepository.CreateTag(tag);
-        this.Cache.TryAdd(tag.Id, tag);
-        ServiceContext.PlayerCacheService.AddTag(tag.Id);
+        new_tag.Id = RepositoryContext.TagRepository.CreateTag(new_tag);
+        this.Cache.TryAdd(new_tag.Id, new_tag);
+        ServiceContext.PlayerCacheService.AddTag(new_tag.Id);
     }
 
     private void ReloadTagCache()

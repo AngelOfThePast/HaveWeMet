@@ -102,15 +102,15 @@ public sealed class FarmRuns
         var layout = LayOut(this.YourBestScore == null ? this.Columns() : [.. this.Columns(), YourScoreColumn()], this.Rows);
         DrawHeadings(layout);
         ScrollCanvas.RequireLastItem();
-        foreach (var row in this.Rows)
+        foreach (var farmRun in this.Rows)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###FarmRun_{row.Run.Id}"))
+            if (DefaultTagLabel.Row($"###FarmRun_{farmRun.Run.Id}"))
             {
-                open_run(row.Run.Id);
+                open_run(farmRun.Run.Id);
             }
 
-            DrawCells(layout, row, left);
+            DrawCells(layout, farmRun, left);
             ScrollCanvas.RequireLastItem();
         }
     }
@@ -119,9 +119,9 @@ public sealed class FarmRuns
     {
         List<RowColumn<RunRow>> columns =
         [
-            TextColumn<RunRow>(Language.Date, row => EncounterFormat.LocalTime(row.Run.Created)),
-            TextColumn<RunRow>(Language.TimeAgo, row => row.Run.Created.ToTimeSpan()),
-            TextColumn<RunRow>(Language.Duration, row => EncounterFormat.Duration(row.Run.Created, row.Run.Ended)),
+            TextColumn<RunRow>(Language.Date, r => EncounterFormat.LocalTime(r.Run.Created)),
+            TextColumn<RunRow>(Language.TimeAgo, r => r.Run.Created.ToTimeSpan()),
+            TextColumn<RunRow>(Language.Duration, r => EncounterFormat.Duration(r.Run.Created, r.Run.Ended)),
         ];
         if (DutyCategories.Of(this.Farm.TerritoryId) == DutyCategory.TreasureDungeon)
         {
@@ -129,25 +129,25 @@ public sealed class FarmRuns
             {
                 columns.Add(new(
                     Language.TreasureDungeon,
-                    row => DefaultTagLabel.DutyWidth(row.Run.TerritoryTypeId, PlayerViewMapper.DutyName(row.Run.TerritoryTypeId)),
-                    row => DefaultTagLabel.Duty(row.Run.TerritoryTypeId, PlayerViewMapper.DutyName(row.Run.TerritoryTypeId)),
+                    r => DefaultTagLabel.DutyWidth(r.Run.TerritoryTypeId, PlayerViewMapper.DutyName(r.Run.TerritoryTypeId)),
+                    r => DefaultTagLabel.Duty(r.Run.TerritoryTypeId, PlayerViewMapper.DutyName(r.Run.TerritoryTypeId)),
                     HoldsPills: true));
             }
 
             var heading = this.Rows.Any(r => r.Rooms.Count > 0) ? Language.TreasureInvocations : Language.TreasureRooms;
-            columns.Add(new(heading, row => TreasureTiles.RoomsWidth(row.Rooms, row.ChamberReached), row => TreasureTiles.DrawRooms(row.Run.TerritoryTypeId, row.Rooms, row.ChamberReached)));
+            columns.Add(new(heading, r => TreasureTiles.RoomsWidth(r.Rooms, r.ChamberReached), r => TreasureTiles.DrawRooms(r.Run.TerritoryTypeId, r.Rooms, r.ChamberReached)));
             return columns;
         }
 
-        columns.Add(TextColumn<RunRow>(Language.Pulls, row => row.Run.Wipes is { } wipes ? (wipes + (row.Run.Cleared ? 1 : 0)).ToString() : string.Empty));
-        columns.Add(TextColumn<RunRow>(Language.Result, row => row.Run.Cleared ? Language.Cleared : Language.NotCleared));
-        columns.Add(TextColumn<RunRow>(PlayersHeading, row => row.PlayerCount.ToString()));
+        columns.Add(TextColumn<RunRow>(Language.Pulls, r => r.Run.Wipes is { } wipes ? (wipes + (r.Run.Cleared ? 1 : 0)).ToString() : string.Empty));
+        columns.Add(TextColumn<RunRow>(Language.Result, r => r.Run.Cleared ? Language.Cleared : Language.NotCleared));
+        columns.Add(TextColumn<RunRow>(PlayersHeading, r => r.PlayerCount.ToString()));
         return columns;
     }
 
     private static RowColumn<RunRow> YourScoreColumn()
     {
-        return TextColumn<RunRow>(YourScoreHeading, row => BrawlerScores.Text(BrawlerScores.YourScore(row.Run)));
+        return TextColumn<RunRow>(YourScoreHeading, r => BrawlerScores.Text(BrawlerScores.YourScore(r.Run)));
     }
 
     private string RunsJoined(Participant participant)

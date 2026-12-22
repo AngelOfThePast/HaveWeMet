@@ -58,14 +58,14 @@ public static class HuntBills
             }
 
             var poster = PosterOf(mark.TerritoryId);
-            var width = Math.Min(MapBillWidth, MapBillMaxHeight * poster.Aspect);
-            var size = new Vector2(width, width / poster.Aspect);
+            var billWidth = Math.Min(MapBillWidth, MapBillMaxHeight * poster.Aspect);
+            var billSize = new Vector2(billWidth, billWidth / poster.Aspect);
 
             var left = MapEdgeGap;
-            var right = 1f - MapEdgeGap - size.X;
+            var right = 1f - MapEdgeGap - billSize.X;
             var top = MapEdgeGap;
-            var bottom = 1f - MapEdgeGap - size.Y;
-            var step = size.X + MapBillGap;
+            var bottom = 1f - MapEdgeGap - billSize.Y;
+            var step = billSize.X + MapBillGap;
             List<Vector2> slots = [
                 new(left, top), new(left + step, top), new(right, top), new(right - step, top),
                 new(left, bottom), new(left + step, bottom), new(right, bottom), new(right - step, bottom),
@@ -73,10 +73,10 @@ public static class HuntBills
 
             var best = Enumerable.Range(0, slots.Count)
                                  .Where(i => !taken.Contains(i) &&
-                                             !markers.Any(m => Covers(slots[i], size, m)))
-                                 .OrderBy(i => aetherytes.Any(a => Covers(slots[i], size, a)))
-                                 .ThenBy(i => path.Any(p => Covers(slots[i], size, p)))
-                                 .ThenBy(i => Vector2.Distance(slots[i] + (size / 2f), spot))
+                                             !markers.Any(m => Covers(slots[i], billSize, m)))
+                                 .OrderBy(i => aetherytes.Any(a => Covers(slots[i], billSize, a)))
+                                 .ThenBy(i => path.Any(p => Covers(slots[i], billSize, p)))
+                                 .ThenBy(i => Vector2.Distance(slots[i] + (billSize / 2f), spot))
                                  .Select(i => (int?)i)
                                  .FirstOrDefault();
             if (best is not { } slot)
@@ -86,7 +86,7 @@ public static class HuntBills
             }
 
             taken.Add(slot);
-            placed.Add(new MapBill(mark, slots[slot], size));
+            placed.Add(new MapBill(mark, slots[slot], billSize));
         }
 
         return (placed, unplaced);
@@ -100,12 +100,12 @@ public static class HuntBills
         }
     }
 
-    private static bool Covers(Vector2 min, Vector2 size, Vector2 marker)
+    private static bool Covers(Vector2 min, Vector2 bill_size, Vector2 marker)
     {
         return marker.X >= min.X - MarkerClearance &&
-               marker.X <= min.X + size.X + MarkerClearance &&
+               marker.X <= min.X + bill_size.X + MarkerClearance &&
                marker.Y >= min.Y - MarkerClearance &&
-               marker.Y <= min.Y + size.Y + MarkerClearance;
+               marker.Y <= min.Y + bill_size.Y + MarkerClearance;
     }
 
     public static void Draw(IReadOnlyList<HuntTrainMark> marks, float scale = 1f)
@@ -122,16 +122,16 @@ public static class HuntBills
         var available = Math.Max(ImGui.GetContentRegionAvail().X, height);
         var origin = ImGui.GetCursorScreenPos();
         var top = origin.Y;
-        foreach (var row in Rows(bills, height, gap, available))
+        foreach (var billRow in Rows(bills, height, gap, available))
         {
-            var rowWidth = row.Sum(b => SizeOf(b.Poster, height).X) + (gap * (row.Count - 1));
-            var rowHeight = row.Max(b => SizeOf(b.Poster, height).Y);
+            var rowWidth = billRow.Sum(b => SizeOf(b.Poster, height).X) + (gap * (billRow.Count - 1));
+            var rowHeight = billRow.Max(b => SizeOf(b.Poster, height).Y);
             var left = origin.X + ((available - rowWidth) / 2f);
-            foreach (var bill in row)
+            foreach (var bill in billRow)
             {
-                var size = SizeOf(bill.Poster, height);
-                DrawBill(bill.Poster, bill.Mark, new Vector2(left, top + ((rowHeight - size.Y) / 2f)), size);
-                left += size.X + gap;
+                var billSize = SizeOf(bill.Poster, height);
+                DrawBill(bill.Poster, bill.Mark, new Vector2(left, top + ((rowHeight - billSize.Y) / 2f)), billSize);
+                left += billSize.X + gap;
             }
 
             top += rowHeight + gap;
@@ -142,25 +142,25 @@ public static class HuntBills
 
     private static List<List<(HuntTrainMark Mark, Poster Poster)>> Rows(List<(HuntTrainMark Mark, Poster Poster)> bills, float height, float gap, float available)
     {
-        var rows = new List<List<(HuntTrainMark Mark, Poster Poster)>>();
-        var row = new List<(HuntTrainMark Mark, Poster Poster)>();
+        var billRows = new List<List<(HuntTrainMark Mark, Poster Poster)>>();
+        var billRow = new List<(HuntTrainMark Mark, Poster Poster)>();
         var rowWidth = 0f;
         foreach (var bill in bills)
         {
-            var width = SizeOf(bill.Poster, height).X;
-            if (row.Count > 0 && rowWidth + gap + width > available)
+            var billWidth = SizeOf(bill.Poster, height).X;
+            if (billRow.Count > 0 && rowWidth + gap + billWidth > available)
             {
-                rows.Add(row);
-                row = [];
+                billRows.Add(billRow);
+                billRow = [];
                 rowWidth = 0f;
             }
 
-            rowWidth += (row.Count > 0 ? gap : 0f) + width;
-            row.Add(bill);
+            rowWidth += (billRow.Count > 0 ? gap : 0f) + billWidth;
+            billRow.Add(bill);
         }
 
-        rows.Add(row);
-        return rows;
+        billRows.Add(billRow);
+        return billRows;
     }
 
     private static Vector2 SizeOf(Poster poster, float height)
@@ -175,29 +175,29 @@ public static class HuntBills
         return Posters[Math.Min((int)expansion, Posters.Length - 1)];
     }
 
-    private static void DrawBill(Poster poster, HuntTrainMark mark, Vector2 min, Vector2 size)
+    private static void DrawBill(Poster poster, HuntTrainMark mark, Vector2 min, Vector2 bill_size)
     {
-        var name = HuntMarks.Name(mark.MarkId);
+        var markName = HuntMarks.Name(mark.MarkId);
         var rank = HuntMarks.RankOf(mark.MarkId);
         var nameId = HuntMarks.NameId(mark.MarkId);
         var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
         if (texture.Size.X > 0 && texture.Size.Y > 0)
         {
             var drawList = ImGui.GetWindowDrawList();
-            DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
-            if (!DrawPortrait(drawList, nameId, min, size, poster))
+            DrawRegion(drawList, texture, poster.Bill, min, bill_size, poster.BillTurn);
+            if (!DrawPortrait(drawList, nameId, min, bill_size, poster))
             {
-                DrawName(drawList, name, min, size, poster);
+                DrawName(drawList, markName, min, bill_size, poster);
             }
 
-            DrawRank(drawList, rank, min, size, poster);
-            var sealHeight = Math.Min(size.X * SealWidthShare / poster.SealAspect, size.Y * SealMaxHeightShare) * poster.SealScale;
+            DrawRank(drawList, rank, min, bill_size, poster);
+            var sealHeight = Math.Min(bill_size.X * SealWidthShare / poster.SealAspect, bill_size.Y * SealMaxHeightShare) * poster.SealScale;
             var sealSize = new Vector2(sealHeight * poster.SealAspect, sealHeight);
-            var sealMin = min + size - sealSize - new Vector2(size.X * poster.SealRight, size.Y * poster.SealBottom);
+            var sealMin = min + bill_size - sealSize - new Vector2(bill_size.X * poster.SealRight, bill_size.Y * poster.SealBottom);
             DrawRegion(drawList, texture, poster.Seal, sealMin, sealSize, poster.SealTurn);
         }
 
-        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + bill_size))
         {
             ImGui.SetTooltip(HuntDescriptions.Of(mark));
         }
@@ -224,7 +224,7 @@ public static class HuntBills
         }
     }
 
-    private static bool DrawPortrait(ImDrawListPtr draw_list, uint name_id, Vector2 min, Vector2 size, Poster poster)
+    private static bool DrawPortrait(ImDrawListPtr draw_list, uint name_id, Vector2 min, Vector2 bill_size, Poster poster)
     {
         if (HuntPortraits.Of(name_id) is not { } portrait)
         {
@@ -232,8 +232,8 @@ public static class HuntBills
         }
 
         var box = poster.Portrait;
-        var boxMin = min + new Vector2(box.U, box.V) * size;
-        var boxSize = new Vector2(box.W, box.H) * size;
+        var boxMin = min + new Vector2(box.U, box.V) * bill_size;
+        var boxSize = new Vector2(box.W, box.H) * bill_size;
         var scale = Math.Min(boxSize.X / portrait.Size.X, boxSize.Y / portrait.Size.Y);
         var portraitSize = portrait.Size * scale;
         var portraitMin = boxMin + ((boxSize - portraitSize) / 2f);
@@ -241,7 +241,7 @@ public static class HuntBills
         return true;
     }
 
-    private static void DrawRank(ImDrawListPtr draw_list, HuntRank? shown_rank, Vector2 min, Vector2 size, Poster poster)
+    private static void DrawRank(ImDrawListPtr draw_list, HuntRank? shown_rank, Vector2 min, Vector2 bill_size, Poster poster)
     {
         if (shown_rank is not { } rank)
         {
@@ -250,29 +250,29 @@ public static class HuntBills
 
         using var handle = Plugin.Fonts.BillText.Push();
         var font = ImGui.GetFont();
-        var fontSize = ImGui.GetFontSize() * size.X * poster.RankWidth / ImGui.CalcTextSize(WidestRank).X;
-        var text = rank == HuntRank.Minion ? MinionRank : $"{rank}{RankSuffix}";
-        var textSize = ImGui.CalcTextSize(text) * (fontSize / ImGui.GetFontSize());
-        var position = new Vector2(min.X + ((size.X - textSize.X) / 2f), min.Y + (size.Y * poster.RankMiddle) - (textSize.Y / 2f));
-        draw_list.AddText(font, fontSize, position, ImGui.GetColorU32(RankColor), text);
+        var fontSize = ImGui.GetFontSize() * bill_size.X * poster.RankWidth / ImGui.CalcTextSize(WidestRank).X;
+        var rankText = rank == HuntRank.Minion ? MinionRank : $"{rank}{RankSuffix}";
+        var textSize = ImGui.CalcTextSize(rankText) * (fontSize / ImGui.GetFontSize());
+        var position = new Vector2(min.X + ((bill_size.X - textSize.X) / 2f), min.Y + (bill_size.Y * poster.RankMiddle) - (textSize.Y / 2f));
+        draw_list.AddText(font, fontSize, position, ImGui.GetColorU32(RankColor), rankText);
     }
 
-    private static void DrawName(ImDrawListPtr draw_list, string name, Vector2 min, Vector2 size, Poster poster)
+    private static void DrawName(ImDrawListPtr draw_list, string mark_name, Vector2 min, Vector2 bill_size, Poster poster)
     {
         using var handle = Plugin.Fonts.Banner.Push();
         var font = ImGui.GetFont();
-        var nameWidth = ImGui.CalcTextSize(name).X;
+        var nameWidth = ImGui.CalcTextSize(mark_name).X;
         var referenceWidth = ImGui.CalcTextSize(poster.FullWidthName).X;
-        var scale = size.X * poster.NameWidth / referenceWidth;
+        var scale = bill_size.X * poster.NameWidth / referenceWidth;
         if (nameWidth > referenceWidth)
         {
             scale *= LongNameScale;
         }
 
-        scale = Math.Min(scale, size.X * MaxNameWidthShare / nameWidth);
-        var textSize = ImGui.CalcTextSize(name) * scale;
-        var position = new Vector2(min.X + ((size.X - textSize.X) / 2f) + (size.X * poster.NameShift), min.Y + (size.Y * poster.NameMiddle) - (textSize.Y / 2f));
-        draw_list.AddText(font, ImGui.GetFontSize() * scale, position, ImGui.GetColorU32(InkColor), name);
+        scale = Math.Min(scale, bill_size.X * MaxNameWidthShare / nameWidth);
+        var textSize = ImGui.CalcTextSize(mark_name) * scale;
+        var position = new Vector2(min.X + ((bill_size.X - textSize.X) / 2f) + (bill_size.X * poster.NameShift), min.Y + (bill_size.Y * poster.NameMiddle) - (textSize.Y / 2f));
+        draw_list.AddText(font, ImGui.GetFontSize() * scale, position, ImGui.GetColorU32(InkColor), mark_name);
     }
 
     #endregion

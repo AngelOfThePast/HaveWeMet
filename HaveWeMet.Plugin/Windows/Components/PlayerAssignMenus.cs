@@ -17,9 +17,9 @@ public static class PlayerAssignMenus
 
     #region Methods
 
-    public static void Draw(Player player)
+    public static void Draw(Player clicked_player)
     {
-        DrawGroupMenu(player);
+        DrawGroupMenu(clicked_player);
 
         var tags = CustomTags();
         if (tags.Count == 0)
@@ -34,8 +34,8 @@ public static class PlayerAssignMenus
             return;
         }
 
-        var assignedTagIds = player.AssignedTags.Select(t => t.Id)
-                                                .ToHashSet();
+        var assignedTagIds = clicked_player.AssignedTags.Select(t => t.Id)
+                                                        .ToHashSet();
         foreach (var tag in tags)
         {
             var isAssigned = assignedTagIds.Contains(tag.Id);
@@ -46,11 +46,11 @@ public static class PlayerAssignMenus
 
             if (isAssigned)
             {
-                PlayerTagService.UnassignTagFromPlayer(player.Id, tag.Id);
+                PlayerTagService.UnassignTagFromPlayer(clicked_player.Id, tag.Id);
             }
             else
             {
-                PlayerTagService.AssignTag(player.Id, tag.Id);
+                PlayerTagService.AssignTag(clicked_player.Id, tag.Id);
             }
         }
     }
@@ -63,7 +63,7 @@ public static class PlayerAssignMenus
             .ToList();
     }
 
-    private static void DrawGroupMenu(Player player)
+    private static void DrawGroupMenu(Player clicked_player)
     {
         var groups = ServiceContext.CategoryService.GetCategories(false);
         if (groups.Count == 0)
@@ -78,7 +78,7 @@ public static class PlayerAssignMenus
             return;
         }
 
-        var addedGroupIds = player.GroupLinks
+        var addedGroupIds = clicked_player.GroupLinks
             .Where(l => l.Source == GroupSource.Manual)
             .Select(l => l.CategoryId)
             .ToHashSet();
@@ -92,11 +92,11 @@ public static class PlayerAssignMenus
 
             if (isAdded)
             {
-                PlayerCategoryService.RemoveSourceFromPlayer(player.Id, group.Id, GroupSource.Manual);
+                PlayerCategoryService.RemoveSourceFromPlayer(clicked_player.Id, group.Id, GroupSource.Manual);
             }
             else
             {
-                PlayerCategoryService.AssignCategoryToPlayer(player.Id, group.Id, GroupSource.Manual);
+                PlayerCategoryService.AssignCategoryToPlayer(clicked_player.Id, group.Id, GroupSource.Manual);
             }
         }
     }

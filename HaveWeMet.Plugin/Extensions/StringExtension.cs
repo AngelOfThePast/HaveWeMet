@@ -6,27 +6,16 @@ public static class StringExtension
 {
     #region Methods
 
-    /// <summary>
-    /// Truncates the string to a specified length and appends an ellipsis if truncated.
-    /// </summary>
-    /// <param name="value">string to truncate.</param>
-    /// <param name="lengthLimit">maximum length of the string.</param>
-    /// <returns>truncated string.</returns>
-    public static string TruncateWithEllipsis(this string value, int length_limit)
+    public static string TruncateWithEllipsis(this string full_text, int length_limit)
     {
-        if (string.IsNullOrEmpty(value))
+        if (string.IsNullOrEmpty(full_text))
         {
             return string.Empty;
         }
 
-        return value.Length > length_limit ? new StringBuilder(value, 0, length_limit, length_limit + 3).Append("...").ToString() : value;
+        return full_text.Length > length_limit ? new StringBuilder(full_text, 0, length_limit, length_limit + 3).Append("...").ToString() : full_text;
     }
 
-    /// <summary>
-    /// Converts the first character of the string to lowercase.
-    /// </summary>
-    /// <param name="input">The input string.</param>
-    /// <returns>The string with its first character converted to lowercase.</returns>
     public static string FirstCharToLower(this string input)
     {
         if (string.IsNullOrEmpty(input))

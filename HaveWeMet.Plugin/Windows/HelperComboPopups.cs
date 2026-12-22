@@ -22,12 +22,12 @@ public static partial class Helper
 
     #region Methods
 
-    public static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selected_id)
+    public static bool IconCombo(string control_id, IReadOnlyList<IconOption> options, ref int selected_id)
     {
         var current = selected_id;
         var selected = options.FirstOrDefault(o => o.Id == current);
 
-        ImGui.PushID(id);
+        ImGui.PushID(control_id);
         if (GlassControls.Button($"{selected.Name}##IconComboField", ImGui.GetContentRegionAvail().X / ImGuiHelpers.GlobalScale))
         {
             ImGui.OpenPopup(IconComboPopupId);
@@ -39,9 +39,9 @@ public static partial class Helper
         var icon = selected.Icon;
         if (TagIcon.Has(icon.Type))
         {
-            var size = ImGui.GetFrameHeight() * OptionIconShare;
-            var top = (fieldMin.Y + fieldMax.Y - size) / 2f;
-            TagIcon.Draw(icon.Type, icon.Id, new Vector2(fieldMin.X + (FieldIconInset * ImGuiHelpers.GlobalScale), top), size, ImGui.GetColorU32(ImGuiCol.Text));
+            var iconSize = ImGui.GetFrameHeight() * OptionIconShare;
+            var top = (fieldMin.Y + fieldMax.Y - iconSize) / 2f;
+            TagIcon.Draw(icon.Type, icon.Id, new Vector2(fieldMin.X + (FieldIconInset * ImGuiHelpers.GlobalScale), top), iconSize, ImGui.GetColorU32(ImGuiCol.Text));
         }
 
         DrawChevron(fieldMin, fieldMax);
@@ -96,7 +96,7 @@ public static partial class Helper
         return chosen;
     }
 
-    private static void DrawOptionLabel(TagIconChoice icon, string name, float row_height)
+    private static void DrawOptionLabel(TagIconChoice icon, string option_name, float row_height)
     {
         if (TagIcon.Has(icon.Type))
         {
@@ -105,7 +105,7 @@ public static partial class Helper
         }
 
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ((row_height - ImGui.GetTextLineHeight()) / 2f));
-        ImGui.TextUnformatted(name);
+        ImGui.TextUnformatted(option_name);
     }
 
     private static float ComboRowExtraWidth(bool has_icons, int row_count)

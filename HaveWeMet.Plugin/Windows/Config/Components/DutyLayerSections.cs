@@ -164,7 +164,7 @@ public class DutyLayerSections
         () => ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings.Remove(raid_id));
     }
 
-    private static DutyLayerTarget DutyTarget(DutyCategory type, LocationData duty)
+    private static DutyLayerTarget DutyTarget(DutyCategory type, Territory duty)
     {
         return new(
         $"Duty{duty.TerritoryId}",

@@ -2,19 +2,11 @@
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Dalamud ClientStateHandler extensions.
-/// </summary>
 public static class ClientStateExtension
 {
     #region Methods
 
-    /// <summary>
-    /// Validate if actor is valid player character.
-    /// </summary>
-    /// <param name="value">actor.</param>
-    /// <returns>Indicator if player character is valid.</returns>
-    public static LocalPlayerData? GetLocalPlayer(this IClientState value)
+    public static LocalPlayerData? GetLocalPlayer(this IClientState client_state)
     {
         if (!Plugin.PlayerState.IsLoaded || Plugin.ObjectTable.LocalPlayer == null)
         {

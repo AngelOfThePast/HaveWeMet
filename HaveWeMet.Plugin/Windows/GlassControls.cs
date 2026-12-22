@@ -18,56 +18,56 @@ public static class GlassControls
 
     #region Methods
 
-    public static bool Button(string label, float width = 0f)
+    public static bool Button(string label, float button_width = 0f)
     {
         var visibleLabel = Helper.VisibleText(label);
-        var widthPixels = width > 0f ? width * ImGuiHelpers.GlobalScale : ImGui.CalcTextSize(visibleLabel).X + (ButtonTextPadding * ImGuiHelpers.GlobalScale);
+        var widthPixels = button_width > 0f ? button_width * ImGuiHelpers.GlobalScale : ImGui.CalcTextSize(visibleLabel).X + (ButtonTextPadding * ImGuiHelpers.GlobalScale);
         ImGui.PushID(label);
         bool clicked;
         using (HoverGrow.Begin(GrowId, widthPixels))
         {
-            clicked = Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, width, null);
+            clicked = Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, button_width, null);
         }
 
         ImGui.PopID();
         return clicked;
     }
 
-    public static bool Button(string label, Vector2 size)
+    public static bool Button(string label, Vector2 button_size)
     {
-        return Button(label, size.X / ImGuiHelpers.GlobalScale);
+        return Button(label, button_size.X / ImGuiHelpers.GlobalScale);
     }
 
-    public static bool IconButton(FontAwesomeIcon icon, ButtonStyle style, ButtonSize size, string tooltip)
+    public static bool IconButton(FontAwesomeIcon icon, ButtonStyle style, ButtonSize button_size, string tooltip)
     {
         var iconText = icon.ToIconString();
         ImGui.PushID(iconText);
         bool clicked;
         using (HoverGrow.Begin(GrowId, ImGui.GetFrameHeight()))
         {
-            clicked = Gw.IconButton(iconText, style, size, tooltip);
+            clicked = Gw.IconButton(iconText, style, button_size, tooltip);
         }
 
         ImGui.PopID();
         return clicked;
     }
 
-    public static bool SquareButton(string id, float size)
+    public static bool SquareButton(string control_id, float side_length)
     {
-        using var grow = HoverGrow.Begin($"{id}_{GrowId}", size);
-        return ImGui.Button(id, new Vector2(size, size));
+        using var grow = HoverGrow.Begin($"{control_id}_{GrowId}", side_length);
+        return ImGui.Button(control_id, new Vector2(side_length, side_length));
     }
 
-    public static bool Toggle(ref bool value, string id)
+    public static bool Toggle(ref bool is_on, string control_id)
     {
-        using var grow = HoverGrow.BeginForLogicalWidth($"{id}_{GrowId}", HoverGrow.ToggleWidth);
-        return Gw.Toggle(ref value, id);
+        using var grow = HoverGrow.BeginForLogicalWidth($"{control_id}_{GrowId}", HoverGrow.ToggleWidth);
+        return Gw.Toggle(ref is_on, control_id);
     }
 
-    public static bool Checkbox(ref bool value, string label)
+    public static bool Checkbox(ref bool is_checked, string label)
     {
         using var grow = HoverGrow.Begin($"{label}_{GrowId}", ImGui.GetFrameHeight() + ImGui.CalcTextSize(label).X);
-        return Gw.Checkbox(ref value, label);
+        return Gw.Checkbox(ref is_checked, label);
     }
 
     public static bool ComboBox(ref int selected, string[] labels)
@@ -82,10 +82,10 @@ public static class GlassControls
         return Gw.Segmented(ref selected, labels);
     }
 
-    public static bool TextField(ref string text, string placeholder, int max_length)
+    public static bool TextField(ref string typed_text, string placeholder, int max_length)
     {
         using var grow = HoverGrow.BeginForItemWidth(GrowId);
-        return Gw.TextField(ref text, placeholder, default, max_length);
+        return Gw.TextField(ref typed_text, placeholder, default, max_length);
     }
 
     #endregion

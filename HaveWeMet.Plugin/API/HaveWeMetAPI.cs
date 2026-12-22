@@ -5,7 +5,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace HaveWeMet;
 
-/// <inheritdoc cref="IHaveWeMetAPI" />
 [SuppressMessage("Performance", "CA1854:Prefer the \'IDictionary.TryGetValue(TKey, out TValue)\' method")]
 public class HaveWeMetAPI : IHaveWeMetAPI
 {
@@ -17,16 +16,12 @@ public class HaveWeMetAPI : IHaveWeMetAPI
 
     #region Properties
 
-    /// <inheritdoc />
     public int APIVersion => 1;
 
     #endregion
 
     #region Constructors
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="HaveWeMetAPI"/> class.
-    /// </summary>
     public HaveWeMetAPI()
     {
         this.Initialized = true;
@@ -36,38 +31,35 @@ public class HaveWeMetAPI : IHaveWeMetAPI
 
     #region Methods
 
-    /// <inheritdoc />
-    public string GetPlayerCurrentNameWorld(string name, uint world_id)
+    public string GetPlayerCurrentNameWorld(string player_name, uint world_id)
     {
-        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerCurrentNameWorld({name}, {world_id})");
+        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerCurrentNameWorld({player_name}, {world_id})");
         this.CheckInitialized();
 
-        var player = ServiceContext.PlayerDataService.GetPlayer(name, world_id);
-        if (player == null)
+        var foundPlayer = ServiceContext.PlayerDataService.GetPlayer(player_name, world_id);
+        if (foundPlayer == null)
         {
             Plugin.PluginLog.Warning("Player not found");
-            return $"{name} {world_id}";
+            return $"{player_name} {world_id}";
         }
 
-        return $"{player.Name} {player.WorldId}";
+        return $"{foundPlayer.Name} {foundPlayer.WorldId}";
     }
 
-    /// <inheritdoc />
-    public string GetPlayerNotes(string name, uint world_id)
+    public string GetPlayerNotes(string player_name, uint world_id)
     {
-        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerNotes({name}, {world_id})");
+        Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetPlayerNotes({player_name}, {world_id})");
         this.CheckInitialized();
-        var player = ServiceContext.PlayerDataService.GetPlayer(name, world_id);
-        if (player == null)
+        var foundPlayer = ServiceContext.PlayerDataService.GetPlayer(player_name, world_id);
+        if (foundPlayer == null)
         {
             Plugin.PluginLog.Warning("Player not found");
             return string.Empty;
         }
 
-        return player.Notes;
+        return foundPlayer.Notes;
     }
 
-    /// <inheritdoc />
     public ((string, uint), (string, uint)[])[] GetAllPlayerNameWorldHistories()
     {
         Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetAllPlayerNameWorldHistories()");
@@ -94,12 +86,12 @@ public class HaveWeMetAPI : IHaveWeMetAPI
         var playerObjList = ServiceContext.PlayerDataService.GetAllPlayers().Where(x => combinedResults.ContainsKey(x.Id))
                                                                             .ToList();
         List<((string, uint), (string, uint)[])> toReturn = [];
-        foreach(var result in combinedResults)
+        foreach(var playersHistory in combinedResults)
         {
-            var player = playerObjList.FirstOrDefault(p => p.Id == result.Key);
-            if(player != null)
+            var playerWithHistory = playerObjList.FirstOrDefault(p => p.Id == playersHistory.Key);
+            if(playerWithHistory != null)
             {
-                toReturn.Add(((player.Name, player.WorldId), result.Value.ToArray()));
+                toReturn.Add(((playerWithHistory.Name, playerWithHistory.WorldId), playersHistory.Value.ToArray()));
             }
         }
 

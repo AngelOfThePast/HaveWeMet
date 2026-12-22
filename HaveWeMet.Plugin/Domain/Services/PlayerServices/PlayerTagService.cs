@@ -10,15 +10,15 @@ public class PlayerTagService
     public static void UpdateTags(int player_id, List<Tag> tags)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagService.UpdateTags(), playerId: {player_id}, tags: {tags.Count}");
-        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
-        if (player == null)
+        var taggedPlayer = ServiceContext.PlayerDataService.GetPlayer(player_id);
+        if (taggedPlayer == null)
         {
             Plugin.PluginLog.Warning("Player not found, cannot update tags.");
             return;
         }
 
-        player.AssignedTags = tags;
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
+        taggedPlayer.AssignedTags = tags;
+        ServiceContext.PlayerDataService.UpdatePlayer(taggedPlayer);
     }
 
     public static void UnassignTagsFromPlayer(int player_id)
@@ -60,42 +60,42 @@ public class PlayerTagService
             : tag.IsHidden;
     }
 
-    public static TagVisibility ToggleHidden(int player_id, Tag tag, IReadOnlyDictionary<int, TagVisibility> overrides)
+    public static TagVisibility ToggleHidden(int player_id, Tag toggled_tag, IReadOnlyDictionary<int, TagVisibility> overrides)
     {
-        var hide = !IsHidden(tag, overrides);
-        var visibility = hide == tag.IsHidden ? TagVisibility.Inherit : hide ? TagVisibility.Hide : TagVisibility.Show;
-        var player = ServiceContext.PlayerDataService.GetPlayer(player_id);
+        var hide = !IsHidden(toggled_tag, overrides);
+        var visibility = hide == toggled_tag.IsHidden ? TagVisibility.Inherit : hide ? TagVisibility.Hide : TagVisibility.Show;
+        var taggedPlayer = ServiceContext.PlayerDataService.GetPlayer(player_id);
         if (visibility == TagVisibility.Inherit)
         {
-            player?.TagVisibilities.Remove(tag.Id);
+            taggedPlayer?.TagVisibilities.Remove(toggled_tag.Id);
         }
-        else if (player != null)
+        else if (taggedPlayer != null)
         {
-            player.TagVisibilities[tag.Id] = visibility;
+            taggedPlayer.TagVisibilities[toggled_tag.Id] = visibility;
         }
 
-        RepositoryContext.PlayerTagRepository.UpdateVisibility(player_id, tag.Id, visibility);
+        RepositoryContext.PlayerTagRepository.UpdateVisibility(player_id, toggled_tag.Id, visibility);
         return visibility;
     }
 
-    public static void ClearRedundantVisibility(Tag tag)
+    public static void ClearRedundantVisibility(Tag changed_tag)
     {
-        var redundant = tag.IsHidden ? TagVisibility.Hide : TagVisibility.Show;
-        RepositoryContext.PlayerTagRepository.ClearVisibilityMatching(tag.Id, redundant);
+        var redundant = changed_tag.IsHidden ? TagVisibility.Hide : TagVisibility.Show;
+        RepositoryContext.PlayerTagRepository.ClearVisibilityMatching(changed_tag.Id, redundant);
         var players = ServiceContext.PlayerCacheService.GetPlayers(player =>
-            player.TagVisibilities.TryGetValue(tag.Id, out var visibility) &&
+            player.TagVisibilities.TryGetValue(changed_tag.Id, out var visibility) &&
             visibility == redundant);
-        foreach (var player in players)
+        foreach (var taggedPlayer in players)
         {
-            player.TagVisibilities.Remove(tag.Id);
+            taggedPlayer.TagVisibilities.Remove(changed_tag.Id);
         }
     }
 
     public static void AssignTag(int player_id, int tag_id)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagService.AssignTag(), playerId: {player_id}, tagId: {tag_id}");
-        var tag = ServiceContext.TagService.GetTagById(tag_id);
-        if (tag == null)
+        var assignedTag = ServiceContext.TagService.GetTagById(tag_id);
+        if (assignedTag == null)
         {
             Plugin.PluginLog.Warning("Tag not found, cannot assign tag.");
             return;
@@ -107,23 +107,23 @@ public class PlayerTagService
             return;
         }
 
-        tags.Add(tag);
+        tags.Add(assignedTag);
         UpdateTags(player_id, tags);
         RepositoryContext.PlayerTagRepository.CreatePlayerTag(player_id, tag_id);
     }
 
-    public static void AssignEncounterTags(int player_id, uint job_id, LocationData location)
+    public static void AssignEncounterTags(int player_id, uint job_id, Territory encounter_territory)
     {
         AssignDefaultTag(player_id, TagType.Job, job_id);
-        AssignDefaultTag(player_id, TagType.Duty, location.TerritoryId);
+        AssignDefaultTag(player_id, TagType.Duty, encounter_territory.TerritoryId);
     }
 
     private static void AssignDefaultTag(int player_id, TagType type, uint game_id)
     {
-        var tag = ServiceContext.TagService.GetOrCreateDefaultTag(type, game_id);
-        if (tag != null)
+        var defaultTag = ServiceContext.TagService.GetOrCreateDefaultTag(type, game_id);
+        if (defaultTag != null)
         {
-            AssignTag(player_id, tag.Id);
+            AssignTag(player_id, defaultTag.Id);
         }
     }
 

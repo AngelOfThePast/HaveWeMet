@@ -69,20 +69,20 @@ public static class EventDispatcher
         }
     }
 
-    private static void OnStartLocation(LocationData location)
+    private static void OnStartLocation(Territory entered_territory)
     {
         EventChannel.Writer.TryWrite(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnStartLocation(): {location.GetName()}");
-            ServiceContext.EncounterService.StartCurrentEncounter(location);
+            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnStartLocation(): {entered_territory.GetName()}");
+            ServiceContext.EncounterService.StartCurrentEncounter(entered_territory);
         });
     }
 
-    private static void OnEndLocation(LocationData location)
+    private static void OnEndLocation(Territory left_territory)
     {
         EventChannel.Writer.TryWrite(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {location.GetName()}");
+            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {left_territory.GetName()}");
             ServiceContext.EncounterService.LeaveCurrentEncounter();
         });
     }

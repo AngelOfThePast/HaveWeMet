@@ -20,12 +20,12 @@ public static class Roulettes
 
     public static string? Name(uint roulette_id)
     {
-        if (!Names.TryGetValue(roulette_id, out var name))
+        if (!Names.TryGetValue(roulette_id, out var rouletteName))
         {
-            Names[roulette_id] = name = ReadName(roulette_id);
+            Names[roulette_id] = rouletteName = ReadName(roulette_id);
         }
 
-        return name;
+        return rouletteName;
     }
 
     private static string? ReadName(uint roulette_id)

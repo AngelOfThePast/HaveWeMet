@@ -80,8 +80,8 @@ public class SideRailComponent : ViewComponent
     private void CenterInRail()
     {
         var scale = ImGuiHelpers.GlobalScale;
-        var width = this.ButtonWidth > 0f ? this.ButtonWidth : DefaultButtonWidth * scale;
-        var offset = Math.Max((PlayerListLayout.RailWidth * scale - width) / 2f, 0f);
+        var buttonWidth = this.ButtonWidth > 0f ? this.ButtonWidth : DefaultButtonWidth * scale;
+        var offset = Math.Max((PlayerListLayout.RailWidth * scale - buttonWidth) / 2f, 0f);
         ImGui.SetCursorPosX(offset);
     }
 

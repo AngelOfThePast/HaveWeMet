@@ -79,24 +79,24 @@ public static class DutySettings
 
     #region Methods
 
-    public static TrackingSettings For(LocationData location)
+    public static TrackingSettings For(Territory target_territory)
     {
-        if (!location.LocationType.IsDuty())
+        if (!target_territory.LocationType.IsDuty())
         {
             return FromLocation(Config.Overworld, LocationType.Overworld);
         }
 
-        var settings = ForDuty(location.TerritoryId);
-        var showClears = DutyCategories.HasClears(location.TerritoryId) &&
-                         (IsHighEnd(location.TerritoryId) ||
+        var settings = ForDuty(target_territory.TerritoryId);
+        var showClears = DutyCategories.HasClears(target_territory.TerritoryId) &&
+                         (IsHighEnd(target_territory.TerritoryId) ||
                           settings.ShowClears);
         return settings with { ShowClears = showClears };
     }
 
     public static bool ShowsClears(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
-               For(location).ShowClears;
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
+               For(foundTerritory).ShowClears;
     }
 
     public static bool ShowsDeaths(uint territory_id)
@@ -112,9 +112,9 @@ public static class DutySettings
         }
 
         return DutyCategories.HasDeaths(DutyCategories.Of(territory_id)) &&
-               Sheets.Locations.TryGetValue(territory_id, out var location) &&
-               location.LocationType.IsDuty() &&
-               For(location).ShowDeaths;
+               Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
+               foundTerritory.LocationType.IsDuty() &&
+               For(foundTerritory).ShowDeaths;
     }
 
     public static TrackingSettings Defaults()
@@ -169,13 +169,13 @@ public static class DutySettings
 
     public static bool IsHighEnd(uint territory_id)
     {
-        return Sheets.Locations.TryGetValue(territory_id, out var location) &&
-               location.LocationType == LocationType.HighEndContent;
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
+               foundTerritory.LocationType == LocationType.HighEndContent;
     }
 
-    public static IEnumerable<LocationData> DutiesOf(DutyCategory type)
+    public static IEnumerable<Territory> DutiesOf(DutyCategory type)
     {
-        return Sheets.Locations.Values
+        return Sheets.TerritoryLookup.Values
             .Where(l => l.InContent() &&
                         DutyCategories.Of(l.TerritoryId) == type)
             .DistinctBy(l => l.ContentId)

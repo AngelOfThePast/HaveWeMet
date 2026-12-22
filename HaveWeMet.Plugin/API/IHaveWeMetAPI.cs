@@ -1,35 +1,15 @@
 ﻿// ReSharper disable InconsistentNaming
 namespace HaveWeMet;
 
-/// <summary>
-/// Interface to communicate with HaveWeMet.
-/// </summary>
 public interface IHaveWeMetAPI
 {
-    /// <summary>
-    /// Gets api version.
-    /// </summary>
     public int APIVersion { get; }
 
-    /// <summary>
-    /// Gets the player's current name and world.
-    /// </summary>
-    /// <param name="name">full player name at point in time.</param>
-    /// <param name="worldId">player home world id at point in time.</param>
-    /// <returns>string in the form of (name worldId).</returns>
-    public string GetPlayerCurrentNameWorld(string name, uint world_id);
+    // Gives back "name worldId", or the name and world passed in when the player isn't known.
+    public string GetPlayerCurrentNameWorld(string player_name, uint world_id);
 
-    /// <summary>
-    /// Get notes for player.
-    /// </summary>
-    /// <param name="name">player's full name.</param>
-    /// <param name="worldId">player home world id.</param>
-    /// <returns>notes.</returns>
-    public string GetPlayerNotes(string name, uint world_id);
+    public string GetPlayerNotes(string player_name, uint world_id);
 
-    /// <summary>
-    /// Retrieves all player names/world history records.
-    /// </summary>
-    /// <returns>tuple array of current (player name, world id) and an array of all previous (player name, world id) combos.</returns>
+    // Each entry is a player's current (name, world id) and every earlier (name, world id).
     public ((string, uint), (string, uint)[])[] GetAllPlayerNameWorldHistories();
 }

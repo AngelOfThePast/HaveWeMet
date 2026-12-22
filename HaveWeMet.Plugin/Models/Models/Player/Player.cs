@@ -99,34 +99,34 @@ public class Player : IComparable<Player>, IEquatable<Player>
         return this.Key.GetHashCode();
     }
 
-    public int CompareTo(Player? other)
+    public int CompareTo(Player? other_player)
     {
-        if (other is null)
+        if (other_player is null)
         {
             return -1;
         }
 
-        return string.Compare(this.Name, other.Name, StringComparison.CurrentCultureIgnoreCase);
+        return string.Compare(this.Name, other_player.Name, StringComparison.CurrentCultureIgnoreCase);
     }
 
-    public bool Equals(Player? other)
+    public bool Equals(Player? other_player)
     {
-        if (other is null)
+        if (other_player is null)
         {
             return false;
         }
 
-        return this.GetHashCode() == other.GetHashCode();
+        return this.GetHashCode() == other_player.GetHashCode();
     }
 
     public override bool Equals(object? obj)
     {
-        if (obj is not Player player)
+        if (obj is not Player otherPlayer)
         {
             return false;
         }
 
-        return this.GetHashCode() == player.GetHashCode();
+        return this.GetHashCode() == otherPlayer.GetHashCode();
     }
 
     public string WorldName()
@@ -153,8 +153,8 @@ public class Player : IComparable<Player>, IEquatable<Player>
             var gender = customize.Gender;
             return gender switch
             {
-                0 => Sheets.Races[customize.Race].MasculineName,
-                1 => Sheets.Races[customize.Race].FeminineName,
+                0 => Sheets.RaceLookup[customize.Race].MasculineName,
+                1 => Sheets.RaceLookup[customize.Race].FeminineName,
                 _ => string.Empty
             };
         }

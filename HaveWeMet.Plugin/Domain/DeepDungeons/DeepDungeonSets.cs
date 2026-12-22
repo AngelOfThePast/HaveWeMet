@@ -82,7 +82,7 @@ public static partial class DeepDungeonSets
 
     public static string Name(uint deep_dungeon_id)
     {
-        return Names.Value.TryGetValue(deep_dungeon_id, out var name) ? name : $"Deep Dungeon {deep_dungeon_id}";
+        return Names.Value.TryGetValue(deep_dungeon_id, out var deepDungeonName) ? deepDungeonName : $"Deep Dungeon {deep_dungeon_id}";
     }
 
     public static string ShortName(uint deep_dungeon_id)
@@ -117,10 +117,10 @@ public static partial class DeepDungeonSets
 
     private static DeepDungeonSet? ToSet(ContentFinderCondition condition)
     {
-        var name = condition.Name.ExtractText();
-        var floors = FloorPattern().Match(name);
+        var conditionName = condition.Name.ExtractText();
+        var floors = FloorPattern().Match(conditionName);
         if (!floors.Success ||
-            DeepDungeonIdOf(name) is not { } deepDungeonId)
+            DeepDungeonIdOf(conditionName) is not { } deepDungeonId)
         {
             return null;
         }
@@ -132,11 +132,11 @@ public static partial class DeepDungeonSets
 
     private static uint? DeepDungeonIdOf(string duty_name)
     {
-        foreach (var (id, name) in Names.Value)
+        foreach (var (deepDungeonId, deepDungeonName) in Names.Value)
         {
-            if (duty_name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+            if (duty_name.StartsWith(deepDungeonName, StringComparison.OrdinalIgnoreCase))
             {
-                return id;
+                return deepDungeonId;
             }
         }
 

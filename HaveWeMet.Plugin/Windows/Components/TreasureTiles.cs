@@ -51,8 +51,8 @@ public static class TreasureTiles
             return null;
         }
 
-        var size = DefaultTagLabel.RowHeight * PageTileScale;
-        var tilesWidth = TilesWidth(Math.Min(rooms.Count, PageTilesPerRow), size);
+        var tileSize = DefaultTagLabel.RowHeight * PageTileScale;
+        var tilesWidth = TilesWidth(Math.Min(rooms.Count, PageTilesPerRow), tileSize);
         float titleWidth;
         using (Plugin.Fonts.InvocationsTitle.Push())
         {
@@ -72,7 +72,7 @@ public static class TreasureTiles
             foreach (var line in rooms.Chunk(PageTilesPerRow))
             {
                 ImGui.SetCursorPosX(center - (tilesWidth / 2f));
-                DrawTiles(territory_id, line, size);
+                DrawTiles(territory_id, line, tileSize);
             }
         }, PushesRowsBelow: true);
     }
@@ -101,12 +101,12 @@ public static class TreasureTiles
         DrawTiles(territory_id, rooms, DefaultTagLabel.RowHeight);
     }
 
-    private static float TilesWidth(int count, float size)
+    private static float TilesWidth(int count, float tile_size)
     {
-        return (count * size) + ((count - 1) * TileGap * ImGuiHelpers.GlobalScale);
+        return (count * tile_size) + ((count - 1) * TileGap * ImGuiHelpers.GlobalScale);
     }
 
-    private static void DrawTiles(uint territory_id, IReadOnlyList<TreasureSummon> rooms, float size)
+    private static void DrawTiles(uint territory_id, IReadOnlyList<TreasureSummon> rooms, float tile_size)
     {
         var top = ImGui.GetCursorPosY();
         for (var index = 0; index < rooms.Count; index++)
@@ -117,14 +117,14 @@ public static class TreasureTiles
                 ImGui.SetCursorPosY(top);
             }
 
-            DrawTile(territory_id, rooms[index], size);
+            DrawTile(territory_id, rooms[index], tile_size);
         }
     }
 
     private static string NameOf(TreasureSummon summon)
     {
-        var name = Plugin.DataManager.GetExcelSheet<BNpcName>().GetRowOrDefault(summon.NameId)?.Singular.ExtractText() ?? string.Empty;
-        return name.Length == 0 ? Language.Unknown : DefaultTagCatalog.CapitalizeFirst(name);
+        var summonName = Plugin.DataManager.GetExcelSheet<BNpcName>().GetRowOrDefault(summon.NameId)?.Singular.ExtractText() ?? string.Empty;
+        return summonName.Length == 0 ? Language.Unknown : DefaultTagCatalog.CapitalizeFirst(summonName);
     }
 
     private static bool HasTile(TreasureSummon summon)
@@ -137,9 +137,9 @@ public static class TreasureTiles
         return chamber_reached?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
     }
 
-    private static void DrawTile(uint territory_id, TreasureSummon summon, float width)
+    private static void DrawTile(uint territory_id, TreasureSummon summon, float tile_width)
     {
-        var size = new Vector2(width, width);
+        var tileSize = new Vector2(tile_width, tile_width);
         var min = ImGui.GetCursorScreenPos();
         var path = territory_id == VaultOneiron ? VaultTilesPath : CirclePath(territory_id, TileNumbers[summon.Kind]);
         var texture = Plugin.TextureProvider.GetFromGame(path).GetWrapOrEmpty();
@@ -153,28 +153,28 @@ public static class TreasureTiles
             bottom = new Vector2(1f, (index + 1) * share);
         }
 
-        ImGui.GetWindowDrawList().AddImageRounded(texture.Handle, min, min + size, top, bottom, uint.MaxValue, size.X / 2f);
+        ImGui.GetWindowDrawList().AddImageRounded(texture.Handle, min, min + tileSize, top, bottom, uint.MaxValue, tileSize.X / 2f);
         if (summon.IsDrivenOff)
         {
-            DrawCross(min, size.X, CrossOutline, CrossOutlineWidth);
-            DrawCross(min, size.X, CrossColor, CrossWidth);
+            DrawCross(min, tileSize.X, CrossOutline, CrossOutlineWidth);
+            DrawCross(min, tileSize.X, CrossColor, CrossWidth);
         }
 
-        ImGui.Dummy(size);
-        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
+        ImGui.Dummy(tileSize);
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + tileSize))
         {
             var format = summon.IsDrivenOff ? Language.TreasureTileDrivenOffHover : Language.TreasureTileHover;
             ImGui.SetTooltip(string.Format(format, TypeOf(summon.Kind), NameOf(summon)));
         }
     }
 
-    private static void DrawCross(Vector2 min, float size, Vector4 color, float width)
+    private static void DrawCross(Vector2 min, float cross_size, Vector4 color, float line_width)
     {
-        var near = size * CrossInset;
-        var far = size - near;
+        var near = cross_size * CrossInset;
+        var far = cross_size - near;
         var drawList = ImGui.GetWindowDrawList();
         var packed = ImGui.GetColorU32(color);
-        var thickness = width * ImGuiHelpers.GlobalScale;
+        var thickness = line_width * ImGuiHelpers.GlobalScale;
         drawList.AddLine(min + new Vector2(near, near), min + new Vector2(far, far), packed, thickness);
         drawList.AddLine(min + new Vector2(far, near), min + new Vector2(near, far), packed, thickness);
     }

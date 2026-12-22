@@ -15,9 +15,9 @@ public static class TagPill
         return Pill.Width(label ?? tag.Name, false, Icon(tag), pill_size);
     }
 
-    public static void Draw(string id, Tag tag)
+    public static void Draw(string control_id, Tag tag)
     {
-        Pill.Draw(id, tag.Name, PillStyle.FromUiColor(tag.Color), null, tag.Description, Icon(tag));
+        Pill.Draw(control_id, tag.Name, PillStyle.FromUiColor(tag.Color), null, tag.Description, Icon(tag));
     }
 
     public static void DrawStatic(Tag tag, PillSize pill_size = PillSize.Normal, string? label = null)
@@ -35,9 +35,9 @@ public static class TagPill
         return $"{tag.Name}/{paired_tag.Name}";
     }
 
-    public static bool DrawClickable(string id, Tag tag, string? label = null)
+    public static bool DrawClickable(string control_id, Tag tag, string? label = null)
     {
-        return Pill.DrawClickable(id, label ?? tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag));
+        return Pill.DrawClickable(control_id, label ?? tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag));
     }
 
     #endregion

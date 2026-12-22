@@ -94,7 +94,7 @@ public static class DefaultTagCatalog
 
     public static IEnumerable<Tag> Jobs()
     {
-        return Sheets.ClassJobs.Keys.Select(Job)
+        return Sheets.JobLookup.Keys.Select(Job)
                                     .OfType<Tag>();
     }
 
@@ -114,15 +114,15 @@ public static class DefaultTagCatalog
 
     public static Lumina.Excel.Sheets.ContentFinderCondition? ContentFinderCondition(uint territory_id)
     {
-        var contentId = Sheets.Locations.TryGetValue(territory_id, out var location) ? location.ContentId : 0;
+        var contentId = Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) ? foundTerritory.ContentId : 0;
         return Sheets.ContentFinderSheet.GetRowOrDefault(contentId);
     }
 
     public static (uint Order, string Name) DutyType(uint territory_id)
     {
-        var contentType = ContentFinderCondition(territory_id)?.ContentType.ValueNullable;
-        var name = contentType is { } type ? NameOf(type) : string.Empty;
-        return string.IsNullOrWhiteSpace(name) ? (UnknownDutyTypeOrder, OtherDutiesName) : (contentType!.Value.RowId, name);
+        var dutyContentType = ContentFinderCondition(territory_id)?.ContentType.ValueNullable;
+        var typeName = dutyContentType is { } type ? NameOf(type) : string.Empty;
+        return string.IsNullOrWhiteSpace(typeName) ? (UnknownDutyTypeOrder, OtherDutiesName) : (dutyContentType!.Value.RowId, typeName);
     }
 
     public static uint? DutyTypeId(uint territory_id)
@@ -199,24 +199,24 @@ public static class DefaultTagCatalog
             Description = job.Name,
             IconType = TagIconType.Game,
             IconId = job.IconId,
-            Color = Sheets.FindClosestUiColor(PhantomJobColor).Id,
+            Color = Sheets.FindClosestTextColor(PhantomJobColor).Id,
         };
     }
 
     public static Tag? NotoriousMonster(uint fate_id)
     {
-        var tag = FieldOpEventTag(TagType.NotoriousMonster, fate_id, NotoriousMonsters.Name(fate_id), NotoriousMonsterName, DutyTypeIcon(EurekaContentType));
-        if (tag != null)
+        var monsterTag = FieldOpEventTag(TagType.NotoriousMonster, fate_id, NotoriousMonsters.Name(fate_id), NotoriousMonsterName, DutyTypeIcon(EurekaContentType));
+        if (monsterTag != null)
         {
-            tag.Description = string.Format(DutyDescriptionFormat, NotoriousMonsterName, NotoriousMonsters.FateName(fate_id));
+            monsterTag.Description = string.Format(DutyDescriptionFormat, NotoriousMonsterName, NotoriousMonsters.FateName(fate_id));
         }
 
-        return tag;
+        return monsterTag;
     }
 
-    private static Tag? FieldOpEventTag(TagType type, uint game_id, string? name, string type_name, uint icon_id)
+    private static Tag? FieldOpEventTag(TagType type, uint game_id, string? event_name, string type_name, uint icon_id)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(event_name))
         {
             return null;
         }
@@ -226,8 +226,8 @@ public static class DefaultTagCatalog
             Type = type,
             IsDefault = true,
             GameId = game_id,
-            Name = name,
-            Description = string.Format(DutyDescriptionFormat, type_name, name),
+            Name = event_name,
+            Description = string.Format(DutyDescriptionFormat, type_name, event_name),
             IconType = icon_id == 0 ? TagIconType.None : TagIconType.Game,
             IconId = icon_id,
             Color = FieldOpUiColor,
@@ -284,37 +284,37 @@ public static class DefaultTagCatalog
         };
     }
 
-    private static Tag MarkerTag(EncounterMarker marker, string name, string description, FontAwesomeIcon icon, Vector4 color)
+    private static Tag MarkerTag(EncounterMarker marker, string marker_name, string description, FontAwesomeIcon icon, Vector4 color)
     {
         return new()
         {
             Type = TagType.Marker,
             IsDefault = true,
             GameId = (uint)marker,
-            Name = name,
+            Name = marker_name,
             Description = description,
             IconType = TagIconType.FontAwesome,
             IconId = (uint)icon,
-            Color = Sheets.FindClosestUiColor(color).Id,
+            Color = Sheets.FindClosestTextColor(color).Id,
         };
     }
 
     public static Tag? Job(uint job_id)
     {
         if (job_id == 0 ||
-            !Sheets.ClassJobs.TryGetValue(job_id, out var job) ||
-            string.IsNullOrWhiteSpace(job.Code))
+            !Sheets.JobLookup.TryGetValue(job_id, out var foundJob) ||
+            string.IsNullOrWhiteSpace(foundJob.Code))
         {
             return null;
         }
 
-        var fullName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(job.Name);
+        var fullName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(foundJob.Name);
         return new Tag
         {
             Type = TagType.Job,
             IsDefault = true,
             GameId = job_id,
-            Name = job.Code,
+            Name = foundJob.Code,
             Description = fullName,
             IconType = TagIconType.Game,
             IconId = JobIconBase + job_id,
@@ -335,15 +335,15 @@ public static class DefaultTagCatalog
             return null;
         }
 
-        var name = territory.PlaceName.ValueNullable?.Name.ExtractText() ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(name))
+        var areaName = territory.PlaceName.ValueNullable?.Name.ExtractText() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(areaName))
         {
             return null;
         }
 
         var regionId = territory.PlaceNameRegion.RowId;
         var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
-        var description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name);
+        var description = string.IsNullOrEmpty(region) ? areaName : string.Format(DutyDescriptionFormat, region, areaName);
         var gameIcon = 0u;
         var gameIconColor = 0u;
         if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse || territory_id == KeyboundSquareId)
@@ -374,7 +374,7 @@ public static class DefaultTagCatalog
                 Type = TagType.Area,
                 IsDefault = true,
                 GameId = territory_id,
-                Name = name,
+                Name = areaName,
                 Description = description,
                 IconType = TagIconType.Game,
                 IconId = gameIcon,
@@ -389,48 +389,48 @@ public static class DefaultTagCatalog
             Type = TagType.Area,
             IsDefault = true,
             GameId = territory_id,
-            Name = name,
+            Name = areaName,
             Description = description,
             IconType = areaEmblem != null ? TagIconType.Area : emblem == null ? TagIconType.None : TagIconType.Region,
             IconId = areaEmblem != null ? territory_id : regionId,
-            Color = territory.TerritoryIntendedUse.RowId == FirmamentUse ? FirmamentUiColor : Sheets.FindClosestUiColor(emblem?.Color ?? AreaColor).Id,
+            Color = territory.TerritoryIntendedUse.RowId == FirmamentUse ? FirmamentUiColor : Sheets.FindClosestTextColor(emblem?.Color ?? AreaColor).Id,
         };
     }
 
     public static Tag? Duty(uint territory_id)
     {
-        if (!Sheets.Locations.TryGetValue(territory_id, out var location) || !location.InContent())
+        if (!Sheets.TerritoryLookup.TryGetValue(territory_id, out var dutyTerritory) || !dutyTerritory.InContent())
         {
             return null;
         }
 
-        var name = CapitalizeFirst(location.ContentName);
-        var iconId = Sheets.ContentFinderSheet.GetRowOrDefault(location.ContentId)?.ContentType.ValueNullable?.Icon ?? 0;
+        var dutyName = CapitalizeFirst(dutyTerritory.ContentName);
+        var iconId = Sheets.ContentFinderSheet.GetRowOrDefault(dutyTerritory.ContentId)?.ContentType.ValueNullable?.Icon ?? 0;
         return new Tag
         {
             Type = TagType.Duty,
             IsDefault = true,
             GameId = territory_id,
-            Name = DutyTagName(territory_id, name),
-            Description = DutyDescription(location, name),
+            Name = DutyTagName(territory_id, dutyName),
+            Description = DutyDescription(dutyTerritory, dutyName),
             IconType = iconId == 0 ? TagIconType.None : TagIconType.Game,
             IconId = iconId,
-            Color = DutyUiColor(location),
+            Color = DutyUiColor(dutyTerritory),
         };
     }
 
-    private static uint DutyUiColor(LocationData location)
+    private static uint DutyUiColor(Territory duty_territory)
     {
-        return DutyCategories.Of(location.TerritoryId) switch
+        return DutyCategories.Of(duty_territory.TerritoryId) switch
         {
             DutyCategory.PvP => PvpDutyUiColor,
             DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid => FieldOpUiColor,
             DutyCategory.VariantCriterion => VariantCriterionUiColor,
-            _ when location.LocationType == LocationType.HighEndContent => Sheets.FindClosestUiColor(HighEndDutyColor).Id,
-            _ => DutyTypeId(location.TerritoryId) is { } dutyTypeId &&
+            _ when duty_territory.LocationType == LocationType.HighEndContent => Sheets.FindClosestTextColor(HighEndDutyColor).Id,
+            _ => DutyTypeId(duty_territory.TerritoryId) is { } dutyTypeId &&
                  DutyTypeUiColors.TryGetValue(dutyTypeId, out var color)
                 ? color
-                : Sheets.FindClosestUiColor(DutyColor).Id,
+                : Sheets.FindClosestTextColor(DutyColor).Id,
         };
     }
 
@@ -442,11 +442,11 @@ public static class DefaultTagCatalog
                level > 0 ? string.Format(LevelledDutyNameFormat, level, duty_name) : duty_name;
     }
 
-    private static string DutyDescription(LocationData location, string duty_name)
+    private static string DutyDescription(Territory duty_territory, string duty_name)
     {
-        var (order, typeName) = DutyType(location.TerritoryId);
+        var (order, typeName) = DutyType(duty_territory.TerritoryId);
         var type = order == UnknownDutyTypeOrder ? GenericDutyTypeName : Singular(typeName);
-        var prefix = location.LocationType == LocationType.HighEndContent ? HighEndPrefix : string.Empty;
+        var prefix = duty_territory.LocationType == LocationType.HighEndContent ? HighEndPrefix : string.Empty;
         return string.Format(DutyDescriptionFormat, prefix + type, duty_name);
     }
 

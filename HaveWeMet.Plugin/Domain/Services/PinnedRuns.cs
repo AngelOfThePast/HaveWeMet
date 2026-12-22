@@ -32,9 +32,9 @@ public static class PinnedRuns
             return;
         }
 
-        if (pinned is { } id)
+        if (pinned is { } pinnedRunId)
         {
-            Load()[player_id] = id;
+            Load()[player_id] = pinnedRunId;
         }
         else
         {

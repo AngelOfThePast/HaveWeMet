@@ -40,25 +40,12 @@ public static partial class Helper
 
     #region Properties
 
-    /// <summary>
-    /// Color picker with popup.
-    /// </summary>
-    /// <param name="key">primary key.</param>
-    /// <param name="colorId">color id.</param>
-    /// <param name="color">current color.</param>
-    /// <param name="includeLabel">indicator whether to include label.</param>
-    /// <returns>indicator whether color changed.</returns>
     public static float ControlHeight => Plugin.Glass.Look.ControlHeight * Plugin.Glass.Scale;
 
     #endregion
 
     #region Methods
 
-    /// <summary>
-    /// An unformatted version for ImGui.TextColored
-    /// </summary>
-    /// <param name="color">color to be used</param>
-    /// <param name="text">text to display</param>
     public static void TextColored(Vector4 color, string text)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, color))
@@ -67,10 +54,6 @@ public static partial class Helper
         }
     }
 
-    /// <summary>
-    /// An unformatted version for ImGui.TextWrapped
-    /// </summary>
-    /// <param name="text">text to display</param>
     public static void TextWrapped(string text)
     {
         using (ImRaii.TextWrapPos(0.0f))
@@ -79,10 +62,6 @@ public static partial class Helper
         }
     }
 
-    /// <summary>
-    /// An unformatted version for ImGui.BulletText
-    /// </summary>
-    /// <param name="text">text to display</param>
     public static void BulletText(string text)
     {
         ImGui.Bullet();
@@ -97,12 +76,6 @@ public static partial class Helper
         ImGui.TextUnformatted(text);
     }
 
-    /// <summary>
-    /// Checkbox with better label and loopable key.
-    /// </summary>
-    /// <param name="key">localization key.</param>
-    /// <param name="boolValue">local value reference.</param>
-    /// <returns>Indicator if changed.</returns>
     public static bool Checkbox(string key, ref bool bool_value)
     {
         return ToggleRow(key, $"##{key}_Checkbox", ref bool_value);
@@ -110,19 +83,19 @@ public static partial class Helper
 
     public static bool Checkbox(string key, string suffix, ref bool bool_value, bool use_label = true, string? help = null)
     {
-        var id = $"##{key}_{suffix}_Checkbox";
-        return use_label ? ToggleRow(key, id, ref bool_value, help) : GlassControls.Toggle(ref bool_value, id);
+        var controlId = $"##{key}_{suffix}_Checkbox";
+        return use_label ? ToggleRow(key, controlId, ref bool_value, help) : GlassControls.Toggle(ref bool_value, controlId);
     }
 
-    public static bool Toggle(string id, ref bool value)
+    public static bool Toggle(string control_id, ref bool is_on)
     {
-        return GlassControls.Toggle(ref value, id);
+        return GlassControls.Toggle(ref is_on, control_id);
     }
 
-    public static bool GlassSearch(string id, string hint, ref string text, int max_length)
+    public static bool GlassSearch(string control_id, string hint, ref string search_text, int max_length)
     {
-        ImGui.PushID(id);
-        var changed = GlassControls.TextField(ref text, hint, max_length);
+        ImGui.PushID(control_id);
+        var changed = GlassControls.TextField(ref search_text, hint, max_length);
         ImGui.PopID();
         return changed;
     }
@@ -171,11 +144,11 @@ public static partial class Helper
                enabled;
     }
 
-    public static SettingRowScope BeginSettingRow(string title, string id, string? help = null)
+    public static SettingRowScope BeginSettingRow(string title, string control_id, string? help = null)
     {
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
-        Gw.BeginRow(title, default, id);
+        Gw.BeginRow(title, default, control_id);
         ImGui.BeginGroup();
         return new SettingRowScope(title, rowMin, rowWidth, help);
     }
@@ -202,12 +175,12 @@ public static partial class Helper
         return new CardPopupScope(isOpen);
     }
 
-    private static bool ToggleRow(string title, string id, ref bool value, string? help = null)
+    private static bool ToggleRow(string title, string control_id, ref bool is_on, string? help = null)
     {
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
-        Gw.BeginRow(title, default, id);
-        var changed = GlassControls.Toggle(ref value, id);
+        Gw.BeginRow(title, default, control_id);
+        var changed = GlassControls.Toggle(ref is_on, control_id);
         Gw.EndRow();
         ShowRowHelp(title, rowMin, rowWidth, help);
         return changed;
@@ -232,11 +205,6 @@ public static partial class Helper
         return hiddenPartStart < 0 ? label : label[..hiddenPartStart];
     }
 
-    /// <summary>
-    /// Return scaled width for combo boxes.
-    /// </summary>
-    /// <param name="max">max width.</param>
-    /// <returns>width.</returns>
     public static float CalcScaledComboWidth(float max)
     {
         var maxWidth = max * ImGuiHelpers.GlobalScale;
@@ -244,17 +212,7 @@ public static partial class Helper
         return relativeWidth < maxWidth ? relativeWidth : maxWidth;
     }
 
-    /// <summary>
-    /// Styled ComboBox with derived and localized options.
-    /// </summary>
-    /// <typeparam name="T">Enum for combobox list.</typeparam>
-    /// <param name="key">primary key.</param>
-    /// <param name="value">current selected index value.</param>
-    /// <param name="comboWidth">width (default to fill).</param>
-    /// <param name="padding">add scaled dummy to top for padding.</param>
-    /// <param name="includeLabel">add label.</param>
-    /// <returns>indicates if combo value is changed.</returns>
-    public static bool Combo<T>(string key, ref T value, int combo_width = 100, bool padding = true, bool include_label = true) where T : IConvertible
+    public static bool Combo<T>(string key, ref T selected_value, int combo_width = 100, bool padding = true, bool include_label = true) where T : IConvertible
     {
         var labels = Enum.GetNames(typeof(T)).Select(Utils.GetLoc)
                                              .ToArray();
@@ -265,50 +223,34 @@ public static partial class Helper
         }
 
         var label = include_label ? key : $"###{key}_Combo";
-        var selected = Convert.ToInt32(value);
+        var selected = Convert.ToInt32(selected_value);
         if (!GlassCombo(label, ref selected, labels, combo_width))
         {
             return false;
         }
 
-        value = (T)(object)selected;
+        selected_value = (T)(object)selected;
         return true;
     }
 
-    /// <summary>
-    /// Styled ComboBox with loopable key, showing labels as given.
-    /// </summary>
-    /// <param name="key">primary key.</param>
-    /// <param name="suffix">suffix for key.</param>
-    /// <param name="value">current selected index value.</param>
-    /// <param name="options">labels to show.</param>
-    /// <param name="comboWidth">width (default to fill).</param>
-    /// <returns>indicates if combo box value was changed.</returns>
-    public static bool Combo(string key, string suffix, ref int value, IEnumerable<string> options, int combo_width = 100, string? help = null, bool padding = true)
+    public static bool Combo(string key, string suffix, ref int selected_value, IEnumerable<string> options, int combo_width = 100, string? help = null, bool padding = true)
     {
         if (padding)
         {
             ImGuiHelpers.ScaledDummy(1f);
         }
 
-        return GlassCombo($"{key}###{suffix}_Combo", ref value, options.ToArray(), combo_width, false, help);
+        return GlassCombo($"{key}###{suffix}_Combo", ref selected_value, options.ToArray(), combo_width, false, help);
     }
 
-    /// <summary>
-    /// Localized Action Prompt for Delete/Restore.
-    /// </summary>
-    /// <typeparam name="T">Item type for action to be performed upon (e.g. delete, restore).</typeparam>
-    /// <param name="item">current item being evaluated.</param>
-    /// <param name="messageKey">confirmation message key to display.</param>
-    /// <param name="request">tuple with action state and instance of item under review.</param>
-    public static void Confirm<T>(T item, string message_key, ref Tuple<ActionRequest, T>? request)
+    public static void Confirm<T>(T item_to_confirm, string message_key, ref Tuple<ActionRequest, T>? request)
     {
         if (request == null)
         {
             return;
         }
 
-        dynamic newItem = item!;
+        dynamic newItem = item_to_confirm!;
         dynamic savedItem = request.Item2!;
         if (newItem.Id != savedItem.Id)
         {
@@ -332,28 +274,20 @@ public static partial class Helper
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (5.0f * ImGuiHelpers.GlobalScale));
     }
 
-    /// <summary>
-    /// Localized Action Prompt for Delete/Restore.
-    /// </summary>
-    /// <typeparam name="T">Item type for action to be performed upon (e.g. delete, restore).</typeparam>
-    /// <param name="item">current item being evaluated.</param>
-    /// <param name="icon">icon char code.</param>
-    /// <param name="messageKey">confirmation message key to display.</param>
-    /// <param name="request">tuple with action state and instance of item under review.</param>
-    public static void Confirm<T>(T item, FontAwesomeIcon icon, string message_key, ref Tuple<ActionRequest, T>? request)
+    public static void Confirm<T>(T item_to_confirm, FontAwesomeIcon icon, string message_key, ref Tuple<ActionRequest, T>? request)
     {
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
             ImGui.TextUnformatted(icon.ToIconString());
             if (ImGui.IsItemClicked())
             {
-                request = new Tuple<ActionRequest, T>(ActionRequest.Pending, item);
+                request = new Tuple<ActionRequest, T>(ActionRequest.Pending, item_to_confirm);
             }
         }
 
         if (request != null)
         {
-            dynamic newItem = item!;
+            dynamic newItem = item_to_confirm!;
             dynamic savedItem = request.Item2!;
             if (newItem.Id == savedItem.Id)
             {
@@ -374,17 +308,7 @@ public static partial class Helper
         }
     }
 
-    /// <summary>
-    /// Styled ComboBox, showing labels as given.
-    /// </summary>
-    /// <param name="key">primary key.</param>
-    /// <param name="value">current selected index value.</param>
-    /// <param name="options">labels to show.</param>
-    /// <param name="comboWidth">width (default to fill).</param>
-    /// <param name="padding">add scaled dummy to top for padding.</param>
-    /// <param name="includeLabel">add label.</param>
-    /// <returns>indicates if combo box value was changed.</returns>
-    public static bool Combo(string key, ref int value, IEnumerable<string> options, int combo_width = 100, bool padding = true, bool include_label = true, bool inline = false)
+    public static bool Combo(string key, ref int selected_value, IEnumerable<string> options, int combo_width = 100, bool padding = true, bool include_label = true, bool inline = false)
     {
         if (padding)
         {
@@ -392,35 +316,27 @@ public static partial class Helper
         }
 
         var label = include_label ? key : $"###{key}";
-        return GlassCombo(label, ref value, options.ToArray(), combo_width, inline);
+        return GlassCombo(label, ref selected_value, options.ToArray(), combo_width, inline);
     }
 
-    /// <summary>
-    /// Styled and localized ComboBox with suffix.
-    /// </summary>
-    /// <typeparam name="T">Enum for combobox list.</typeparam>
-    /// <param name="key">primary key.</param>
-    /// <param name="value">current selected index value.</param>
-    /// <param name="suffix">suffix for key.</param>
-    /// <returns>indicates if combo value is changed.</returns>
-    public static bool Combo<T>(string key, ref T value, string suffix) where T : Enum
+    public static bool Combo<T>(string key, ref T selected_value, string suffix) where T : Enum
     {
         var labels = Enum.GetNames(typeof(T)).Select(Utils.GetLoc)
                                              .ToArray();
-        var selected = Convert.ToInt32(value);
+        var selected = Convert.ToInt32(selected_value);
         labels[selected] = $"{labels[selected]} {suffix}";
         if (!GlassCombo($"###{key}_Combo", ref selected, labels, FillWidth))
         {
             return false;
         }
 
-        value = (T)(object)selected;
+        selected_value = (T)(object)selected;
         return true;
     }
 
-    public static bool PlainCombo(string id, ref int value, IEnumerable<string> labels)
+    public static bool PlainCombo(string control_id, ref int selected_value, IEnumerable<string> labels)
     {
-        return GlassCombo(id, ref value, labels.ToArray(), -1);
+        return GlassCombo(control_id, ref selected_value, labels.ToArray(), -1);
     }
 
     private static bool GlassCombo(string label, ref int selected, string[] labels, int combo_width, bool inline = false, string? help = null)
@@ -428,17 +344,17 @@ public static partial class Helper
         var visibleText = VisibleText(label);
         var asRow = visibleText.Length > 0 &&
                     !inline;
-        var width = ResolveComboWidth(labels, combo_width, asRow ? visibleText : null);
+        var comboWidth = ResolveComboWidth(labels, combo_width, asRow ? visibleText : null);
 
         ImGui.PushID(label);
         bool changed;
         if (asRow)
         {
-            changed = DrawComboRow(visibleText, label, ref selected, labels, width, help);
+            changed = DrawComboRow(visibleText, label, ref selected, labels, comboWidth, help);
         }
         else
         {
-            ImGui.SetNextItemWidth(width);
+            ImGui.SetNextItemWidth(comboWidth);
             changed = GlassControls.ComboBox(ref selected, labels);
         }
 
@@ -451,12 +367,12 @@ public static partial class Helper
         return changed;
     }
 
-    private static bool DrawComboRow(string title, string id, ref int selected, string[] labels, float width, string? help)
+    private static bool DrawComboRow(string title, string control_id, ref int selected, string[] labels, float combo_width, string? help)
     {
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
-        Gw.BeginRow(title, default, id);
-        ImGui.SetNextItemWidth(width);
+        Gw.BeginRow(title, default, control_id);
+        ImGui.SetNextItemWidth(combo_width);
         var changed = GlassControls.ComboBox(ref selected, labels);
         Gw.EndRow();
         ShowRowHelp(title, rowMin, rowWidth, help);
@@ -507,7 +423,7 @@ public static partial class Helper
             return false;
         }
 
-        using var rows = BeginComboRows(options.Count);
+        using var rowsScope = BeginComboRows(options.Count);
         var changed = false;
         foreach (var option in options)
         {
@@ -629,29 +545,29 @@ public static partial class Helper
         ImGui.TextUnformatted(visibleText);
     }
 
-    public static bool ColorSwatchButton(string id, Vector4 color)
+    public static bool ColorSwatchButton(string control_id, Vector4 color)
     {
-        var size = ControlHeight;
+        var swatchSize = ControlHeight;
         var min = ImGui.GetCursorScreenPos();
-        var clicked = GlassControls.SquareButton(id, size);
-        var inset = size * SwatchInsetShare;
-        ImGui.GetWindowDrawList().AddRectFilled(min + new Vector2(inset), min + new Vector2(size - inset), ImGui.GetColorU32(color), SwatchRounding * Plugin.Glass.Scale);
+        var clicked = GlassControls.SquareButton(control_id, swatchSize);
+        var inset = swatchSize * SwatchInsetShare;
+        ImGui.GetWindowDrawList().AddRectFilled(min + new Vector2(inset), min + new Vector2(swatchSize - inset), ImGui.GetColorU32(color), SwatchRounding * Plugin.Glass.Scale);
         return clicked;
     }
 
     public static bool SimpleUiColorPicker(string key, ref Vector4 color, bool include_label = true)
     {
-        var id = $"###{key}";
+        var controlId = $"###{key}";
         var originalColor = color;
 
-        if (ColorSwatchButton($"{id}_UIColorButton", color))
+        if (ColorSwatchButton($"{controlId}_UIColorButton", color))
         {
-            ImGui.OpenPopup($"{id}_UIColorButton_Popup");
+            ImGui.OpenPopup($"{controlId}_UIColorButton_Popup");
         }
 
-        if (ImGui.BeginPopup($"{id}_UIColorButton_Popup"))
+        if (ImGui.BeginPopup($"{controlId}_UIColorButton_Popup"))
         {
-            DrawUiColorChoices(id, ref color);
+            DrawUiColorChoices(controlId, ref color);
             ImGui.EndPopup();
         }
 
@@ -676,13 +592,13 @@ public static partial class Helper
         return DrawUiColorChoices(popup_id, ref color, cardInset);
     }
 
-    private static bool DrawUiColorChoices(string id, ref Vector4 color, float right_padding = 0f)
+    private static bool DrawUiColorChoices(string control_id, ref Vector4 color, float right_padding = 0f)
     {
-        var itemsPerRow = (int)Math.Sqrt(Sheets.UiColor.Count);
+        var itemsPerRow = (int)Math.Sqrt(Sheets.TextColorLookup.Count);
         var shownCount = 0;
         var shownColors = new List<Vector4>();
         var chosen = false;
-        var sortedColors = Sheets.UiColor
+        var sortedColors = Sheets.TextColorLookup
                                  .OrderBy(p => Utils.ColorToHue(Sheets.GetUiColorAsVector4(p.Value.Id)))
                                  .ToList();
 
@@ -694,7 +610,7 @@ public static partial class Helper
                 continue;
             }
 
-            if (ImGui.ColorButton($"{id}_UIColorButton_{uiColorPair.Value.Id}", buttonColor))
+            if (ImGui.ColorButton($"{control_id}_UIColorButton_{uiColorPair.Value.Id}", buttonColor))
             {
                 color = buttonColor;
                 chosen = true;
@@ -846,9 +762,6 @@ public static partial class Helper
     #endregion
 }
 
-/// <summary>
-/// Filterable combo box.
-/// </summary>
 public class FilterComboBox
 {
     #region Fields
@@ -865,12 +778,6 @@ public class FilterComboBox
 
     #region Constructors
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="FilterComboBox"/> class.
-    /// </summary>
-    /// <param name="items">Items to display.</param>
-    /// <param name="filterTextHint">Filter text hint.</param>
-    /// <param name="noMatchFoundText">No match found text.</param>
     public FilterComboBox(IReadOnlyList<string> items, string filter_text_hint, string no_match_found_text)
     {
         this.FilterTextHint = filter_text_hint;
@@ -885,22 +792,14 @@ public class FilterComboBox
 
     #region Methods
 
-    /// <summary>
-    /// Draw the combo box.
-    /// </summary>
-    /// <param name="label">Label.</param>
-    /// <param name="width">Width.</param>
-    /// <param name="itemHeight">Item height.</param>
-    /// <param name="flags">Flags.</param>
-    /// <returns>Selected index.</returns>
-    public int? Draw(string label, float width = 100f, float item_height = 30f, ImGuiComboFlags flags = ImGuiComboFlags.None)
+    public int? Draw(string label, float combo_width = 100f, float item_height = 30f, ImGuiComboFlags flags = ImGuiComboFlags.None)
     {
 
         var previewValue = !string.IsNullOrEmpty(this.SelectedItem) ? this.SelectedItem : string.Empty;
         int? selectedIndex = null;
 
         var localizedLabel = label;
-        ImGui.SetNextItemWidth(width);
+        ImGui.SetNextItemWidth(combo_width);
         using (var combo = ImRaii.Combo(localizedLabel, previewValue, flags | ImGuiComboFlags.HeightLargest))
         {
             if (combo.Success)
@@ -966,9 +865,9 @@ public class FilterComboBox
             using var clipper = new ListClipper(this.FilteredItems.Count);
             foreach (var i in clipper.Rows)
             {
-                var value = this.FilteredItems[i];
-                var isSelected = value == this.SelectedItem;
-                if (ImGui.Selectable(value, isSelected))
+                var listedValue = this.FilteredItems[i];
+                var isSelected = listedValue == this.SelectedItem;
+                if (ImGui.Selectable(listedValue, isSelected))
                 {
                     selectedIndex = i;
                 }
@@ -999,9 +898,6 @@ public class FilterComboBox
     #endregion
 }
 
-/// <summary>
-/// A wrapper around ImGui.ListClipper with `using` support
-/// </summary>
 public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
 {
     #region Fields

@@ -52,10 +52,10 @@ public class PlayerCategoryCache: IGroupedPlayerCache
             }
             else
             {
-                foreach (var category in player_to_add.AssignedCategories)
+                foreach (var assignedCategory in player_to_add.AssignedCategories)
                 {
-                    this.CategoryPlayersDict[category.Id].TryAdd(player_to_add.Id, player_to_add);
-                    this.CategoryPlayersSortedSet[category.Id].Add(player_to_add);
+                    this.CategoryPlayersDict[assignedCategory.Id].TryAdd(player_to_add.Id, player_to_add);
+                    this.CategoryPlayersSortedSet[assignedCategory.Id].Add(player_to_add);
                 }
             }
         }
@@ -92,9 +92,9 @@ public class PlayerCategoryCache: IGroupedPlayerCache
         this.CacheLock.EnterWriteLock();
         try
         {
-            foreach (var id in this.CategoryPlayersSortedSet.Keys)
+            foreach (var categoryId in this.CategoryPlayersSortedSet.Keys)
             {
-                this.CategoryPlayersSortedSet[id] = new SortedSet<Player>(this.CategoryPlayersSortedSet[id], comparer);
+                this.CategoryPlayersSortedSet[categoryId] = new SortedSet<Player>(this.CategoryPlayersSortedSet[categoryId], comparer);
             }
         }
         finally

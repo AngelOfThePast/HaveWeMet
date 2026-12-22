@@ -22,35 +22,35 @@ public static class RouletteLabel
 
     public static void UnderHeading(uint? roulette_id)
     {
-        if (roulette_id is not { } id ||
-            Roulettes.Name(id) is not { } name)
+        if (roulette_id is not { } rouletteId ||
+            Roulettes.Name(rouletteId) is not { } rouletteName)
         {
             return;
         }
 
-        if (!Tags.TryGetValue(id, out var tag))
+        if (!Tags.TryGetValue(rouletteId, out var rouletteTag))
         {
-            Tags[id] = tag = CreateTag(name);
+            Tags[rouletteId] = rouletteTag = CreateTag(rouletteName);
         }
 
         var left = ImGui.GetCursorPosX();
-        var width = TagPill.Width(tag);
-        var centered = left + Math.Max(0f, (ScrollCanvas.VisibleWidth() - left - width) / 2f);
-        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(centered, width));
-        ScrollCanvas.RequireFrom(left, width);
-        TagPill.DrawStatic(tag);
+        var pillWidth = TagPill.Width(rouletteTag);
+        var centered = left + Math.Max(0f, (ScrollCanvas.VisibleWidth() - left - pillWidth) / 2f);
+        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(centered, pillWidth));
+        ScrollCanvas.RequireFrom(left, pillWidth);
+        TagPill.DrawStatic(rouletteTag);
     }
 
-    private static Tag CreateTag(string name)
+    private static Tag CreateTag(string roulette_name)
     {
         return new()
         {
             Type = TagType.Marker,
-            Name = string.Format(NameFormat, name),
-            Description = string.Format(DescriptionFormat, name),
+            Name = string.Format(NameFormat, roulette_name),
+            Description = string.Format(DescriptionFormat, roulette_name),
             IconType = TagIconType.Game,
             IconId = IconId,
-            Color = Sheets.FindClosestUiColor(RouletteColor).Id,
+            Color = Sheets.FindClosestTextColor(RouletteColor).Id,
         };
     }
 

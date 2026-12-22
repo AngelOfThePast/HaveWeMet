@@ -104,9 +104,9 @@ public static class WindowHeader
             action = HeaderAction.Close;
         }
 
-        var size = ImGui.GetItemRectSize();
-        MeasuredButtonWidth = size.X;
-        MeasuredButtonHeight = size.Y;
+        var buttonSize = ImGui.GetItemRectSize();
+        MeasuredButtonWidth = buttonSize.X;
+        MeasuredButtonHeight = buttonSize.Y;
         return action;
     }
 

@@ -12,7 +12,7 @@ public enum JobRole
     PhysicalRanged,
 }
 
-public static class JobRoleData
+public static class JobRoleLookup
 {
     #region Fields
 
@@ -68,7 +68,7 @@ public static class JobRoleData
 
     public static string CodeOf(uint class_job_id)
     {
-        return Sheets.ClassJobs.TryGetValue(class_job_id, out var job) ? job.Code : class_job_id.ToString();
+        return Sheets.JobLookup.TryGetValue(class_job_id, out var job) ? job.Code : class_job_id.ToString();
     }
 
     #endregion

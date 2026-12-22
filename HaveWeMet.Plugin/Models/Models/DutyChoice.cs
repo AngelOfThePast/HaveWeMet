@@ -1,3 +1,3 @@
 ﻿namespace HaveWeMet;
 
-public readonly record struct DutyChoice(string Name, LocationData? Duty, uint? RaidId);
+public readonly record struct DutyChoice(string Name, Territory? Duty, uint? RaidId);

@@ -270,9 +270,9 @@ public class SessionListComponent : ViewComponent
         }
     }
 
-    private void DeleteEntry(SessionEntry entry)
+    private void DeleteEntry(SessionEntry entry_to_delete)
     {
-        if (LoginSessions.Delete([entry.Id]) && this.Presenter.SelectedEncounterId == entry.Id)
+        if (LoginSessions.Delete([entry_to_delete.Id]) && this.Presenter.SelectedEncounterId == entry_to_delete.Id)
         {
             this.Presenter.CloseEncounter();
         }

@@ -197,9 +197,6 @@ public class Plugin : IDalamudPlugin
         SafeAction.Run(dispose, $"Failed to dispose {part_name}.");
     }
 
-    /// <summary>
-    /// Sets the language to be used for loc.
-    /// </summary>
     private void LanguageChanged(string lang_code)
     {
         var culture = new CultureInfo(lang_code);

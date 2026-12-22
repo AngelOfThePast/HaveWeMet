@@ -25,7 +25,7 @@ public class InteractionTable
     private const string MessageHeading = "Message";
     private static readonly List<RowColumn<Interaction>> Columns =
     [
-        new(EmoteHeading, row => EmoteLabel.Width(row.EmoteId, row.IsMessageHidden), row => EmoteLabel.Draw(row.EmoteId, row.IsFromYou, row.IsMessageHidden)),
+        new(EmoteHeading, i => EmoteLabel.Width(i.EmoteId, i.IsMessageHidden), i => EmoteLabel.Draw(i.EmoteId, i.IsFromYou, i.IsMessageHidden)),
         new(MessageHeading, MessageWidth, DrawMessage, HoldsPills: true),
     ];
     private List<Interaction> Rows = [];
@@ -59,13 +59,13 @@ public class InteractionTable
 
     #region Methods
 
-    public bool HasRows(int id)
+    public bool HasRows(int encounter_id)
     {
-        if (id != this.LoadedId || Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
+        if (encounter_id != this.LoadedId || Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
         {
-            this.LoadedId = id;
+            this.LoadedId = encounter_id;
             this.LoadedAt = Environment.TickCount64;
-            this.Rows = this.Load(id);
+            this.Rows = this.Load(encounter_id);
         }
 
         return this.Rows.Count > 0;
@@ -83,21 +83,21 @@ public class InteractionTable
             open_session();
         }
 
-        var row = this.Rows[0];
-        var area = ZoneVisitNames.Name(row.TerritoryId, row.Ward);
+        var newestInteraction = this.Rows[0];
+        var area = ZoneVisitNames.Name(newestInteraction.TerritoryId, newestInteraction.Ward);
         PanelText.LabelCenteredOn(AreaLabel, DefaultTagLabel.RowHeight);
         if (open_visit == null)
         {
-            DefaultTagLabel.Area(row.TerritoryId, area);
+            DefaultTagLabel.Area(newestInteraction.TerritoryId, area);
         }
-        else if (DefaultTagLabel.ClickableArea(AreaPillId, row.TerritoryId, area, VisitTooltip))
+        else if (DefaultTagLabel.ClickableArea(AreaPillId, newestInteraction.TerritoryId, area, VisitTooltip))
         {
             open_visit();
         }
 
-        if (world_id is { } id)
+        if (world_id is { } visitWorldId)
         {
-            PanelText.LabelValue(ServerLabel, Sheets.GetWorldNameById(id));
+            PanelText.LabelValue(ServerLabel, Sheets.GetWorldNameById(visitWorldId));
         }
 
         PanelText.SectionBreak();
@@ -141,44 +141,44 @@ public class InteractionTable
         return Helper.Combo(SortComboKey, ref selected, SortLabels, SortComboWidth, false, false) ? selected == 1 : null;
     }
 
-    private static Interaction? DrawRows(List<Interaction> rows, RowLayout<Interaction> layout)
+    private static Interaction? DrawRows(List<Interaction> interactions, RowLayout<Interaction> layout)
     {
         Interaction? clicked = null;
-        foreach (var row in rows)
+        foreach (var listedInteraction in interactions)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###Interaction_{row.Id}"))
+            if (DefaultTagLabel.Row($"###Interaction_{listedInteraction.Id}"))
             {
-                clicked = row;
+                clicked = listedInteraction;
             }
 
-            DrawCells(layout, row, left);
+            DrawCells(layout, listedInteraction, left);
         }
 
         return clicked;
     }
 
-    private static float MessageWidth(Interaction row)
+    private static float MessageWidth(Interaction shown_interaction)
     {
-        return PlayerOf(row) is { } player ? EmoteSentence.Width(row, player, TargetOf(row)) : 0f;
+        return PlayerOf(shown_interaction) is { } player ? EmoteSentence.Width(shown_interaction, player, TargetOf(shown_interaction)) : 0f;
     }
 
-    private static void DrawMessage(Interaction row)
+    private static void DrawMessage(Interaction shown_interaction)
     {
-        if (PlayerOf(row) is { } player)
+        if (PlayerOf(shown_interaction) is { } player)
         {
-            EmoteSentence.Draw(row, player, TargetOf(row));
+            EmoteSentence.Draw(shown_interaction, player, TargetOf(shown_interaction));
         }
     }
 
-    private static Player? TargetOf(Interaction row)
+    private static Player? TargetOf(Interaction shown_interaction)
     {
-        return row.TargetPlayerId is { } targetId ? ServiceContext.PlayerCacheService.GetPlayer(targetId) : null;
+        return shown_interaction.TargetPlayerId is { } targetId ? ServiceContext.PlayerCacheService.GetPlayer(targetId) : null;
     }
 
-    private static Player? PlayerOf(Interaction row)
+    private static Player? PlayerOf(Interaction shown_interaction)
     {
-        return ServiceContext.PlayerCacheService.GetPlayer(row.PlayerId);
+        return ServiceContext.PlayerCacheService.GetPlayer(shown_interaction.PlayerId);
     }
 
     #endregion

@@ -95,53 +95,53 @@ public static class LoginSessions
             .ToList();
     }
 
-    private static LoginSession? ToSession(IGrouping<long, EncounterListRow> rows, Dictionary<int, string> interaction_names)
+    private static LoginSession? ToSession(IGrouping<long, EncounterListRow> saved_encounters, Dictionary<int, string> interaction_names)
     {
-        var entries = rows.Select(r => ToEntry(r, interaction_names))
-                          .OfType<SessionEntry>()
-                          .OrderBy(e => e.Created)
-                          .ToList();
+        var entries = saved_encounters.Select(r => ToEntry(r, interaction_names))
+                                      .OfType<SessionEntry>()
+                                      .OrderBy(e => e.Created)
+                                      .ToList();
         if (!entries.Any(e => e.IsOverworld))
         {
             return null;
         }
 
-        var contentId = rows.Select(r => r.your_content_id)
-                            .FirstOrDefault(i => i != null);
-        return new LoginSession(rows.Key, entries.Max(e => e.Ended), (ulong?)contentId, entries);
+        var contentId = saved_encounters.Select(r => r.your_content_id)
+                                        .FirstOrDefault(i => i != null);
+        return new LoginSession(saved_encounters.Key, entries.Max(e => e.Ended), (ulong?)contentId, entries);
     }
 
-    private static SessionEntry? ToEntry(EncounterListRow row, Dictionary<int, string> interaction_names)
+    private static SessionEntry? ToEntry(EncounterListRow saved_encounter, Dictionary<int, string> interaction_names)
     {
-        var territoryId = (uint)row.territory_type_id;
-        var ended = row.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : row.ended;
-        if (row.hunt_train != 0)
+        var territoryId = (uint)saved_encounter.territory_type_id;
+        var ended = saved_encounter.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : saved_encounter.ended;
+        if (saved_encounter.hunt_train != 0)
         {
-            return new SessionEntry(row.id, row.created, ended, territoryId, row.hunt_label ?? HuntTrainLabel.Name, false, true);
+            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, saved_encounter.hunt_label ?? HuntTrainLabel.Name, false, true);
         }
 
-        if (row.fate_farm != 0)
+        if (saved_encounter.fate_farm != 0)
         {
-            return new SessionEntry(row.id, row.created, ended, territoryId, FateLabel.AllName, false, false, Place: FateFarms.ZoneNames(row.id), IsFateFarm: true);
+            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, FateLabel.AllName, false, false, Place: FateFarms.ZoneNames(saved_encounter.id), IsFateFarm: true);
         }
 
-        if (row.interaction != 0)
+        if (saved_encounter.interaction != 0)
         {
-            return new SessionEntry(row.id, row.created, ended, territoryId, interaction_names.GetValueOrDefault(row.id, string.Empty), false, false, (uint?)row.world_id, true, ZoneVisitNames.Name(territoryId, row.ward));
+            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, interaction_names.GetValueOrDefault(saved_encounter.id, string.Empty), false, false, (uint?)saved_encounter.world_id, true, ZoneVisitNames.Name(territoryId, saved_encounter.ward));
         }
 
-        if (row.zone_visit != 0)
+        if (saved_encounter.zone_visit != 0)
         {
-            return new SessionEntry(row.id, row.created, ended, territoryId, ZoneVisitNames.Name(territoryId, row.ward), true, false, (uint?)row.world_id);
+            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, ZoneVisitNames.Name(territoryId, saved_encounter.ward), true, false, (uint?)saved_encounter.world_id);
         }
 
-        if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
+        if (!Sheets.TerritoryLookup.TryGetValue(territoryId, out var encounterTerritory) || !encounterTerritory.LocationType.IsDuty())
         {
             return null;
         }
 
-        var name = DeepDungeonSets.RunName(territoryId) ?? location.GetName();
-        return new SessionEntry(row.id, row.created, ended, territoryId, string.IsNullOrEmpty(name) ? Language.Unknown : name, false, false);
+        var dutyName = DeepDungeonSets.RunName(territoryId) ?? encounterTerritory.GetName();
+        return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, string.IsNullOrEmpty(dutyName) ? Language.Unknown : dutyName, false, false);
     }
 
     #endregion

@@ -91,19 +91,19 @@ public class TagComponent : ConfigViewComponent
     {
         if (tag.Type == TagType.PhantomJob)
         {
-            return new TagSubtype((uint)JobRoleData.DisplayOrder.Length + 2, PhantomJobsName);
+            return new TagSubtype((uint)JobRoleLookup.DisplayOrder.Length + 2, PhantomJobsName);
         }
 
-        return JobRoleData.RoleOf(tag.GameId) is { } role
-            ? new TagSubtype((uint)Array.IndexOf(JobRoleData.DisplayOrder, role), JobRoleData.NameOf(role))
+        return JobRoleLookup.RoleOf(tag.GameId) is { } role
+            ? new TagSubtype((uint)Array.IndexOf(JobRoleLookup.DisplayOrder, role), JobRoleLookup.NameOf(role))
             : CrafterOrGatherer(tag.GameId);
     }
 
     private static TagSubtype CrafterOrGatherer(uint job_id)
     {
         return Sheets.ClassJobSheet.GetRowOrDefault(job_id)?.ClassJobCategory.RowId == GathererCategory
-            ? new TagSubtype((uint)JobRoleData.DisplayOrder.Length + 1, GatherersName)
-            : new TagSubtype((uint)JobRoleData.DisplayOrder.Length, CraftersName);
+            ? new TagSubtype((uint)JobRoleLookup.DisplayOrder.Length + 1, GatherersName)
+            : new TagSubtype((uint)JobRoleLookup.DisplayOrder.Length, CraftersName);
     }
 
     private static TagSubtype AreaSubtype(Tag tag)
@@ -114,8 +114,8 @@ public class TagComponent : ConfigViewComponent
 
     private static TagSubtype DutySubtype(Tag tag)
     {
-        var (order, name) = DefaultTagCatalog.DutyType(tag.GameId);
-        return new TagSubtype(order, name);
+        var (order, typeName) = DefaultTagCatalog.DutyType(tag.GameId);
+        return new TagSubtype(order, typeName);
     }
 
     private static TagSubtype FieldOpSubtype(Tag tag)
@@ -202,11 +202,11 @@ public class TagComponent : ConfigViewComponent
     private void DrawCustomTab()
     {
         var rightColumnX = ImGui.GetCursorScreenPos().X + ColumnWidth() + ImGui.GetStyle().ItemSpacing.X;
-        var name = this.NewTagInput.Draw(rightColumnX);
-        if (name != null)
+        var newTagName = this.NewTagInput.Draw(rightColumnX);
+        if (newTagName != null)
         {
-            ServiceContext.TagService.CreateTag(name);
-            var created = ServiceContext.TagService.GetTagByName(name);
+            ServiceContext.TagService.CreateTag(newTagName);
+            var created = ServiceContext.TagService.GetTagByName(newTagName);
             if (created != null)
             {
                 this.EditPanel.Select(created.Id);
@@ -260,12 +260,12 @@ public class TagComponent : ConfigViewComponent
         }
     }
 
-    private bool MatchesSearch(Tag tag)
+    private bool MatchesSearch(Tag listed_tag)
     {
         var search = this.SearchText.Trim();
         return search.Length == 0 ||
-               tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
+               listed_tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+               listed_tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
     private void DrawTagList(IEnumerable<TagSection> sections, bool show_hidden_tags)
@@ -315,9 +315,9 @@ public class TagComponent : ConfigViewComponent
         }
     }
 
-    private void DrawTagRow(Tag tag, bool is_first)
+    private void DrawTagRow(Tag listed_tag, bool is_first)
     {
-        using var id = ImRaii.PushId(tag.Id);
+        using var idScope = ImRaii.PushId(listed_tag.Id);
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         var padding = RowPadding * ImGuiHelpers.GlobalScale;
@@ -330,26 +330,26 @@ public class TagComponent : ConfigViewComponent
         }
 
         ImGui.Dummy(new Vector2(rowWidth, rowHeight));
-        if (this.TagRows.Draw(tag.Id, rowMin, rowWidth, false, tag.Id == this.EditPanel.SelectedTagId))
+        if (this.TagRows.Draw(listed_tag.Id, rowMin, rowWidth, false, listed_tag.Id == this.EditPanel.SelectedTagId))
         {
-            this.EditPanel.Select(tag.Id);
+            this.EditPanel.Select(listed_tag.Id);
         }
 
         var position = rowMin + new Vector2(padding, padding);
         var resume = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(position);
-        TagPill.Draw("##TagPill", tag);
+        TagPill.Draw("##TagPill", listed_tag);
         ImGui.SetCursorScreenPos(resume);
 
-        DrawPlayerCount(tag.Id, rowMin, rowWidth, rowHeight, padding);
+        DrawPlayerCount(listed_tag.Id, rowMin, rowWidth, rowHeight, padding);
     }
 
     private static void DrawPlayerCount(int tag_id, Vector2 row_min, float row_width, float row_height, float padding)
     {
-        var text = TagEditPanel.PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tag_id));
-        var size = ImGui.CalcTextSize(text);
-        var position = new Vector2(row_min.X + row_width - padding - size.X, row_min.Y + ((row_height - size.Y) / 2f));
-        ImGui.GetWindowDrawList().AddText(position, ImGui.GetColorU32(ImGuiCol.TextDisabled), text);
+        var countText = TagEditPanel.PlayerCountText(ServiceContext.PlayerCacheService.GetTagPlayersCount(tag_id));
+        var countSize = ImGui.CalcTextSize(countText);
+        var position = new Vector2(row_min.X + row_width - padding - countSize.X, row_min.Y + ((row_height - countSize.Y) / 2f));
+        ImGui.GetWindowDrawList().AddText(position, ImGui.GetColorU32(ImGuiCol.TextDisabled), countText);
     }
 
     #endregion

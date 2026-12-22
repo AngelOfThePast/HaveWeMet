@@ -10,9 +10,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace HaveWeMet;
 
-/// <summary>
-/// Provides events when data is received for social lists (e.g. Friends List).
-/// </summary>
 public unsafe class SocialListHandler
 {
     #region Fields
@@ -36,9 +33,6 @@ public unsafe class SocialListHandler
 
     #region Constructors
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="SocialListHandler" /> class.
-    /// </summary>
     public SocialListHandler()
     {
         Plugin.PluginLog.Verbose("Entering SocialListHandler.Start()");
@@ -242,11 +236,11 @@ public unsafe class SocialListHandler
             var members = new List<SocialListMemberData>();
             for (var i = 0; i < info_proxy_blacklist->BlockedCharactersCount; i++)
             {
-                var data = (nint*)AtkStage.Instance()->AtkArrayDataHolder->StringArrays[BlackListStringArray]->StringArray;
-                var worldName = MemoryHelper.ReadStringNullTerminated(data[BlackListWorldStartIndex + i]);
+                var blackListStrings = (nint*)AtkStage.Instance()->AtkArrayDataHolder->StringArrays[BlackListStringArray]->StringArray;
+                var worldName = MemoryHelper.ReadStringNullTerminated(blackListStrings[BlackListWorldStartIndex + i]);
                 var member = new SocialListMemberData
                 {
-                    Name = MemoryHelper.ReadStringNullTerminated(data[i]),
+                    Name = MemoryHelper.ReadStringNullTerminated(blackListStrings[i]),
                     HomeWorld = (ushort)Sheets.GetWorldIdByName(worldName),
                     ShouldHaveContentId = false,
                 };

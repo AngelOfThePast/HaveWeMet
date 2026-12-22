@@ -26,7 +26,7 @@ public class M003_LodestoneAPI : FluentMigrator.Migration
             SET is_done = 'true'
             WHERE lookup_status IN (1, 3)
         ");
-        foreach (var world in Sheets.Worlds.Values)
+        foreach (var world in Sheets.WorldLookup.Values)
         {
             this.Execute.Sql($@"
                 UPDATE lodestone_lookups

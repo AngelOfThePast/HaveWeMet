@@ -128,7 +128,7 @@ public class PvpSettingsSections
     {
         var selected = (int)(own ?? inherited);
         var rowKey = $"{key}_Tracking";
-        using var row = Helper.BeginSettingRow(Language.AddPlayers, $"###{rowKey}_Row", Language.PvpTrackingHelp);
+        using var rowScope = Helper.BeginSettingRow(Language.AddPlayers, $"###{rowKey}_Row", Language.PvpTrackingHelp);
         using var choice = BeginChoice(rowKey, own == null, () => set(null));
         ImGui.SetNextItemWidth(Helper.PillWidth(TrackingChoices));
         if (GlassControls.Segmented(ref selected, TrackingChoices))
@@ -139,13 +139,13 @@ public class PvpSettingsSections
 
     private static void DrawToggleRow(string key, string label, bool? own, bool inherited, Action<bool?> set)
     {
-        var value = own ?? inherited;
+        var shownValue = own ?? inherited;
         var rowKey = $"{key}_{label}";
-        using var row = Helper.BeginSettingRow(label, $"###{rowKey}_Row");
+        using var rowScope = Helper.BeginSettingRow(label, $"###{rowKey}_Row");
         using var choice = BeginChoice(rowKey, own == null, () => set(null));
-        if (Helper.Toggle($"##{rowKey}_Toggle", ref value))
+        if (Helper.Toggle($"##{rowKey}_Toggle", ref shownValue))
         {
-            Change(() => set(value));
+            Change(() => set(shownValue));
         }
     }
 

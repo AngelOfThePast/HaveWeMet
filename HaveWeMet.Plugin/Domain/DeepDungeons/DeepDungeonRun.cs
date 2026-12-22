@@ -19,24 +19,24 @@ public static class DeepDungeonRun
         return DeepDungeonSets.IsSet(encounter.TerritoryTypeId);
     }
 
-    public static int? FloorReached(Encounter encounter)
+    public static int? FloorReached(Encounter run)
     {
-        return encounter.IsDeepDungeonRun() ? encounter.MiscInt1 : null;
+        return run.IsDeepDungeonRun() ? run.MiscInt1 : null;
     }
 
-    public static RunStatus? Status(Encounter encounter)
+    public static RunStatus? Status(Encounter run)
     {
-        return encounter.IsDeepDungeonRun() ? (RunStatus?)encounter.MiscInt2 : null;
+        return run.IsDeepDungeonRun() ? (RunStatus?)run.MiscInt2 : null;
     }
 
-    public static void SetFloorReached(Encounter encounter, int floor)
+    public static void SetFloorReached(Encounter run, int floor)
     {
-        encounter.MiscInt1 = floor;
+        run.MiscInt1 = floor;
     }
 
-    public static void SetStatus(Encounter encounter, RunStatus status)
+    public static void SetStatus(Encounter run, RunStatus status)
     {
-        encounter.MiscInt2 = (int)status;
+        run.MiscInt2 = (int)status;
     }
 
     public static EncounterMarker StatusMarker(RunStatus status)

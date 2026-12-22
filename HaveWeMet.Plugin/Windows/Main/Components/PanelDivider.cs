@@ -23,15 +23,15 @@ public static class PanelDivider
         ImGui.SameLine(0, 0);
         var maxGrowth = (ImGui.GetContentRegionAvail().X - grabWidth - (PlayerListLayout.MinimumRightPanelWidth * scale)) / scale;
         var min = ImGui.GetCursorScreenPos();
-        var size = new Vector2(grabWidth, ImGui.GetContentRegionAvail().Y);
-        var hasRoom = size.X > 0f &&
-                      size.Y > 0f;
+        var grabSize = new Vector2(grabWidth, ImGui.GetContentRegionAvail().Y);
+        var hasRoom = grabSize.X > 0f &&
+                      grabSize.Y > 0f;
         if (!hasRoom)
         {
             return;
         }
 
-        ImGui.InvisibleButton("###PanelDivider", size);
+        ImGui.InvisibleButton("###PanelDivider", grabSize);
 
         var isActive = ImGui.IsItemActive();
         var isHovered = ImGui.IsItemHovered();
@@ -43,8 +43,8 @@ public static class PanelDivider
         if (isActive || isHovered)
         {
             var colorId = isActive ? ImGuiCol.SeparatorActive : ImGuiCol.SeparatorHovered;
-            var x = min.X + (size.X / 2f);
-            ImGui.GetWindowDrawList().AddLine(new Vector2(x, min.Y), new Vector2(x, min.Y + size.Y), ImGui.GetColorU32(colorId), LineThickness * ImGuiHelpers.GlobalScale);
+            var x = min.X + (grabSize.X / 2f);
+            ImGui.GetWindowDrawList().AddLine(new Vector2(x, min.Y), new Vector2(x, min.Y + grabSize.Y), ImGui.GetColorU32(colorId), LineThickness * ImGuiHelpers.GlobalScale);
         }
 
         if (isActive)

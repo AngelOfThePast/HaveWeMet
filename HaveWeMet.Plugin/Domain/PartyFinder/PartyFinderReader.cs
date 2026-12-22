@@ -56,8 +56,8 @@ public static class PartyFinderReader
     private static string ReadMessage(ReadOnlySpan<byte> comment)
     {
         var length = comment.IndexOf(TextEnd);
-        var text = SeString.Parse(length < 0 ? comment : comment[..length]).TextValue;
-        return text.Replace(PhraseStart, string.Empty).Replace(PhraseEnd, string.Empty).Trim();
+        var listingMessage = SeString.Parse(length < 0 ? comment : comment[..length]).TextValue;
+        return listingMessage.Replace(PhraseStart, string.Empty).Replace(PhraseEnd, string.Empty).Trim();
     }
 
     #endregion
