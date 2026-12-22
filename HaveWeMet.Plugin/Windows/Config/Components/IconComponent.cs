@@ -40,8 +40,58 @@ public class IconComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        this.DrawIconSelectionControls();
-        this.DrawIconsTable();
+        Helper.Combo("###FontAwesomeCategorySearch", ref this.SelectedIconCategory, this.IconCategories, 160);
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(180f * ImGuiHelpers.GlobalScale);
+        Helper.GlassSearch("###FontAwesomeInputSearch", Language.SearchIconsHint, ref this.IconSearchInput, 50);
+        ImGui.SameLine();
+        Helper.Checkbox(Language.OnlyShowEnabledIcons, ref this.OnlyShowEnabledIcons);
+
+        var category = this.IconCategories[this.SelectedIconCategory];
+        var visibleIcons = this.SelectedIconCategory == 0 ? this.Icons : this.CategorizedIcons[category];
+        var filteredIcons = visibleIcons.Where(i =>
+            (!this.OnlyShowEnabledIcons ||
+             this.EnabledIcons.Contains(i)) &&
+            (string.IsNullOrEmpty(this.IconSearchInput) ||
+             Enum.GetName(i)!.Contains(this.IconSearchInput, StringComparison.OrdinalIgnoreCase)));
+
+        ImGuiHelpers.ScaledDummy(2f);
+
+        using var table = ImRaii.Table("IconTable", 3, ImGuiTableFlags.None);
+        if (!table.Success)
+        {
+            return;
+        }
+
+        foreach (var icon in filteredIcons)
+        {
+            using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.HealerGreen, this.EnabledIcons.Contains(icon)))
+            using (ImRaii.Group())
+            {
+                using (ImRaii.PushFont(UiBuilder.IconFont))
+                {
+                    ImGui.TextUnformatted(icon.ToIconString());
+                }
+
+                ImGui.SameLine();
+
+                ImGui.TextUnformatted(Enum.GetName(icon)!);
+            }
+
+            if (ImGui.IsItemClicked())
+            {
+                if (!this.EnabledIcons.Remove(icon))
+                {
+                    this.EnabledIcons.Add(icon);
+                }
+
+                this.Config.Icons = this.EnabledIcons;
+                ServiceContext.ConfigService.SaveConfig(this.Config);
+                this.NotifyConfigChanged();
+            }
+
+            ImGui.TableNextColumn();
+        }
     }
 
     private static Dictionary<string, List<FontAwesomeIcon>> SetupCategorizedIcons(List<FontAwesomeIcon> icons_to_categorize, IEnumerable<string> categories)
@@ -57,78 +107,6 @@ public class IconComponent : ConfigViewComponent
         }
 
         return iconsDict;
-    }
-
-    private void DrawIconSelectionControls()
-    {
-        Helper.Combo("###FontAwesomeCategorySearch", ref this.SelectedIconCategory, this.IconCategories, 160);
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(180f * ImGuiHelpers.GlobalScale);
-        Helper.GlassSearch("###FontAwesomeInputSearch", Language.SearchIconsHint, ref this.IconSearchInput, 50);
-        ImGui.SameLine();
-        Helper.Checkbox(Language.OnlyShowEnabledIcons, ref this.OnlyShowEnabledIcons);
-    }
-
-    private void DrawIconsTable()
-    {
-        var filteredIcons = this.FilterIcons();
-        ImGuiHelpers.ScaledDummy(2f);
-
-        using var table = ImRaii.Table("IconTable", 3, ImGuiTableFlags.None);
-        if (!table.Success)
-        {
-            return;
-        }
-
-        foreach (var icon in filteredIcons)
-        {
-            this.DrawIconCell(icon);
-            ImGui.TableNextColumn();
-        }
-    }
-
-    private IEnumerable<FontAwesomeIcon> FilterIcons()
-    {
-        var category = this.IconCategories[this.SelectedIconCategory];
-        var visibleIcons = this.SelectedIconCategory == 0 ? this.Icons : this.CategorizedIcons[category];
-        return visibleIcons.Where(i =>
-            (!this.OnlyShowEnabledIcons ||
-             this.EnabledIcons.Contains(i)) &&
-            (string.IsNullOrEmpty(this.IconSearchInput) ||
-             Enum.GetName(i)!.Contains(this.IconSearchInput, StringComparison.OrdinalIgnoreCase)));
-    }
-
-    private void DrawIconCell(FontAwesomeIcon icon)
-    {
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.HealerGreen, this.EnabledIcons.Contains(icon)))
-        using (ImRaii.Group())
-        {
-            using (ImRaii.PushFont(UiBuilder.IconFont))
-            {
-                ImGui.TextUnformatted(icon.ToIconString());
-            }
-
-            ImGui.SameLine();
-
-            ImGui.TextUnformatted(Enum.GetName(icon)!);
-        }
-
-        if (ImGui.IsItemClicked())
-        {
-            this.ToggleIcon(icon);
-        }
-    }
-
-    private void ToggleIcon(FontAwesomeIcon icon)
-    {
-        if (!this.EnabledIcons.Remove(icon))
-        {
-            this.EnabledIcons.Add(icon);
-        }
-
-        this.Config.Icons = this.EnabledIcons;
-        ServiceContext.ConfigService.SaveConfig(this.Config);
-        this.NotifyConfigChanged();
     }
 
     #endregion

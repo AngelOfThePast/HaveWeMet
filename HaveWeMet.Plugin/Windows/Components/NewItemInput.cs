@@ -47,7 +47,9 @@ public class NewItemInput
         var fieldHeight = ImGui.GetItemRectSize().Y;
         ImGui.SameLine();
         var clicked = GlassControls.IconButton(FontAwesomeIcon.Plus, ButtonStyle.Prominent, ButtonSize.Regular, this.AddTooltip);
-        this.DrawHint(hint_x ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale), fieldTop, fieldHeight);
+        var hintX = hint_x ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale);
+        var hintY = fieldTop + ((fieldHeight - ImGui.GetTextLineHeight()) / 2f);
+        ImGui.GetWindowDrawList().AddText(new Vector2(hintX, hintY), ImGui.GetColorU32(ImGuiCol.TextDisabled), this.Hint);
         if ((!submitted &&
              !clicked) ||
             string.IsNullOrWhiteSpace(this.Text))
@@ -58,12 +60,6 @@ public class NewItemInput
         var name = this.Text.Trim();
         this.Text = string.Empty;
         return name;
-    }
-
-    private void DrawHint(float hint_x, float field_top, float field_height)
-    {
-        var hintY = field_top + ((field_height - ImGui.GetTextLineHeight()) / 2f);
-        ImGui.GetWindowDrawList().AddText(new Vector2(hint_x, hintY), ImGui.GetColorU32(ImGuiCol.TextDisabled), this.Hint);
     }
 
     #endregion

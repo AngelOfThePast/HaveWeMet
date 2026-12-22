@@ -23,18 +23,13 @@ public abstract class ConfigViewComponent : ViewComponent, IDisposable
 
     protected void NotifyConfigChanged()
     {
-        this.ResetDebounceTimer();
+        this.DisposeDebounceTimer();
         this.DebounceTimer = new Timer(this.DebounceCallback, null, this.DebounceDelay, Timeout.InfiniteTimeSpan);
     }
 
     private void DisposeDebounceTimer()
     {
         this.DebounceTimer?.Dispose();
-    }
-
-    private void ResetDebounceTimer()
-    {
-        this.DisposeDebounceTimer();
     }
 
     private void DebounceCallback(object? state)

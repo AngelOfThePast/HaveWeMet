@@ -40,7 +40,14 @@ public class GlassUi : IDisposable
 
     public void BeginFrame()
     {
-        this.ApplyConfiguredTheme();
+        var config = ServiceContext.ConfigService.GetConfig();
+        var themeName = GlassThemes.NameOf(config.GlassFamily, config.GlassLight);
+        if (themeName != this.AppliedTheme)
+        {
+            this.AppliedTheme = themeName;
+            this.Host.Look = WithReadableText(Look.TryFromName(themeName, out var look) ? look : this.Host.Look);
+        }
+
         this.Host.BeginFrame();
     }
 
@@ -50,31 +57,14 @@ public class GlassUi : IDisposable
     {
         var look = this.Host.Look;
         this.Host.DrawWindowBackground(WindowRadius, look.GlassAmount, look.IsLight);
-        this.DrawFamilyTint(look);
-    }
 
-    public void Dispose() => this.Host.Dispose();
-
-    private void DrawFamilyTint(Look look)
-    {
         var tint = look.Background.WithAlpha(FamilyTintStrength).ToAbgr();
         var position = ImGui.GetWindowPos();
         var bottomRight = position + ImGui.GetWindowSize();
         ImGui.GetWindowDrawList().AddRectFilled(position, bottomRight, tint, WindowRadius * this.Scale);
     }
 
-    private void ApplyConfiguredTheme()
-    {
-        var config = ServiceContext.ConfigService.GetConfig();
-        var themeName = GlassThemes.NameOf(config.GlassFamily, config.GlassLight);
-        if (themeName == this.AppliedTheme)
-        {
-            return;
-        }
-
-        this.AppliedTheme = themeName;
-        this.Host.Look = WithReadableText(Look.TryFromName(themeName, out var look) ? look : this.Host.Look);
-    }
+    public void Dispose() => this.Host.Dispose();
 
     private static Look WithReadableText(Look look)
     {

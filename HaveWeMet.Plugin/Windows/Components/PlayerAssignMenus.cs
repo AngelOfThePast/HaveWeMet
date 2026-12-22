@@ -20,7 +20,39 @@ public static class PlayerAssignMenus
     public static void Draw(Player player)
     {
         DrawGroupMenu(player);
-        DrawTagMenu(player);
+
+        var tags = CustomTags();
+        if (tags.Count == 0)
+        {
+            return;
+        }
+
+        GlassMenu.Submenu(AssignTagLabel, FontAwesomeIcon.Tag, TagPopupId);
+        using var popup = GlassMenu.Begin(TagPopupId);
+        if (!popup.Success)
+        {
+            return;
+        }
+
+        var assignedTagIds = player.AssignedTags.Select(t => t.Id)
+                                                .ToHashSet();
+        foreach (var tag in tags)
+        {
+            var isAssigned = assignedTagIds.Contains(tag.Id);
+            if (!GlassMenu.CheckItem(tag.Name, isAssigned))
+            {
+                continue;
+            }
+
+            if (isAssigned)
+            {
+                PlayerTagService.UnassignTagFromPlayer(player.Id, tag.Id);
+            }
+            else
+            {
+                PlayerTagService.AssignTag(player.Id, tag.Id);
+            }
+        }
     }
 
     public static List<Tag> CustomTags()
@@ -65,42 +97,6 @@ public static class PlayerAssignMenus
             else
             {
                 PlayerCategoryService.AssignCategoryToPlayer(player.Id, group.Id, GroupSource.Manual);
-            }
-        }
-    }
-
-    private static void DrawTagMenu(Player player)
-    {
-        var tags = CustomTags();
-        if (tags.Count == 0)
-        {
-            return;
-        }
-
-        GlassMenu.Submenu(AssignTagLabel, FontAwesomeIcon.Tag, TagPopupId);
-        using var popup = GlassMenu.Begin(TagPopupId);
-        if (!popup.Success)
-        {
-            return;
-        }
-
-        var assignedTagIds = player.AssignedTags.Select(t => t.Id)
-                                                .ToHashSet();
-        foreach (var tag in tags)
-        {
-            var isAssigned = assignedTagIds.Contains(tag.Id);
-            if (!GlassMenu.CheckItem(tag.Name, isAssigned))
-            {
-                continue;
-            }
-
-            if (isAssigned)
-            {
-                PlayerTagService.UnassignTagFromPlayer(player.Id, tag.Id);
-            }
-            else
-            {
-                PlayerTagService.AssignTag(player.Id, tag.Id);
             }
         }
     }

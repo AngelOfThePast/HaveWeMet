@@ -45,37 +45,13 @@ public static class WindowHeader
         var rowTop = ImGui.GetCursorPosY();
         var rowHeight = Math.Max(MeasuredTitleHeight, MeasuredButtonHeight);
 
-        DrawTitle(title, rowTop, rowHeight);
-        var action = DrawButtons(is_minimized, rowTop, rowHeight);
-        row_bottom = ImGui.GetCursorPosY();
-        MeasuredRowBottom = row_bottom;
-
-        if (!is_minimized)
-        {
-            DrawSeparator();
-        }
-
-        return action;
-    }
-
-    private static void DrawTitle(string title, float row_top, float row_height)
-    {
         var scale = ImGuiHelpers.GlobalScale;
         var margin = IconMargin * scale;
         var iconSize = Math.Max(0f, MeasuredRowBottom - (margin * 2f));
-        DrawIcon(margin, iconSize);
 
-        var titleX = margin + iconSize + (TitleSpacing * scale);
-        ImGui.SetCursorPos(new Vector2(titleX, row_top + ((row_height - MeasuredTitleHeight) / 2f)));
-        Gw.Text(title, TextRole.LargeTitle);
-        MeasuredTitleHeight = ImGui.GetItemRectSize().Y;
-    }
-
-    private static void DrawIcon(float margin, float size)
-    {
         var windowMin = ImGui.GetWindowPos();
         var min = windowMin + new Vector2(margin, margin);
-        var max = min + new Vector2(size, size);
+        var max = min + new Vector2(iconSize, iconSize);
         var texture = Plugin.TextureProvider.GetFromManifestResource(typeof(WindowHeader).Assembly, IconResource).GetWrapOrEmpty();
         var rounding = IconRounding * ImGuiHelpers.GlobalScale;
         var drawList = ImGui.GetWindowDrawList();
@@ -83,6 +59,26 @@ public static class WindowHeader
         drawList.PushClipRect(windowMin, windowMin + ImGui.GetWindowSize());
         drawList.AddImageRounded(texture.Handle, min, max, Vector2.Zero, Vector2.One, uint.MaxValue, rounding);
         drawList.PopClipRect();
+
+        var titleX = margin + iconSize + (TitleSpacing * scale);
+        ImGui.SetCursorPos(new Vector2(titleX, rowTop + ((rowHeight - MeasuredTitleHeight) / 2f)));
+        Gw.Text(title, TextRole.LargeTitle);
+        MeasuredTitleHeight = ImGui.GetItemRectSize().Y;
+
+        var action = DrawButtons(is_minimized, rowTop, rowHeight);
+        row_bottom = ImGui.GetCursorPosY();
+        MeasuredRowBottom = row_bottom;
+
+        if (!is_minimized)
+        {
+            var start = ImGui.GetCursorScreenPos();
+            var end = new Vector2(start.X + ImGui.GetContentRegionAvail().X, start.Y);
+            var color = Plugin.Glass.Look.Separator.WithAlpha(SeparatorAlpha).ToAbgr();
+            ImGui.GetWindowDrawList().AddLine(start, end, color, 1f);
+            ImGuiHelpers.ScaledDummy(BottomSpacing);
+        }
+
+        return action;
     }
 
     private static HeaderAction DrawButtons(bool is_minimized, float row_top, float row_height)
@@ -112,15 +108,6 @@ public static class WindowHeader
         MeasuredButtonWidth = size.X;
         MeasuredButtonHeight = size.Y;
         return action;
-    }
-
-    private static void DrawSeparator()
-    {
-        var start = ImGui.GetCursorScreenPos();
-        var end = new Vector2(start.X + ImGui.GetContentRegionAvail().X, start.Y);
-        var color = Plugin.Glass.Look.Separator.WithAlpha(SeparatorAlpha).ToAbgr();
-        ImGui.GetWindowDrawList().AddLine(start, end, color, 1f);
-        ImGuiHelpers.ScaledDummy(BottomSpacing);
     }
 
     #endregion

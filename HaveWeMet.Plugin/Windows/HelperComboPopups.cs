@@ -24,23 +24,26 @@ public static partial class Helper
 
     public static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selected_id)
     {
-        return IconCombo(id, options, ref selected_id, ImGui.GetContentRegionAvail().X);
-    }
-
-    private static bool IconCombo(string id, IReadOnlyList<IconOption> options, ref int selected_id, float field_width)
-    {
         var current = selected_id;
         var selected = options.FirstOrDefault(o => o.Id == current);
 
         ImGui.PushID(id);
-        if (GlassControls.Button($"{selected.Name}##IconComboField", field_width / ImGuiHelpers.GlobalScale))
+        if (GlassControls.Button($"{selected.Name}##IconComboField", ImGui.GetContentRegionAvail().X / ImGuiHelpers.GlobalScale))
         {
             ImGui.OpenPopup(IconComboPopupId);
         }
 
         var fieldMin = ImGui.GetItemRectMin();
         var fieldMax = ImGui.GetItemRectMax();
-        DrawFieldIcon(selected.Icon, fieldMin, fieldMax);
+
+        var icon = selected.Icon;
+        if (TagIcon.Has(icon.Type))
+        {
+            var size = ImGui.GetFrameHeight() * OptionIconShare;
+            var top = (fieldMin.Y + fieldMax.Y - size) / 2f;
+            TagIcon.Draw(icon.Type, icon.Id, new Vector2(fieldMin.X + (FieldIconInset * ImGuiHelpers.GlobalScale), top), size, ImGui.GetColorU32(ImGuiCol.Text));
+        }
+
         DrawChevron(fieldMin, fieldMax);
         PlaceComboPopup(fieldMin, fieldMax);
         var chosen = DrawIconComboPopup(options, current);
@@ -53,18 +56,6 @@ public static partial class Helper
 
         selected_id = chosenId;
         return true;
-    }
-
-    private static void DrawFieldIcon(TagIconChoice icon, Vector2 field_min, Vector2 field_max)
-    {
-        if (!TagIcon.Has(icon.Type))
-        {
-            return;
-        }
-
-        var size = ImGui.GetFrameHeight() * OptionIconShare;
-        var top = (field_min.Y + field_max.Y - size) / 2f;
-        TagIcon.Draw(icon.Type, icon.Id, new Vector2(field_min.X + (FieldIconInset * ImGuiHelpers.GlobalScale), top), size, ImGui.GetColorU32(ImGuiCol.Text));
     }
 
     private static int? DrawIconComboPopup(IReadOnlyList<IconOption> options, int selected_id)

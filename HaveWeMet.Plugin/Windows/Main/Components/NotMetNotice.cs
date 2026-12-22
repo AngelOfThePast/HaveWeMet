@@ -56,23 +56,18 @@ public static class NotMetNotice
         if (ServiceContext.EncounterService.GetCurrentEncounter() is { } current &&
             DutyCategories.IsFieldOpVisit(current.TerritoryTypeId))
         {
-            return FieldOpText();
+            return ServiceContext.ConfigService.GetConfig().FieldOps.Tracking switch
+            {
+                FieldOpTracking.DontTrack => string.Format(SettingsOffFormat, FieldOpsTab),
+                FieldOpTracking.Party => FieldOpPartyText,
+                FieldOpTracking.Events => FieldOpEventsText,
+                _ => NearbyText,
+            };
         }
 
         return ServiceContext.EncounterService.GetCurrentEncounter() is { SavePlayers: false } encounter
             ? string.Format(SettingsOffFormat, SettingsTab(encounter.TerritoryTypeId))
             : NearbyText;
-    }
-
-    private static string FieldOpText()
-    {
-        return ServiceContext.ConfigService.GetConfig().FieldOps.Tracking switch
-        {
-            FieldOpTracking.DontTrack => string.Format(SettingsOffFormat, FieldOpsTab),
-            FieldOpTracking.Party => FieldOpPartyText,
-            FieldOpTracking.Events => FieldOpEventsText,
-            _ => NearbyText,
-        };
     }
 
     private static bool IsNearby(Player player)

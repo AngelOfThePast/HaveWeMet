@@ -77,7 +77,36 @@ public class SocialListComponent : ConfigViewComponent
             }
         }
 
-        this.DrawCharacterFooter();
+        using var row = Helper.BeginSettingRow(CharacterRowLabel, "###SocialListCharacterRow", CharacterRowHelp);
+        if (this.LocalPlayerToRemove != null)
+        {
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextUnformatted(ForgetPrompt);
+            ImGui.SameLine();
+            if (GlassControls.Button(CancelLabel))
+            {
+                this.LocalPlayerToRemove = null;
+            }
+
+            ImGui.SameLine();
+            if (GlassControls.Button(ForgetLabel) &&
+                this.LocalPlayerToRemove != null)
+            {
+                LocalPlayerService.DeleteLocalPlayer(this.LocalPlayerToRemove.Item2);
+                this.LocalPlayerToRemove = null;
+                this.Player = null;
+            }
+
+            return;
+        }
+
+        Helper.Combo("##SelectPlayer", ref this.SelectedPlayerIndex, this.PlayerNames, 220, false, false);
+        ImGui.SameLine();
+        if (GlassControls.IconButton(FontAwesomeIcon.Trash, ButtonStyle.Default, ButtonSize.Regular, ForgetTooltip) &&
+            this.Player != null)
+        {
+            this.LocalPlayerToRemove = new Tuple<ActionRequest, LocalPlayer>(ActionRequest.Pending, this.Player);
+        }
     }
 
     private void Initialize()
@@ -122,46 +151,6 @@ public class SocialListComponent : ConfigViewComponent
         this.Player = this.Players[this.SelectedPlayerIndex];
     }
 
-    private void DrawCharacterFooter()
-    {
-        using var row = Helper.BeginSettingRow(CharacterRowLabel, "###SocialListCharacterRow", CharacterRowHelp);
-        if (this.LocalPlayerToRemove != null)
-        {
-            this.DrawForgetConfirmation();
-            return;
-        }
-
-        Helper.Combo("##SelectPlayer", ref this.SelectedPlayerIndex, this.PlayerNames, 220, false, false);
-        ImGui.SameLine();
-        if (GlassControls.IconButton(FontAwesomeIcon.Trash, ButtonStyle.Default, ButtonSize.Regular, ForgetTooltip) &&
-            this.Player != null)
-        {
-            this.LocalPlayerToRemove = new Tuple<ActionRequest, LocalPlayer>(ActionRequest.Pending, this.Player);
-        }
-    }
-
-    private void DrawForgetConfirmation()
-    {
-        ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(ForgetPrompt);
-        ImGui.SameLine();
-        if (GlassControls.Button(CancelLabel))
-        {
-            this.LocalPlayerToRemove = null;
-        }
-
-        ImGui.SameLine();
-        if (!GlassControls.Button(ForgetLabel) ||
-            this.LocalPlayerToRemove == null)
-        {
-            return;
-        }
-
-        LocalPlayerService.DeleteLocalPlayer(this.LocalPlayerToRemove.Item2);
-        this.LocalPlayerToRemove = null;
-        this.Player = null;
-    }
-
     private static string AddPlayersHelp(SocialList social_list)
     {
         return social_list.ListType switch
@@ -198,7 +187,16 @@ public class SocialListComponent : ConfigViewComponent
         }
         else
         {
-            this.DrawOtherSocialLists(social_list_types);
+            foreach (var type in social_list_types)
+            {
+                var socialList = this.GetSocialList(type);
+                if (socialList == null)
+                {
+                    continue;
+                }
+
+                this.DrawSocialList(socialList);
+            }
         }
     }
 
@@ -216,20 +214,6 @@ public class SocialListComponent : ConfigViewComponent
 
                 this.DrawSocialList(socialList);
             }
-        }
-    }
-
-    private void DrawOtherSocialLists(IEnumerable<SocialListType> social_list_types)
-    {
-        foreach (var type in social_list_types)
-        {
-            var socialList = this.GetSocialList(type);
-            if (socialList == null)
-            {
-                continue;
-            }
-
-            this.DrawSocialList(socialList);
         }
     }
 
@@ -336,31 +320,20 @@ public class SocialListComponent : ConfigViewComponent
         }
 
         this.DrawSyncConfirmation(social_list);
-        this.DrawSyncedGroupName(social_list);
 
-        this.DrawDefaultGroups(social_list, listName);
-    }
+        if (social_list.SyncWithCategory &&
+            this.SocialListToUnsync == null)
+        {
+            var groupName = ServiceContext.CategoryService.GetSyncedCategory(social_list.Id)?.Name;
+            if (!string.IsNullOrEmpty(groupName))
+            {
+                ImGui.TextDisabled(string.Format(SyncedGroupFormat, groupName));
+            }
+        }
 
-    private void DrawDefaultGroups(SocialList social_list, string list_name)
-    {
-        using var listScope = ImRaii.PushId(list_name);
+        using var listScope = ImRaii.PushId(listName);
         var source = GroupSource.SocialListDefault(social_list.Id);
         this.DefaultGroups.Draw(this.GroupOptions, social_list.DefaultCategoryIds, source, Language.SocialListDefaultCategoryHelpText, () => social_list.Id = SocialListService.AddOrUpdateSocialList(social_list));
-    }
-
-    private void DrawSyncedGroupName(SocialList social_list)
-    {
-        if (!social_list.SyncWithCategory ||
-            this.SocialListToUnsync != null)
-        {
-            return;
-        }
-
-        var groupName = ServiceContext.CategoryService.GetSyncedCategory(social_list.Id)?.Name;
-        if (!string.IsNullOrEmpty(groupName))
-        {
-            ImGui.TextDisabled(string.Format(SyncedGroupFormat, groupName));
-        }
     }
 
     private void DrawSyncConfirmation(SocialList social_list)

@@ -74,15 +74,40 @@ public class InteractionTable
 
     public void DrawEncounter(uint? world_id, Action<int> open_player, Action? open_session, Action? open_visit)
     {
-        this.DrawTime(open_session);
-        DrawArea(this.Rows[0], open_visit);
+        if (open_session == null)
+        {
+            PanelText.LabelValue(TimeLabel, TimeRange(this.Rows));
+        }
+        else if (PanelText.LinkValue(TimeLabel, TimeRange(this.Rows), SessionTooltip))
+        {
+            open_session();
+        }
+
+        var row = this.Rows[0];
+        var area = ZoneVisitNames.Name(row.TerritoryId, row.Ward);
+        PanelText.LabelCenteredOn(AreaLabel, DefaultTagLabel.RowHeight);
+        if (open_visit == null)
+        {
+            DefaultTagLabel.Area(row.TerritoryId, area);
+        }
+        else if (DefaultTagLabel.ClickableArea(AreaPillId, row.TerritoryId, area, VisitTooltip))
+        {
+            open_visit();
+        }
+
         if (world_id is { } id)
         {
             PanelText.LabelValue(ServerLabel, Sheets.GetWorldNameById(id));
         }
 
         PanelText.SectionBreak();
-        DrawEmoteSortCombo();
+
+        if (DrawSortCombo(Config.ShowNewestEmotesFirst) is { } isNewestFirst)
+        {
+            Config.ShowNewestEmotesFirst = isNewestFirst;
+            ServiceContext.ConfigService.SaveConfig(Config);
+        }
+
         var layout = LayOut(Columns, this.Rows);
         DrawHeadings(layout);
         if (DrawRows(this.InOrder(Config.ShowNewestEmotesFirst), layout) is { } clicked)
@@ -93,7 +118,12 @@ public class InteractionTable
 
     public void DrawEncounterList(bool shows_area, Action<int> open_encounter)
     {
-        DrawListSortCombo();
+        if (DrawSortCombo(!Config.ShowOldestInteractionsFirstInLists) is { } isNewestFirst)
+        {
+            Config.ShowOldestInteractionsFirstInLists = !isNewestFirst;
+            ServiceContext.ConfigService.SaveConfig(Config);
+        }
+
         PanelText.SectionBreak();
         InteractionList.Draw(this.InOrder(!Config.ShowOldestInteractionsFirstInLists), shows_area, open_encounter);
     }
@@ -105,58 +135,10 @@ public class InteractionTable
                                                       .ToList();
     }
 
-    private static void DrawEmoteSortCombo()
-    {
-        if (DrawSortCombo(Config.ShowNewestEmotesFirst) is not { } isNewestFirst)
-        {
-            return;
-        }
-
-        Config.ShowNewestEmotesFirst = isNewestFirst;
-        ServiceContext.ConfigService.SaveConfig(Config);
-    }
-
-    private static void DrawListSortCombo()
-    {
-        if (DrawSortCombo(!Config.ShowOldestInteractionsFirstInLists) is not { } isNewestFirst)
-        {
-            return;
-        }
-
-        Config.ShowOldestInteractionsFirstInLists = !isNewestFirst;
-        ServiceContext.ConfigService.SaveConfig(Config);
-    }
-
     private static bool? DrawSortCombo(bool is_newest_first)
     {
         var selected = is_newest_first ? 1 : 0;
         return Helper.Combo(SortComboKey, ref selected, SortLabels, SortComboWidth, false, false) ? selected == 1 : null;
-    }
-
-    private void DrawTime(Action? open_session)
-    {
-        if (open_session == null)
-        {
-            PanelText.LabelValue(TimeLabel, TimeRange(this.Rows));
-        }
-        else if (PanelText.LinkValue(TimeLabel, TimeRange(this.Rows), SessionTooltip))
-        {
-            open_session();
-        }
-    }
-
-    private static void DrawArea(Interaction row, Action? open_visit)
-    {
-        var area = ZoneVisitNames.Name(row.TerritoryId, row.Ward);
-        PanelText.LabelCenteredOn(AreaLabel, DefaultTagLabel.RowHeight);
-        if (open_visit == null)
-        {
-            DefaultTagLabel.Area(row.TerritoryId, area);
-        }
-        else if (DefaultTagLabel.ClickableArea(AreaPillId, row.TerritoryId, area, VisitTooltip))
-        {
-            open_visit();
-        }
     }
 
     private static Interaction? DrawRows(List<Interaction> rows, RowLayout<Interaction> layout)

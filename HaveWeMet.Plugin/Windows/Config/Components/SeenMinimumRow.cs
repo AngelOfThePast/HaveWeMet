@@ -66,7 +66,13 @@ public class SeenMinimumRow
         var centerY = (boxMin.Y + boxMax.Y) / 2f;
 
         TagIcon.Draw(row.Icon.Type, row.Icon.Id, new Vector2(iconLeft, centerY - (iconSize / 2f)), iconSize, ImGui.GetColorU32(ImGuiCol.Text));
-        this.DrawName(row.Name, nameLeft, centerY);
+
+        var nameHeight = this.NameHeight > 0f ? this.NameHeight : ImGui.GetTextLineHeight();
+        ImGui.SetCursorScreenPos(new Vector2(nameLeft, centerY - (nameHeight / 2f)));
+        Gw.Text(row.Name, TextRole.Body, null);
+        var size = ImGui.GetItemRectSize();
+        this.NameHeight = size.Y;
+        this.WidestName = Math.Max(this.WidestName, size.X);
 
         ImGui.SetCursorScreenPos(start);
         ImGui.Dummy(new Vector2(boxMax.X - start.X, boxMax.Y - start.Y));
@@ -74,16 +80,6 @@ public class SeenMinimumRow
                         ImGui.IsMouseHoveringRect(start, new Vector2(start.X + rowWidth, ImGui.GetCursorScreenPos().Y));
         Gw.TooltipFor(isHovered, ContentRowHelp);
         return changed;
-    }
-
-    private void DrawName(string name, float left, float center_y)
-    {
-        var nameHeight = this.NameHeight > 0f ? this.NameHeight : ImGui.GetTextLineHeight();
-        ImGui.SetCursorScreenPos(new Vector2(left, center_y - (nameHeight / 2f)));
-        Gw.Text(name, TextRole.Body, null);
-        var size = ImGui.GetItemRectSize();
-        this.NameHeight = size.Y;
-        this.WidestName = Math.Max(this.WidestName, size.X);
     }
 
     private bool DrawNumber(string id, ref int minimum, int lowest)

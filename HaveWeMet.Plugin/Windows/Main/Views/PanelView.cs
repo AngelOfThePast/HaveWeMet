@@ -58,17 +58,7 @@ public class PanelView : HaveWeMetView
     public override void Initialize()
     {
         this.SetWindowFlags();
-        this.ValidateWindowConfig();
-    }
 
-    public void ResetWindow()
-    {
-        this.Config.PanelType = PanelType.None;
-        this.SetWindowFlags();
-    }
-
-    private void ValidateWindowConfig()
-    {
         if (!Enum.IsDefined(this.Config.PanelType))
         {
             this.Config.PanelType = PanelType.None;
@@ -86,6 +76,12 @@ public class PanelView : HaveWeMetView
         {
             this.Size = new Vector2(730f, 380f);
         }
+    }
+
+    public void ResetWindow()
+    {
+        this.Config.PanelType = PanelType.None;
+        this.SetWindowFlags();
     }
 
     #endregion

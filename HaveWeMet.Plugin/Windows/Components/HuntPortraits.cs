@@ -50,7 +50,7 @@ public static class HuntPortraits
         }
 
         portrait.CheckedAt = now;
-        var file = new FileInfo(PathOf(name_id));
+        var file = new FileInfo(Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, FolderName, name_id + Extension));
         var writtenAt = file.Exists ? file.LastWriteTimeUtc : DateTime.MinValue;
         if (writtenAt == portrait.WrittenAt)
         {
@@ -75,11 +75,6 @@ public static class HuntPortraits
         }
 
         portrait.Texture = null;
-    }
-
-    private static string PathOf(uint name_id)
-    {
-        return Path.Combine(Plugin.PluginInterface.AssemblyLocation.DirectoryName ?? string.Empty, FolderName, name_id + Extension);
     }
 
     #endregion

@@ -65,7 +65,27 @@ public class EncounterEventsComponent
 
         for (var index = 0; index < this.Rows.Count; index++)
         {
-            this.DrawEventRow(index, this.Rows[index], layout);
+            var row = this.Rows[index];
+            var left = ImGui.GetCursorPosX();
+            if (DefaultTagLabel.Row($"###EncounterEvent_{index}"))
+            {
+                this.OpenEvent(row.Event);
+            }
+
+            if (!ServiceContext.FieldOpService.IsOpenEvent(row.Event.Id))
+            {
+                GlassMenu.OpenOnRightClick(MenuId(index));
+            }
+
+            DrawCells(layout, row, left);
+            ScrollCanvas.RequireLastItem();
+            if (row.Event.Wiped)
+            {
+                MoveTo(left, layout.EndX, false);
+                DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, FloorWipeName);
+                ScrollCanvas.RequireLastItem();
+            }
+
             this.DrawEventMenu(index, this.Rows[index].Event);
         }
     }
@@ -87,39 +107,9 @@ public class EncounterEventsComponent
         return columns;
     }
 
-    private void DrawEventRow(int index, EventRow row, RowLayout<EventRow> layout)
-    {
-        var left = ImGui.GetCursorPosX();
-        if (DefaultTagLabel.Row($"###EncounterEvent_{index}"))
-        {
-            this.OpenEvent(row.Event);
-        }
-
-        if (!IsInProgress(row.Event))
-        {
-            GlassMenu.OpenOnRightClick(MenuId(index));
-        }
-
-        DrawCells(layout, row, left);
-        ScrollCanvas.RequireLastItem();
-        if (!row.Event.Wiped)
-        {
-            return;
-        }
-
-        MoveTo(left, layout.EndX, false);
-        DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, FloorWipeName);
-        ScrollCanvas.RequireLastItem();
-    }
-
     private static string MenuId(int index)
     {
         return $"###EventMenu_{index}";
-    }
-
-    private static bool IsInProgress(EncounterEvent encounter_event)
-    {
-        return ServiceContext.FieldOpService.IsOpenEvent(encounter_event.Id);
     }
 
     private void DrawEventMenu(int index, EncounterEvent encounter_event)

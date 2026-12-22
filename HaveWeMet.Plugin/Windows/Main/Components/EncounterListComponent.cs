@@ -66,24 +66,48 @@ public class EncounterListComponent : ViewComponent
     public override void Draw()
     {
         this.DeletePrompt.Draw();
-        this.ReloadWhenStale();
-        this.RefreshVisibleItems();
-        this.ShowSelectedEncounter();
-        this.DrawFilterCombo();
-        this.DrawDutyTypeCombo();
-        this.DrawSearchBox();
-        this.RefreshVisibleItems();
-        this.Pager.DrawList(this.VisibleItems.Count, this.Config.EncounterListPageSize, this.DrawRows, this.Config.EncounterSortOrder == EncounterSortOrder.Alphabetical ? this.LettersOnPage : null);
-    }
 
-    private void ReloadWhenStale()
-    {
         var isFresh = this.LoadedAt != 0 &&
                       Environment.TickCount64 - this.LoadedAt < ReloadIntervalMs;
         if (!isFresh)
         {
             this.Reload();
         }
+
+        this.RefreshVisibleItems();
+        this.ShowSelectedEncounter();
+
+        if (this.Config.ShowEncounterFilter)
+        {
+            var filter = this.Config.EncounterFilter;
+            if (this.DrawFilterChoices(ref filter))
+            {
+                this.Config.EncounterFilter = filter;
+                ServiceContext.ConfigService.SaveConfig(this.Config);
+            }
+        }
+
+        if (this.ActiveFilter() == EncounterFilter.ByDutyType &&
+            this.FilterCategories.Count != 0)
+        {
+            var options = this.FilterCategories.Select(c => new Helper.IconOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
+                                               .ToList();
+            var selectedId = (int)this.SelectedCategory();
+            if (Helper.IconCombo("###EncounterList_DutyType", options, ref selectedId))
+            {
+                this.Config.EncounterDutyCategoryFilter = (DutyCategory)selectedId;
+                ServiceContext.ConfigService.SaveConfig(this.Config);
+            }
+        }
+
+        if (this.Config.ShowEncounterSearchBox)
+        {
+            ImGui.SetNextItemWidth(-1);
+            Helper.GlassSearch("###EncounterList_Search", PanelLabels.SearchEncounters, ref this.SearchText, MaxSearchLength);
+        }
+
+        this.RefreshVisibleItems();
+        this.Pager.DrawList(this.VisibleItems.Count, this.Config.EncounterListPageSize, this.DrawRows, this.Config.EncounterSortOrder == EncounterSortOrder.Alphabetical ? this.LettersOnPage : null);
     }
 
     private void Reload()
@@ -92,10 +116,17 @@ public class EncounterListComponent : ViewComponent
         this.AllItems = WithFarms(WithEvents(PlayerEncounterService.GetEncounterListRows()
             .Select(ToItem)
             .OfType<EncounterListItem>()
-            .Where(i => !IsOverworldItem(i))
+            .Where(i => !(i.Category == DutyCategory.ZoneVisit))
             .ToList()));
         this.AppliedQuery = null;
-        this.ResetUnknownFilter();
+
+        if (Enum.IsDefined(this.Config.EncounterFilter))
+        {
+            return;
+        }
+
+        this.Config.EncounterFilter = EncounterFilter.AllEncounters;
+        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private static EncounterListItem? ToItem(EncounterListRow row)
@@ -103,12 +134,32 @@ public class EncounterListComponent : ViewComponent
         var territoryId = (uint)row.territory_type_id;
         if (row.hunt_train != 0)
         {
-            return HuntTrainItem(row, territoryId);
+            return new(
+            row.id,
+            row.created,
+            territoryId,
+            DutyCategory.HuntTrain,
+            row.hunt_label ?? HuntTrainLabel.Name,
+            LocationType.Overworld,
+            false,
+            row.has_players != 0,
+            row.id.ToString(CultureInfo.InvariantCulture),
+            IsHuntTrain: true);
         }
 
         if (row.fate_farm != 0)
         {
-            return FateItem(row, territoryId);
+            return new(
+            row.id,
+            row.created,
+            territoryId,
+            DutyCategory.Fate,
+            FateLabel.AllName,
+            LocationType.Overworld,
+            false,
+            row.has_players != 0,
+            row.id.ToString(CultureInfo.InvariantCulture),
+            IsFateFarm: true);
         }
 
         if (row.interaction != 0)
@@ -118,7 +169,16 @@ public class EncounterListComponent : ViewComponent
 
         if (row.zone_visit != 0)
         {
-            return ZoneVisitItem(row, territoryId);
+            return new(
+            row.id,
+            row.created,
+            territoryId,
+            DutyCategory.ZoneVisit,
+            ZoneVisitNames.Name(territoryId, row.ward),
+            LocationType.Overworld,
+            false,
+            row.has_players != 0,
+            row.id.ToString(CultureInfo.InvariantCulture));
         }
 
         if (!Sheets.Locations.TryGetValue(territoryId, out var location) ||
@@ -139,55 +199,6 @@ public class EncounterListComponent : ViewComponent
             row.has_players != 0,
             row.id.ToString(CultureInfo.InvariantCulture),
             IsRanked: row.ranked != 0);
-    }
-
-    private static bool IsOverworldItem(EncounterListItem item)
-    {
-        return item.Category == DutyCategory.ZoneVisit;
-    }
-
-    private static EncounterListItem HuntTrainItem(EncounterListRow row, uint territory_id)
-    {
-        return new(
-        row.id,
-        row.created,
-        territory_id,
-        DutyCategory.HuntTrain,
-        row.hunt_label ?? HuntTrainLabel.Name,
-        LocationType.Overworld,
-        false,
-        row.has_players != 0,
-        row.id.ToString(CultureInfo.InvariantCulture),
-        IsHuntTrain: true);
-    }
-
-    private static EncounterListItem FateItem(EncounterListRow row, uint territory_id)
-    {
-        return new(
-        row.id,
-        row.created,
-        territory_id,
-        DutyCategory.Fate,
-        FateLabel.AllName,
-        LocationType.Overworld,
-        false,
-        row.has_players != 0,
-        row.id.ToString(CultureInfo.InvariantCulture),
-        IsFateFarm: true);
-    }
-
-    private static EncounterListItem ZoneVisitItem(EncounterListRow row, uint territory_id)
-    {
-        return new(
-        row.id,
-        row.created,
-        territory_id,
-        DutyCategory.ZoneVisit,
-        ZoneVisitNames.Name(territory_id, row.ward),
-        LocationType.Overworld,
-        false,
-        row.has_players != 0,
-        row.id.ToString(CultureInfo.InvariantCulture));
     }
 
     private static List<EncounterListItem> WithEvents(List<EncounterListItem> items)
@@ -254,17 +265,6 @@ public class EncounterListComponent : ViewComponent
         };
     }
 
-    private void ResetUnknownFilter()
-    {
-        if (Enum.IsDefined(this.Config.EncounterFilter))
-        {
-            return;
-        }
-
-        this.Config.EncounterFilter = EncounterFilter.AllEncounters;
-        ServiceContext.ConfigService.SaveConfig(this.Config);
-    }
-
     private void RefreshVisibleItems()
     {
         var query = this.CurrentQuery();
@@ -281,11 +281,7 @@ public class EncounterListComponent : ViewComponent
         var matches = this.CandidateItems(query.Filter).Where(i => MatchesFilter(i, query.Filter, category) &&
                                                                    MatchesSearch(i, query.Search, query.SearchType));
         this.VisibleItems = Sort(matches, query.SortOrder).ToList();
-        this.GoToFirstPageWhenChanged(query);
-    }
 
-    private void GoToFirstPageWhenChanged(ListQuery query)
-    {
         var pagedQuery = query with { RatingsVersion = 0 };
         if (pagedQuery == this.PagedQuery)
         {
@@ -317,7 +313,7 @@ public class EncounterListComponent : ViewComponent
         return new(
         this.ActiveFilter(),
         this.Config.EncounterDutyCategoryFilter,
-        this.ActiveSearch(),
+        this.Config.ShowEncounterSearchBox ? this.SearchText.Trim() : string.Empty,
         this.Config.EncounterSearchType,
         this.Config.EncounterSortOrder,
         string.Join(',', this.Config.ExcludedDutyCategories),
@@ -343,11 +339,6 @@ public class EncounterListComponent : ViewComponent
     private EncounterFilter ActiveFilter()
     {
         return this.Config.ShowEncounterFilter ? this.Config.EncounterFilter : EncounterFilter.AllEncounters;
-    }
-
-    private string ActiveSearch()
-    {
-        return this.Config.ShowEncounterSearchBox ? this.SearchText.Trim() : string.Empty;
     }
 
     private static bool MatchesFilter(EncounterListItem item, EncounterFilter filter, DutyCategory category)
@@ -394,11 +385,7 @@ public class EncounterListComponent : ViewComponent
         this.Reload();
         this.RefreshVisibleItems();
         this.ListEncounter(selectedId);
-        this.GoToSelectedPage();
-    }
 
-    private void GoToSelectedPage()
-    {
         if (this.VisibleItems.Where((i, index) => this.IsSelected(i) &&
                                                   this.Pager.IsOnPage(index, this.Config.EncounterListPageSize))
                              .Any())
@@ -416,7 +403,7 @@ public class EncounterListComponent : ViewComponent
     private void ListEncounter(int selected_id)
     {
         if (this.IsVisible(selected_id) ||
-            !this.IsKnown(selected_id))
+            !this.AllItems.Any(i => i.Holds(selected_id)))
         {
             return;
         }
@@ -438,25 +425,6 @@ public class EncounterListComponent : ViewComponent
 
     private bool IsVisible(int encounter_id) => this.VisibleItems.Any(i => i.Holds(encounter_id));
 
-    private bool IsKnown(int encounter_id) => this.AllItems.Any(i => i.Holds(encounter_id));
-
-    private void DrawFilterCombo()
-    {
-        if (!this.Config.ShowEncounterFilter)
-        {
-            return;
-        }
-
-        var filter = this.Config.EncounterFilter;
-        if (!this.DrawFilterChoices(ref filter))
-        {
-            return;
-        }
-
-        this.Config.EncounterFilter = filter;
-        ServiceContext.ConfigService.SaveConfig(this.Config);
-    }
-
     private bool DrawFilterChoices(ref EncounterFilter filter)
     {
         var labels = FilterOrder.Select(c => Utils.GetLoc(c.ToString()))
@@ -474,37 +442,6 @@ public class EncounterListComponent : ViewComponent
 
         filter = FilterOrder[selected];
         return true;
-    }
-
-    private void DrawSearchBox()
-    {
-        if (!this.Config.ShowEncounterSearchBox)
-        {
-            return;
-        }
-
-        ImGui.SetNextItemWidth(-1);
-        Helper.GlassSearch("###EncounterList_Search", PanelLabels.SearchEncounters, ref this.SearchText, MaxSearchLength);
-    }
-
-    private void DrawDutyTypeCombo()
-    {
-        if (this.ActiveFilter() != EncounterFilter.ByDutyType ||
-            this.FilterCategories.Count == 0)
-        {
-            return;
-        }
-
-        var options = this.FilterCategories.Select(c => new Helper.IconOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
-                                           .ToList();
-        var selectedId = (int)this.SelectedCategory();
-        if (!Helper.IconCombo("###EncounterList_DutyType", options, ref selectedId))
-        {
-            return;
-        }
-
-        this.Config.EncounterDutyCategoryFilter = (DutyCategory)selectedId;
-        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private string? LettersOnPage(int page_start, int page_end)
@@ -675,12 +612,24 @@ public class EncounterListComponent : ViewComponent
         if (!item.IsFloorSet &&
             ShowsClears(item))
         {
-            this.DrawClearedItem(item);
+            var label = item.IsCleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
+            if (GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check) &&
+                SetCleared(item, !item.IsCleared))
+            {
+                this.Invalidate();
+                if (this.IsSelected(item))
+                {
+                    this.Open(item);
+                }
+            }
         }
 
         if (item.IsFloorSet)
         {
-            this.DrawDeleteFloorSetItem(item);
+            if (GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
+            {
+                this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => this.DeleteFloorSet(item));
+            }
         }
         else if (!item.IsRaid &&
                  GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
@@ -701,26 +650,6 @@ public class EncounterListComponent : ViewComponent
                item.IsRaid ? DutySettings.ForRaid(item.Event!.GameId).ShowClears : DutySettings.ShowsClears(item.TerritoryId);
     }
 
-    private void DrawClearedItem(EncounterListItem item)
-    {
-        var label = item.IsCleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
-        if (!GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
-        {
-            return;
-        }
-
-        if (!SetCleared(item, !item.IsCleared))
-        {
-            return;
-        }
-
-        this.Invalidate();
-        if (this.IsSelected(item))
-        {
-            this.Open(item);
-        }
-    }
-
     private static bool SetCleared(EncounterListItem item, bool cleared)
     {
         if (!item.IsRaid)
@@ -730,14 +659,6 @@ public class EncounterListComponent : ViewComponent
 
         FieldOpEvents.SetCleared(item.Event!.Id, cleared);
         return true;
-    }
-
-    private void DrawDeleteFloorSetItem(EncounterListItem item)
-    {
-        if (GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
-        {
-            this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => this.DeleteFloorSet(item));
-        }
     }
 
     private void DeleteFloorSet(EncounterListItem item)
@@ -786,7 +707,7 @@ public class EncounterListComponent : ViewComponent
     {
         #region Properties
 
-        public string DisplayName => this.Farm != null ? FarmPartyLabel.Title(this.Farm, this.DutyName) + " " + this.DutyName : PvpModes.WithRanked(this.DutyName, this.IsRanked);
+        public string DisplayName => this.Farm != null ? FarmPartyLabel.Title(this.Farm, this.DutyName) + " " + FarmPartyLabel.DutyNames(this.Farm) : PvpModes.WithRanked(this.DutyName, this.IsRanked);
 
         public bool IsFloorSet => this.Event?.Type == EncounterEventType.DeepDungeonSet;
 

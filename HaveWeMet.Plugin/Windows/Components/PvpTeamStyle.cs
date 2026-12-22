@@ -39,7 +39,15 @@ public static class PvpTeamStyle
         }
         else if (ArtFor(mode, team) is { } art)
         {
-            DrawSprite(art, team, min, size);
+            var texture = Texture(art.Path);
+            if (texture.Size.X > 0f &&
+                texture.Size.Y > 0f)
+            {
+                var width = size * art.SpritePixels.X / art.SpritePixels.Y;
+                var topLeft = min + new Vector2((size - width) / 2f, 0f);
+                var origin = art.SpriteOrigins[team - FirstTeam];
+                ImGui.GetWindowDrawList().AddImage(texture.Handle, topLeft, topLeft + new Vector2(width, size), origin / texture.Size, (origin + art.SpritePixels) / texture.Size);
+            }
         }
 
         ImGui.Dummy(new Vector2(size, size));
@@ -137,21 +145,6 @@ public static class PvpTeamStyle
         return Arts.TryGetValue(mode, out var art) &&
                team >= FirstTeam &&
                team - FirstTeam < art.SpriteOrigins.Length ? art : null;
-    }
-
-    private static void DrawSprite(TeamArt art, int team, Vector2 min, float size)
-    {
-        var texture = Texture(art.Path);
-        if (texture.Size.X <= 0f ||
-            texture.Size.Y <= 0f)
-        {
-            return;
-        }
-
-        var width = size * art.SpritePixels.X / art.SpritePixels.Y;
-        var topLeft = min + new Vector2((size - width) / 2f, 0f);
-        var origin = art.SpriteOrigins[team - FirstTeam];
-        ImGui.GetWindowDrawList().AddImage(texture.Handle, topLeft, topLeft + new Vector2(width, size), origin / texture.Size, (origin + art.SpritePixels) / texture.Size);
     }
 
     private static void DrawBannerArt(TeamArt art, int team, Vector2 min, Vector2 size, float shown_share = 1f, Vector4? tint = null)

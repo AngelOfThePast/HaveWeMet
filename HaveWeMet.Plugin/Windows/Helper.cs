@@ -500,7 +500,23 @@ public static partial class Helper
         var fieldMax = ImGui.GetItemRectMax();
         DrawChevron(fieldMin, fieldMax);
         PlaceComboPopup(fieldMin, fieldMax);
-        return DrawCheckComboPopup(options, selected_ids);
+
+        using var popup = BeginCardPopup(CheckComboPopupId);
+        if (!popup.Success)
+        {
+            return false;
+        }
+
+        using var rows = BeginComboRows(options.Count);
+        var changed = false;
+        foreach (var option in options)
+        {
+            var rowTop = ImGui.GetCursorPosY();
+            changed |= DrawCheckOption(option, selected_ids);
+            MeasuredComboRowHeight = ImGui.GetCursorPosY() - rowTop;
+        }
+
+        return changed;
     }
 
     private static void DrawChevron(Vector2 field_min, Vector2 field_max)
@@ -525,26 +541,6 @@ public static partial class Helper
         var popupTop = field_max.Y + (CheckComboPopupGap * ImGuiHelpers.GlobalScale);
         ImGui.SetNextWindowPos(new Vector2(popupLeft, popupTop));
         ImGui.SetNextWindowSize(new Vector2(popupWidth, 0f));
-    }
-
-    private static bool DrawCheckComboPopup(IReadOnlyList<CheckOption> options, ICollection<int> selected_ids)
-    {
-        using var popup = BeginCardPopup(CheckComboPopupId);
-        if (!popup.Success)
-        {
-            return false;
-        }
-
-        using var rows = BeginComboRows(options.Count);
-        var changed = false;
-        foreach (var option in options)
-        {
-            var rowTop = ImGui.GetCursorPosY();
-            changed |= DrawCheckOption(option, selected_ids);
-            MeasuredComboRowHeight = ImGui.GetCursorPosY() - rowTop;
-        }
-
-        return changed;
     }
 
     private static bool DrawCheckOption(CheckOption option, ICollection<int> selected_ids)
@@ -616,14 +612,9 @@ public static partial class Helper
 
         var wanted = Math.Max(CalcScaledComboWidth(combo_width), widest + (ComboChromeWidth * ImGuiHelpers.GlobalScale));
         var cap = row_title != null
-            ? RowFieldRoom(row_title)
+            ? (ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(row_title).X - (RowLabelGap * ImGuiHelpers.GlobalScale))
             : ImGui.GetWindowWidth() * StandaloneComboMaxShare;
         return cap > 0f ? Math.Min(wanted, cap) : wanted;
-    }
-
-    private static float RowFieldRoom(string row_title)
-    {
-        return ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(row_title).X - (RowLabelGap * ImGuiHelpers.GlobalScale);
     }
 
     private static void DrawVisibleLabel(string label)
@@ -922,7 +913,15 @@ public class FilterComboBox
                 }
 
                 this.ComboOpened = true;
-                this.DrawFilter();
+
+                using (ImRaii.ItemWidth(ImGui.GetWindowContentRegionMax().X - ImGui.GetWindowContentRegionMin().X))
+                {
+                    if (Helper.GlassSearch("###FilterText", this.FilterTextHint, ref this.Filter, 256))
+                    {
+                        this.UpdateFilter();
+                    }
+                }
+
                 ImGui.Separator();
                 selectedIndex = this.DrawItems(item_height);
                 if (selectedIndex.HasValue)
@@ -941,17 +940,6 @@ public class FilterComboBox
 
         return selectedIndex.HasValue ? this.Items.ToList()
                                                   .FindIndex(item => item == this.SelectedItem) : null;
-    }
-
-    private void DrawFilter()
-    {
-        using (ImRaii.ItemWidth(ImGui.GetWindowContentRegionMax().X - ImGui.GetWindowContentRegionMin().X))
-        {
-            if (Helper.GlassSearch("###FilterText", this.FilterTextHint, ref this.Filter, 256))
-            {
-                this.UpdateFilter();
-            }
-        }
     }
 
     private int? DrawItems(float item_height)

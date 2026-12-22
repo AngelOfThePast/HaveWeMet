@@ -116,30 +116,7 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         ImGuiHelpers.ScaledDummy(2f);
-        this.DrawRuleList(rules);
-        if (GlassControls.Button(AddRuleLabel))
-        {
-            var rule = NewRule();
-            rules.Add(rule);
-            this.Expand(rule);
-            this.Save();
-        }
 
-        TooltipForLastItem(AddRuleTooltip);
-
-        this.DeletePrompt.Draw();
-    }
-
-    private static MarkRule NewRule()
-    {
-        var rule = new MarkRule();
-        rule.Conditions.Add(new MarkCondition());
-        rule.Slots[MarkRule.SlotsPerSide] = new MarkSlot(NameplateMarkShape.Star, 0);
-        return rule;
-    }
-
-    private void DrawRuleList(List<MarkRule> rules)
-    {
         this.RowTops.Clear();
         var previewOffset = WidestLabel(rules) + (PreviewGap * ImGuiHelpers.GlobalScale);
         Gw.BeginCard(0f, null);
@@ -165,6 +142,26 @@ public class MarkRuleComponent : ConfigViewComponent
         var cardWidth = ImGui.GetContentRegionAvail().X;
         Gw.EndCard();
         this.HandleDrag(rules, cardLeft, cardWidth);
+
+        if (GlassControls.Button(AddRuleLabel))
+        {
+            var rule = NewRule();
+            rules.Add(rule);
+            this.Expand(rule);
+            this.Save();
+        }
+
+        TooltipForLastItem(AddRuleTooltip);
+
+        this.DeletePrompt.Draw();
+    }
+
+    private static MarkRule NewRule()
+    {
+        var rule = new MarkRule();
+        rule.Conditions.Add(new MarkCondition());
+        rule.Slots[MarkRule.SlotsPerSide] = new MarkSlot(NameplateMarkShape.Star, 0);
+        return rule;
     }
 
     private void DrawRuleHeader(MarkRule rule, int index, float preview_offset)
@@ -392,46 +389,58 @@ public class MarkRuleComponent : ConfigViewComponent
     {
         using var id = ImRaii.PushId("MarkRuleEditor");
         ImGuiHelpers.ScaledDummy(SectionGap);
-        this.DrawBigPreview(rule);
+
+        var bigFont = Plugin.Fonts.BannerTitle;
+        using (bigFont.Push())
+        {
+            if (BigPreviewWidth() > ImGui.GetContentRegionAvail().X)
+            {
+                bigFont = Plugin.Fonts.Heading;
+            }
+        }
+
+        var hoveredSlot = -1;
+        using (bigFont.Push())
+        {
+            hoveredSlot = this.DrawBigSlots(rule);
+        }
+
+        if (hoveredSlot >= 0)
+        {
+            Gw.TooltipFor(true, SlotTooltip(rule, hoveredSlot));
+        }
+
         this.DrawSlotEditor(rule);
         ImGuiHelpers.ScaledDummy(SectionGap);
         DrawDivider();
         ImGuiHelpers.ScaledDummy(SectionGap);
         var rightEdge = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
         var settingsTop = ImGui.GetCursorScreenPos().Y;
-        this.DrawShownIn(rule);
-        this.DrawRuleHelp(rule, rightEdge, settingsTop + (this.CheckboxHeight / 2f));
-        this.DrawType(rule);
-        if (rule.Type != MarkRuleType.Known)
+
+        DrawInlineLabel(ShownInLabel, this.CheckboxHeight, ShownInTooltip);
+        foreach (var (place, name, help) in PlaceNames)
         {
-            if (rule.Conditions.Count > 1)
+            var isShown = (rule.ShownIn & place) != MarkPlaces.None;
+            if (GlassControls.Checkbox(ref isShown, name))
             {
-                ImGui.SameLine();
-                this.DrawResolution(rule);
+                rule.ShownIn ^= place;
+                this.Save();
             }
 
-            this.DrawConditions(rule);
+            this.CheckboxHeight = ImGui.GetItemRectSize().Y;
+            this.ShownInRight = ImGui.GetItemRectMax().X;
+            TooltipForLastItem(help);
+            ImGui.SameLine();
         }
 
-        ImGui.SameLine();
-        ImGui.SetCursorScreenPos(new Vector2(rightEdge - this.DeleteButtonWidth, ImGui.GetCursorScreenPos().Y));
-        if (GlassControls.Button(DeleteRuleLabel))
-        {
-            this.DeletePrompt.AskToConfirm(string.Format(DeleteQuestion, rule.Name), DeleteRuleLabel, () => this.Delete(rule));
-        }
+        ImGui.NewLine();
 
-        this.DeleteButtonWidth = ImGui.GetItemRectSize().X;
-        TooltipForLastItem(DeleteRuleTooltip);
-        ImGuiHelpers.ScaledDummy(SectionGap);
-    }
-
-    private void DrawRuleHelp(MarkRule rule, float right_edge, float center_y)
-    {
+        var centerY = settingsTop + (this.CheckboxHeight / 2f);
         var half = HelpIconSize * ImGuiHelpers.GlobalScale / 2f;
-        var center = new Vector2(right_edge - (HelpIconInset * ImGuiHelpers.GlobalScale) - half, center_y);
+        var center = new Vector2(rightEdge - (HelpIconInset * ImGuiHelpers.GlobalScale) - half, centerY);
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var labelSize = ImGui.CalcTextSize(RuleHelpLabel);
-        var labelMin = new Vector2(center.X - half - spacing - labelSize.X, center_y - (labelSize.Y / 2f));
+        var labelMin = new Vector2(center.X - half - spacing - labelSize.X, centerY - (labelSize.Y / 2f));
         var hoverMin = center - new Vector2(half, half);
         if (labelMin.X > this.ShownInRight + spacing)
         {
@@ -454,27 +463,29 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         Gw.TooltipFor(isHovered, MarkRuleDescription.Of(rule));
-    }
 
-    private void DrawShownIn(MarkRule rule)
-    {
-        DrawInlineLabel(ShownInLabel, this.CheckboxHeight, ShownInTooltip);
-        foreach (var (place, name, help) in PlaceNames)
+        this.DrawType(rule);
+        if (rule.Type != MarkRuleType.Known)
         {
-            var isShown = (rule.ShownIn & place) != MarkPlaces.None;
-            if (GlassControls.Checkbox(ref isShown, name))
+            if (rule.Conditions.Count > 1)
             {
-                rule.ShownIn ^= place;
-                this.Save();
+                ImGui.SameLine();
+                this.DrawResolution(rule);
             }
 
-            this.CheckboxHeight = ImGui.GetItemRectSize().Y;
-            this.ShownInRight = ImGui.GetItemRectMax().X;
-            TooltipForLastItem(help);
-            ImGui.SameLine();
+            this.DrawConditions(rule);
         }
 
-        ImGui.NewLine();
+        ImGui.SameLine();
+        ImGui.SetCursorScreenPos(new Vector2(rightEdge - this.DeleteButtonWidth, ImGui.GetCursorScreenPos().Y));
+        if (GlassControls.Button(DeleteRuleLabel))
+        {
+            this.DeletePrompt.AskToConfirm(string.Format(DeleteQuestion, rule.Name), DeleteRuleLabel, () => this.Delete(rule));
+        }
+
+        this.DeleteButtonWidth = ImGui.GetItemRectSize().X;
+        TooltipForLastItem(DeleteRuleTooltip);
+        ImGuiHelpers.ScaledDummy(SectionGap);
     }
 
     private static void TooltipForLastItem(string text)
@@ -607,9 +618,11 @@ public class MarkRuleComponent : ConfigViewComponent
             categoryWidth = MathF.Floor((boxesWidth - spacing) * CategoryWidthShare);
         }
 
-        var categoryIndex = Math.Max(0, categories.ToList().IndexOf(condition.Category));
+        var categoryIndex = Math.Max(0, categories.ToList()
+                                                  .IndexOf(condition.Category));
         ImGui.SetNextItemWidth(categoryWidth);
-        if (GlassControls.ComboBox(ref categoryIndex, categories.Select(DutyCategories.Name).ToArray()))
+        if (GlassControls.ComboBox(ref categoryIndex, categories.Select(DutyCategories.Name)
+                                                                .ToArray()))
         {
             condition.Category = categories[categoryIndex];
             condition.TerritoryId = 0;
@@ -690,29 +703,6 @@ public class MarkRuleComponent : ConfigViewComponent
         }
 
         TooltipForLastItem(AtLeastTooltip);
-    }
-
-    private void DrawBigPreview(MarkRule rule)
-    {
-        var bigFont = Plugin.Fonts.BannerTitle;
-        using (bigFont.Push())
-        {
-            if (BigPreviewWidth() > ImGui.GetContentRegionAvail().X)
-            {
-                bigFont = Plugin.Fonts.Heading;
-            }
-        }
-
-        var hoveredSlot = -1;
-        using (bigFont.Push())
-        {
-            hoveredSlot = this.DrawBigSlots(rule);
-        }
-
-        if (hoveredSlot >= 0)
-        {
-            Gw.TooltipFor(true, SlotTooltip(rule, hoveredSlot));
-        }
     }
 
     private int DrawBigSlots(MarkRule rule)
@@ -874,47 +864,42 @@ public class MarkRuleComponent : ConfigViewComponent
         Gw.TooltipFor(hoveredName.Length > 0, hoveredName);
         if (slot.Shape != NameplateMarkShape.None)
         {
-            this.DrawSlotColor(rule, slot, new Vector2(left, start.Y), cell.Y);
+            var position = new Vector2(left, start.Y);
+            var height = cell.Y;
+            ImGui.SetCursorScreenPos(position);
+            if (DrawTextCell("PickColor", PickColorLabel, height, out var pickHovered))
+            {
+                ImGui.OpenPopup(ColorPopupId);
+            }
+
+            var nextLeft = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X;
+            Gw.TooltipFor(pickHovered, PickColorTooltip);
+            var color = MarkedName.ColorOf(slot);
+            if (Helper.UiColorPalettePopup(ColorPopupId, ref color))
+            {
+                this.SetSlot(rule, this.SelectedSlot, slot with { ColorId = Sheets.FindClosestUiColor(color).Id });
+            }
+
+            if (slot.ColorId != 0)
+            {
+                ImGui.SetCursorScreenPos(new Vector2(nextLeft, position.Y));
+                bool undoClicked;
+                bool undoHovered;
+                using (ImRaii.PushFont(UiBuilder.IconFont))
+                {
+                    undoClicked = DrawTextCell("NameColor", FontAwesomeIcon.Undo.ToIconString(), height, out undoHovered);
+                }
+
+                Gw.TooltipFor(undoHovered, NameColorTooltip);
+                if (undoClicked)
+                {
+                    this.SetSlot(rule, this.SelectedSlot, slot with { ColorId = 0 });
+                }
+            }
         }
 
         ImGui.SetCursorScreenPos(start);
         ImGui.Dummy(new Vector2(width, cell.Y));
-    }
-
-    private void DrawSlotColor(MarkRule rule, MarkSlot slot, Vector2 position, float height)
-    {
-        ImGui.SetCursorScreenPos(position);
-        if (DrawTextCell("PickColor", PickColorLabel, height, out var pickHovered))
-        {
-            ImGui.OpenPopup(ColorPopupId);
-        }
-
-        var nextLeft = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X;
-        Gw.TooltipFor(pickHovered, PickColorTooltip);
-        var color = MarkedName.ColorOf(slot);
-        if (Helper.UiColorPalettePopup(ColorPopupId, ref color))
-        {
-            this.SetSlot(rule, this.SelectedSlot, slot with { ColorId = Sheets.FindClosestUiColor(color).Id });
-        }
-
-        if (slot.ColorId == 0)
-        {
-            return;
-        }
-
-        ImGui.SetCursorScreenPos(new Vector2(nextLeft, position.Y));
-        bool undoClicked;
-        bool undoHovered;
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            undoClicked = DrawTextCell("NameColor", FontAwesomeIcon.Undo.ToIconString(), height, out undoHovered);
-        }
-
-        Gw.TooltipFor(undoHovered, NameColorTooltip);
-        if (undoClicked)
-        {
-            this.SetSlot(rule, this.SelectedSlot, slot with { ColorId = 0 });
-        }
     }
 
     private static string NameOf(NameplateMarkShape shape)

@@ -34,7 +34,14 @@ public static class ListIconStrip
         {
             var iconMin = new Vector2(min.X + (index * step), top);
             TagIcon.Draw(icons[index].Icon.Type, icons[index].Icon.Id, iconMin, icon_size, color);
-            ShowReasonOnHover(icons[index].Reason, iconMin, icon_size);
+
+            var reason = icons[index].Reason;
+            if (reason != null &&
+                ImGui.IsWindowHovered() &&
+                ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(icon_size, icon_size)))
+            {
+                ImGui.SetTooltip(reason);
+            }
         }
 
         ImGui.Dummy(new Vector2(Width(icons.Count, icon_size), row_height));
@@ -44,16 +51,6 @@ public static class ListIconStrip
     public static float Width(int icon_count, float icon_size)
     {
         return icon_count == 0 ? 0f : (icon_count * (icon_size + (IconGap * ImGuiHelpers.GlobalScale))) - (IconGap * ImGuiHelpers.GlobalScale);
-    }
-
-    private static void ShowReasonOnHover(string? reason, Vector2 icon_min, float icon_size)
-    {
-        if (reason != null &&
-            ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
-        {
-            ImGui.SetTooltip(reason);
-        }
     }
 
     #endregion

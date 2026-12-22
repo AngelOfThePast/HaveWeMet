@@ -34,7 +34,14 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
     {
         DrawGlassBackground();
         this.UpdateWindowSizes();
-        this.CheckResize();
+
+        if (ImGui.GetWindowSize() != this.LastSize)
+        {
+            this.LastSize = ImGui.GetWindowSize();
+            this.Config.MainWindowHeight = this.LastSize.Y / ImGuiHelpers.GlobalScale;
+            ServiceContext.ConfigService.SaveConfig(this.Config);
+        }
+
         this.PlayerListComponent.Draw();
     }
 
@@ -43,7 +50,16 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
         this.SetWindowFlags();
         this.IsPendingSizeUpdate = true;
         this.UpdateWindowSizes();
-        this.ValidateWindowConfig();
+
+        if (!Enum.IsDefined(this.Config.PanelType))
+        {
+            this.Config.PanelType = PanelType.None;
+        }
+
+        if (this.Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
+        {
+            this.Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
+        }
     }
 
     public void RefreshWindowConfig()
@@ -79,16 +95,6 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
         }
     }
 
-    private void CheckResize()
-    {
-        if (ImGui.GetWindowSize() != this.LastSize)
-        {
-            this.LastSize = ImGui.GetWindowSize();
-            this.Config.MainWindowHeight = this.LastSize.Y / ImGuiHelpers.GlobalScale;
-            ServiceContext.ConfigService.SaveConfig(this.Config);
-        }
-    }
-
     private void UpdateWindowSizes()
     {
         if (!this.IsPendingSizeUpdate)
@@ -105,19 +111,6 @@ public class PlayerList : HaveWeMetView, IViewWithPanel
         };
         this.Size = new Vector2(PlayerListLayout.ListOnlyWindowWidth, this.Config.MainWindowHeight);
         this.SizeCondition = ImGuiCond.Always;
-    }
-
-    private void ValidateWindowConfig()
-    {
-        if (!Enum.IsDefined(this.Config.PanelType))
-        {
-            this.Config.PanelType = PanelType.None;
-        }
-
-        if (this.Config.MainWindowHeight < PlayerListLayout.MinimumWindowHeight)
-        {
-            this.Config.MainWindowHeight = PlayerListLayout.MinimumWindowHeight;
-        }
     }
 
     #endregion

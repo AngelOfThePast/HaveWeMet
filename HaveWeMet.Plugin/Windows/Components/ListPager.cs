@@ -79,7 +79,7 @@ public class ListPager
         var isPaged = pageCount > 1;
         var pageStart = isPaged ? this.PageIndex * page_size : 0;
         var pageRows = isPaged ? Math.Min(page_size, item_count - pageStart) : item_count;
-        var pagerHeight = isPaged ? this.PagerHeight() : 0f;
+        var pagerHeight = isPaged ? (this.MeasuredPagerHeight > 0f ? this.MeasuredPagerHeight : ImGui.GetFrameHeightWithSpacing() * PagerHeightGuess) : 0f;
 
         using (var listChild = ImRaii.Child(this.ListId, new Vector2(PlayerListLayout.PanelWidth, -pagerHeight), true, ImGuiWindowFlags.HorizontalScrollbar))
         {
@@ -91,7 +91,9 @@ public class ListPager
 
         if (isPaged)
         {
-            this.DrawMeasuredPager(pageCount);
+            var top = ImGui.GetCursorPosY();
+            this.DrawPager(pageCount);
+            this.MeasuredPagerHeight = ImGui.GetCursorPosY() - top;
         }
     }
 
@@ -105,18 +107,6 @@ public class ListPager
 
         ImGui.SetScrollY(rowIndex * row_height);
         this.PendingScrollIndex = null;
-    }
-
-    private float PagerHeight()
-    {
-        return this.MeasuredPagerHeight > 0f ? this.MeasuredPagerHeight : ImGui.GetFrameHeightWithSpacing() * PagerHeightGuess;
-    }
-
-    private void DrawMeasuredPager(int page_count)
-    {
-        var top = ImGui.GetCursorPosY();
-        this.DrawPager(page_count);
-        this.MeasuredPagerHeight = ImGui.GetCursorPosY() - top;
     }
 
     private void GoToPage(int page_index)
@@ -146,7 +136,18 @@ public class ListPager
         ImGui.SameLine();
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var pickerWidth = ImGui.GetContentRegionAvail().X - (2 * (buttonWidth + spacing));
-        this.DrawPagePicker(pickerWidth);
+
+        bool clicked;
+        using (ImRaii.PushId(this.PageListId))
+        {
+            clicked = GlassControls.Button(this.PageLabel(this.PageIndex), pickerWidth / ImGuiHelpers.GlobalScale);
+        }
+
+        if (clicked)
+        {
+            ImGui.OpenPopup(this.PageListId);
+            this.IsPageListOpening = true;
+        }
 
         ImGui.SameLine();
         if (DrawPagerButton(FontAwesomeIcon.AngleRight, NextPageTooltip, isLast))
@@ -160,30 +161,9 @@ public class ListPager
             this.GoToPage(page_count - 1);
         }
 
-        this.DrawPageList(page_count, barMin, ImGui.GetItemRectMax());
-    }
-
-    private void DrawPagePicker(float width)
-    {
-        bool clicked;
-        using (ImRaii.PushId(this.PageListId))
-        {
-            clicked = GlassControls.Button(this.PageLabel(this.PageIndex), width / ImGuiHelpers.GlobalScale);
-        }
-
-        if (!clicked)
-        {
-            return;
-        }
-
-        ImGui.OpenPopup(this.PageListId);
-        this.IsPageListOpening = true;
-    }
-
-    private void DrawPageList(int page_count, Vector2 bar_min, Vector2 bar_max)
-    {
-        var width = bar_max.X - bar_min.X;
-        ImGui.SetNextWindowPos(new Vector2(bar_min.X, bar_max.Y), ImGuiCond.Always, new Vector2(0f, 1f));
+        var barMax = ImGui.GetItemRectMax();
+        var width = barMax.X - barMin.X;
+        ImGui.SetNextWindowPos(new Vector2(barMin.X, barMax.Y), ImGuiCond.Always, new Vector2(0f, 1f));
         ImGui.SetNextWindowSize(new Vector2(width, 0f));
         using var popup = Helper.BeginCardPopup(this.PageListId);
         if (!popup.Success)

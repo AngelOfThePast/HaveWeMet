@@ -85,13 +85,13 @@ public class PlayerComponent
         var dutyFooter = this.OpenDutyComponent(player) is { HasFooter: true } duty ? duty : null;
         var hasPageFooter = (this.Presenter.CanReturnToEncounter ||
                              dutyFooter != null) &&
-                            !this.IsSettingsTabOpen(player);
+                            !(this.PlayerTabs.CurrentIndex == this.BuildTabs(player).Count - 1);
         var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
         {
             if (content.Success)
             {
-                this.DrawTabs(player);
+                this.PlayerTabs.Draw(this.BuildTabs(player));
             }
         }
 
@@ -113,16 +113,6 @@ public class PlayerComponent
             OverworldTabIndex when !player.IsYourCharacter => this.OverworldComponent,
             _ => null,
         };
-    }
-
-    private void DrawTabs(PlayerView player)
-    {
-        this.PlayerTabs.Draw(this.BuildTabs(player));
-    }
-
-    private bool IsSettingsTabOpen(PlayerView player)
-    {
-        return this.PlayerTabs.CurrentIndex == this.BuildTabs(player).Count - 1;
     }
 
     private List<PillTab> BuildTabs(PlayerView player)

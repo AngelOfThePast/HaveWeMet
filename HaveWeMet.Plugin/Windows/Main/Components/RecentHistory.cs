@@ -21,7 +21,15 @@ public static class RecentHistory
 
     public static void Draw(PlayerView player, Action<PlayerEncounterView> open)
     {
-        var meetings = LatestMeetings(player);
+        var visitsWithRaids = player.FieldOpRaids.Select(r => r.EncounterId)
+                                                 .ToHashSet();
+        var meetings = Meetings.Of(player.Encounters.Where(e => e.LocationType != LocationType.Overworld &&
+                                                                !visitsWithRaids.Contains(e.EncounterId)))
+            .Concat(player.FieldOpRaids)
+            .OrderByDescending(e => e.CreatedAt)
+            .Take(MaxRows)
+            .ToList();
+
         if (meetings.Count == 0)
         {
             return;
@@ -41,18 +49,6 @@ public static class RecentHistory
 
             DrawCells(layout, meeting, left);
         }
-    }
-
-    private static List<PlayerEncounterView> LatestMeetings(PlayerView player)
-    {
-        var visitsWithRaids = player.FieldOpRaids.Select(r => r.EncounterId)
-                                                 .ToHashSet();
-        return Meetings.Of(player.Encounters.Where(e => e.LocationType != LocationType.Overworld &&
-                                                        !visitsWithRaids.Contains(e.EncounterId)))
-            .Concat(player.FieldOpRaids)
-            .OrderByDescending(e => e.CreatedAt)
-            .Take(MaxRows)
-            .ToList();
     }
 
     private static List<RowColumn<PlayerEncounterView>> MeetingColumns()

@@ -160,7 +160,15 @@ public class SessionPageComponent
     {
         ScrollCanvas.Block(() => this.DrawAreaStats(session));
         PanelText.SectionBreak();
-        DrawViewCombo();
+
+        var selected = (int)View;
+        if (Helper.Combo(ViewComboKey, ref selected, ViewLabels, (int)ViewComboWidth, false, false))
+        {
+            var config = ServiceContext.ConfigService.GetConfig();
+            config.SessionView = (SessionView)selected;
+            ServiceContext.ConfigService.SaveConfig(config);
+        }
+
         PanelText.SectionBreak();
         if (View == SessionView.ByZone)
         {
@@ -215,19 +223,6 @@ public class SessionPageComponent
     private static bool IsDuty(SessionEntry entry)
     {
         return !entry.IsOverworld;
-    }
-
-    private static void DrawViewCombo()
-    {
-        var selected = (int)View;
-        if (!Helper.Combo(ViewComboKey, ref selected, ViewLabels, (int)ViewComboWidth, false, false))
-        {
-            return;
-        }
-
-        var config = ServiceContext.ConfigService.GetConfig();
-        config.SessionView = (SessionView)selected;
-        ServiceContext.ConfigService.SaveConfig(config);
     }
 
     private static IEnumerable<T> InSortOrder<T>(IEnumerable<T> oldest_first)
@@ -321,7 +316,15 @@ public class SessionPageComponent
                                                                    .ToList();
 
         var left = ImGui.GetCursorPosX();
-        DrawHeadings(headings, columnLefts, columnWidths, left);
+
+        var top = ImGui.GetCursorPosY();
+        for (var index = 0; index < headings.Length; index++)
+        {
+            var shift = index >= 1 ? (columnWidths[index] - PanelText.HeadingWidth(headings[index])) / 2f : 0f;
+            ImGui.SetCursorPos(new Vector2(left + columnLefts[index] + shift, top));
+            PanelText.Heading(headings[index]);
+        }
+
         foreach (var row in rows)
         {
             if (row.WorldBreak is { } worldId)
@@ -335,17 +338,6 @@ public class SessionPageComponent
         }
 
         ScrollCanvas.RequireFrom(left, columnLefts[^1] + columnWidths[^1]);
-    }
-
-    private static void DrawHeadings(string[] headings, List<float> column_lefts, List<float> column_widths, float left)
-    {
-        var top = ImGui.GetCursorPosY();
-        for (var index = 0; index < headings.Length; index++)
-        {
-            var shift = index >= 1 ? (column_widths[index] - PanelText.HeadingWidth(headings[index])) / 2f : 0f;
-            ImGui.SetCursorPos(new Vector2(left + column_lefts[index] + shift, top));
-            PanelText.Heading(headings[index]);
-        }
     }
 
     private static void DrawServerRow(uint world_id, float width)

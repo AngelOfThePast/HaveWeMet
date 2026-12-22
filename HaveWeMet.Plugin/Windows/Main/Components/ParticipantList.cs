@@ -72,19 +72,15 @@ public static class ParticipantList
     public static void Draw(string id_prefix, IReadOnlyList<Participant> participants, bool allow_deaths, Action<int> open_player, Action<int> open_menu, Action<Participant>? draw_team = null, IReadOnlyList<StatColumn>? stat_columns = null, bool marks_party = false, string? heading = null)
     {
         var layout = ColumnLayout.For(participants, allow_deaths, draw_team != null, stat_columns ?? [], marks_party);
-        DrawHeadings(layout, heading ?? PanelLabels.Players(participants.Count));
-        DrawRows(id_prefix, participants, layout, open_player, open_menu, draw_team);
-    }
 
-    private static void DrawHeadings(ColumnLayout layout, string players_heading)
-    {
+        var playersHeading = heading ?? PanelLabels.Players(participants.Count);
         if (layout.HasTeam)
         {
             PanelText.Heading(TeamHeading);
             LineLayout.SameLineAt(layout.Lead);
         }
 
-        PanelText.Heading(players_heading);
+        PanelText.Heading(playersHeading);
         if (layout.ShowsStat)
         {
             LineLayout.SameLineAt(layout.StatOffset);
@@ -100,6 +96,8 @@ public static class ParticipantList
         LineLayout.SameLineAt(layout.ClassOffset);
         PanelText.Heading(PanelLabels.Class);
         ScrollCanvas.RequireLastItem();
+
+        DrawRows(id_prefix, participants, layout, open_player, open_menu, draw_team);
     }
 
     private static void DrawRows(string id_prefix, IReadOnlyList<Participant> participants, ColumnLayout layout, Action<int> open_player, Action<int> open_menu, Action<Participant>? draw_team)
@@ -121,16 +119,52 @@ public static class ParticipantList
 
             if (draw_team != null)
             {
-                DrawTeam(participant, draw_team);
+                MoveToCell(0f, participant);
+                draw_team(participant);
             }
 
-            DrawName(participant, layout.Lead);
-            DrawIconsAfterName(participant, layout.MarksParty);
+            var offset = NameOffset + (layout.Lead * ImGuiHelpers.GlobalScale);
+            if (participant.Player == null)
+            {
+                PlayerNameText.DrawUnknownInPillRow(participant.Name, offset, participant.CenterShift);
+            }
+            else
+            {
+                PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
+            }
+
+            if (participant.Player is { SeenCount: > 0 } player &&
+                ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover &&
+                ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(MetText(TimesSeen.Meetings(player)));
+            }
+
+            var iconSize = DefaultTagLabel.RowHeight;
+            var iconMin = new Vector2(ImGui.GetItemRectMax().X, ImGui.GetItemRectMin().Y);
+            if (layout.MarksParty &&
+                participant.InParty)
+            {
+                Helper.DrawGameIcon(PartyMemberIconId, iconMin, iconSize);
+                ShowOnHover(iconMin, iconSize, InPartyText);
+                iconMin.X += iconSize;
+            }
+
+            if (QueuedTogether(participant))
+            {
+                DrawInsetIcon(RouletteLabel.IconId, iconMin, iconSize, RouletteLabel.QueuedTogetherText);
+                iconMin.X += iconSize;
+            }
+
+            if (IsPartyFinderLeader(participant))
+            {
+                DrawInsetIcon(PartyFinderListingView.RecruitingIconId, iconMin, iconSize, PartyFinderLeaderText);
+            }
 
             if (layout.ShowsStat)
             {
                 MoveToCell(layout.StatOffset, participant);
-                DefaultTagLabel.Text(StatText(participant, layout.ShowsScores));
+                DefaultTagLabel.Text((layout.ShowsScores ? participant.Score?.ToString() : participant.Deaths?.ToString()) ?? string.Empty);
             }
 
             for (var column = 0; column < layout.Columns.Count; column++)
@@ -144,7 +178,14 @@ public static class ParticipantList
             ScrollCanvas.RequireLastItem();
             if (hasMarkers)
             {
-                DrawMarkerLine(participant, rowStart, layout.Lead);
+                var top = rowStart.Y + participant.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
+                var labelTop = top + ((DefaultTagLabel.RowHeight - PanelText.HeadingHeight()) / 2f);
+                ImGui.SetCursorPos(new Vector2(rowStart.X + ((layout.Lead + MarkerIndent) * ImGuiHelpers.GlobalScale), labelTop));
+                PanelText.Heading(participant.Team.HasValue ? MedalsHeading : MarkersHeading);
+                ImGui.SameLine(0f, MarkerLabelGap * ImGuiHelpers.GlobalScale);
+                ImGui.SetCursorPosY(top);
+                DefaultTagLabel.Markers(participant.MarkerIds, participant.JobIds);
+                ScrollCanvas.RequireLastItem();
             }
         }
     }
@@ -168,53 +209,10 @@ public static class ParticipantList
         return DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
     }
 
-    private static void DrawMarkerLine(Participant participant, Vector2 row_start, float lead)
-    {
-        var top = row_start.Y + participant.RowHeight + ImGui.GetStyle().ItemSpacing.Y;
-        var labelTop = top + ((DefaultTagLabel.RowHeight - PanelText.HeadingHeight()) / 2f);
-        ImGui.SetCursorPos(new Vector2(row_start.X + ((lead + MarkerIndent) * ImGuiHelpers.GlobalScale), labelTop));
-        PanelText.Heading(participant.Team.HasValue ? MedalsHeading : MarkersHeading);
-        ImGui.SameLine(0f, MarkerLabelGap * ImGuiHelpers.GlobalScale);
-        ImGui.SetCursorPosY(top);
-        DefaultTagLabel.Markers(participant.MarkerIds, participant.JobIds);
-        ScrollCanvas.RequireLastItem();
-    }
-
-    private static string StatText(Participant participant, bool shows_scores)
-    {
-        return (shows_scores ? participant.Score?.ToString() : participant.Deaths?.ToString()) ?? string.Empty;
-    }
-
-    private static void DrawTeam(Participant participant, Action<Participant> draw_team)
-    {
-        MoveToCell(0f, participant);
-        draw_team(participant);
-    }
-
     private static void MoveToCell(float offset, Participant participant)
     {
         LineLayout.SameLineAt(offset);
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + participant.CenterShift);
-    }
-
-    private static void DrawName(Participant participant, float lead)
-    {
-        var offset = NameOffset + (lead * ImGuiHelpers.GlobalScale);
-        if (participant.Player == null)
-        {
-            PlayerNameText.DrawUnknownInPillRow(participant.Name, offset, participant.CenterShift);
-        }
-        else
-        {
-            PlayerNameText.DrawInPillRow(participant.Player, offset, participant.CenterShift);
-        }
-
-        if (participant.Player is { SeenCount: > 0 } player &&
-            ServiceContext.ConfigService.GetConfig().ShowTimesMetOnHover &&
-            ImGui.IsItemHovered())
-        {
-            ImGui.SetTooltip(MetText(TimesSeen.Meetings(player)));
-        }
     }
 
     private static bool IsPartyFinderLeader(Participant participant)
@@ -231,30 +229,6 @@ public static class ParticipantList
     {
         return (marks_party &&
                 participant.InParty ? 1 : 0) + (IsPartyFinderLeader(participant) ? 1 : 0) + (QueuedTogether(participant) ? 1 : 0);
-    }
-
-    private static void DrawIconsAfterName(Participant participant, bool marks_party)
-    {
-        var iconSize = DefaultTagLabel.RowHeight;
-        var iconMin = new Vector2(ImGui.GetItemRectMax().X, ImGui.GetItemRectMin().Y);
-        if (marks_party &&
-            participant.InParty)
-        {
-            Helper.DrawGameIcon(PartyMemberIconId, iconMin, iconSize);
-            ShowOnHover(iconMin, iconSize, InPartyText);
-            iconMin.X += iconSize;
-        }
-
-        if (QueuedTogether(participant))
-        {
-            DrawInsetIcon(RouletteLabel.IconId, iconMin, iconSize, RouletteLabel.QueuedTogetherText);
-            iconMin.X += iconSize;
-        }
-
-        if (IsPartyFinderLeader(participant))
-        {
-            DrawInsetIcon(PartyFinderListingView.RecruitingIconId, iconMin, iconSize, PartyFinderLeaderText);
-        }
     }
 
     private static void DrawInsetIcon(uint icon_id, Vector2 icon_min, float icon_size, string hover_text)

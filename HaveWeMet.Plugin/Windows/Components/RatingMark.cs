@@ -34,8 +34,13 @@ public static class RatingMark
 
         var top = ImGui.GetCursorPosY();
         ImGui.SetCursorPosY(top + ((DefaultTagLabel.RowHeight - IconHeight()) / 2f));
-        DrawIcon(rating);
-        Gw.TooltipFor(ImGui.IsItemHovered(), TooltipOf(rating));
+
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        {
+            ImGui.TextColored(ColorOf(rating), IconOf(rating).ToIconString());
+        }
+
+        Gw.TooltipFor(ImGui.IsItemHovered(), rating == EncounterRating.Favorite ? FavoriteTooltip : HatedTooltip);
         ImGui.SameLine();
         ImGui.SetCursorPosY(top);
     }
@@ -52,7 +57,11 @@ public static class RatingMark
         var clicked = GlassControls.Button($"{TextOf(rating)}###RatingCycle");
         if (rating != EncounterRating.None)
         {
-            DrawIconCenteredOn(rating, iconPos.X, ImGui.GetItemRectMin().Y, ImGui.GetItemRectSize().Y);
+            using (ImRaii.PushFont(UiBuilder.IconFont))
+            {
+                var position = new Vector2(iconPos.X, ImGui.GetItemRectMin().Y + ((ImGui.GetItemRectSize().Y - ImGui.GetTextLineHeight()) / 2f));
+                ImGui.GetWindowDrawList().AddText(position, ImGui.ColorConvertFloat4ToU32(ColorOf(rating)), IconOf(rating).ToIconString());
+            }
         }
 
         if (!clicked)
@@ -62,23 +71,6 @@ public static class RatingMark
 
         rating = Next(rating);
         return true;
-    }
-
-    private static void DrawIcon(EncounterRating rating)
-    {
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            ImGui.TextColored(ColorOf(rating), IconOf(rating).ToIconString());
-        }
-    }
-
-    private static void DrawIconCenteredOn(EncounterRating rating, float left, float top, float height)
-    {
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            var position = new Vector2(left, top + ((height - ImGui.GetTextLineHeight()) / 2f));
-            ImGui.GetWindowDrawList().AddText(position, ImGui.ColorConvertFloat4ToU32(ColorOf(rating)), IconOf(rating).ToIconString());
-        }
     }
 
     private static float IconWidth(EncounterRating rating)
@@ -125,11 +117,6 @@ public static class RatingMark
             EncounterRating.Hated => HatedText,
             _ => NeitherText,
         };
-    }
-
-    private static string TooltipOf(EncounterRating rating)
-    {
-        return rating == EncounterRating.Favorite ? FavoriteTooltip : HatedTooltip;
     }
 
     #endregion

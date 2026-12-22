@@ -77,8 +77,25 @@ public class MainPresenter : IMainPresenter
     public MainPresenter()
     {
         this.Config = ServiceContext.ConfigService.GetConfig();
-        this.BuildComponents();
-        this.BuildViews();
+
+        this.PlayerComponent = new PlayerComponent(this);
+        this.AddPlayerComponent = new AddPlayerComponent();
+        this.Settings = new SettingsComponent();
+
+        this.Combined = new Combined("Have We Met##Combined", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
+        {
+            IsOpen = this.Config is { IsWindowCombined: true, PreserveMainWindowState: true },
+        };
+        this.PanelView = new PanelView("Have We Met##PanelView", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
+        {
+            IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
+        };
+        this.PlayerList = new PlayerList("Have We Met##PlayerList", this.Config, this)
+        {
+            IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
+        };
+
+        this.PlayerList.OnOpenPanelView += () => this.PanelView.IsOpen = true;
     }
 
     #endregion
@@ -107,7 +124,17 @@ public class MainPresenter : IMainPresenter
 
     public int GetPlayersCount()
     {
-        this.CheckDelayedCacheClear();
+        if (this.PlayerCacheDelayedClear &&
+            Environment.TickCount64 >= this.LastDelayedCacheClear)
+        {
+            this.PlayerCacheDelayedClear = false;
+
+            this.IsPlayerCountCacheStale = true;
+            this.IsPlayerCacheStale = true;
+            this.PlayerCache.Clear();
+            this.PlayerCountCache.Clear();
+        }
+
         InvalidateCacheIfStale(this.PlayerCountCache, ref this.PlayerCountCacheLastUpdated, ref this.IsPlayerCountCacheStale);
         this.InvalidateCacheIfSearchChanged();
 
@@ -717,54 +744,6 @@ public class MainPresenter : IMainPresenter
 
         this.SelectedPlayer = loadedPlayer;
         this.IsPlayerStillLoading = false;
-    }
-
-    private void BuildComponents()
-    {
-        this.PlayerComponent = new PlayerComponent(this);
-        this.AddPlayerComponent = new AddPlayerComponent();
-        this.Settings = new SettingsComponent();
-    }
-
-    private void BuildViews()
-    {
-        this.Combined = new Combined("Have We Met##Combined", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
-        {
-            IsOpen = this.Config is { IsWindowCombined: true, PreserveMainWindowState: true },
-        };
-        this.PanelView = new PanelView("Have We Met##PanelView", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
-        {
-            IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
-        };
-        this.PlayerList = new PlayerList("Have We Met##PlayerList", this.Config, this)
-        {
-            IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
-        };
-
-        this.PlayerList.OnOpenPanelView += () => this.PanelView.IsOpen = true;
-    }
-
-    /// <summary>
-    /// Clears the cache after 1 second of delay if there was multiple clear requests before
-    /// </summary>
-    private void CheckDelayedCacheClear()
-    {
-        if (!this.PlayerCacheDelayedClear)
-        {
-            return;
-        }
-
-        if (Environment.TickCount64 < this.LastDelayedCacheClear)
-        {
-            return;
-        }
-
-        this.PlayerCacheDelayedClear = false;
-
-        this.IsPlayerCountCacheStale = true;
-        this.IsPlayerCacheStale = true;
-        this.PlayerCache.Clear();
-        this.PlayerCountCache.Clear();
     }
 
     #endregion

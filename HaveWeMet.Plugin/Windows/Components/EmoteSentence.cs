@@ -62,21 +62,6 @@ public static partial class EmoteSentence
             Sentences[use] = sentence = GameSentence(use, named) ?? string.Format(FallbackFormat(use), EmoteLabel.Name(use.EmoteId), use.PlayerName, use.TargetName);
         }
 
-        return SplitAtNames(sentence, named);
-    }
-
-    private static List<Player> NamedPlayers(Interaction row, Player player, Player? target)
-    {
-        if (target != null)
-        {
-            return [player, target];
-        }
-
-        return row is { IsFromYou: true, IsUntargeted: true } ? [] : [player];
-    }
-
-    private static List<SentencePart> SplitAtNames(string sentence, List<Player> named)
-    {
         var parts = new List<SentencePart>();
         var remaining = named.ToList();
         var position = 0;
@@ -100,6 +85,16 @@ public static partial class EmoteSentence
         }
 
         return parts;
+    }
+
+    private static List<Player> NamedPlayers(Interaction row, Player player, Player? target)
+    {
+        if (target != null)
+        {
+            return [player, target];
+        }
+
+        return row is { IsFromYou: true, IsUntargeted: true } ? [] : [player];
     }
 
     private static string FallbackFormat(EmoteUse use)

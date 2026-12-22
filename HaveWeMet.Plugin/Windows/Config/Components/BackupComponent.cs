@@ -32,7 +32,7 @@ public class BackupComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        this.FetchBackups();
+        this.Backups = BackupService.GetBackups();
 
         using var child = ImRaii.Child("Backup");
         if (!child.Success)
@@ -40,8 +40,31 @@ public class BackupComponent : ConfigViewComponent
             return;
         }
 
-        this.DrawErrorOrBackupList();
-        DrawBackupControls();
+        if (this.ShowError)
+        {
+            Helper.TextColored(ImGuiColors.DalamudRed, Language.BackupErrorMessage);
+        }
+        else if (this.Backups.Count == 0)
+        {
+            Helper.TextColored(ImGuiColors.DalamudYellow, Language.NoBackupsMessage);
+        }
+        else
+        {
+            this.DrawBackupList();
+        }
+
+        ImGuiHelpers.ScaledDummy(5f);
+        if (GlassControls.Button(Language.RunBackup))
+        {
+            ServiceContext.BackupService.RunBackup(BackupType.Manual);
+        }
+
+        ImGui.SameLine();
+
+        if (GlassControls.Button(Language.RunBackupCleanup))
+        {
+            ServiceContext.BackupService.AutoDeleteBackups();
+        }
     }
 
     public void CalcSize()
@@ -63,53 +86,6 @@ public class BackupComponent : ConfigViewComponent
             var padding = columnPaddings[i];
             var computedWidth = ImGui.CalcTextSize(headers[i]).X + padding;
             this.ColumnWidths.Add(computedWidth);
-        }
-    }
-
-    private static void DrawBackupErrorMessage()
-    {
-        Helper.TextColored(ImGuiColors.DalamudRed, Language.BackupErrorMessage);
-    }
-
-    private static void DrawNoBackupMessage()
-    {
-        Helper.TextColored(ImGuiColors.DalamudYellow, Language.NoBackupsMessage);
-    }
-
-    private static void DrawBackupControls()
-    {
-        ImGuiHelpers.ScaledDummy(5f);
-        if (GlassControls.Button(Language.RunBackup))
-        {
-            ServiceContext.BackupService.RunBackup(BackupType.Manual);
-        }
-
-        ImGui.SameLine();
-
-        if (GlassControls.Button(Language.RunBackupCleanup))
-        {
-            ServiceContext.BackupService.AutoDeleteBackups();
-        }
-    }
-
-    private void FetchBackups()
-    {
-        this.Backups = BackupService.GetBackups();
-    }
-
-    private void DrawErrorOrBackupList()
-    {
-        if (this.ShowError)
-        {
-            DrawBackupErrorMessage();
-        }
-        else if (this.Backups.Count == 0)
-        {
-            DrawNoBackupMessage();
-        }
-        else
-        {
-            this.DrawBackupList();
         }
     }
 
@@ -140,36 +116,27 @@ public class BackupComponent : ConfigViewComponent
 
             foreach (var backup in this.Backups)
             {
-                this.DrawBackupRow(backup);
+                ImGui.TextUnformatted(Utils.GetLoc(backup.BackupType.ToString()));
+                ImGui.TableNextColumn();
+                ImGui.TextUnformatted(backup.DisplayName);
+                ImGui.TableNextColumn();
+                ImGui.TextUnformatted(backup.Created.ToTimeSpan());
+                ImGui.TableNextColumn();
+                ImGui.TextUnformatted(backup.Size.FormatFileSize());
+                ImGui.TableNextColumn();
+
+                Helper.Confirm(backup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref this.BackupToDelete);
+                if (this.BackupToDelete?.Item1 == ActionRequest.Confirmed)
+                {
+                    this.DeleteBackup();
+                }
+                else if (this.BackupToDelete?.Item1 == ActionRequest.None)
+                {
+                    this.BackupToDelete = null;
+                }
+
+                ImGui.TableNextColumn();
             }
-        }
-    }
-
-    private void DrawBackupRow(Backup backup)
-    {
-        ImGui.TextUnformatted(Utils.GetLoc(backup.BackupType.ToString()));
-        ImGui.TableNextColumn();
-        ImGui.TextUnformatted(backup.DisplayName);
-        ImGui.TableNextColumn();
-        ImGui.TextUnformatted(backup.Created.ToTimeSpan());
-        ImGui.TableNextColumn();
-        ImGui.TextUnformatted(backup.Size.FormatFileSize());
-        ImGui.TableNextColumn();
-
-        this.HandleBackupDeletion(backup);
-        ImGui.TableNextColumn();
-    }
-
-    private void HandleBackupDeletion(Backup backup)
-    {
-        Helper.Confirm(backup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref this.BackupToDelete);
-        if (this.BackupToDelete?.Item1 == ActionRequest.Confirmed)
-        {
-            this.DeleteBackup();
-        }
-        else if (this.BackupToDelete?.Item1 == ActionRequest.None)
-        {
-            this.BackupToDelete = null;
         }
     }
 

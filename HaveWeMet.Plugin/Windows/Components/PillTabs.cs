@@ -71,17 +71,12 @@ public class PillTabs
         tabs[this.ShownIndex].Content();
     }
 
-    private static float MinWidth(IReadOnlyList<string> labels)
-    {
-        return labels.Sum(l => ImGui.CalcTextSize(l).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
-    }
-
     private void DrawPills(IReadOnlyList<PillTab> tabs, List<int> visible_tabs)
     {
         var labels = visible_tabs.Select(i => tabs[i].Label)
                                  .ToArray();
         ImGui.PushID(this.Id);
-        var minWidth = MinWidth(labels);
+        var minWidth = labels.Sum(l => ImGui.CalcTextSize(l).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
         var start = ImGui.GetCursorPosX();
         var width = Math.Max(minWidth, ScrollCanvas.VisibleWidth() - start);
         ScrollCanvas.RequireFrom(start, minWidth);

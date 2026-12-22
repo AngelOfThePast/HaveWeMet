@@ -84,29 +84,7 @@ public abstract class WindowEx : Window
                       .Push(ImGuiStyleVar.ItemInnerSpacing, this.ItemInnerSpacing)
                       .Push(ImGuiStyleVar.IndentSpacing, IndentSpacing)
                       .Push(ImGuiStyleVar.ChildBorderSize, ChildBorderSize);
-        PushGlassStyle();
-    }
 
-    /// <summary>
-    /// Code to be executed after the window is drawn.
-    /// Enforces default padding and spacing styles.
-    /// </summary>
-    public override void PostDraw()
-    {
-        PopGlassStyle();
-        this.Style.Dispose();
-    }
-
-    protected static void DrawGlassBackground()
-    {
-        Plugin.Glass.DrawWindowBackground();
-    }
-
-    /// <summary>
-    /// Updates dynamic window flags.
-    /// </summary>
-    private static void PushGlassStyle()
-    {
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, GlassUi.WindowRadius * Plugin.Glass.Scale);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
         ImGui.PushStyleColor(ImGuiCol.TitleBg, 0u);
@@ -121,12 +99,25 @@ public abstract class WindowEx : Window
         ImGui.PushStyleColor(ImGuiCol.HeaderActive, accent.WithAlpha(RowActiveAlpha).ToAbgr());
     }
 
-    private static void PopGlassStyle()
+    /// <summary>
+    /// Code to be executed after the window is drawn.
+    /// Enforces default padding and spacing styles.
+    /// </summary>
+    public override void PostDraw()
     {
         ImGui.PopStyleColor(GlassStyleColorCount);
         ImGui.PopStyleVar(GlassStyleVarCount);
+        this.Style.Dispose();
     }
 
+    protected static void DrawGlassBackground()
+    {
+        Plugin.Glass.DrawWindowBackground();
+    }
+
+    /// <summary>
+    /// Updates dynamic window flags.
+    /// </summary>
     protected void SetWindowFlags()
     {
         var flags = this.DefaultFlags;

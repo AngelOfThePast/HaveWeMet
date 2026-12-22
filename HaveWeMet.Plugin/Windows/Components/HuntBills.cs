@@ -57,11 +57,23 @@ public static class HuntBills
                 continue;
             }
 
-            var size = MapBillSize(PosterOf(mark.TerritoryId));
-            var slots = MapSlots(size);
+            var poster = PosterOf(mark.TerritoryId);
+            var width = Math.Min(MapBillWidth, MapBillMaxHeight * poster.Aspect);
+            var size = new Vector2(width, width / poster.Aspect);
+
+            var left = MapEdgeGap;
+            var right = 1f - MapEdgeGap - size.X;
+            var top = MapEdgeGap;
+            var bottom = 1f - MapEdgeGap - size.Y;
+            var step = size.X + MapBillGap;
+            List<Vector2> slots = [
+                new(left, top), new(left + step, top), new(right, top), new(right - step, top),
+                new(left, bottom), new(left + step, bottom), new(right, bottom), new(right - step, bottom),
+            ];
+
             var best = Enumerable.Range(0, slots.Count)
                                  .Where(i => !taken.Contains(i) &&
-                            !markers.Any(m => Covers(slots[i], size, m)))
+                                             !markers.Any(m => Covers(slots[i], size, m)))
                                  .OrderBy(i => aetherytes.Any(a => Covers(slots[i], size, a)))
                                  .ThenBy(i => path.Any(p => Covers(slots[i], size, p)))
                                  .ThenBy(i => Vector2.Distance(slots[i] + (size / 2f), spot))
@@ -86,26 +98,6 @@ public static class HuntBills
         {
             DrawBill(PosterOf(bill.Mark.TerritoryId), bill.Mark, map_min + (bill.Min * map_size), bill.Size * map_size);
         }
-    }
-
-    private static Vector2 MapBillSize(Poster poster)
-    {
-        var width = Math.Min(MapBillWidth, MapBillMaxHeight * poster.Aspect);
-        return new Vector2(width, width / poster.Aspect);
-    }
-
-    private static List<Vector2> MapSlots(Vector2 size)
-    {
-        var left = MapEdgeGap;
-        var right = 1f - MapEdgeGap - size.X;
-        var top = MapEdgeGap;
-        var bottom = 1f - MapEdgeGap - size.Y;
-        var step = size.X + MapBillGap;
-        return
-        [
-            new(left, top), new(left + step, top), new(right, top), new(right - step, top),
-            new(left, bottom), new(left + step, bottom), new(right, bottom), new(right - step, bottom),
-        ];
     }
 
     private static bool Covers(Vector2 min, Vector2 size, Vector2 marker)
@@ -186,35 +178,32 @@ public static class HuntBills
 
     private static void DrawBill(Poster poster, HuntTrainMark mark, Vector2 min, Vector2 size)
     {
-        DrawBill(poster, HuntMarks.Name(mark.MarkId), HuntMarks.RankOf(mark.MarkId), HuntMarks.NameId(mark.MarkId), min, size);
+        var name = HuntMarks.Name(mark.MarkId);
+        var rank = HuntMarks.RankOf(mark.MarkId);
+        var nameId = HuntMarks.NameId(mark.MarkId);
+        var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
+        if (texture.Size.X > 0 &&
+            texture.Size.Y > 0)
+        {
+            var drawList = ImGui.GetWindowDrawList();
+            DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
+            if (!DrawPortrait(drawList, nameId, min, size, poster))
+            {
+                DrawName(drawList, name, min, size, poster);
+            }
+
+            DrawRank(drawList, rank, min, size, poster);
+            var sealHeight = Math.Min(size.X * SealWidthShare / poster.SealAspect, size.Y * SealMaxHeightShare) * poster.SealScale;
+            var sealSize = new Vector2(sealHeight * poster.SealAspect, sealHeight);
+            var sealMin = min + size - sealSize - new Vector2(size.X * poster.SealRight, size.Y * poster.SealBottom);
+            DrawRegion(drawList, texture, poster.Seal, sealMin, sealSize, poster.SealTurn);
+        }
+
         if (ImGui.IsWindowHovered() &&
             ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(HuntDescriptions.Of(mark));
         }
-    }
-
-    private static void DrawBill(Poster poster, string name, HuntRank? rank, uint name_id, Vector2 min, Vector2 size)
-    {
-        var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
-        if (texture.Size.X <= 0 ||
-            texture.Size.Y <= 0)
-        {
-            return;
-        }
-
-        var drawList = ImGui.GetWindowDrawList();
-        DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
-        if (!DrawPortrait(drawList, name_id, min, size, poster))
-        {
-            DrawName(drawList, name, min, size, poster);
-        }
-
-        DrawRank(drawList, rank, min, size, poster);
-        var sealHeight = Math.Min(size.X * SealWidthShare / poster.SealAspect, size.Y * SealMaxHeightShare) * poster.SealScale;
-        var sealSize = new Vector2(sealHeight * poster.SealAspect, sealHeight);
-        var sealMin = min + size - sealSize - new Vector2(size.X * poster.SealRight, size.Y * poster.SealBottom);
-        DrawRegion(drawList, texture, poster.Seal, sealMin, sealSize, poster.SealTurn);
     }
 
     private static void DrawRegion(ImDrawListPtr draw_list, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap texture, Region region, Vector2 min, Vector2 size, Turn turn)

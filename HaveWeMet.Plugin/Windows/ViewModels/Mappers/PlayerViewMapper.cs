@@ -52,20 +52,70 @@ public static class PlayerViewMapper
             PreviousWorlds = PlayerChangeService.GetPreviousWorlds(player.Id, GetHomeWorld(player.WorldId))
         };
 
-        AddTags(player.AssignedTags, playerView);
+        IReadOnlyCollection<Tag> assignedTags = player.AssignedTags;
+        var tags = ServiceContext.TagService.GetAllTags();
+        if (tags.Count != 0)
+        {
+            foreach (var tag in tags)
+            {
+                if (assignedTags.Any(t => t.Id == tag.Id))
+                {
+                    playerView.AssignedTags.Add(tag);
+                }
+                else
+                {
+                    playerView.UnassignedTags.Add(tag);
+                }
+            }
+        }
+
         playerView.TagVisibilities = new Dictionary<int, TagVisibility>(player.TagVisibilities);
-        AddCategories(player, playerView);
+
+        var playerAddedIds = player.GroupLinks
+            .Where(l => l.Source == GroupSource.Manual)
+            .Select(l => l.CategoryId)
+            .ToHashSet();
+
+        foreach (var cat in ServiceContext.CategoryService.GetCategories())
+        {
+            var isAssigned = player.AssignedCategories.Any(c => c.Id == cat.Id);
+            if (!isAssigned)
+            {
+                if (!cat.IsDynamicCategory())
+                {
+                    playerView.UnassignedCategories.Add(cat);
+                }
+
+                continue;
+            }
+
+            playerView.AssignedCategories.Add(cat);
+            var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(player, cat.Id), !cat.IsDynamicCategory());
+            playerView.GroupPills.Add(pill);
+        }
+
         if (player.IsYourCharacter)
         {
             AddCharacterEncounters(player, playerView);
-            AddCharacterRaids(playerView);
+
+            playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, playerView.Encounters.Select(e => e.EncounterId))
+                .Select(r => ToRaidView(r, playerView.Id, r.YourJobIds))
+                .OfType<PlayerEncounterView>()
+                .ToList();
+
             playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes, player.ContentId));
         }
         else
         {
             playerView.Marks = MarkRuleMatcher.MarksAnywhere(player);
             AddEncounters(player.Id, playerView);
-            AddRaids(player.Id, playerView);
+
+            var playerId = player.Id;
+            playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)
+                .Select(r => ToRaidView(r, playerId, JobsOf(playerId, r)))
+                .OfType<PlayerEncounterView>()
+                .ToList();
+
             playerView.FieldOpVisitJobs = VisitJobs(RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes, player.Id));
         }
 
@@ -125,53 +175,6 @@ public static class PlayerViewMapper
         }
 
         return Na;
-    }
-
-    private static void AddTags(IReadOnlyCollection<Tag> assigned_tags, PlayerView player_view)
-    {
-        var tags = ServiceContext.TagService.GetAllTags();
-        if (tags.Count == 0)
-        {
-            return;
-        }
-
-        foreach (var tag in tags)
-        {
-            if (assigned_tags.Any(t => t.Id == tag.Id))
-            {
-                player_view.AssignedTags.Add(tag);
-            }
-            else
-            {
-                player_view.UnassignedTags.Add(tag);
-            }
-        }
-    }
-
-    private static void AddCategories(Player player, PlayerView player_view)
-    {
-        var playerAddedIds = player.GroupLinks
-            .Where(l => l.Source == GroupSource.Manual)
-            .Select(l => l.CategoryId)
-            .ToHashSet();
-
-        foreach (var cat in ServiceContext.CategoryService.GetCategories())
-        {
-            var isAssigned = player.AssignedCategories.Any(c => c.Id == cat.Id);
-            if (!isAssigned)
-            {
-                if (!cat.IsDynamicCategory())
-                {
-                    player_view.UnassignedCategories.Add(cat);
-                }
-
-                continue;
-            }
-
-            player_view.AssignedCategories.Add(cat);
-            var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(player, cat.Id), !cat.IsDynamicCategory());
-            player_view.GroupPills.Add(pill);
-        }
     }
 
     private static string DescribeInheritedSources(Player player, int category_id)
@@ -313,34 +316,13 @@ public static class PlayerViewMapper
 
     private static void AddCharacterEncounters(Player player, PlayerView player_view)
     {
-        var markersByEncounter = YourMarkersByEncounter(player.Id);
+        var markersByEncounter = (PlayerEncounterService.GetPlayerEncountersByPlayer(player.Id) ?? [])
+                              .GroupBy(p => p.EncounterId)
+                              .ToDictionary(g => g.Key, g => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(g.SelectMany(p => p.MarkerIds)
+                                                                                                                       .Distinct()));
         player_view.Encounters = EncounterService.GetEncountersForCharacter(player.ContentId)
             .Where(e => LocationTypeExtension.IsDutyTerritory(e.TerritoryTypeId))
             .Select(e => ToCharacterEncounterView(e, markersByEncounter.GetValueOrDefault(e.Id, [])))
-            .ToList();
-    }
-
-    private static Dictionary<int, IReadOnlyList<uint>> YourMarkersByEncounter(int player_id)
-    {
-        return (PlayerEncounterService.GetPlayerEncountersByPlayer(player_id) ?? [])
-            .GroupBy(p => p.EncounterId)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(g.SelectMany(p => p.MarkerIds)
-                                                                                                     .Distinct()));
-    }
-
-    private static void AddRaids(int player_id, PlayerView player_view)
-    {
-        player_view.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, player_id)
-            .Select(r => ToRaidView(r, player_id, JobsOf(player_id, r)))
-            .OfType<PlayerEncounterView>()
-            .ToList();
-    }
-
-    private static void AddCharacterRaids(PlayerView player_view)
-    {
-        player_view.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsInEncounters(EncounterEventType.FieldOpRaid, player_view.Encounters.Select(e => e.EncounterId))
-            .Select(r => ToRaidView(r, player_view.Id, r.YourJobIds))
-            .OfType<PlayerEncounterView>()
             .ToList();
     }
 

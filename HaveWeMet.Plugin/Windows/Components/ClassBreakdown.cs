@@ -31,30 +31,42 @@ public static class ClassBreakdown
 
     public static void Draw(IEnumerable<uint> class_job_ids)
     {
-        var columns = BuildColumns(class_job_ids);
-        if (columns.Count == 0)
-        {
-            return;
-        }
-
-        PanelText.SectionBreak();
-        var columnStarts = ColumnStarts(columns);
-        DrawHeadings(columns, columnStarts);
-        DrawEntries(columns, columnStarts);
-    }
-
-    private static List<RoleColumn> BuildColumns(IEnumerable<uint> class_job_ids)
-    {
         var jobIdsByRole = class_job_ids
             .Select(JobRoleData.ResolveJob)
             .Where(j => JobRoleData.RoleOf(j) != null)
             .GroupBy(j => JobRoleData.RoleOf(j)!.Value)
             .ToDictionary(g => g.Key, g => g.ToList());
 
-        return JobRoleData.DisplayOrder
+        var columns = JobRoleData.DisplayOrder
             .Where(jobIdsByRole.ContainsKey)
             .Select(r => new RoleColumn(r, CountJobs(jobIdsByRole[r])))
             .ToList();
+
+        if (columns.Count == 0)
+        {
+            return;
+        }
+
+        PanelText.SectionBreak();
+
+        var lineStart = ImGui.GetCursorPosX();
+        var starts = new List<float>();
+        var next = lineStart;
+        foreach (var column in columns)
+        {
+            starts.Add(next);
+            next += ColumnWidth(column) + (ColumnGap * ImGuiHelpers.GlobalScale);
+        }
+
+        var columnStarts = starts;
+
+        for (var index = 0; index < columns.Count; index++)
+        {
+            MoveToColumn(index, columnStarts);
+            PanelText.Heading(JobRoleData.NameOf(columns[index].Role));
+        }
+
+        DrawEntries(columns, columnStarts);
     }
 
     private static List<JobCount> CountJobs(List<uint> job_ids)
@@ -65,20 +77,6 @@ public static class ClassBreakdown
         .ThenBy(g => g.Key)
         .Select(g => new JobCount(g.Key, g.Count()))
         .ToList();
-    }
-
-    private static List<float> ColumnStarts(List<RoleColumn> columns)
-    {
-        var lineStart = ImGui.GetCursorPosX();
-        var starts = new List<float>();
-        var next = lineStart;
-        foreach (var column in columns)
-        {
-            starts.Add(next);
-            next += ColumnWidth(column) + (ColumnGap * ImGuiHelpers.GlobalScale);
-        }
-
-        return starts;
     }
 
     private static float ColumnWidth(RoleColumn column)
@@ -92,15 +90,6 @@ public static class ClassBreakdown
     private static float EntryWidth(JobCount entry)
     {
         return DefaultTagLabel.JobWidth(entry.JobId) + ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(entry.Count.ToString());
-    }
-
-    private static void DrawHeadings(List<RoleColumn> columns, List<float> column_starts)
-    {
-        for (var index = 0; index < columns.Count; index++)
-        {
-            MoveToColumn(index, column_starts);
-            PanelText.Heading(JobRoleData.NameOf(columns[index].Role));
-        }
     }
 
     private static void DrawEntries(List<RoleColumn> columns, List<float> column_starts)

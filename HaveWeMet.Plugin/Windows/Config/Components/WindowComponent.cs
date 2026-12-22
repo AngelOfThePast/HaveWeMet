@@ -102,15 +102,6 @@ public class WindowComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private void DrawAppearanceRow()
-    {
-        var selected = this.Config.GlassLight ? LightIndex : DarkIndex;
-        if (Helper.DrawPillRow(SettingHelp.AppearanceLabel, ref selected, AppearanceChoices))
-        {
-            this.SaveSetting(() => this.Config.GlassLight = selected == LightIndex);
-        }
-    }
-
     private static bool DrawEnumPillRow<T>(string label, ref T value) where T : struct, Enum
     {
         return Helper.DrawEnumPillRow(label, ref value, Enum.GetNames<T>().Select(Utils.GetLoc)
@@ -132,12 +123,33 @@ public class WindowComponent : ConfigViewComponent
         using (SettingsSection.Begin(StyleHeading))
         {
             this.DrawThemeRow();
-            this.DrawAppearanceRow();
+
+            var selected = this.Config.GlassLight ? LightIndex : DarkIndex;
+            if (Helper.DrawPillRow(SettingHelp.AppearanceLabel, ref selected, AppearanceChoices))
+            {
+                this.SaveSetting(() => this.Config.GlassLight = selected == LightIndex);
+            }
         }
 
         using (SettingsSection.Begin(DatesHeading))
         {
-            this.DrawDateRows();
+            var yearDisplay = (int)this.Config.DateYearDisplay;
+            if (DrawChoiceRow(SettingHelp.YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
+            {
+                this.SaveSetting(() => this.Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
+            }
+
+            var dateOrder = (int)this.Config.DateOrder;
+            if (DrawChoiceRow(SettingHelp.DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
+            {
+                this.SaveSetting(() => this.Config.DateOrder = (DateOrder)dateOrder);
+            }
+
+            var timeDisplay = (int)this.Config.TimeDisplay;
+            if (DrawChoiceRow(SettingHelp.TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
+            {
+                this.SaveSetting(() => this.Config.TimeDisplay = (TimeDisplay)timeDisplay);
+            }
         }
     }
 
@@ -173,27 +185,6 @@ public class WindowComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private void DrawDateRows()
-    {
-        var yearDisplay = (int)this.Config.DateYearDisplay;
-        if (DrawChoiceRow(SettingHelp.YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
-        {
-            this.SaveSetting(() => this.Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
-        }
-
-        var dateOrder = (int)this.Config.DateOrder;
-        if (DrawChoiceRow(SettingHelp.DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
-        {
-            this.SaveSetting(() => this.Config.DateOrder = (DateOrder)dateOrder);
-        }
-
-        var timeDisplay = (int)this.Config.TimeDisplay;
-        if (DrawChoiceRow(SettingHelp.TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
-        {
-            this.SaveSetting(() => this.Config.TimeDisplay = (TimeDisplay)timeDisplay);
-        }
-    }
-
     private static bool DrawChoiceRow(string label, string id, ref int selected, string[] choices)
     {
         using var row = Helper.BeginSettingRow(label, $"{id}_Row");
@@ -211,15 +202,32 @@ public class WindowComponent : ConfigViewComponent
         using (SettingsSection.Begin(ListHeading))
         {
             this.DrawSettingToggle(SettingHelp.GroupSeparatorLabel, this.Config.ShowCategorySeparator, value => this.Config.ShowCategorySeparator = value);
-            this.DrawPlayerSortOrder();
+
+            var sortOrder = this.Config.PlayerSortOrder;
+            if (Helper.DrawEnumPillRow(PlayerSortLabel, ref sortOrder, PlayerSortChoices, PlayerSortHelp))
+            {
+                this.SaveSetting(() => this.Config.PlayerSortOrder = sortOrder);
+                ServiceContext.PlayerCacheService.Resort();
+            }
+
             this.DrawOverrideSeenIcons();
-            this.DrawPageSize();
+
+            var selected = Math.Max(Array.IndexOf(PageSizes, this.Config.PlayerListPageSize), 0);
+            if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
+            {
+                this.SaveSetting(() => this.Config.PlayerListPageSize = PageSizes[selected]);
+            }
         }
 
         using (SettingsSection.Begin(SearchHeading))
         {
             this.DrawSettingToggle(Language.ShowSearchBox, this.Config.ShowSearchBox, value => this.Config.ShowSearchBox = value);
-            this.DrawPlayerSearchType();
+
+            var searchType = this.Config.SearchType;
+            if (DrawEnumPillRow(Language.SearchType, ref searchType))
+            {
+                this.SaveSetting(() => this.Config.SearchType = searchType);
+            }
         }
 
         using (SettingsSection.Begin(FilterHeading))
@@ -234,94 +242,61 @@ public class WindowComponent : ConfigViewComponent
         }
     }
 
-    private void DrawPlayerSearchType()
-    {
-        var searchType = this.Config.SearchType;
-        if (DrawEnumPillRow(Language.SearchType, ref searchType))
-        {
-            this.SaveSetting(() => this.Config.SearchType = searchType);
-        }
-    }
-
     private void DrawEncounterListTab()
     {
         using (SettingsSection.Begin(FilterHeading))
         {
             this.DrawSettingToggle(SettingHelp.ShowEncounterFilterLabel, this.Config.ShowEncounterFilter, value => this.Config.ShowEncounterFilter = value);
             this.DrawSettingToggle(SettingHelp.ShowEncounterCountLabel, this.Config.ShowEncounterCountInFilter, value => this.Config.ShowEncounterCountInFilter = value);
-            this.DrawExcludedDutyTypes();
+
+            var options = DutyCategories.All.Where(c => c != DutyCategory.Interaction)
+                                            .Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
+                                            .ToList();
+            var excludedIds = this.Config.ExcludedDutyCategories.Select(c => (int)c)
+                                                                .ToList();
+            if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
+            {
+                this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i)
+                                                                                       .ToList());
+            }
         }
 
         using (SettingsSection.Begin(SearchHeading))
         {
             this.DrawSettingToggle(SettingHelp.ShowEncounterSearchLabel, this.Config.ShowEncounterSearchBox, value => this.Config.ShowEncounterSearchBox = value);
-            this.DrawEncounterSearchType();
+
+            var searchType = this.Config.EncounterSearchType;
+            if (DrawEnumPillRow(SettingHelp.EncounterSearchTypeLabel, ref searchType))
+            {
+                this.SaveSetting(() => this.Config.EncounterSearchType = searchType);
+            }
         }
 
         using (SettingsSection.Begin(RowsHeading))
         {
-            this.DrawEncounterTimeDisplay();
-            this.DrawEncounterSortOrder();
-            this.DrawEncounterPageSize();
+            var timeDisplay = (int)this.Config.EncounterTimeDisplay;
+            if (Helper.DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
+            {
+                this.SaveSetting(() => this.Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
+            }
+
+            var sortOrder = (int)this.Config.EncounterSortOrder;
+            if (Helper.DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
+            {
+                this.SaveSetting(() => this.Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
+            }
+
+            var selected = Math.Max(Array.IndexOf(EncounterPageSizes, this.Config.EncounterListPageSize), 0);
+            if (Helper.DrawPillRow(EncounterPageSizeLabel, ref selected, EncounterPageSizeChoices, EncounterPageSizeHelp))
+            {
+                this.SaveSetting(() => this.Config.EncounterListPageSize = EncounterPageSizes[selected]);
+            }
         }
 
         using (SettingsSection.Begin(EncounterPageHeading))
         {
             this.DrawSettingToggle(SettingHelp.ShowYourCharacterLabel, this.Config.ShowYourCharacterOnEncounters, value => this.Config.ShowYourCharacterOnEncounters = value);
         }
-    }
-
-    private void DrawExcludedDutyTypes()
-    {
-        var options = DutyCategories.All.Where(c => c != DutyCategory.Interaction)
-                                        .Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
-                                        .ToList();
-        var excludedIds = this.Config.ExcludedDutyCategories.Select(c => (int)c)
-                                                            .ToList();
-        if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
-        {
-            this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i)
-                                                                                   .ToList());
-        }
-    }
-
-    private void DrawEncounterSortOrder()
-    {
-        var sortOrder = (int)this.Config.EncounterSortOrder;
-        if (Helper.DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
-        {
-            this.SaveSetting(() => this.Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
-        }
-    }
-
-    private void DrawEncounterTimeDisplay()
-    {
-        var timeDisplay = (int)this.Config.EncounterTimeDisplay;
-        if (Helper.DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
-        {
-            this.SaveSetting(() => this.Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
-        }
-    }
-
-    private void DrawEncounterSearchType()
-    {
-        var searchType = this.Config.EncounterSearchType;
-        if (DrawEnumPillRow(SettingHelp.EncounterSearchTypeLabel, ref searchType))
-        {
-            this.SaveSetting(() => this.Config.EncounterSearchType = searchType);
-        }
-    }
-
-    private void DrawPlayerSortOrder()
-    {
-        var sortOrder = this.Config.PlayerSortOrder;
-        if (!Helper.DrawEnumPillRow(PlayerSortLabel, ref sortOrder, PlayerSortChoices, PlayerSortHelp))
-        {
-            return;
-        }
-
-        this.SaveSetting(() => this.Config.PlayerSortOrder = sortOrder);
-        ServiceContext.PlayerCacheService.Resort();
     }
 
     private void DrawOverrideSeenIcons()
@@ -344,7 +319,12 @@ public class WindowComponent : ConfigViewComponent
             return;
         }
 
-        this.DrawTimesSeenNeeded();
+        var minimum = this.Config.HideSeenFewerThan;
+        if (this.SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
+        {
+            this.SaveContentFilter(() => this.Config.HideSeenFewerThan = minimum);
+        }
+
         this.DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), this.Config.FilterTimesSeenByContent, value => this.Config.FilterTimesSeenByContent = value, FilterByContentHelp);
         if (!this.Config.FilterTimesSeenByContent)
         {
@@ -402,33 +382,6 @@ public class WindowComponent : ConfigViewComponent
             DutyCategory.ZoneVisit => PassersbyName,
             _ => DutyCategories.Name(category),
         };
-    }
-
-    private void DrawTimesSeenNeeded()
-    {
-        var minimum = this.Config.HideSeenFewerThan;
-        if (this.SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
-        {
-            this.SaveContentFilter(() => this.Config.HideSeenFewerThan = minimum);
-        }
-    }
-
-    private void DrawPageSize()
-    {
-        var selected = Math.Max(Array.IndexOf(PageSizes, this.Config.PlayerListPageSize), 0);
-        if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
-        {
-            this.SaveSetting(() => this.Config.PlayerListPageSize = PageSizes[selected]);
-        }
-    }
-
-    private void DrawEncounterPageSize()
-    {
-        var selected = Math.Max(Array.IndexOf(EncounterPageSizes, this.Config.EncounterListPageSize), 0);
-        if (Helper.DrawPillRow(EncounterPageSizeLabel, ref selected, EncounterPageSizeChoices, EncounterPageSizeHelp))
-        {
-            this.SaveSetting(() => this.Config.EncounterListPageSize = EncounterPageSizes[selected]);
-        }
     }
 
     #endregion

@@ -54,7 +54,14 @@ public class SideRailComponent : ViewComponent
         this.DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, EncountersTooltip);
         this.DrawModeButton(MainListMode.Overworld, FontAwesomeIcon.Map, OverworldTooltip);
         this.DrawModeButton(MainListMode.Characters, FontAwesomeIcon.IdBadge, CharactersTooltip);
-        this.DrawSettingsButton();
+
+        this.CenterInRail();
+        if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(this.IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
+        {
+            this.OnSettingsSelected();
+        }
+
+        this.ButtonWidth = ImGui.GetItemRectSize().X;
     }
 
     private void DrawModeButton(MainListMode mode, FontAwesomeIcon icon, string tooltip)
@@ -65,17 +72,6 @@ public class SideRailComponent : ViewComponent
         if (GlassControls.IconButton(icon, StyleFor(isActive), ButtonSize.Regular, tooltip))
         {
             this.OnModeSelected(mode);
-        }
-
-        this.ButtonWidth = ImGui.GetItemRectSize().X;
-    }
-
-    private void DrawSettingsButton()
-    {
-        this.CenterInRail();
-        if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(this.IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
-        {
-            this.OnSettingsSelected();
         }
 
         this.ButtonWidth = ImGui.GetItemRectSize().X;

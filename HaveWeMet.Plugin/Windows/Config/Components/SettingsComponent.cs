@@ -108,7 +108,11 @@ public class SettingsComponent : IDisposable
 
     public void DrawPage()
     {
-        this.RefreshSizesAfterLanguageChange();
+        if (this.IsLanguageChanged)
+        {
+            this.IsLanguageChanged = false;
+            this.BackupComponent.CalcSize();
+        }
 
         using var child = ImRaii.Child("###Settings_Page", new Vector2(-1, 0), false);
         if (!child.Success)
@@ -158,17 +162,6 @@ public class SettingsComponent : IDisposable
     private void OnLanguageChanged(string language_code)
     {
         this.IsLanguageChanged = true;
-    }
-
-    private void RefreshSizesAfterLanguageChange()
-    {
-        if (!this.IsLanguageChanged)
-        {
-            return;
-        }
-
-        this.IsLanguageChanged = false;
-        this.BackupComponent.CalcSize();
     }
 
     private void DrawPlayerIdentifiers()

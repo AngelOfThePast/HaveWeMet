@@ -53,15 +53,12 @@ public static partial class Helper
         }
 
         MeasuredPairWidths[key] = ImGui.GetItemRectSize().X;
-        DrawPairLabel(cell.Label, cell_min.X, cell_min.Y + (row_height / 2f));
-    }
 
-    private static void DrawPairLabel(string label, float x, float center_y)
-    {
+        var centerY = cell_min.Y + (row_height / 2f);
         var look = Plugin.Glass.Look;
         var scale = Plugin.Glass.Scale;
         var lineHeight = TextPaint.LineHeight(PairLabelStyle, in look, scale);
-        TextPaint.Draw(ImGui.GetWindowDrawList(), new Vector2(x, center_y - (lineHeight / 2f)), label, PairLabelStyle, look.Label, in look, scale);
+        TextPaint.Draw(ImGui.GetWindowDrawList(), new Vector2(cell_min.X, centerY - (lineHeight / 2f)), cell.Label, PairLabelStyle, look.Label, in look, scale);
     }
 
     private static void DrawPairDivider(float x, float top, float bottom)

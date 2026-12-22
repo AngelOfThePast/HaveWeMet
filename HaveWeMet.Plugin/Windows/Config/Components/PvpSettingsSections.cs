@@ -46,7 +46,44 @@ public class PvpSettingsSections
 
         using (SettingsSection.Begin(DefaultHeading))
         {
-            this.DrawDefaults(group_options);
+            var config = Config;
+            var tracking = config.Tracking;
+            if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, TrackingChoices, SettingHelp.PvpTrackingHelp))
+            {
+                Change(() => config.Tracking = tracking);
+            }
+
+            var showKda = config.ShowKda;
+            if (Helper.Checkbox(SettingHelp.ShowKda, ref showKda))
+            {
+                Change(() => config.ShowKda = showKda);
+            }
+
+            var showMatchResult = config.ShowMatchResult;
+            if (Helper.Checkbox(SettingHelp.ShowMatchResult, ref showMatchResult))
+            {
+                Change(() => config.ShowMatchResult = showMatchResult);
+            }
+
+            var showMatchStatistics = config.ShowMatchStatistics;
+            if (Helper.Checkbox(SettingHelp.ShowMatchStatistics, ref showMatchStatistics))
+            {
+                Change(() => config.ShowMatchStatistics = showMatchStatistics);
+            }
+
+            var showMedals = config.ShowMedals;
+            if (Helper.Checkbox(SettingHelp.ShowMedals, ref showMedals))
+            {
+                Change(() => config.ShowMedals = showMedals);
+            }
+
+            var splitModesByMap = config.SplitModesByMap;
+            if (Helper.Checkbox(SettingHelp.SplitModesByMap, ref splitModesByMap))
+            {
+                Change(() => config.SplitModesByMap = splitModesByMap);
+            }
+
+            this.DefaultGroups.Draw(group_options, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
         }
 
         if (this.DrawModePicker() is not { } mode)
@@ -56,50 +93,30 @@ public class PvpSettingsSections
 
         using (SettingsSection.Begin(ModeHeading))
         {
-            this.DrawMode(mode, group_options);
-        }
-    }
+            var layer = PvpSettings.ModeLayer(mode);
+            var inherited = PvpSettings.Defaults();
+            var key = $"PvpMode{mode}";
+            DrawTrackingRow(key, layer?.Tracking, inherited.Tracking, value => PvpSettings.EditModeLayer(mode).Tracking = value);
+            DrawToggleRow(key, SettingHelp.ShowKda, layer?.ShowKda, inherited.ShowKda, value => PvpSettings.EditModeLayer(mode).ShowKda = value);
+            DrawToggleRow(key, SettingHelp.ShowMatchResult, layer?.ShowMatchResult, inherited.ShowMatchResult, value => PvpSettings.EditModeLayer(mode).ShowMatchResult = value);
+            DrawToggleRow(key, SettingHelp.ShowMatchStatistics, layer?.ShowMatchStatistics, inherited.ShowMatchStatistics, value => PvpSettings.EditModeLayer(mode).ShowMatchStatistics = value);
+            DrawToggleRow(key, SettingHelp.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
 
-    private void DrawDefaults(IReadOnlyList<Helper.CheckOption> group_options)
-    {
-        var config = Config;
-        var tracking = config.Tracking;
-        if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, TrackingChoices, SettingHelp.PvpTrackingHelp))
-        {
-            Change(() => config.Tracking = tracking);
-        }
+            var own = layer?.DefaultGroupIds;
+            var groupIds = (own ?? inherited.DefaultGroupIds).ToList();
+            this.ModeGroups.Draw(
+                group_options,
+                groupIds,
+                GroupSource.PvpModeDefault(mode),
+                DefaultGroupsHelp,
+                () => Change(() => PvpSettings.EditModeLayer(mode).DefaultGroupIds = groupIds),
+                () => BeginChoice($"{key}_Groups", own == null, () => PvpSettings.EditModeLayer(mode).DefaultGroupIds = null));
 
-        var showKda = config.ShowKda;
-        if (Helper.Checkbox(SettingHelp.ShowKda, ref showKda))
-        {
-            Change(() => config.ShowKda = showKda);
+            if (GlassControls.Button($"{RestoreLabel}###{key}_Restore"))
+            {
+                Change(() => Config.ModeSettings.Remove(mode));
+            }
         }
-
-        var showMatchResult = config.ShowMatchResult;
-        if (Helper.Checkbox(SettingHelp.ShowMatchResult, ref showMatchResult))
-        {
-            Change(() => config.ShowMatchResult = showMatchResult);
-        }
-
-        var showMatchStatistics = config.ShowMatchStatistics;
-        if (Helper.Checkbox(SettingHelp.ShowMatchStatistics, ref showMatchStatistics))
-        {
-            Change(() => config.ShowMatchStatistics = showMatchStatistics);
-        }
-
-        var showMedals = config.ShowMedals;
-        if (Helper.Checkbox(SettingHelp.ShowMedals, ref showMedals))
-        {
-            Change(() => config.ShowMedals = showMedals);
-        }
-
-        var splitModesByMap = config.SplitModesByMap;
-        if (Helper.Checkbox(SettingHelp.SplitModesByMap, ref splitModesByMap))
-        {
-            Change(() => config.SplitModesByMap = splitModesByMap);
-        }
-
-        this.DefaultGroups.Draw(group_options, config.DefaultGroupIds, GroupSource.PvpDefault, DefaultGroupsHelp, Save);
     }
 
     private PvpMode? DrawModePicker()
@@ -108,23 +125,6 @@ public class PvpSettingsSections
                                 .Prepend(ChooseMode);
         Helper.Combo(ModeLabel, nameof(ModeLabel), ref this.SelectedModeIndex, names, PickerWidth, ModeHelp);
         return this.SelectedModeIndex > 0 ? PvpModes.All[this.SelectedModeIndex - 1] : null;
-    }
-
-    private void DrawMode(PvpMode mode, IReadOnlyList<Helper.CheckOption> group_options)
-    {
-        var layer = PvpSettings.ModeLayer(mode);
-        var inherited = PvpSettings.Defaults();
-        var key = $"PvpMode{mode}";
-        DrawTrackingRow(key, layer?.Tracking, inherited.Tracking, value => PvpSettings.EditModeLayer(mode).Tracking = value);
-        DrawToggleRow(key, SettingHelp.ShowKda, layer?.ShowKda, inherited.ShowKda, value => PvpSettings.EditModeLayer(mode).ShowKda = value);
-        DrawToggleRow(key, SettingHelp.ShowMatchResult, layer?.ShowMatchResult, inherited.ShowMatchResult, value => PvpSettings.EditModeLayer(mode).ShowMatchResult = value);
-        DrawToggleRow(key, SettingHelp.ShowMatchStatistics, layer?.ShowMatchStatistics, inherited.ShowMatchStatistics, value => PvpSettings.EditModeLayer(mode).ShowMatchStatistics = value);
-        DrawToggleRow(key, SettingHelp.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
-        this.DrawModeGroups(mode, key, layer?.DefaultGroupIds, inherited.DefaultGroupIds, group_options);
-        if (GlassControls.Button($"{RestoreLabel}###{key}_Restore"))
-        {
-            Change(() => Config.ModeSettings.Remove(mode));
-        }
     }
 
     private static void DrawTrackingRow(string key, PvpTracking? own, PvpTracking inherited, Action<PvpTracking?> set)
@@ -150,18 +150,6 @@ public class PvpSettingsSections
         {
             Change(() => set(value));
         }
-    }
-
-    private void DrawModeGroups(PvpMode mode, string key, List<int>? own, IReadOnlyList<int> inherited, IReadOnlyList<Helper.CheckOption> group_options)
-    {
-        var groupIds = (own ?? inherited).ToList();
-        this.ModeGroups.Draw(
-            group_options,
-            groupIds,
-            GroupSource.PvpModeDefault(mode),
-            DefaultGroupsHelp,
-            () => Change(() => PvpSettings.EditModeLayer(mode).DefaultGroupIds = groupIds),
-            () => BeginChoice($"{key}_Groups", own == null, () => PvpSettings.EditModeLayer(mode).DefaultGroupIds = null));
     }
 
     private static InheritChoice BeginChoice(string key, bool is_inheriting, Action reset)

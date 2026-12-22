@@ -61,22 +61,18 @@ public class DutyLayerSections
 
         using (SettingsSection.Begin(DutyHeading))
         {
-            DrawLayer(ChoiceTarget(type, choice), this.DutyGroups, this.DutyClears, group_options, save);
+            DrawLayer(choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId ?? 0), this.DutyGroups, this.DutyClears, group_options, save);
         }
     }
 
     public void DrawDefaultClearsAndRestore(IReadOnlyList<Helper.CheckOption> group_options, Action save)
     {
-        var target = DefaultTarget();
+        var defaults = ServiceContext.ConfigService.GetConfig().DutyClearDefaults;
+        var target = new DutyLayerTarget("Default", defaults, () => defaults, DutySettings.Defaults(), ClearSettings.BuiltIn, null, null,
+            GroupSource.LocationDefault(LocationType.Content), false, false, true, () => ServiceContext.ConfigService.GetConfig().RestoreDefaultDutySettings(), true);
+
         this.DefaultClears.Draw(target, group_options, save);
         target.DrawRestore(save);
-    }
-
-    private static DutyLayerTarget DefaultTarget()
-    {
-        var defaults = ServiceContext.ConfigService.GetConfig().DutyClearDefaults;
-        return new DutyLayerTarget("Default", defaults, () => defaults, DutySettings.Defaults(), ClearSettings.BuiltIn, null, null,
-            GroupSource.LocationDefault(LocationType.Content), false, false, true, () => ServiceContext.ConfigService.GetConfig().RestoreDefaultDutySettings(), true);
     }
 
     public void DrawRestoreAll(Action save)
@@ -149,11 +145,6 @@ public class DutyLayerSections
         DutyCategories.HasDeaths(type),
         DutyCategories.HasClears(type),
         () => ServiceContext.ConfigService.GetConfig().DutyTypeSettings.Remove(type));
-    }
-
-    private static DutyLayerTarget ChoiceTarget(DutyCategory type, DutyChoice choice)
-    {
-        return choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId ?? 0);
     }
 
     private static DutyLayerTarget RaidTarget(uint raid_id)

@@ -187,7 +187,20 @@ public class PlayerNotesComponent : ViewComponent
                 PlaceNextPill(PillWidth(pills[i]));
             }
 
-            DrawGroupPill(player, pills[i]);
+            var pill = pills[i];
+            var style = PillStyle.FromUiColor(PlayerConfigService.GetCategoryColor(pill.Category));
+            var actionClicked = Pill.Draw($"##GroupPill{pill.Category.Id}", pill.Category.Name, style, PillActionFor(pill), pill.InheritedSourceText);
+            if (actionClicked)
+            {
+                if (pill.IsPlayerAdded)
+                {
+                    RemovePlayerGroup(player, pill.Category.Id);
+                }
+                else
+                {
+                    AddPlayerGroup(player, pill.Category.Id);
+                }
+            }
         }
     }
 
@@ -215,25 +228,6 @@ public class PlayerNotesComponent : ViewComponent
         return pill.CanBecomePlayerAdded ? MakePlayerAddedAction : null;
     }
 
-    private static void DrawGroupPill(PlayerView player, GroupPillView pill)
-    {
-        var style = PillStyle.FromUiColor(PlayerConfigService.GetCategoryColor(pill.Category));
-        var actionClicked = Pill.Draw($"##GroupPill{pill.Category.Id}", pill.Category.Name, style, PillActionFor(pill), pill.InheritedSourceText);
-        if (!actionClicked)
-        {
-            return;
-        }
-
-        if (pill.IsPlayerAdded)
-        {
-            RemovePlayerGroup(player, pill.Category.Id);
-        }
-        else
-        {
-            AddPlayerGroup(player, pill.Category.Id);
-        }
-    }
-
     private void DrawTagsTab(PlayerView player)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
@@ -247,7 +241,38 @@ public class PlayerNotesComponent : ViewComponent
             new PillTab(DefaultTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, false).Where(t => t.IsDefault))),
             new PillTab(HiddenTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, true))),
         ]);
-        this.DrawTagMenu(player);
+
+        if (this.MenuOpenRequested)
+        {
+            ImGui.OpenPopup(TagMenuPopupId);
+            this.MenuOpenRequested = false;
+        }
+
+        ImGui.SetNextWindowSize(new Vector2(TagMenuWidth * ImGuiHelpers.GlobalScale, 0f));
+        using var popup = Helper.BeginCardPopup(TagMenuPopupId);
+        if (!popup.Success)
+        {
+            return;
+        }
+
+        var tag = ServiceContext.TagService.GetTagById(this.MenuTagId);
+        if (tag == null)
+        {
+            ImGui.CloseCurrentPopup();
+            return;
+        }
+
+        var isHidden = PlayerTagService.IsHidden(tag, player.TagVisibilities);
+        if (Helper.CardMenuItem(isHidden ? UnhideTagLabel : HideTagLabel, isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
+        {
+            ToggleTagHidden(player, tag);
+        }
+
+        if (!tag.IsDefault &&
+            Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
+        {
+            RemovePlayerTag(player, tag.Id);
+        }
     }
 
     private void DrawCustomTags(PlayerView player)
@@ -316,41 +341,6 @@ public class PlayerNotesComponent : ViewComponent
         }
 
         return true;
-    }
-
-    private void DrawTagMenu(PlayerView player)
-    {
-        if (this.MenuOpenRequested)
-        {
-            ImGui.OpenPopup(TagMenuPopupId);
-            this.MenuOpenRequested = false;
-        }
-
-        ImGui.SetNextWindowSize(new Vector2(TagMenuWidth * ImGuiHelpers.GlobalScale, 0f));
-        using var popup = Helper.BeginCardPopup(TagMenuPopupId);
-        if (!popup.Success)
-        {
-            return;
-        }
-
-        var tag = ServiceContext.TagService.GetTagById(this.MenuTagId);
-        if (tag == null)
-        {
-            ImGui.CloseCurrentPopup();
-            return;
-        }
-
-        var isHidden = PlayerTagService.IsHidden(tag, player.TagVisibilities);
-        if (Helper.CardMenuItem(isHidden ? UnhideTagLabel : HideTagLabel, isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
-        {
-            ToggleTagHidden(player, tag);
-        }
-
-        if (!tag.IsDefault &&
-            Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
-        {
-            RemovePlayerTag(player, tag.Id);
-        }
     }
 
     private static void ToggleTagHidden(PlayerView player, Tag tag)

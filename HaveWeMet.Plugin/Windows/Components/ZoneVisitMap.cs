@@ -116,7 +116,11 @@ public sealed class ZoneVisitMap
         var map = this.SelectedMap(territory_id, defaultMap, dots);
         var mapDots = dots.Where(d => MapIdOf(d, territory_id, defaultMap) == map.RowId)
                           .ToList();
-        var holder = HolderSize();
+
+        var width = ScrollCanvas.VisibleWidth() - ImGui.GetCursorPosX();
+        var height = Math.Max(ImGui.GetContentRegionAvail().Y, MinHolderHeight * ImGuiHelpers.GlobalScale);
+        var holder = new Vector2(width, height);
+
         if (holder.X <= 0 ||
             holder.Y <= 0)
         {
@@ -160,7 +164,16 @@ public sealed class ZoneVisitMap
                                              .ToList());
         }
 
-        DrawPins(pinPositions);
+        var size = PinSize * ImGuiHelpers.GlobalScale;
+        foreach (var (pin, position) in pinPositions)
+        {
+            Helper.DrawGameIcon(pin.IconId, position - new Vector2(size, size) / 2, size);
+            if (pin.Marker != null)
+            {
+                DrawPinMarker(pin.Marker, position - new Vector2(0f, size / 2));
+            }
+        }
+
         var notes = pinPositions.Where(e => e.Pin.Note != null)
                                 .Select(e => (Note: e.Pin.Note!, Bounds: DrawNote(drawList, e.Pin.Note!, e.Position, NoteGoesLeft(Pixel(map, e.Pin.X, e.Pin.Z) / TexturePixels))))
                                 .ToList();
@@ -282,21 +295,9 @@ public sealed class ZoneVisitMap
         return string.IsNullOrWhiteSpace(sub) ? map.PlaceName.ValueNullable?.Name.ExtractText() ?? map.RowId.ToString(CultureInfo.CurrentCulture) : sub;
     }
 
-    private static Vector2 HolderSize()
-    {
-        var width = ScrollCanvas.VisibleWidth() - ImGui.GetCursorPosX();
-        var height = Math.Max(ImGui.GetContentRegionAvail().Y, MinHolderHeight * ImGuiHelpers.GlobalScale);
-        return new Vector2(width, height);
-    }
-
-    private static float FitSize(Vector2 holder)
-    {
-        return Math.Min(holder.X, holder.Y);
-    }
-
     private float MapSize(Vector2 holder)
     {
-        return FitSize(holder) * this.Zoom;
+        return Math.Min(holder.X, holder.Y) * this.Zoom;
     }
 
     private Vector2 MapMin(Vector2 holder, Vector2 holder_min, float map_size)
@@ -381,7 +382,14 @@ public sealed class ZoneVisitMap
             DrawPath(draw_list, path, 0f, RouteColor);
             if (legs.Count > 1)
             {
-                DrawLegNumber(draw_list, path, index + 1);
+                var number = index + 1;
+                var text = number.ToString(CultureInfo.CurrentCulture);
+                var textSize = ImGui.CalcTextSize(text);
+                var radius = (Math.Max(textSize.X, textSize.Y) / 2f) + (LegNumberPadding * ImGuiHelpers.GlobalScale);
+                var center = LegNumberCenter(path, radius);
+                draw_list.AddCircleFilled(center, radius + (RouteOutlineWidth * ImGuiHelpers.GlobalScale), ImGui.GetColorU32(DotOutline));
+                draw_list.AddCircleFilled(center, radius, ImGui.GetColorU32(RouteColor));
+                draw_list.AddText(center - (textSize / 2f), ImGui.GetColorU32(LegNumberColor), text);
             }
         }
     }
@@ -417,17 +425,6 @@ public sealed class ZoneVisitMap
         }
 
         DrawArrow(draw_list, path[^2], path[^1], Vector2.Normalize(path[^1] - path[^2]), outline, color);
-    }
-
-    private static void DrawLegNumber(ImDrawListPtr draw_list, List<Vector2> path, int number)
-    {
-        var text = number.ToString(CultureInfo.CurrentCulture);
-        var textSize = ImGui.CalcTextSize(text);
-        var radius = (Math.Max(textSize.X, textSize.Y) / 2f) + (LegNumberPadding * ImGuiHelpers.GlobalScale);
-        var center = LegNumberCenter(path, radius);
-        draw_list.AddCircleFilled(center, radius + (RouteOutlineWidth * ImGuiHelpers.GlobalScale), ImGui.GetColorU32(DotOutline));
-        draw_list.AddCircleFilled(center, radius, ImGui.GetColorU32(RouteColor));
-        draw_list.AddText(center - (textSize / 2f), ImGui.GetColorU32(LegNumberColor), text);
     }
 
     private static Vector2 LegNumberCenter(List<Vector2> path, float radius)
@@ -479,19 +476,6 @@ public sealed class ZoneVisitMap
         var packed = ImGui.GetColorU32(color);
         draw_list.AddLine(start, headBase, packed, (RouteWidth + (outline * 2f)) * scale);
         draw_list.AddTriangleFilled(tip + (direction * outline * scale), headBase - (direction * outline * scale) + (side * halfHead), headBase - (direction * outline * scale) - (side * halfHead), packed);
-    }
-
-    private static void DrawPins(IEnumerable<(MapPin Pin, Vector2 Position)> pins)
-    {
-        var size = PinSize * ImGuiHelpers.GlobalScale;
-        foreach (var (pin, position) in pins)
-        {
-            Helper.DrawGameIcon(pin.IconId, position - new Vector2(size, size) / 2, size);
-            if (pin.Marker != null)
-            {
-                DrawPinMarker(pin.Marker, position - new Vector2(0f, size / 2));
-            }
-        }
     }
 
     public static IEnumerable<Vector2> NoteSpots(Vector2 pin_share)
@@ -560,13 +544,8 @@ public sealed class ZoneVisitMap
             }
 
             ImGui.SameLine();
-            ImGui.TextDisabled(TimeOf(dot.Seen));
+            ImGui.TextDisabled(DateTimeOffset.FromUnixTimeMilliseconds(dot.Seen).ToLocalTime().ToString("t", CultureInfo.CurrentCulture));
         }
-    }
-
-    private static string TimeOf(long unix_milliseconds)
-    {
-        return DateTimeOffset.FromUnixTimeMilliseconds(unix_milliseconds).ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
     }
 
     private static Vector2 Pixel(Map map, float x, float z)

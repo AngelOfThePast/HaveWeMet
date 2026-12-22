@@ -31,7 +31,14 @@ public class ClickableRows
                                            is_selected);
         if (amount > 0f)
         {
-            DrawHighlight(row_min, rowMax, amount);
+            var grow = GrowPixels * ImGuiHelpers.GlobalScale * amount;
+            var min = row_min - new Vector2(grow, grow);
+            var max = rowMax + new Vector2(grow, grow);
+            var accent = Plugin.Glass.Look.Accent;
+            var rounding = Rounding * ImGuiHelpers.GlobalScale;
+            var drawList = ImGui.GetWindowDrawList();
+            drawList.AddRectFilled(min, max, accent.WithAlpha(FillAlpha * amount).ToAbgr(), rounding);
+            drawList.AddRect(min, max, accent.WithAlpha(BorderAlpha * amount).ToAbgr(), rounding);
         }
 
         if (!isHovered)
@@ -52,18 +59,6 @@ public class ClickableRows
         current = current < target ? Math.Min(target, current + step) : Math.Max(target, current - step);
         this.HoverAmounts[row_key] = current;
         return current;
-    }
-
-    private static void DrawHighlight(Vector2 row_min, Vector2 row_max, float amount)
-    {
-        var grow = GrowPixels * ImGuiHelpers.GlobalScale * amount;
-        var min = row_min - new Vector2(grow, grow);
-        var max = row_max + new Vector2(grow, grow);
-        var accent = Plugin.Glass.Look.Accent;
-        var rounding = Rounding * ImGuiHelpers.GlobalScale;
-        var drawList = ImGui.GetWindowDrawList();
-        drawList.AddRectFilled(min, max, accent.WithAlpha(FillAlpha * amount).ToAbgr(), rounding);
-        drawList.AddRect(min, max, accent.WithAlpha(BorderAlpha * amount).ToAbgr(), rounding);
     }
 
     #endregion

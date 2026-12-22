@@ -96,11 +96,7 @@ public class ConfirmPrompt
         }
 
         ImGui.Separator();
-        this.DrawChoices();
-    }
 
-    private void DrawChoices()
-    {
         for (var i = 0; i < this.Choices.Count; i++)
         {
             if (i > 0)
@@ -121,17 +117,12 @@ public class ConfirmPrompt
 
     private bool DrawChoice(int index, PromptChoice choice)
     {
-        var secondsLeft = this.SecondsLeft(choice);
+        var remaining = (choice.DelaySeconds * MillisecondsPerSecond) - (Environment.TickCount64 - this.OpenedAt);
+        var secondsLeft = remaining > 0 ? (int)Math.Ceiling(remaining / (double)MillisecondsPerSecond) : 0;
         var label = secondsLeft > 0 ? $"{choice.Label} ({secondsLeft})" : choice.Label;
         using var disabled = ImRaii.Disabled(secondsLeft > 0);
         return GlassControls.Button($"{label}###PromptChoice{index}") &&
                secondsLeft == 0;
-    }
-
-    private int SecondsLeft(PromptChoice choice)
-    {
-        var remaining = (choice.DelaySeconds * MillisecondsPerSecond) - (Environment.TickCount64 - this.OpenedAt);
-        return remaining > 0 ? (int)Math.Ceiling(remaining / (double)MillisecondsPerSecond) : 0;
     }
 
     #endregion

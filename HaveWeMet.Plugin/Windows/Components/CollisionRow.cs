@@ -41,17 +41,12 @@ public static class CollisionRow
         ImGui.SameLine();
         using (ImRaii.Group())
         {
-            DrawRight(right, minLeft);
+            ScrollCanvas.Require(minLeft + right.Width);
+            var naturalLeft = Math.Max(minLeft, AnchoredLeft(right, ScrollCanvas.VisibleWidth()));
+            right.DrawAt(ScrollCanvas.StickyLeft(naturalLeft, right.Width) + right.LeftReach);
         }
 
         ImGui.SetCursorPosY(right.PushesRowsBelow ? Math.Max(leftBottom, ImGui.GetCursorPosY()) : leftBottom);
-    }
-
-    private static void DrawRight(RightPiece right, float min_left)
-    {
-        ScrollCanvas.Require(min_left + right.Width);
-        var naturalLeft = Math.Max(min_left, AnchoredLeft(right, ScrollCanvas.VisibleWidth()));
-        right.DrawAt(ScrollCanvas.StickyLeft(naturalLeft, right.Width) + right.LeftReach);
     }
 
     private static float AnchoredLeft(RightPiece right, float visible_width)

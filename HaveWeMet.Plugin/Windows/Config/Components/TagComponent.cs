@@ -131,24 +131,18 @@ public class TagComponent : ConfigViewComponent
 
     public override void Draw()
     {
-        this.ClearSelectionOnTabChange();
+        if (this.Tabs.CurrentIndex != this.ShownTabIndex)
+        {
+            this.ShownTabIndex = this.Tabs.CurrentIndex;
+            this.EditPanel.Select(0);
+        }
+
         this.Tabs.Draw(
         [
             new PillTab(DefaultTabLabel, this.DrawDefaultTab),
             new PillTab(CustomTabLabel, this.DrawCustomTab),
             new PillTab(HiddenTabLabel, () => this.DrawSearchAndColumns(this.DrawHiddenList)),
         ]);
-    }
-
-    private void ClearSelectionOnTabChange()
-    {
-        if (this.Tabs.CurrentIndex == this.ShownTabIndex)
-        {
-            return;
-        }
-
-        this.ShownTabIndex = this.Tabs.CurrentIndex;
-        this.EditPanel.Select(0);
     }
 
     private void DrawDefaultTab()
@@ -208,7 +202,20 @@ public class TagComponent : ConfigViewComponent
 
     private void DrawCustomTab()
     {
-        this.DrawNewTagInput();
+        var rightColumnX = ImGui.GetCursorScreenPos().X + ColumnWidth() + ImGui.GetStyle().ItemSpacing.X;
+        var name = this.NewTagInput.Draw(rightColumnX);
+        if (name != null)
+        {
+            ServiceContext.TagService.CreateTag(name);
+            var created = ServiceContext.TagService.GetTagByName(name);
+            if (created != null)
+            {
+                this.EditPanel.Select(created.Id);
+            }
+
+            this.NotifyConfigChanged();
+        }
+
         ImGuiHelpers.ScaledDummy(SectionSpacing);
         this.DrawSearchAndColumns(() => this.DrawTagList([CustomSection], false));
     }
@@ -235,11 +242,7 @@ public class TagComponent : ConfigViewComponent
         Helper.GlassSearch("TagSearch", SearchHint, ref this.SearchText, MaxSearchLength);
         draw_beside_search?.Invoke();
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        this.DrawColumns(draw_tag_list);
-    }
 
-    private void DrawColumns(Action draw_tag_list)
-    {
         using (var column = ImRaii.Child("TagsColumn", new Vector2(ColumnWidth(), 0f), false, ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoBackground))
         {
             if (column.Success)
@@ -256,25 +259,6 @@ public class TagComponent : ConfigViewComponent
                 this.EditPanel.Draw();
             }
         }
-    }
-
-    private void DrawNewTagInput()
-    {
-        var rightColumnX = ImGui.GetCursorScreenPos().X + ColumnWidth() + ImGui.GetStyle().ItemSpacing.X;
-        var name = this.NewTagInput.Draw(rightColumnX);
-        if (name == null)
-        {
-            return;
-        }
-
-        ServiceContext.TagService.CreateTag(name);
-        var created = ServiceContext.TagService.GetTagByName(name);
-        if (created != null)
-        {
-            this.EditPanel.Select(created.Id);
-        }
-
-        this.NotifyConfigChanged();
     }
 
     private bool MatchesSearch(Tag tag)
@@ -315,34 +299,30 @@ public class TagComponent : ConfigViewComponent
                 continue;
             }
 
-            this.DrawTagSection(section.Heading, section.Caption, tags);
+            ImGui.TextUnformatted(section.Heading);
+            using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            {
+                Helper.TextWrapped(section.Caption);
+            }
+
+            Gw.BeginCard(0f, null);
+            if (tags.Count == 0)
+            {
+                ImGui.TextDisabled(EmptyListText);
+            }
+
+            for (var i = 0; i < tags.Count; i++)
+            {
+                this.DrawTagRow(tags[i], i == 0);
+            }
+
+            Gw.EndCard();
+            ImGuiHelpers.ScaledDummy(SectionSpacing);
+
             anyDrawn = true;
         }
 
         return anyDrawn;
-    }
-
-    private void DrawTagSection(string heading, string caption, IReadOnlyList<Tag> tags)
-    {
-        ImGui.TextUnformatted(heading);
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
-        {
-            Helper.TextWrapped(caption);
-        }
-
-        Gw.BeginCard(0f, null);
-        if (tags.Count == 0)
-        {
-            ImGui.TextDisabled(EmptyListText);
-        }
-
-        for (var i = 0; i < tags.Count; i++)
-        {
-            this.DrawTagRow(tags[i], i == 0);
-        }
-
-        Gw.EndCard();
-        ImGuiHelpers.ScaledDummy(SectionSpacing);
     }
 
     private void DrawTagRow(Tag tag, bool is_first)
@@ -355,7 +335,8 @@ public class TagComponent : ConfigViewComponent
 
         if (!is_first)
         {
-            DrawRowDivider(rowMin, rowWidth);
+            var y = rowMin.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
+            ImGui.GetWindowDrawList().AddLine(new Vector2(rowMin.X, y), new Vector2(rowMin.X + rowWidth, y), ImGui.GetColorU32(ImGuiCol.Separator));
         }
 
         ImGui.Dummy(new Vector2(rowWidth, rowHeight));
@@ -364,22 +345,13 @@ public class TagComponent : ConfigViewComponent
             this.EditPanel.Select(tag.Id);
         }
 
-        DrawTagPill(tag, rowMin + new Vector2(padding, padding));
-        DrawPlayerCount(tag.Id, rowMin, rowWidth, rowHeight, padding);
-    }
-
-    private static void DrawRowDivider(Vector2 row_min, float row_width)
-    {
-        var y = row_min.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
-        ImGui.GetWindowDrawList().AddLine(new Vector2(row_min.X, y), new Vector2(row_min.X + row_width, y), ImGui.GetColorU32(ImGuiCol.Separator));
-    }
-
-    private static void DrawTagPill(Tag tag, Vector2 position)
-    {
+        var position = rowMin + new Vector2(padding, padding);
         var resume = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(position);
         TagPill.Draw("##TagPill", tag);
         ImGui.SetCursorScreenPos(resume);
+
+        DrawPlayerCount(tag.Id, rowMin, rowWidth, rowHeight, padding);
     }
 
     private static void DrawPlayerCount(int tag_id, Vector2 row_min, float row_width, float row_height, float padding)

@@ -43,24 +43,26 @@ public class Linter : IDisposable
         var command = args.FirstOrDefault() ?? "";
         if (command != "check" &&
             command != "list" &&
-            command != "fix")
+            command != "fix" &&
+            command != "inline")
         {
-            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path]");
+            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep]");
             Console.WriteLine("rules (* can fix): " + string.Join(", ", AllRules.Select(r => r.Name + (r.CanFix ? "*" : ""))));
             return 1;
         }
 
         var ruleName = "";
         var pathPrefix = args.ElementAtOrDefault(1) ?? "";
-        if (command != "check")
+        if (command == "list" ||
+            command == "fix")
         {
             ruleName = args.ElementAtOrDefault(1) ?? "";
             pathPrefix = args.ElementAtOrDefault(2) ?? "";
         }
 
         var rule = AllRules.FirstOrDefault(r => r.Name == ruleName);
-        if (command != "check" &&
-            rule == null)
+        if (rule == null &&
+            (command == "list" || command == "fix"))
         {
             Console.WriteLine($"No rule named '{ruleName}'.");
             return 1;
@@ -71,6 +73,10 @@ public class Linter : IDisposable
         if (command == "check")
         {
             linter.Check(pathPrefix != "");
+        }
+        else if (command == "inline")
+        {
+            await new MethodInliner(linter, int.Parse(args[2]), args.Skip(3)).InlineAll();
         }
         else if (command == "list")
         {
@@ -106,7 +112,7 @@ public class Linter : IDisposable
                                                              !d.FilePath.Contains("\\bin\\")))
         {
             var relativePath = Path.GetRelativePath(this.ProjectFolder, document.FilePath!).Replace('\\', '/');
-            if (relativePath.StartsWith(path_prefix, StringComparison.OrdinalIgnoreCase))
+            if (path_prefix.Split(',').Any(p => relativePath.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
             {
                 var root = (CompilationUnitSyntax)(await document.GetSyntaxRootAsync())!;
                 var model = (await document.GetSemanticModelAsync())!;

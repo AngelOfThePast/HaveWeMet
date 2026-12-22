@@ -49,16 +49,64 @@ public class PlayerSummaryComponent : ViewComponent
 
         if (player.IsYourCharacter)
         {
-            DrawCharacterSummary(player);
+            List<InfoRow> info =
+            [
+                new(Language.Name, player.Name),
+                new(Language.Homeworld, player.HomeWorld),
+                new(Language.FreeCompany, player.FreeCompany),
+            ];
+            var columns = LayOut(info, []);
+            PanelText.Heading(Language.PlayerInfo);
+            foreach (var row in info)
+            {
+                DrawLine(row, null, columns);
+            }
         }
         else
         {
             NotMetNotice.Draw(player.Id);
-            DrawPlayerSummary(player);
+
+            List<InfoRow> info =
+            [
+                new(Language.Name, player.Name, PreviousText(Language.PreviouslyKnownAs, player.PreviousNames), player.Marks),
+                new(Language.Homeworld, player.HomeWorld, PreviousText(Language.PreviouslyOn, player.PreviousWorlds)),
+                new(Language.FreeCompany, player.FreeCompany),
+                new(Language.Appearance, player.Appearance),
+            ];
+            List<InfoRow> stats =
+            [
+                new(Language.FirstSeen, player.FirstSeen),
+                new(Language.LastSeen, player.LastSeen),
+                new(Language.LastLocation, player.LastLocation, player.LastLocationNote),
+                new(Language.SeenCount, player.SeenCount),
+            ];
+            if (player.OverworldSeenCount.Length > 0)
+            {
+                stats.Add(new InfoRow(OverworldSeenLabel, player.OverworldSeenCount));
+            }
+
+            var columns = LayOut(info, stats);
+
+            var left = ImGui.GetCursorPosX();
+            PanelText.Heading(Language.PlayerInfo);
+            ImGui.SameLine();
+            ImGui.SetCursorPosX(left + columns.StatsLabelX);
+            PanelText.Heading(Language.PlayerStats);
+
+            for (var index = 0; index < Math.Max(info.Count, stats.Count); index++)
+            {
+                DrawLine(index < info.Count ? info[index] : EmptyRow, index < stats.Count ? stats[index] : null, columns);
+            }
+
             this.DrawPinnedRun(player);
         }
 
-        DrawClassBreakdown(player);
+        var counted = player.Encounters
+            .Where(e => e.LocationType != LocationType.Overworld &&
+                        !DutyCategories.IsFieldOpVisit(e.TerritoryTypeId))
+            .Concat(player.FieldOpRaids);
+        ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(counted).Concat(player.FieldOpVisitJobs.SelectMany(j => j)));
+
         if (!player.IsYourCharacter)
         {
             RecentHistory.Draw(player, this.OpenMeeting);
@@ -81,51 +129,6 @@ public class PlayerSummaryComponent : ViewComponent
         }
     }
 
-    private static void DrawCharacterSummary(PlayerView player)
-    {
-        List<InfoRow> info =
-        [
-            new(Language.Name, player.Name),
-            new(Language.Homeworld, player.HomeWorld),
-            new(Language.FreeCompany, player.FreeCompany),
-        ];
-        var columns = LayOut(info, []);
-        PanelText.Heading(Language.PlayerInfo);
-        foreach (var row in info)
-        {
-            DrawLine(row, null, columns);
-        }
-    }
-
-    private static void DrawPlayerSummary(PlayerView player)
-    {
-        List<InfoRow> info =
-        [
-            new(Language.Name, player.Name, PreviousText(Language.PreviouslyKnownAs, player.PreviousNames), player.Marks),
-            new(Language.Homeworld, player.HomeWorld, PreviousText(Language.PreviouslyOn, player.PreviousWorlds)),
-            new(Language.FreeCompany, player.FreeCompany),
-            new(Language.Appearance, player.Appearance),
-        ];
-        List<InfoRow> stats =
-        [
-            new(Language.FirstSeen, player.FirstSeen),
-            new(Language.LastSeen, player.LastSeen),
-            new(Language.LastLocation, player.LastLocation, player.LastLocationNote),
-            new(Language.SeenCount, player.SeenCount),
-        ];
-        if (player.OverworldSeenCount.Length > 0)
-        {
-            stats.Add(new InfoRow(OverworldSeenLabel, player.OverworldSeenCount));
-        }
-
-        var columns = LayOut(info, stats);
-        DrawHeadings(columns);
-        for (var index = 0; index < Math.Max(info.Count, stats.Count); index++)
-        {
-            DrawLine(index < info.Count ? info[index] : EmptyRow, index < stats.Count ? stats[index] : null, columns);
-        }
-    }
-
     private static string? PreviousText(string format, string? previous)
     {
         return string.IsNullOrEmpty(previous) ? null : string.Format(format, previous);
@@ -142,15 +145,6 @@ public class PlayerSummaryComponent : ViewComponent
     private static float MaxWidth(List<InfoRow> rows, Func<InfoRow, float> width)
     {
         return rows.Count == 0 ? 0f : rows.Max(width);
-    }
-
-    private static void DrawHeadings(Columns columns)
-    {
-        var left = ImGui.GetCursorPosX();
-        PanelText.Heading(Language.PlayerInfo);
-        ImGui.SameLine();
-        ImGui.SetCursorPosX(left + columns.StatsLabelX);
-        PanelText.Heading(Language.PlayerStats);
     }
 
     private static void DrawLine(InfoRow info, InfoRow? stats, Columns columns)
@@ -223,15 +217,6 @@ public class PlayerSummaryComponent : ViewComponent
         {
             this.Presenter.OpenEncounterFromPlayer(run.EncounterId);
         }
-    }
-
-    private static void DrawClassBreakdown(PlayerView player)
-    {
-        var counted = player.Encounters
-            .Where(e => e.LocationType != LocationType.Overworld &&
-                        !DutyCategories.IsFieldOpVisit(e.TerritoryTypeId))
-            .Concat(player.FieldOpRaids);
-        ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(counted).Concat(player.FieldOpVisitJobs.SelectMany(j => j)));
     }
 
     #endregion
