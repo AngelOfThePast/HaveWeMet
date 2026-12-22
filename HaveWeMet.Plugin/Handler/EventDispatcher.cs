@@ -78,11 +78,11 @@ public static class EventDispatcher
         });
     }
 
-    private static void OnEndLocation(Territory left_territory)
+    private static void OnEndLocation(Territory exited_territory)
     {
         EventChannel.Writer.TryWrite(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {left_territory.GetName()}");
+            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {exited_territory.GetName()}");
             ServiceContext.EncounterService.LeaveCurrentEncounter();
         });
     }

@@ -47,7 +47,7 @@ public static class NameplateHandler
         Plugin.NamePlateGuiHandler.RequestRedraw();
     }
 
-    private static void ForgetNames(Territory left_territory)
+    private static void ForgetNames(Territory exited_territory)
     {
         Names.Clear();
         QueueRedraw();
