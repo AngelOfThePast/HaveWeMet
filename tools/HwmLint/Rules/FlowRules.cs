@@ -442,7 +442,7 @@ public class SingleUseRule : Rule
     public const int LongestCaller = 150;
     public const int ShortBody = 8;
     public const int DeepestNesting = 5;
-    public const string MigrationsFolder = "Infrastructure/Migrations/";
+    public const string MigrationsFolder = "Database/Migrations/";
 
     public static readonly HashSet<SyntaxKind> OnlySometimesRun = [SyntaxKind.SwitchExpressionArm, SyntaxKind.ConditionalExpression, SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression, SyntaxKind.CoalesceExpression];
 
