@@ -111,7 +111,7 @@ public class SocialListComponent : ConfigComponentBase
     private void Initialize()
     {
         this.SocialLists = SocialListService.GetSocialLists(this.Player!.ContentId);
-        this.GroupOptions = ServiceContext.CategoryService.GetCategories()
+        this.GroupOptions = ServiceContext.GroupService.GetGroups()
             .Select(c => new Helper.CheckOption(c.Id, c.Name))
             .ToList();
         this.DataCenterNames = Sheets.PhysicalDataCenterLookup.Select(x => x.Value.Name)
@@ -297,12 +297,12 @@ public class SocialListComponent : ConfigComponentBase
             social_list.Id = SocialListService.AddOrUpdateSocialList(social_list);
         }
 
-        var syncWithCategory = social_list.SyncWithCategory;
-        if (Helper.Checkbox(SyncGroupLabel, listName, ref syncWithCategory, help: SyncGroupHelp))
+        var syncWithGroup = social_list.SyncWithGroup;
+        if (Helper.Checkbox(SyncGroupLabel, listName, ref syncWithGroup, help: SyncGroupHelp))
         {
-            if (syncWithCategory)
+            if (syncWithGroup)
             {
-                social_list.SyncWithCategory = syncWithCategory;
+                social_list.SyncWithGroup = syncWithGroup;
                 social_list.Id = SocialListService.AddOrUpdateSocialList(social_list);
             }
             else
@@ -313,9 +313,9 @@ public class SocialListComponent : ConfigComponentBase
 
         this.DrawSyncConfirmation(social_list);
 
-        if (social_list.SyncWithCategory && this.SocialListToUnsync == null)
+        if (social_list.SyncWithGroup && this.SocialListToUnsync == null)
         {
-            var groupName = ServiceContext.CategoryService.GetSyncedCategory(social_list.Id)?.Name;
+            var groupName = ServiceContext.GroupService.GetSyncedGroup(social_list.Id)?.Name;
             if (!string.IsNullOrEmpty(groupName))
             {
                 ImGui.TextDisabled(string.Format(SyncedGroupFormat, groupName));
@@ -324,7 +324,7 @@ public class SocialListComponent : ConfigComponentBase
 
         using var listScope = ImRaii.PushId(listName);
         var source = GroupSource.SocialListDefault(social_list.Id);
-        this.DefaultGroups.Draw(this.GroupOptions, social_list.DefaultCategoryIds, source, Language.SocialListDefaultCategoryHelpText, () => social_list.Id = SocialListService.AddOrUpdateSocialList(social_list));
+        this.DefaultGroups.Draw(this.GroupOptions, social_list.DefaultGroupIds, source, Language.SocialListDefaultGroupHelpText, () => social_list.Id = SocialListService.AddOrUpdateSocialList(social_list));
     }
 
     private void DrawSyncConfirmation(SocialList social_list)
@@ -353,9 +353,9 @@ public class SocialListComponent : ConfigComponentBase
             return;
         }
 
-        social_list.SyncWithCategory = false;
+        social_list.SyncWithGroup = false;
         social_list.Id = SocialListService.AddOrUpdateSocialList(social_list);
-        SocialListService.DeleteSyncedCategory(social_list.Id);
+        SocialListService.DeleteSyncedGroup(social_list.Id);
         this.SocialListToUnsync = null;
     }
 

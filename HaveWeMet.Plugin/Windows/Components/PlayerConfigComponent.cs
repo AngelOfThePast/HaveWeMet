@@ -44,17 +44,17 @@ public static class PlayerConfigComponent
         {
             PlayerConfigType = PlayerConfigType.Player,
             CurrentPlayerConfig = player.PlayerConfig,
-            CategoryPlayerConfigs = ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(c => c.Id)),
+            GroupPlayerConfigs = ServiceContext.GroupService.GetSettingsConfigs(player.AssignedGroups.Select(c => c.Id)),
         };
 
         return DrawConfigTabs(playerConfigSet, tabs, extra_tab, footer, display_only);
     }
 
-    public static PlayerConfig DrawCategoryConfigTabs(PillTabs tabs, PlayerConfig working_config, Action? footer = null)
+    public static PlayerConfig DrawGroupConfigTabs(PillTabs tabs, PlayerConfig working_config, Action? footer = null)
     {
         var playerConfigSet = new PlayerConfigSet
         {
-            PlayerConfigType = PlayerConfigType.Category,
+            PlayerConfigType = PlayerConfigType.Group,
             CurrentPlayerConfig = working_config,
         };
 
@@ -132,8 +132,8 @@ public static class PlayerConfigComponent
     private static string DefaultSourceLabel<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         var inherited = PlayerConfigService.GetInheritedProperty(player_config_set, property_selector);
-        var groupName = inherited.PlayerConfigType == PlayerConfigType.Category
-            ? ServiceContext.CategoryService.GetCategoryById(inherited.CategoryId)?.Name
+        var groupName = inherited.PlayerConfigType == PlayerConfigType.Group
+            ? ServiceContext.GroupService.GetGroupById(inherited.GroupId)?.Name
             : null;
         return InheritChoice.SourceLabel(groupName);
     }

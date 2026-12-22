@@ -3,6 +3,6 @@
 public enum PlayerConfigType
 {
     Default,
-    Category,
+    Group,
     Player,
 }

@@ -125,9 +125,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to Assign Category.
         /// </summary>
-        internal static string AssignPlayerCategory {
+        internal static string AssignPlayerGroup {
             get {
-                return ResourceManager.GetString("AssignPlayerCategory", ResourceCulture);
+                return ResourceManager.GetString("AssignPlayerGroup", ResourceCulture);
             }
         }
 
@@ -197,9 +197,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to Categories.
         /// </summary>
-        internal static string Categories {
+        internal static string Groups {
             get {
-                return ResourceManager.GetString("Categories", ResourceCulture);
+                return ResourceManager.GetString("Groups", ResourceCulture);
             }
         }
 
@@ -332,9 +332,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to Default Category.
         /// </summary>
-        internal static string DefaultCategory {
+        internal static string DefaultGroup {
             get {
-                return ResourceManager.GetString("DefaultCategory", ResourceCulture);
+                return ResourceManager.GetString("DefaultGroup", ResourceCulture);
             }
         }
 
@@ -1520,9 +1520,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to The group new players from this source are placed in..
         /// </summary>
-        internal static string DefaultCategoryHelp {
+        internal static string DefaultGroupHelp {
             get {
-                return ResourceManager.GetString("DefaultCategoryHelp", ResourceCulture);
+                return ResourceManager.GetString("DefaultGroupHelp", ResourceCulture);
             }
         }
 
@@ -1637,9 +1637,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to Keep the players in this list in sync with a dynamic group..
         /// </summary>
-        internal static string SyncWithCategoryHelp {
+        internal static string SyncWithGroupHelp {
             get {
-                return ResourceManager.GetString("SyncWithCategoryHelp", ResourceCulture);
+                return ResourceManager.GetString("SyncWithGroupHelp", ResourceCulture);
             }
         }
 
@@ -2375,9 +2375,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to enter a new category.
         /// </summary>
-        internal static string NewCategoryHint {
+        internal static string NewGroupHint {
             get {
-                return ResourceManager.GetString("NewCategoryHint", ResourceCulture);
+                return ResourceManager.GetString("NewGroupHint", ResourceCulture);
             }
         }
 
@@ -2726,9 +2726,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to Select Category.
         /// </summary>
-        internal static string SelectCategory {
+        internal static string SelectGroup {
             get {
-                return ResourceManager.GetString("SelectCategory", ResourceCulture);
+                return ResourceManager.GetString("SelectGroup", ResourceCulture);
             }
         }
 
@@ -2807,9 +2807,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to Assign a category of your choosing when a new player is added to a social list. The player won&apos;t be automatically removed if they leave the social list..
         /// </summary>
-        internal static string SocialListDefaultCategoryHelpText {
+        internal static string SocialListDefaultGroupHelpText {
             get {
-                return ResourceManager.GetString("SocialListDefaultCategoryHelpText", ResourceCulture);
+                return ResourceManager.GetString("SocialListDefaultGroupHelpText", ResourceCulture);
             }
         }
 
@@ -2852,9 +2852,9 @@ namespace HaveWeMet {
         /// <summary>
         ///   Looks up a localized string similar to Sync with Dynamic Category.
         /// </summary>
-        internal static string SyncWithCategory {
+        internal static string SyncWithGroup {
             get {
-                return ResourceManager.GetString("SyncWithCategory", ResourceCulture);
+                return ResourceManager.GetString("SyncWithGroup", ResourceCulture);
             }
         }
 

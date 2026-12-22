@@ -476,7 +476,7 @@ public class PlayerDutyComponent : ComponentBase
                 .GroupBy(e => (e.TerritoryTypeId, e.IsRanked))
                 .Select(g => new PvpMapSummary(g.Key.TerritoryTypeId, g.First()
                                                                        .LocationName, g.Max(e => e.CreatedAt), g.Count(), AverageText(g.Select(e => e.MatchOutcome)
-                                                                                                                                .OfType<PvpOutcome>()) ?? string.Empty, g.Key.IsRanked))
+                                                                                                                                       .OfType<PvpOutcome>()) ?? string.Empty, g.Key.IsRanked))
                 .OrderByDescending(m => m.LastPlayed)
                 .ToList();
             var layout = LayOut(this.MapColumns(), maps);

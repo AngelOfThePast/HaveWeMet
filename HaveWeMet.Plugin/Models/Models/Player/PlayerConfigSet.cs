@@ -10,7 +10,7 @@ public class PlayerConfigSet
 
     public PlayerConfig CurrentPlayerConfig { get; set; } = new();
 
-    public List<PlayerConfig> CategoryPlayerConfigs { get; set; } = [];
+    public List<PlayerConfig> GroupPlayerConfigs { get; set; } = [];
 
     #endregion
 }

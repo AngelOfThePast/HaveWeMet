@@ -326,7 +326,7 @@ public class DataComponent : ConfigComponentBase
 
     private void DrawGroupFilter(string help)
     {
-        var groupOptions = ServiceContext.CategoryService.GetCategories()
+        var groupOptions = ServiceContext.GroupService.GetGroups()
             .Select(g => new Helper.CheckOption(g.Id, g.Name))
             .ToList();
         if (this.SelectedGroupIds.RemoveAll(id => groupOptions.All(o => o.Id != id)) > 0)

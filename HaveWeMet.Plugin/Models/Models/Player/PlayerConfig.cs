@@ -8,7 +8,7 @@ public class PlayerConfig
 
     public bool IsChanged;
     public int? PlayerId;
-    public int? CategoryId;
+    public int? GroupId;
     public PlayerConfigType PlayerConfigType;
     public InheritableSetting<uint> PlayerListNameColor;
     public const int ListIconSlotCount = 5;

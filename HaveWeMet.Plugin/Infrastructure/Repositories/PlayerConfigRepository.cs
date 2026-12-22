@@ -99,34 +99,34 @@ public class PlayerConfigRepository : BaseRepository
         }
     }
 
-    public PlayerConfig? GetPlayerConfigByCategoryId(int category_id)
+    public PlayerConfig? GetPlayerConfigByGroupId(int group_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetPlayerConfigByCategoryId(): {category_id}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetPlayerConfigByGroupId(): {group_id}");
         try
         {
             const string sql = "SELECT * FROM player_config WHERE category_id = @category_id";
-            var configDTO = this.Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql, new { category_id = category_id });
+            var configDTO = this.Connection.QuerySingleOrDefault<PlayerConfigDTO>(sql, new { category_id = group_id });
 
             return this.Mapper.Map<PlayerConfig>(configDTO);
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to get player config by category id {category_id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to get player config by group id {group_id}.");
             return null;
         }
     }
 
-    public void DeletePlayerConfigByCategoryId(int category_id)
+    public void DeletePlayerConfigByGroupId(int group_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByCategoryId(): {category_id}");
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByGroupId(): {group_id}");
         try
         {
             const string sql = "DELETE FROM player_config WHERE category_id = @category_id";
-            this.Connection.Execute(sql, new { category_id = category_id });
+            this.Connection.Execute(sql, new { category_id = group_id });
         }
         catch (Exception ex)
         {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player config by category id {category_id}.");
+            Plugin.PluginLog.Error(ex, $"Failed to delete player config by group id {group_id}.");
         }
     }
 
@@ -178,12 +178,12 @@ public class PlayerConfigRepository : BaseRepository
     public bool CreatePlayerConfigs(List<PlayerConfig> player_configs)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.CreatePlayerConfigs(): {player_configs.Count}");
-        var uniqueCategoryIds = new HashSet<int?>();
+        var uniqueGroupIds = new HashSet<int?>();
         foreach (var config in player_configs)
         {
-            if (config.CategoryId.HasValue && !uniqueCategoryIds.Add(config.CategoryId.Value))
+            if (config.GroupId.HasValue && !uniqueGroupIds.Add(config.GroupId.Value))
             {
-                Plugin.PluginLog.Error($"Duplicate CategoryId: {config.CategoryId.Value}");
+                Plugin.PluginLog.Error($"Duplicate GroupId: {config.GroupId.Value}");
                 return false;
             }
         }

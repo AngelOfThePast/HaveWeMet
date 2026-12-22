@@ -6,7 +6,7 @@ public struct ResolvedSetting<T>
 
     public PlayerConfigType PlayerConfigType;
     public T PropertyValue;
-    public int CategoryId;
+    public int GroupId;
 
     #endregion
 }

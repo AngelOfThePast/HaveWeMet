@@ -9,7 +9,7 @@ public class PlayerConfigService
     #region Fields
 
     private const int DeleteBatchSize = 500;
-    public static Action<int>? CategoryUpdated;
+    public static Action<int>? GroupUpdated;
 
     #endregion
 
@@ -24,15 +24,15 @@ public class PlayerConfigService
                 PlayerConfigType = PlayerConfigType.Default,
                 PropertyValue = ExtractDefaultProperty(player_config_set.CurrentPlayerConfig, property_selector).PropertyValue,
             },
-            PlayerConfigType.Category => ExtractCategoryProperty(GetDefaultConfig(), player_config_set.CurrentPlayerConfig, property_selector),
-            PlayerConfigType.Player => ExtractPlayerProperty(GetDefaultConfig(), player_config_set.CurrentPlayerConfig, player_config_set.CategoryPlayerConfigs, property_selector),
+            PlayerConfigType.Group => ExtractGroupProperty(GetDefaultConfig(), player_config_set.CurrentPlayerConfig, property_selector),
+            PlayerConfigType.Player => ExtractPlayerProperty(GetDefaultConfig(), player_config_set.CurrentPlayerConfig, player_config_set.GroupPlayerConfigs, property_selector),
             _ => throw new ArgumentOutOfRangeException(nameof(player_config_set.PlayerConfigType), "Invalid player configuration type.")
         };
     }
 
-    private static List<PlayerConfig> CategoryConfigs(Player player)
+    private static List<PlayerConfig> GroupConfigs(Player player)
     {
-        return ServiceContext.CategoryService.GetSettingsConfigs(player.AssignedCategories.Select(c => c.Id));
+        return ServiceContext.GroupService.GetSettingsConfigs(player.AssignedGroups.Select(c => c.Id));
     }
 
     public static uint GetNameColor(Player player)
@@ -41,51 +41,51 @@ public class PlayerConfigService
         return ExtractPlayerProperty(
             GetDefaultConfig(),
             player.PlayerConfig,
-            CategoryConfigs(player),
+            GroupConfigs(player),
             x => x.PlayerListNameColor).PropertyValue;
     }
 
     public static ListIconSlot[] GetListIcons(Player player)
     {
         var defaultConfig = GetDefaultConfig();
-        var categoryConfigs = CategoryConfigs(player);
+        var groupConfigs = GroupConfigs(player);
         return Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-                         .Select(i => ExtractPlayerProperty(defaultConfig, player.PlayerConfig, categoryConfigs, config => config.ListIcons[i]).PropertyValue)
+                         .Select(i => ExtractPlayerProperty(defaultConfig, player.PlayerConfig, groupConfigs, config => config.ListIcons[i]).PropertyValue)
                          .ToArray();
     }
 
-    public static uint GetCategoryColor(Category category)
+    public static uint GetGroupColor(Group colored_group)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetCategoryColor(): {category.Name}");
-        return ExtractCategoryProperty(
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.GetGroupColor(): {colored_group.Name}");
+        return ExtractGroupProperty(
             GetDefaultConfig(),
-            category.PlayerConfig,
+            colored_group.PlayerConfig,
             x => x.PlayerListNameColor).PropertyValue;
     }
 
-    public static void UpdateCategoryConfig(int category_id, PlayerConfig config)
+    public static void UpdateGroupConfig(int group_id, PlayerConfig config)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {category_id}, {config.Id}");
-        var changedCategory = ServiceContext.CategoryService.GetCategory(category_id);
-        if (changedCategory == null)
+        Plugin.PluginLog.Verbose($"Entering PlayerConfigService.UpdateConfig(): {group_id}, {config.Id}");
+        var changedGroup = ServiceContext.GroupService.GetGroup(group_id);
+        if (changedGroup == null)
         {
             return;
         }
 
-        if (changedCategory.PlayerConfig.Id == 0)
+        if (changedGroup.PlayerConfig.Id == 0)
         {
-            changedCategory.PlayerConfig.CategoryId = changedCategory.Id;
+            changedGroup.PlayerConfig.GroupId = changedGroup.Id;
             config.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(config);
         }
         else
         {
-            config.Id = changedCategory.PlayerConfig.Id;
+            config.Id = changedGroup.PlayerConfig.Id;
             RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(config);
         }
 
-        changedCategory.PlayerConfig = config;
-        ServiceContext.CategoryService.UpdateCategory(changedCategory);
-        CategoryUpdated?.Invoke(changedCategory.Id);
+        changedGroup.PlayerConfig = config;
+        ServiceContext.GroupService.UpdateGroup(changedGroup);
+        GroupUpdated?.Invoke(changedGroup.Id);
 
     }
 
@@ -125,9 +125,9 @@ public class PlayerConfigService
         ServiceContext.PlayerDataService.UpdatePlayer(changedPlayer);
     }
 
-    public static void DeletePlayerConfigByCategoryId(int category_id)
+    public static void DeletePlayerConfigByGroupId(int group_id)
     {
-        RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByCategoryId(category_id);
+        RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByGroupId(group_id);
     }
 
     public static void ResetPlayerConfig(int player_id)
@@ -166,26 +166,26 @@ public class PlayerConfigService
 
     public static ResolvedSetting<T> GetInheritedProperty<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
-        if (player_config_set.PlayerConfigType == PlayerConfigType.Category)
+        if (player_config_set.PlayerConfigType == PlayerConfigType.Group)
         {
             return ExtractDefaultProperty(GetDefaultConfig(), property_selector);
         }
 
         var blankPlayerConfig = new PlayerConfig(PlayerConfigType.Player);
-        return ExtractPlayerProperty(GetDefaultConfig(), blankPlayerConfig, player_config_set.CategoryPlayerConfigs, property_selector);
+        return ExtractPlayerProperty(GetDefaultConfig(), blankPlayerConfig, player_config_set.GroupPlayerConfigs, property_selector);
     }
 
-    public static void PruneRedundantCategoryOverrides()
+    public static void PruneRedundantGroupOverrides()
     {
-        Plugin.PluginLog.Verbose("Entering PlayerConfigService.PruneRedundantCategoryOverrides()");
-        foreach (var category in ServiceContext.CategoryService.GetCategories().ToList())
+        Plugin.PluginLog.Verbose("Entering PlayerConfigService.PruneRedundantGroupOverrides()");
+        foreach (var prunedGroup in ServiceContext.GroupService.GetGroups().ToList())
         {
-            var config = category.PlayerConfig;
+            var config = prunedGroup.PlayerConfig;
             var set = new PlayerConfigSet
             {
-                PlayerConfigType = PlayerConfigType.Category,
+                PlayerConfigType = PlayerConfigType.Group,
                 CurrentPlayerConfig = config,
-                CategoryPlayerConfigs = [],
+                GroupPlayerConfigs = [],
             };
 
             var changed = false;
@@ -194,7 +194,7 @@ public class PlayerConfigService
 
             if (changed)
             {
-                UpdateCategoryConfig(category.Id, config);
+                UpdateGroupConfig(prunedGroup.Id, config);
             }
         }
     }
@@ -216,7 +216,7 @@ public class PlayerConfigService
             {
                 PlayerConfigType = PlayerConfigType.Player,
                 CurrentPlayerConfig = config,
-                CategoryPlayerConfigs = CategoryConfigs(player),
+                GroupPlayerConfigs = GroupConfigs(player),
             };
 
             var changed = false;
@@ -288,7 +288,7 @@ public class PlayerConfigService
         return true;
     }
 
-    private static ResolvedSetting<T> ExtractPlayerProperty<T>(PlayerConfig default_player_config, PlayerConfig player_player_config, List<PlayerConfig> category_player_configs, Func<PlayerConfig, InheritableSetting<T>> property_selector)
+    private static ResolvedSetting<T> ExtractPlayerProperty<T>(PlayerConfig default_player_config, PlayerConfig player_player_config, List<PlayerConfig> group_player_configs, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         var playerSetting = property_selector(player_player_config);
         if (playerSetting.InheritOverride == InheritOverride.Override)
@@ -296,22 +296,22 @@ public class PlayerConfigService
             return new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Player, PropertyValue = playerSetting.Value };
         }
 
-        foreach (var categoryPlayerConfig in category_player_configs)
+        foreach (var groupPlayerConfig in group_player_configs)
         {
-            var categorySetting = property_selector(categoryPlayerConfig);
-            if (categorySetting.InheritOverride == InheritOverride.Override)
+            var groupSetting = property_selector(groupPlayerConfig);
+            if (groupSetting.InheritOverride == InheritOverride.Override)
             {
-                return new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categorySetting.Value, CategoryId = categoryPlayerConfig.CategoryId ?? 0 };
+                return new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Group, PropertyValue = groupSetting.Value, GroupId = groupPlayerConfig.GroupId ?? 0 };
             }
         }
 
         return ExtractDefaultProperty(default_player_config, property_selector);
     }
 
-    private static ResolvedSetting<T> ExtractCategoryProperty<T>(PlayerConfig default_player_config, PlayerConfig category_player_config, Func<PlayerConfig, InheritableSetting<T>> property_selector)
+    private static ResolvedSetting<T> ExtractGroupProperty<T>(PlayerConfig default_player_config, PlayerConfig group_player_config, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
-        var categorySetting = property_selector(category_player_config);
-        return categorySetting.InheritOverride == InheritOverride.Override ? new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categorySetting.Value, CategoryId = category_player_config.CategoryId ?? 0 } : ExtractDefaultProperty(default_player_config, property_selector);
+        var groupSetting = property_selector(group_player_config);
+        return groupSetting.InheritOverride == InheritOverride.Override ? new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Group, PropertyValue = groupSetting.Value, GroupId = group_player_config.GroupId ?? 0 } : ExtractDefaultProperty(default_player_config, property_selector);
     }
 
     private static ResolvedSetting<T> ExtractDefaultProperty<T>(PlayerConfig default_player_config, Func<PlayerConfig, InheritableSetting<T>> property_selector)

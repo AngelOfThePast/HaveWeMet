@@ -115,8 +115,8 @@ public class SocialListService
             RepositoryContext.SocialListRepository.UpdateSocialList(socialList);
         }
 
-        // get synced category
-        var syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(socialList.Id);
+        // get synced group
+        var syncedGroup = ServiceContext.GroupService.GetSyncedGroup(socialList.Id);
 
         // retrieve existing members
         Plugin.PluginLog.Verbose($"HandleMembersList: Retrieving existing members for {socialList.Id}");
@@ -239,45 +239,45 @@ public class SocialListService
 
         var assignments = new List<GroupAssignment>();
 
-        // sync with dynamic category
-        Plugin.PluginLog.Verbose($"HandleMembersList: Syncing with dynamic category");
-        if (socialList.SyncWithCategory)
+        // sync with dynamic group
+        Plugin.PluginLog.Verbose($"HandleMembersList: Syncing with dynamic group");
+        if (socialList.SyncWithGroup)
         {
-            if (syncedCategory == null)
+            if (syncedGroup == null)
             {
-                ServiceContext.CategoryService.CreateCategory(GetCategoryName(local_player_content_id, list_type, list_number), socialList.Id);
-                syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(socialList.Id);
+                ServiceContext.GroupService.CreateGroup(GetGroupName(local_player_content_id, list_type, list_number), socialList.Id);
+                syncedGroup = ServiceContext.GroupService.GetSyncedGroup(socialList.Id);
 
-                if (syncedCategory == null)
+                if (syncedGroup == null)
                 {
-                    Plugin.PluginLog.Warning("HandleMembersList: Failed to create synced category");
+                    Plugin.PluginLog.Warning("HandleMembersList: Failed to create synced group");
                     return;
                 }
             }
 
             // Remove stale players
-            foreach (var player in ServiceContext.PlayerCacheService.GetCategoryPlayers(syncedCategory.Id))
+            foreach (var player in ServiceContext.PlayerCacheService.GetGroupPlayers(syncedGroup.Id))
             {
                 if (!players.Contains(player))
                 {
-                    Plugin.PluginLog.Verbose($"HandleMembersList: Removing player {player.Name} from dynamic category {syncedCategory.Id}");
-                    PlayerCategoryService.RemoveSourceFromPlayer(player.Id, syncedCategory.Id, GroupSource.SocialListSync(socialList.Id));
+                    Plugin.PluginLog.Verbose($"HandleMembersList: Removing player {player.Name} from dynamic group {syncedGroup.Id}");
+                    PlayerGroupService.RemoveSourceFromPlayer(player.Id, syncedGroup.Id, GroupSource.SocialListSync(socialList.Id));
                 }
             }
 
-            assignments.Add(new GroupAssignment(syncedCategory.Id, GroupSource.SocialListSync(socialList.Id)));
+            assignments.Add(new GroupAssignment(syncedGroup.Id, GroupSource.SocialListSync(socialList.Id)));
         }
-        else if (syncedCategory != null)
+        else if (syncedGroup != null)
         {
-            ServiceContext.CategoryService.DeleteCategory(syncedCategory);
+            ServiceContext.GroupService.DeleteGroup(syncedGroup);
         }
 
-        Plugin.PluginLog.Verbose($"HandleMembersList: Adding to default categories");
-        assignments.AddRange(socialList.DefaultCategoryIds.Select(c => new GroupAssignment(c, GroupSource.SocialListDefault(socialList.Id))));
+        Plugin.PluginLog.Verbose($"HandleMembersList: Adding to default groups");
+        assignments.AddRange(socialList.DefaultGroupIds.Select(c => new GroupAssignment(c, GroupSource.SocialListDefault(socialList.Id))));
 
         if (assignments.Count > 0)
         {
-            PlayerCategoryService.AssignCategoriesToPlayers(players, assignments);
+            PlayerGroupService.AssignGroupsToPlayers(players, assignments);
         }
     }
 
@@ -323,20 +323,20 @@ public class SocialListService
         return list_number == 0 ? socialListName : $"{socialListName} [{list_number}]";
     }
 
-    public static Category ResetCategoryName(Category synced_category)
+    public static Group ResetGroupName(Group synced_group)
     {
-        synced_category.Name = GetCategoryName(synced_category);
-        ServiceContext.CategoryService.UpdateCategory(synced_category);
-        return synced_category;
+        synced_group.Name = GetGroupName(synced_group);
+        ServiceContext.GroupService.UpdateGroup(synced_group);
+        return synced_group;
     }
 
-    public static string GetCategoryName(Category synced_category)
+    public static string GetGroupName(Group synced_group)
     {
-        var syncedList = RepositoryContext.SocialListRepository.GetSocialList(synced_category.SocialListId);
-        return syncedList == null ? synced_category.Name : GetCategoryName(syncedList.ContentId, syncedList.ListType, syncedList.ListNumber);
+        var syncedList = RepositoryContext.SocialListRepository.GetSocialList(synced_group.SocialListId);
+        return syncedList == null ? synced_group.Name : GetGroupName(syncedList.ContentId, syncedList.ListType, syncedList.ListNumber);
     }
 
-    public static string GetCategoryName(ulong content_id, SocialListType social_list_type, int list_number)
+    public static string GetGroupName(ulong content_id, SocialListType social_list_type, int list_number)
     {
         if (LocalPlayerService.GetLocalPlayer(content_id) == null)
         {
@@ -365,15 +365,15 @@ public class SocialListService
     {
         foreach (var listToDelete in RepositoryContext.SocialListRepository.GetSocialLists(local_player_content_id))
         {
-            var syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(listToDelete.Id);
-            if (syncedCategory != null)
+            var syncedGroup = ServiceContext.GroupService.GetSyncedGroup(listToDelete.Id);
+            if (syncedGroup != null)
             {
-                ServiceContext.CategoryService.DeleteCategory(syncedCategory);
+                ServiceContext.GroupService.DeleteGroup(syncedGroup);
             }
 
-            foreach (var defaultCategoryId in listToDelete.DefaultCategoryIds)
+            foreach (var defaultGroupId in listToDelete.DefaultGroupIds)
             {
-                PlayerCategoryService.ConvertSourceToManual(defaultCategoryId, GroupSource.SocialListDefault(listToDelete.Id));
+                PlayerGroupService.ConvertSourceToManual(defaultGroupId, GroupSource.SocialListDefault(listToDelete.Id));
             }
 
             RepositoryContext.SocialListMemberRepository.DeleteSocialListMembers(listToDelete.Id);
@@ -381,12 +381,12 @@ public class SocialListService
         }
     }
 
-    public static void DeleteSyncedCategory(int social_list_id)
+    public static void DeleteSyncedGroup(int social_list_id)
     {
-        var syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(social_list_id);
-        if (syncedCategory != null)
+        var syncedGroup = ServiceContext.GroupService.GetSyncedGroup(social_list_id);
+        if (syncedGroup != null)
         {
-            ServiceContext.CategoryService.DeleteCategory(syncedCategory);
+            ServiceContext.GroupService.DeleteGroup(syncedGroup);
         }
     }
 

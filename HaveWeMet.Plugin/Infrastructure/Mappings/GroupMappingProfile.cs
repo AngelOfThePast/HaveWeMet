@@ -2,13 +2,13 @@
 
 namespace HaveWeMet;
 
-public class CategoryMappingProfile : Profile
+public class GroupMappingProfile : Profile
 {
     #region Constructors
 
-    public CategoryMappingProfile()
+    public GroupMappingProfile()
     {
-        this.CreateMap<Category, CategoryDTO>()
+        this.CreateMap<Group, GroupDTO>()
             .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
@@ -17,7 +17,7 @@ public class CategoryMappingProfile : Profile
             .ForMember(dest => dest.social_list_id, opt => opt.MapFrom(src => src.SocialListId))
             .ForMember(dest => dest.has_settings, opt => opt.MapFrom(src => src.HasSettings));
 
-        this.CreateMap<CategoryDTO, Category>()
+        this.CreateMap<GroupDTO, Group>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
             .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))

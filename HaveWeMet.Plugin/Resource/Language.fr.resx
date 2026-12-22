@@ -38,7 +38,7 @@
   <data name="Appearance" xml:space="preserve">
         <value>Apparence</value>
     </data>
-  <data name="AssignPlayerCategory" xml:space="preserve">
+  <data name="AssignPlayerGroup" xml:space="preserve">
         <value>Attribuer une catégorie</value>
     </data>
   <data name="Automatic" xml:space="preserve">
@@ -65,7 +65,7 @@
   <data name="Cancel" xml:space="preserve">
         <value>Annuler</value>
     </data>
-  <data name="Categories" xml:space="preserve">
+  <data name="Groups" xml:space="preserve">
         <value>Catégories</value>
     </data>
   <data name="ClosePlayer" xml:space="preserve">
@@ -107,7 +107,7 @@
   <data name="Day" xml:space="preserve">
         <value>j</value>
     </data>
-  <data name="DefaultCategory" xml:space="preserve">
+  <data name="DefaultGroup" xml:space="preserve">
         <value>Catégorie par défaut</value>
     </data>
   <data name="Delete" xml:space="preserve">
@@ -284,7 +284,7 @@
   <data name="NameWorld" xml:space="preserve">
         <value>Name@World</value>
     </data>
-  <data name="NewCategoryHint" xml:space="preserve">
+  <data name="NewGroupHint" xml:space="preserve">
         <value>créer une nouvelle catégorie</value>
     </data>
   <data name="NewTagHint" xml:space="preserve">
@@ -404,7 +404,7 @@
   <data name="SeenCount" xml:space="preserve">
         <value>Nombre de rencontres</value>
     </data>
-  <data name="SelectCategory" xml:space="preserve">
+  <data name="SelectGroup" xml:space="preserve">
         <value>Sélectionner la Catégorie</value>
     </data>
   <data name="Settings" xml:space="preserve">
@@ -431,7 +431,7 @@
   <data name="SocialListAddPlayersHelpText" xml:space="preserve">
         <value>Ceci ajoutera des joueurs trouvés sur les listes de contacts à Have We Met. Si cette option n'est pas cochée, seuls les joueurs déjà dans votre liste seront mis à jour.</value>
     </data>
-  <data name="SocialListDefaultCategoryHelpText" xml:space="preserve">
+  <data name="SocialListDefaultGroupHelpText" xml:space="preserve">
         <value>Attribuer une catégorie de votre choix quand un nouveau joueur est ajouté à une liste de contacts. Le joueur ne sera pas automatiquement supprimé s'il quitte la liste.</value>
     </data>
   <data name="SocialLists" xml:space="preserve">
@@ -440,7 +440,7 @@
   <data name="StartsWith" xml:space="preserve">
         <value>Commence par</value>
     </data>
-  <data name="SyncWithCategory" xml:space="preserve">
+  <data name="SyncWithGroup" xml:space="preserve">
         <value>Synchroniser avec une catégorie dynamique</value>
     </data>
   <data name="Tags" xml:space="preserve">

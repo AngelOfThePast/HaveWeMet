@@ -34,7 +34,7 @@ public static class PlayerViewMapper
             Id = shown_player.Id,
             IsYourCharacter = shown_player.IsYourCharacter,
             Name = shown_player.Name,
-            PrimaryCategoryId = shown_player.PrimaryCategoryId,
+            PrimaryGroupId = shown_player.PrimaryGroupId,
             PlayerConfig = shown_player.PlayerConfig,
             HomeWorld = GetHomeWorld(shown_player.WorldId),
             FreeCompany = GetFreeCompany(shown_player.FreeCompany),
@@ -72,23 +72,23 @@ public static class PlayerViewMapper
 
         var playerAddedIds = shown_player.GroupLinks
             .Where(l => l.Source == GroupSource.Manual)
-            .Select(l => l.CategoryId)
+            .Select(l => l.GroupId)
             .ToHashSet();
 
-        foreach (var cat in ServiceContext.CategoryService.GetCategories())
+        foreach (var cat in ServiceContext.GroupService.GetGroups())
         {
-            if (!shown_player.AssignedCategories.Any(c => c.Id == cat.Id))
+            if (!shown_player.AssignedGroups.Any(c => c.Id == cat.Id))
             {
-                if (!cat.IsDynamicCategory())
+                if (!cat.IsDynamicGroup())
                 {
-                    playerView.UnassignedCategories.Add(cat);
+                    playerView.UnassignedGroups.Add(cat);
                 }
 
                 continue;
             }
 
-            playerView.AssignedCategories.Add(cat);
-            var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(shown_player, cat.Id), !cat.IsDynamicCategory());
+            playerView.AssignedGroups.Add(cat);
+            var pill = new GroupPillView(cat, playerAddedIds.Contains(cat.Id), DescribeInheritedSources(shown_player, cat.Id), !cat.IsDynamicGroup());
             playerView.GroupPills.Add(pill);
         }
 
@@ -213,10 +213,10 @@ public static class PlayerViewMapper
         return Na;
     }
 
-    private static string DescribeInheritedSources(Player shown_player, int category_id)
+    private static string DescribeInheritedSources(Player shown_player, int group_id)
     {
         var sourceNames = shown_player.GroupLinks
-            .Where(l => l.CategoryId == category_id &&
+            .Where(l => l.GroupId == group_id &&
                         l.Source != GroupSource.Manual)
             .Select(l => DescribeSource(l.Source))
             .ToList();

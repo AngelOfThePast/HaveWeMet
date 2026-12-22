@@ -47,7 +47,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public ulong ContentId { get; set; }
 
     [Write(false)]
-    public int PrimaryCategoryId { get; set; }
+    public int PrimaryGroupId { get; set; }
 
     [Write(false)]
     public bool IsCurrent { get; set; }
@@ -73,7 +73,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public Dictionary<int, TagVisibility> TagVisibilities { get; set; } = [];
 
     [Write(false)]
-    public List<Category> AssignedCategories { get; set; } = [];
+    public List<Group> AssignedGroups { get; set; } = [];
 
     [Write(false)]
     public List<GroupAssignment> GroupLinks { get; set; } = [];

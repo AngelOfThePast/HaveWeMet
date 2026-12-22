@@ -2,7 +2,7 @@
 
 namespace HaveWeMet;
 
-public class CategoryDTO : DTO
+public class GroupDTO : DTO
 {
     #region Properties
 

@@ -43,12 +43,12 @@ public class DefaultGroupsRow
             save();
             foreach (var uncheckedGroupId in previousGroupIds.Except(default_group_ids))
             {
-                if (PlayerCategoryService.CountPlayersAddedBy(uncheckedGroupId, source) != 0)
+                if (PlayerGroupService.CountPlayersAddedBy(uncheckedGroupId, source) != 0)
                 {
                     this.RemoveAddedPlayersPrompt.Ask(
                         RemoveAddedPlayersQuestion,
-                        new PromptChoice(RemoveAllLabel, () => PlayerCategoryService.RemoveSourceFromAllPlayers(uncheckedGroupId, source)),
-                        new PromptChoice(KeepGroupingLabel, () => PlayerCategoryService.ConvertSourceToManual(uncheckedGroupId, source)),
+                        new PromptChoice(RemoveAllLabel, () => PlayerGroupService.RemoveSourceFromAllPlayers(uncheckedGroupId, source)),
+                        new PromptChoice(KeepGroupingLabel, () => PlayerGroupService.ConvertSourceToManual(uncheckedGroupId, source)),
                         new PromptChoice(CancelLabel, () => RecheckGroup(uncheckedGroupId, default_group_ids, save)));
                 }
             }

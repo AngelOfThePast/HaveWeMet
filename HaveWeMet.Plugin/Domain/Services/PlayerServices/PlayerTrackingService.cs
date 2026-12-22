@@ -396,7 +396,7 @@ public class PlayerTrackingService
         {
             Plugin.PluginLog.Verbose("Player not found, creating new player.");
             var key = PlayerKeyBuilder.Build(toad_player.Name, toad_player.HomeWorld);
-            this.CreateNewPlayer(toad_player, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultCategoryIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, encounterTerritory);
+            this.CreateNewPlayer(toad_player, key, isSighting, raidSettings?.DefaultGroupIds ?? enc.DefaultGroupIds, raidSettings?.DefaultGroupSource ?? enc.DefaultGroupSource, encounterTerritory);
             knownPlayer = ServiceContext.PlayerDataService.GetPlayer(toad_player.ContentId, toad_player.Name, toad_player.HomeWorld);
             if (knownPlayer != null)
             {
@@ -471,7 +471,7 @@ public class PlayerTrackingService
         return ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
     }
 
-    private void CreateNewPlayer(PlayerData toad_player, string key, bool is_current, IReadOnlyCollection<int> default_category_ids, GroupSource default_group_source, Territory encounter_territory)
+    private void CreateNewPlayer(PlayerData toad_player, string key, bool is_current, IReadOnlyCollection<int> default_group_ids, GroupSource default_group_source, Territory encounter_territory)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var newPlayer = new Player
@@ -496,7 +496,7 @@ public class PlayerTrackingService
         };
 
         ServiceContext.PlayerDataService.AddPlayer(newPlayer);
-        PlayerCategoryService.AssignCategoriesToPlayer(newPlayer.Id, default_category_ids, default_group_source);
+        PlayerGroupService.AssignGroupsToPlayer(newPlayer.Id, default_group_ids, default_group_source);
         this.OnCurrentPlayerAdded?.Invoke(newPlayer);
     }
 

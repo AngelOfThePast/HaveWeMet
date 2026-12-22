@@ -71,7 +71,7 @@ public class PlayerDataService
         Plugin.PluginLog.Verbose($"PlayerDataService.DeletePlayer(): {player_id}");
         PlayerHistoryService.DeleteCustomizeHistory(player_id);
         PlayerHistoryService.DeleteNameWorldHistory(player_id);
-        PlayerCategoryService.DeletePlayerCategoryByPlayerId(player_id);
+        PlayerGroupService.DeletePlayerGroupsByPlayerId(player_id);
         PlayerConfigService.DeletePlayerConfig(player_id);
         PlayerTagService.DeletePlayerTagsByPlayerId(player_id);
         PlayerEncounterService.DeletePlayerEncountersByPlayer(player_id);
@@ -93,19 +93,19 @@ public class PlayerDataService
         new_player.Id = RepositoryContext.PlayerRepository.CreatePlayer(new_player, new_player.ContentId);
         new_player.PlayerConfig.PlayerId = new_player.Id;
         ServiceContext.PlayerCacheService.AddPlayer(new_player);
-        if (new_player.PrimaryCategoryId != 0)
+        if (new_player.PrimaryGroupId != 0)
         {
-            PlayerCategoryService.AssignCategoryToPlayer(new_player.Id, new_player.PrimaryCategoryId, GroupSource.Manual);
+            PlayerGroupService.AssignGroupToPlayer(new_player.Id, new_player.PrimaryGroupId, GroupSource.Manual);
         }
         else
         {
-            Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): No category assigned to player: {new_player.Id}");
+            Plugin.PluginLog.Verbose($"PlayerDataService.AddPlayer(): No group assigned to player: {new_player.Id}");
         }
     }
 
-    public void ClearCategoryFromPlayers(int category_id)
+    public void ClearGroupFromPlayers(int group_id)
     {
-        ServiceContext.PlayerCacheService.RemoveCategory(category_id);
+        ServiceContext.PlayerCacheService.RemoveGroup(group_id);
     }
 
     public void RefreshAllPlayers()

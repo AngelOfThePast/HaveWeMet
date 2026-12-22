@@ -230,14 +230,14 @@ public class PluginConfig : IPluginConfig
 
     #region Methods
 
-    public void ClearCategoryIds(int category_id)
+    public void ClearGroupIds(int group_id)
     {
-        this.Overworld.DefaultCategoryIds.Remove(category_id);
-        this.Content.DefaultCategoryIds.Remove(category_id);
+        this.Overworld.DefaultCategoryIds.Remove(group_id);
+        this.Content.DefaultCategoryIds.Remove(group_id);
         foreach (var layer in this.AllDutyLayers())
         {
-            layer.DefaultCategoryIds?.Remove(category_id);
-            layer.ClearedCategoryIds?.Remove(category_id);
+            layer.DefaultCategoryIds?.Remove(group_id);
+            layer.ClearedCategoryIds?.Remove(group_id);
         }
     }
 

@@ -40,7 +40,7 @@ public class WhatCountsAsMeetingComponent : ConfigComponentBase
 
     public override void Draw()
     {
-        var groupOptions = ServiceContext.CategoryService.GetCategories()
+        var groupOptions = ServiceContext.GroupService.GetGroups()
                         .Select(c => new Helper.CheckOption(c.Id, c.Name))
                         .ToList();
 

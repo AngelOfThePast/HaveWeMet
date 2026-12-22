@@ -25,7 +25,7 @@ public static class MarkedPlayerLists
     public static readonly PlayerListFilter[] Lists =
     [
         PlayerListFilter.MarkedPlayers,
-        PlayerListFilter.PlayersByCategory,
+        PlayerListFilter.PlayersByGroup,
         PlayerListFilter.PlayersByTag,
         PlayerListFilter.PlayersByMarker,
         PlayerListFilter.PinnedPlayers,
@@ -65,7 +65,7 @@ public static class MarkedPlayerLists
         {
             PlayerListFilter.MarkedPlayers => HasAnyMark(),
             PlayerListFilter.PlayersByTag => HasYourTag,
-            PlayerListFilter.PlayersByCategory => HasAnyGroup,
+            PlayerListFilter.PlayersByGroup => HasAnyGroup,
             PlayerListFilter.PlayersByMarker => HasMarker(marker_id),
             PlayerListFilter.PlayersWithNotes => HasNotes,
             PlayerListFilter.PinnedPlayers => HasPinnedRun,
@@ -77,7 +77,7 @@ public static class MarkedPlayerLists
 
     public static bool HasAnyGroup(Player player)
     {
-        return player.AssignedCategories.Count > 0;
+        return player.AssignedGroups.Count > 0;
     }
 
     public static bool HasYourTag(Player player)

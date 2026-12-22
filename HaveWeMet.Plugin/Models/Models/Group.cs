@@ -1,6 +1,6 @@
 ﻿namespace HaveWeMet;
 
-public class Category
+public class Group
 {
     #region Properties
 
@@ -14,7 +14,7 @@ public class Category
 
     public int Rank { get; set; }
 
-    public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Category);
+    public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Group);
 
     public int SocialListId { get; set; }
 
@@ -24,7 +24,7 @@ public class Category
 
     #region Methods
 
-    public bool IsDynamicCategory()
+    public bool IsDynamicGroup()
     {
         return this.SocialListId != 0;
     }

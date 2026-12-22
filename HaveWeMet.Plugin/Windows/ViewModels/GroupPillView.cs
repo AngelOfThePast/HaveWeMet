@@ -1,7 +1,7 @@
 
 namespace HaveWeMet;
 
-public record GroupPillView(Category Category, bool IsPlayerAdded, string InheritedSourceText, bool CanBecomePlayerAdded)
+public record GroupPillView(Group ShownGroup, bool IsPlayerAdded, string InheritedSourceText, bool CanBecomePlayerAdded)
 {
     #region Properties
 

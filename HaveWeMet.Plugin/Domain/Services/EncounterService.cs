@@ -234,7 +234,7 @@ public class EncounterService
 
         ApplyTracking(this.CurrentEncounter, visitTerritory);
         var saves = SavesVisit(place);
-        ApplyTracking(this.CurrentEncounter, saves, saves, this.CurrentEncounter.DefaultCategoryIds, this.CurrentEncounter.DefaultGroupSource);
+        ApplyTracking(this.CurrentEncounter, saves, saves, this.CurrentEncounter.DefaultGroupIds, this.CurrentEncounter.DefaultGroupSource);
 
         if (continued == null)
         {
@@ -333,7 +333,7 @@ public class EncounterService
     {
         started_encounter.SaveEncounter = save_encounter;
         started_encounter.SavePlayers = save_players;
-        started_encounter.DefaultCategoryIds = default_group_ids.ToList();
+        started_encounter.DefaultGroupIds = default_group_ids.ToList();
         started_encounter.DefaultGroupSource = default_group_source;
     }
 
@@ -392,7 +392,7 @@ public class EncounterService
         run.QueuedWithContentIds = current.QueuedWithContentIds;
         run.IsFieldOp = current.IsFieldOp;
         run.IsDeepDungeon = current.IsDeepDungeon;
-        run.DefaultCategoryIds = current.DefaultCategoryIds;
+        run.DefaultGroupIds = current.DefaultGroupIds;
         run.DefaultGroupSource = current.DefaultGroupSource;
 
         this.CurrentEncounter = run;

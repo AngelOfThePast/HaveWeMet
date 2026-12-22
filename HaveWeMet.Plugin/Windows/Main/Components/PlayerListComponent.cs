@@ -56,7 +56,7 @@ public class PlayerListComponent : ComponentBase
     {
         [PlayerListFilter.MarkedPlayers] = "All marks",
         [PlayerListFilter.PlayersByTag] = "Tags",
-        [PlayerListFilter.PlayersByCategory] = "Groups",
+        [PlayerListFilter.PlayersByGroup] = "Groups",
         [PlayerListFilter.PlayersByMarker] = "Markers",
         [PlayerListFilter.PlayersWithNotes] = "With notes",
         [PlayerListFilter.PinnedPlayers] = "Pinned runs",
@@ -80,7 +80,7 @@ public class PlayerListComponent : ComponentBase
     #region Properties
 
     private bool IsListingAllGroups =>
-        this.Config.PlayerListFilter == PlayerListFilter.PlayersByCategory &&
+        this.Config.PlayerListFilter == PlayerListFilter.PlayersByGroup &&
         this.Config.FilterCategoryId == PlayerCacheService.AllFilterId;
 
     private bool IsAlphabetical =>
@@ -241,7 +241,7 @@ public class PlayerListComponent : ComponentBase
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
                 if (listedPlayer != null)
                 {
-                    if (showsSeparator && i > 0 && listedPlayer.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
+                    if (showsSeparator && i > 0 && listedPlayer.PrimaryGroupId != players[i - 1].PrimaryGroupId)
                     {
                         var start = ImGui.GetCursorScreenPos();
                         var lineY = start.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
@@ -514,21 +514,21 @@ public class PlayerListComponent : ComponentBase
             }
 
             // Category Filter
-            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByCategory)
+            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByGroup)
             {
-                var categoryChoices = ServiceContext.CategoryService.GetCategoryFilters();
-                if (!categoryChoices.FilterIds.Contains(this.Config.FilterCategoryId))
+                var groupChoices = ServiceContext.GroupService.GetGroupFilters();
+                if (!groupChoices.FilterIds.Contains(this.Config.FilterCategoryId))
                 {
                     this.Config.FilterCategoryId = 0;
                 }
 
-                using var disabled = ImRaii.Disabled(categoryChoices.TotalFilters == 0);
+                using var disabled = ImRaii.Disabled(groupChoices.TotalFilters == 0);
 
-                var filterCategoryIndex = Math.Max(categoryChoices.FilterIds.IndexOf(this.Config.FilterCategoryId), 0);
-                if (Helper.PlainCombo("###PlayerList_CategoryFilter", ref filterCategoryIndex, categoryChoices.FilterNames))
+                var filterGroupIndex = Math.Max(groupChoices.FilterIds.IndexOf(this.Config.FilterCategoryId), 0);
+                if (Helper.PlainCombo("###PlayerList_CategoryFilter", ref filterGroupIndex, groupChoices.FilterNames))
                 {
-                    this.Config.FilterCategoryIndex = filterCategoryIndex;
-                    this.Config.FilterCategoryId = categoryChoices.FilterIds[this.Config.FilterCategoryIndex];
+                    this.Config.FilterCategoryIndex = filterGroupIndex;
+                    this.Config.FilterCategoryId = groupChoices.FilterIds[this.Config.FilterCategoryIndex];
                     ServiceContext.ConfigService.SaveConfig(this.Config);
                     this.Presenter.ClearCache();
                 }

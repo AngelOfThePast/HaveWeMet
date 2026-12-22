@@ -7,7 +7,7 @@ public enum ConfigMenuOption
     Icons,
     Tags,
     PlayerDefaults,
-    Categories,
+    Groups,
     WhatCountsAsMeeting,
     SocialLists,
     Backups,

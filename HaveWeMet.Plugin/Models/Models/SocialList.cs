@@ -32,9 +32,9 @@ public class SocialList
 
     public bool AddPlayers { get; set; }
 
-    public bool SyncWithCategory { get; set; }
+    public bool SyncWithGroup { get; set; }
 
-    public List<int> DefaultCategoryIds { get; set; } = [];
+    public List<int> DefaultGroupIds { get; set; } = [];
 
     #endregion
 

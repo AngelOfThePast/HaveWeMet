@@ -32,7 +32,7 @@ public class PlayerRepository : BaseRepository
             {
                 var player = this.Mapper.Map<Player>(dto);
                 player.AssignedTags = new List<Tag>();
-                player.AssignedCategories = new List<Category>();
+                player.AssignedGroups = new List<Group>();
                 player.PlayerConfig = new PlayerConfig(PlayerConfigType.Player)
                 {
                     PlayerId = player.Id,
@@ -43,8 +43,8 @@ public class PlayerRepository : BaseRepository
             var tagDict = this.Connection.Query<TagDTO>("SELECT * FROM tags")
                                          .ToDictionary<TagDTO, int, Tag>(t => t.id, t => this.Mapper.Map<Tag>(t));
 
-            var categoryDict = this.Connection.Query<CategoryDTO>("SELECT * FROM categories")
-                                              .ToDictionary<CategoryDTO, int, Category>(c => c.id, c => this.Mapper.Map<Category>(c));
+            var groupDict = this.Connection.Query<GroupDTO>("SELECT * FROM categories")
+                                              .ToDictionary<GroupDTO, int, Group>(c => c.id, c => this.Mapper.Map<Group>(c));
 
             const string tagSql = "SELECT * FROM player_tags";
             foreach (var dto in this.Connection.Query<PlayerTagDTO>(tagSql))
@@ -59,31 +59,31 @@ public class PlayerRepository : BaseRepository
                 }
             }
 
-            const string categoryConfigSql = "SELECT * FROM player_config WHERE category_id IS NOT NULL";
-            var categoryConfigDict = this.Connection.Query<PlayerConfigDTO>(categoryConfigSql)
+            const string groupConfigSql = "SELECT * FROM player_config WHERE category_id IS NOT NULL";
+            var groupConfigDict = this.Connection.Query<PlayerConfigDTO>(groupConfigSql)
                 .Where(d => d.category_id.HasValue)
                 .ToDictionary(
                     d => d.category_id!.Value,
                     d => this.Mapper.Map<PlayerConfig>(d));
 
-            const string categorySql = "SELECT player_id, category_id, source_type, source_id FROM player_group_sources";
-            foreach (var dto in this.Connection.Query<PlayerGroupSourceDTO>(categorySql))
+            const string groupSql = "SELECT player_id, category_id, source_type, source_id FROM player_group_sources";
+            foreach (var dto in this.Connection.Query<PlayerGroupSourceDTO>(groupSql))
             {
                 if (players.TryGetValue(dto.player_id, out var player))
                 {
                     player.GroupLinks.Add(new GroupAssignment(dto.category_id, new GroupSource((GroupSourceType)dto.source_type, dto.source_id)));
-                    if (player.AssignedCategories.Any(a => a.Id == dto.category_id))
+                    if (player.AssignedGroups.Any(a => a.Id == dto.category_id))
                     {
                         continue;
                     }
 
-                    var category = categoryDict[dto.category_id];
-                    if (categoryConfigDict.TryGetValue(category.Id, out var config))
+                    var assignedGroup = groupDict[dto.category_id];
+                    if (groupConfigDict.TryGetValue(assignedGroup.Id, out var config))
                     {
-                        category.PlayerConfig = config;
+                        assignedGroup.PlayerConfig = config;
                     }
 
-                    player.AssignedCategories.Add(category);
+                    player.AssignedGroups.Add(assignedGroup);
                 }
             }
 

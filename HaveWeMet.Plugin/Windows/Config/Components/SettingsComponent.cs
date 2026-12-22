@@ -32,7 +32,7 @@ public class SettingsComponent : IDisposable
     private readonly IconComponent IconComponent = new();
     private readonly TagComponent TagComponent = new();
     private readonly PlayerDefaultsComponent PlayerDefaultsComponent = new();
-    private readonly CategoryComponent CategoryComponent = new();
+    private readonly GroupComponent GroupComponent = new();
     private readonly MarkRuleComponent MarkRuleComponent = new();
     private readonly WhatCountsAsMeetingComponent WhatCountsAsMeetingComponent = new();
     private readonly SocialListComponent SocialListComponent = new();
@@ -56,7 +56,7 @@ public class SettingsComponent : IDisposable
     public SettingsComponent()
     {
         this.BackupComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.CategoryComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
+        this.GroupComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.MarkRuleComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.ContextMenuComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
         this.ContextMenuComponent.UpdateContextMenu += () => this.OnContextMenuUpdated?.Invoke();
@@ -149,7 +149,7 @@ public class SettingsComponent : IDisposable
     public void Dispose()
     {
         Plugin.PluginInterface.LanguageChanged -= this.OnLanguageChanged;
-        this.CategoryComponent.Dispose();
+        this.GroupComponent.Dispose();
         this.MarkRuleComponent.Dispose();
         this.PlayerDefaultsComponent.Dispose();
         this.TagComponent.Dispose();
@@ -168,7 +168,7 @@ public class SettingsComponent : IDisposable
     {
         this.IdentifierTabs.Draw(
         [
-            new PillTab(GroupsTabLabel, this.CategoryComponent.Draw),
+            new PillTab(GroupsTabLabel, this.GroupComponent.Draw),
             new PillTab(TagsTabLabel, this.TagComponent.Draw),
             new PillTab(IconsTabLabel, this.IconComponent.Draw),
             new PillTab(MarksTabLabel, this.MarkRuleComponent.Draw),
@@ -179,7 +179,7 @@ public class SettingsComponent : IDisposable
     {
         return option switch
         {
-            ConfigMenuOption.Icons or ConfigMenuOption.Tags or ConfigMenuOption.Categories => ConfigMenuOption.PlayerIdentifiers,
+            ConfigMenuOption.Icons or ConfigMenuOption.Tags or ConfigMenuOption.Groups => ConfigMenuOption.PlayerIdentifiers,
             ConfigMenuOption.Backups => ConfigMenuOption.Data,
             _ => option,
         };

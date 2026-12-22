@@ -72,9 +72,9 @@ public static class SettingHelp
             return Language.AddEncountersHelp;
         }
 
-        if (label == Language.DefaultCategory)
+        if (label == Language.DefaultGroup)
         {
-            return Language.DefaultCategoryHelp;
+            return Language.DefaultGroupHelp;
         }
 
         if (label == Language.RunBackupBeforeDataActions)
@@ -137,9 +137,9 @@ public static class SettingHelp
             return Language.PreserveWindowStateHelp;
         }
 
-        if (label == Language.SyncWithCategory)
+        if (label == Language.SyncWithGroup)
         {
-            return Language.SyncWithCategoryHelp;
+            return Language.SyncWithGroupHelp;
         }
 
         if (label == Language.GroupSeparator)

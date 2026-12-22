@@ -11,7 +11,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class CategoryComponent : ConfigComponentBase
+public class GroupComponent : ConfigComponentBase
 {
     #region Fields
 
@@ -51,12 +51,12 @@ public class CategoryComponent : ConfigComponentBase
     private readonly PillTabs OverrideTabs = new("CategoryOverrideTabs");
     private readonly ConfirmPrompt GroupPrompt = new("##GroupManagePrompt");
     private readonly RenamePrompt GroupRename = new(RenamePopupId, RenameHeading, MaxNameLength);
-    private readonly NewItemInput NewGroupInput = new("AddCategoryInput", Language.NewCategoryHint, AddGroupTooltip, GroupClickHint, MaxNameLength);
+    private readonly NewItemInput NewGroupInput = new("AddCategoryInput", Language.NewGroupHint, AddGroupTooltip, GroupClickHint, MaxNameLength);
     private readonly ClickableRows GroupRows = new();
     private PlayerConfig? WorkingGroupConfig;
     private int WorkingGroupId = -1;
     private bool HasUnsavedGroupChanges;
-    private int SelectedCategoryIndex;
+    private int SelectedGroupIndex;
     private int DraggingGroupId;
     private readonly List<float> SettingsRowTops = [];
     private float SettingsListBottom;
@@ -70,17 +70,17 @@ public class CategoryComponent : ConfigComponentBase
 
     public override void Draw()
     {
-        var settingsGroups = ServiceContext.CategoryService.GetSettingsCategories();
-        var tabs = new List<PillTab> { new(ManageTabLabel, this.DrawCategoryManagementTab) };
+        var settingsGroups = ServiceContext.GroupService.GetSettingsGroups();
+        var tabs = new List<PillTab> { new(ManageTabLabel, this.DrawGroupManagementTab) };
         if (settingsGroups.Count > 0)
         {
-            tabs.Add(new PillTab(Language.Settings, () => this.DrawEditCategoriesTab(settingsGroups)));
+            tabs.Add(new PillTab(Language.Settings, () => this.DrawEditGroupsTab(settingsGroups)));
         }
 
         this.Tabs.Draw(tabs);
     }
 
-    private void DrawEditCategoriesTab(IReadOnlyList<Category> categories)
+    private void DrawEditGroupsTab(IReadOnlyList<Group> groups)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
         {
@@ -88,28 +88,28 @@ public class CategoryComponent : ConfigComponentBase
         }
 
         ImGuiHelpers.ScaledDummy(SectionSpacing);
-        var categoryNames = categories.Select(c => c.Name)
-                                      .ToList();
-        Helper.Combo(Language.SelectCategory, ref this.SelectedCategoryIndex, categoryNames, GroupPickerWidth);
-        if (this.SelectedCategoryIndex >= 0 && this.SelectedCategoryIndex < categories.Count)
+        var groupNames = groups.Select(c => c.Name)
+                               .ToList();
+        Helper.Combo(Language.SelectGroup, ref this.SelectedGroupIndex, groupNames, GroupPickerWidth);
+        if (this.SelectedGroupIndex >= 0 && this.SelectedGroupIndex < groups.Count)
         {
-            var selectedCategory = categories[this.SelectedCategoryIndex];
+            var selectedGroup = groups[this.SelectedGroupIndex];
             ImGuiHelpers.ScaledDummy(ConfigTabsTopSpacing);
             ImGuiHelpers.ScaledIndent(ConfigTabsIndent);
-            if (this.WorkingGroupId != selectedCategory.Id)
+            if (this.WorkingGroupId != selectedGroup.Id)
             {
-                this.WorkingGroupId = selectedCategory.Id;
+                this.WorkingGroupId = selectedGroup.Id;
                 this.WorkingGroupConfig = null;
                 this.HasUnsavedGroupChanges = false;
             }
 
             if (this.WorkingGroupConfig == null || !this.HasUnsavedGroupChanges)
             {
-                this.WorkingGroupConfig = selectedCategory.PlayerConfig.Clone();
+                this.WorkingGroupConfig = selectedGroup.PlayerConfig.Clone();
             }
 
-            this.WorkingGroupConfig.PlayerConfigType = PlayerConfigType.Category;
-            var drawnConfig = PlayerConfigComponent.DrawCategoryConfigTabs(this.OverrideTabs, this.WorkingGroupConfig, () => this.DrawSaveGroupButton(selectedCategory));
+            this.WorkingGroupConfig.PlayerConfigType = PlayerConfigType.Group;
+            var drawnConfig = PlayerConfigComponent.DrawGroupConfigTabs(this.OverrideTabs, this.WorkingGroupConfig, () => this.DrawSaveGroupButton(selectedGroup));
             if (!drawnConfig.IsChanged)
             {
                 return;
@@ -120,7 +120,7 @@ public class CategoryComponent : ConfigComponentBase
         }
     }
 
-    private void DrawSaveGroupButton(Category edited_category)
+    private void DrawSaveGroupButton(Group edited_group)
     {
         if (Helper.FooterButton(SaveLabel, SaveTooltip, this.HasUnsavedGroupChanges))
         {
@@ -129,8 +129,8 @@ public class CategoryComponent : ConfigComponentBase
                 return;
             }
 
-            edited_category.PlayerConfig = this.WorkingGroupConfig.Clone();
-            PlayerConfigService.UpdateCategoryConfig(edited_category.Id, edited_category.PlayerConfig);
+            edited_group.PlayerConfig = this.WorkingGroupConfig.Clone();
+            PlayerConfigService.UpdateGroupConfig(edited_group.Id, edited_group.PlayerConfig);
             PlayerConfigService.PruneRedundantPlayerOverrides();
             ServiceContext.PlayerDataService.RefreshAllPlayers();
             this.NotifyConfigChanged();
@@ -138,13 +138,13 @@ public class CategoryComponent : ConfigComponentBase
         }
     }
 
-    private void DrawCategoryManagementTab()
+    private void DrawGroupManagementTab()
     {
         var rightColumnX = ImGui.GetCursorScreenPos().X + ((ImGui.GetContentRegionAvail().X + ImGui.GetStyle().ItemSpacing.X) / 2f) + ImGui.GetStyle().WindowPadding.X;
         var newGroupName = this.NewGroupInput.Draw(rightColumnX);
         if (newGroupName != null)
         {
-            ServiceContext.CategoryService.CreateCategory(newGroupName);
+            ServiceContext.GroupService.CreateGroup(newGroupName);
             this.NotifyConfigChanged();
         }
 
@@ -190,7 +190,7 @@ public class CategoryComponent : ConfigComponentBase
     private void DrawPlainGroups(float caption_height)
     {
         DrawListHeading(PlainGroupsHeading, PlainGroupsCaption, caption_height);
-        var groups = ServiceContext.CategoryService.GetPlainCategories();
+        var groups = ServiceContext.GroupService.GetPlainGroups();
         Gw.BeginCard(0f, null);
         if (groups.Count == 0)
         {
@@ -221,7 +221,7 @@ public class CategoryComponent : ConfigComponentBase
     private void DrawSettingsGroups(float caption_height)
     {
         DrawListHeading(SettingsGroupsHeading, SettingsGroupsCaption, caption_height);
-        var groups = ServiceContext.CategoryService.GetSettingsCategories();
+        var groups = ServiceContext.GroupService.GetSettingsGroups();
         this.SettingsRowTops.Clear();
         Gw.BeginCard(0f, null);
         if (groups.Count == 0)
@@ -280,7 +280,7 @@ public class CategoryComponent : ConfigComponentBase
         this.HandleDrag(groups, cardLeft, cardWidth);
     }
 
-    private void HandleRowInteraction(Category group, Vector2 row_min, float row_width, bool buttons_hovered)
+    private void HandleRowInteraction(Group group, Vector2 row_min, float row_width, bool buttons_hovered)
     {
         if (!this.GroupRows.Draw(group.Id, row_min, row_width, buttons_hovered || this.DraggingGroupId != 0))
         {
@@ -306,7 +306,7 @@ public class CategoryComponent : ConfigComponentBase
             return;
         }
 
-        var group = ServiceContext.CategoryService.GetCategoryById(this.MenuGroupId);
+        var group = ServiceContext.GroupService.GetGroupById(this.MenuGroupId);
         if (group == null)
         {
             ImGui.CloseCurrentPopup();
@@ -330,17 +330,17 @@ public class CategoryComponent : ConfigComponentBase
             this.MoveToSettings(group);
         }
 
-        if (group.IsDynamicCategory())
+        if (group.IsDynamicGroup())
         {
             if (Helper.CardMenuItem(ResetNameLabel, FontAwesomeIcon.Redo))
             {
-                SocialListService.ResetCategoryName(group);
+                SocialListService.ResetGroupName(group);
                 this.NotifyConfigChanged();
             }
         }
         else if (Helper.CardMenuItem(DeleteLabel, FontAwesomeIcon.Trash))
         {
-            ServiceContext.CategoryService.DeleteCategory(group);
+            ServiceContext.GroupService.DeleteGroup(group);
             if (this.WorkingGroupId == group.Id)
             {
                 this.WorkingGroupId = -1;
@@ -350,13 +350,13 @@ public class CategoryComponent : ConfigComponentBase
         }
     }
 
-    private void MoveToSettings(Category group)
+    private void MoveToSettings(Group group)
     {
-        ServiceContext.CategoryService.MoveCategoryToSettings(group.Id);
+        ServiceContext.GroupService.MoveGroupToSettings(group.Id);
         this.NotifyConfigChanged();
     }
 
-    private void HandleDrag(IReadOnlyList<Category> groups, float card_left, float card_width)
+    private void HandleDrag(IReadOnlyList<Group> groups, float card_left, float card_width)
     {
         if (this.DraggingGroupId == 0)
         {
@@ -395,7 +395,7 @@ public class CategoryComponent : ConfigComponentBase
         var movedId = orderedIds[fromIndex];
         orderedIds.RemoveAt(fromIndex);
         orderedIds.Insert(toIndex, movedId);
-        ServiceContext.CategoryService.ReorderSettingsCategories(orderedIds);
+        ServiceContext.GroupService.ReorderSettingsGroups(orderedIds);
         this.NotifyConfigChanged();
     }
 
@@ -414,14 +414,14 @@ public class CategoryComponent : ConfigComponentBase
         return slot;
     }
 
-    private void AskToRemoveSettings(Category group)
+    private void AskToRemoveSettings(Group group)
     {
         var groupId = group.Id;
         this.GroupPrompt.Ask(
             string.Format(RemoveSettingsQuestion, group.Name),
             new PromptChoice(DeleteSettingsLabel, () =>
             {
-                ServiceContext.CategoryService.RemoveCategorySettings(groupId);
+                ServiceContext.GroupService.RemoveGroupSettings(groupId);
                 if (this.WorkingGroupId == groupId)
                 {
                     this.WorkingGroupId = -1;
@@ -434,14 +434,14 @@ public class CategoryComponent : ConfigComponentBase
 
     private void RenameGroup(int group_id, string new_name)
     {
-        var group = ServiceContext.CategoryService.GetCategoryById(group_id);
+        var group = ServiceContext.GroupService.GetGroupById(group_id);
         if (group == null)
         {
             return;
         }
 
         group.Name = new_name;
-        ServiceContext.CategoryService.UpdateCategory(group);
+        ServiceContext.GroupService.UpdateGroup(group);
         this.NotifyConfigChanged();
     }
 

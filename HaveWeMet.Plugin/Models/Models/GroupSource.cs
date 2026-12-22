@@ -58,4 +58,4 @@ public readonly record struct GroupSource(GroupSourceType Type, int SourceId)
     #endregion
 }
 
-public readonly record struct GroupAssignment(int CategoryId, GroupSource Source);
+public readonly record struct GroupAssignment(int GroupId, GroupSource Source);

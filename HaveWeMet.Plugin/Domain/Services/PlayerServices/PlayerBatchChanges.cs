@@ -14,7 +14,7 @@ public static class PlayerBatchChanges
         {
             if (group_ids.Count > 0)
             {
-                PlayerCategoryService.AssignCategoriesToPlayer(playerId, group_ids.ToList(), group_source);
+                PlayerGroupService.AssignGroupsToPlayer(playerId, group_ids.ToList(), group_source);
             }
 
             foreach (var tagId in tag_ids)

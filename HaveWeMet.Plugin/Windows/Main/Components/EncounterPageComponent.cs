@@ -2292,7 +2292,7 @@ public class EncounterPageComponent
 
     private static List<Helper.CheckOption> GroupOptions()
     {
-        return ServiceContext.CategoryService.GetCategories(false)
+        return ServiceContext.GroupService.GetGroups(false)
             .Select(g => new Helper.CheckOption(g.Id, g.Name))
             .ToList();
     }

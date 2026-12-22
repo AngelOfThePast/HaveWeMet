@@ -42,11 +42,11 @@ public class PlayerView
 
     public List<Tag> UnassignedTags { get; set; } = [];
 
-    public int PrimaryCategoryId { get; set; }
+    public int PrimaryGroupId { get; set; }
 
-    public List<Category> AssignedCategories { get; set; } = [];
+    public List<Group> AssignedGroups { get; set; } = [];
 
-    public List<Category> UnassignedCategories { get; set; } = [];
+    public List<Group> UnassignedGroups { get; set; } = [];
 
     public List<GroupPillView> GroupPills { get; set; } = [];
 
@@ -68,9 +68,9 @@ public class PlayerView
 
     #region Methods
 
-    public void MarkGroupPlayerAdded(Category added_group)
+    public void MarkGroupPlayerAdded(Group added_group)
     {
-        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == added_group.Id);
+        var pillIndex = this.GroupPills.FindIndex(pill => pill.ShownGroup.Id == added_group.Id);
         if (pillIndex >= 0)
         {
             this.GroupPills[pillIndex] = this.GroupPills[pillIndex] with { IsPlayerAdded = true };
@@ -78,13 +78,13 @@ public class PlayerView
         }
 
         this.GroupPills.Add(new GroupPillView(added_group, true, string.Empty, true));
-        this.AssignedCategories.Add(added_group);
-        this.UnassignedCategories.RemoveAll(unassigned => unassigned.Id == added_group.Id);
+        this.AssignedGroups.Add(added_group);
+        this.UnassignedGroups.RemoveAll(unassigned => unassigned.Id == added_group.Id);
     }
 
-    public void UnmarkGroupPlayerAdded(int category_id)
+    public void UnmarkGroupPlayerAdded(int group_id)
     {
-        var pillIndex = this.GroupPills.FindIndex(pill => pill.Category.Id == category_id);
+        var pillIndex = this.GroupPills.FindIndex(pill => pill.ShownGroup.Id == group_id);
         if (pillIndex < 0)
         {
             return;
@@ -98,8 +98,8 @@ public class PlayerView
         }
 
         this.GroupPills.RemoveAt(pillIndex);
-        this.AssignedCategories.RemoveAll(assigned => assigned.Id == category_id);
-        this.UnassignedCategories.Add(pill.Category);
+        this.AssignedGroups.RemoveAll(assigned => assigned.Id == group_id);
+        this.UnassignedGroups.Add(pill.ShownGroup);
     }
 
     #endregion

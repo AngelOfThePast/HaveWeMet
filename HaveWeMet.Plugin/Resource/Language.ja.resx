@@ -38,7 +38,7 @@
   <data name="Appearance" xml:space="preserve">
         <value>表示</value>
     </data>
-  <data name="AssignPlayerCategory" xml:space="preserve">
+  <data name="AssignPlayerGroup" xml:space="preserve">
         <value>カテゴリの設定</value>
     </data>
   <data name="Automatic" xml:space="preserve">
@@ -98,7 +98,7 @@
     <data name="Cancel" xml:space="preserve">
         <value>キャンセル</value>
     </data>
-    <data name="Categories" xml:space="preserve">
+    <data name="Groups" xml:space="preserve">
         <value>カテゴリ</value>
     </data>
     <data name="ClosePlayer" xml:space="preserve">
@@ -137,7 +137,7 @@
     <data name="Day" xml:space="preserve">
         <value>日</value>
     </data>
-    <data name="DefaultCategory" xml:space="preserve">
+    <data name="DefaultGroup" xml:space="preserve">
         <value>既定のカテゴリ</value>
     </data>
     <data name="Delete" xml:space="preserve">
@@ -290,7 +290,7 @@
     <data name="NameWorld" xml:space="preserve">
         <value>名前@ワールド</value>
     </data>
-    <data name="NewCategoryHint" xml:space="preserve">
+    <data name="NewGroupHint" xml:space="preserve">
         <value>新しいカテゴリを入力</value>
     </data>
     <data name="NewTagHint" xml:space="preserve">
@@ -407,7 +407,7 @@
     <data name="SeenCount" xml:space="preserve">
         <value>遭遇回数</value>
     </data>
-    <data name="SelectCategory" xml:space="preserve">
+    <data name="SelectGroup" xml:space="preserve">
         <value>カテゴリを選択</value>
     </data>
     <data name="Settings" xml:space="preserve">
@@ -434,7 +434,7 @@
     <data name="SocialListAddPlayersHelpText" xml:space="preserve">
         <value>ソーシャルリストで見つけたプレイヤーを Have We Met に追加します。無効にすると、既に登録済みのプレイヤーだけが更新されます。</value>
     </data>
-    <data name="SocialListDefaultCategoryHelpText" xml:space="preserve">
+    <data name="SocialListDefaultGroupHelpText" xml:space="preserve">
         <value>ソーシャルリストに新規追加されたプレイヤーへ任意のカテゴリを付与します。リストから離脱しても自動では削除されません。</value>
     </data>
     <data name="SocialLists" xml:space="preserve">
@@ -443,7 +443,7 @@
     <data name="StartsWith" xml:space="preserve">
         <value>前方一致</value>
     </data>
-    <data name="SyncWithCategory" xml:space="preserve">
+    <data name="SyncWithGroup" xml:space="preserve">
         <value>動的カテゴリと同期</value>
     </data>
     <data name="Tags" xml:space="preserve">

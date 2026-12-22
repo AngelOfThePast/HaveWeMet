@@ -16,7 +16,7 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
             .ForMember(dest => dest.player_config_type, opt => opt.MapFrom(src => src.PlayerConfigType))
             .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId))
-            .ForMember(dest => dest.category_id, opt => opt.MapFrom(src => src.CategoryId))
+            .ForMember(dest => dest.category_id, opt => opt.MapFrom(src => src.GroupId))
             .ForMember(dest => dest.player_list_name_color, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.PlayerListNameColor)))
             .ForMember(dest => dest.player_list_icons, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.ListIcons)));
 
@@ -27,7 +27,7 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.PlayerConfigType, opt => opt.MapFrom(src => src.player_config_type))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
-            .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.category_id))
+            .ForMember(dest => dest.GroupId, opt => opt.MapFrom(src => src.category_id))
             .ForMember(dest => dest.PlayerListNameColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<InheritableSetting<uint>>(src.player_list_name_color)))
             .ForMember(dest => dest.ListIcons, opt => opt.MapFrom(src => ReadListIcons(src.player_list_icons, src.player_config_type)));
     }

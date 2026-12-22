@@ -38,7 +38,7 @@
   <data name="Appearance" xml:space="preserve">
         <value>外观</value>
     </data>
-  <data name="AssignPlayerCategory" xml:space="preserve">
+  <data name="AssignPlayerGroup" xml:space="preserve">
         <value>指定类别</value>
     </data>
   <data name="Automatic" xml:space="preserve">
@@ -65,7 +65,7 @@
   <data name="Cancel" xml:space="preserve">
         <value>取消</value>
     </data>
-  <data name="Categories" xml:space="preserve">
+  <data name="Groups" xml:space="preserve">
         <value>类别</value>
     </data>
   <data name="ClosePlayer" xml:space="preserve">
@@ -107,7 +107,7 @@
   <data name="Day" xml:space="preserve">
         <value>日</value>
     </data>
-  <data name="DefaultCategory" xml:space="preserve">
+  <data name="DefaultGroup" xml:space="preserve">
         <value>默认类别</value>
     </data>
   <data name="Delete" xml:space="preserve">
@@ -284,7 +284,7 @@
   <data name="NameWorld" xml:space="preserve">
         <value>Name@World</value>
     </data>
-  <data name="NewCategoryHint" xml:space="preserve">
+  <data name="NewGroupHint" xml:space="preserve">
         <value>创建新类别</value>
     </data>
   <data name="NewTagHint" xml:space="preserve">
@@ -404,7 +404,7 @@
   <data name="SeenCount" xml:space="preserve">
         <value>遇见次数</value>
     </data>
-  <data name="SelectCategory" xml:space="preserve">
+  <data name="SelectGroup" xml:space="preserve">
         <value>选择类别</value>
     </data>
   <data name="Settings" xml:space="preserve">
@@ -431,7 +431,7 @@
   <data name="SocialListAddPlayersHelpText" xml:space="preserve">
         <value>这将把在社交列表中找到的玩家添加到 Have We Met 中。 如果不勾选此项，则只会更新已在列表中的玩家。</value>
     </data>
-  <data name="SocialListDefaultCategoryHelpText" xml:space="preserve">
+  <data name="SocialListDefaultGroupHelpText" xml:space="preserve">
         <value>当有一个新玩家加入社交列表时，可指定一个自己选择的类别。 如果玩家离开社交列表，他们不会被自动移除。</value>
     </data>
   <data name="SocialLists" xml:space="preserve">
@@ -440,7 +440,7 @@
   <data name="StartsWith" xml:space="preserve">
         <value>以...为开头</value>
     </data>
-  <data name="SyncWithCategory" xml:space="preserve">
+  <data name="SyncWithGroup" xml:space="preserve">
         <value>与动态分类同步</value>
     </data>
   <data name="Tags" xml:space="preserve">

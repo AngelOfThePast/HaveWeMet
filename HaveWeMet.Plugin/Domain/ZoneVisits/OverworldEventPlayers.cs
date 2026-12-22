@@ -70,7 +70,7 @@ public static class OverworldEventPlayers
     {
         if (group_ids.Count > 0)
         {
-            PlayerCategoryService.AssignCategoriesToPlayer(event_player.Id, group_ids.ToList(), source);
+            PlayerGroupService.AssignGroupsToPlayer(event_player.Id, group_ids.ToList(), source);
         }
     }
 

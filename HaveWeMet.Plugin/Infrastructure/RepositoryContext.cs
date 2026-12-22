@@ -16,7 +16,7 @@ public static class RepositoryContext
 
     public static BackupRepository BackupRepository { get; set; } = null!;
 
-    public static CategoryRepository CategoryRepository { get; set; } = null!;
+    public static GroupRepository GroupRepository { get; set; } = null!;
 
     public static EncounterRepository EncounterRepository { get; set; } = null!;
 
@@ -32,7 +32,7 @@ public static class RepositoryContext
 
     public static PlayerCustomizeHistoryRepository PlayerCustomizeHistoryRepository { get; set; } = null!;
 
-    public static PlayerCategoryRepository PlayerCategoryRepository { get; set; } = null!;
+    public static PlayerGroupRepository PlayerGroupRepository { get; set; } = null!;
 
     public static PlayerTagRepository PlayerTagRepository { get; set; } = null!;
 
@@ -73,7 +73,7 @@ public static class RepositoryContext
         Mapper = new MapperConfiguration(cfg =>
         {
             cfg.AddProfile<BackupMappingProfile>();
-            cfg.AddProfile<CategoryMappingProfile>();
+            cfg.AddProfile<GroupMappingProfile>();
             cfg.AddProfile<EncounterMappingProfile>();
             cfg.AddProfile<PlayerCustomizeHistoryMappingProfile>();
             cfg.AddProfile<PlayerEncounterMappingProfile>();
@@ -89,7 +89,7 @@ public static class RepositoryContext
         }).CreateMapper();
 
         BackupRepository = new BackupRepository(Database, Mapper);
-        CategoryRepository = new CategoryRepository(Database, Mapper);
+        GroupRepository = new GroupRepository(Database, Mapper);
         EncounterRepository = new EncounterRepository(Database, Mapper);
         PlayerRepository = new PlayerRepository(Database, Mapper);
         ConfigRepository = new ConfigRepository(Database, Mapper);
@@ -97,7 +97,7 @@ public static class RepositoryContext
         TagRepository = new TagRepository(Database, Mapper);
         PlayerNameWorldHistoryRepository = new PlayerNameWorldHistoryRepository(Database, Mapper);
         PlayerCustomizeHistoryRepository = new PlayerCustomizeHistoryRepository(Database, Mapper);
-        PlayerCategoryRepository = new PlayerCategoryRepository(Database, Mapper);
+        PlayerGroupRepository = new PlayerGroupRepository(Database, Mapper);
         PlayerTagRepository = new PlayerTagRepository(Database, Mapper);
         PlayerConfigRepository = new PlayerConfigRepository(Database, Mapper);
         ArchiveRecordRepository = new ArchiveRecordRepository(Database, Mapper);

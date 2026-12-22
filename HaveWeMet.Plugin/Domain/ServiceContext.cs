@@ -8,7 +8,7 @@ public static class ServiceContext
 
     public static BackupService BackupService { get; set; } = null!;
 
-    public static CategoryService CategoryService { get; set; } = null!;
+    public static GroupService GroupService { get; set; } = null!;
 
     public static ConfigService ConfigService { get; set; } = null!;
 
@@ -20,7 +20,7 @@ public static class ServiceContext
 
     public static PlayerNameplateService PlayerNameplateService { get; set; } = null!;
 
-    public static PlayerCategoryService PlayerCategoryService { get; set; } = null!;
+    public static PlayerGroupService PlayerGroupService { get; set; } = null!;
 
     public static PlayerTagService PlayerTagService { get; set; } = null!;
 
@@ -55,11 +55,11 @@ public static class ServiceContext
         Plugin.PluginLog.Verbose("Entering ServiceContext.Initialize()");
         ConfigService = new ConfigService();
         BackupService = new BackupService();
-        CategoryService = new CategoryService();
+        GroupService = new GroupService();
         TagService = new TagService();
         EncounterService = new EncounterService();
         PlayerNameplateService = new PlayerNameplateService();
-        PlayerCategoryService = new PlayerCategoryService();
+        PlayerGroupService = new PlayerGroupService();
         PlayerTagService = new PlayerTagService();
         PlayerHistoryService = new PlayerHistoryService();
         PlayerCacheService = new PlayerCacheService();

@@ -38,7 +38,7 @@
   <data name="Appearance" xml:space="preserve">
         <value>Appearance</value>
     </data>
-  <data name="AssignPlayerCategory" xml:space="preserve">
+  <data name="AssignPlayerGroup" xml:space="preserve">
         <value>Assign Category</value>
     </data>
   <data name="Automatic" xml:space="preserve">
@@ -65,7 +65,7 @@
   <data name="Cancel" xml:space="preserve">
         <value>Отмена</value>
     </data>
-  <data name="Categories" xml:space="preserve">
+  <data name="Groups" xml:space="preserve">
         <value>Категории</value>
     </data>
   <data name="ClosePlayer" xml:space="preserve">
@@ -107,7 +107,7 @@
   <data name="Day" xml:space="preserve">
         <value>d</value>
     </data>
-  <data name="DefaultCategory" xml:space="preserve">
+  <data name="DefaultGroup" xml:space="preserve">
         <value>Default Category</value>
     </data>
   <data name="Delete" xml:space="preserve">
@@ -284,7 +284,7 @@
   <data name="NameWorld" xml:space="preserve">
         <value>Name@World</value>
     </data>
-  <data name="NewCategoryHint" xml:space="preserve">
+  <data name="NewGroupHint" xml:space="preserve">
         <value>enter a new category</value>
     </data>
   <data name="NewTagHint" xml:space="preserve">
@@ -404,7 +404,7 @@
   <data name="SeenCount" xml:space="preserve">
         <value>Seen Count</value>
     </data>
-  <data name="SelectCategory" xml:space="preserve">
+  <data name="SelectGroup" xml:space="preserve">
         <value>Select Category</value>
     </data>
   <data name="Settings" xml:space="preserve">
@@ -431,7 +431,7 @@
   <data name="SocialListAddPlayersHelpText" xml:space="preserve">
         <value>This will add players found on social lists to Have We Met. With this unchecked, only players already in your list will be updated.</value>
     </data>
-  <data name="SocialListDefaultCategoryHelpText" xml:space="preserve">
+  <data name="SocialListDefaultGroupHelpText" xml:space="preserve">
         <value>Assign a category of your choosing when a new player is added to a social list. The player won't be automatically removed if they leave the social list.</value>
     </data>
   <data name="SocialLists" xml:space="preserve">
@@ -440,7 +440,7 @@
   <data name="StartsWith" xml:space="preserve">
         <value>Starts With</value>
     </data>
-  <data name="SyncWithCategory" xml:space="preserve">
+  <data name="SyncWithGroup" xml:space="preserve">
         <value>Sync with Dynamic Category</value>
     </data>
   <data name="Tags" xml:space="preserve">

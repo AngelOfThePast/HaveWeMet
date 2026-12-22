@@ -65,13 +65,13 @@ public static class PlayerAssignMenus
 
     private static void DrawGroupMenu(Player clicked_player)
     {
-        var groups = ServiceContext.CategoryService.GetCategories(false);
+        var groups = ServiceContext.GroupService.GetGroups(false);
         if (groups.Count == 0)
         {
             return;
         }
 
-        GlassMenu.Submenu(Language.AssignPlayerCategory, FontAwesomeIcon.Users, GroupPopupId);
+        GlassMenu.Submenu(Language.AssignPlayerGroup, FontAwesomeIcon.Users, GroupPopupId);
         using var popup = GlassMenu.Begin(GroupPopupId);
         if (!popup.Success)
         {
@@ -80,7 +80,7 @@ public static class PlayerAssignMenus
 
         var addedGroupIds = clicked_player.GroupLinks
             .Where(l => l.Source == GroupSource.Manual)
-            .Select(l => l.CategoryId)
+            .Select(l => l.GroupId)
             .ToHashSet();
         foreach (var group in groups)
         {
@@ -92,11 +92,11 @@ public static class PlayerAssignMenus
 
             if (isAdded)
             {
-                PlayerCategoryService.RemoveSourceFromPlayer(clicked_player.Id, group.Id, GroupSource.Manual);
+                PlayerGroupService.RemoveSourceFromPlayer(clicked_player.Id, group.Id, GroupSource.Manual);
             }
             else
             {
-                PlayerCategoryService.AssignCategoryToPlayer(clicked_player.Id, group.Id, GroupSource.Manual);
+                PlayerGroupService.AssignGroupToPlayer(clicked_player.Id, group.Id, GroupSource.Manual);
             }
         }
     }

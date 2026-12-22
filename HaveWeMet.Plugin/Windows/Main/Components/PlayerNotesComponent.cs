@@ -89,7 +89,7 @@ public class PlayerNotesComponent : ComponentBase
         this.Tabs.Draw(
         [
             new PillTab(NotesTabLabel, () => this.DrawNotes(player)),
-            new PillTab(GroupsTabLabel, () => DrawCategoriesTab(player)),
+            new PillTab(GroupsTabLabel, () => DrawGroupsTab(player)),
             new PillTab(TagsTabLabel, () => this.DrawTagsTab(player)),
         ]);
     }
@@ -107,7 +107,7 @@ public class PlayerNotesComponent : ComponentBase
         }
     }
 
-    private static void DrawCategoriesTab(PlayerView player)
+    private static void DrawGroupsTab(PlayerView player)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
         {
@@ -123,11 +123,11 @@ public class PlayerNotesComponent : ComponentBase
 
     private static void DrawPlayerGroupsCombo(PlayerView player)
     {
-        var groupOptions = ServiceContext.CategoryService.GetCategories(false)
+        var groupOptions = ServiceContext.GroupService.GetGroups(false)
             .Select(c => new Helper.CheckOption(c.Id, c.Name))
             .ToList();
         var playerAddedIds = player.GroupPills.Where(p => p.IsPlayerAdded)
-                                              .Select(p => p.Category.Id)
+                                              .Select(p => p.ShownGroup.Id)
                                               .ToList();
         var previousIds = playerAddedIds.ToList();
 
@@ -153,22 +153,22 @@ public class PlayerNotesComponent : ComponentBase
         }
     }
 
-    private static void AddPlayerGroup(PlayerView player, int category_id)
+    private static void AddPlayerGroup(PlayerView player, int group_id)
     {
-        var addedGroup = ServiceContext.CategoryService.GetCategoryById(category_id);
+        var addedGroup = ServiceContext.GroupService.GetGroupById(group_id);
         if (addedGroup == null)
         {
             return;
         }
 
-        PlayerCategoryService.AssignCategoryToPlayer(player.Id, category_id, GroupSource.Manual);
+        PlayerGroupService.AssignGroupToPlayer(player.Id, group_id, GroupSource.Manual);
         player.MarkGroupPlayerAdded(addedGroup);
     }
 
-    private static void RemovePlayerGroup(PlayerView player, int category_id)
+    private static void RemovePlayerGroup(PlayerView player, int group_id)
     {
-        PlayerCategoryService.RemoveSourceFromPlayer(player.Id, category_id, GroupSource.Manual);
-        player.UnmarkGroupPlayerAdded(category_id);
+        PlayerGroupService.RemoveSourceFromPlayer(player.Id, group_id, GroupSource.Manual);
+        player.UnmarkGroupPlayerAdded(group_id);
     }
 
     private static void DrawGroupPillSection(string heading, PlayerView player, IReadOnlyList<GroupPillView> pills)
@@ -188,16 +188,16 @@ public class PlayerNotesComponent : ComponentBase
             }
 
             var pill = pills[i];
-            var style = PillStyle.FromUiColor(PlayerConfigService.GetCategoryColor(pill.Category));
-            if (Pill.Draw($"##GroupPill{pill.Category.Id}", pill.Category.Name, style, PillActionFor(pill), pill.InheritedSourceText))
+            var style = PillStyle.FromUiColor(PlayerConfigService.GetGroupColor(pill.ShownGroup));
+            if (Pill.Draw($"##GroupPill{pill.ShownGroup.Id}", pill.ShownGroup.Name, style, PillActionFor(pill), pill.InheritedSourceText))
             {
                 if (pill.IsPlayerAdded)
                 {
-                    RemovePlayerGroup(player, pill.Category.Id);
+                    RemovePlayerGroup(player, pill.ShownGroup.Id);
                 }
                 else
                 {
-                    AddPlayerGroup(player, pill.Category.Id);
+                    AddPlayerGroup(player, pill.ShownGroup.Id);
                 }
             }
         }
@@ -214,7 +214,7 @@ public class PlayerNotesComponent : ComponentBase
 
     private static float PillWidth(GroupPillView pill)
     {
-        return Pill.Width(pill.Category.Name, PillActionFor(pill).HasValue);
+        return Pill.Width(pill.ShownGroup.Name, PillActionFor(pill).HasValue);
     }
 
     private static PillAction? PillActionFor(GroupPillView pill)

@@ -43,7 +43,7 @@ public class PlayerDefaultsComponent : ConfigComponentBase
 
             this.Config.PlayerConfig = this.WorkingConfig.Clone();
             ServiceContext.ConfigService.SaveConfig(this.Config);
-            PlayerConfigService.PruneRedundantCategoryOverrides();
+            PlayerConfigService.PruneRedundantGroupOverrides();
             PlayerConfigService.PruneRedundantPlayerOverrides();
             ServiceContext.PlayerDataService.RefreshAllPlayers();
             this.NotifyConfigChanged();

@@ -62,7 +62,7 @@ public class PlayerActionComponent : ComponentBase
         if (GlassControls.Button(Language.Reset, buttonSize))
         {
             PlayerConfigService.ResetPlayerConfig(player.Id);
-            PlayerCategoryService.RemovePlayerAddedGroups(player.Id);
+            PlayerGroupService.RemovePlayerAddedGroups(player.Id);
             PlayerTagService.UnassignTagsFromPlayer(player.Id);
             this.Presenter.ClosePlayer();
             this.Presenter.HidePanel();
