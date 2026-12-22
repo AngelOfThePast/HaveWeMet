@@ -168,8 +168,7 @@ public class SocialListService
         Plugin.PluginLog.Verbose($"HandleMembersList: Looping through {socialListMembers.Count} members");
         foreach (var socialListMember in socialListMembers)
         {
-            var toadMember = toad_members.FirstOrDefault(x => x.ContentId == socialListMember.ContentId);
-            if (toadMember == null)
+            if (toad_members.FirstOrDefault(x => x.ContentId == socialListMember.ContentId) == null)
             {
                 Plugin.PluginLog.Verbose($"HandleMembersList: Removing member {socialListMember.Name} from page {socialListMember.PageNumber}");
                 RepositoryContext.SocialListMemberRepository.DeleteSocialListMember(socialListMember.Id);
@@ -183,8 +182,7 @@ public class SocialListService
             var fcList = RepositoryContext.SocialListRepository.GetSocialList(local_player_content_id, SocialListType.FreeCompany);
             if (fcList != null)
             {
-                var fcMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(fcList.Id);
-                foreach (var fcMember in fcMembers)
+                foreach (var fcMember in RepositoryContext.SocialListMemberRepository.GetSocialListMembers(fcList.Id))
                 {
                     if (fcMember.PageNumber > socialList.PageCount)
                     {
@@ -223,7 +221,7 @@ public class SocialListService
                         continue;
                     }
 
-                    PlayerProcessService.CreateNewPlayer(socialListMember.Name, socialListMember.WorldId, socialListMember.ContentId, false);
+                    PlayerTrackingService.CreateNewPlayer(socialListMember.Name, socialListMember.WorldId, socialListMember.ContentId, false);
                     player = ServiceContext.PlayerDataService.GetPlayer(socialListMember.ContentId, socialListMember.Name, socialListMember.WorldId);
                 }
             }
@@ -258,8 +256,7 @@ public class SocialListService
             }
 
             // Remove stale players
-            var playersInCategory = ServiceContext.PlayerCacheService.GetCategoryPlayers(syncedCategory.Id);
-            foreach (var player in playersInCategory)
+            foreach (var player in ServiceContext.PlayerCacheService.GetCategoryPlayers(syncedCategory.Id))
             {
                 if (!players.Contains(player))
                 {
@@ -341,8 +338,7 @@ public class SocialListService
 
     public static string GetCategoryName(ulong content_id, SocialListType social_list_type, int list_number)
     {
-        var listOwner = LocalPlayerService.GetLocalPlayer(content_id);
-        if (listOwner == null)
+        if (LocalPlayerService.GetLocalPlayer(content_id) == null)
         {
             return string.Empty;
         }
@@ -367,8 +363,7 @@ public class SocialListService
 
     public static void DeleteSocialLists(ulong local_player_content_id)
     {
-        var socialLists = RepositoryContext.SocialListRepository.GetSocialLists(local_player_content_id);
-        foreach (var listToDelete in socialLists)
+        foreach (var listToDelete in RepositoryContext.SocialListRepository.GetSocialLists(local_player_content_id))
         {
             var syncedCategory = ServiceContext.CategoryService.GetSyncedCategory(listToDelete.Id);
             if (syncedCategory != null)

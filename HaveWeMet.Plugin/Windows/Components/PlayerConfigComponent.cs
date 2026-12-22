@@ -107,7 +107,7 @@ public static class PlayerConfigComponent
         footer();
     }
 
-    private static InheritOverride ResolveInheritOverride<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector, object? new_value)
+    private static InheritOverride ResolveInheritOverride<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, object? new_value)
     {
         switch (player_config_set.PlayerConfigType)
         {
@@ -123,13 +123,13 @@ public static class PlayerConfigComponent
         return player_config_set.PlayerConfigType != PlayerConfigType.Default;
     }
 
-    private static bool IsUsingDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    private static bool IsUsingDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         return CanInherit(player_config_set) &&
                property_selector(player_config_set.CurrentPlayerConfig).InheritOverride != InheritOverride.Override;
     }
 
-    private static string DefaultSourceLabel<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    private static string DefaultSourceLabel<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         var inherited = PlayerConfigService.GetInheritedProperty(player_config_set, property_selector);
         var groupName = inherited.PlayerConfigType == PlayerConfigType.Category
@@ -138,7 +138,7 @@ public static class PlayerConfigComponent
         return InheritChoice.SourceLabel(groupName);
     }
 
-    private static IDisposable? BeginDefaultChoice<T>(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector, ref ConfigValue<T> config, ref bool is_changed)
+    private static IDisposable? BeginDefaultChoice<T>(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, ref InheritableSetting<T> saved_setting, ref bool is_changed)
     {
         if (!CanInherit(player_config_set))
         {
@@ -148,16 +148,16 @@ public static class PlayerConfigComponent
         var choice = InheritChoice.Begin(key, IsUsingDefault(player_config_set, property_selector), DefaultSourceLabel(player_config_set, property_selector), out var resetClicked);
         if (resetClicked)
         {
-            ResetToDefault(player_config_set, property_selector, ref config, ref is_changed);
+            ResetToDefault(player_config_set, property_selector, ref saved_setting, ref is_changed);
         }
 
         return choice;
     }
 
-    private static void ResetToDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector, ref ConfigValue<T> config, ref bool is_changed)
+    private static void ResetToDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, ref InheritableSetting<T> saved_setting, ref bool is_changed)
     {
-        config.InheritOverride = InheritOverride.Inherit;
-        config.Value = PlayerConfigService.GetInheritedValue(player_config_set, property_selector);
+        saved_setting.InheritOverride = InheritOverride.Inherit;
+        saved_setting.Value = PlayerConfigService.GetInheritedValue(player_config_set, property_selector);
         is_changed = true;
     }
 
@@ -177,7 +177,7 @@ public static class PlayerConfigComponent
 
     private static void DrawListIconSlot(PlayerConfigSet player_config_set, int index)
     {
-        Func<PlayerConfig, ConfigValue<ListIconSlot>> selector = pc => pc.ListIcons[index];
+        Func<PlayerConfig, InheritableSetting<ListIconSlot>> selector = pc => pc.ListIcons[index];
         var slot = PlayerConfigService.ExtractProperty(player_config_set, selector).PropertyValue;
         using var rowScope = Helper.BeginSettingRow(string.Format(ListIconLabel, index + 1), $"###ListIcon{index}_SettingRow", ListIconHelp);
 
@@ -215,11 +215,10 @@ public static class PlayerConfigComponent
         }
     }
 
-    private static string[] ListIconChoicesWithDefault(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<ListIconSlot>> selector)
+    private static string[] ListIconChoicesWithDefault(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<ListIconSlot>> selector)
     {
         var inheritedSource = PlayerConfigService.GetInheritedValue(player_config_set, selector).Source;
-        var defaultChoice = $"{DefaultSourceLabel(player_config_set, selector)}: {ListIconSourceNames[(int)inheritedSource]}";
-        return [defaultChoice, .. ListIconSourceNames];
+        return [$"{DefaultSourceLabel(player_config_set, selector)}: {ListIconSourceNames[(int)inheritedSource]}", .. ListIconSourceNames];
     }
 
     private static ListIconSlot WithSource(ListIconSlot slot, ListIconSource source)
@@ -235,18 +234,18 @@ public static class PlayerConfigComponent
         config.IsChanged = true;
     }
 
-    private static void DrawColorPicker(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<uint>> property_selector, ref ConfigValue<uint> config, ref bool is_changed)
+    private static void DrawColorPicker(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<uint>> property_selector, ref InheritableSetting<uint> saved_setting, ref bool is_changed)
     {
         var colorId = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
         using var rowScope = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
-        using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref config, ref is_changed);
+        using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref saved_setting, ref is_changed);
 
         var color = Sheets.GetUiColorAsVector4(colorId);
         if (Helper.SimpleUiColorPicker(key, ref color, false))
         {
             var selectedColorId = Sheets.FindClosestTextColor(color).Id;
-            config.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, selectedColorId);
-            config.Value = selectedColorId;
+            saved_setting.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, selectedColorId);
+            saved_setting.Value = selectedColorId;
             is_changed = true;
         }
     }

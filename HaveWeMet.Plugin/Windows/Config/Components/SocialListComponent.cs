@@ -12,7 +12,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class SocialListComponent : ConfigViewComponent
+public class SocialListComponent : ConfigComponentBase
 {
     #region Fields
 
@@ -41,8 +41,8 @@ public class SocialListComponent : ConfigViewComponent
     private int SelectedDataCenterIndex;
     private uint SelectedDataCenterId;
     private int LastPlayerCount;
-    private Tuple<ActionRequest, SocialList>? SocialListToUnsync;
-    private Tuple<ActionRequest, LocalPlayer>? LocalPlayerToRemove;
+    private Tuple<ConfirmationState, SocialList>? SocialListToUnsync;
+    private Tuple<ConfirmationState, LocalPlayer>? LocalPlayerToRemove;
 
     #endregion
 
@@ -104,7 +104,7 @@ public class SocialListComponent : ConfigViewComponent
         if (GlassControls.IconButton(FontAwesomeIcon.Trash, ButtonStyle.Default, ButtonSize.Regular, ForgetTooltip) &&
             this.Player != null)
         {
-            this.LocalPlayerToRemove = new Tuple<ActionRequest, LocalPlayer>(ActionRequest.Pending, this.Player);
+            this.LocalPlayerToRemove = new Tuple<ConfirmationState, LocalPlayer>(ConfirmationState.Pending, this.Player);
         }
     }
 
@@ -307,7 +307,7 @@ public class SocialListComponent : ConfigViewComponent
             }
             else
             {
-                this.SocialListToUnsync = new Tuple<ActionRequest, SocialList>(ActionRequest.Pending, social_list);
+                this.SocialListToUnsync = new Tuple<ConfirmationState, SocialList>(ConfirmationState.Pending, social_list);
             }
         }
 

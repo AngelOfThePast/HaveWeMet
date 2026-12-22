@@ -34,7 +34,7 @@ public static class PartyFinderParty
 
         CheckedAt = now;
         Current = FindCurrent(your_content_id, now);
-        if (Current != null && LocationTypeExtension.IsDutyTerritory(territory_id) && !Current.IsFor(territory_id))
+        if (Current != null && LocationTypeExtensions.IsDutyTerritory(territory_id) && !Current.IsFor(territory_id))
         {
             Current = Drop(Current, OtherDutyReason);
         }
@@ -48,9 +48,8 @@ public static class PartyFinderParty
         partyIds.Add(your_content_id);
         var own = NotDropped(PartyFinderReader.ReadOwn(your_content_id));
 
-        var isGrouped = partyIds.Count > 1 ||
-                        own != null;
-        if (isGrouped ||
+        if (partyIds.Count > 1 ||
+            own != null ||
             Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
             Plugin.ConditionHandler[ConditionFlag.BetweenAreas51])
         {

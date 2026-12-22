@@ -8,7 +8,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-public class AddPlayerComponent : ViewComponent
+public class AddPlayerComponent : ComponentBase
 {
     #region Fields
 
@@ -74,14 +74,13 @@ public class AddPlayerComponent : ViewComponent
             else if (this.AddPlayerInput.IsValidCharacterName())
             {
                 var worldId = this.WorldIds[this.SelectedWorld];
-                var existingPlayer = ServiceContext.PlayerDataService.GetPlayer(this.AddPlayerInput, worldId);
-                if (existingPlayer != null)
+                if (ServiceContext.PlayerDataService.GetPlayer(this.AddPlayerInput, worldId) != null)
                 {
                     this.ShowDuplicatePlayerError = true;
                 }
                 else
                 {
-                    PlayerProcessService.CreateNewPlayer(this.AddPlayerInput, worldId, 0, false);
+                    PlayerTrackingService.CreateNewPlayer(this.AddPlayerInput, worldId, 0, false);
                     this.AddPlayerInput = string.Empty;
                     this.ShowSuccessMessage = true;
                 }

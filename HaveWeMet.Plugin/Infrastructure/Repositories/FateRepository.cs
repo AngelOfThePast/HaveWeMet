@@ -72,11 +72,11 @@ public class FateRepository : BaseRepository
         return this.Query($"{SelectMarks} ORDER BY started", null).ToLookup(r => (int)r.EncounterId, r => r.ToMark());
     }
 
-    private List<MarkRow> Query(string sql, object? parameters)
+    private List<FateMarkDTO> Query(string sql, object? parameters)
     {
         try
         {
-            return this.Connection.Query<MarkRow>(sql, parameters).ToList();
+            return this.Connection.Query<FateMarkDTO>(sql, parameters).ToList();
         }
         catch (Exception ex)
         {
@@ -152,7 +152,7 @@ public class FateRepository : BaseRepository
 
     #region Nested Classes
 
-    private sealed class MarkRow
+    private sealed class FateMarkDTO
     {
         #region Properties
 

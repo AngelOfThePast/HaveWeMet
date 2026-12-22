@@ -10,12 +10,12 @@ public static class InteractionList
 {
     #region Fields
 
-    private static readonly RowColumn<Entry> TimeColumn = TextColumn<Entry>("Time", entry => entry.Time);
-    private static readonly RowColumn<Entry> AreaColumn = new("Area", entry => DefaultTagLabel.AreaWidth(entry.TerritoryId, entry.Area), entry => DefaultTagLabel.Area(entry.TerritoryId, entry.Area), HoldsPills: true);
-    private static readonly RowColumn<Entry> InteractionColumn = new("Interaction", entry => InteractionLabel.Width(entry.Names), entry => InteractionLabel.Pill(entry.Names), HoldsPills: true);
-    private static readonly RowColumn<Entry> EmotesColumn = TextColumn<Entry>("Emotes", entry => entry.EmoteCount.ToString());
-    private static readonly List<RowColumn<Entry>> Columns = [TimeColumn, InteractionColumn, EmotesColumn];
-    private static readonly List<RowColumn<Entry>> ColumnsWithArea = [TimeColumn, InteractionColumn, AreaColumn, EmotesColumn];
+    private static readonly RowColumn<ListedInteraction> TimeColumn = TextColumn<ListedInteraction>("Time", Interaction => Interaction.Time);
+    private static readonly RowColumn<ListedInteraction> AreaColumn = new("Area", Interaction => DefaultTagLabel.AreaWidth(Interaction.TerritoryId, Interaction.Area), Interaction => DefaultTagLabel.Area(Interaction.TerritoryId, Interaction.Area), HoldsPills: true);
+    private static readonly RowColumn<ListedInteraction> InteractionColumn = new("Interaction", Interaction => InteractionLabel.Width(Interaction.Names), Interaction => InteractionLabel.Pill(Interaction.Names), HoldsPills: true);
+    private static readonly RowColumn<ListedInteraction> EmotesColumn = TextColumn<ListedInteraction>("Emotes", Interaction => Interaction.EmoteCount.ToString());
+    private static readonly List<RowColumn<ListedInteraction>> Columns = [TimeColumn, InteractionColumn, EmotesColumn];
+    private static readonly List<RowColumn<ListedInteraction>> ColumnsWithArea = [TimeColumn, InteractionColumn, AreaColumn, EmotesColumn];
 
     #endregion
 
@@ -28,16 +28,16 @@ public static class InteractionList
                                  .ToList();
         var layout = LayOut(shows_area ? ColumnsWithArea : Columns, entries);
         DrawHeadings(layout);
-        Entry? clicked = null;
-        foreach (var entry in entries)
+        ListedInteraction? clicked = null;
+        foreach (var interaction in entries)
         {
             var left = ImGui.GetCursorPosX();
-            if (DefaultTagLabel.Row($"###InteractionEntry_{entry.EncounterId}"))
+            if (DefaultTagLabel.Row($"###InteractionEntry_{interaction.EncounterId}"))
             {
-                clicked = entry;
+                clicked = interaction;
             }
 
-            DrawCells(layout, entry, left);
+            DrawCells(layout, interaction, left);
         }
 
         if (clicked != null)
@@ -46,10 +46,10 @@ public static class InteractionList
         }
     }
 
-    private static Entry ToEntry(IGrouping<int, Interaction> interactions)
+    private static ListedInteraction ToEntry(IGrouping<int, Interaction> interactions)
     {
         var first = interactions.First();
-        return new Entry(
+        return new ListedInteraction(
             interactions.Key,
             EncounterFormat.LocalTimeRange(interactions.Min(r => r.Created), interactions.Max(r => r.Created)),
             first.TerritoryId,
@@ -63,7 +63,7 @@ public static class InteractionList
 
     #region Nested Classes
 
-    private sealed record Entry(int EncounterId, string Time, uint TerritoryId, string Area, string Names, int EmoteCount);
+    private sealed record ListedInteraction(int EncounterId, string Time, uint TerritoryId, string Area, string Names, int EmoteCount);
 
     #endregion
 }

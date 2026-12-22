@@ -14,7 +14,7 @@ public static class NameplateHandler
     #region Fields
 
     private static readonly TimeSpan RedrawDelay = TimeSpan.FromMilliseconds(250);
-    private static readonly ConcurrentDictionary<ulong, SeenName> Names = new();
+    private static readonly ConcurrentDictionary<ulong, ShownNameplate> Names = new();
     private static int QueuedRedraws;
 
     #endregion
@@ -24,16 +24,16 @@ public static class NameplateHandler
     public static void Start()
     {
         Plugin.NamePlateGuiHandler.OnNamePlateUpdate += UpdateNameplates;
-        Plugin.PlayerLocationManager.OnLocationStarted += ForgetNames;
-        ServiceContext.PlayerProcessService.OnCurrentPlayerAdded += UpdateMarks;
+        Plugin.TerritoryWatcher.OnTerritoryEntered += ForgetNames;
+        ServiceContext.PlayerTrackingService.OnCurrentPlayerAdded += UpdateMarks;
         ServiceContext.PlayerDataService.PlayerUpdated += UpdateMarks;
     }
 
     public static void Dispose()
     {
         Plugin.NamePlateGuiHandler.OnNamePlateUpdate -= UpdateNameplates;
-        Plugin.PlayerLocationManager.OnLocationStarted -= ForgetNames;
-        ServiceContext.PlayerProcessService.OnCurrentPlayerAdded -= UpdateMarks;
+        Plugin.TerritoryWatcher.OnTerritoryEntered -= ForgetNames;
+        ServiceContext.PlayerTrackingService.OnCurrentPlayerAdded -= UpdateMarks;
         ServiceContext.PlayerDataService.PlayerUpdated -= UpdateMarks;
     }
 
@@ -74,13 +74,13 @@ public static class NameplateHandler
 
     private static void FindMarks(ulong content_id)
     {
-        if (!Names.TryGetValue(content_id, out var seenName))
+        if (!Names.TryGetValue(content_id, out var drawnNameplate))
         {
             return;
         }
 
         var nameplate = new PlayerNameplate();
-        var knownPlayer = ServiceContext.PlayerDataService.GetPlayer(content_id, seenName.Name, seenName.WorldId);
+        var knownPlayer = ServiceContext.PlayerDataService.GetPlayer(content_id, drawnNameplate.Name, drawnNameplate.WorldId);
         if (knownPlayer != null && !knownPlayer.IsYourCharacter)
         {
             nameplate = PlayerNameplateService.GetPlayerNameplate(knownPlayer);
@@ -91,8 +91,8 @@ public static class NameplateHandler
             return;
         }
 
-        Names[content_id] = seenName with { Nameplate = nameplate };
-        if (!HasSameMarks(seenName.Nameplate, nameplate))
+        Names[content_id] = drawnNameplate with { Nameplate = nameplate };
+        if (!HasSameMarks(drawnNameplate.Nameplate, nameplate))
         {
             QueueRedraw();
         }
@@ -153,19 +153,19 @@ public static class NameplateHandler
                 continue;
             }
 
-            if (!Names.TryGetValue(contentId, out var seenName))
+            if (!Names.TryGetValue(contentId, out var drawnNameplate))
             {
-                Names[contentId] = new SeenName(handler.PlayerCharacter.Name.TextValue, handler.PlayerCharacter.HomeWorld.RowId, new PlayerNameplate());
+                Names[contentId] = new ShownNameplate(handler.PlayerCharacter.Name.TextValue, handler.PlayerCharacter.HomeWorld.RowId, new PlayerNameplate());
                 newNames.Add(contentId);
                 continue;
             }
 
-            if (seenName.Nameplate.NameTextWrap == null)
+            if (drawnNameplate.Nameplate.NameTextWrap == null)
             {
                 continue;
             }
 
-            handler.NameParts.TextWrap = seenName.Nameplate.NameTextWrap.Value;
+            handler.NameParts.TextWrap = drawnNameplate.Nameplate.NameTextWrap.Value;
         }
 
         if (newNames.Count > 0)
@@ -178,7 +178,7 @@ public static class NameplateHandler
 
     #region Nested Classes
 
-    private record SeenName(string Name, uint WorldId, PlayerNameplate Nameplate);
+    private record ShownNameplate(string Name, uint WorldId, PlayerNameplate Nameplate);
 
     #endregion
 }

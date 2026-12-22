@@ -50,7 +50,7 @@ public static unsafe class EmoteWatcher
             }
 
             var isFromYou = character.GameObjectId == you.GameObjectId;
-            var isMessageHidden = !EmoteMessages.WasShown(character.Name.TextValue, character.HomeWorld.RowId);
+            var isMessageHidden = !EmoteMessageWatcher.WasShown(character.Name.TextValue, character.HomeWorld.RowId);
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (OtherPlayer(character, emote, you, players) is { } otherPlayer)
             {
@@ -66,7 +66,7 @@ public static unsafe class EmoteWatcher
             else if (!emote.IsSameEmote &&
                      (emote.TargetId is 0 or NoTarget ||
                       emote.TargetId == character.GameObjectId) &&
-                     EmoteMessages.HasUntargetedMessage(emote.EmoteId) &&
+                     EmoteMessageWatcher.HasUntargetedMessage(emote.EmoteId) &&
                      (isFromYou ||
                       PlayerWith(character.GameObjectId, players) != null))
             {

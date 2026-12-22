@@ -51,7 +51,7 @@ public static class MarkRuleMatcher
 
     private static MarkPlaces CurrentPlace()
     {
-        var currentTerritory = Plugin.PlayerLocationManager.GetCurrentLocation();
+        var currentTerritory = Plugin.TerritoryWatcher.GetCurrentTerritory();
         if (currentTerritory == null)
         {
             return MarkPlaces.None;

@@ -25,10 +25,9 @@ public class PlayerCategoryCache: IGroupedPlayerCache
             this.CategoryPlayersDict = new Dictionary<int, Dictionary<int, Player>>();
             this.CategoryPlayersSortedSet = new Dictionary<int, SortedSet<Player>>();
 
-            var categories = ServiceContext.CategoryService.GetCategories();
             this.CategoryPlayersDict.TryAdd(0, new Dictionary<int, Player>());
             this.CategoryPlayersSortedSet.TryAdd(0, new SortedSet<Player>(comparer));
-            foreach (var category in categories)
+            foreach (var category in ServiceContext.CategoryService.GetCategories())
             {
                 this.CategoryPlayersDict.TryAdd(category.Id, new Dictionary<int, Player>());
                 this.CategoryPlayersSortedSet.TryAdd(category.Id, new SortedSet<Player>(comparer));

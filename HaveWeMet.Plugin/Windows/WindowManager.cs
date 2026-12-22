@@ -32,8 +32,8 @@ public class WindowManager
     {
         foreach (var window in this.WindowSystem.Windows)
         {
-            var windowEx = (WindowEx)window;
-            windowEx.Initialize();
+            var enabledWindow = (WindowBase)window;
+            enabledWindow.Initialize();
         }
 
         this.IsEnabled = true;

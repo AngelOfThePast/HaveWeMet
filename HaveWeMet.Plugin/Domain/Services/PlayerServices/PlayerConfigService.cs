@@ -15,11 +15,11 @@ public class PlayerConfigService
 
     #region Methods
 
-    public static ExtractedProperty<T> ExtractProperty<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    public static ResolvedSetting<T> ExtractProperty<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         return player_config_set.PlayerConfigType switch
         {
-            PlayerConfigType.Default => new ExtractedProperty<T>
+            PlayerConfigType.Default => new ResolvedSetting<T>
             {
                 PlayerConfigType = PlayerConfigType.Default,
                 PropertyValue = ExtractDefaultProperty(player_config_set.CurrentPlayerConfig, property_selector).PropertyValue,
@@ -133,8 +133,7 @@ public class PlayerConfigService
     public static void ResetPlayerConfig(int player_id)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerConfigService.ResetPlayerConfig(): {player_id}");
-        var changedPlayer = ServiceContext.PlayerDataService.GetPlayer(player_id);
-        if (changedPlayer == null)
+        if (ServiceContext.PlayerDataService.GetPlayer(player_id) == null)
         {
             return;
         }
@@ -160,12 +159,12 @@ public class PlayerConfigService
         ServiceContext.PlayerDataService.UpdatePlayer(restoredPlayer);
     }
 
-    public static T GetInheritedValue<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    public static T GetInheritedValue<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         return GetInheritedProperty(player_config_set, property_selector).PropertyValue;
     }
 
-    public static ExtractedProperty<T> GetInheritedProperty<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    public static ResolvedSetting<T> GetInheritedProperty<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         if (player_config_set.PlayerConfigType == PlayerConfigType.Category)
         {
@@ -273,49 +272,49 @@ public class PlayerConfigService
         return changed;
     }
 
-    private static bool PruneValue<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, ConfigValue<T>> property_selector, ref ConfigValue<T> field)
+    private static bool PruneValue<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, ref InheritableSetting<T> saved_setting)
     {
-        if (field.InheritOverride != InheritOverride.Override)
+        if (saved_setting.InheritOverride != InheritOverride.Override)
         {
             return false;
         }
 
-        if (!EqualityComparer<T>.Default.Equals(GetInheritedValue(player_config_set, property_selector), field.Value))
+        if (!EqualityComparer<T>.Default.Equals(GetInheritedValue(player_config_set, property_selector), saved_setting.Value))
         {
             return false;
         }
 
-        field.InheritOverride = InheritOverride.Inherit;
+        saved_setting.InheritOverride = InheritOverride.Inherit;
         return true;
     }
 
-    private static ExtractedProperty<T> ExtractPlayerProperty<T>(PlayerConfig default_player_config, PlayerConfig player_player_config, List<PlayerConfig> category_player_configs, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    private static ResolvedSetting<T> ExtractPlayerProperty<T>(PlayerConfig default_player_config, PlayerConfig player_player_config, List<PlayerConfig> category_player_configs, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
-        var playerProperty = property_selector(player_player_config);
-        if (playerProperty.InheritOverride == InheritOverride.Override)
+        var playerSetting = property_selector(player_player_config);
+        if (playerSetting.InheritOverride == InheritOverride.Override)
         {
-            return new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Player, PropertyValue = playerProperty.Value };
+            return new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Player, PropertyValue = playerSetting.Value };
         }
 
         foreach (var categoryPlayerConfig in category_player_configs)
         {
-            var categoryProperty = property_selector(categoryPlayerConfig);
-            if (categoryProperty.InheritOverride == InheritOverride.Override)
+            var categorySetting = property_selector(categoryPlayerConfig);
+            if (categorySetting.InheritOverride == InheritOverride.Override)
             {
-                return new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categoryProperty.Value, CategoryId = categoryPlayerConfig.CategoryId ?? 0 };
+                return new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categorySetting.Value, CategoryId = categoryPlayerConfig.CategoryId ?? 0 };
             }
         }
 
         return ExtractDefaultProperty(default_player_config, property_selector);
     }
 
-    private static ExtractedProperty<T> ExtractCategoryProperty<T>(PlayerConfig default_player_config, PlayerConfig category_player_config, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    private static ResolvedSetting<T> ExtractCategoryProperty<T>(PlayerConfig default_player_config, PlayerConfig category_player_config, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
-        var categoryProperty = property_selector(category_player_config);
-        return categoryProperty.InheritOverride == InheritOverride.Override ? new ExtractedProperty<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categoryProperty.Value, CategoryId = category_player_config.CategoryId ?? 0 } : ExtractDefaultProperty(default_player_config, property_selector);
+        var categorySetting = property_selector(category_player_config);
+        return categorySetting.InheritOverride == InheritOverride.Override ? new ResolvedSetting<T> { PlayerConfigType = PlayerConfigType.Category, PropertyValue = categorySetting.Value, CategoryId = category_player_config.CategoryId ?? 0 } : ExtractDefaultProperty(default_player_config, property_selector);
     }
 
-    private static ExtractedProperty<T> ExtractDefaultProperty<T>(PlayerConfig default_player_config, Func<PlayerConfig, ConfigValue<T>> property_selector)
+    private static ResolvedSetting<T> ExtractDefaultProperty<T>(PlayerConfig default_player_config, Func<PlayerConfig, InheritableSetting<T>> property_selector)
     {
         return new() { PlayerConfigType = PlayerConfigType.Default, PropertyValue = property_selector(default_player_config).Value };
     }

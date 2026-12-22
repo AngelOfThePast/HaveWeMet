@@ -178,7 +178,7 @@ public class EncounterPageComponent
     private Encounter? OpenedEncounter;
     private EncounterEvent? OpenedEvent;
     private string OpenedEventName = string.Empty;
-    private FarmRuns? OpenedFarm;
+    private FarmRunList? OpenedFarm;
     private FarmParty? ParentFarm;
     private IReadOnlyList<uint> YourEventMarkers = [];
     private string Title = string.Empty;
@@ -359,13 +359,13 @@ public class EncounterPageComponent
             return;
         }
 
-        this.OpenedFarm = new FarmRuns(farm);
+        this.OpenedFarm = new FarmRunList(farm);
         this.Participants = this.LoadFarmParticipants(this.OpenedFarm);
         this.Tabs.Select(EncounterTabIndex);
         this.LoadPartyStyle();
     }
 
-    private List<Participant> LoadFarmParticipants(FarmRuns farm)
+    private List<Participant> LoadFarmParticipants(FarmRunList farm)
     {
         return this.WithGoats(this.WithYouInParty(farm.Players));
     }
@@ -540,9 +540,7 @@ public class EncounterPageComponent
 
         if (showsMapPicker)
         {
-            var besideOtherButton = canReturnToVisit ||
-                                    canReturn;
-            if (besideOtherButton)
+            if (canReturnToVisit || canReturn)
             {
                 ImGui.SameLine();
             }
@@ -640,7 +638,7 @@ public class EncounterPageComponent
         this.Tabs.Draw(this.BuildTabs(this.FirstTabLabel, () => this.DrawEncounterTab(openedEncounter), this.HasEvents), show_single_tab: true);
     }
 
-    private void DrawFarmTab(FarmRuns farm, Encounter latest_run)
+    private void DrawFarmTab(FarmRunList farm, Encounter latest_run)
     {
         ScrollCanvas.Block(() => this.DrawFarmDetails(farm, latest_run));
         if (this.Participants.Count == 0)
@@ -652,7 +650,7 @@ public class EncounterPageComponent
         this.DrawParticipants();
     }
 
-    private void DrawFarmDetails(FarmRuns farm, Encounter latest_run)
+    private void DrawFarmDetails(FarmRunList farm, Encounter latest_run)
     {
         if (this.PartyFinderPiece(latest_run) is { } piece)
         {
@@ -664,7 +662,7 @@ public class EncounterPageComponent
         }
     }
 
-    private void DrawFarmSummary(FarmRuns farm)
+    private void DrawFarmSummary(FarmRunList farm)
     {
         LabelRow(StartedLabel, EncounterFormat.LocalTime(farm.Farm.First.Created));
         LabelRow(LastPlayedLabel, EncounterFormat.LocalTime(farm.Farm.Latest.Created));
@@ -935,7 +933,7 @@ public class EncounterPageComponent
         }
         else if (this.OpenedFarm != null)
         {
-            this.Participants = this.LoadFarmParticipants(this.OpenedFarm = new FarmRuns(this.OpenedFarm.Farm));
+            this.Participants = this.LoadFarmParticipants(this.OpenedFarm = new FarmRunList(this.OpenedFarm.Farm));
         }
         else if (this.OpenedEncounter != null)
         {
@@ -1984,7 +1982,7 @@ public class EncounterPageComponent
         LabelRow(StartedLabel, EncounterFormat.LocalTime(run.Created));
         if (this.RunLastPlayed > 0)
         {
-            LabelRow(status == RunStatus.Cleared ? CompletedLabel : LastPlayedLabel, EncounterFormat.LocalTime(this.RunLastPlayed));
+            LabelRow(status == DeepDungeonRunStatus.Cleared ? CompletedLabel : LastPlayedLabel, EncounterFormat.LocalTime(this.RunLastPlayed));
         }
 
         LabelRow(Language.Duration, this.RunDuration.ToDuration());
@@ -2285,7 +2283,7 @@ public class EncounterPageComponent
         {
             if (GlassControls.Button(SaveGroupsAndTagsLabel))
             {
-                PlayerBatch.Assign(this.PartyPlayerIds, this.PartyGroupIds.ToList(), this.PartyTagIds.ToList(), GroupSource.Manual);
+                PlayerBatchChanges.Assign(this.PartyPlayerIds, this.PartyGroupIds.ToList(), this.PartyTagIds.ToList(), GroupSource.Manual);
 
                 this.ClearPartyAssignments();
             }
@@ -2321,7 +2319,7 @@ public class EncounterPageComponent
         {
             var colorId = Sheets.FindClosestTextColor(color).Id;
             this.PartyColorId = colorId;
-            PlayerBatch.SetNameColor(this.PartyPlayerIds, colorId);
+            PlayerBatchChanges.SetNameColor(this.PartyPlayerIds, colorId);
             this.ReloadParticipants();
         }
     }
@@ -2346,7 +2344,7 @@ public class EncounterPageComponent
                 this.PartySlots[slotIndex] = slot;
             }
 
-            PlayerBatch.SetListIcon(this.PartyPlayerIds, slotIndex, slot);
+            PlayerBatchChanges.SetListIcon(this.PartyPlayerIds, slotIndex, slot);
             this.ReloadParticipants();
         }
     }

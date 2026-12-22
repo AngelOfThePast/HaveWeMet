@@ -25,10 +25,9 @@ public class PlayerTagCache : IGroupedPlayerCache
             this.TagPlayersDict = new Dictionary<int, Dictionary<int, Player>>();
             this.TagPlayersSortedSet = new Dictionary<int, SortedSet<Player>>();
 
-            var tags = ServiceContext.TagService.GetAllTags();
             this.TagPlayersDict.TryAdd(0, new Dictionary<int, Player>());
             this.TagPlayersSortedSet.TryAdd(0, new SortedSet<Player>(comparer));
-            foreach (var tag in tags)
+            foreach (var tag in ServiceContext.TagService.GetAllTags())
             {
                 this.TagPlayersDict.TryAdd(tag.Id, new Dictionary<int, Player>());
                 this.TagPlayersSortedSet.TryAdd(tag.Id, new SortedSet<Player>(comparer));

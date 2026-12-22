@@ -10,7 +10,7 @@ using static HaveWeMet.RowTable;
 
 namespace HaveWeMet;
 
-public class PlayerDutyComponent : ViewComponent
+public class PlayerDutyComponent : ComponentBase
 {
     #region Fields
 
@@ -474,9 +474,9 @@ public class PlayerDutyComponent : ViewComponent
         {
             var maps = encounters
                 .GroupBy(e => (e.TerritoryTypeId, e.IsRanked))
-                .Select(g => new MapRow(g.Key.TerritoryTypeId, g.First()
-                                                                .LocationName, g.Max(e => e.CreatedAt), g.Count(), AverageText(g.Select(e => e.Pvp)
-                                                                                                                                .OfType<PvpMatchResult>()) ?? string.Empty, g.Key.IsRanked))
+                .Select(g => new PvpMapSummary(g.Key.TerritoryTypeId, g.First()
+                                                                       .LocationName, g.Max(e => e.CreatedAt), g.Count(), AverageText(g.Select(e => e.MatchOutcome)
+                                                                                                                                .OfType<PvpOutcome>()) ?? string.Empty, g.Key.IsRanked))
                 .OrderByDescending(m => m.LastPlayed)
                 .ToList();
             var layout = LayOut(this.MapColumns(), maps);
@@ -514,8 +514,8 @@ public class PlayerDutyComponent : ViewComponent
         var classes = encounters
                .Where(StayedOnOneClass)
                .GroupBy(e => JobRoleLookup.ResolveJob(e.AllJobIds[0]))
-               .Select(g => new ClassRow(g.Key, g.Count(), AverageText(g.Select(e => e.Pvp)
-                                                                        .OfType<PvpMatchResult>()) ?? string.Empty))
+               .Select(g => new PvpClassSummary(g.Key, g.Count(), AverageText(g.Select(e => e.MatchOutcome)
+                                                                               .OfType<PvpOutcome>()) ?? string.Empty))
                .OrderByDescending(r => r.Matches)
                .ThenBy(r => r.JobId)
                .ToList();
@@ -542,12 +542,12 @@ public class PlayerDutyComponent : ViewComponent
                                   .Count() == 1;
     }
 
-    private static List<RowColumn<ClassRow>> ClassColumns()
+    private static List<RowColumn<PvpClassSummary>> ClassColumns()
     {
         return [
         new(Language.Job, c => DefaultTagLabel.JobWidth(c.JobId), c => DefaultTagLabel.Job(c.JobId), HoldsPills: true),
-        TextColumn<ClassRow>(MatchesPlayedLabel, c => c.Matches.ToString()),
-        TextColumn<ClassRow>(AverageKdaLabel, c => c.AverageKda),
+        TextColumn<PvpClassSummary>(MatchesPlayedLabel, c => c.Matches.ToString()),
+        TextColumn<PvpClassSummary>(AverageKdaLabel, c => c.AverageKda),
     ];
     }
 
@@ -606,17 +606,17 @@ public class PlayerDutyComponent : ViewComponent
         return DefaultTagLabel.JobsWidth(encounter.AllJobIds) + floorWidth + clearedWidth;
     }
 
-    private List<RowColumn<MapRow>> MapColumns()
+    private List<RowColumn<PvpMapSummary>> MapColumns()
     {
-        var columns = new List<RowColumn<MapRow>>
+        var columns = new List<RowColumn<PvpMapSummary>>
         {
             new(MapHeading, map => DefaultTagLabel.MapWidth(map.TerritoryId, map.Name, map.IsRanked), map => DefaultTagLabel.Map(map.TerritoryId, map.Name, map.IsRanked), HoldsPills: true),
-            TextColumn<MapRow>(LastPlayedHeading, map => EncounterFormat.LocalTime(map.LastPlayed)),
-            TextColumn<MapRow>(MatchesPlayedLabel, map => map.Matches.ToString()),
+            TextColumn<PvpMapSummary>(LastPlayedHeading, map => EncounterFormat.LocalTime(map.LastPlayed)),
+            TextColumn<PvpMapSummary>(MatchesPlayedLabel, map => map.Matches.ToString()),
         };
         if (this.OpenedPvpSettings is { ShowKda: true })
         {
-            columns.Add(TextColumn<MapRow>(AverageKdaLabel, map => map.AverageKda));
+            columns.Add(TextColumn<PvpMapSummary>(AverageKdaLabel, map => map.AverageKda));
         }
 
         return columns;
@@ -636,7 +636,7 @@ public class PlayerDutyComponent : ViewComponent
     private bool IsShownForTeamFilter(PlayerEncounterView encounter)
     {
         return !this.FiltersToYourTeam ||
-               encounter.Pvp is { OnYourTeam: true };
+               encounter.MatchOutcome is { OnYourTeam: true };
     }
 
     private bool IsInOpenedDuty(PlayerEncounterView encounter)
@@ -681,8 +681,8 @@ public class PlayerDutyComponent : ViewComponent
         if (this.OpenedDuty?.Mode is { } mode)
         {
             var settings = PvpSettings.For(mode);
-            var results = encounters.Select(e => e.Pvp)
-                                    .OfType<PvpMatchResult>()
+            var results = encounters.Select(e => e.MatchOutcome)
+                                    .OfType<PvpOutcome>()
                                     .ToList();
             PanelText.LabelValue(MatchesPlayedLabel, encounters.Count.ToString());
             if (settings.ShowMatchResult)
@@ -738,7 +738,7 @@ public class PlayerDutyComponent : ViewComponent
         return DefaultTagLabel.HasVisibleMarkers([marker_id]);
     }
 
-    private static string PlacementText(PvpMode mode, List<PvpMatchResult> results)
+    private static string PlacementText(PvpMode mode, List<PvpOutcome> results)
     {
         var placings = mode == PvpMode.Frontline ? FrontlinePlacings : TwoTeamPlacings;
         return string.Join(PlacementSeparator, placings.Select(p => $"{SummaryName(p)} - {results.Count(r => r.Placing == p)}"));
@@ -749,7 +749,7 @@ public class PlayerDutyComponent : ViewComponent
         return placing == PvpPlacing.Draw ? DrawsLabel : PlacingNames[placing];
     }
 
-    private static void DrawAverageKda(List<PvpMatchResult> results)
+    private static void DrawAverageKda(List<PvpOutcome> results)
     {
         if (AverageText(results) is not { } total)
         {
@@ -768,7 +768,7 @@ public class PlayerDutyComponent : ViewComponent
         PanelText.LabelValue(YourTeamLabel, yours);
     }
 
-    private static string? AverageText(IEnumerable<PvpMatchResult> results)
+    private static string? AverageText(IEnumerable<PvpOutcome> results)
     {
         return PvpScore.AverageText(results.Select(r => r.Score)
                                            .OfType<PvpScore>()
@@ -834,7 +834,7 @@ public class PlayerDutyComponent : ViewComponent
         {
             if (settings.ShowKda)
             {
-                columns.Add(TextColumn<PlayerEncounterView>(KdaHeading, encounter => encounter.Pvp?.Score?.ToString() ?? string.Empty));
+                columns.Add(TextColumn<PlayerEncounterView>(KdaHeading, encounter => encounter.MatchOutcome?.Score?.ToString() ?? string.Empty));
             }
 
             if (this.ShowsMapColumn)
@@ -844,7 +844,7 @@ public class PlayerDutyComponent : ViewComponent
 
             if (settings.ShowMatchResult)
             {
-                columns.Add(TextColumn<PlayerEncounterView>(PlacementHeading, encounter => encounter.Pvp?.Placing is { } placing ? PlacingNames[placing] : string.Empty));
+                columns.Add(TextColumn<PlayerEncounterView>(PlacementHeading, encounter => encounter.MatchOutcome?.Placing is { } placing ? PlacingNames[placing] : string.Empty));
             }
         }
 
@@ -982,10 +982,10 @@ public class PlayerDutyComponent : ViewComponent
     }
 
     private void AskToDeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter) =>
-        this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeleteForThisPlayerQuestion, player.Name), ConfirmPrompt.EncountersName, () => this.DeleteForThisPlayer(player, encounter), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+        this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeleteForThisPlayerQuestion, player.Name), ConfirmPrompt.EncountersName, () => this.DeleteForThisPlayer(player, encounter), () => this.Presenter.OpenBatchDelete(DeletionType.DeleteEncounters));
 
     private void AskToDeleteForEveryone(PlayerView player, PlayerEncounterView encounter) =>
-        this.DeletePrompt.AskToDeleteOrBatch(player.IsYourCharacter ? DeleteEncounterQuestion : DeleteForEveryoneQuestion, ConfirmPrompt.EncountersName, () => this.DeleteForEveryone(player, encounter), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+        this.DeletePrompt.AskToDeleteOrBatch(player.IsYourCharacter ? DeleteEncounterQuestion : DeleteForEveryoneQuestion, ConfirmPrompt.EncountersName, () => this.DeleteForEveryone(player, encounter), () => this.Presenter.OpenBatchDelete(DeletionType.DeleteEncounters));
 
     private void DeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter)
     {
@@ -1072,9 +1072,9 @@ public class PlayerDutyComponent : ViewComponent
 
     private readonly record struct ListColumns(float SeenX, float ClearsX);
 
-    private readonly record struct MapRow(uint TerritoryId, string Name, long LastPlayed, int Matches, string AverageKda, bool IsRanked);
+    private readonly record struct PvpMapSummary(uint TerritoryId, string Name, long LastPlayed, int Matches, string AverageKda, bool IsRanked);
 
-    private readonly record struct ClassRow(uint JobId, int Matches, string AverageKda);
+    private readonly record struct PvpClassSummary(uint JobId, int Matches, string AverageKda);
 
     #endregion
 }

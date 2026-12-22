@@ -97,7 +97,7 @@ public class DeepDungeonService
 
                         if (!this.HasMarkedOngoing)
                         {
-                            DeepDungeonRun.SetStatus(run, RunStatus.Ongoing);
+                            DeepDungeonRun.SetStatus(run, DeepDungeonRunStatus.Ongoing);
                         }
 
                         this.HasMarkedOngoing = true;
@@ -137,7 +137,7 @@ public class DeepDungeonService
             this.MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkCleared);
             if (DeepDungeonSets.IsFinalSet((uint)Plugin.ClientStateHandler.TerritoryType))
             {
-                this.SetRunStatus(RunStatus.Cleared);
+                this.SetRunStatus(DeepDungeonRunStatus.Cleared);
             }
 
             if (this.SaveId == 0)
@@ -193,7 +193,7 @@ public class DeepDungeonService
 
             this.HasFailed = true;
             this.MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkWiped);
-            this.SetRunStatus(RunStatus.FloorWipe);
+            this.SetRunStatus(DeepDungeonRunStatus.FloorWipe);
             if (!frame.Set.IsRecoverable && this.SaveId != 0)
             {
                 Saves.Deactivate(this.SaveId);
@@ -238,7 +238,7 @@ public class DeepDungeonService
         Log($"Entered {DescribeSet(set)}; continuing save {this.SaveId} in encounter {this.EncounterId} (poms on entry {this.EnteredPoms}, saved {save.Poms}).");
     }
 
-    private void SetRunStatus(RunStatus status)
+    private void SetRunStatus(DeepDungeonRunStatus status)
     {
         if (this.RunEncounter() is not { } run)
         {
@@ -278,9 +278,9 @@ public class DeepDungeonService
     {
         Saves.Deactivate(save.Id);
         if (EncounterService.GetEncounter(save.EncounterId) is { } run &&
-            DeepDungeonRun.Status(run) != RunStatus.Cleared)
+            DeepDungeonRun.Status(run) != DeepDungeonRunStatus.Cleared)
         {
-            DeepDungeonRun.SetStatus(run, RunStatus.Abandoned);
+            DeepDungeonRun.SetStatus(run, DeepDungeonRunStatus.Abandoned);
             EncounterService.UpdateEncounter(run);
         }
 

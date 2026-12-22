@@ -33,7 +33,7 @@ public class HuntTrainService
             this.Run = state.Train is { } train ? HuntTrainRun.Restore(train) : null;
             this.SRankRun = state.SRank is { } sRank ? HuntTrainRun.Restore(sRank) : null;
             this.SRankDiedAt = state.SRankDiedAt;
-            HuntTrainShouts.Restore(state.Shouts);
+            HuntShoutWatcher.Restore(state.Shouts);
             foreach (var mark in state.ActiveMarks)
             {
                 var inProgress = new MarkInProgress(mark.Info, mark.TerritoryId, mark.Position, mark.Started);
@@ -81,7 +81,7 @@ public class HuntTrainService
 
         var activeMarks = this.ActiveMarks.Select(e => new MarkInProgressState(e.Key, e.Value.Info, e.Value.TerritoryId, e.Value.Position, e.Value.Started, e.Value.RiderIds))
                                           .ToList();
-        return HuntInProgress.Store(new HuntInProgressState(Now(), this.Run?.ToState(), this.SRankRun?.ToState(), this.SRankDiedAt, activeMarks, HuntTrainShouts.ToState()));
+        return HuntInProgress.Store(new HuntInProgressState(Now(), this.Run?.ToState(), this.SRankRun?.ToState(), this.SRankDiedAt, activeMarks, HuntShoutWatcher.ToState()));
     }
 
     public void Update(HuntFrame? frame, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id)
@@ -242,7 +242,7 @@ public class HuntTrainService
         }
 
         if (this.SRankDiedAt is { } diedAt &&
-            !HuntTrainShouts.SsSpawnedSince(diedAt))
+            !HuntShoutWatcher.SsSpawnedSince(diedAt))
         {
             return now - diedAt > SsMessageWaitMilliseconds ? "the S rank dying with no SS" : null;
         }
@@ -279,7 +279,7 @@ public class HuntTrainService
             return "3 minutes in a city";
         }
 
-        if (run.PartyDisbanded && HuntTrainShouts.TyftsSince(run.Started) >= TyftsToEnd)
+        if (run.PartyDisbanded && HuntShoutWatcher.TyftsSince(run.Started) >= TyftsToEnd)
         {
             return "5 tyfts and the party disbanding";
         }
@@ -303,7 +303,7 @@ public class HuntTrainService
 
         this.Run = null;
         Plugin.PluginLog.Information($"[HuntTrain] Hunt train watch ended after {reason} with {run.MarkCount} marks.");
-        var shouters = HuntTrainShouts.MapLinkShoutersSince(run.Started - ShoutLeadMilliseconds);
+        var shouters = HuntShoutWatcher.MapLinkShoutersSince(run.Started - ShoutLeadMilliseconds);
         RunSave(() => HuntTrainSaver.SaveTrain(run, shouters), wait_for_save);
     }
 

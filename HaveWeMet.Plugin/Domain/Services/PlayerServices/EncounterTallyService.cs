@@ -26,8 +26,7 @@ public static class EncounterTallyService
             }
 
             var tallies = player.EncounterTallies;
-            var jobTallies = rowsByCharacter[player.ContentId];
-            foreach (var jobTally in jobTallies)
+            foreach (var jobTally in rowsByCharacter[player.ContentId])
             {
                 var territoryId = (uint)jobTally.territory_type_id;
                 AddDutyType(tallies, territoryId, jobTally.count, jobTally.last_played);
@@ -79,7 +78,7 @@ public static class EncounterTallyService
         }
     }
 
-    private static EncounterTallies Build(IEnumerable<EncounterTallyRow> job_tallies)
+    private static EncounterTallies Build(IEnumerable<EncounterTallyDTO> job_tallies)
     {
         var tallies = new EncounterTallies();
         foreach (var jobTally in job_tallies)

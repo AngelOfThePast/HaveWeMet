@@ -34,9 +34,8 @@ public class SocialListRepository : BaseRepository
     public List<SocialList> GetSocialLists(ulong content_id)
     {
         const string sql = "SELECT * FROM social_lists WHERE content_id = @content_id";
-        var socialListDTOs = this.Connection.Query<SocialListDTO>(sql, new { content_id = content_id }).ToList();
-        return socialListDTOs.Select(this.ToModel)
-                             .ToList();
+        return this.Connection.Query<SocialListDTO>(sql, new { content_id = content_id }).Select(this.ToModel)
+                                                                                         .ToList();
     }
 
     public SocialList? GetSocialList(ulong content_id, SocialListType social_list_type, ushort list_number, uint data_center_id)

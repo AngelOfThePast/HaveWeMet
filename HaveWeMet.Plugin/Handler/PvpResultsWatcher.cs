@@ -10,7 +10,7 @@ public unsafe class PvpResultsWatcher
 
     public void Start()
     {
-        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, PvpRecord.AddonNames, OnResults);
+        Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, PvpResultsParser.AddonNames, OnResults);
         Plugin.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, PvpTiers.IntroductionAddon, OnIntroduction);
     }
 
@@ -52,14 +52,14 @@ public unsafe class PvpResultsWatcher
             return;
         }
 
-        if (PvpRecord.Parse(addon_name, AddonValues.Read(addon)) is not { } matchResult)
+        if (PvpResultsParser.Parse(addon_name, AddonValues.Read(addon)) is not { } finishedMatch)
         {
             Plugin.PluginLog.Information($"[PvP] Couldn't read the {addon_name} results screen, so nothing was saved.");
             return;
         }
 
-        PvpStats.Record(match, matchResult);
-        Plugin.PluginLog.Information($"[PvP] Saved {PvpModes.Name(matchResult.Mode)} results for encounter {match.Id}: {matchResult.Rows.Count} players, your team {match.MiscInt1}, winner {matchResult.WinningTeam}.");
+        PvpStats.Record(match, finishedMatch);
+        Plugin.PluginLog.Information($"[PvP] Saved {PvpModes.Name(finishedMatch.Mode)} results for encounter {match.Id}: {finishedMatch.Players.Count} players, your team {match.MiscInt1}, winner {finishedMatch.WinningTeam}.");
     }
 
     #endregion

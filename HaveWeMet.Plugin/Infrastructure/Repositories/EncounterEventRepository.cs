@@ -109,7 +109,7 @@ public class EncounterEventRepository : BaseRepository
     {
         const string sql = "INSERT OR IGNORE INTO encounter_event_players (event_id, player_id, job_id, deaths) VALUES (@event_id, @player_id, @job_id, @deaths)";
         var eventPlayers = players.Select(p => new { event_id = event_id, player_id = p.PlayerId, job_id = (int)p.JobId, deaths })
-                          .ToList();
+                                  .ToList();
         if (eventPlayers.Count == 0)
         {
             return;
@@ -157,8 +157,8 @@ public class EncounterEventRepository : BaseRepository
     {
         try
         {
-            return this.Connection.Query<EventRow>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(r => r.ToEvent())
-                                                                                                                .ToList();
+            return this.Connection.Query<EncounterEventDTO>($"{SelectEvents} WHERE {where} ORDER BY started", parameters).Select(r => r.ToEvent())
+                                                                                                                         .ToList();
         }
         catch (Exception ex)
         {
@@ -289,7 +289,7 @@ public class EncounterEventRepository : BaseRepository
 
     #region Nested Classes
 
-    private sealed class EventRow
+    private sealed class EncounterEventDTO
     {
         #region Properties
 

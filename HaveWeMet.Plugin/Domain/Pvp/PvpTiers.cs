@@ -65,7 +65,7 @@ public static class PvpTiers
                 continue;
             }
 
-            var key = KeyOf(PvpRecord.WithoutGlyphs(values[start + NameOffset].Text), Sheets.GetWorldIdByName(PvpRecord.WithoutGlyphs(values[start + WorldOffset].Text)));
+            var key = KeyOf(PvpResultsParser.WithoutGlyphs(values[start + NameOffset].Text), Sheets.GetWorldIdByName(PvpResultsParser.WithoutGlyphs(values[start + WorldOffset].Text)));
             Seen[key] = new PvpTier((int)values[start + TierOffset].Number, (int)values[start + RankOffset].Number);
         }
     }
@@ -76,7 +76,7 @@ public static class PvpTiers
                Seen.Values.Any(t => t.Rank > 0);
     }
 
-    public static PvpTier? For(int encounter_id, PvpResultRow player_result)
+    public static PvpTier? For(int encounter_id, PvpPlayerResult player_result)
     {
         return For(encounter_id, player_result.Name, player_result.WorldId);
     }

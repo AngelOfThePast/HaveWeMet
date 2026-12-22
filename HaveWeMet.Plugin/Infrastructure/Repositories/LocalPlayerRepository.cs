@@ -20,9 +20,8 @@ public class LocalPlayerRepository : BaseRepository
     public List<LocalPlayer> GetAllLocalPlayers()
     {
         const string sql = "SELECT * FROM local_players";
-        var localPlayerDTOs = this.Connection.Query<LocalPlayerDTO>(sql).ToList();
-        return localPlayerDTOs.Select(d => this.Mapper.Map<LocalPlayer>(d))
-                              .ToList();
+        return this.Connection.Query<LocalPlayerDTO>(sql).Select(d => this.Mapper.Map<LocalPlayer>(d))
+                                                         .ToList();
     }
 
     public LocalPlayer? GetLocalPlayer(ulong content_id)

@@ -75,8 +75,7 @@ public class PlayerTagRepository : BaseRepository
         var playerTagDto = new PlayerTagDTO { player_id = player_id, tag_id = tag_id };
         SetCreateTimestamp(playerTagDto);
 
-        var newId = this.Connection.ExecuteScalar<int>(sql, playerTagDto);
-        return newId;
+        return this.Connection.ExecuteScalar<int>(sql, playerTagDto);
     }
 
     public bool DeletePlayerTagByPlayerId(int player_id)

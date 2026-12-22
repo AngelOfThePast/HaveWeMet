@@ -10,7 +10,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-public class EncounterListComponent : ViewComponent
+public class EncounterListComponent : ComponentBase
 {
     #region Fields
 
@@ -67,9 +67,7 @@ public class EncounterListComponent : ViewComponent
     {
         this.DeletePrompt.Draw();
 
-        var isFresh = this.LoadedAt != 0 &&
-                      Environment.TickCount64 - this.LoadedAt < ReloadIntervalMs;
-        if (!isFresh)
+        if (this.LoadedAt == 0 || Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
         {
             this.Reload();
         }
@@ -128,7 +126,7 @@ public class EncounterListComponent : ViewComponent
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private static EncounterListItem? ToItem(EncounterListRow saved_encounter)
+    private static EncounterListItem? ToItem(EncounterListItemDTO saved_encounter)
     {
         var territoryId = (uint)saved_encounter.territory_type_id;
         if (saved_encounter.hunt_train != 0)
@@ -628,7 +626,7 @@ public class EncounterListComponent : ViewComponent
         }
         else if (!clicked_item.IsRaid && GlassMenu.Item(Language.DeleteEncounter, FontAwesomeIcon.Trash))
         {
-            this.DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => this.DeleteEncounter(clicked_item), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
+            this.DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => this.DeleteEncounter(clicked_item), () => this.Presenter.OpenBatchDelete(DeletionType.DeleteEncounters));
         }
     }
 

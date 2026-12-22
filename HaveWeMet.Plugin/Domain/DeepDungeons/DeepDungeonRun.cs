@@ -2,7 +2,7 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public enum RunStatus
+public enum DeepDungeonRunStatus
 {
     Ongoing = 1,
     Cleared = 2,
@@ -24,9 +24,9 @@ public static class DeepDungeonRun
         return run.IsDeepDungeonRun() ? run.MiscInt1 : null;
     }
 
-    public static RunStatus? Status(Encounter run)
+    public static DeepDungeonRunStatus? Status(Encounter run)
     {
-        return run.IsDeepDungeonRun() ? (RunStatus?)run.MiscInt2 : null;
+        return run.IsDeepDungeonRun() ? (DeepDungeonRunStatus?)run.MiscInt2 : null;
     }
 
     public static void SetFloorReached(Encounter run, int floor)
@@ -34,18 +34,18 @@ public static class DeepDungeonRun
         run.MiscInt1 = floor;
     }
 
-    public static void SetStatus(Encounter run, RunStatus status)
+    public static void SetStatus(Encounter run, DeepDungeonRunStatus status)
     {
         run.MiscInt2 = (int)status;
     }
 
-    public static EncounterMarker StatusMarker(RunStatus status)
+    public static EncounterMarker StatusMarker(DeepDungeonRunStatus status)
     {
         return status switch
         {
-            RunStatus.Cleared => EncounterMarker.RunCleared,
-            RunStatus.FloorWipe => EncounterMarker.FloorWipe,
-            RunStatus.Abandoned => EncounterMarker.RunAbandoned,
+            DeepDungeonRunStatus.Cleared => EncounterMarker.RunCleared,
+            DeepDungeonRunStatus.FloorWipe => EncounterMarker.FloorWipe,
+            DeepDungeonRunStatus.Abandoned => EncounterMarker.RunAbandoned,
             _ => EncounterMarker.RunOngoing,
         };
     }

@@ -308,14 +308,13 @@ public static class DefaultTagCatalog
             return null;
         }
 
-        var fullName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(foundJob.Name);
         return new Tag
         {
             Type = TagType.Job,
             IsDefault = true,
             GameId = job_id,
             Name = foundJob.Code,
-            Description = fullName,
+            Description = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(foundJob.Name),
             IconType = TagIconType.Game,
             IconId = JobIconBase + job_id,
             Color = RoleUiColor(job_id),
@@ -330,7 +329,7 @@ public static class DefaultTagCatalog
             return null;
         }
 
-        if (!AreaUses.Contains(territory.TerritoryIntendedUse.RowId) && LocationTypeExtension.IsDutyTerritory(territory_id))
+        if (!AreaUses.Contains(territory.TerritoryIntendedUse.RowId) && LocationTypeExtensions.IsDutyTerritory(territory_id))
         {
             return null;
         }

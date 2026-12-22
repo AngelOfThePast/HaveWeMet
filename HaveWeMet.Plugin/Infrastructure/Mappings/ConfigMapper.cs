@@ -45,13 +45,11 @@ public static class ConfigMapper
         var configEntryDTOs = new List<ConfigEntryDTO>();
         foreach (var property in typeof(PluginConfig).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            var ignoreAttribute = property.GetCustomAttribute<JsonIgnoreAttribute>();
-            if (ignoreAttribute != null)
+            if (property.GetCustomAttribute<JsonIgnoreAttribute>() != null)
             {
                 continue;
             }
 
-            var key = property.Name;
             var propertyValue = property.GetValue(plugin_config);
 
             string savedValue;
@@ -66,7 +64,7 @@ public static class ConfigMapper
 
             if (!string.IsNullOrEmpty(savedValue))
             {
-                configEntryDTOs.Add(new ConfigEntryDTO { key = key, value = savedValue, });
+                configEntryDTOs.Add(new ConfigEntryDTO { key = property.Name, value = savedValue });
             }
         }
 

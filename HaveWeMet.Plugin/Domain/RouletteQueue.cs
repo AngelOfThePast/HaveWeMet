@@ -47,7 +47,7 @@ public static class RouletteQueue
             return;
         }
 
-        var partyIds = IsWaiting(finder->QueueInfo.QueueState) ? PartyRoster.ReadCurrentContentIds() : Queued?.PartyContentIds ?? [];
+        var partyIds = IsWaiting(finder->QueueInfo.QueueState, Queued == null) ? PartyRoster.ReadCurrentContentIds() : Queued?.PartyContentIds ?? [];
         if (Queued is { } queued &&
             queued.RouletteId == rouletteId &&
             queued.PartyContentIds.SetEquals(partyIds))
@@ -67,9 +67,11 @@ public static class RouletteQueue
             : queue.QueuedContentRouletteId;
     }
 
-    private static bool IsWaiting(ContentsFinderQueueState state)
+    private static bool IsWaiting(ContentsFinderQueueState state, bool was_just_loaded)
     {
-        return state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready &&
+        // HWM can load after the queue pops, and until the duty starts the party is still the one that queued.
+        return (was_just_loaded ||
+                state is ContentsFinderQueueState.Pending or ContentsFinderQueueState.Queued or ContentsFinderQueueState.Ready) &&
                !Plugin.ConditionHandler.Any(ConditionFlag.BoundByDuty, ConditionFlag.BoundByDuty56, ConditionFlag.BoundByDuty95, ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
     }
 

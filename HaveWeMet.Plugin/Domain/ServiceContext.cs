@@ -24,11 +24,11 @@ public static class ServiceContext
 
     public static PlayerTagService PlayerTagService { get; set; } = null!;
 
-    public static PlayerChangeService PlayerChangeService { get; set; } = null!;
+    public static PlayerHistoryService PlayerHistoryService { get; set; } = null!;
 
     public static PlayerEncounterService PlayerEncounterService { get; set; } = null!;
 
-    public static PlayerProcessService PlayerProcessService { get; set; } = null!;
+    public static PlayerTrackingService PlayerTrackingService { get; set; } = null!;
 
     public static FieldOpService FieldOpService { get; set; } = null!;
 
@@ -61,11 +61,11 @@ public static class ServiceContext
         PlayerNameplateService = new PlayerNameplateService();
         PlayerCategoryService = new PlayerCategoryService();
         PlayerTagService = new PlayerTagService();
-        PlayerChangeService = new PlayerChangeService();
+        PlayerHistoryService = new PlayerHistoryService();
         PlayerCacheService = new PlayerCacheService();
         PlayerDataService = new PlayerDataService();
         PlayerEncounterService = new PlayerEncounterService();
-        PlayerProcessService = new PlayerProcessService();
+        PlayerTrackingService = new PlayerTrackingService();
         FieldOpService = new FieldOpService();
         HuntTrainService = new HuntTrainService();
         FateService = new FateService();
@@ -80,7 +80,7 @@ public static class ServiceContext
         Plugin.PluginLog.Verbose("Entering ServiceContext.Dispose()");
         try
         {
-            PlayerProcessService.Dispose();
+            PlayerTrackingService.Dispose();
             FieldOpService.Dispose();
             HuntTrainService.Dispose();
             FateService.Dispose();

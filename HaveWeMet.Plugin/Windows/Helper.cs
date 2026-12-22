@@ -243,7 +243,7 @@ public static partial class Helper
         return GlassCombo($"{key}###{suffix}_Combo", ref selected_value, options.ToArray(), combo_width, false, help);
     }
 
-    public static void Confirm<T>(T item_to_confirm, string message_key, ref Tuple<ActionRequest, T>? request)
+    public static void Confirm<T>(T item_to_confirm, string message_key, ref Tuple<ConfirmationState, T>? request)
     {
         if (request == null)
         {
@@ -262,26 +262,26 @@ public static partial class Helper
         ImGui.SameLine();
         if (GlassControls.Button(Language.Cancel))
         {
-            request = new Tuple<ActionRequest, T>(ActionRequest.None, request.Item2);
+            request = new Tuple<ConfirmationState, T>(ConfirmationState.None, request.Item2);
         }
 
         ImGui.SameLine();
         if (GlassControls.Button(Language.OK))
         {
-            request = new Tuple<ActionRequest, T>(ActionRequest.Confirmed, request.Item2);
+            request = new Tuple<ConfirmationState, T>(ConfirmationState.Confirmed, request.Item2);
         }
 
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (5.0f * ImGuiHelpers.GlobalScale));
     }
 
-    public static void Confirm<T>(T item_to_confirm, FontAwesomeIcon icon, string message_key, ref Tuple<ActionRequest, T>? request)
+    public static void Confirm<T>(T item_to_confirm, FontAwesomeIcon icon, string message_key, ref Tuple<ConfirmationState, T>? request)
     {
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
             ImGui.TextUnformatted(icon.ToIconString());
             if (ImGui.IsItemClicked())
             {
-                request = new Tuple<ActionRequest, T>(ActionRequest.Pending, item_to_confirm);
+                request = new Tuple<ConfirmationState, T>(ConfirmationState.Pending, item_to_confirm);
             }
         }
 
@@ -296,13 +296,13 @@ public static partial class Helper
                 ImGui.SameLine();
                 if (GlassControls.Button(Language.Cancel))
                 {
-                    request = new Tuple<ActionRequest, T>(ActionRequest.None, request.Item2);
+                    request = new Tuple<ConfirmationState, T>(ConfirmationState.None, request.Item2);
                 }
 
                 ImGui.SameLine();
                 if (GlassControls.Button(Language.OK))
                 {
-                    request = new Tuple<ActionRequest, T>(ActionRequest.Confirmed, request.Item2);
+                    request = new Tuple<ConfirmationState, T>(ConfirmationState.Confirmed, request.Item2);
                 }
             }
         }

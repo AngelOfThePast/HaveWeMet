@@ -8,7 +8,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class SideRailComponent : ViewComponent
+public class SideRailComponent : ComponentBase
 {
     #region Fields
 

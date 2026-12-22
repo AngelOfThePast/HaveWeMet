@@ -55,7 +55,7 @@ public class LocalPlayerService
         ServiceContext.PlayerCacheService.MarkAsYourCharacter(content_id);
         if (ServiceContext.PlayerDataService.GetPlayer(content_id) == null)
         {
-            PlayerProcessService.CreateNewPlayer(character_name, world_id, content_id, false);
+            PlayerTrackingService.CreateNewPlayer(character_name, world_id, content_id, false);
         }
     }
 
@@ -101,8 +101,7 @@ public class LocalPlayerService
     public static string GetLocalPlayerFullName(ulong content_id)
     {
         var foundCharacter = RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
-        var worldName = Sheets.GetWorldNameById(foundCharacter?.WorldId ?? 0);
-        return $"{foundCharacter?.Name}@{worldName}";
+        return $"{foundCharacter?.Name}@{Sheets.GetWorldNameById(foundCharacter?.WorldId ?? 0)}";
     }
 
     public static List<LocalPlayer> GetLocalPlayers()
@@ -115,8 +114,7 @@ public class LocalPlayerService
         var names = new List<string>();
         foreach (var yourCharacter in GetLocalPlayers())
         {
-            var worldName = Sheets.GetWorldNameById(yourCharacter.WorldId);
-            names.Add($"{yourCharacter.Name}@{worldName}");
+            names.Add($"{yourCharacter.Name}@{Sheets.GetWorldNameById(yourCharacter.WorldId)}");
         }
 
         return names;

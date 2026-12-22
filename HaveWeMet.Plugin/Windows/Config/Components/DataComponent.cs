@@ -13,7 +13,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class DataComponent : ConfigViewComponent
+public class DataComponent : ConfigComponentBase
 {
     #region Fields
 
@@ -53,16 +53,16 @@ public class DataComponent : ConfigViewComponent
 
     public Action? DrawBackupsTab { get; set; }
 
-    private DataActionType SelectedAction => (DataActionType)this.SelectedActionIndex;
+    private DeletionType SelectedDeletion => (DeletionType)this.SelectedActionIndex;
 
     #endregion
 
     #region Methods
 
-    public void ShowDeleteRecords(DataActionType action)
+    public void ShowDeleteRecords(DeletionType wanted_deletion)
     {
         this.Tabs.Select(DeleteTabIndex);
-        this.SelectedActionIndex = (int)action;
+        this.SelectedActionIndex = (int)wanted_deletion;
         this.MarkOptionsChanged();
     }
 
@@ -85,7 +85,7 @@ public class DataComponent : ConfigViewComponent
         {
             if (content.Success)
             {
-                var actions = Enum.GetNames<DataActionType>().Select(Utils.GetLoc);
+                var actions = Enum.GetNames<DeletionType>().Select(Utils.GetLoc);
                 if (Helper.Combo(SelectDeleteLabel, ref this.SelectedActionIndex, actions, ActionPickerWidth))
                 {
                     this.MarkOptionsChanged();
@@ -97,27 +97,27 @@ public class DataComponent : ConfigViewComponent
                 {
                     this.IsDirty = false;
 
-                    (this.ItemsToDeleteCount, this.TotalItemsCount) = this.SelectedAction switch
+                    (this.ItemsToDeleteCount, this.TotalItemsCount) = this.SelectedDeletion switch
                     {
-                        DataActionType.DeletePlayers => (ServiceContext.PlayerCacheService.GetPlayersForDeletionCount(this.SelectedGroupIds), ServiceContext.PlayerCacheService.GetAllPlayersCount()),
-                        DataActionType.DeletePlayerSettings => (ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletionCount(this.SelectedGroupIds), ServiceContext.PlayerCacheService.GetPlayerConfigCount()),
-                        DataActionType.DeleteEncounters => (ServiceContext.EncounterService.GetEncountersForDeletionCount(), EncounterService.GetEncountersCount()),
+                        DeletionType.DeletePlayers => (ServiceContext.PlayerCacheService.GetPlayersForDeletionCount(this.SelectedGroupIds), ServiceContext.PlayerCacheService.GetAllPlayersCount()),
+                        DeletionType.DeletePlayerSettings => (ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletionCount(this.SelectedGroupIds), ServiceContext.PlayerCacheService.GetPlayerConfigCount()),
+                        DeletionType.DeleteEncounters => (ServiceContext.EncounterService.GetEncountersForDeletionCount(), EncounterService.GetEncountersCount()),
                         _ => throw new ArgumentOutOfRangeException(),
                     };
-                    this.PlayersToDeleteCount = this.SelectedAction == DataActionType.DeleteEncounters ? ServiceContext.EncounterService.GetPlayersForDeletionCount() : 0;
+                    this.PlayersToDeleteCount = this.SelectedDeletion == DeletionType.DeleteEncounters ? ServiceContext.EncounterService.GetPlayersForDeletionCount() : 0;
                 }
 
-                switch (this.SelectedAction)
+                switch (this.SelectedDeletion)
                 {
-                    case DataActionType.DeletePlayers:
+                    case DeletionType.DeletePlayers:
                         this.DrawGroupFilter(PlayersGroupFilterHelp);
-                        this.DrawKeepOptions(Language.KeepPlayers, this.Config.PlayerDataActionOptions, nameof(PlayerDataActionOptions.KeepPlayersWithCategories));
+                        this.DrawKeepOptions(Language.KeepPlayers, this.Config.PlayerDataActionOptions, nameof(PlayerDeletionOptions.KeepPlayersWithCategories));
                         break;
-                    case DataActionType.DeletePlayerSettings:
+                    case DeletionType.DeletePlayerSettings:
                         this.DrawGroupFilter(SettingsGroupFilterHelp);
-                        this.DrawKeepOptions(Language.KeepPlayerSettings, this.Config.PlayerSettingsDataActionOptions, nameof(PlayerSettingsDataActionOptions.KeepSettingsForPlayersWithCategories));
+                        this.DrawKeepOptions(Language.KeepPlayerSettings, this.Config.PlayerSettingsDataActionOptions, nameof(PlayerSettingsDeletionOptions.KeepSettingsForPlayersWithCategories));
                         break;
-                    case DataActionType.DeleteEncounters:
+                    case DeletionType.DeleteEncounters:
                         this.DrawEncounterOptions();
                         break;
                     default:
@@ -156,25 +156,25 @@ public class DataComponent : ConfigViewComponent
         {
             ImGui.CloseCurrentPopup();
 
-            var action = this.SelectedAction;
+            var wantedDeletion = this.SelectedDeletion;
             this.StatusMessage = Language.DeleteRecordsInProgress;
             this.StatusColor = ImGuiColors.DalamudYellow;
             var groupIds = this.SelectedGroupIds.ToList();
             this.DeleteTask = Task.Run(() =>
                 {
-                    switch (action)
+                    switch (wantedDeletion)
                     {
-                        case DataActionType.DeletePlayers:
+                        case DeletionType.DeletePlayers:
                             ServiceContext.PlayerDataService.DeletePlayers(groupIds);
                             break;
-                        case DataActionType.DeletePlayerSettings:
+                        case DeletionType.DeletePlayerSettings:
                             ServiceContext.PlayerDataService.DeletePlayerConfigs(groupIds);
                             break;
-                        case DataActionType.DeleteEncounters:
+                        case DeletionType.DeleteEncounters:
                             ServiceContext.EncounterService.DeleteEncounters();
                             break;
                         default:
-                            throw new ArgumentOutOfRangeException(nameof(action));
+                            throw new ArgumentOutOfRangeException(nameof(wantedDeletion));
                     }
 
                     this.StatusMessage = Language.DeleteRecordsSuccess;
@@ -252,11 +252,11 @@ public class DataComponent : ConfigViewComponent
             return Language.NoRecordsToDelete;
         }
 
-        var noun = this.SelectedAction switch
+        var noun = this.SelectedDeletion switch
         {
-            DataActionType.DeletePlayers => "player records",
-            DataActionType.DeletePlayerSettings => "player setting records",
-            DataActionType.DeleteEncounters => "encounter records",
+            DeletionType.DeletePlayers => "player records",
+            DeletionType.DeletePlayerSettings => "player setting records",
+            DeletionType.DeleteEncounters => "encounter records",
             _ => "records",
         };
 
@@ -280,7 +280,7 @@ public class DataComponent : ConfigViewComponent
 
         ImGui.Spacing();
         var keepRecent = options.KeepEncountersFromLast90Days;
-        if (Helper.Checkbox(Utils.GetLoc(nameof(EncounterDataActionOptions.KeepEncountersFromLast90Days)), ref keepRecent))
+        if (Helper.Checkbox(Utils.GetLoc(nameof(EncounterDeletionOptions.KeepEncountersFromLast90Days)), ref keepRecent))
         {
             options.KeepEncountersFromLast90Days = keepRecent;
             this.SaveEncounterOptions();

@@ -12,7 +12,7 @@ public enum SocialListType
     CrossWorldLinkShell,
 }
 
-public static class SocialListTypeExtension
+public static class SocialListTypeExtensions
 {
     #region Methods
 

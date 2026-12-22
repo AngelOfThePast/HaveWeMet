@@ -140,8 +140,7 @@ public static class PlayerSearchService
             return true;
         }
 
-        var tokens = search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries);
-        return tokens.All(IsValidToken);
+        return search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries).All(IsValidToken);
     }
 
     private static bool IsValidToken(string token)

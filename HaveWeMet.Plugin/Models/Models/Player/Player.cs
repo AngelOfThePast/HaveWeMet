@@ -149,12 +149,11 @@ public class Player : IComparable<Player>, IEquatable<Player>
         var customizeArr = this.Customize;
         if (customizeArr is { Length: > 0 })
         {
-            var customize = CharaCustomizeData.MapCustomizeData(customizeArr);
-            var gender = customize.Gender;
-            return gender switch
+            var savedAppearance = CharacterAppearance.MapCustomizeData(customizeArr);
+            return savedAppearance.Gender switch
             {
-                0 => Sheets.RaceLookup[customize.Race].MasculineName,
-                1 => Sheets.RaceLookup[customize.Race].FeminineName,
+                0 => Sheets.RaceLookup[savedAppearance.Race].MasculineName,
+                1 => Sheets.RaceLookup[savedAppearance.Race].FeminineName,
                 _ => string.Empty
             };
         }
@@ -167,9 +166,7 @@ public class Player : IComparable<Player>, IEquatable<Player>
         var customizeArr = this.Customize;
         if (customizeArr is { Length: > 0 })
         {
-            var customize = CharaCustomizeData.MapCustomizeData(customizeArr);
-            var gender = customize.Gender;
-            return gender switch
+            return CharacterAppearance.MapCustomizeData(customizeArr).Gender switch
             {
                 0 => Language.Male,
                 1 => Language.Female,

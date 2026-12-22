@@ -28,8 +28,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         var historyDto = this.Mapper.Map<PlayerNameWorldHistoryDTO>(player_name_world_history);
         SetCreateTimestamp(historyDto);
 
-        var newId = this.Connection.ExecuteScalar<int>(sql, historyDto);
-        return newId;
+        return this.Connection.ExecuteScalar<int>(sql, historyDto);
     }
 
     public int UpdatePlayerId(int original_player_id, int new_player_id)
@@ -39,8 +38,7 @@ public class PlayerNameWorldHistoryRepository : BaseRepository
         {
             const string updateSql = "UPDATE player_name_world_histories SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
 
-            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
-            return numberOfUpdatedRecords;
+            return this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
         }
         catch (Exception ex)
         {

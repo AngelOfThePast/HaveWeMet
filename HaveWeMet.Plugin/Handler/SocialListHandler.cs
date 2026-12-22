@@ -161,8 +161,7 @@ public unsafe class SocialListHandler
                 return;
             }
 
-            var pageIndex = agentFC->CurrentMemberPageIndex;
-            var currentPage = pageIndex + 1;
+            var currentPage = agentFC->CurrentMemberPageIndex + 1;
             if (currentPage > maxPage)
             {
                 Plugin.PluginLog.Warning($"Invalid FC page: {currentPage}");

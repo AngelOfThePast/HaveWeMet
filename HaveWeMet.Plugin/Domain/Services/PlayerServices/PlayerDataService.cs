@@ -69,8 +69,8 @@ public class PlayerDataService
     public void DeletePlayer(int player_id)
     {
         Plugin.PluginLog.Verbose($"PlayerDataService.DeletePlayer(): {player_id}");
-        PlayerChangeService.DeleteCustomizeHistory(player_id);
-        PlayerChangeService.DeleteNameWorldHistory(player_id);
+        PlayerHistoryService.DeleteCustomizeHistory(player_id);
+        PlayerHistoryService.DeleteNameWorldHistory(player_id);
         PlayerCategoryService.DeletePlayerCategoryByPlayerId(player_id);
         PlayerConfigService.DeletePlayerConfig(player_id);
         PlayerTagService.DeletePlayerTagsByPlayerId(player_id);
@@ -148,9 +148,8 @@ public class PlayerDataService
 
     public void DeletePlayerConfigs(IReadOnlyCollection<int> group_ids)
     {
-        var playerConfigs = ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletion(group_ids);
-        var playerConfigIds = playerConfigs.Select(p => p.Id)
-                                           .ToList();
+        var playerConfigIds = ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletion(group_ids).Select(p => p.Id)
+                                                                                                      .ToList();
 
         for (var i = 0; i < playerConfigIds.Count; i += MaxBatchSize)
         {
@@ -179,8 +178,8 @@ public class PlayerDataService
 
     public void DeleteHistory(int player_id)
     {
-        PlayerChangeService.DeleteCustomizeHistory(player_id);
-        PlayerChangeService.DeleteNameWorldHistory(player_id);
+        PlayerHistoryService.DeleteCustomizeHistory(player_id);
+        PlayerHistoryService.DeleteNameWorldHistory(player_id);
         this.RefreshAllPlayers();
     }
 

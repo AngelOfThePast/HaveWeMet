@@ -139,7 +139,7 @@ public class InteractionRepository : BaseRepository
     {
         try
         {
-            return this.Connection.Query<InteractionRow>($"{SelectInteractions} WHERE {filter} ORDER BY i.created DESC", new { id = searched_id }).Select(r => r.ToInteraction())
+            return this.Connection.Query<InteractionDTO>($"{SelectInteractions} WHERE {filter} ORDER BY i.created DESC", new { id = searched_id }).Select(r => r.ToInteraction())
                                                                                                                                                   .ToList();
         }
         catch (Exception ex)
@@ -183,7 +183,7 @@ public class InteractionRepository : BaseRepository
 
     #region Nested Classes
 
-    private sealed class InteractionRow
+    private sealed class InteractionDTO
     {
         #region Properties
 

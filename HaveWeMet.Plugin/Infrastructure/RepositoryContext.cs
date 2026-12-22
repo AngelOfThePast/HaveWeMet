@@ -70,7 +70,7 @@ public static class RepositoryContext
     {
         Database = SQLiteDbConnectionBuilder.Build(path);
 
-        var mapperConfig = new MapperConfiguration(cfg =>
+        Mapper = new MapperConfiguration(cfg =>
         {
             cfg.AddProfile<BackupMappingProfile>();
             cfg.AddProfile<CategoryMappingProfile>();
@@ -86,9 +86,7 @@ public static class RepositoryContext
             cfg.AddProfile<LocalPlayerMappingProfile>();
             cfg.AddProfile<SocialListMappingProfile>();
             cfg.AddProfile<SocialListMemberMappingProfile>();
-        });
-
-        Mapper = mapperConfig.CreateMapper();
+        }).CreateMapper();
 
         BackupRepository = new BackupRepository(Database, Mapper);
         CategoryRepository = new CategoryRepository(Database, Mapper);
@@ -181,8 +179,7 @@ public static class RepositoryContext
             }
 
             var results = Database.Query<dynamic>(sql).AsList();
-            var jsonResults = JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true });
-            return jsonResults;
+            return JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
         {

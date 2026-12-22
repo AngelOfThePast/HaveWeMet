@@ -26,8 +26,7 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         {
             const string updateSql = "UPDATE player_customize_histories SET player_id = @newPlayerId WHERE player_id = @oldestPlayerId";
 
-            var numberOfUpdatedRecords = this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, oldestPlayerId = oldest_player_id });
-            return numberOfUpdatedRecords;
+            return this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, oldestPlayerId = oldest_player_id });
         }
         catch (Exception ex)
         {
@@ -108,9 +107,8 @@ public class PlayerCustomizeHistoryRepository : BaseRepository
         try
         {
             const string sql = "SELECT * FROM player_customize_histories WHERE player_id = @player_id";
-            var playerCustomizeHistories = this.Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = player_id });
-            return playerCustomizeHistories.Select(h => this.Mapper.Map<PlayerCustomizeHistory>(h))
-                                           .ToList();
+            return this.Connection.Query<PlayerCustomizeHistoryDTO>(sql, new { player_id = player_id }).Select(h => this.Mapper.Map<PlayerCustomizeHistory>(h))
+                                                                                                       .ToList();
         }
         catch (Exception ex)
         {

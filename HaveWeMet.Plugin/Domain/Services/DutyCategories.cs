@@ -257,8 +257,7 @@ public static class DutyCategories
 
     private static DutyCategory RaidCategory(string duty_name, ContentFinderCondition condition)
     {
-        var isAlliance = condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount;
-        if (isAlliance)
+        if (condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount)
         {
             return condition.HighEndDuty ||
                    HasTag(duty_name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;

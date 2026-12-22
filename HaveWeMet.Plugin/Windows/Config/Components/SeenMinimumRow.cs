@@ -32,15 +32,15 @@ public class SeenMinimumRow
     public bool Draw(string label, string control_id, ref int minimum, string help)
     {
         using var rowScope = Helper.BeginSettingRow(label, $"###{control_id}_SeenMinimumRow", help);
-        return this.DrawNumber(control_id, ref minimum, PlayerListHiding.NoMinimum);
+        return this.DrawNumber(control_id, ref minimum, SeenMinimum.NoMinimum);
     }
 
-    public void DrawContentRows(IEnumerable<ContentRow> content_minimums, Func<DutyCategory, int> minimum_of, Action<DutyCategory, int> apply)
+    public void DrawContentRows(IEnumerable<ContentMinimum> content_minimums, Func<DutyCategory, int> minimum_of, Action<DutyCategory, int> apply)
     {
         this.WidestName = 0f;
-        foreach (var contentMinimum in content_minimums)
+        foreach (var shownMinimum in content_minimums)
         {
-            var minimum = minimum_of(contentMinimum.Category);
+            var minimum = minimum_of(shownMinimum.Category);
 
             var start = ImGui.GetCursorScreenPos();
             var rowWidth = ImGui.GetContentRegionAvail().X;
@@ -50,16 +50,16 @@ public class SeenMinimumRow
             var nameLeft = iconLeft + iconSize + spacing;
 
             ImGui.SetCursorScreenPos(new Vector2(nameLeft + this.NameColumnWidth + spacing, start.Y));
-            var changed = this.DrawNumber(contentMinimum.Category.ToString(), ref minimum, PlayerListHiding.UsesDefault);
+            var changed = this.DrawNumber(shownMinimum.Category.ToString(), ref minimum, SeenMinimum.UsesDefault);
             var boxMin = ImGui.GetItemRectMin();
             var boxMax = ImGui.GetItemRectMax();
             var centerY = (boxMin.Y + boxMax.Y) / 2f;
 
-            TagIcon.Draw(contentMinimum.Icon.Type, contentMinimum.Icon.Id, new Vector2(iconLeft, centerY - (iconSize / 2f)), iconSize, ImGui.GetColorU32(ImGuiCol.Text));
+            TagIcon.Draw(shownMinimum.Icon.Type, shownMinimum.Icon.Id, new Vector2(iconLeft, centerY - (iconSize / 2f)), iconSize, ImGui.GetColorU32(ImGuiCol.Text));
 
             var nameHeight = this.NameHeight > 0f ? this.NameHeight : ImGui.GetTextLineHeight();
             ImGui.SetCursorScreenPos(new Vector2(nameLeft, centerY - (nameHeight / 2f)));
-            Gw.Text(contentMinimum.Name, TextRole.Body, null);
+            Gw.Text(shownMinimum.Name, TextRole.Body, null);
             var buttonSize = ImGui.GetItemRectSize();
             this.NameHeight = buttonSize.Y;
             this.WidestName = Math.Max(this.WidestName, buttonSize.X);
@@ -71,7 +71,7 @@ public class SeenMinimumRow
             Gw.TooltipFor(isHovered, ContentRowHelp);
             if (changed)
             {
-                apply(contentMinimum.Category, minimum);
+                apply(shownMinimum.Category, minimum);
             }
         }
 
@@ -101,7 +101,7 @@ public class SeenMinimumRow
 
     #region Nested Classes
 
-    public readonly record struct ContentRow(DutyCategory Category, string Name, TagIconChoice Icon);
+    public readonly record struct ContentMinimum(DutyCategory Category, string Name, TagIconChoice Icon);
 
     #endregion
 }

@@ -65,7 +65,7 @@ public class HaveWeMetAPI : IHaveWeMetAPI
         Plugin.PluginLog.Verbose($"Entering HaveWeMetAPI.GetAllPlayerNameWorldHistories()");
         this.CheckInitialized();
 
-        var playerHistories = PlayerChangeService.GetAllPlayerNameWorldHistories();
+        var playerHistories = PlayerHistoryService.GetAllPlayerNameWorldHistories();
         if (playerHistories == null)
         {
             Plugin.PluginLog.Warning("No player name/world history found.");

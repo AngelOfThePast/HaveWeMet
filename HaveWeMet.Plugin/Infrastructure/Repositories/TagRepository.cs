@@ -78,8 +78,7 @@ public class TagRepository : BaseRepository
         var tagDTO = this.Mapper.Map<TagDTO>(new_tag);
         SetCreateTimestamp(tagDTO);
 
-        var newId = this.Connection.ExecuteScalar<int>(sql, tagDTO);
-        return newId;
+        return this.Connection.ExecuteScalar<int>(sql, tagDTO);
     }
 
     public bool UpdateTag(Tag changed_tag)

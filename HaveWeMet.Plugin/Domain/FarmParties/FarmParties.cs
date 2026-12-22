@@ -44,7 +44,7 @@ public static class FarmParties
     private static FarmIndex ReadIndex()
     {
         var farmsByRun = RepositoryContext.EncounterRepository.GetFarmRunRows()
-                      .Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id))
+                      .Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
                       .GroupBy(r => r.your_content_id)
                       .SelectMany(FarmsIn)
                       .SelectMany(f => f.Runs.Select(r => (r.EncounterId, Farm: f)))
@@ -71,10 +71,10 @@ public static class FarmParties
         return repeats;
     }
 
-    private static List<FarmParty> FarmsIn(IEnumerable<FarmRunRow> duties)
+    private static List<FarmParty> FarmsIn(IEnumerable<FarmRunDTO> duties)
     {
-        var streaks = new List<List<FarmRunRow>>();
-        GroupKey? previousKey = null;
+        var streaks = new List<List<FarmRunDTO>>();
+        RunGroupKey? previousKey = null;
         foreach (var duty in duties.OrderBy(d => d.created))
         {
             var key = KeyOf(duty);
@@ -96,7 +96,7 @@ public static class FarmParties
                       .ToList();
     }
 
-    private static GroupKey? KeyOf(FarmRunRow duty)
+    private static RunGroupKey? KeyOf(FarmRunDTO duty)
     {
         if (duty.ended == 0 || IsNeverGrouped((uint)duty.territory_type_id))
         {
@@ -106,27 +106,27 @@ public static class FarmParties
         return duty.from_party_finder != 0 ? PartyFinderKey(duty) : SamePartyKey(duty);
     }
 
-    private static GroupKey? PartyFinderKey(FarmRunRow duty)
+    private static RunGroupKey? PartyFinderKey(FarmRunDTO duty)
     {
         var isFarmRun = (duty.cleared != 0 ||
                          IsTreasureDungeon(duty)) &&
                         duty.leader_id != 0 &&
                         duty.ended - duty.created < LongestClearMs;
-        return isFarmRun ? new GroupKey(DutyKeyOf(duty), duty.leader_id, string.Empty) : null;
+        return isFarmRun ? new RunGroupKey(DutyKeyOf(duty), duty.leader_id, string.Empty) : null;
     }
 
-    private static GroupKey SamePartyKey(FarmRunRow duty)
+    private static RunGroupKey SamePartyKey(FarmRunDTO duty)
     {
         var party = string.Join(PlayerSeparator, duty.party.Split(PlayerSeparator).Order());
-        return new GroupKey(DutyKeyOf(duty), 0, party);
+        return new RunGroupKey(DutyKeyOf(duty), 0, party);
     }
 
-    private static long DutyKeyOf(FarmRunRow duty)
+    private static long DutyKeyOf(FarmRunDTO duty)
     {
         return IsTreasureDungeon(duty) ? AnyTreasureDungeon : duty.territory_type_id;
     }
 
-    private static bool IsTreasureDungeon(FarmRunRow duty)
+    private static bool IsTreasureDungeon(FarmRunDTO duty)
     {
         return DutyCategories.Of((uint)duty.territory_type_id) == DutyCategory.TreasureDungeon;
     }
@@ -138,7 +138,7 @@ public static class FarmParties
                DutyCategories.IsFieldOp(territory_id);
     }
 
-    private static FarmRun ToRun(FarmRunRow duty)
+    private static FarmRun ToRun(FarmRunDTO duty)
     {
         return new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);
     }
@@ -149,7 +149,7 @@ public static class FarmParties
 
     private sealed record FarmIndex(Dictionary<int, FarmParty> ByRun, List<RepeatMeetings> Repeats, Dictionary<int, int> RepeatsByPlayer);
 
-    private readonly record struct GroupKey(long DutyKey, long LeaderId, string Party);
+    private readonly record struct RunGroupKey(long DutyKey, long LeaderId, string Party);
 
     #endregion
 }

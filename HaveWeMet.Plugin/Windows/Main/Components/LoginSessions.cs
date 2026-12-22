@@ -95,7 +95,7 @@ public static class LoginSessions
             .ToList();
     }
 
-    private static LoginSession? ToSession(IGrouping<long, EncounterListRow> saved_encounters, Dictionary<int, string> interaction_names)
+    private static LoginSession? ToSession(IGrouping<long, EncounterListItemDTO> saved_encounters, Dictionary<int, string> interaction_names)
     {
         var entries = saved_encounters.Select(r => ToEntry(r, interaction_names))
                                       .OfType<SessionEntry>()
@@ -111,7 +111,7 @@ public static class LoginSessions
         return new LoginSession(saved_encounters.Key, entries.Max(e => e.Ended), (ulong?)contentId, entries);
     }
 
-    private static SessionEntry? ToEntry(EncounterListRow saved_encounter, Dictionary<int, string> interaction_names)
+    private static SessionEntry? ToEntry(EncounterListItemDTO saved_encounter, Dictionary<int, string> interaction_names)
     {
         var territoryId = (uint)saved_encounter.territory_type_id;
         var ended = saved_encounter.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : saved_encounter.ended;

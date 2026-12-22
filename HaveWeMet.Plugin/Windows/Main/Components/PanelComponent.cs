@@ -1,7 +1,7 @@
 ﻿
 namespace HaveWeMet;
 
-public class PanelComponent : ViewComponent
+public class PanelComponent : ComponentBase
 {
     #region Fields
 

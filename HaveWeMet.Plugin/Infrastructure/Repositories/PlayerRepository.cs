@@ -28,8 +28,7 @@ public class PlayerRepository : BaseRepository
         try
         {
             const string playerSql = "SELECT * FROM players";
-            var playerDTOs = this.Connection.Query<PlayerDTO>(playerSql);
-            foreach (var dto in playerDTOs)
+            foreach (var dto in this.Connection.Query<PlayerDTO>(playerSql))
             {
                 var player = this.Mapper.Map<Player>(dto);
                 player.AssignedTags = new List<Tag>();
@@ -48,8 +47,7 @@ public class PlayerRepository : BaseRepository
                                               .ToDictionary<CategoryDTO, int, Category>(c => c.id, c => this.Mapper.Map<Category>(c));
 
             const string tagSql = "SELECT * FROM player_tags";
-            var playerTagDTOs = this.Connection.Query<PlayerTagDTO>(tagSql);
-            foreach (var dto in playerTagDTOs)
+            foreach (var dto in this.Connection.Query<PlayerTagDTO>(tagSql))
             {
                 if (players.TryGetValue(dto.player_id, out var player))
                 {
@@ -62,16 +60,14 @@ public class PlayerRepository : BaseRepository
             }
 
             const string categoryConfigSql = "SELECT * FROM player_config WHERE category_id IS NOT NULL";
-            var categoryConfigDTOs = this.Connection.Query<PlayerConfigDTO>(categoryConfigSql);
-            var categoryConfigDict = categoryConfigDTOs
+            var categoryConfigDict = this.Connection.Query<PlayerConfigDTO>(categoryConfigSql)
                 .Where(d => d.category_id.HasValue)
                 .ToDictionary(
                     d => d.category_id!.Value,
                     d => this.Mapper.Map<PlayerConfig>(d));
 
             const string categorySql = "SELECT player_id, category_id, source_type, source_id FROM player_group_sources";
-            var groupSourceDTOs = this.Connection.Query<PlayerGroupSourceDTO>(categorySql);
-            foreach (var dto in groupSourceDTOs)
+            foreach (var dto in this.Connection.Query<PlayerGroupSourceDTO>(categorySql))
             {
                 if (players.TryGetValue(dto.player_id, out var player))
                 {
@@ -92,8 +88,7 @@ public class PlayerRepository : BaseRepository
             }
 
             const string configSql = "SELECT * FROM player_config";
-            var playerConfigDTOs = this.Connection.Query<PlayerConfigDTO>(configSql);
-            foreach (var dto in playerConfigDTOs)
+            foreach (var dto in this.Connection.Query<PlayerConfigDTO>(configSql))
             {
                 if (dto.player_id is null or 0)
                 {
@@ -102,8 +97,7 @@ public class PlayerRepository : BaseRepository
 
                 if (players.TryGetValue((int)dto.player_id, out var player))
                 {
-                    var config = this.Mapper.Map<PlayerConfig>(dto);
-                    player.PlayerConfig = config;
+                    player.PlayerConfig = this.Mapper.Map<PlayerConfig>(dto);
                 }
             }
         }
@@ -272,8 +266,7 @@ public class PlayerRepository : BaseRepository
             @entity_id)
         RETURNING id";
 
-        var newId = this.Connection.ExecuteScalar<int>(sql, playerDto);
-        return newId;
+        return this.Connection.ExecuteScalar<int>(sql, playerDto);
     }
 
     public Tuple<int, string> CreateExistingPlayer(Player player)

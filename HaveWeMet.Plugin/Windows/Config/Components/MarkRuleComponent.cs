@@ -12,7 +12,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class MarkRuleComponent : ConfigViewComponent
+public class MarkRuleComponent : ConfigComponentBase
 {
     #region Fields
 

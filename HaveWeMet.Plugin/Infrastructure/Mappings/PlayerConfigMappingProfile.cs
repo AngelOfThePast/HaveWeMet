@@ -28,7 +28,7 @@ public class PlayerConfigMappingProfile : Profile
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
             .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
             .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.category_id))
-            .ForMember(dest => dest.PlayerListNameColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<ConfigValue<uint>>(src.player_list_name_color)))
+            .ForMember(dest => dest.PlayerListNameColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<InheritableSetting<uint>>(src.player_list_name_color)))
             .ForMember(dest => dest.ListIcons, opt => opt.MapFrom(src => ReadListIcons(src.player_list_icons, src.player_config_type)));
     }
 
@@ -36,9 +36,9 @@ public class PlayerConfigMappingProfile : Profile
 
     #region Methods
 
-    private static ConfigValue<ListIconSlot>[] ReadListIcons(string? json, PlayerConfigType config_type)
+    private static InheritableSetting<ListIconSlot>[] ReadListIcons(string? json, PlayerConfigType config_type)
     {
-        var stored = string.IsNullOrWhiteSpace(json) ? null : TryDeserialize<ConfigValue<ListIconSlot>[]>(json);
+        var stored = string.IsNullOrWhiteSpace(json) ? null : TryDeserialize<InheritableSetting<ListIconSlot>[]>(json);
         if (stored?.Length == PlayerConfig.ListIconSlotCount)
         {
             return stored;

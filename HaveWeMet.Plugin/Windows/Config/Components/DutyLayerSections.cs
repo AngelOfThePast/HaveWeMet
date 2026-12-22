@@ -115,8 +115,7 @@ public class DutyLayerSections
         }
 
         var type = this.DutyTypes[this.SelectedTypeIndex - 1];
-        var duties = DutySettings.DutiesOf(type).ToList();
-        this.SelectedTypeIsHighEndOnly = duties.All(d => d.LocationType == LocationType.HighEndContent);
+        this.SelectedTypeIsHighEndOnly = DutySettings.DutiesOf(type).All(d => d.LocationType == LocationType.HighEndContent);
         this.SelectedTypeDuties = DutySettings.ChoicesOf(type);
     }
 

@@ -2,7 +2,7 @@
 
 namespace HaveWeMet;
 
-public class ContextMenuComponent : ConfigViewComponent
+public class ContextMenuComponent : ConfigComponentBase
 {
     #region Fields
 

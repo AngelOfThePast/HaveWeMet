@@ -48,7 +48,7 @@ public class PlayerEncounterView
 
     public int FarmRunCount { get; init; }
 
-    public PvpMatchResult? Pvp { get; init; }
+    public PvpOutcome? MatchOutcome { get; init; }
 
     public bool IsRanked { get; init; }
 

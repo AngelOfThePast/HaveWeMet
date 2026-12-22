@@ -7,7 +7,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-public class PlayerActionComponent : ViewComponent
+public class PlayerActionComponent : ComponentBase
 {
     #region Fields
 
@@ -70,7 +70,7 @@ public class PlayerActionComponent : ViewComponent
 
         if (GlassControls.Button(Language.Delete, buttonSize))
         {
-            this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.RunAndClose(() => ServiceContext.PlayerDataService.DeletePlayer(player.Id)), () => this.Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
+            this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.RunAndClose(() => ServiceContext.PlayerDataService.DeletePlayer(player.Id)), () => this.Presenter.OpenBatchDelete(DeletionType.DeletePlayers));
         }
 
         if (GlassControls.Button(Language.DeleteHistory, buttonSize))

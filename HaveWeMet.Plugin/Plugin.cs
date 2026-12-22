@@ -66,7 +66,7 @@ public class Plugin : IDalamudPlugin
 
     public static SocialListHandler SocialListHandler { get; set; } = null!;
 
-    public static PlayerLocationManager PlayerLocationManager { get; set; } = null!;
+    public static TerritoryWatcher TerritoryWatcher { get; set; } = null!;
 
     public static PartyFinderWatcher PartyFinderWatcher { get; set; } = null!;
 
@@ -74,7 +74,7 @@ public class Plugin : IDalamudPlugin
 
     public static PvpResultsWatcher PvpResultsWatcher { get; set; } = null!;
 
-    private HaveWeMetProvider? HaveWeMetProvider { get; set; }
+    private HaveWeMetIpcProvider? IpcProvider { get; set; }
 
     private PartyFinderButton? PartyFinderButton { get; set; }
 
@@ -90,8 +90,7 @@ public class Plugin : IDalamudPlugin
             return;
         }
 
-        var isDatabaseLoadedSuccessfully = LoadDatabase();
-        if (!isDatabaseLoadedSuccessfully)
+        if (!LoadDatabase())
         {
             return;
         }
@@ -102,7 +101,7 @@ public class Plugin : IDalamudPlugin
         Fonts = new PluginFonts(PluginInterface.UiBuilder);
         WindowManager = new WindowManager();
         SocialListHandler = new SocialListHandler();
-        PlayerLocationManager = new PlayerLocationManager();
+        TerritoryWatcher = new TerritoryWatcher();
         PartyFinderWatcher = new PartyFinderWatcher();
         DeepDungeonSaveMenuWatcher = new DeepDungeonSaveMenuWatcher();
         PvpResultsWatcher = new PvpResultsWatcher();
@@ -118,9 +117,8 @@ public class Plugin : IDalamudPlugin
             LocalPlayerService.EnsureYourCharacterPlayers();
 
             PluginLog.Verbose("Entering Plugin.SetPluginVersion()");
-            var pluginVersion = PluginInterface.GetPluginVersion();
             var config = ServiceContext.ConfigService.GetConfig();
-            config.PluginVersion = pluginVersion;
+            config.PluginVersion = PluginInterface.GetPluginVersion();
             ServiceContext.ConfigService.SaveConfig(config);
 
             ServiceContext.BackupService.Startup();
@@ -129,22 +127,22 @@ public class Plugin : IDalamudPlugin
             EventDispatcher.Start();
             NameplateHandler.Start();
             CommandHandler.Start();
-            PlayerLocationManager.Start();
+            TerritoryWatcher.Start();
             PartyFinderWatcher.Start();
             DeepDungeonSaveMenuWatcher.Start();
             PvpResultsWatcher.Start();
             BrawlerResultsWatcher.Start();
-            FieldOpRaidClears.Start();
-            HuntTrainShouts.Start();
+            FieldOpRaidClearWatcher.Start();
+            HuntShoutWatcher.Start();
             FishingProbe.Start();
             TreasureDungeonProbe.Start();
             TreasureDungeonTracker.Start();
-            FateInteractions.Start();
-            EmoteMessages.Start();
-            FirstClears.Start();
+            FateInteractionWatcher.Start();
+            EmoteMessageWatcher.Start();
+            FirstClearWatcher.Start();
             SocialListHandler.Start();
-            ServiceContext.PlayerProcessService.Start();
-            this.HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());
+            ServiceContext.PlayerTrackingService.Start();
+            this.IpcProvider = new HaveWeMetIpcProvider(PluginInterface, new HaveWeMetAPI());
             await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Have We Met?");
             this.PartyFinderButton = new PartyFinderButton();
             await this.PartyFinderButton.EnableAsync();
@@ -162,7 +160,7 @@ public class Plugin : IDalamudPlugin
         PluginLog.Verbose("Entering Plugin.Dispose()");
         GC.SuppressFinalize(this);
         DisposePart(() => SocialListHandler.Dispose(), nameof(SocialListHandler));
-        DisposePart(() => this.HaveWeMetProvider?.Dispose(), nameof(HaveWeMetProvider));
+        DisposePart(() => this.IpcProvider?.Dispose(), nameof(IpcProvider));
         DisposePart(() => CommandHandler.Dispose(), nameof(CommandHandler));
         DisposePart(HaveWeMet.HuntPortraits.Dispose, "HuntPortraits");
         DisposePart(() => NameplateHandler.Dispose(), nameof(NameplateHandler));
@@ -171,21 +169,21 @@ public class Plugin : IDalamudPlugin
         DisposePart(() => GuiController.Dispose(), nameof(GuiController));
         DisposePart(ServiceContext.Dispose, nameof(ServiceContext));
         DisposePart(RepositoryContext.Dispose, nameof(RepositoryContext));
-        DisposePart(() => PlayerLocationManager.Dispose(), nameof(PlayerLocationManager));
+        DisposePart(() => TerritoryWatcher.Dispose(), nameof(TerritoryWatcher));
         DisposePart(() => this.PartyFinderButton?.Dispose(), nameof(PartyFinderButton));
         DisposePart(KamiToolKitLibrary.Dispose, nameof(KamiToolKitLibrary));
         DisposePart(() => PartyFinderWatcher.Dispose(), nameof(PartyFinderWatcher));
         DisposePart(() => DeepDungeonSaveMenuWatcher.Dispose(), nameof(DeepDungeonSaveMenuWatcher));
         DisposePart(() => PvpResultsWatcher.Dispose(), nameof(PvpResultsWatcher));
         DisposePart(BrawlerResultsWatcher.Dispose, nameof(BrawlerResultsWatcher));
-        DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
-        DisposePart(HuntTrainShouts.Dispose, nameof(HuntTrainShouts));
+        DisposePart(FieldOpRaidClearWatcher.Dispose, nameof(FieldOpRaidClearWatcher));
+        DisposePart(HuntShoutWatcher.Dispose, nameof(HuntShoutWatcher));
         DisposePart(FishingProbe.Dispose, nameof(FishingProbe));
         DisposePart(TreasureDungeonProbe.Dispose, nameof(TreasureDungeonProbe));
         DisposePart(TreasureDungeonTracker.Dispose, nameof(TreasureDungeonTracker));
-        DisposePart(FateInteractions.Dispose, nameof(FateInteractions));
-        DisposePart(EmoteMessages.Dispose, nameof(EmoteMessages));
-        DisposePart(FirstClears.Dispose, nameof(FirstClears));
+        DisposePart(FateInteractionWatcher.Dispose, nameof(FateInteractionWatcher));
+        DisposePart(EmoteMessageWatcher.Dispose, nameof(EmoteMessageWatcher));
+        DisposePart(FirstClearWatcher.Dispose, nameof(FirstClearWatcher));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
         DisposePart(() => Fonts.Dispose(), nameof(Fonts));

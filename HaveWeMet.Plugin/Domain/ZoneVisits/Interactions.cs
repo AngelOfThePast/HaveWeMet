@@ -331,7 +331,7 @@ public static class Interactions
             Name = emote.Player.Name,
             WorldId = emote.Player.HomeWorld,
             Customize = emote.Player.Customize,
-            FreeCompany = PlayerFCHelper.CheckFreeCompany(emote.Player.CompanyTag, false),
+            FreeCompany = FreeCompanyMembership.CheckFreeCompany(emote.Player.CompanyTag, false),
             Created = emote.At,
             FirstSeen = emote.At,
             LastSeen = emote.At,

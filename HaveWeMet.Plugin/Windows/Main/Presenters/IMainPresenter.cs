@@ -60,5 +60,5 @@ public interface IMainPresenter
 
     void OpenConfig(ConfigMenuOption config_menu_option);
 
-    void OpenBatchDelete(DataActionType action);
+    void OpenBatchDelete(DeletionType wanted_deletion);
 }

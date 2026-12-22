@@ -24,9 +24,9 @@ public static class EventDispatcher
     {
         Plugin.PluginLog.Verbose("Entering EventDispatcher.Start()");
         Task.Run(() => ProcessChannelAsync(EventChannel.Reader, Cts.Token));
-        Plugin.PlayerLocationManager.OnLocationStarted += OnStartLocation;
-        Plugin.PlayerLocationManager.OnLocationEnded += OnEndLocation;
-        Plugin.PlayerLocationManager.OnLoggedOut += OnLoggedOut;
+        Plugin.TerritoryWatcher.OnTerritoryEntered += OnTerritoryEntered;
+        Plugin.TerritoryWatcher.OnTerritoryExited += OnTerritoryExited;
+        Plugin.TerritoryWatcher.OnLoggedOut += OnLoggedOut;
         ContextMenuHandler.OnSelectPlayer += OnSelectPlayer;
         Plugin.ClientStateHandler.Login += OnLogin;
         Plugin.SocialListHandler.OnFriendListReceived += OnFriendListReceived;
@@ -47,9 +47,9 @@ public static class EventDispatcher
             Plugin.SocialListHandler.OnLinkShellReceived -= OnLinkShellReceived;
             Plugin.SocialListHandler.OnCrossWorldLinkShellReceived -= OnCrossWorldLinkShellReceived;
             Plugin.ClientStateHandler.Login -= OnLogin;
-            Plugin.PlayerLocationManager.OnLocationStarted -= OnStartLocation;
-            Plugin.PlayerLocationManager.OnLocationEnded -= OnEndLocation;
-            Plugin.PlayerLocationManager.OnLoggedOut -= OnLoggedOut;
+            Plugin.TerritoryWatcher.OnTerritoryEntered -= OnTerritoryEntered;
+            Plugin.TerritoryWatcher.OnTerritoryExited -= OnTerritoryExited;
+            Plugin.TerritoryWatcher.OnLoggedOut -= OnLoggedOut;
             ContextMenuHandler.OnSelectPlayer -= OnSelectPlayer;
             Cts.Cancel();
             EventChannel.Writer.Complete();
@@ -69,20 +69,20 @@ public static class EventDispatcher
         }
     }
 
-    private static void OnStartLocation(Territory entered_territory)
+    private static void OnTerritoryEntered(Territory entered_territory)
     {
         EventChannel.Writer.TryWrite(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnStartLocation(): {entered_territory.GetName()}");
+            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnTerritoryEntered(): {entered_territory.GetName()}");
             ServiceContext.EncounterService.StartCurrentEncounter(entered_territory);
         });
     }
 
-    private static void OnEndLocation(Territory exited_territory)
+    private static void OnTerritoryExited(Territory exited_territory)
     {
         EventChannel.Writer.TryWrite(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnEndLocation(): {exited_territory.GetName()}");
+            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnTerritoryExited(): {exited_territory.GetName()}");
             ServiceContext.EncounterService.LeaveCurrentEncounter();
         });
     }
@@ -103,7 +103,7 @@ public static class EventDispatcher
         EventChannel.Writer.TryWrite(() =>
         {
             Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnSelectPlayer(): {toad_player.Name}");
-            ServiceContext.PlayerProcessService.AddOrUpdatePlayer(toad_player, is_current, true, list_filter);
+            ServiceContext.PlayerTrackingService.AddOrUpdatePlayer(toad_player, is_current, true, list_filter);
         });
     }
 

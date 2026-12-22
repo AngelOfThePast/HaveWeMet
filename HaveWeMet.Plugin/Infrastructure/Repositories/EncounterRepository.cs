@@ -73,7 +73,7 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<CharacterEncounterRow> GetCharacterEncounterRows()
+    public List<CharacterEncounterDTO> GetCharacterEncounterRows()
     {
         try
         {
@@ -82,7 +82,7 @@ public class EncounterRepository : BaseRepository
                                  FROM encounters
                                  WHERE your_content_id IS NOT NULL
                                  GROUP BY your_content_id, your_jobs, territory_type_id";
-            return this.Connection.Query<CharacterEncounterRow>(sql).ToList();
+            return this.Connection.Query<CharacterEncounterDTO>(sql).ToList();
         }
         catch (Exception ex)
         {
@@ -126,7 +126,7 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<EncounterListRow> GetEncounterListRows()
+    public List<EncounterListItemDTO> GetEncounterListRows()
     {
         Plugin.PluginLog.Verbose("Entering EncounterRepository.GetEncounterListRows()");
         try
@@ -135,7 +135,7 @@ public class EncounterRepository : BaseRepository
                                         EXISTS (SELECT 1 FROM player_encounters pe WHERE pe.encounter_id = e.id) AS has_players
                                  FROM encounters e
                                  ORDER BY e.created DESC";
-            return this.Connection.Query<EncounterListRow>(sql).ToList();
+            return this.Connection.Query<EncounterListItemDTO>(sql).ToList();
         }
         catch (Exception ex)
         {
@@ -144,7 +144,7 @@ public class EncounterRepository : BaseRepository
         }
     }
 
-    public List<FarmRunRow> GetFarmRunRows()
+    public List<FarmRunDTO> GetFarmRunRows()
     {
         try
         {
@@ -157,7 +157,7 @@ public class EncounterRepository : BaseRepository
                                              AND (pe.in_party = 1 OR NOT EXISTS (SELECT 1 FROM player_encounters other WHERE other.encounter_id = e.id AND other.in_party = 1))) END, '') AS party
                                  FROM encounters e
                                  WHERE e.zone_visit = 0 AND e.hunt_train = 0 AND e.interaction = 0 AND e.fate_farm = 0";
-            return this.Connection.Query<FarmRunRow>(sql, new { leaderMarker = $"%,{(int)EncounterMarker.PartyFinderLeader},%" }).ToList();
+            return this.Connection.Query<FarmRunDTO>(sql, new { leaderMarker = $"%,{(int)EncounterMarker.PartyFinderLeader},%" }).ToList();
         }
         catch (Exception ex)
         {
@@ -180,7 +180,7 @@ public class EncounterRepository : BaseRepository
     {
         try
         {
-            var savedMemory = this.Connection.QueryFirstOrDefault<MemoryRow>("SELECT rating AS Rating, notes AS Notes FROM encounters WHERE id = @id", new { id = encounter_id });
+            var savedMemory = this.Connection.QueryFirstOrDefault<EncounterMemoryDTO>("SELECT rating AS Rating, notes AS Notes FROM encounters WHERE id = @id", new { id = encounter_id });
             return ((EncounterRating)(savedMemory?.Rating ?? 0), savedMemory?.Notes ?? string.Empty);
         }
         catch (Exception ex)
@@ -263,8 +263,8 @@ public class EncounterRepository : BaseRepository
         try
         {
             const string sql = "SELECT longest_pull_number AS Number, longest_pull_ms AS Milliseconds, longest_pull_boss AS BossNameId, longest_pull_hp AS HpTenths FROM encounters WHERE id = @id AND longest_pull_ms IS NOT NULL";
-            return this.Connection.Query<PullRow>(sql, new { id = encounter_id }).Select(r => new LongestPull(r.Number, r.Milliseconds, (uint)r.BossNameId, r.HpTenths))
-                                                                                 .FirstOrDefault();
+            return this.Connection.Query<LongestPullDTO>(sql, new { id = encounter_id }).Select(r => new LongestPull(r.Number, r.Milliseconds, (uint)r.BossNameId, r.HpTenths))
+                                                                                        .FirstOrDefault();
         }
         catch (Exception ex)
         {
@@ -442,8 +442,7 @@ public class EncounterRepository : BaseRepository
             @session_started,
             @roulette_id
         ) RETURNING id";
-            var newId = this.Connection.ExecuteScalar<int>(insertSql, encounterDTO);
-            return newId;
+            return this.Connection.ExecuteScalar<int>(insertSql, encounterDTO);
         }
         catch (Exception ex)
         {
@@ -583,7 +582,7 @@ public class EncounterRepository : BaseRepository
 
     #region Nested Classes
 
-    private sealed class MemoryRow
+    private sealed class EncounterMemoryDTO
     {
         #region Properties
 
@@ -594,7 +593,7 @@ public class EncounterRepository : BaseRepository
         #endregion
     }
 
-    private sealed class PullRow
+    private sealed class LongestPullDTO
     {
         #region Properties
 

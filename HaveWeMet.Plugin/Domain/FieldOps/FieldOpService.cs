@@ -23,7 +23,7 @@ public class FieldOpService
     private TrackingSettings? OpenRaidSettings;
     private readonly HashSet<uint> BossesSeenAlive = [];
     private bool OpenEventCleared;
-    private readonly SoupWatch Soup = new();
+    private readonly SoupWatcher Soup = new();
     private const long RejoinWindowMilliseconds = 900000;
 
     #endregion

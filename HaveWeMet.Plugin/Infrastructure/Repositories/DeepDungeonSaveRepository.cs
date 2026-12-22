@@ -77,8 +77,8 @@ public class DeepDungeonSaveRepository : BaseRepository
     {
         try
         {
-            return this.Connection.Query<SaveRow>($"{SelectSaves} WHERE {where}", parameters).Select(r => r.ToSave())
-                                                                                             .ToList();
+            return this.Connection.Query<DeepDungeonSaveDTO>($"{SelectSaves} WHERE {where}", parameters).Select(r => r.ToSave())
+                                                                                                        .ToList();
         }
         catch (Exception ex)
         {
@@ -108,7 +108,7 @@ public class DeepDungeonSaveRepository : BaseRepository
 
     #region Nested Classes
 
-    private sealed class SaveRow
+    private sealed class DeepDungeonSaveDTO
     {
         #region Properties
 

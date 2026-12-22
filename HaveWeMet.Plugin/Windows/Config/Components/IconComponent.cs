@@ -9,7 +9,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-public class IconComponent : ConfigViewComponent
+public class IconComponent : ConfigComponentBase
 {
     #region Fields
 
@@ -32,10 +32,9 @@ public class IconComponent : ConfigViewComponent
         this.Icons.Remove(FontAwesomeIcon.None);
         this.EnabledIcons = this.Config.Icons;
 
-        var iconsToCategorize = this.Icons;
         var iconsDict = this.IconCategories.ToDictionary(c => c, _ => new List<FontAwesomeIcon>());
 
-        foreach (var icon in iconsToCategorize)
+        foreach (var icon in this.Icons)
         {
             foreach (var category in icon.GetCategories())
             {

@@ -9,7 +9,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class PlayerSummaryComponent : ViewComponent
+public class PlayerSummaryComponent : ComponentBase
 {
     #region Fields
 

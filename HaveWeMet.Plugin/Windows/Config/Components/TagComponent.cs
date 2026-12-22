@@ -9,7 +9,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class TagComponent : ConfigViewComponent
+public class TagComponent : ConfigComponentBase
 {
     #region Fields
 

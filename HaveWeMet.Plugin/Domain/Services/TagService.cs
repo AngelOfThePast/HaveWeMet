@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public class TagService : CacheService<Tag>
+public class TagService : CacheServiceBase<Tag>
 {
     #region Fields
 
@@ -13,7 +13,7 @@ public class TagService : CacheService<Tag>
     private const string BlacklistedMeName = "Has me blacklisted";
     private const string BlacklistedMeDescription = "This player has you on their blacklist.";
     private const uint BlackUiColor = 505;
-    private PlayerFilter PlayerTagFilter = new();
+    private PlayerFilterChoices TagChoices = new();
     private List<string> TagNames = [];
     private List<string> TagNamesWithBlank = [string.Empty];
 
@@ -133,9 +133,9 @@ public class TagService : CacheService<Tag>
         });
     }
 
-    public PlayerFilter GetTagFilters()
+    public PlayerFilterChoices GetTagFilters()
     {
-        return this.PlayerTagFilter;
+        return this.TagChoices;
     }
 
     public void UpdateTag(Tag changed_tag)
@@ -203,9 +203,7 @@ public class TagService : CacheService<Tag>
                 return;
             }
 
-            var collection = new ConcurrentDictionary<int, Tag>(tags.ToDictionary(t => t.Id));
-
-            this.Cache = collection;
+            this.Cache = new ConcurrentDictionary<int, Tag>(tags.ToDictionary(t => t.Id));
             this.BuildTagFilters();
             this.BuildTagNames();
         });
@@ -214,9 +212,8 @@ public class TagService : CacheService<Tag>
     private void BuildTagNames()
     {
         Plugin.PluginLog.Verbose("Entering TagService.BuildTagNames()");
-        var tags = this.GetAllTags();
-        this.TagNames = tags.Select(c => c.Name)
-                            .ToList();
+        this.TagNames = this.GetAllTags().Select(c => c.Name)
+                                         .ToList();
         this.TagNamesWithBlank = new List<string> { string.Empty }.Concat(this.TagNames)
                                                                   .ToList();
     }
@@ -226,20 +223,16 @@ public class TagService : CacheService<Tag>
         Plugin.PluginLog.Verbose("Entering TagService.BuildTagFilters()");
         var tagsByRank = this.GetAllTags().Where(t => !t.IsDefault)
                                           .ToList();
-        var totalCategories = tagsByRank.Count;
 
-        var tagFilterIds = tagsByRank.Select(t => t.Id)
-                                     .Prepend(0)
-                                     .ToList();
-        var tagFilterNames = tagsByRank.Select(t => t.Name)
-                                       .Prepend(AllTagsLabel)
-                                       .ToList();
-
-        this.PlayerTagFilter = new PlayerFilter
+        this.TagChoices = new PlayerFilterChoices
         {
-            FilterIds = tagFilterIds,
-            FilterNames = tagFilterNames,
-            TotalFilters = totalCategories,
+            FilterIds = tagsByRank.Select(t => t.Id)
+                                  .Prepend(0)
+                                  .ToList(),
+            FilterNames = tagsByRank.Select(t => t.Name)
+                                    .Prepend(AllTagsLabel)
+                                    .ToList(),
+            TotalFilters = tagsByRank.Count,
         };
     }
 

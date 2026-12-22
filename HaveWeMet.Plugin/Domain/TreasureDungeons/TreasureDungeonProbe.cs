@@ -48,7 +48,7 @@ public static unsafe class TreasureDungeonProbe
     private static bool IsWatching()
     {
         return IsTreasureDungeon() ||
-               !LocationTypeExtension.IsDutyTerritory(Plugin.ClientStateHandler.TerritoryType);
+               !LocationTypeExtensions.IsDutyTerritory(Plugin.ClientStateHandler.TerritoryType);
     }
 
     private static void OnUpdate(IFramework framework)

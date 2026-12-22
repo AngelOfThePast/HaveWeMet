@@ -55,7 +55,7 @@ public class FateService
     private static bool HaveYouJoined(NearbyFate fate, long now)
     {
         return fate.AreYouFighting ||
-               (FateInteractions.Last is { } interaction &&
+               (FateInteractionWatcher.Last is { } interaction &&
                 now - interaction.At <= InteractionFreshMilliseconds &&
                 (interaction.FateId == 0 ? fate.Contains(interaction.Position) : interaction.FateId == fate.FateId));
     }

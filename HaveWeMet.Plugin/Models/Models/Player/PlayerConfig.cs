@@ -10,9 +10,9 @@ public class PlayerConfig
     public int? PlayerId;
     public int? CategoryId;
     public PlayerConfigType PlayerConfigType;
-    public ConfigValue<uint> PlayerListNameColor;
+    public InheritableSetting<uint> PlayerListNameColor;
     public const int ListIconSlotCount = 5;
-    public ConfigValue<ListIconSlot>[] ListIcons = CreateListIcons(InheritOverride.Inherit);
+    public InheritableSetting<ListIconSlot>[] ListIcons = CreateListIcons(InheritOverride.Inherit);
 
     #endregion
 
@@ -34,7 +34,7 @@ public class PlayerConfig
     {
         this.PlayerConfigType = player_config_type;
         var inheritOverride = this.PlayerConfigType == PlayerConfigType.Default ? InheritOverride.None : InheritOverride.Inherit;
-        this.PlayerListNameColor = new ConfigValue<uint>(inheritOverride, 1);
+        this.PlayerListNameColor = new InheritableSetting<uint>(inheritOverride, 1);
         this.ListIcons = CreateListIcons(inheritOverride);
     }
 
@@ -42,9 +42,9 @@ public class PlayerConfig
 
     #region Methods
 
-    public static ConfigValue<ListIconSlot>[] CreateListIcons(InheritOverride inherit_override)
+    public static InheritableSetting<ListIconSlot>[] CreateListIcons(InheritOverride inherit_override)
     {
-        var slots = Enumerable.Repeat(new ConfigValue<ListIconSlot>(inherit_override, new ListIconSlot(ListIconSource.Empty)), ListIconSlotCount)
+        var slots = Enumerable.Repeat(new InheritableSetting<ListIconSlot>(inherit_override, new ListIconSlot(ListIconSource.Empty)), ListIconSlotCount)
                               .ToArray();
         slots[0].Value = new ListIconSlot(ListIconSource.MostSeenDutyType);
         slots[1].Value = new ListIconSlot(ListIconSource.MostSeenJob);
@@ -54,7 +54,7 @@ public class PlayerConfig
     public PlayerConfig Clone()
     {
         var clone = (PlayerConfig)this.MemberwiseClone();
-        clone.ListIcons = (ConfigValue<ListIconSlot>[])this.ListIcons.Clone();
+        clone.ListIcons = (InheritableSetting<ListIconSlot>[])this.ListIcons.Clone();
         return clone;
     }
 

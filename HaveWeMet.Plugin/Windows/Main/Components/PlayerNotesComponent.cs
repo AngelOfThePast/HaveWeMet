@@ -11,7 +11,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class PlayerNotesComponent : ViewComponent
+public class PlayerNotesComponent : ComponentBase
 {
     #region Fields
 
@@ -189,8 +189,7 @@ public class PlayerNotesComponent : ViewComponent
 
             var pill = pills[i];
             var style = PillStyle.FromUiColor(PlayerConfigService.GetCategoryColor(pill.Category));
-            var actionClicked = Pill.Draw($"##GroupPill{pill.Category.Id}", pill.Category.Name, style, PillActionFor(pill), pill.InheritedSourceText);
-            if (actionClicked)
+            if (Pill.Draw($"##GroupPill{pill.Category.Id}", pill.Category.Name, style, PillActionFor(pill), pill.InheritedSourceText))
             {
                 if (pill.IsPlayerAdded)
                 {

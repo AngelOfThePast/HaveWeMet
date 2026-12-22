@@ -6,7 +6,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-public class PlayerHistoryComponent : ViewComponent
+public class PlayerHistoryComponent : ComponentBase
 {
     #region Fields
 

@@ -294,8 +294,7 @@ public class SessionPageComponent
 
     private void DrawTable(string[] headings, List<TableRow> listed_areas)
     {
-        var scale = ImGuiHelpers.GlobalScale;
-        var gap = ColumnGap * scale;
+        var gap = ColumnGap * ImGuiHelpers.GlobalScale;
         var timeWidth = listed_areas.Where(r => r.WorldBreak == null)
                                     .Select(r => DefaultTagLabel.TextWidth(SessionFormat.Clock(r.Time)))
                                     .Append(PanelText.HeadingWidth(headings[0]))

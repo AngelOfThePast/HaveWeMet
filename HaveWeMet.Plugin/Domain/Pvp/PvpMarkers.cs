@@ -33,7 +33,7 @@ public static class PvpMarkers
 
     public static bool IsMedal(uint marker_id) => MedalIds.Contains(marker_id);
 
-    public static Dictionary<PvpResultRow, List<EncounterMarker>> For(IReadOnlyList<PvpResultRow> player_results)
+    public static Dictionary<PvpPlayerResult, List<EncounterMarker>> For(IReadOnlyList<PvpPlayerResult> player_results)
     {
         var markers = player_results.ToDictionary(r => r, _ => new List<EncounterMarker>());
         if (player_results.Count == 0)
@@ -72,17 +72,17 @@ public static class PvpMarkers
         return markers;
     }
 
-    private static double Mvp(PvpResultRow player_result)
+    private static double Mvp(PvpPlayerResult player_result)
     {
         return (double)Takedowns(player_result) / Math.Max(player_result.Deaths, 1);
     }
 
-    private static int Takedowns(PvpResultRow player_result)
+    private static int Takedowns(PvpPlayerResult player_result)
     {
         return player_result.Kills + player_result.Assists;
     }
 
-    private static void Give(Award award, IReadOnlyList<PvpResultRow> player_results, Dictionary<PvpResultRow, List<EncounterMarker>> markers)
+    private static void Give(Award award, IReadOnlyList<PvpPlayerResult> player_results, Dictionary<PvpPlayerResult, List<EncounterMarker>> markers)
     {
         var matchBest = player_results.Max(award.Value);
         foreach (var team in player_results.GroupBy(r => r.Team))
@@ -102,7 +102,7 @@ public static class PvpMarkers
         }
     }
 
-    private static IEnumerable<PvpResultRow> Immortals(IReadOnlyList<PvpResultRow> player_results, Dictionary<PvpResultRow, List<EncounterMarker>> markers)
+    private static IEnumerable<PvpPlayerResult> Immortals(IReadOnlyList<PvpPlayerResult> player_results, Dictionary<PvpPlayerResult, List<EncounterMarker>> markers)
     {
         return player_results
         .GroupBy(r => r.Team)
@@ -117,7 +117,7 @@ public static class PvpMarkers
                markers.Contains(EncounterMarker.Invincible);
     }
 
-    private static IEnumerable<PvpResultRow> Gods(IReadOnlyList<PvpResultRow> player_results)
+    private static IEnumerable<PvpPlayerResult> Gods(IReadOnlyList<PvpPlayerResult> player_results)
     {
         var mostTakedowns = player_results.Max(Takedowns);
         return mostTakedowns == 0 ? [] : player_results.Where(r => r.Deaths == 0 &&
@@ -134,7 +134,7 @@ public static class PvpMarkers
 
     #region Nested Classes
 
-    private readonly record struct Award(Func<PvpResultRow, double> Value, EncounterMarker TeamMarker, EncounterMarker? TopMarker);
+    private readonly record struct Award(Func<PvpPlayerResult, double> Value, EncounterMarker TeamMarker, EncounterMarker? TopMarker);
 
     #endregion
 }

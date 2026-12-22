@@ -21,13 +21,13 @@ public static class FieldOpRaids
     private const uint DawonNameId = 9452;
     private const uint ProtoOzmaNameId = 7981;
     private const string BaldesionArsenalName = "The Baldesion Arsenal";
-    private static List<Raid>? LoadedRaids;
+    private static List<FieldOpRaid>? LoadedRaids;
 
     #endregion
 
     #region Properties
 
-    public static IReadOnlyList<Raid> All => LoadedRaids ??= LoadRaids();
+    public static IReadOnlyList<FieldOpRaid> All => LoadedRaids ??= LoadRaids();
 
     #endregion
 
@@ -72,12 +72,12 @@ public static class FieldOpRaids
                   .Name ?? raid_id.ToString();
     }
 
-    private static List<Raid> LoadRaids()
+    private static List<FieldOpRaid> LoadRaids()
     {
         return Plugin.DataManager.GetExcelSheet<DynamicEvent>()
             .Where(d => d.EventType.RowId == RaidEventType)
-            .Select(d => new Raid(d.RowId, d.Name.ExtractText()))
-            .Prepend(new Raid(BaldesionArsenalId, BaldesionArsenalName))
+            .Select(d => new FieldOpRaid(d.RowId, d.Name.ExtractText()))
+            .Prepend(new FieldOpRaid(BaldesionArsenalId, BaldesionArsenalName))
             .ToList();
     }
 
@@ -85,7 +85,7 @@ public static class FieldOpRaids
 
     #region Nested Classes
 
-    public readonly record struct Raid(uint Id, string Name);
+    public readonly record struct FieldOpRaid(uint Id, string Name);
 
     #endregion
 }

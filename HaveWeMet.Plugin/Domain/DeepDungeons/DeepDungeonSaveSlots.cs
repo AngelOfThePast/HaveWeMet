@@ -94,8 +94,7 @@ public static partial class DeepDungeonSaveSlots
             }
 
             var nextFloor = int.Parse(floor.Groups["floor"].Value);
-            var isCleared = block[ClearedFlagOffset].Number == ClearedFlag;
-            var lastSet = ((nextFloor - 1) / FloorsPerSet) - (isCleared ? 0 : 1);
+            var lastSet = ((nextFloor - 1) / FloorsPerSet) - (block[ClearedFlagOffset].Number == ClearedFlag ? 0 : 1);
             slots.Add(new SaveSlot(order, lastSet, JobsIn(block)));
         }
 

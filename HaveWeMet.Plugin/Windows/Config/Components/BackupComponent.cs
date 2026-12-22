@@ -8,13 +8,13 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-public class BackupComponent : ConfigViewComponent
+public class BackupComponent : ConfigComponentBase
 {
     #region Fields
 
     private readonly List<float> ColumnWidths = [];
     private List<Backup> Backups = null!;
-    private Tuple<ActionRequest, Backup>? BackupToDelete;
+    private Tuple<ConfirmationState, Backup>? BackupToDelete;
     private bool ShowError;
 
     #endregion
@@ -83,8 +83,7 @@ public class BackupComponent : ConfigViewComponent
 
         for (var i = 0; i < headers.Length; i++)
         {
-            var padding = columnPaddings[i];
-            var computedWidth = ImGui.CalcTextSize(headers[i]).X + padding;
+            var computedWidth = ImGui.CalcTextSize(headers[i]).X + columnPaddings[i];
             this.ColumnWidths.Add(computedWidth);
         }
     }
@@ -126,11 +125,11 @@ public class BackupComponent : ConfigViewComponent
                 ImGui.TableNextColumn();
 
                 Helper.Confirm(listedBackup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref this.BackupToDelete);
-                if (this.BackupToDelete?.Item1 == ActionRequest.Confirmed)
+                if (this.BackupToDelete?.Item1 == ConfirmationState.Confirmed)
                 {
                     this.DeleteBackup();
                 }
-                else if (this.BackupToDelete?.Item1 == ActionRequest.None)
+                else if (this.BackupToDelete?.Item1 == ConfirmationState.None)
                 {
                     this.BackupToDelete = null;
                 }
@@ -143,9 +142,7 @@ public class BackupComponent : ConfigViewComponent
     private void DeleteBackup()
     {
         var backupToDelete = this.BackupToDelete?.Item2;
-        var wasDeleted = backupToDelete != null &&
-                         ServiceContext.BackupService.DeleteBackup(backupToDelete);
-        if (!wasDeleted)
+        if (backupToDelete == null || !ServiceContext.BackupService.DeleteBackup(backupToDelete))
         {
             this.ShowError = true;
         }

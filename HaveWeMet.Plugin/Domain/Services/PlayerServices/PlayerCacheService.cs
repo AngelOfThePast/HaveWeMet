@@ -12,7 +12,7 @@ public class PlayerCacheService
 
     private readonly ReaderWriterLockSlim SetLock = new(LockRecursionPolicy.NoRecursion);
     private readonly PlayerCache PlayerCache = new();
-    private readonly PlayerCurrentCache PlayerCurrentCache = new();
+    private readonly CurrentPlayerCache CurrentPlayers = new();
     private readonly PlayerCategoryCache PlayerCategoryCache = new();
     private readonly PlayerTagCache PlayerTagCache = new();
     private Dictionary<int, Player> YourCharacters = [];
@@ -51,25 +51,25 @@ public class PlayerCacheService
         this.SetLock.EnterWriteLock();
         try
         {
-            var currentIds = this.PlayerCurrentCache.GetIds();
+            var currentIds = this.CurrentPlayers.GetIds();
 
             this.YourCharacters = [];
             this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId)
                                                                       .ToHashSet();
             this.InitializeComparer();
-            this.PlayerCurrentCache.ClearIds();
+            this.CurrentPlayers.ClearIds();
             this.PlayerCache.Initialize(this.Comparer);
-            this.PlayerCurrentCache.Initialize(this.Comparer);
+            this.CurrentPlayers.Initialize(this.Comparer);
             this.PlayerCategoryCache.Initialize(this.Comparer);
             this.PlayerTagCache.Initialize(this.Comparer);
 
-            this.PlayerCurrentCache.SaveIds();
+            this.CurrentPlayers.SaveIds();
 
             this.DbPlayers = RepositoryContext.PlayerRepository.GetAllPlayersWithRelations().ToList();
             EncounterTallyService.LoadAll(this.DbPlayers);
             this.DbCategoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
 
-            this.PlayerCurrentCache.SetIds(currentIds);
+            this.CurrentPlayers.SetIds(currentIds);
             foreach (var loadedPlayer in this.DbPlayers)
             {
                 loadedPlayer.IsCurrent = currentIds.Contains(loadedPlayer.Id);
@@ -337,7 +337,7 @@ public class PlayerCacheService
     {
         this.ContentPlayerSetsUpdated = 0;
         this.SocialListContentIds.Invalidate();
-        PlayerMarks.Invalidate();
+        MarkedPlayerLists.Invalidate();
         this.UsedMarkLists.Invalidate();
     }
 
@@ -345,18 +345,18 @@ public class PlayerCacheService
 
     private List<PlayerListFilter> ReadUsedMarkLists()
     {
-        return PlayerMarks.Lists.Where(l => this.CountFilteredPlayers(PlayerMarks.IsListedIn(l)) > 0)
-                                .ToList();
+        return MarkedPlayerLists.Lists.Where(l => this.CountFilteredPlayers(MarkedPlayerLists.IsListedIn(l)) > 0)
+                                      .ToList();
     }
 
     public List<Player> GetMarkedPlayers(PlayerListFilter list, uint marker_id, int start, int count, string search_text, SearchType search_type)
     {
-        return this.GetFilteredPlayers(AndMatchesSearch(PlayerMarks.IsListedIn(list, marker_id), search_text, search_type), start, count);
+        return this.GetFilteredPlayers(AndMatchesSearch(MarkedPlayerLists.IsListedIn(list, marker_id), search_text, search_type), start, count);
     }
 
     public int GetMarkedPlayersCount(PlayerListFilter list, uint marker_id, string search_text, SearchType search_type)
     {
-        return this.CountFilteredPlayers(AndMatchesSearch(PlayerMarks.IsListedIn(list, marker_id), search_text, search_type));
+        return this.CountFilteredPlayers(AndMatchesSearch(MarkedPlayerLists.IsListedIn(list, marker_id), search_text, search_type));
     }
 
     public List<Player> GetRecentPlayers(int start, int count, string search_text, SearchType search_type)
@@ -432,7 +432,7 @@ public class PlayerCacheService
     private static Func<Player, bool> MatchesListSearch(string search_text, SearchType search_type)
     {
         var matchesSearch = PlayerSearchService.GetSearchFilter(search_text, search_type);
-        var isKept = PlayerListHiding.Keeps();
+        var isKept = SeenMinimum.Keeps();
         return player => matchesSearch(player) &&
                          isKept(player);
     }
@@ -502,7 +502,7 @@ public class PlayerCacheService
         this.ContentPlayerSetsUpdated = Environment.TickCount64;
     }
 
-    private static Dictionary<int, Dictionary<DutyCategory, int>> ReadPlayerContentCounts(List<PlayerTerritoryRow> territory_rows)
+    private static Dictionary<int, Dictionary<DutyCategory, int>> ReadPlayerContentCounts(List<PlayerTerritoryDTO> territory_rows)
     {
         var playerCounts = new Dictionary<int, Dictionary<DutyCategory, int>>();
         foreach (var dutyVisits in territory_rows)
@@ -723,7 +723,7 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.PlayerCurrentCache.GetAll();
+            return this.CurrentPlayers.GetAll();
         }
         finally
         {
@@ -736,7 +736,7 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.PlayerCurrentCache.Get(start, count);
+            return this.CurrentPlayers.Get(start, count);
         }
         finally
         {
@@ -749,7 +749,7 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.PlayerCurrentCache.Get(MatchesListSearch(search_text, search_type), start, count);
+            return this.CurrentPlayers.Get(MatchesListSearch(search_text, search_type), start, count);
         }
         finally
         {
@@ -762,7 +762,7 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.PlayerCurrentCache.Count();
+            return this.CurrentPlayers.Count();
         }
         finally
         {
@@ -775,7 +775,7 @@ public class PlayerCacheService
         this.SetLock.EnterReadLock();
         try
         {
-            return this.PlayerCurrentCache.Count(MatchesListSearch(search_text, search_type));
+            return this.CurrentPlayers.Count(MatchesListSearch(search_text, search_type));
         }
         finally
         {
@@ -810,7 +810,7 @@ public class PlayerCacheService
     {
         if (category_id == AllFilterId)
         {
-            return this.GetPlayersByGroupOrder(PlayerMarks.HasAnyGroup, start, count);
+            return this.GetPlayersByGroupOrder(MarkedPlayerLists.HasAnyGroup, start, count);
         }
 
         this.SetLock.EnterReadLock();
@@ -828,7 +828,7 @@ public class PlayerCacheService
     {
         if (category_id == AllFilterId)
         {
-            return this.GetPlayersByGroupOrder(AndMatchesSearch(PlayerMarks.HasAnyGroup, search_text, search_type), start, count);
+            return this.GetPlayersByGroupOrder(AndMatchesSearch(MarkedPlayerLists.HasAnyGroup, search_text, search_type), start, count);
         }
 
         this.SetLock.EnterReadLock();
@@ -846,7 +846,7 @@ public class PlayerCacheService
     {
         if (category_id == AllFilterId)
         {
-            return this.CountFilteredPlayers(PlayerMarks.HasAnyGroup);
+            return this.CountFilteredPlayers(MarkedPlayerLists.HasAnyGroup);
         }
 
         this.SetLock.EnterReadLock();
@@ -864,7 +864,7 @@ public class PlayerCacheService
     {
         if (category_id == AllFilterId)
         {
-            return this.CountFilteredPlayers(AndMatchesSearch(PlayerMarks.HasAnyGroup, search_text, search_type));
+            return this.CountFilteredPlayers(AndMatchesSearch(MarkedPlayerLists.HasAnyGroup, search_text, search_type));
         }
 
         this.SetLock.EnterReadLock();
@@ -882,7 +882,7 @@ public class PlayerCacheService
     {
         if (tag_id == AllFilterId)
         {
-            return this.GetFilteredPlayers(PlayerMarks.HasYourTag, start, count);
+            return this.GetFilteredPlayers(MarkedPlayerLists.HasYourTag, start, count);
         }
 
         this.SetLock.EnterReadLock();
@@ -900,7 +900,7 @@ public class PlayerCacheService
     {
         if (tag_id == AllFilterId)
         {
-            return this.GetFilteredPlayers(AndMatchesSearch(PlayerMarks.HasYourTag, search_text, search_type), start, count);
+            return this.GetFilteredPlayers(AndMatchesSearch(MarkedPlayerLists.HasYourTag, search_text, search_type), start, count);
         }
 
         this.SetLock.EnterReadLock();
@@ -918,7 +918,7 @@ public class PlayerCacheService
     {
         if (tag_id == AllFilterId)
         {
-            return this.CountFilteredPlayers(PlayerMarks.HasYourTag);
+            return this.CountFilteredPlayers(MarkedPlayerLists.HasYourTag);
         }
 
         this.SetLock.EnterReadLock();
@@ -936,7 +936,7 @@ public class PlayerCacheService
     {
         if (tag_id == AllFilterId)
         {
-            return this.CountFilteredPlayers(AndMatchesSearch(PlayerMarks.HasYourTag, search_text, search_type));
+            return this.CountFilteredPlayers(AndMatchesSearch(MarkedPlayerLists.HasYourTag, search_text, search_type));
         }
 
         this.SetLock.EnterReadLock();
@@ -1010,7 +1010,7 @@ public class PlayerCacheService
     {
         this.YourCharacters.Remove(player_to_remove.Id);
         this.PlayerCache.Remove(player_to_remove);
-        this.PlayerCurrentCache.Remove(player_to_remove);
+        this.CurrentPlayers.Remove(player_to_remove);
         this.PlayerCategoryCache.Remove(player_to_remove);
         this.PlayerTagCache.Remove(player_to_remove);
     }
@@ -1030,7 +1030,7 @@ public class PlayerCacheService
         }
 
         this.PlayerCache.Add(player_to_add);
-        this.PlayerCurrentCache.Add(player_to_add);
+        this.CurrentPlayers.Add(player_to_add);
         this.PlayerCategoryCache.Add(player_to_add);
         this.PlayerTagCache.Add(player_to_add);
     }

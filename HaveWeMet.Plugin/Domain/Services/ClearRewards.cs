@@ -23,17 +23,17 @@ public static class ClearRewards
             return;
         }
 
-        PlayerBatch.Assign(playerIds, settings.GroupIds.ToList(), settings.TagIds.ToList(), GroupSource.ClearedDuty(cleared_encounter.TerritoryTypeId));
+        PlayerBatchChanges.Assign(playerIds, settings.GroupIds.ToList(), settings.TagIds.ToList(), GroupSource.ClearedDuty(cleared_encounter.TerritoryTypeId));
         if (settings.PlayerColorId != ClearSettings.NoColorId)
         {
-            PlayerBatch.SetNameColor(playerIds, settings.PlayerColorId);
+            PlayerBatchChanges.SetNameColor(playerIds, settings.PlayerColorId);
         }
 
         foreach (var (icon, slotIndex) in settings.PlayerIcons.Select((i, s) => (i, s)))
         {
             if (icon.Type != TagIconType.None)
             {
-                PlayerBatch.SetListIcon(playerIds, slotIndex, new ListIconSlot(ListIconSource.Custom, icon));
+                PlayerBatchChanges.SetListIcon(playerIds, slotIndex, new ListIconSlot(ListIconSource.Custom, icon));
             }
         }
     }

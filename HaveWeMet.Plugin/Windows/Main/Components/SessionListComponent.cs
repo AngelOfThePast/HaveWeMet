@@ -8,7 +8,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-public class SessionListComponent : ViewComponent
+public class SessionListComponent : ComponentBase
 {
     #region Fields
 

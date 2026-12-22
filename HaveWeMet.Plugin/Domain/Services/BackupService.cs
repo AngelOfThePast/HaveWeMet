@@ -51,8 +51,7 @@ public class BackupService
         }
 
         // create backup records for discovered files
-        var files = Directory.GetFiles(this.BackupDir);
-        foreach (var file in files)
+        foreach (var file in Directory.GetFiles(this.BackupDir))
         {
             var foundFile = new FileInfo(file);
             if (!foundFile.Extension.Equals(".zip", StringComparison.Ordinal))
@@ -67,10 +66,8 @@ public class BackupService
                 continue;
             }
 
-            DateTimeOffset creationTime = foundFile.CreationTimeUtc;
-            DateTimeOffset modificationTime = foundFile.LastWriteTimeUtc;
-            var creationTimestamp = creationTime.ToUnixTimeMilliseconds();
-            var modificationTimestamp = modificationTime.ToUnixTimeMilliseconds();
+            var creationTimestamp = new DateTimeOffset(foundFile.CreationTimeUtc).ToUnixTimeMilliseconds();
+            var modificationTimestamp = new DateTimeOffset(foundFile.LastWriteTimeUtc).ToUnixTimeMilliseconds();
             var backupType = foundFile.Name switch
             {
                 { } backupName when backupName.Contains("UPGRADE") => BackupType.Upgrade,
@@ -78,8 +75,7 @@ public class BackupService
                 _ => BackupType.Unknown,
             };
 
-            var timestampPattern = new Regex(@"\d{13}", RegexOptions.Compiled);
-            var timestampMatch = timestampPattern.Match(foundFile.Name);
+            var timestampMatch = new Regex(@"\d{13}", RegexOptions.Compiled).Match(foundFile.Name);
             if (timestampMatch.Success)
             {
                 if (long.TryParse(timestampMatch.Value, out var filenameTimestamp))
@@ -181,8 +177,7 @@ public class BackupService
         }
 
         FileHelper.CompressAndDeleteFile(Path.Combine(this.BackupDir, "data.db"), newBackup.Name);
-        var savedFile = new FileInfo(Path.Combine(this.BackupDir, newBackup.Name));
-        newBackup.Size = savedFile.Length;
+        newBackup.Size = new FileInfo(Path.Combine(this.BackupDir, newBackup.Name)).Length;
 
         RepositoryContext.BackupRepository.CreateBackup(newBackup);
     }
@@ -204,7 +199,7 @@ public class BackupService
                 break;
         }
 
-        var newBackup = new Backup
+        return new Backup
         {
             BackupType = type,
             Created = currentTime,
@@ -213,8 +208,6 @@ public class BackupService
             Notes = string.Empty,
             Name = $"v{this.PluginVersion}_{currentTime}.zip",
         };
-
-        return newBackup;
     }
 
     private void MigrateBackups(string old_backup_dir)

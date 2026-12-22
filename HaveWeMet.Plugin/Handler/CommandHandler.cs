@@ -32,8 +32,7 @@ public static class CommandHandler
 
     private static void OnCommand(string arguments)
     {
-        var isCurrentPartyRequest = arguments.Trim().Equals(CurrentPartyArgument, StringComparison.OrdinalIgnoreCase);
-        if (isCurrentPartyRequest)
+        if (arguments.Trim().Equals(CurrentPartyArgument, StringComparison.OrdinalIgnoreCase))
         {
             OnCurrentPartyRequested?.Invoke();
         }

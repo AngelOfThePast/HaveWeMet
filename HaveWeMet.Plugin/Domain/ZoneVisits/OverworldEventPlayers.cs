@@ -54,7 +54,7 @@ public static class OverworldEventPlayers
             Name = player_name,
             WorldId = world_id,
             Customize = seen?.Customize,
-            FreeCompany = PlayerFCHelper.CheckFreeCompany(seen?.CompanyTag ?? string.Empty, false),
+            FreeCompany = FreeCompanyMembership.CheckFreeCompany(seen?.CompanyTag ?? string.Empty, false),
             LastTerritoryType = event_territory.TerritoryId,
             Created = ended,
             FirstSeen = ended,

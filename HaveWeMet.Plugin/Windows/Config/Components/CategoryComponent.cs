@@ -11,7 +11,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class CategoryComponent : ConfigViewComponent
+public class CategoryComponent : ConfigComponentBase
 {
     #region Fields
 

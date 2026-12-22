@@ -198,11 +198,11 @@ public static class Sheets
 
     private static Dictionary<uint, DataCenter> LoadPhysicalDataCenters()
     {
-        var logicalDataCenters = WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
-                                                                  d.Region.RowId != 0 &&
-                                                                  d.Region.RowId != 7);
-        return logicalDataCenters.GroupBy(d => d.Region.RowId)
-                                 .ToDictionary(
+        return WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
+                                                d.Region.RowId != 0 &&
+                                                d.Region.RowId != 7)
+                                    .GroupBy(d => d.Region.RowId)
+                                    .ToDictionary(
             g => PhysicalDataCenterKeyBase + g.Key,
             g => new DataCenter
             {
@@ -214,11 +214,10 @@ public static class Sheets
 
     private static Dictionary<uint, DataCenter> LoadDataCenters()
     {
-        var luminaDataCenters = WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
-                                                                 d.Region.RowId != 0 &&
-                                                                 d.Region.RowId != 7);
-
-        return luminaDataCenters.ToDictionary(
+        return WorldDcGroupTypeSheet.Where(d => !d.Name.IsEmpty &&
+                                                d.Region.RowId != 0 &&
+                                                d.Region.RowId != 7)
+                                    .ToDictionary(
             l => l.RowId,
             l => new DataCenter() { Id = l.RowId, Name = Utils.Sanitize(l.Name) });
     }
@@ -274,8 +273,7 @@ public static class Sheets
             {
                 var loadedTerritory = new Territory { TerritoryId = t.RowId };
                 loadedTerritory.TerritoryName = TerritoryTypeSheet.GetRowOrDefault(loadedTerritory.TerritoryId)?.PlaceName.Value.Name.ExtractText() ?? string.Empty;
-                var cfcFound = ContentFinderSheet.TryGetFirst(c => c.TerritoryType.RowId == loadedTerritory.TerritoryId, out var cfc);
-                if (cfcFound && cfc.RowId != 0)
+                if (ContentFinderSheet.TryGetFirst(c => c.TerritoryType.RowId == loadedTerritory.TerritoryId, out var cfc) && cfc.RowId != 0)
                 {
                     loadedTerritory.ContentId = cfc.RowId;
                     loadedTerritory.ContentName = Plugin.PluginInterface.Sanitizer.Sanitize(cfc.Name.ExtractText());

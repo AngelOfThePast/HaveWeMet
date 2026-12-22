@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace HaveWeMet;
 
-public class CategoryService : CacheService<Category>
+public class CategoryService : CacheServiceBase<Category>
 {
     #region Fields
 
     private const string AllGroupsLabel = "All groups";
-    private PlayerFilter PlayerCategoryFilter = new();
+    private PlayerFilterChoices CategoryChoices = new();
     private List<string> CategoryNames = [];
     private List<string> CategoryNamesWithBlank = [string.Empty];
     private List<string> CategoryNamesExclDynamic = [string.Empty];
@@ -135,9 +135,9 @@ public class CategoryService : CacheService<Category>
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     }
 
-    public PlayerFilter GetCategoryFilters()
+    public PlayerFilterChoices GetCategoryFilters()
     {
-        return this.PlayerCategoryFilter;
+        return this.CategoryChoices;
     }
 
     public void CreateCategory(string category_name, int social_list_id = 0)
@@ -181,10 +181,8 @@ public class CategoryService : CacheService<Category>
         Task.Run(() =>
     {
         Plugin.PluginLog.Verbose($"Entering CategoryService.DeleteCategory(): {category_to_delete.Name}");
-        var categories = this.GetCategories();
-
-        var filteredCategories = categories.Where(c => c.Rank > category_to_delete.Rank)
-                                           .ToList();
+        var filteredCategories = this.GetCategories().Where(c => c.Rank > category_to_delete.Rank)
+                                                     .ToList();
         foreach (var cat in filteredCategories)
         {
             cat.Rank -= 1;
@@ -263,20 +261,16 @@ public class CategoryService : CacheService<Category>
     {
         Plugin.PluginLog.Verbose("Entering CategoryService.BuildCategoryFilters()");
         var categoriesByRank = this.GetCategories();
-        var totalCategories = categoriesByRank.Count;
 
-        var categoryFilterIds = categoriesByRank.Select(c => c.Id)
-                                                .Prepend(0)
-                                                .ToList();
-        var categoryFilterNames = categoriesByRank.Select(c => c.Name)
-                                                  .Prepend(AllGroupsLabel)
-                                                  .ToList();
-
-        this.PlayerCategoryFilter = new PlayerFilter
+        this.CategoryChoices = new PlayerFilterChoices
         {
-            FilterIds = categoryFilterIds,
-            FilterNames = categoryFilterNames,
-            TotalFilters = totalCategories,
+            FilterIds = categoriesByRank.Select(c => c.Id)
+                                        .Prepend(0)
+                                        .ToList(),
+            FilterNames = categoriesByRank.Select(c => c.Name)
+                                          .Prepend(AllGroupsLabel)
+                                          .ToList(),
+            TotalFilters = categoriesByRank.Count,
         };
     }
 
@@ -315,8 +309,7 @@ public class CategoryService : CacheService<Category>
         RepositoryContext.CategoryRepository.UpdateCategory(changed_category);
         this.BuildCategoryFilters();
         this.BuildCategoryNames();
-        var players = ServiceContext.PlayerCacheService.GetCategoryPlayers(changed_category.Id);
-        foreach (var affectedPlayer in players)
+        foreach (var affectedPlayer in ServiceContext.PlayerCacheService.GetCategoryPlayers(changed_category.Id))
         {
             ServiceContext.PlayerCacheService.PopulateDerivedFields(affectedPlayer);
         }

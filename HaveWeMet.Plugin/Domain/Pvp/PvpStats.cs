@@ -108,34 +108,34 @@ public static class PvpStats
                TimedObjectiveTerritories.Contains(territory_id);
     }
 
-    public static void Record(Encounter match, PvpResult match_result)
+    public static void Record(Encounter match, PvpMatch finished_match)
     {
         var you = Plugin.ClientStateHandler.GetLocalPlayer();
-        var yourRow = you == null ? null : match_result.Rows.FirstOrDefault(r => IsRowOf(r, you.Name, you.HomeWorld));
-        if (yourRow != null)
+        var yourResult = you == null ? null : finished_match.Players.FirstOrDefault(r => IsResultOf(r, you.Name, you.HomeWorld));
+        if (yourResult != null)
         {
-            match.MiscInt3 = yourRow.Kills;
-            match.MiscInt4 = yourRow.Assists;
-            match.YourDeaths = yourRow.Deaths;
+            match.MiscInt3 = yourResult.Kills;
+            match.MiscInt4 = yourResult.Assists;
+            match.YourDeaths = yourResult.Deaths;
         }
 
-        match.MiscInt1 = yourRow?.Team;
-        match.MiscInt2 = match_result.WinningTeam;
-        match.MiscInt5 = ScoreOf(match_result, 1);
-        match.MiscInt6 = ScoreOf(match_result, 2);
-        match.MiscInt7 = ScoreOf(match_result, 3);
+        match.MiscInt1 = yourResult?.Team;
+        match.MiscInt2 = finished_match.WinningTeam;
+        match.MiscInt5 = ScoreOf(finished_match, 1);
+        match.MiscInt6 = ScoreOf(finished_match, 2);
+        match.MiscInt7 = ScoreOf(finished_match, 3);
         match.IsRanked = match.IsRanked ||
                          PvpTiers.ShowedRanks(match.Id);
         EncounterService.UpdateEncounter(match);
-        if (yourRow != null)
+        if (yourResult != null)
         {
-            PlayerEncounterService.AddYourCharacter(match, yourRow.JobId, Plugin.ObjectCollection.LocalPlayer?.Level ?? 0);
+            PlayerEncounterService.AddYourCharacter(match, yourResult.JobId, Plugin.ObjectCollection.LocalPlayer?.Level ?? 0);
         }
 
-        var markers = PvpMarkers.For(match_result.Rows);
+        var markers = PvpMarkers.For(finished_match.Players);
         foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(match.Id))
         {
-            if (RowOf(playerEncounter, match_result) is not { } playerResult)
+            if (PlayerResultOf(playerEncounter, finished_match) is not { } playerResult)
             {
                 PlayerEncounterService.MarkLeftEarly(playerEncounter);
                 continue;
@@ -147,7 +147,7 @@ public static class PvpStats
         }
     }
 
-    private static int?[] TierValues(Encounter match, PvpResultRow player_result, PlayerEncounter player_encounter)
+    private static int?[] TierValues(Encounter match, PvpPlayerResult player_result, PlayerEncounter player_encounter)
     {
         if (!match.IsRanked)
         {
@@ -193,23 +193,23 @@ public static class PvpStats
         return player_encounter.MiscInt9 is { } tier ? new PvpTier(tier, player_encounter.MiscInt10 ?? 0) : null;
     }
 
-    private static int? ScoreOf(PvpResult match_result, int team)
+    private static int? ScoreOf(PvpMatch finished_match, int team)
     {
-        return match_result.TeamScores.TryGetValue(team, out var score) ? score : null;
+        return finished_match.TeamScores.TryGetValue(team, out var score) ? score : null;
     }
 
-    public static PvpMatchResult? MatchResult(Encounter match, int? team, PvpScore? score)
+    public static PvpOutcome? MatchResult(Encounter match, int? team, PvpScore? score)
     {
-        return match.IsPvpMatch() ? new PvpMatchResult(team is { } playerTeam ? Placing(match, playerTeam) : null, score, team != null &&
-                                                                                                                          team == YourTeam(match)) : null;
+        return match.IsPvpMatch() ? new PvpOutcome(team is { } playerTeam ? Placing(match, playerTeam) : null, score, team != null &&
+                                                                                                                      team == YourTeam(match)) : null;
     }
 
-    public static PvpMatchResult? YourMatchResult(Encounter match)
+    public static PvpOutcome? YourMatchResult(Encounter match)
     {
         return MatchResult(match, YourTeam(match), YourScore(match));
     }
 
-    public static PvpMatchResult? MatchResult(Encounter match, PlayerEncounter player_encounter)
+    public static PvpOutcome? MatchResult(Encounter match, PlayerEncounter player_encounter)
     {
         return MatchResult(match, Team(player_encounter), Score(player_encounter));
     }
@@ -254,14 +254,14 @@ public static class PvpStats
                     .ToList();
     }
 
-    private static PvpResultRow? RowOf(PlayerEncounter player_encounter, PvpResult match_result)
+    private static PvpPlayerResult? PlayerResultOf(PlayerEncounter player_encounter, PvpMatch finished_match)
     {
         return ServiceContext.PlayerCacheService.GetPlayer(player_encounter.PlayerId) is { } player
-            ? match_result.Rows.FirstOrDefault(r => IsRowOf(r, player.Name, player.WorldId))
+            ? finished_match.Players.FirstOrDefault(r => IsResultOf(r, player.Name, player.WorldId))
             : null;
     }
 
-    private static bool IsRowOf(PvpResultRow player_result, string player_name, uint world_id)
+    private static bool IsResultOf(PvpPlayerResult player_result, string player_name, uint world_id)
     {
         return player_result.WorldId == world_id &&
                player_result.Name.Equals(player_name, StringComparison.OrdinalIgnoreCase);

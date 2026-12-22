@@ -25,9 +25,7 @@ public class PlayerConfigRepository : BaseRepository
         try
         {
             const string sql = "SELECT id FROM player_config WHERE player_id = @player_id";
-            var configId = this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = player_id });
-
-            return configId;
+            return this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = player_id });
         }
         catch (Exception ex)
         {
@@ -67,9 +65,7 @@ public class PlayerConfigRepository : BaseRepository
                 )
                 RETURNING id";
 
-            var newId = this.Connection.ExecuteScalar<int>(insertSql, configDTO);
-
-            return newId;
+            return this.Connection.ExecuteScalar<int>(insertSql, configDTO);
         }
         catch (Exception ex)
         {

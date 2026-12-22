@@ -51,9 +51,7 @@ public static unsafe class DeepDungeonReader
             }
         }
 
-        var partySize = count;
-
-        var isPartyLoaded = lineup.Count == partySize &&
+        var isPartyLoaded = lineup.Count == count &&
                             lineup.All(m => m.Value != 0);
         return new DeepDungeonFrame(set, your_content_id, Join(lineup), ReadPoms(director->Items), isPartyLoaded, FloorSetFrame(territoryId, lineup), director->Floor);
     }

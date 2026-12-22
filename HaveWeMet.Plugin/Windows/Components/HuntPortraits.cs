@@ -21,8 +21,7 @@ public static class HuntPortraits
 
     public static IDalamudTextureWrap? Of(uint name_id)
     {
-        var portrait = Refresh(name_id);
-        return portrait.Texture is { IsCompletedSuccessfully: true } loaded ? loaded.Result : null;
+        return Refresh(name_id).Texture is { IsCompletedSuccessfully: true } loaded ? loaded.Result : null;
     }
 
     public static void Dispose()

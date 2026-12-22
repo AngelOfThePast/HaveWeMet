@@ -8,7 +8,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
-public class WhatCountsAsMeetingComponent : ConfigViewComponent
+public class WhatCountsAsMeetingComponent : ConfigComponentBase
 {
     #region Fields
 
@@ -117,56 +117,56 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private void DrawLocationTab(TrackingLocationConfig tracking_location_config, LocationType location_type, IReadOnlyList<Helper.CheckOption> group_options)
+    private void DrawLocationTab(LocationTrackingConfig location_tracking, LocationType location_type, IReadOnlyList<Helper.CheckOption> group_options)
     {
         ImGuiHelpers.ScaledDummy(1f);
         if (location_type == LocationType.Overworld)
         {
-            this.DrawOverworldTab(tracking_location_config, group_options);
+            this.DrawOverworldTab(location_tracking, group_options);
             return;
         }
 
-        var addPlayers = tracking_location_config.AddPlayers;
+        var addPlayers = location_tracking.AddPlayers;
         if (Helper.Checkbox(Language.AddPlayers, ref addPlayers))
         {
-            tracking_location_config.AddPlayers = addPlayers;
+            location_tracking.AddPlayers = addPlayers;
             this.SaveTracking();
         }
 
-        var addEncounters = tracking_location_config.AddEncounters;
+        var addEncounters = location_tracking.AddEncounters;
         if (Helper.Checkbox(Language.AddEncounters, ref addEncounters))
         {
-            tracking_location_config.AddEncounters = addEncounters;
+            location_tracking.AddEncounters = addEncounters;
             this.SaveTracking();
         }
 
-        if (ReferenceEquals(tracking_location_config, this.Config.Content))
+        if (ReferenceEquals(location_tracking, this.Config.Content))
         {
-            var showClears = tracking_location_config.ShowClears;
+            var showClears = location_tracking.ShowClears;
             if (Helper.Checkbox(Language.ShowClears, ref showClears))
             {
-                tracking_location_config.ShowClears = showClears;
+                location_tracking.ShowClears = showClears;
                 this.SaveTracking();
             }
         }
 
-        var showDeaths = tracking_location_config.ShowDeaths;
+        var showDeaths = location_tracking.ShowDeaths;
         if (Helper.Checkbox(Language.ShowDeaths, ref showDeaths))
         {
-            tracking_location_config.ShowDeaths = showDeaths;
+            location_tracking.ShowDeaths = showDeaths;
             this.SaveTracking();
         }
 
-        this.DrawDefaultGroups(tracking_location_config, location_type, group_options);
+        this.DrawDefaultGroups(location_tracking, location_type, group_options);
     }
 
-    private void DrawDefaultGroups(TrackingLocationConfig tracking_location_config, LocationType location_type, IReadOnlyList<Helper.CheckOption> group_options)
+    private void DrawDefaultGroups(LocationTrackingConfig location_tracking, LocationType location_type, IReadOnlyList<Helper.CheckOption> group_options)
     {
         var source = GroupSource.LocationDefault(location_type);
-        this.DefaultGroups.Draw(group_options, tracking_location_config.DefaultCategoryIds, source, DefaultGroupsHelp, this.SaveTracking);
+        this.DefaultGroups.Draw(group_options, location_tracking.DefaultCategoryIds, source, DefaultGroupsHelp, this.SaveTracking);
     }
 
-    private void DrawOverworldTab(TrackingLocationConfig tracking_location_config, IReadOnlyList<Helper.CheckOption> group_options)
+    private void DrawOverworldTab(LocationTrackingConfig location_tracking, IReadOnlyList<Helper.CheckOption> group_options)
     {
         using (SettingsSection.Begin(HuntsHeading))
         {
@@ -269,7 +269,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
                     }
                 }
 
-                this.DrawDefaultGroups(tracking_location_config, LocationType.Overworld, group_options);
+                this.DrawDefaultGroups(location_tracking, LocationType.Overworld, group_options);
             }
         }
     }

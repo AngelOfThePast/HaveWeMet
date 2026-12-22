@@ -312,9 +312,9 @@ public static class DutySettings
                     .SequenceEqual(second.Order());
     }
 
-    private static TrackingSettings FromLocation(TrackingLocationConfig config, LocationType location_type)
+    private static TrackingSettings FromLocation(LocationTrackingConfig location_tracking, LocationType location_type)
     {
-        return new(config.AddPlayers, config.AddEncounters, config.ShowClears, config.ShowDeaths, config.DefaultCategoryIds, GroupSource.LocationDefault(location_type));
+        return new(location_tracking.AddPlayers, location_tracking.AddEncounters, location_tracking.ShowClears, location_tracking.ShowDeaths, location_tracking.DefaultCategoryIds, GroupSource.LocationDefault(location_type));
     }
 
     #endregion

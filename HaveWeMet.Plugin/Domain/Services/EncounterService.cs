@@ -73,10 +73,10 @@ public class EncounterService
         return RepositoryContext.EncounterRepository.GetEncounter(encounter_id);
     }
 
-    public static List<CharacterEncounterRow> GetCharacterDutyRows()
+    public static List<CharacterEncounterDTO> GetCharacterDutyRows()
     {
         return RepositoryContext.EncounterRepository.GetCharacterEncounterRows()
-            .Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id))
+            .Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
             .ToList();
     }
 
@@ -161,7 +161,6 @@ public class EncounterService
         }
 
         Interactions.Close();
-        var isFieldOp = DutyCategories.IsFieldOpVisit(entered_territory.TerritoryId);
         var recordsDeaths = entered_territory.LocationType.IsDuty() &&
                             DutyCategories.HasDeaths(DutyCategories.Of(entered_territory.TerritoryId));
         this.CurrentEncounter = (this.WasElsewhere ? null : ResumeEncounter(entered_territory)) ?? CreateCurrentEncounter(entered_territory.TerritoryId, recordsDeaths, entered_territory.LocationType.IsDuty() ? RouletteQueue.ReadForDuty() : null);
@@ -173,7 +172,7 @@ public class EncounterService
         }
 
         ApplyTracking(this.CurrentEncounter, entered_territory);
-        this.CurrentEncounter.IsFieldOp = isFieldOp;
+        this.CurrentEncounter.IsFieldOp = DutyCategories.IsFieldOpVisit(entered_territory.TerritoryId);
         this.CurrentEncounter.IsDeepDungeon = DeepDungeonSets.IsSet(entered_territory.TerritoryId);
         this.CurrentEncounter.RecordsDeaths = recordsDeaths;
     }
@@ -382,9 +381,9 @@ public class EncounterService
             return;
         }
 
-        var replacedIds = EncounterFold.Move(current.Id, run_encounter_id);
+        var replacedIds = EncounterMerger.Move(current.Id, run_encounter_id);
         run.Ended = 0;
-        EncounterFold.AddYourDetails(current, run);
+        EncounterMerger.AddYourDetails(current, run);
         UpdateEncounter(run);
 
         run.SaveEncounter = current.SaveEncounter;
@@ -476,7 +475,7 @@ public class EncounterService
     public void LeaveCurrentEncounter()
     {
         if (this.CurrentEncounter is { SaveEncounter: true, IsCompleted: false } currentEncounter &&
-            LocationTypeExtension.IsDutyTerritory(currentEncounter.TerritoryTypeId) &&
+            LocationTypeExtensions.IsDutyTerritory(currentEncounter.TerritoryTypeId) &&
             DutyCategories.AllowsFirstToLeave(currentEncounter.TerritoryTypeId))
         {
             PlayerEncounterService.MarkFirstToLeave(currentEncounter.Id);
@@ -616,9 +615,8 @@ public class EncounterService
 
     public void DeleteEncounters()
     {
-        var encounters = this.GetEncountersForDeletion();
-        var encounterIds = encounters.Select(e => e.Id)
-                                     .ToList();
+        var encounterIds = this.GetEncountersForDeletion().Select(e => e.Id)
+                                                          .ToList();
         var deletesPlayers = ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions.DeletePlayersLeftWithoutEncounters;
         var leftIds = deletesPlayers ? PlayersLeftWithout(encounterIds) : [];
 
@@ -658,12 +656,9 @@ public class EncounterService
 
         foreach (var encounter in allEncounters)
         {
-            var shouldDelete =
-                options.DeleteCategories.Contains(DutyCategories.OfEncounter(encounter)) &&
+            if (options.DeleteCategories.Contains(DutyCategories.OfEncounter(encounter)) &&
                 !(options.KeepEncountersFromLast90Days &&
-                  currentTimeUnix - encounter.Created <= NinetyDaysInMilliseconds);
-
-            if (shouldDelete)
+                  currentTimeUnix - encounter.Created <= NinetyDaysInMilliseconds))
             {
                 encountersForDeletion.Add(encounter);
             }

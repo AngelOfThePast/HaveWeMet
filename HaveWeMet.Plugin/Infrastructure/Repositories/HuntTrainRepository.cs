@@ -63,8 +63,8 @@ public class HuntTrainRepository : BaseRepository
         {
             const string sql = @"SELECT mark_id AS MarkId, territory_type_id AS TerritoryId, x AS X, z AS Z, started AS Started, ended AS Ended
                                  FROM hunt_train_marks WHERE encounter_id = @encounter_id ORDER BY started";
-            return this.Connection.Query<MarkRow>(sql, new { encounter_id = encounter_id }).Select(r => r.ToMark())
-                                                                                           .ToList();
+            return this.Connection.Query<HuntTrainMarkDTO>(sql, new { encounter_id = encounter_id }).Select(r => r.ToMark())
+                                                                                                    .ToList();
         }
         catch (Exception ex)
         {
@@ -78,8 +78,8 @@ public class HuntTrainRepository : BaseRepository
         try
         {
             const string sql = "SELECT territory_type_id AS TerritoryId, x AS X, z AS Z, landed AS Landed, by_gate AS ByGate, from_x AS FromX, from_z AS FromZ FROM hunt_train_teleports WHERE encounter_id = @encounter_id ORDER BY landed";
-            return this.Connection.Query<TeleportRow>(sql, new { encounter_id = encounter_id }).Select(r => r.ToTeleport())
-                                                                                               .ToList();
+            return this.Connection.Query<HuntTeleportDTO>(sql, new { encounter_id = encounter_id }).Select(r => r.ToTeleport())
+                                                                                                   .ToList();
         }
         catch (Exception ex)
         {
@@ -178,7 +178,7 @@ public class HuntTrainRepository : BaseRepository
 
     #region Nested Classes
 
-    private sealed class MarkRow
+    private sealed class HuntTrainMarkDTO
     {
         #region Properties
 
@@ -206,7 +206,7 @@ public class HuntTrainRepository : BaseRepository
         #endregion
     }
 
-    private sealed class TeleportRow
+    private sealed class HuntTeleportDTO
     {
         #region Properties
 

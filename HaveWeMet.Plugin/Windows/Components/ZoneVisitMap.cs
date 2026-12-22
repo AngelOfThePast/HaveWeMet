@@ -418,8 +418,7 @@ public sealed class ZoneVisitMap
 
     private static Vector2 LegNumberCenter(List<Vector2> path, float radius)
     {
-        var bends = path.Count > 2;
-        if (bends)
+        if (path.Count > 2)
         {
             return path[1];
         }

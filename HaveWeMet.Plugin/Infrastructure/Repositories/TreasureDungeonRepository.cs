@@ -67,7 +67,7 @@ public class TreasureDungeonRepository : BaseRepository
         const string sql = "SELECT name_id AS NameId, kind AS Kind, seen AS Seen, beaten AS Beaten FROM treasure_summons WHERE encounter_id = @encounter_id ORDER BY seen, id";
         try
         {
-            var summons = this.Connection.Query<SavedSummon>(sql, new { encounter_id = encounter_id })
+            var summons = this.Connection.Query<TreasureSummonDTO>(sql, new { encounter_id = encounter_id })
                                          .Select(s => new TreasureSummon((uint)s.NameId, (TreasureSummonKind)s.Kind, s.Seen, s.Beaten != 0))
                                          .ToList();
             var latest = summons.FindLastIndex(s => s.Kind != TreasureSummonKind.RareGuest);
@@ -86,7 +86,7 @@ public class TreasureDungeonRepository : BaseRepository
 
     #region Nested Classes
 
-    private sealed class SavedSummon
+    private sealed class TreasureSummonDTO
     {
         #region Properties
 

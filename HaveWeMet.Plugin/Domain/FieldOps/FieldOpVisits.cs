@@ -47,11 +47,11 @@ public static class FieldOpVisits
         }
     }
 
-    private static Dictionary<int, int> FindMergeable(IEnumerable<EncounterListRow> encounters)
+    private static Dictionary<int, int> FindMergeable(IEnumerable<EncounterListItemDTO> encounters)
     {
         var earlierByLater = new Dictionary<int, int>();
-        var lastVisits = new Dictionary<(long TerritoryId, long? ContentId), EncounterListRow>();
-        foreach (var encounter in encounters.Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id))
+        var lastVisits = new Dictionary<(long TerritoryId, long? ContentId), EncounterListItemDTO>();
+        foreach (var encounter in encounters.Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
                                             .OrderBy(r => r.created))
         {
             var isVisit = DutyCategories.IsFieldOpVisit((uint)encounter.territory_type_id);
@@ -64,8 +64,7 @@ public static class FieldOpVisits
                 earlierByLater[encounter.id] = earlier.id;
             }
 
-            var separatesVisits = encounter.has_players != 0;
-            if (separatesVisits)
+            if (encounter.has_players != 0)
             {
                 lastVisits.Clear();
             }
@@ -94,8 +93,8 @@ public static class FieldOpVisits
             return;
         }
 
-        EncounterFold.Move(later_id, earlier_id);
-        EncounterFold.AddYourDetails(later, earlier);
+        EncounterMerger.Move(later_id, earlier_id);
+        EncounterMerger.AddYourDetails(later, earlier);
         earlier.Ended = later.Ended;
         EncounterService.UpdateEncounter(earlier);
     }

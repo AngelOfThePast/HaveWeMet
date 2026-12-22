@@ -9,9 +9,9 @@ public static class GuiController
     private const string Name = "Have We Met";
     private static PluginConfig Config = null!;
     private static MainPresenter Presenter = null!;
-    private static Combined? CombinedView;
-    private static PlayerList? PlayerListView;
-    private static PanelView? PanelView;
+    private static CombinedWindow? MainWindow;
+    private static PlayerListWindow? ListWindow;
+    private static PanelWindow? SidePanelWindow;
     private static bool IsCombinedView = true;
 
     #endregion
@@ -27,7 +27,7 @@ public static class GuiController
         Config = ServiceContext.ConfigService.GetConfig();
         Presenter = new MainPresenter();
         ServiceContext.PlayerCacheService.OnCacheUpdated += Presenter.ClearCache;
-        ServiceContext.PlayerProcessService.OnPlayerSelected += OnPlayerSelected;
+        ServiceContext.PlayerTrackingService.OnPlayerSelected += OnPlayerSelected;
         CommandHandler.OnPlayerWindowToggled += OnPlayerWindowToggled;
         CommandHandler.OnCurrentPartyRequested += ShowCurrentParty;
 
@@ -63,7 +63,7 @@ public static class GuiController
             Plugin.PluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;
             CommandHandler.OnPlayerWindowToggled -= OnPlayerWindowToggled;
             CommandHandler.OnCurrentPartyRequested -= ShowCurrentParty;
-            ServiceContext.PlayerProcessService.OnPlayerSelected -= OnPlayerSelected;
+            ServiceContext.PlayerTrackingService.OnPlayerSelected -= OnPlayerSelected;
             Presenter.Settings.OnWindowConfigChanged -= WindowConfigChanged;
             Presenter.Settings.OnPlayerConfigChanged -= Presenter.ReloadPlayer;
             Presenter.Settings.OnPlayerConfigChanged -= NameplateHandler.RefreshNameplates;
@@ -79,16 +79,16 @@ public static class GuiController
     private static void StartCombinedWindow()
     {
         Plugin.PluginLog.Verbose("Entering GuiController.StartCombinedWindow()");
-        CombinedView = Presenter.Combined;
-        Plugin.WindowManager.AddWindows(CombinedView);
+        MainWindow = Presenter.MainWindow;
+        Plugin.WindowManager.AddWindows(MainWindow);
     }
 
     private static void StartSeparateWindows()
     {
         Plugin.PluginLog.Verbose("Entering GuiController.StartSeparateWindows()");
-        PlayerListView = Presenter.PlayerList;
-        PanelView = Presenter.PanelView;
-        Plugin.WindowManager.AddWindows(PlayerListView, PanelView);
+        ListWindow = Presenter.ListWindow;
+        SidePanelWindow = Presenter.SidePanelWindow;
+        Plugin.WindowManager.AddWindows(ListWindow, SidePanelWindow);
     }
 
     private static void WindowConfigChanged()
@@ -97,32 +97,32 @@ public static class GuiController
         if (IsCombinedView && !Config.IsWindowCombined)
         {
             Plugin.PluginLog.Verbose("Entering GuiController.CloseCombinedWindow()");
-            if (CombinedView != null)
+            if (MainWindow != null)
             {
-                Plugin.WindowManager.RemoveWindows(CombinedView);
+                Plugin.WindowManager.RemoveWindows(MainWindow);
             }
 
             StartSeparateWindows();
             IsCombinedView = false;
-            PanelView!.IsOpen = true;
-            PlayerListView!.IsOpen = true;
+            SidePanelWindow!.IsOpen = true;
+            ListWindow!.IsOpen = true;
         }
         else if (!IsCombinedView && Config.IsWindowCombined)
         {
             Plugin.PluginLog.Verbose("Entering GuiController.CloseSeparateWindows()");
-            if (PlayerListView != null && PanelView != null)
+            if (ListWindow != null && SidePanelWindow != null)
             {
-                Plugin.WindowManager.RemoveWindows(PlayerListView, PanelView);
+                Plugin.WindowManager.RemoveWindows(ListWindow, SidePanelWindow);
             }
 
             StartCombinedWindow();
             IsCombinedView = true;
-            CombinedView!.IsOpen = true;
+            MainWindow!.IsOpen = true;
         }
 
-        CombinedView?.RefreshWindowConfig();
-        PlayerListView?.RefreshWindowConfig();
-        PanelView?.ResetWindow();
+        MainWindow?.RefreshWindowConfig();
+        ListWindow?.RefreshWindowConfig();
+        SidePanelWindow?.ResetWindow();
     }
 
     private static void OnPlayerSelected(Player selected_player, PlayerListFilter list_filter)
@@ -152,13 +152,13 @@ public static class GuiController
 
     private static void OpenPlayerWindow()
     {
-        if (IsCombinedView && CombinedView != null)
+        if (IsCombinedView && MainWindow != null)
         {
-            CombinedView.IsOpen = true;
+            MainWindow.IsOpen = true;
         }
-        else if (PlayerListView != null)
+        else if (ListWindow != null)
         {
-            PlayerListView.IsOpen = true;
+            ListWindow.IsOpen = true;
         }
     }
 
@@ -167,12 +167,12 @@ public static class GuiController
         Plugin.PluginLog.Verbose("Entering GuiController.OnPlayerWindowToggled()");
         if (IsCombinedView)
         {
-            CombinedView?.Toggle();
+            MainWindow?.Toggle();
         }
         else
         {
-            PlayerListView?.Toggle();
-            PanelView?.Toggle();
+            ListWindow?.Toggle();
+            SidePanelWindow?.Toggle();
         }
     }
 

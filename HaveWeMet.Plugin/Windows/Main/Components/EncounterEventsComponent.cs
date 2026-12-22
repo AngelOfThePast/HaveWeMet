@@ -20,7 +20,7 @@ public class EncounterEventsComponent
     private readonly Action<EncounterEvent> OpenEvent;
     private readonly Action<bool> OnEventDeleted;
     private readonly ConfirmPrompt DeletePrompt = new("##EventDeletePrompt");
-    private List<EventRow> Rows = [];
+    private List<ListedEvent> Rows = [];
     private bool IsRun;
 
     #endregion
@@ -46,7 +46,7 @@ public class EncounterEventsComponent
     {
         this.IsRun = is_run;
         this.Rows = FieldOpEvents.ForEncounter(encounter_id)
-            .Select(e => new EventRow(e, FieldOpEvents.Name(e), FieldOpEvents.TypeName(e.Type)))
+            .Select(e => new ListedEvent(e, FieldOpEvents.Name(e), FieldOpEvents.TypeName(e.Type)))
             .ToList();
     }
 
@@ -90,11 +90,11 @@ public class EncounterEventsComponent
         }
     }
 
-    private List<RowColumn<EventRow>> Columns()
+    private List<RowColumn<ListedEvent>> Columns()
     {
-        var columns = new List<RowColumn<EventRow>>
+        var columns = new List<RowColumn<ListedEvent>>
         {
-            TextColumn<EventRow>(TimeHeading, e => EncounterFormat.LocalTime(e.Event.Started)),
+            TextColumn<ListedEvent>(TimeHeading, e => EncounterFormat.LocalTime(e.Event.Started)),
             new(this.Heading(this.Rows.Count), e => DefaultTagLabel.EventWidth(e.Event, e.Name), e => DefaultTagLabel.Event(e.Event, e.Name)),
         };
         if (this.IsRun)
@@ -102,8 +102,8 @@ public class EncounterEventsComponent
             return columns;
         }
 
-        columns.Add(TextColumn<EventRow>(TypeHeading, e => e.Type));
-        columns.Add(TextColumn<EventRow>(PlayersHeading, e => e.Event.PlayerCount.ToString()));
+        columns.Add(TextColumn<ListedEvent>(TypeHeading, e => e.Type));
+        columns.Add(TextColumn<ListedEvent>(PlayersHeading, e => e.Event.PlayerCount.ToString()));
         return columns;
     }
 
@@ -145,7 +145,7 @@ public class EncounterEventsComponent
 
     #region Nested Classes
 
-    private readonly record struct EventRow(EncounterEvent Event, string Name, string Type);
+    private readonly record struct ListedEvent(EncounterEvent Event, string Name, string Type);
 
     #endregion
 }

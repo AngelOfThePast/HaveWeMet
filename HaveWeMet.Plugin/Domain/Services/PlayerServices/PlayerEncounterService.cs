@@ -38,7 +38,7 @@ public class PlayerEncounterService
         return RepositoryContext.PlayerEncounterRepository.GetFatePlayerCounts();
     }
 
-    public static IEnumerable<PlayerTerritoryRow> GetPlayerTerritories()
+    public static IEnumerable<PlayerTerritoryDTO> GetPlayerTerritories()
     {
         return RepositoryContext.PlayerEncounterRepository.GetPlayerTerritories();
     }
@@ -68,7 +68,7 @@ public class PlayerEncounterService
         return RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounter_id) ?? [];
     }
 
-    public static List<EncounterListRow> GetEncounterListRows()
+    public static List<EncounterListItemDTO> GetEncounterListRows()
     {
         return RepositoryContext.EncounterRepository.GetEncounterListRows();
     }
@@ -296,7 +296,7 @@ public class PlayerEncounterService
 
     public static void ToggleMarker(int encounter_id, int player_id, EncounterMarker marker)
     {
-        PlayerMarks.Invalidate();
+        MarkedPlayerLists.Invalidate();
         if (marker == EncounterMarker.Goat)
         {
             if (GetEncounter(encounter_id) is { } markedEncounter)

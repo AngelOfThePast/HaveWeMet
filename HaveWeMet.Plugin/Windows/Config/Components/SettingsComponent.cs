@@ -75,9 +75,9 @@ public class SettingsComponent : IDisposable
 
     #region Methods
 
-    public void ShowBatchDelete(DataActionType action)
+    public void ShowBatchDelete(DeletionType wanted_deletion)
     {
-        this.DataComponent.ShowDeleteRecords(action);
+        this.DataComponent.ShowDeleteRecords(wanted_deletion);
         this.Select(ConfigMenuOption.Data);
     }
 

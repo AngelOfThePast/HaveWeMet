@@ -162,7 +162,7 @@ public class PluginConfig : IPluginConfig
         FontAwesomeIcon.Tired
     ];
 
-    public TrackingLocationConfig Overworld { get; set; } = new()
+    public LocationTrackingConfig Overworld { get; set; } = new()
     {
         AddPlayers = true,
         AddEncounters = true,
@@ -184,7 +184,7 @@ public class PluginConfig : IPluginConfig
 
     public bool ShowOldestInteractionsFirstInLists { get; set; }
 
-    public TrackingLocationConfig Content { get; set; } = new()
+    public LocationTrackingConfig Content { get; set; } = new()
     {
         AddPlayers = true,
         AddEncounters = true,
@@ -204,11 +204,11 @@ public class PluginConfig : IPluginConfig
 
     public PvpTrackingConfig Pvp { get; set; } = new();
 
-    public PlayerDataActionOptions PlayerDataActionOptions { get; set; } = new();
+    public PlayerDeletionOptions PlayerDataActionOptions { get; set; } = new();
 
-    public PlayerSettingsDataActionOptions PlayerSettingsDataActionOptions { get; set; } = new();
+    public PlayerSettingsDeletionOptions PlayerSettingsDataActionOptions { get; set; } = new();
 
-    public EncounterDataActionOptions EncounterDataActionOptions { get; set; } = new();
+    public EncounterDeletionOptions EncounterDataActionOptions { get; set; } = new();
 
     public bool RunBackupBeforeDataActions { get; set; } = true;
 

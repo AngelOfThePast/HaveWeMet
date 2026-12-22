@@ -52,11 +52,11 @@ public static class FormatHelper
         string timeSpan;
         if (currentTime > unix_milliseconds)
         {
-            timeSpan = ConvertToShortTimeSpan(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - unix_milliseconds);
+            timeSpan = ConvertToShortTimeSpan(currentTime - unix_milliseconds);
             return string.IsNullOrEmpty(timeSpan) ? Language.Now : $"{timeSpan} {Language.Ago}";
         }
 
-        timeSpan = ConvertToShortTimeSpan(unix_milliseconds - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        timeSpan = ConvertToShortTimeSpan(unix_milliseconds - currentTime);
         return string.IsNullOrEmpty(timeSpan) ? Language.Now : $"{timeSpan} {Language.FromNow}";
     }
 

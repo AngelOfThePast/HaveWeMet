@@ -682,9 +682,15 @@ public class WrapperRule : Rule
 
 public class LabelVariableRule : Rule
 {
+    #region Fields
+
+    private const int LongestLine = 140;
+
+    #endregion
+
     #region Constructors
 
-    public LabelVariableRule() : base("labelvar", false)
+    public LabelVariableRule() : base("labelvar", true)
     {
     }
 
@@ -693,6 +699,11 @@ public class LabelVariableRule : Rule
     #region Methods
 
     public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        return Labels(file).Select(l => l.Declaration.Declaration.Variables[0].Identifier.Span);
+    }
+
+    private static IEnumerable<(LocalDeclarationStatementSyntax Declaration, IdentifierNameSyntax Use)> Labels(FileContext file)
     {
         foreach (var declaration in file.Root.DescendantNodes()
                                              .OfType<LocalDeclarationStatementSyntax>()
@@ -709,12 +720,198 @@ public class LabelVariableRule : Rule
                                                       SymbolEqualityComparer.Default.Equals(file.Model.GetSymbolInfo(n).Symbol, local))
                                           .ToList();
             if (uses.Count == 1 &&
+                !IsRepeated(uses[0], declaration.Parent!) &&
                 !(uses[0].Parent.IsKind(SyntaxKind.SimpleAssignmentExpression) && ((AssignmentExpressionSyntax)uses[0].Parent!).Left == uses[0]) &&
                 !uses[0].Parent.IsKind(SyntaxKind.Argument))
             {
-                yield return declarator.Identifier.Span;
+                yield return (declaration, uses[0]);
             }
         }
+    }
+
+    public override Task<SourceText> Fix(FileContext file)
+    {
+        var changes = new List<TextChange>();
+        var foldedStatements = new HashSet<SyntaxNode>();
+        foreach (var (declaration, use) in Labels(file))
+        {
+            var following = FollowingStatement(declaration);
+            if (following == null ||
+                foldedStatements.Contains(declaration) ||
+                foldedStatements.Contains(following) ||
+                !CanFold(file, declaration, use, following))
+            {
+                continue;
+            }
+
+            var value = declaration.Declaration.Variables[0].Initializer!.Value;
+            SyntaxNode replaced = use;
+            var code = value.ToString();
+            if (use.Parent.IsKind(SyntaxKind.LogicalNotExpression) &&
+                (value.IsKind(SyntaxKind.EqualsExpression) || value.IsKind(SyntaxKind.NotEqualsExpression)))
+            {
+                var comparison = (BinaryExpressionSyntax)value;
+                replaced = use.Parent!;
+                code = $"{comparison.Left} {(value.IsKind(SyntaxKind.EqualsExpression) ? "!=" : "==")} {comparison.Right}";
+            }
+            else if (NeedsBrackets(value, use))
+            {
+                continue;
+            }
+
+            var line = file.Text.Lines.GetLineFromPosition(use.SpanStart);
+            if (line.Span.Length - replaced.Span.Length + code.Length > LongestLine)
+            {
+                continue;
+            }
+
+            var lines = file.Text.Lines;
+            var first = lines.GetLineFromPosition(declaration.SpanStart).LineNumber;
+            var next = lines.GetLineFromPosition(following.SpanStart).LineNumber;
+            changes.Add(new TextChange(TextSpan.FromBounds(lines[first].Start, lines[next].Start), ""));
+            changes.Add(new TextChange(replaced.Span, code));
+            foldedStatements.Add(declaration);
+            foldedStatements.Add(following);
+        }
+        return Task.FromResult(file.Text.WithChanges(changes.OrderBy(c => c.Span.Start)));
+    }
+
+    // Worked out once before a loop or a lambda uses it over and over.
+    private static bool IsRepeated(SyntaxNode use, SyntaxNode scope)
+    {
+        var inside = use;
+        foreach (var around in use.Ancestors().TakeWhile(a => a != scope))
+        {
+            if (MethodInliner.IsFunction(around) ||
+                around.IsKind(SyntaxKind.ForStatement) ||
+                around.IsKind(SyntaxKind.WhileStatement) ||
+                (around.IsKind(SyntaxKind.ForEachStatement) && ((ForEachStatementSyntax)around).Statement == inside))
+            {
+                return true;
+            }
+            inside = around;
+        }
+        return false;
+    }
+
+    private static StatementSyntax? FollowingStatement(LocalDeclarationStatementSyntax declaration)
+    {
+        return declaration.Parent!.ChildNodes()
+                                  .OfType<StatementSyntax>()
+                                  .SkipWhile(s => s != declaration)
+                                  .Skip(1)
+                                  .FirstOrDefault();
+    }
+
+    private static bool CanFold(FileContext file, LocalDeclarationStatementSyntax declaration, IdentifierNameSyntax use, StatementSyntax following)
+    {
+        var value = declaration.Declaration.Variables[0].Initializer!.Value;
+        if (!declaration.Declaration.Type.IsVar ||
+            !following.Span.Contains(use.Span) ||
+            !declaration.Parent.IsKind(SyntaxKind.Block) ||
+            value.ToString().Contains('\n') ||
+            following.GetLeadingTrivia().Concat(declaration.GetTrailingTrivia()).Concat(declaration.GetLeadingTrivia()).Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)) ||
+            value.DescendantNodesAndSelf().Any(n => n.IsKind(SyntaxKind.SingleVariableDesignation) ||
+                                                    n.IsKind(SyntaxKind.AwaitExpression) ||
+                                                    n.IsKind(SyntaxKind.SwitchExpression) ||
+                                                    n.IsKind(SyntaxKind.ObjectInitializerExpression) ||
+                                                    n.IsKind(SyntaxKind.CollectionExpression)))
+        {
+            return false;
+        }
+
+        // Only the part of the statement that runs once and first: a condition, a list to loop over or a plain statement.
+        SyntaxNode? runsFirst = following.Kind() switch
+        {
+            SyntaxKind.IfStatement => ((IfStatementSyntax)following).Condition,
+            SyntaxKind.ForEachStatement => ((ForEachStatementSyntax)following).Expression,
+            SyntaxKind.SwitchStatement => ((SwitchStatementSyntax)following).Expression,
+            SyntaxKind.ReturnStatement or SyntaxKind.ExpressionStatement or SyntaxKind.LocalDeclarationStatement => following,
+            _ => null,
+        };
+        if (runsFirst == null || !runsFirst.Span.Contains(use.Span))
+        {
+            return false;
+        }
+
+        var around = use.Ancestors().TakeWhile(a => a != runsFirst.Parent).ToList();
+        if (around.Any(a => MethodInliner.IsFunction(a) ||
+                            a.IsKind(SyntaxKind.Interpolation) ||
+                            a.IsKind(SyntaxKind.SwitchExpressionArm)))
+        {
+            return false;
+        }
+
+        var before = runsFirst.DescendantNodes()
+                              .Where(n => n.Span.End <= use.SpanStart &&
+                                          !IsWrittenTo(n))
+                              .ToList();
+        if (before.Any(DoesSomething))
+        {
+            return false;
+        }
+
+        var valueDoesSomething = value.DescendantNodesAndSelf().Any(DoesSomething);
+        return !valueDoesSomething ||
+               (!around.Any(a => MayBeSkipped(a, use)) &&
+                !before.OfType<IdentifierNameSyntax>().Any(n => CouldChange(file.Model.GetSymbolInfo(n).Symbol)));
+    }
+
+    private static bool DoesSomething(SyntaxNode node)
+    {
+        return node.IsKind(SyntaxKind.InvocationExpression) ||
+               node.IsKind(SyntaxKind.ObjectCreationExpression) ||
+               node.IsKind(SyntaxKind.ImplicitObjectCreationExpression) ||
+               node.IsKind(SyntaxKind.PostIncrementExpression) ||
+               node.IsKind(SyntaxKind.PostDecrementExpression) ||
+               node.IsKind(SyntaxKind.PreIncrementExpression) ||
+               node.IsKind(SyntaxKind.PreDecrementExpression) ||
+               node.Kind().ToString().EndsWith("AssignmentExpression");
+    }
+
+    private static bool CouldChange(ISymbol? symbol)
+    {
+        return symbol == null ||
+               symbol.Kind == SymbolKind.Local ||
+               symbol.Kind == SymbolKind.Parameter ||
+               symbol.Kind == SymbolKind.Property ||
+               (symbol.Kind == SymbolKind.Field && !((IFieldSymbol)symbol).IsConst && !((IFieldSymbol)symbol).IsReadOnly);
+    }
+
+    private static bool IsWrittenTo(SyntaxNode node)
+    {
+        return node.AncestorsAndSelf().Any(a => a.Parent.IsKind(SyntaxKind.SimpleAssignmentExpression) &&
+                                                ((AssignmentExpressionSyntax)a.Parent!).Left == a &&
+                                                !a.DescendantNodesAndSelf().Any(d => DoesSomething(d) || d.IsKind(SyntaxKind.ElementAccessExpression)));
+    }
+
+    private static bool MayBeSkipped(SyntaxNode around, SyntaxNode use)
+    {
+        return ((around.IsKind(SyntaxKind.LogicalAndExpression) || around.IsKind(SyntaxKind.LogicalOrExpression) || around.IsKind(SyntaxKind.CoalesceExpression)) &&
+                ((BinaryExpressionSyntax)around).Right.Span.Contains(use.Span)) ||
+               (around.IsKind(SyntaxKind.ConditionalExpression) && !((ConditionalExpressionSyntax)around).Condition.Span.Contains(use.Span)) ||
+               (around.IsKind(SyntaxKind.ConditionalAccessExpression) && ((ConditionalAccessExpressionSyntax)around).WhenNotNull.Span.Contains(use.Span));
+    }
+
+    private static bool NeedsBrackets(ExpressionSyntax value, IdentifierNameSyntax use)
+    {
+        var holder = use.Parent!;
+        if (value is IdentifierNameSyntax or LiteralExpressionSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax or ElementAccessExpressionSyntax or BaseObjectCreationExpressionSyntax or ParenthesizedExpressionSyntax or InterpolatedStringExpressionSyntax or TypeOfExpressionSyntax ||
+            (holder.IsKind(SyntaxKind.ConditionalExpression) && ((ConditionalExpressionSyntax)holder).Condition == use && !value.IsKind(SyntaxKind.ConditionalExpression)) ||
+            holder is ReturnStatementSyntax or EqualsValueClauseSyntax or IfStatementSyntax or ForEachStatementSyntax or SwitchStatementSyntax or ParenthesizedExpressionSyntax or AssignmentExpressionSyntax or AnonymousObjectMemberDeclaratorSyntax)
+        {
+            return false;
+        }
+        var isComparison = value is IsPatternExpressionSyntax ||
+                           value.IsKind(SyntaxKind.EqualsExpression) ||
+                           value.IsKind(SyntaxKind.NotEqualsExpression) ||
+                           value.IsKind(SyntaxKind.LessThanExpression) ||
+                           value.IsKind(SyntaxKind.LessThanOrEqualExpression) ||
+                           value.IsKind(SyntaxKind.GreaterThanExpression) ||
+                           value.IsKind(SyntaxKind.GreaterThanOrEqualExpression) ||
+                           value.IsKind(SyntaxKind.LogicalNotExpression);
+        return !(isComparison && (holder.IsKind(SyntaxKind.LogicalAndExpression) || holder.IsKind(SyntaxKind.LogicalOrExpression))) &&
+               !(value.IsKind(SyntaxKind.LogicalAndExpression) && holder.IsKind(SyntaxKind.LogicalAndExpression) && ((BinaryExpressionSyntax)holder).Left == use);
     }
 
     #endregion

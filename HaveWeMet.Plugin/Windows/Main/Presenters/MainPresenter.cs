@@ -44,11 +44,11 @@ public class MainPresenter : IMainPresenter
 
     public SettingsComponent Settings { get; private set; } = null!;
 
-    public Combined Combined { get; set; } = null!;
+    public CombinedWindow MainWindow { get; set; } = null!;
 
-    public PanelView PanelView { get; set; } = null!;
+    public PanelWindow SidePanelWindow { get; set; } = null!;
 
-    public PlayerList PlayerList { get; set; } = null!;
+    public PlayerListWindow ListWindow { get; set; } = null!;
 
     public bool CanReturnToPlayer => this.IsEncounterFromPlayer &&
                                      this.SelectedPlayer != null;
@@ -56,7 +56,7 @@ public class MainPresenter : IMainPresenter
     public bool CanReturnToEncounter => this.IsPlayerFromEncounter;
 
     private bool IsPlainList => string.IsNullOrEmpty(this.Config.SearchInput) &&
-                                !PlayerListHiding.IsActive;
+                                !SeenMinimum.IsActive;
 
     public bool IsFarmOpen => this.PlayerComponent.EncounterPage.IsFarmOpen;
 
@@ -82,20 +82,20 @@ public class MainPresenter : IMainPresenter
         this.AddPlayerComponent = new AddPlayerComponent();
         this.Settings = new SettingsComponent();
 
-        this.Combined = new Combined("Have We Met##Combined", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
+        this.MainWindow = new CombinedWindow("Have We Met##Combined", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
         {
             IsOpen = this.Config is { IsWindowCombined: true, PreserveMainWindowState: true },
         };
-        this.PanelView = new PanelView("Have We Met##PanelView", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
+        this.SidePanelWindow = new PanelWindow("Have We Met##PanelView", this.Config, this.PlayerComponent, this.AddPlayerComponent, this)
         {
             IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
         };
-        this.PlayerList = new PlayerList("Have We Met##PlayerList", this.Config, this)
+        this.ListWindow = new PlayerListWindow("Have We Met##PlayerList", this.Config, this)
         {
             IsOpen = this.Config is { IsWindowCombined: false, PreserveMainWindowState: true },
         };
 
-        this.PlayerList.OnOpenPanelView += () => this.PanelView.IsOpen = true;
+        this.ListWindow.OnOpenPanelView += () => this.SidePanelWindow.IsOpen = true;
     }
 
     #endregion
@@ -140,7 +140,7 @@ public class MainPresenter : IMainPresenter
         var filter = this.Config.PlayerListFilter;
         var cacheKey = this.IsPlainList ?
             filter.ToString() :
-            $"{filter}_{this.Config.SearchInput}_{this.Config.SearchType}_{PlayerListHiding.Key}";
+            $"{filter}_{this.Config.SearchInput}_{this.Config.SearchType}_{SeenMinimum.Key}";
 
         if (this.PlayerCountCache.TryGetValue(cacheKey, out var cachedCount))
         {
@@ -160,7 +160,7 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(this.Config.FilterTagId),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(this.Config.FilterSocialListType, this.Config.SearchInput, this.Config.SearchType),
-                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, this.Config.FilterMarkerId, this.Config.SearchInput, this.Config.SearchType),
+                var list when MarkedPlayerLists.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, this.Config.FilterMarkerId, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(),
                 _ => 0,
             };
@@ -177,7 +177,7 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(this.Config.FilterTagId, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(this.Config.FilterSocialListType, this.Config.SearchInput, this.Config.SearchType),
-                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, this.Config.FilterMarkerId, this.Config.SearchInput, this.Config.SearchType),
+                var list when MarkedPlayerLists.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, this.Config.FilterMarkerId, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(this.Config.SearchInput, this.Config.SearchType),
                 _ => 0,
             };
@@ -201,7 +201,7 @@ public class MainPresenter : IMainPresenter
                 PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(this.Config.FilterTagId, start, count),
                 PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, start, count, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(this.Config.FilterSocialListType, start, count, this.Config.SearchInput, this.Config.SearchType),
-                var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, this.Config.FilterMarkerId, start, count, this.Config.SearchInput, this.Config.SearchType),
+                var list when MarkedPlayerLists.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, this.Config.FilterMarkerId, start, count, this.Config.SearchInput, this.Config.SearchType),
                 PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count),
                 _ => [],
             };
@@ -217,7 +217,7 @@ public class MainPresenter : IMainPresenter
             PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(this.Config.FilterTagId, start, count, this.Config.SearchInput, this.Config.SearchType),
             PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, start, count, this.Config.SearchInput, this.Config.SearchType),
             PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(this.Config.FilterSocialListType, start, count, this.Config.SearchInput, this.Config.SearchType),
-            var list when PlayerMarks.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, this.Config.FilterMarkerId, start, count, this.Config.SearchInput, this.Config.SearchType),
+            var list when MarkedPlayerLists.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, this.Config.FilterMarkerId, start, count, this.Config.SearchInput, this.Config.SearchType),
             PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
             _ => [],
         };
@@ -664,9 +664,9 @@ public class MainPresenter : IMainPresenter
         this.ShowPanel(PanelType.Settings);
     }
 
-    public void OpenBatchDelete(DataActionType action)
+    public void OpenBatchDelete(DeletionType wanted_deletion)
     {
-        this.Settings.ShowBatchDelete(action);
+        this.Settings.ShowBatchDelete(wanted_deletion);
         this.ShowPanel(PanelType.Settings);
     }
 
@@ -717,9 +717,9 @@ public class MainPresenter : IMainPresenter
         }
     }
 
-    private IViewWithPanel CurrentPanelView()
+    private IWindowWithPanel CurrentPanelView()
     {
-        return this.Config.IsWindowCombined ? this.Combined : this.PlayerList;
+        return this.Config.IsWindowCombined ? this.MainWindow : this.ListWindow;
     }
 
     private void LoadPlayer(Player player_to_load)

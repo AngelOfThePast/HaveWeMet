@@ -48,9 +48,10 @@ public class Linter : IDisposable
             command != "fix" &&
             command != "inline" &&
             command != "variables" &&
-            command != "rename")
+            command != "rename" &&
+            command != "classes")
         {
-            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep] | variables <type, or = for names that repeat their type> [path] | rename <list file>");
+            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep] | variables <type, or = for names that repeat their type> [path] | rename <list file> | classes <list file>");
             Console.WriteLine("rules (* can fix): " + string.Join(", ", AllRules.Select(r => r.Name + (r.CanFix ? "*" : ""))));
             return 1;
         }
@@ -58,9 +59,10 @@ public class Linter : IDisposable
         var ruleName = "";
         var pathPrefix = args.ElementAtOrDefault(1) ?? "";
         if (command == "variables" ||
-            command == "rename")
+            command == "rename" ||
+            command == "classes")
         {
-            pathPrefix = command == "rename" ? "" : args.ElementAtOrDefault(2) ?? "";
+            pathPrefix = command != "variables" ? "" : args.ElementAtOrDefault(2) ?? "";
         }
         else if (command == "list" ||
                  command == "fix")
@@ -94,6 +96,10 @@ public class Linter : IDisposable
         else if (command == "rename")
         {
             await new NameChanger(linter).RenameAll(args[1]);
+        }
+        else if (command == "classes")
+        {
+            await new ClassRenamer(linter).RenameAll(args[1]);
         }
         else if (command == "list")
         {

@@ -48,17 +48,16 @@ public static class PlayerViewMapper
             SeenCount = shown_player.SeenCount != 0 ? $"{TimesSeen.Meetings(shown_player)}x" : Na,
             OverworldSeenCount = shown_player.OverworldSeenCount != 0 ? $"{shown_player.OverworldSeenCount}x" : string.Empty,
             Notes = shown_player.Notes,
-            PreviousNames = PlayerChangeService.GetPreviousNames(shown_player.Id, shown_player.Name),
-            PreviousWorlds = PlayerChangeService.GetPreviousWorlds(shown_player.Id, GetHomeWorld(shown_player.WorldId))
+            PreviousNames = PlayerHistoryService.GetPreviousNames(shown_player.Id, shown_player.Name),
+            PreviousWorlds = PlayerHistoryService.GetPreviousWorlds(shown_player.Id, GetHomeWorld(shown_player.WorldId))
         };
 
-        IReadOnlyCollection<Tag> assignedTags = shown_player.AssignedTags;
         var tags = ServiceContext.TagService.GetAllTags();
         if (tags.Count != 0)
         {
             foreach (var assignedTag in tags)
             {
-                if (assignedTags.Any(t => t.Id == assignedTag.Id))
+                if (shown_player.AssignedTags.Any(t => t.Id == assignedTag.Id))
                 {
                     playerView.AssignedTags.Add(assignedTag);
                 }
@@ -78,8 +77,7 @@ public static class PlayerViewMapper
 
         foreach (var cat in ServiceContext.CategoryService.GetCategories())
         {
-            var isAssigned = shown_player.AssignedCategories.Any(c => c.Id == cat.Id);
-            if (!isAssigned)
+            if (!shown_player.AssignedCategories.Any(c => c.Id == cat.Id))
             {
                 if (!cat.IsDynamicCategory())
                 {
@@ -121,8 +119,6 @@ public static class PlayerViewMapper
                         continue;
                     }
 
-                    var locationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId);
-
                     playerView.Encounters.Add(new PlayerEncounterView
                     {
                         Id = pEnc.Id,
@@ -138,13 +134,13 @@ public static class PlayerViewMapper
                         Cleared = enc.Cleared,
                         TerritoryTypeId = enc.TerritoryTypeId,
                         LocationName = enc.IsFateFarm ? FateLabel.AllName : enc.IsHuntTrain ? enc.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
-                        LocationType = locationType,
+                        LocationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId),
                         CreatedAt = pEnc.Created,
                         IsHuntTrain = enc.IsHuntTrain,
                         IsFateFarm = enc.IsFateFarm,
                         MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds, enc.TerritoryTypeId),
                         FloorReached = DeepDungeonRun.FloorReached(enc),
-                        Pvp = PvpStats.MatchResult(enc, pEnc),
+                        MatchOutcome = PvpStats.MatchResult(enc, pEnc),
                         IsRanked = enc.IsRanked,
                     });
                 }
@@ -205,11 +201,11 @@ public static class PlayerViewMapper
     {
         if (customize_arr is { Length: > 0 })
         {
-            var customize = CharaCustomizeData.MapCustomizeData(customize_arr);
-            return customize.Gender switch
+            var savedAppearance = CharacterAppearance.MapCustomizeData(customize_arr);
+            return savedAppearance.Gender switch
             {
-                0 => $"{Sheets.RaceLookup[customize.Race].MasculineName} {MaleSymbol}",
-                1 => $"{Sheets.RaceLookup[customize.Race].FeminineName} {FemaleSymbol}",
+                0 => $"{Sheets.RaceLookup[savedAppearance.Race].MasculineName} {MaleSymbol}",
+                1 => $"{Sheets.RaceLookup[savedAppearance.Race].FeminineName} {FemaleSymbol}",
                 _ => Na,
             };
         }
@@ -309,7 +305,7 @@ public static class PlayerViewMapper
                               .ToDictionary(g => g.Key, g => (IReadOnlyList<uint>)PlayerEncounterService.VisitMarkers(g.SelectMany(p => p.MarkerIds)
                                                                                                                        .Distinct()));
         player_view.Encounters = EncounterService.GetEncountersForCharacter(shown_player.ContentId)
-            .Where(e => LocationTypeExtension.IsDutyTerritory(e.TerritoryTypeId))
+            .Where(e => LocationTypeExtensions.IsDutyTerritory(e.TerritoryTypeId))
             .Select(e => ToCharacterEncounterView(e, markersByEncounter.GetValueOrDefault(e.Id, [])))
             .ToList();
     }
@@ -365,8 +361,6 @@ public static class PlayerViewMapper
 
     private static PlayerEncounterView ToCharacterEncounterView(Encounter encounter, IReadOnlyList<uint> marker_ids)
     {
-        var locationType = encounter.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(encounter.TerritoryTypeId);
-
         return new PlayerEncounterView
         {
             Id = encounter.Id,
@@ -381,12 +375,12 @@ public static class PlayerViewMapper
             Cleared = encounter.Cleared,
             TerritoryTypeId = encounter.TerritoryTypeId,
             LocationName = encounter.IsFateFarm ? FateLabel.AllName : encounter.IsHuntTrain ? encounter.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(encounter.TerritoryTypeId),
-            LocationType = locationType,
+            LocationType = encounter.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(encounter.TerritoryTypeId),
             CreatedAt = encounter.Created,
             IsHuntTrain = encounter.IsHuntTrain,
             IsFateFarm = encounter.IsFateFarm,
             FloorReached = DeepDungeonRun.FloorReached(encounter),
-            Pvp = PvpStats.YourMatchResult(encounter),
+            MatchOutcome = PvpStats.YourMatchResult(encounter),
             IsRanked = encounter.IsRanked,
             MarkerIds = marker_ids,
         };
@@ -394,7 +388,7 @@ public static class PlayerViewMapper
 
     private static void AddPlayerHistory(int player_id, PlayerView player_view)
     {
-        var nameWorldHistories = PlayerChangeService.GetPlayerNameWorldHistory(player_id);
+        var nameWorldHistories = PlayerHistoryService.GetPlayerNameWorldHistory(player_id);
         if (nameWorldHistories.Count == 0)
         {
             player_view.PlayerNameWorldHistories = [];
@@ -425,7 +419,7 @@ public static class PlayerViewMapper
             }
         }
 
-        var customizedHistories = PlayerChangeService.GetPlayerCustomizeHistory(player_id);
+        var customizedHistories = PlayerHistoryService.GetPlayerCustomizeHistory(player_id);
         if (customizedHistories.Count == 0)
         {
             player_view.PlayerCustomizeHistories = [];
@@ -442,8 +436,7 @@ public static class PlayerViewMapper
 
                 if (player_view.PlayerCustomizeHistories.Count > 0)
                 {
-                    var lastAppearance = player_view.PlayerCustomizeHistories.Last();
-                    if (lastAppearance.Appearance == playerHistory.Appearance)
+                    if (player_view.PlayerCustomizeHistories.Last().Appearance == playerHistory.Appearance)
                     {
                         continue;
                     }

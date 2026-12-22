@@ -1,7 +1,7 @@
 ﻿
 namespace HaveWeMet;
 
-public class PlayerDefaultsComponent : ConfigViewComponent
+public class PlayerDefaultsComponent : ConfigComponentBase
 {
     #region Fields
 

@@ -8,7 +8,7 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public class WindowComponent : ConfigViewComponent
+public class WindowComponent : ConfigComponentBase
 {
     #region Fields
 
@@ -63,8 +63,8 @@ public class WindowComponent : ConfigViewComponent
 
     #region Properties
 
-    private static IEnumerable<SeenMinimumRow.ContentRow> ContentRows => FilterableCategories()
-        .Select(c => new SeenMinimumRow.ContentRow(c, HideCategoryName(c), DutyCategories.Icon(c)));
+    private static IEnumerable<SeenMinimumRow.ContentMinimum> ContentRows => FilterableCategories()
+        .Select(c => new SeenMinimumRow.ContentMinimum(c, HideCategoryName(c), DutyCategories.Icon(c)));
 
     #endregion
 
@@ -331,12 +331,12 @@ public class WindowComponent : ConfigViewComponent
 
     private int SavedMinimum(DutyCategory category)
     {
-        return this.Config.ContentSeenMinimums.GetValueOrDefault(category, PlayerListHiding.UsesDefault);
+        return this.Config.ContentSeenMinimums.GetValueOrDefault(category, HaveWeMet.SeenMinimum.UsesDefault);
     }
 
     private void SaveMinimum(DutyCategory category, int minimum)
     {
-        if (minimum == PlayerListHiding.UsesDefault)
+        if (minimum == HaveWeMet.SeenMinimum.UsesDefault)
         {
             this.SaveContentFilter(() => this.Config.ContentSeenMinimums.Remove(category));
         }
