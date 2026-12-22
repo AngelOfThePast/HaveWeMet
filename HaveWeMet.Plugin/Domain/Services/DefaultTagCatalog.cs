@@ -31,6 +31,7 @@ public static class DefaultTagCatalog
     private const uint DamageUiColor = 18;
     private const uint CrafterGathererUiColor = 4;
     private const uint EurekaContentType = 26;
+    private const uint BozjaContentType = 29;
     private const uint OccultCrescentContentType = 38;
     private const uint DungeonsContentType = 2;
     private const uint TrialsContentType = 4;
@@ -79,6 +80,9 @@ public static class DefaultTagCatalog
     private const uint FirmamentUiColor = 512;
     private const uint GoldSaucerUse = 23;
     private const uint KeyboundSquareId = 1360;
+    private const uint InstanceLobbyUse = 12;
+    private const uint GangosId = 915;
+    private const uint PhantomVillageId = 1278;
     private const uint CosmicExplorationUse = 60;
     private const uint CosmicExplorationIcon = 61852;
     private const uint CosmicExplorationUiColor = 1;
@@ -321,7 +325,13 @@ public static class DefaultTagCatalog
     public static Tag? Area(uint territory_id)
     {
         if (Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(territory_id) is not { } territory ||
-            !AreaUses.Contains(territory.TerritoryIntendedUse.RowId))
+            territory.TerritoryIntendedUse.RowId == InstanceLobbyUse)
+        {
+            return null;
+        }
+
+        if (!AreaUses.Contains(territory.TerritoryIntendedUse.RowId) &&
+            LocationTypeExtension.IsDutyTerritory(territory_id))
         {
             return null;
         }
@@ -339,6 +349,16 @@ public static class DefaultTagCatalog
             territory_id == KeyboundSquareId)
         {
             return IconArea(territory_id, name, description, DutyTypeIcon(GoldSaucerContentType), DutyTypeUiColors[GoldSaucerContentType]);
+        }
+
+        if (territory_id == GangosId)
+        {
+            return IconArea(territory_id, name, description, DutyTypeIcon(BozjaContentType), FieldOpUiColor);
+        }
+
+        if (territory_id == PhantomVillageId)
+        {
+            return IconArea(territory_id, name, description, DutyTypeIcon(OccultCrescentContentType), FieldOpUiColor);
         }
 
         if (territory.TerritoryIntendedUse.RowId == CosmicExplorationUse)
