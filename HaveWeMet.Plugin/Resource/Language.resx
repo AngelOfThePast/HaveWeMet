@@ -492,4 +492,56 @@
     <data name="OptionCtrlNewline" xml:space="preserve">
         <value>Use CTRL + Enter For Newline</value>
     </data>
+    <data name="TreasureChamberReached" xml:space="preserve">
+        <value>Chamber Reached</value>
+        <comment>Label on a treasure dungeon run&apos;s page, followed by the number of the last chamber the party got into.</comment>
+    </data>
+    <data name="TreasureSummonFailed" xml:space="preserve">
+        <value>Failed Invocation</value>
+        <comment>Kind of summon that ends the run: the invocation failed and the party was thrown out.</comment>
+    </data>
+    <data name="TreasureSummonLesser" xml:space="preserve">
+        <value>Lesser</value>
+        <comment>Kind of summon: the weakest.</comment>
+    </data>
+    <data name="TreasureSummonGreater" xml:space="preserve">
+        <value>Greater</value>
+        <comment>Kind of summon: stronger than Lesser, weaker than Elder.</comment>
+    </data>
+    <data name="TreasureSummonElder" xml:space="preserve">
+        <value>Elder</value>
+        <comment>Kind of summon: the game calls it the elder summon.</comment>
+    </data>
+    <data name="TreasureSummonAbomination" xml:space="preserve">
+        <value>Abomination</value>
+        <comment>Kind of summon: the game calls it the abomination, the strongest.</comment>
+    </data>
+    <data name="TreasureSummonShifted" xml:space="preserve">
+        <value>Circles Shifted</value>
+        <comment>Kind of summon that came because the circles shifted.</comment>
+    </data>
+    <data name="TreasureRooms" xml:space="preserve">
+        <value>Rooms</value>
+        <comment>Column heading in a list of runs of a treasure dungeon with doors, above how many chambers the party got into.</comment>
+    </data>
+    <data name="TreasureTileHover" xml:space="preserve">
+        <value>{0}: {1}</value>
+        <comment>Shown when hovering a room's floor tile. {0} is the type of summon, such as Elder, and {1} is the summon's name.</comment>
+    </data>
+    <data name="TreasureTileDrivenOffHover" xml:space="preserve">
+        <value>{0}: {1}, driven off</value>
+        <comment>Shown when hovering a crossed-out floor tile, where the party was saved from being thrown out. {0} is the type of summon and {1} is the enemy that was driven off.</comment>
+    </data>
+    <data name="TreasureInvocations" xml:space="preserve">
+        <value>Invocations</value>
+        <comment>Heading above the floor tile of each invocation in order, on a treasure dungeon run&apos;s page and in a list of runs.</comment>
+    </data>
+    <data name="TreasureDungeons" xml:space="preserve">
+        <value>Treasure Dungeons</value>
+        <comment>Name of a group of back to back runs that includes more than one treasure dungeon, in place of the dungeon&apos;s name.</comment>
+    </data>
+    <data name="TreasureDungeon" xml:space="preserve">
+        <value>Dungeon</value>
+        <comment>Column heading in a list of runs that includes more than one treasure dungeon, above the name of each run&apos;s dungeon.</comment>
+    </data>
 </root>

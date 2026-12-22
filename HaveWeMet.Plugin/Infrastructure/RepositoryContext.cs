@@ -56,6 +56,8 @@ public static class RepositoryContext
 
     public static InteractionRepository InteractionRepository { get; set; } = null!;
 
+    public static TreasureDungeonRepository TreasureDungeonRepository { get; set; } = null!;
+
     private static IDbConnection Database { get; set; } = null!;
 
     private static IMapper Mapper { get; set; } = null!;
@@ -89,6 +91,7 @@ public static class RepositoryContext
         HuntTrainRepository = new HuntTrainRepository(Database, Mapper);
         FateRepository = new FateRepository(Database, Mapper);
         InteractionRepository = new InteractionRepository(Database, Mapper);
+        TreasureDungeonRepository = new TreasureDungeonRepository(Database, Mapper);
         RunWinePragmas();
         RunMaintenanceChecks();
     }

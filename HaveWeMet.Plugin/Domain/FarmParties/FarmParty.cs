@@ -26,6 +26,8 @@ public sealed record FarmParty(IReadOnlyList<FarmRun> Runs, bool IsFromPartyFind
 
     public uint TerritoryId => this.Latest.TerritoryId;
 
+    public bool SpansDuties => this.Runs.Any(r => r.TerritoryId != this.TerritoryId);
+
     public int Clears => this.Runs.Count(r => r.Cleared);
 
     public bool IsFocused => !this.IsFromPartyFinder &&

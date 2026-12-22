@@ -420,6 +420,123 @@ namespace HaveWeMet {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Chamber Reached.
+        /// </summary>
+        internal static string TreasureChamberReached {
+            get {
+                return ResourceManager.GetString("TreasureChamberReached", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Failed Invocation.
+        /// </summary>
+        internal static string TreasureSummonFailed {
+            get {
+                return ResourceManager.GetString("TreasureSummonFailed", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Lesser.
+        /// </summary>
+        internal static string TreasureSummonLesser {
+            get {
+                return ResourceManager.GetString("TreasureSummonLesser", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Greater.
+        /// </summary>
+        internal static string TreasureSummonGreater {
+            get {
+                return ResourceManager.GetString("TreasureSummonGreater", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Elder.
+        /// </summary>
+        internal static string TreasureSummonElder {
+            get {
+                return ResourceManager.GetString("TreasureSummonElder", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Abomination.
+        /// </summary>
+        internal static string TreasureSummonAbomination {
+            get {
+                return ResourceManager.GetString("TreasureSummonAbomination", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Circles Shifted.
+        /// </summary>
+        internal static string TreasureSummonShifted {
+            get {
+                return ResourceManager.GetString("TreasureSummonShifted", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Rooms.
+        /// </summary>
+        internal static string TreasureRooms {
+            get {
+                return ResourceManager.GetString("TreasureRooms", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        internal static string TreasureTileHover {
+            get {
+                return ResourceManager.GetString("TreasureTileHover", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}, driven off.
+        /// </summary>
+        internal static string TreasureTileDrivenOffHover {
+            get {
+                return ResourceManager.GetString("TreasureTileDrivenOffHover", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Invocations.
+        /// </summary>
+        internal static string TreasureInvocations {
+            get {
+                return ResourceManager.GetString("TreasureInvocations", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Treasure Dungeons.
+        /// </summary>
+        internal static string TreasureDungeons {
+            get {
+                return ResourceManager.GetString("TreasureDungeons", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Dungeon.
+        /// </summary>
+        internal static string TreasureDungeon {
+            get {
+                return ResourceManager.GetString("TreasureDungeon", ResourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Duration.
         /// </summary>
         internal static string Duration {

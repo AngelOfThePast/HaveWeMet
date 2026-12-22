@@ -131,6 +131,7 @@ public class PlayerProcessService
             var circle = visit == null ? null : SocialCircle.Read(you);
             ServiceContext.FieldOpService.WatchBosses();
             PullTracker.Watch();
+            TreasureDungeonTracker.WatchRareGuests();
             RouletteQueue.Watch();
             var emotes = EmoteWatcher.Read(you, objectPlayers, visit);
             Task.Run(() => this.ProcessPlayers(objectPlayers, new YouThisFrame(yourContentId, yourJobId, areYouDead, yourPhantomJobId, yourStatusIds), fieldOp, deepDungeon, partyFinder, partyIds, huntTrain, fate, visit, circle, emotes));

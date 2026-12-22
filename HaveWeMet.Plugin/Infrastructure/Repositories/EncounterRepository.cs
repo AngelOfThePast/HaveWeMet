@@ -542,6 +542,7 @@ public class EncounterRepository : BaseRepository
 
             this.Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
             this.Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
+            this.Connection.Execute("DELETE FROM treasure_summons WHERE encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
             this.Connection.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", new { encounter_ids = current_batch }, transaction);
 
             const string deleteEventsSql = "DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids";

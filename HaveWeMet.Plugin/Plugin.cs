@@ -142,6 +142,8 @@ public class Plugin : IDalamudPlugin
         DisposePart(FieldOpRaidClears.Dispose, nameof(FieldOpRaidClears));
         DisposePart(HuntTrainShouts.Dispose, nameof(HuntTrainShouts));
         DisposePart(FishingProbe.Dispose, nameof(FishingProbe));
+        DisposePart(TreasureDungeonProbe.Dispose, nameof(TreasureDungeonProbe));
+        DisposePart(TreasureDungeonTracker.Dispose, nameof(TreasureDungeonTracker));
         DisposePart(FateInteractions.Dispose, nameof(FateInteractions));
         DisposePart(EmoteMessages.Dispose, nameof(EmoteMessages));
         DisposePart(FirstClears.Dispose, nameof(FirstClears));
@@ -218,6 +220,8 @@ public class Plugin : IDalamudPlugin
         FieldOpRaidClears.Start();
         HuntTrainShouts.Start();
         FishingProbe.Start();
+        TreasureDungeonProbe.Start();
+        TreasureDungeonTracker.Start();
         FateInteractions.Start();
         EmoteMessages.Start();
         FirstClears.Start();

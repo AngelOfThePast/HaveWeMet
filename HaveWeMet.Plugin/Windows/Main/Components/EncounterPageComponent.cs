@@ -117,6 +117,8 @@ public class EncounterPageComponent
     private Dictionary<uint, List<HuntBills.MapBill>> MapBills = [];
     private bool AllBillsOnMap;
     private LongestPull? Pull;
+    private List<TreasureSummon> Summons = [];
+    private int? ChamberReached;
     private const string BackToSessionLabel = "Back to session";
     private const string BackToSessionTooltip = "Go back to the session this came from.";
     private const int SortPickerWidth = 150;
@@ -288,6 +290,8 @@ public class EncounterPageComponent
         this.OpenedEncounter = PlayerEncounterService.GetEncounter(encounter_id);
         (this.Title, this.IsHighEnd) = DescribeLocation(this.OpenedEncounter);
         this.Pull = this.IsHighEnd ? RepositoryContext.EncounterRepository.GetLongestPull(encounter_id) : null;
+        this.Summons = RepositoryContext.TreasureDungeonRepository.GetSummons(encounter_id);
+        this.ChamberReached = RepositoryContext.TreasureDungeonRepository.GetChamberReached(encounter_id);
         this.IsHuntTrain = this.OpenedEncounter?.IsHuntTrain == true;
         this.RouteMarks = this.IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetMarks(encounter_id) : [];
         this.Teleports = this.IsHuntTrain ? RepositoryContext.HuntTrainRepository.GetTeleports(encounter_id) : [];
@@ -1630,7 +1634,12 @@ public class EncounterPageComponent
     private bool PartyFinderFitsTopRight(Encounter encounter)
     {
         return this.IsRun ||
-               this.StandingsPiece(encounter) == null;
+               this.ResultPiece(encounter) == null;
+    }
+
+    private RightPiece? ResultPiece(Encounter encounter)
+    {
+        return this.StandingsPiece(encounter) ?? TreasureTiles.Piece(encounter.TerritoryTypeId, this.Summons);
     }
 
     private static void DrawPartyFinderTab(PartyFinderListingView listing)
@@ -1647,7 +1656,7 @@ public class EncounterPageComponent
     private void DrawDetails(Encounter encounter)
     {
         Action drawLeft = this.IsRun ? () => this.DrawRunSummary(encounter) : () => this.DrawDutySummary(encounter);
-        var right = this.IsRun ? this.PartyFinderPiece(encounter) : this.StandingsPiece(encounter) ?? this.PartyFinderPiece(encounter);
+        var right = this.IsRun ? this.PartyFinderPiece(encounter) : this.ResultPiece(encounter) ?? this.PartyFinderPiece(encounter);
         if (right is { } piece)
         {
             CollisionRow.Draw(drawLeft, piece);
@@ -1663,6 +1672,11 @@ public class EncounterPageComponent
         LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
         LabelRow(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
         LabelRow(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
+        if (this.ChamberReached is { } chamber)
+        {
+            LabelRow(Language.TreasureChamberReached, chamber.ToString(CultureInfo.CurrentCulture));
+        }
+
         this.DrawYourCharacter();
         this.DrawYourTeam();
 
@@ -2365,7 +2379,9 @@ public class EncounterPageComponent
         }
 
         var leadMarkers = LeadMarkers.For(this.OpenedEncounter.TerritoryTypeId);
-        return DutyCategories.AllowsMarkers(this.OpenedEncounter.TerritoryTypeId) ? [.. PlayerMarkers, .. leadMarkers, this.CalloutMarker(), .. MemoryMarkers] : [.. leadMarkers, this.CalloutMarker(), .. MemoryMarkers];
+        var playerMarkers = PlayerMarkers.Where(m => m != EncounterMarker.FirstToLeave ||
+                                                     DutyCategories.AllowsFirstToLeave(this.OpenedEncounter.TerritoryTypeId));
+        return DutyCategories.AllowsMarkers(this.OpenedEncounter.TerritoryTypeId) ? [.. playerMarkers, .. leadMarkers, this.CalloutMarker(), .. MemoryMarkers] : [.. leadMarkers, this.CalloutMarker(), .. MemoryMarkers];
     }
 
     private EncounterMarker CalloutMarker()

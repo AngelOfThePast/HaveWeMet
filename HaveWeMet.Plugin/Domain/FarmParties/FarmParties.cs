@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public readonly record struct RepeatMeetings(int PlayerId, uint TerritoryId, int Count);
+public readonly record struct RepeatMeetings(int PlayerId, uint TerritoryId, int Count, bool IsAcrossDuties = false);
 
 public static class FarmParties
 {
@@ -12,6 +12,7 @@ public static class FarmParties
     private const long CacheMs = 10000;
     private const long LongestClearMs = 60 * 60 * 1000;
     private const int FewestRuns = 2;
+    private const long AnyTreasureDungeon = 0;
     private const char PlayerSeparator = ',';
     private static readonly ExpiringValue<FarmIndex> Index = new(ReadIndex, CacheMs);
 
@@ -45,12 +46,24 @@ public static class FarmParties
         var farmsByRun = ReadFarms();
         var repeats = RepositoryContext.PlayerEncounterRepository.GetPlayersInRuns(farmsByRun.Keys.ToList())
             .GroupBy(e => (e.PlayerId, Farm: farmsByRun[e.EncounterId]))
-            .Select(r => new RepeatMeetings(r.Key.PlayerId, r.Key.Farm.TerritoryId, r.Count() - 1))
+            .SelectMany(r => RepeatsIn(r.Key.PlayerId, r.Key.Farm, r.Select(e => e.EncounterId)
+                                                                    .ToHashSet()))
             .Where(r => r.Count > 0)
             .ToList();
         var repeatsByPlayer = repeats.GroupBy(r => r.PlayerId)
                                      .ToDictionary(g => g.Key, g => g.Sum(r => r.Count));
         return new FarmIndex(farmsByRun, repeats, repeatsByPlayer);
+    }
+
+    private static List<RepeatMeetings> RepeatsIn(int player_id, FarmParty farm, HashSet<int> joined_ids)
+    {
+        var runsByDuty = farm.Runs.Where(r => joined_ids.Contains(r.EncounterId))
+                                  .GroupBy(r => r.TerritoryId)
+                                  .ToList();
+        var repeats = runsByDuty.Select(g => new RepeatMeetings(player_id, g.Key, g.Count() - 1))
+                                .ToList();
+        repeats.Add(new RepeatMeetings(player_id, farm.TerritoryId, runsByDuty.Count - 1, IsAcrossDuties: true));
+        return repeats;
     }
 
     private static Dictionary<int, FarmParty> ReadFarms()
@@ -102,16 +115,27 @@ public static class FarmParties
 
     private static GroupKey? PartyFinderKey(FarmRunRow duty)
     {
-        var isFarmClear = duty.cleared != 0 &&
-                          duty.leader_id != 0 &&
-                          duty.ended - duty.created < LongestClearMs;
-        return isFarmClear ? new GroupKey(duty.territory_type_id, duty.leader_id, string.Empty) : null;
+        var isFarmRun = (duty.cleared != 0 ||
+                         IsTreasureDungeon(duty)) &&
+                        duty.leader_id != 0 &&
+                        duty.ended - duty.created < LongestClearMs;
+        return isFarmRun ? new GroupKey(DutyKeyOf(duty), duty.leader_id, string.Empty) : null;
     }
 
     private static GroupKey SamePartyKey(FarmRunRow duty)
     {
         var party = string.Join(PlayerSeparator, duty.party.Split(PlayerSeparator).Order());
-        return new GroupKey(duty.territory_type_id, 0, party);
+        return new GroupKey(DutyKeyOf(duty), 0, party);
+    }
+
+    private static long DutyKeyOf(FarmRunRow duty)
+    {
+        return IsTreasureDungeon(duty) ? AnyTreasureDungeon : duty.territory_type_id;
+    }
+
+    private static bool IsTreasureDungeon(FarmRunRow duty)
+    {
+        return DutyCategories.Of((uint)duty.territory_type_id) == DutyCategory.TreasureDungeon;
     }
 
     private static bool IsNeverGrouped(uint territory_id)
@@ -132,7 +156,7 @@ public static class FarmParties
 
     private sealed record FarmIndex(Dictionary<int, FarmParty> ByRun, List<RepeatMeetings> Repeats, Dictionary<int, int> RepeatsByPlayer);
 
-    private readonly record struct GroupKey(long TerritoryId, long LeaderId, string Party);
+    private readonly record struct GroupKey(long DutyKey, long LeaderId, string Party);
 
     #endregion
 }

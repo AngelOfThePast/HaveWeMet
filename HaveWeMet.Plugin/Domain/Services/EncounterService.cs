@@ -468,7 +468,7 @@ public class EncounterService
     {
         if (this.CurrentEncounter is { SaveEncounter: true, IsCompleted: false } encounter &&
             LocationTypeExtension.IsDutyTerritory(encounter.TerritoryTypeId) &&
-            DutyCategories.AllowsMarkers(encounter.TerritoryTypeId))
+            DutyCategories.AllowsFirstToLeave(encounter.TerritoryTypeId))
         {
             PlayerEncounterService.MarkFirstToLeave(encounter.Id);
         }

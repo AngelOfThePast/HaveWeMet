@@ -157,6 +157,13 @@ public static class DutyCategories
         };
     }
 
+    public static bool AllowsFirstToLeave(uint territory_id)
+    {
+        // Everyone is thrown out of a treasure dungeon together, so nobody leaves first.
+        return AllowsMarkers(territory_id) &&
+               Of(territory_id) != DutyCategory.TreasureDungeon;
+    }
+
     public static bool AllowsMarkers(uint territory_id)
     {
         return Of(territory_id) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.Diadem or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);

@@ -75,7 +75,11 @@ public sealed class FarmRuns
                                    .OfType<Encounter>()
                                    .ToList();
         var players = this.Encounters.ToDictionary(r => r.Id, r => PlayerEncounterService.GetPlayerEncountersByEncounter(r.Id).ToList());
-        this.Rows = this.Encounters.Select(r => new RunRow(r, players[r.Id].Count))
+        this.Rows = this.Encounters.Select(r => new RunRow(
+                                       r,
+                                       players[r.Id].Count,
+                                       RepositoryContext.TreasureDungeonRepository.GetSummons(r.Id),
+                                       RepositoryContext.TreasureDungeonRepository.GetChamberReached(r.Id)))
                                    .Reverse()
                                    .ToList();
         var byPlayer = this.Encounters.SelectMany(r => players[r.Id])
@@ -95,7 +99,7 @@ public sealed class FarmRuns
 
     public void DrawList(Action<int> open_run)
     {
-        var layout = LayOut(this.YourBestScore == null ? Columns() : [.. Columns(), YourScoreColumn()], this.Rows);
+        var layout = LayOut(this.YourBestScore == null ? this.Columns() : [.. this.Columns(), YourScoreColumn()], this.Rows);
         DrawHeadings(layout);
         ScrollCanvas.RequireLastItem();
         foreach (var row in this.Rows)
@@ -111,16 +115,34 @@ public sealed class FarmRuns
         }
     }
 
-    private static List<RowColumn<RunRow>> Columns()
+    private List<RowColumn<RunRow>> Columns()
     {
-        return [
-        TextColumn<RunRow>(PanelLabels.Date, row => EncounterFormat.LocalTime(row.Run.Created)),
-        TextColumn<RunRow>(PanelLabels.TimeAgo, row => row.Run.Created.ToTimeSpan()),
-        TextColumn<RunRow>(Language.Duration, row => EncounterFormat.Duration(row.Run.Created, row.Run.Ended)),
-        TextColumn<RunRow>(PanelLabels.Pulls, row => row.Run.Wipes is { } wipes ? (wipes + (row.Run.Cleared ? 1 : 0)).ToString() : string.Empty),
-        TextColumn<RunRow>(PanelLabels.Result, row => row.Run.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared),
-        TextColumn<RunRow>(PlayersHeading, row => row.PlayerCount.ToString()),
-    ];
+        List<RowColumn<RunRow>> columns =
+        [
+            TextColumn<RunRow>(PanelLabels.Date, row => EncounterFormat.LocalTime(row.Run.Created)),
+            TextColumn<RunRow>(PanelLabels.TimeAgo, row => row.Run.Created.ToTimeSpan()),
+            TextColumn<RunRow>(Language.Duration, row => EncounterFormat.Duration(row.Run.Created, row.Run.Ended)),
+        ];
+        if (DutyCategories.Of(this.Farm.TerritoryId) == DutyCategory.TreasureDungeon)
+        {
+            if (this.Farm.SpansDuties)
+            {
+                columns.Add(new(
+                    Language.TreasureDungeon,
+                    row => DefaultTagLabel.DutyWidth(row.Run.TerritoryTypeId, PlayerViewMapper.DutyName(row.Run.TerritoryTypeId)),
+                    row => DefaultTagLabel.Duty(row.Run.TerritoryTypeId, PlayerViewMapper.DutyName(row.Run.TerritoryTypeId)),
+                    HoldsPills: true));
+            }
+
+            var heading = this.Rows.Any(r => r.Rooms.Count > 0) ? Language.TreasureInvocations : Language.TreasureRooms;
+            columns.Add(new(heading, row => TreasureTiles.RoomsWidth(row.Rooms, row.ChamberReached), row => TreasureTiles.DrawRooms(row.Run.TerritoryTypeId, row.Rooms, row.ChamberReached)));
+            return columns;
+        }
+
+        columns.Add(TextColumn<RunRow>(PanelLabels.Pulls, row => row.Run.Wipes is { } wipes ? (wipes + (row.Run.Cleared ? 1 : 0)).ToString() : string.Empty));
+        columns.Add(TextColumn<RunRow>(PanelLabels.Result, row => row.Run.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared));
+        columns.Add(TextColumn<RunRow>(PlayersHeading, row => row.PlayerCount.ToString()));
+        return columns;
     }
 
     private static RowColumn<RunRow> YourScoreColumn()
@@ -169,7 +191,7 @@ public sealed class FarmRuns
 
     #region Nested Classes
 
-    private readonly record struct RunRow(Encounter Run, int PlayerCount);
+    private readonly record struct RunRow(Encounter Run, int PlayerCount, List<TreasureSummon> Rooms, int? ChamberReached);
 
     #endregion
 }

@@ -12,6 +12,7 @@ public sealed class PluginFonts : IDisposable
     private const float HeadingSizeMultiplier = 2f;
     private const float LargePillSizeMultiplier = 1.7f;
     private const float RowTextSizeMultiplier = 1.2f;
+    private const float InvocationsTitleSizeMultiplier = RowTextSizeMultiplier * 2f;
     private const float PlayerListSizeMultiplier = 1.5f;
     private const float BannerTitleSizeMultiplier = 3f;
     private const float TieTitleSizeMultiplier = 6f;
@@ -27,6 +28,8 @@ public sealed class PluginFonts : IDisposable
     public IFontHandle LargePill { get; }
 
     public IFontHandle RowText { get; }
+
+    public IFontHandle InvocationsTitle { get; }
 
     public IFontHandle PlayerList { get; }
 
@@ -53,6 +56,7 @@ public sealed class PluginFonts : IDisposable
         this.Heading = DefaultFontAt(ui_builder, HeadingSizeMultiplier);
         this.LargePill = DefaultFontAt(ui_builder, LargePillSizeMultiplier);
         this.RowText = DefaultFontAt(ui_builder, RowTextSizeMultiplier);
+        this.InvocationsTitle = DefaultFontAt(ui_builder, InvocationsTitleSizeMultiplier);
         this.PlayerList = DefaultFontAt(ui_builder, PlayerListSizeMultiplier);
         this.Banner = ui_builder.FontAtlas.NewGameFontHandle(new GameFontStyle(GameFontFamilyAndSize.TrumpGothic68));
         this.BannerTitle = DefaultFontAt(ui_builder, BannerTitleSizeMultiplier);
@@ -78,6 +82,7 @@ public sealed class PluginFonts : IDisposable
         this.Heading.Dispose();
         this.LargePill.Dispose();
         this.RowText.Dispose();
+        this.InvocationsTitle.Dispose();
         this.PlayerList.Dispose();
         this.Banner.Dispose();
         this.BannerTitle.Dispose();
