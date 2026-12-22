@@ -24,8 +24,8 @@ public static class ClassBreakdown
 
     public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters)
     {
-        return encounters.GroupBy(e => e.MeetingId)
-                         .SelectMany(r => r.SelectMany(run => run.AllJobIds)
+        return encounters.GroupBy(m => m.MeetingId)
+                         .SelectMany(r => r.SelectMany(e => e.AllJobIds)
                                            .Distinct());
     }
 

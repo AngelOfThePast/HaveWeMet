@@ -32,7 +32,6 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     private readonly DefaultGroupsRow DefaultGroups = new();
     private readonly DutyLayerSections DutyLayers = new();
     private readonly PvpSettingsSections PvpSections = new();
-    private const string ShowClearsLabel = SettingHelp.ShowClears;
     private static readonly string[] FieldOpTrackingChoices = ["Never", "Party", "Events", "Instance"];
 
     #endregion
@@ -86,25 +85,25 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     {
         ImGuiHelpers.ScaledDummy(1f);
         var tracking = field_ops.Tracking;
-        if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, FieldOpTrackingChoices, SettingHelp.FieldOpTrackingHelp))
+        if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, FieldOpTrackingChoices, Language.FieldOpTrackingHelp))
         {
             this.SaveConfig(() => field_ops.Tracking = tracking);
         }
 
         var trackCriticalEngagements = field_ops.TrackCriticalEngagements;
-        if (Helper.Checkbox(SettingHelp.TrackCriticalEngagements, ref trackCriticalEngagements))
+        if (Helper.Checkbox(Language.TrackCriticalEngagements, ref trackCriticalEngagements))
         {
             this.SaveConfig(() => field_ops.TrackCriticalEngagements = trackCriticalEngagements);
         }
 
         var trackNotoriousMonsters = field_ops.TrackNotoriousMonsters;
-        if (Helper.Checkbox(SettingHelp.TrackNotoriousMonsters, ref trackNotoriousMonsters))
+        if (Helper.Checkbox(Language.TrackNotoriousMonsters, ref trackNotoriousMonsters))
         {
             this.SaveConfig(() => field_ops.TrackNotoriousMonsters = trackNotoriousMonsters);
         }
 
         var showDeaths = field_ops.ShowDeaths;
-        if (Helper.Checkbox(SettingHelp.ShowDeaths, ref showDeaths))
+        if (Helper.Checkbox(Language.ShowDeaths, ref showDeaths))
         {
             this.SaveConfig(() => field_ops.ShowDeaths = showDeaths);
         }
@@ -144,7 +143,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         if (ReferenceEquals(tracking_location_config, this.Config.Content))
         {
             var showClears = tracking_location_config.ShowClears;
-            if (Helper.Checkbox(ShowClearsLabel, ref showClears))
+            if (Helper.Checkbox(Language.ShowClears, ref showClears))
             {
                 tracking_location_config.ShowClears = showClears;
                 this.SaveTracking();
@@ -152,7 +151,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         }
 
         var showDeaths = tracking_location_config.ShowDeaths;
-        if (Helper.Checkbox(SettingHelp.ShowDeaths, ref showDeaths))
+        if (Helper.Checkbox(Language.ShowDeaths, ref showDeaths))
         {
             tracking_location_config.ShowDeaths = showDeaths;
             this.SaveTracking();
@@ -172,14 +171,14 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         using (SettingsSection.Begin(HuntsHeading))
         {
             var hunts = this.Config.TrackHunts;
-            if (Helper.DrawEnumPillRow(SettingHelp.TrackHuntsLabel, ref hunts, HuntTrackingChoices, SettingHelp.TrackHuntsHelp))
+            if (Helper.DrawEnumPillRow(Language.TrackHunts, ref hunts, HuntTrackingChoices, Language.TrackHuntsHelp))
             {
                 this.Config.TrackHunts = hunts;
                 this.SaveTracking();
             }
 
             var huntEncounters = this.Config.HuntEncounters;
-            if (Helper.DrawEnumPillRow(SettingHelp.HuntEncountersLabel, ref huntEncounters, ActivityEncounterChoices, SettingHelp.HuntEncountersHelp))
+            if (Helper.DrawEnumPillRow(Language.HuntEncounters, ref huntEncounters, ActivityEncounterChoices, Language.HuntEncountersHelp))
             {
                 this.Config.HuntEncounters = huntEncounters;
                 this.SaveTracking();
@@ -191,14 +190,14 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         using (SettingsSection.Begin(FatesHeading))
         {
             var fateEncounters = this.Config.FateEncounters;
-            if (Helper.DrawEnumPillRow(SettingHelp.HuntEncountersLabel, ref fateEncounters, ActivityEncounterChoices, SettingHelp.FateEncountersHelp))
+            if (Helper.DrawEnumPillRow(Language.HuntEncounters, ref fateEncounters, ActivityEncounterChoices, Language.FateEncountersHelp))
             {
                 this.Config.FateEncounters = fateEncounters;
                 this.SaveTracking();
             }
 
             var showFates = this.Config.ShowFatesInEncounters;
-            if (Helper.Checkbox(SettingHelp.ShowInEncountersLabel, "Fates", ref showFates, true, SettingHelp.ShowFatesInEncountersHelp))
+            if (Helper.Checkbox(Language.ShowInEncounters, "Fates", ref showFates, true, Language.ShowFatesInEncountersHelp))
             {
                 this.Config.ShowFatesInEncounters = showFates;
                 this.SaveTracking();
@@ -210,7 +209,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
         using (SettingsSection.Begin(InteractionsHeading))
         {
             var saveEmotes = this.Config.SaveEmotes;
-            if (Helper.Checkbox(SettingHelp.SaveEmotesLabel, ref saveEmotes))
+            if (Helper.Checkbox(Language.SaveEmotes, ref saveEmotes))
             {
                 this.Config.SaveEmotes = saveEmotes;
                 this.SaveTracking();
@@ -219,14 +218,14 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
             if (this.Config.SaveEmotes)
             {
                 var groupInteractions = this.Config.GroupInteractions;
-                if (Helper.Checkbox(SettingHelp.GroupInteractionsLabel, ref groupInteractions))
+                if (Helper.Checkbox(Language.GroupInteractions, ref groupInteractions))
                 {
                     this.Config.GroupInteractions = groupInteractions;
                     this.SaveTracking();
                 }
 
                 var saveAll = this.Config.SaveAllInteractions;
-                if (Helper.Checkbox(SettingHelp.SaveAllInteractionsLabel, ref saveAll))
+                if (Helper.Checkbox(Language.SaveAllInteractions, ref saveAll))
                 {
                     this.Config.SaveAllInteractions = saveAll;
                     this.SaveTracking();
@@ -239,28 +238,28 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
             if (this.DrawTrackPassersby())
             {
                 var encounters = this.Config.OverworldEncounters;
-                if (Helper.DrawEnumPillRow(SettingHelp.OverworldEncountersLabel, ref encounters, OverworldEncounterChoices, SettingHelp.OverworldEncountersHelp))
+                if (Helper.DrawEnumPillRow(Language.OverworldEncounters, ref encounters, OverworldEncounterChoices, Language.OverworldEncountersHelp))
                 {
                     this.Config.OverworldEncounters = encounters;
                     this.SaveTracking();
                 }
 
                 var proximity = this.Config.OverworldProximity;
-                if (Helper.DrawPillRow(SettingHelp.OverworldProximityLabel, ref proximity, OverworldProximity.Labels, SettingHelp.OverworldProximityHelp))
+                if (Helper.DrawPillRow(Language.OverworldProximity, ref proximity, OverworldProximity.Labels, Language.OverworldProximityHelp))
                 {
                     this.Config.OverworldProximity = proximity;
                     this.SaveTracking();
                 }
 
                 var areas = this.Config.OverworldAreas;
-                if (Helper.DrawEnumPillRow(SettingHelp.OverworldAreasLabel, ref areas, OverworldAreaChoices, SettingHelp.OverworldAreasHelp))
+                if (Helper.DrawEnumPillRow(Language.OverworldAreas, ref areas, OverworldAreaChoices, Language.OverworldAreasHelp))
                 {
                     this.Config.OverworldAreas = areas;
                     this.SaveTracking();
                 }
 
                 var saveEmpty = this.Config.SaveEmptyZones;
-                if (Helper.Checkbox(SettingHelp.SaveEmptyZonesLabel, ref saveEmpty))
+                if (Helper.Checkbox(Language.SaveEmptyZones, ref saveEmpty))
                 {
                     this.Config.SaveEmptyZones = saveEmpty;
                     this.SaveTracking();
@@ -278,7 +277,7 @@ public class WhatCountsAsMeetingComponent : ConfigViewComponent
     private bool DrawTrackPassersby()
     {
         var passersby = this.Config.TrackPassersby;
-        if (Helper.Checkbox(SettingHelp.TrackPassersbyLabel, ref passersby))
+        if (Helper.Checkbox(Language.TrackPassersby, ref passersby))
         {
             this.Config.TrackPassersby = passersby;
             this.SaveTracking();

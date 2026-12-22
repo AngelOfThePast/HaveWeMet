@@ -143,7 +143,7 @@ public static class LoginSessions
         }
 
         var name = DeepDungeonSets.RunName(territoryId) ?? location.GetName();
-        return new SessionEntry(row.id, row.created, ended, territoryId, string.IsNullOrEmpty(name) ? PanelLabels.UnknownDuty : name, false, false);
+        return new SessionEntry(row.id, row.created, ended, territoryId, string.IsNullOrEmpty(name) ? Language.Unknown : name, false, false);
     }
 
     #endregion

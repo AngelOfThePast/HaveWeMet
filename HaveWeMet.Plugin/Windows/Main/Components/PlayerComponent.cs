@@ -141,7 +141,7 @@ public class PlayerComponent
             return false;
         }
 
-        if (Helper.FooterButtonLeft(PanelLabels.ReturnToEncounter, PanelLabels.ReturnToEncounterTooltip))
+        if (Helper.FooterButtonLeft(Language.ReturnToEncounter, Language.ReturnToEncounterTooltip))
         {
             this.Presenter.ReturnToEncounter();
         }

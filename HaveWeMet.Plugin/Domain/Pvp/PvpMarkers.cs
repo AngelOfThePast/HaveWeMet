@@ -108,7 +108,7 @@ public static class PvpMarkers
         .GroupBy(r => r.Team)
         .SelectMany(t => t.Where(r => r.Deaths == 0 &&
                                       IsSturdy(markers[r]) &&
-                                      r.DamageTaken == t.Max(teammate => teammate.DamageTaken)));
+                                      r.DamageTaken == t.Max(m => m.DamageTaken)));
     }
 
     private static bool IsSturdy(List<EncounterMarker> markers)

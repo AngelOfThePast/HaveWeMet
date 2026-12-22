@@ -84,7 +84,7 @@ public static class ParticipantList
         if (layout.ShowsStat)
         {
             LineLayout.SameLineAt(layout.StatOffset);
-            PanelText.Heading(layout.ShowsScores ? ScoreHeading : PanelLabels.Deaths);
+            PanelText.Heading(layout.ShowsScores ? ScoreHeading : Language.Deaths);
         }
 
         for (var column = 0; column < layout.Columns.Count; column++)
@@ -94,7 +94,7 @@ public static class ParticipantList
         }
 
         LineLayout.SameLineAt(layout.ClassOffset);
-        PanelText.Heading(PanelLabels.Class);
+        PanelText.Heading(Language.Class);
         ScrollCanvas.RequireLastItem();
 
         DrawRows(id_prefix, participants, layout, open_player, open_menu, draw_team);

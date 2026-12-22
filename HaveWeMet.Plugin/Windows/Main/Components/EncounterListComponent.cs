@@ -103,7 +103,7 @@ public class EncounterListComponent : ViewComponent
         if (this.Config.ShowEncounterSearchBox)
         {
             ImGui.SetNextItemWidth(-1);
-            Helper.GlassSearch("###EncounterList_Search", PanelLabels.SearchEncounters, ref this.SearchText, MaxSearchLength);
+            Helper.GlassSearch("###EncounterList_Search", Language.SearchEncounters, ref this.SearchText, MaxSearchLength);
         }
 
         this.RefreshVisibleItems();
@@ -193,7 +193,7 @@ public class EncounterListComponent : ViewComponent
             row.created,
             territoryId,
             DutyCategories.Of(territoryId),
-            string.IsNullOrEmpty(dutyName) ? PanelLabels.UnknownDuty : dutyName,
+            string.IsNullOrEmpty(dutyName) ? Language.Unknown : dutyName,
             location.LocationType,
             row.cleared != 0,
             row.has_players != 0,
@@ -386,8 +386,8 @@ public class EncounterListComponent : ViewComponent
         this.RefreshVisibleItems();
         this.ListEncounter(selectedId);
 
-        if (this.VisibleItems.Where((i, index) => this.IsSelected(i) &&
-                                                  this.Pager.IsOnPage(index, this.Config.EncounterListPageSize))
+        if (this.VisibleItems.Where((e, i) => this.IsSelected(e) &&
+                                              this.Pager.IsOnPage(i, this.Config.EncounterListPageSize))
                              .Any())
         {
             return;
@@ -455,7 +455,7 @@ public class EncounterListComponent : ViewComponent
     {
         if (this.VisibleItems.Count == 0)
         {
-            ImGui.TextUnformatted(PanelLabels.NoEncounters);
+            ImGui.TextUnformatted(Language.NoEncounters);
             return;
         }
 
@@ -612,7 +612,7 @@ public class EncounterListComponent : ViewComponent
         if (!item.IsFloorSet &&
             ShowsClears(item))
         {
-            var label = item.IsCleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
+            var label = item.IsCleared ? Language.MarkAsNotCleared : Language.MarkAsCleared;
             if (GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check) &&
                 SetCleared(item, !item.IsCleared))
             {
@@ -626,13 +626,13 @@ public class EncounterListComponent : ViewComponent
 
         if (item.IsFloorSet)
         {
-            if (GlassMenu.Item(PanelLabels.DeleteFloorSet, FontAwesomeIcon.Trash))
+            if (GlassMenu.Item(Language.DeleteFloorSet, FontAwesomeIcon.Trash))
             {
                 this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => this.DeleteFloorSet(item));
             }
         }
         else if (!item.IsRaid &&
-                 GlassMenu.Item(PanelLabels.DeleteEncounter, FontAwesomeIcon.Trash))
+                 GlassMenu.Item(Language.DeleteEncounter, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => this.DeleteEncounter(item), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
         }

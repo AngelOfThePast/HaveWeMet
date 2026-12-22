@@ -3,78 +3,19 @@ namespace HaveWeMet;
 
 public static class SettingHelp
 {
-    #region Fields
-
-    public const string ThemeLabel = "Theme";
-    public const string AppearanceLabel = "Appearance";
-    public const string YearDisplayLabel = "Year";
-    public const string DateOrderLabel = "Date format";
-    public const string TimeDisplayLabel = "Time format";
-    public const string ShowClears = "Show Duty Completions";
-    public const string ShowDeaths = "Show Deaths";
-    public const string FieldOpTrackingHelp = "Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds your party and players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.";
-    public const string PvpTrackingHelp = "Which players to add in PvP matches. Never adds no one. Party adds only your party. Team adds everyone on your team. Match adds everyone in the match, enemies included.";
-    public const string ShowKda = "Show K/D/A";
-    public const string ShowMatchResult = "Show Match Result";
-    public const string ShowMatchStatistics = "Show Match Statistics";
-    public const string ShowMedals = "Show Medals";
-    public const string SplitModesByMap = "Split Game Modes by Map";
-    public const string TrackCriticalEngagements = "Track Critical Engagements";
-    public const string TrackNotoriousMonsters = "Track Notorious Monsters";
-    public const string PreserveWindowStateLabel = "Preserve Window State on Next Load";
-    public const string ShowTimesMetLabel = "Show Times Met on Hover";
-    public const string GroupSeparatorLabel = "Show Group Separator";
-    public const string ShowEncounterFilterLabel = "Show Encounter Filter";
-    public const string ShowEncounterCountLabel = "Show Encounter Count in Filter";
-    public const string ShowEncounterSearchLabel = "Show Encounter Search Box";
-    public const string ShowYourCharacterLabel = "Display Your Character Name";
-    public const string EncounterSearchTypeLabel = "Encounter Search Type";
-    public const string EncounterTimeLabel = "Time Above Each Encounter";
-    public const string EncounterSortLabel = "Sort Order";
-    public const string ExcludedDutyTypesLabel = "Duty Types to Exclude";
-    public const string UseClearSettings = "Use Duty Completion Settings";
-    public const string ClearedGroups = "Completion Groups";
-    public const string ClearedTags = "Completion Tags";
-    public const string ClearedDutyColor = "Completed Duty Color";
-    public const string ClearedPlayerColor = "Completion Player Color";
-    public const string ClearedDutyIcon = "Completed Duty Icon";
-    public const string ClearedPlayerIcons = "Completion Player Icons";
-    public const string PartyFinderButtonLabel = "Add button to Party Finder";
-    public const string NameplateMarksLabel = "Show marks on nameplates";
-    public const string TrackHuntsLabel = "Track Hunts";
-    public const string HuntEncountersLabel = "Encounters";
-    public const string ShowInEncountersLabel = "Show in Encounters";
-    public const string ShowFatesInEncountersHelp = "List FATEs in the Encounters list.";
-    public const string FateEncountersHelp = "Who FATEs save. You join a FATE once you fight one of its enemies or interact with something in it. None: FATEs aren't tracked. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the FATE. FATEs stay together as one meeting until 2 hours pass without one.";
-    public const string OverworldAreasLabel = "Areas";
-    public const string OverworldAreasHelp = "Where passersby are saved. Residences: housing wards and the houses in them. Cities: residences, plus cities and their inns. All: everywhere.";
-    public const string HuntEncountersHelp = "Who hunts save. None: only the hunt itself. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the hunt. Conductors are always saved on trains.";
-    public const string TrackHuntsHelp = "A Trains: saves each hunt train you ride as an encounter, with its conductors, its route and everyone at four or more of its marks. S Ranks: saves each S rank you fight as its own event with everyone around it, even during a train. Hunts are saved even when passersby aren't.";
-    public const string TrackPassersbyLabel = "Track Passersby";
-    public const string SaveEmotesLabel = "Save Emotes";
-    public const string GroupInteractionsLabel = "Group Interactions";
-    public const string SaveAllInteractionsLabel = "Save All Interactions";
-    public const string SaveEmptyZonesLabel = "Save empty zones";
-    public const string OverworldEncountersLabel = "Encounters";
-    public const string OverworldEncountersHelp = "Who gets saved when you meet them in the overworld. Social Lists: your friends and free company mates. Known Players: those, plus anyone already on your player list. Strangers are never saved for passing by.";
-    public const string OverworldProximityLabel = "Meeting distance";
-    public const string OverworldProximityHelp = "How close someone has to come to you in the overworld before they count as met.";
-
-    #endregion
-
     #region Methods
 
     public static string ForPage(ConfigMenuOption page)
     {
         return page switch
         {
-            ConfigMenuOption.Window => "How Have We Met? looks and behaves: the window, theme and date formats, and what the player and encounter lists show, sort and hide.",
-            ConfigMenuOption.ContextMenu => "Where Have We Met? shows up in the game itself: the right-click menu on players, the Party Finder and nameplates.",
-            ConfigMenuOption.PlayerIdentifiers => "The things that help you recognize someone at a glance: make and edit your groups, tags, icons and marks.",
-            ConfigMenuOption.PlayerDefaults => "The starting settings for every player, such as their name color and list icons. Groups and individual players can override them.",
-            ConfigMenuOption.WhatCountsAsMeeting => "Who gets saved, and where: the overworld, PvP, duties and field operations. If someone is missing, or too many people are being saved, look here.",
-            ConfigMenuOption.SocialLists => "Save people from your friend list, blacklist, free company and linkshells, even if you haven't met them, and turn those lists into groups.",
-            ConfigMenuOption.Data => "Look after what's been saved: delete records you don't want, and make or clean up backups.",
+            ConfigMenuOption.Window => Language.WindowPageHelp,
+            ConfigMenuOption.ContextMenu => Language.ContextMenuPageHelp,
+            ConfigMenuOption.PlayerIdentifiers => Language.PlayerIdentifiersPageHelp,
+            ConfigMenuOption.PlayerDefaults => Language.PlayerDefaultsPageHelp,
+            ConfigMenuOption.WhatCountsAsMeeting => Language.WhatCountsAsMeetingPageHelp,
+            ConfigMenuOption.SocialLists => Language.SocialListsPageHelp,
+            ConfigMenuOption.Data => Language.DataPageHelp,
             _ => string.Empty,
         };
     }
@@ -83,282 +24,282 @@ public static class SettingHelp
     {
         if (label == Language.ShowOpenHaveWeMet)
         {
-            return "Adds a \"Have we met?\" entry to the in-game player right-click menu that opens that player here.";
+            return Language.ShowOpenHaveWeMetHelp;
         }
 
-        if (label == TrackPassersbyLabel)
+        if (label == Language.TrackPassersby)
         {
-            return "Saves the people you pass in the overworld outside hunts and FATEs, and the zone visits they were met in. Off by default, because it gets noisy fast.";
+            return Language.TrackPassersbyHelp;
         }
 
-        if (label == GroupInteractionsLabel)
+        if (label == Language.GroupInteractions)
         {
-            return "When you share emotes with two people and they also share one with each other, their interactions are merged into one, along with the emotes they used with each other since you met the first of them. Off: everyone gets their own interaction.";
+            return Language.GroupInteractionsHelp;
         }
 
-        if (label == SaveAllInteractionsLabel)
+        if (label == Language.SaveAllInteractions)
         {
-            return "Also saves emotes you share with people inside duties, field operations included. Each is its own interaction, listed on the run's Interactions tab. Off by default.";
+            return Language.SaveAllInteractionsHelp;
         }
 
-        if (label == SaveEmotesLabel)
+        if (label == Language.SaveEmotes)
         {
-            return "Saves emotes other players aim at you, and the ones you aim at them. Anyone you share an emote with is saved, even a stranger. After that, emotes either of you use with no target are saved too, until that person aims one at someone else. Works anywhere in the overworld, with or without Track Passersby.";
+            return Language.SaveEmotesHelp;
         }
 
-        if (label == SaveEmptyZonesLabel)
+        if (label == Language.SaveEmptyZones)
         {
-            return "Keeps zone visits where nobody was saved. Off by default, so a visit with no passersby is deleted when you leave it.";
+            return Language.SaveEmptyZonesHelp;
         }
 
-        if (label == NameplateMarksLabel)
+        if (label == Language.NameplateMarks)
         {
-            return "Adds your marks around the names of players you know. Choose the marks in Player Identifiers > Marks. They still show on the player page when this is off.";
+            return Language.NameplateMarksHelp;
         }
 
-        if (label == PartyFinderButtonLabel)
+        if (label == Language.PartyFinderButton)
         {
-            return "Shows a \"Have we met?\" button on Party Finder listings that lists the players in that party.";
+            return Language.PartyFinderButtonHelp;
         }
 
         if (label == Language.AddPlayers)
         {
-            return "Automatically start tracking players found here.";
+            return Language.AddPlayersHelp;
         }
 
         if (label == Language.AddEncounters)
         {
-            return "Record an encounter whenever you are in this kind of area with other players.";
+            return Language.AddEncountersHelp;
         }
 
         if (label == Language.DefaultCategory)
         {
-            return "The group new players from this source are placed in.";
+            return Language.DefaultCategoryHelp;
         }
 
         if (label == Language.RunBackupBeforeDataActions)
         {
-            return "Make a backup before running a data action, so a mistake can be undone.";
+            return Language.RunBackupBeforeDataActionsHelp;
         }
 
         if (label == Language.CombineWindows)
         {
-            return "Show the player list and details in one window instead of two.";
+            return Language.CombineWindowsHelp;
         }
 
         if (label == Language.LockWindowPosition)
         {
-            return "Stops the window from being moved.";
+            return Language.LockWindowPositionHelp;
         }
 
         if (label == Language.LockWindowSize)
         {
-            return "Stops the window from being resized.";
+            return Language.LockWindowSizeHelp;
         }
 
         if (label == Language.OnlyShowLoggedIn)
         {
-            return "Hides the window while you are not logged in to a character.";
+            return Language.OnlyShowLoggedInHelp;
         }
 
         if (label == Language.OptionCtrlNewline)
         {
-            return "In notes, use CTRL + Enter to start a new line.";
+            return Language.OptionCtrlNewlineHelp;
         }
 
         if (label == Language.ShowPlayerFilter)
         {
-            return "Show the filter dropdown above the player list.";
+            return Language.ShowPlayerFilterHelp;
         }
 
         if (label == Language.ShowPlayerCountInFilter)
         {
-            return "Show how many players match each filter.";
+            return Language.ShowPlayerCountInFilterHelp;
         }
 
         if (label == Language.ShowSearchBox)
         {
-            return "Show the search box above the player list.";
+            return Language.ShowSearchBoxHelp;
         }
 
         if (label == Language.SearchType)
         {
-            return "How the search box matches player names.";
+            return Language.SearchTypeHelp;
         }
 
-        if (label == ShowTimesMetLabel)
+        if (label == Language.ShowTimesMet)
         {
-            return "Hovering a player's name in an encounter's player list says how many times you've met them.";
+            return Language.ShowTimesMetHelp;
         }
 
-        if (label == PreserveWindowStateLabel)
+        if (label == Language.PreserveWindowState)
         {
-            return "Reopen the window in the same state the next time the game starts.";
+            return Language.PreserveWindowStateHelp;
         }
 
         if (label == Language.SyncWithCategory)
         {
-            return "Keep the players in this list in sync with a dynamic group.";
+            return Language.SyncWithCategoryHelp;
         }
 
-        if (label == GroupSeparatorLabel)
+        if (label == Language.GroupSeparator)
         {
-            return "Draw a divider between groups when Marked Players shows all groups.";
+            return Language.GroupSeparatorHelp;
         }
 
         if (label == Language.OnlyShowEnabledIcons)
         {
-            return "Hide icons that have not been enabled.";
+            return Language.OnlyShowEnabledIconsHelp;
         }
 
-        if (label == ShowEncounterFilterLabel)
+        if (label == Language.ShowEncounterFilter)
         {
-            return "Show the filter dropdown above the encounter list.";
+            return Language.ShowEncounterFilterHelp;
         }
 
-        if (label == ShowEncounterCountLabel)
+        if (label == Language.ShowEncounterCount)
         {
-            return "Show how many encounters match the filter.";
+            return Language.ShowEncounterCountHelp;
         }
 
-        if (label == ShowYourCharacterLabel)
+        if (label == Language.ShowYourCharacter)
         {
-            return "Show which of your characters played the encounter, above your job on the encounter page.";
+            return Language.ShowYourCharacterHelp;
         }
 
-        if (label == ShowEncounterSearchLabel)
+        if (label == Language.ShowEncounterSearch)
         {
-            return "Show the search box above the encounter list.";
+            return Language.ShowEncounterSearchHelp;
         }
 
-        if (label == EncounterSearchTypeLabel)
+        if (label == Language.EncounterSearchType)
         {
-            return "How the search box matches duty names.";
+            return Language.EncounterSearchTypeHelp;
         }
 
-        if (label == EncounterTimeLabel)
+        if (label == Language.EncounterTime)
         {
-            return "What to show above each encounter: nothing, the date and time it happened, or how long ago it was.";
+            return Language.EncounterTimeHelp;
         }
 
-        if (label == EncounterSortLabel)
+        if (label == Language.EncounterSort)
         {
-            return "The order encounters are listed in.";
+            return Language.EncounterSortHelp;
         }
 
-        if (label == UseClearSettings)
+        if (label == Language.UseClearSettings)
         {
-            return "Do things when you complete duties of this kind: add everyone in the duty to groups and tags, give them a name color and icons, and choose how completed duties look. Unmarking a completion does not undo any of it.";
+            return Language.UseClearSettingsHelp;
         }
 
-        if (label == ClearedGroups)
+        if (label == Language.ClearedGroups)
         {
-            return "Groups everyone in the duty is added to when you complete it.";
+            return Language.ClearedGroupsHelp;
         }
 
-        if (label == ClearedTags)
+        if (label == Language.ClearedTags)
         {
-            return "Tags everyone in the duty is given when you complete it.";
+            return Language.ClearedTagsHelp;
         }
 
-        if (label == ClearedDutyColor)
+        if (label == Language.ClearedDutyColor)
         {
-            return "The color completed duties show in the encounter list and duty pages. This applies to past completions too.";
+            return Language.ClearedDutyColorHelp;
         }
 
-        if (label == ClearedDutyIcon)
+        if (label == Language.ClearedDutyIcon)
         {
-            return "The icon shown next to completed duties. This applies to past completions too. Choose No Icon to hide it.";
+            return Language.ClearedDutyIconHelp;
         }
 
-        if (label == ClearedPlayerColor)
+        if (label == Language.ClearedPlayerColor)
         {
-            return "The name color everyone in the duty is given once when you complete it. Changing this later does not change players who already have it.";
+            return Language.ClearedPlayerColorHelp;
         }
 
-        if (label == ClearedPlayerIcons)
+        if (label == Language.ClearedPlayerIcons)
         {
-            return "Icons everyone in the duty is given once in their list icon slots when you complete it. Changing this later does not change players who already have them. Slots left on No Icon are not changed.";
+            return Language.ClearedPlayerIconsHelp;
         }
 
-        if (label == ExcludedDutyTypesLabel)
+        if (label == Language.ExcludedDutyTypes)
         {
-            return "Duty types that never appear in the encounter list.";
+            return Language.ExcludedDutyTypesHelp;
         }
 
-        if (label == ShowClears)
+        if (label == Language.ShowClears)
         {
-            return "Show whether you completed duties of this kind. Duty completions are always recorded, so turning this on also shows past completions. High end duties always show completions.";
+            return Language.ShowClearsHelp;
         }
 
-        if (label == ShowDeaths)
+        if (label == Language.ShowDeaths)
         {
-            return "Show how many times each player died in duties of this kind on the encounter page. Deaths are always counted, so turning this on also shows past deaths.";
+            return Language.ShowDeathsHelp;
         }
 
-        if (label == TrackCriticalEngagements)
+        if (label == Language.TrackCriticalEngagements)
         {
-            return "Record critical engagements in field operations, including Castrum Lacus Litore and the Dalriada.";
+            return Language.TrackCriticalEngagementsHelp;
         }
 
-        if (label == TrackNotoriousMonsters)
+        if (label == Language.TrackNotoriousMonsters)
         {
-            return "Record notorious monsters in Eureka.";
+            return Language.TrackNotoriousMonstersHelp;
         }
 
-        if (label == ShowKda)
+        if (label == Language.ShowKda)
         {
-            return "Show each player's kills, deaths and assists on the match page, and their averages on their own page.";
+            return Language.ShowKdaHelp;
         }
 
-        if (label == ShowMatchResult)
+        if (label == Language.ShowMatchResult)
         {
-            return "Show whether each match was a win or a loss, as a tag at the end of its row, and the winner, placings and team scores on the match page.";
+            return Language.ShowMatchResultHelp;
         }
 
-        if (label == ShowMatchStatistics)
+        if (label == Language.ShowMatchStatistics)
         {
-            return "Show the other statistics from the results screen on the match page, such as damage dealt, damage taken, HP restored and each map's own objective.";
+            return Language.ShowMatchStatisticsHelp;
         }
 
-        if (label == ShowMedals)
+        if (label == Language.ShowMedals)
         {
-            return "Show the medals players earn in each match, such as Team MVP and Battle Medic, and the button that hides them on a match page.";
+            return Language.ShowMedalsHelp;
         }
 
-        if (label == SplitModesByMap)
+        if (label == Language.SplitModesByMap)
         {
-            return "Show each mode's maps on a player's duty page. Opening a map lists the matches played on it. When off, opening a mode lists all its matches.";
+            return Language.SplitModesByMapHelp;
         }
 
-        if (label == ThemeLabel)
+        if (label == Language.Theme)
         {
-            return "The color theme Have We Met? uses for its windows, buttons and headings.";
+            return Language.ThemeHelp;
         }
 
-        if (label == AppearanceLabel)
+        if (label == Language.Appearance)
         {
-            return "Whether the windows are dark or light.";
+            return Language.AppearanceHelp;
         }
 
-        if (label == YearDisplayLabel)
+        if (label == Language.YearDisplay)
         {
-            return "How the year is shown in dates.";
+            return Language.YearDisplayHelp;
         }
 
-        if (label == DateOrderLabel)
+        if (label == Language.DateOrder)
         {
-            return "The order dates are written in.";
+            return Language.DateOrderHelp;
         }
 
-        if (label == TimeDisplayLabel)
+        if (label == Language.TimeDisplay)
         {
-            return "How times of day are written.";
+            return Language.TimeDisplayHelp;
         }
 
         if (label == Language.NameColor)
         {
-            return "The color of this player's name in the player list and on encounter pages.";
+            return Language.NameColorHelp;
         }
 
         return null;

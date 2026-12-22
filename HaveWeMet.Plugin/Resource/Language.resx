@@ -544,4 +544,624 @@
         <value>Dungeon</value>
         <comment>Column heading in a list of runs that includes more than one treasure dungeon, above the name of each run&apos;s dungeon.</comment>
     </data>
+    <data name="BackToDuties" xml:space="preserve">
+        <value>Back to duties</value>
+        <comment>Button on a player&apos;s page that returns to the list of duties done with them.</comment>
+    </data>
+    <data name="BackToDutiesTooltip" xml:space="preserve">
+        <value>Return to this player&apos;s duty list.</value>
+        <comment>Shown when hovering the Back to duties button.</comment>
+    </data>
+    <data name="BackToPlayer" xml:space="preserve">
+        <value>Back to player</value>
+        <comment>Button on an encounter&apos;s page that returns to the player&apos;s page it was opened from.</comment>
+    </data>
+    <data name="BackToPlayerTooltip" xml:space="preserve">
+        <value>Return to the player you opened this encounter from.</value>
+        <comment>Shown when hovering the Back to player button.</comment>
+    </data>
+    <data name="ReturnToEncounter" xml:space="preserve">
+        <value>Return to encounter</value>
+        <comment>Button on a player&apos;s page that returns to the encounter it was opened from.</comment>
+    </data>
+    <data name="ReturnToEncounterTooltip" xml:space="preserve">
+        <value>Go back to the encounter you opened this player from.</value>
+        <comment>Shown when hovering the Return to encounter button.</comment>
+    </data>
+    <data name="TimesSeenInDuty" xml:space="preserve">
+        <value>Times Seen in Duty</value>
+        <comment>Label on a player&apos;s page, followed by how many times you have been in a duty with them.</comment>
+    </data>
+    <data name="TimesMetInOverworld" xml:space="preserve">
+        <value>Times Met in Overworld</value>
+        <comment>Label on a player&apos;s page, followed by how many times you have met them outside of duties.</comment>
+    </data>
+    <data name="DutyCompletions" xml:space="preserve">
+        <value>Duty Completions</value>
+        <comment>Label on a player&apos;s page, followed by how many times you have completed a duty with them.</comment>
+    </data>
+    <data name="Date" xml:space="preserve">
+        <value>Date</value>
+        <comment>Label and column heading for the date and time an encounter started.</comment>
+    </data>
+    <data name="TimeAgo" xml:space="preserve">
+        <value>Ago</value>
+        <comment>Label and column heading for how long ago an encounter was, such as 30m ago.</comment>
+    </data>
+    <data name="Class" xml:space="preserve">
+        <value>Class</value>
+        <comment>Column heading above the class or job a player was on.</comment>
+    </data>
+    <data name="Result" xml:space="preserve">
+        <value>Result</value>
+        <comment>Label and column heading for whether a duty was completed.</comment>
+    </data>
+    <data name="Pulls" xml:space="preserve">
+        <value>Pulls</value>
+        <comment>Label and column heading for how many times the party started a fight in a duty.</comment>
+    </data>
+    <data name="Deaths" xml:space="preserve">
+        <value>Deaths</value>
+        <comment>Column heading above how many times each player died.</comment>
+    </data>
+    <data name="YourDeaths" xml:space="preserve">
+        <value>Your Deaths</value>
+        <comment>Label on an encounter&apos;s page, followed by how many times you died.</comment>
+    </data>
+    <data name="Character" xml:space="preserve">
+        <value>Character</value>
+        <comment>Label on an encounter&apos;s page, followed by which of your own characters you were on.</comment>
+    </data>
+    <data name="Cleared" xml:space="preserve">
+        <value>Completed</value>
+        <comment>Result of a duty the party completed.</comment>
+    </data>
+    <data name="NotCleared" xml:space="preserve">
+        <value>Not completed</value>
+        <comment>Result of a duty the party did not complete.</comment>
+    </data>
+    <data name="MarkAsCleared" xml:space="preserve">
+        <value>Mark as completed</value>
+        <comment>Right-click menu option that records a duty as completed.</comment>
+    </data>
+    <data name="MarkAsNotCleared" xml:space="preserve">
+        <value>Mark as not completed</value>
+        <comment>Right-click menu option that records a duty as not completed.</comment>
+    </data>
+    <data name="DeleteForThisPlayer" xml:space="preserve">
+        <value>Delete (this player only)</value>
+        <comment>Right-click menu option that removes an encounter from one player&apos;s page and keeps it for everyone else.</comment>
+    </data>
+    <data name="DeleteForEveryone" xml:space="preserve">
+        <value>Delete for everyone in this encounter</value>
+        <comment>Right-click menu option that deletes an encounter for every player who was in it.</comment>
+    </data>
+    <data name="DeleteEncounter" xml:space="preserve">
+        <value>Delete encounter</value>
+        <comment>Right-click menu option that deletes an encounter.</comment>
+    </data>
+    <data name="DeleteFloorSet" xml:space="preserve">
+        <value>Delete floor set</value>
+        <comment>Right-click menu option that deletes one floor set of a deep dungeon run. A floor set is a group of floors played together.</comment>
+    </data>
+    <data name="DeleteEvent" xml:space="preserve">
+        <value>Delete event</value>
+        <comment>Right-click menu option that deletes one event, such as a field operation raid, from a visit.</comment>
+    </data>
+    <data name="DeleteEventQuestion" xml:space="preserve">
+        <value>Delete this event? The visit and its players stay.</value>
+        <comment>Asked before deleting one event from a visit.</comment>
+    </data>
+    <data name="EncounterNotFound" xml:space="preserve">
+        <value>Encounter not found.</value>
+        <comment>Shown in place of an encounter&apos;s page when the encounter no longer exists.</comment>
+    </data>
+    <data name="Encounters" xml:space="preserve">
+        <value>Encounters</value>
+        <comment>Tab that lists the runs in a group of back to back runs.</comment>
+    </data>
+    <data name="NoEncounters" xml:space="preserve">
+        <value>No encounters</value>
+        <comment>Shown in the encounter list when there is nothing to list.</comment>
+    </data>
+    <data name="SearchEncounters" xml:space="preserve">
+        <value>Search encounters</value>
+        <comment>Faded text inside the empty search box above the encounter list.</comment>
+    </data>
+    <data name="DeleteOnlyFloorSetQuestion" xml:space="preserve">
+        <value>Delete this floor set? It&apos;s the only one in the run, so the run is deleted too.</value>
+        <comment>Asked before deleting the only floor set in a deep dungeon run.</comment>
+    </data>
+    <data name="DeleteFloorSetQuestion" xml:space="preserve">
+        <value>Delete this floor set? The run stays.</value>
+        <comment>Asked before deleting one of several floor sets in a deep dungeon run.</comment>
+    </data>
+    <data name="YourMarker" xml:space="preserve">
+        <value>Your Marker</value>
+        <comment>Label on an encounter&apos;s page, before the one marker you gave yourself or earned.</comment>
+    </data>
+    <data name="YourMarkers" xml:space="preserve">
+        <value>Your Markers</value>
+        <comment>Label on an encounter&apos;s page, before the markers you gave yourself or earned, when there are several.</comment>
+    </data>
+    <data name="YourJob" xml:space="preserve">
+        <value>Your Job</value>
+        <comment>Label on an encounter&apos;s page, before the one job you played.</comment>
+    </data>
+    <data name="YourJobs" xml:space="preserve">
+        <value>Your Jobs</value>
+        <comment>Label on an encounter&apos;s page, before the jobs you played, when there are several.</comment>
+    </data>
+    <data name="PlayersCount" xml:space="preserve">
+        <value>Players ({0})</value>
+        <comment>Heading above a list of players. {0} is how many there are.</comment>
+    </data>
+    <data name="HuntersCount" xml:space="preserve">
+        <value>Hunters ({0})</value>
+        <comment>Heading above the list of players on a hunt train. {0} is how many there are.</comment>
+    </data>
+    <data name="Theme" xml:space="preserve">
+        <value>Theme</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="YearDisplay" xml:space="preserve">
+        <value>Year</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="DateOrder" xml:space="preserve">
+        <value>Date format</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="TimeDisplay" xml:space="preserve">
+        <value>Time format</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="ShowClears" xml:space="preserve">
+        <value>Show Duty Completions</value>
+        <comment>Name of a setting in the duty settings.</comment>
+    </data>
+    <data name="ShowDeaths" xml:space="preserve">
+        <value>Show Deaths</value>
+        <comment>Name of a setting in the duty settings.</comment>
+    </data>
+    <data name="FieldOpTrackingHelp" xml:space="preserve">
+        <value>Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds your party and players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event.</value>
+        <comment>Help shown when hovering the "Add Players" setting.</comment>
+    </data>
+    <data name="PvpTrackingHelp" xml:space="preserve">
+        <value>Which players to add in PvP matches. Never adds no one. Party adds only your party. Team adds everyone on your team. Match adds everyone in the match, enemies included.</value>
+        <comment>Help shown when hovering the "Add Players" setting.</comment>
+    </data>
+    <data name="ShowKda" xml:space="preserve">
+        <value>Show K/D/A</value>
+        <comment>Name of a setting in the PvP settings.</comment>
+    </data>
+    <data name="ShowMatchResult" xml:space="preserve">
+        <value>Show Match Result</value>
+        <comment>Name of a setting in the PvP settings.</comment>
+    </data>
+    <data name="ShowMatchStatistics" xml:space="preserve">
+        <value>Show Match Statistics</value>
+        <comment>Name of a setting in the PvP settings.</comment>
+    </data>
+    <data name="ShowMedals" xml:space="preserve">
+        <value>Show Medals</value>
+        <comment>Name of a setting in the PvP settings.</comment>
+    </data>
+    <data name="SplitModesByMap" xml:space="preserve">
+        <value>Split Game Modes by Map</value>
+        <comment>Name of a setting in the PvP settings.</comment>
+    </data>
+    <data name="TrackCriticalEngagements" xml:space="preserve">
+        <value>Track Critical Engagements</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="TrackNotoriousMonsters" xml:space="preserve">
+        <value>Track Notorious Monsters</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="PreserveWindowState" xml:space="preserve">
+        <value>Preserve Window State on Next Load</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="ShowTimesMet" xml:space="preserve">
+        <value>Show Times Met on Hover</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="GroupSeparator" xml:space="preserve">
+        <value>Show Group Separator</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="ShowEncounterFilter" xml:space="preserve">
+        <value>Show Encounter Filter</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="ShowEncounterCount" xml:space="preserve">
+        <value>Show Encounter Count in Filter</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="ShowEncounterSearch" xml:space="preserve">
+        <value>Show Encounter Search Box</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="ShowYourCharacter" xml:space="preserve">
+        <value>Display Your Character Name</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="EncounterSearchType" xml:space="preserve">
+        <value>Encounter Search Type</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="EncounterTime" xml:space="preserve">
+        <value>Time Above Each Encounter</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="EncounterSort" xml:space="preserve">
+        <value>Sort Order</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="ExcludedDutyTypes" xml:space="preserve">
+        <value>Duty Types to Exclude</value>
+        <comment>Name of a setting in the Window settings page.</comment>
+    </data>
+    <data name="UseClearSettings" xml:space="preserve">
+        <value>Use Duty Completion Settings</value>
+        <comment>Name of a setting in the duty completion settings.</comment>
+    </data>
+    <data name="ClearedGroups" xml:space="preserve">
+        <value>Completion Groups</value>
+        <comment>Name of a setting in the duty completion settings.</comment>
+    </data>
+    <data name="ClearedTags" xml:space="preserve">
+        <value>Completion Tags</value>
+        <comment>Name of a setting in the duty completion settings.</comment>
+    </data>
+    <data name="ClearedDutyColor" xml:space="preserve">
+        <value>Completed Duty Color</value>
+        <comment>Name of a setting in the duty completion settings.</comment>
+    </data>
+    <data name="ClearedPlayerColor" xml:space="preserve">
+        <value>Completion Player Color</value>
+        <comment>Name of a setting in the duty completion settings.</comment>
+    </data>
+    <data name="ClearedDutyIcon" xml:space="preserve">
+        <value>Completed Duty Icon</value>
+        <comment>Name of a setting in the duty completion settings.</comment>
+    </data>
+    <data name="ClearedPlayerIcons" xml:space="preserve">
+        <value>Completion Player Icons</value>
+        <comment>Name of a setting in the duty completion settings.</comment>
+    </data>
+    <data name="PartyFinderButton" xml:space="preserve">
+        <value>Add button to Party Finder</value>
+        <comment>Name of a setting in the Integrations settings page.</comment>
+    </data>
+    <data name="NameplateMarks" xml:space="preserve">
+        <value>Show marks on nameplates</value>
+        <comment>Name of a setting in the Integrations settings page.</comment>
+    </data>
+    <data name="TrackHunts" xml:space="preserve">
+        <value>Track Hunts</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="HuntEncounters" xml:space="preserve">
+        <value>Encounters</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="ShowInEncounters" xml:space="preserve">
+        <value>Show in Encounters</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="ShowFatesInEncountersHelp" xml:space="preserve">
+        <value>List FATEs in the Encounters list.</value>
+        <comment>Help shown when hovering the "Show in Encounters" setting.</comment>
+    </data>
+    <data name="FateEncountersHelp" xml:space="preserve">
+        <value>Who FATEs save. You join a FATE once you fight one of its enemies or interact with something in it. None: FATEs aren&apos;t tracked. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the FATE. FATEs stay together as one meeting until 2 hours pass without one.</value>
+        <comment>Help shown when hovering the "Encounters" setting.</comment>
+    </data>
+    <data name="OverworldAreas" xml:space="preserve">
+        <value>Areas</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="OverworldAreasHelp" xml:space="preserve">
+        <value>Where passersby are saved. Residences: housing wards and the houses in them. Cities: residences, plus cities and their inns. All: everywhere.</value>
+        <comment>Help shown when hovering the "Areas" setting.</comment>
+    </data>
+    <data name="HuntEncountersHelp" xml:space="preserve">
+        <value>Who hunts save. None: only the hunt itself. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the hunt. Conductors are always saved on trains.</value>
+        <comment>Help shown when hovering the "Encounters" setting.</comment>
+    </data>
+    <data name="TrackHuntsHelp" xml:space="preserve">
+        <value>A Trains: saves each hunt train you ride as an encounter, with its conductors, its route and everyone at four or more of its marks. S Ranks: saves each S rank you fight as its own event with everyone around it, even during a train. Hunts are saved even when passersby aren&apos;t.</value>
+        <comment>Help shown when hovering the "Track Hunts" setting.</comment>
+    </data>
+    <data name="TrackPassersby" xml:space="preserve">
+        <value>Track Passersby</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="SaveEmotes" xml:space="preserve">
+        <value>Save Emotes</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="GroupInteractions" xml:space="preserve">
+        <value>Group Interactions</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="SaveAllInteractions" xml:space="preserve">
+        <value>Save All Interactions</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="SaveEmptyZones" xml:space="preserve">
+        <value>Save empty zones</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="OverworldEncounters" xml:space="preserve">
+        <value>Encounters</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="OverworldEncountersHelp" xml:space="preserve">
+        <value>Who gets saved when you meet them in the overworld. Social Lists: your friends and free company mates. Known Players: those, plus anyone already on your player list. Strangers are never saved for passing by.</value>
+        <comment>Help shown when hovering the "Encounters" setting.</comment>
+    </data>
+    <data name="OverworldProximity" xml:space="preserve">
+        <value>Meeting distance</value>
+        <comment>Name of a setting in the settings page for what counts as a meeting.</comment>
+    </data>
+    <data name="OverworldProximityHelp" xml:space="preserve">
+        <value>How close someone has to come to you in the overworld before they count as met.</value>
+        <comment>Help shown when hovering the "Meeting distance" setting.</comment>
+    </data>
+    <data name="WindowPageHelp" xml:space="preserve">
+        <value>How Have We Met? looks and behaves: the window, theme and date formats, and what the player and encounter lists show, sort and hide.</value>
+        <comment>Help shown when hovering this page&apos;s button in the settings menu.</comment>
+    </data>
+    <data name="ContextMenuPageHelp" xml:space="preserve">
+        <value>Where Have We Met? shows up in the game itself: the right-click menu on players, the Party Finder and nameplates.</value>
+        <comment>Help shown when hovering this page&apos;s button in the settings menu.</comment>
+    </data>
+    <data name="PlayerIdentifiersPageHelp" xml:space="preserve">
+        <value>The things that help you recognize someone at a glance: make and edit your groups, tags, icons and marks.</value>
+        <comment>Help shown when hovering this page&apos;s button in the settings menu.</comment>
+    </data>
+    <data name="PlayerDefaultsPageHelp" xml:space="preserve">
+        <value>The starting settings for every player, such as their name color and list icons. Groups and individual players can override them.</value>
+        <comment>Help shown when hovering this page&apos;s button in the settings menu.</comment>
+    </data>
+    <data name="WhatCountsAsMeetingPageHelp" xml:space="preserve">
+        <value>Who gets saved, and where: the overworld, PvP, duties and field operations. If someone is missing, or too many people are being saved, look here.</value>
+        <comment>Help shown when hovering this page&apos;s button in the settings menu.</comment>
+    </data>
+    <data name="SocialListsPageHelp" xml:space="preserve">
+        <value>Save people from your friend list, blacklist, free company and linkshells, even if you haven&apos;t met them, and turn those lists into groups.</value>
+        <comment>Help shown when hovering this page&apos;s button in the settings menu.</comment>
+    </data>
+    <data name="DataPageHelp" xml:space="preserve">
+        <value>Look after what&apos;s been saved: delete records you don&apos;t want, and make or clean up backups.</value>
+        <comment>Help shown when hovering this page&apos;s button in the settings menu.</comment>
+    </data>
+    <data name="ShowOpenHaveWeMetHelp" xml:space="preserve">
+        <value>Adds a "Have we met?" entry to the in-game player right-click menu that opens that player here.</value>
+        <comment>Help shown when hovering the "Add option to right-click menu" setting.</comment>
+    </data>
+    <data name="TrackPassersbyHelp" xml:space="preserve">
+        <value>Saves the people you pass in the overworld outside hunts and FATEs, and the zone visits they were met in. Off by default, because it gets noisy fast.</value>
+        <comment>Help shown when hovering the "Track Passersby" setting.</comment>
+    </data>
+    <data name="GroupInteractionsHelp" xml:space="preserve">
+        <value>When you share emotes with two people and they also share one with each other, their interactions are merged into one, along with the emotes they used with each other since you met the first of them. Off: everyone gets their own interaction.</value>
+        <comment>Help shown when hovering the "Group Interactions" setting.</comment>
+    </data>
+    <data name="SaveAllInteractionsHelp" xml:space="preserve">
+        <value>Also saves emotes you share with people inside duties, field operations included. Each is its own interaction, listed on the run&apos;s Interactions tab. Off by default.</value>
+        <comment>Help shown when hovering the "Save All Interactions" setting.</comment>
+    </data>
+    <data name="SaveEmotesHelp" xml:space="preserve">
+        <value>Saves emotes other players aim at you, and the ones you aim at them. Anyone you share an emote with is saved, even a stranger. After that, emotes either of you use with no target are saved too, until that person aims one at someone else. Works anywhere in the overworld, with or without Track Passersby.</value>
+        <comment>Help shown when hovering the "Save Emotes" setting.</comment>
+    </data>
+    <data name="SaveEmptyZonesHelp" xml:space="preserve">
+        <value>Keeps zone visits where nobody was saved. Off by default, so a visit with no passersby is deleted when you leave it.</value>
+        <comment>Help shown when hovering the "Save empty zones" setting.</comment>
+    </data>
+    <data name="NameplateMarksHelp" xml:space="preserve">
+        <value>Adds your marks around the names of players you know. Choose the marks in Player Identifiers &gt; Marks. They still show on the player page when this is off.</value>
+        <comment>Help shown when hovering the "Show marks on nameplates" setting.</comment>
+    </data>
+    <data name="PartyFinderButtonHelp" xml:space="preserve">
+        <value>Shows a "Have we met?" button on Party Finder listings that lists the players in that party.</value>
+        <comment>Help shown when hovering the "Add button to Party Finder" setting.</comment>
+    </data>
+    <data name="AddPlayersHelp" xml:space="preserve">
+        <value>Automatically start tracking players found here.</value>
+        <comment>Help shown when hovering the "Add Players" setting.</comment>
+    </data>
+    <data name="AddEncountersHelp" xml:space="preserve">
+        <value>Record an encounter whenever you are in this kind of area with other players.</value>
+        <comment>Help shown when hovering the "Add Encounters" setting.</comment>
+    </data>
+    <data name="DefaultCategoryHelp" xml:space="preserve">
+        <value>The group new players from this source are placed in.</value>
+        <comment>Help shown when hovering the "Default Group" setting.</comment>
+    </data>
+    <data name="RunBackupBeforeDataActionsHelp" xml:space="preserve">
+        <value>Make a backup before running a data action, so a mistake can be undone.</value>
+        <comment>Help shown when hovering the "Run Backup Before" setting.</comment>
+    </data>
+    <data name="CombineWindowsHelp" xml:space="preserve">
+        <value>Show the player list and details in one window instead of two.</value>
+        <comment>Help shown when hovering the "Combine Windows" setting.</comment>
+    </data>
+    <data name="LockWindowPositionHelp" xml:space="preserve">
+        <value>Stops the window from being moved.</value>
+        <comment>Help shown when hovering the "Lock Window Position" setting.</comment>
+    </data>
+    <data name="LockWindowSizeHelp" xml:space="preserve">
+        <value>Stops the window from being resized.</value>
+        <comment>Help shown when hovering the "Lock Window Size" setting.</comment>
+    </data>
+    <data name="OnlyShowLoggedInHelp" xml:space="preserve">
+        <value>Hides the window while you are not logged in to a character.</value>
+        <comment>Help shown when hovering the "Only Show Logged In" setting.</comment>
+    </data>
+    <data name="OptionCtrlNewlineHelp" xml:space="preserve">
+        <value>In notes, use CTRL + Enter to start a new line.</value>
+        <comment>Help shown when hovering the "Use CTRL + Enter For Newline" setting.</comment>
+    </data>
+    <data name="ShowPlayerFilterHelp" xml:space="preserve">
+        <value>Show the filter dropdown above the player list.</value>
+        <comment>Help shown when hovering the "Show Player Filter" setting.</comment>
+    </data>
+    <data name="ShowPlayerCountInFilterHelp" xml:space="preserve">
+        <value>Show how many players match each filter.</value>
+        <comment>Help shown when hovering the "Show Player Count in Filter" setting.</comment>
+    </data>
+    <data name="ShowSearchBoxHelp" xml:space="preserve">
+        <value>Show the search box above the player list.</value>
+        <comment>Help shown when hovering the "Show Search Box" setting.</comment>
+    </data>
+    <data name="SearchTypeHelp" xml:space="preserve">
+        <value>How the search box matches player names.</value>
+        <comment>Help shown when hovering the "Search Type" setting.</comment>
+    </data>
+    <data name="ShowTimesMetHelp" xml:space="preserve">
+        <value>Hovering a player&apos;s name in an encounter&apos;s player list says how many times you&apos;ve met them.</value>
+        <comment>Help shown when hovering the "Show Times Met on Hover" setting.</comment>
+    </data>
+    <data name="PreserveWindowStateHelp" xml:space="preserve">
+        <value>Reopen the window in the same state the next time the game starts.</value>
+        <comment>Help shown when hovering the "Preserve Window State on Next Load" setting.</comment>
+    </data>
+    <data name="SyncWithCategoryHelp" xml:space="preserve">
+        <value>Keep the players in this list in sync with a dynamic group.</value>
+        <comment>Help shown when hovering the "Sync with Dynamic Group" setting.</comment>
+    </data>
+    <data name="GroupSeparatorHelp" xml:space="preserve">
+        <value>Draw a divider between groups when Marked Players shows all groups.</value>
+        <comment>Help shown when hovering the "Show Group Separator" setting.</comment>
+    </data>
+    <data name="OnlyShowEnabledIconsHelp" xml:space="preserve">
+        <value>Hide icons that have not been enabled.</value>
+        <comment>Help shown when hovering the "Show Enabled" setting.</comment>
+    </data>
+    <data name="ShowEncounterFilterHelp" xml:space="preserve">
+        <value>Show the filter dropdown above the encounter list.</value>
+        <comment>Help shown when hovering the "Show Encounter Filter" setting.</comment>
+    </data>
+    <data name="ShowEncounterCountHelp" xml:space="preserve">
+        <value>Show how many encounters match the filter.</value>
+        <comment>Help shown when hovering the "Show Encounter Count in Filter" setting.</comment>
+    </data>
+    <data name="ShowYourCharacterHelp" xml:space="preserve">
+        <value>Show which of your characters played the encounter, above your job on the encounter page.</value>
+        <comment>Help shown when hovering the "Display Your Character Name" setting.</comment>
+    </data>
+    <data name="ShowEncounterSearchHelp" xml:space="preserve">
+        <value>Show the search box above the encounter list.</value>
+        <comment>Help shown when hovering the "Show Encounter Search Box" setting.</comment>
+    </data>
+    <data name="EncounterSearchTypeHelp" xml:space="preserve">
+        <value>How the search box matches duty names.</value>
+        <comment>Help shown when hovering the "Encounter Search Type" setting.</comment>
+    </data>
+    <data name="EncounterTimeHelp" xml:space="preserve">
+        <value>What to show above each encounter: nothing, the date and time it happened, or how long ago it was.</value>
+        <comment>Help shown when hovering the "Time Above Each Encounter" setting.</comment>
+    </data>
+    <data name="EncounterSortHelp" xml:space="preserve">
+        <value>The order encounters are listed in.</value>
+        <comment>Help shown when hovering the "Sort Order" setting.</comment>
+    </data>
+    <data name="UseClearSettingsHelp" xml:space="preserve">
+        <value>Do things when you complete duties of this kind: add everyone in the duty to groups and tags, give them a name color and icons, and choose how completed duties look. Unmarking a completion does not undo any of it.</value>
+        <comment>Help shown when hovering the "Use Duty Completion Settings" setting.</comment>
+    </data>
+    <data name="ClearedGroupsHelp" xml:space="preserve">
+        <value>Groups everyone in the duty is added to when you complete it.</value>
+        <comment>Help shown when hovering the "Completion Groups" setting.</comment>
+    </data>
+    <data name="ClearedTagsHelp" xml:space="preserve">
+        <value>Tags everyone in the duty is given when you complete it.</value>
+        <comment>Help shown when hovering the "Completion Tags" setting.</comment>
+    </data>
+    <data name="ClearedDutyColorHelp" xml:space="preserve">
+        <value>The color completed duties show in the encounter list and duty pages. This applies to past completions too.</value>
+        <comment>Help shown when hovering the "Completed Duty Color" setting.</comment>
+    </data>
+    <data name="ClearedDutyIconHelp" xml:space="preserve">
+        <value>The icon shown next to completed duties. This applies to past completions too. Choose No Icon to hide it.</value>
+        <comment>Help shown when hovering the "Completed Duty Icon" setting.</comment>
+    </data>
+    <data name="ClearedPlayerColorHelp" xml:space="preserve">
+        <value>The name color everyone in the duty is given once when you complete it. Changing this later does not change players who already have it.</value>
+        <comment>Help shown when hovering the "Completion Player Color" setting.</comment>
+    </data>
+    <data name="ClearedPlayerIconsHelp" xml:space="preserve">
+        <value>Icons everyone in the duty is given once in their list icon slots when you complete it. Changing this later does not change players who already have them. Slots left on No Icon are not changed.</value>
+        <comment>Help shown when hovering the "Completion Player Icons" setting.</comment>
+    </data>
+    <data name="ExcludedDutyTypesHelp" xml:space="preserve">
+        <value>Duty types that never appear in the encounter list.</value>
+        <comment>Help shown when hovering the "Duty Types to Exclude" setting.</comment>
+    </data>
+    <data name="ShowClearsHelp" xml:space="preserve">
+        <value>Show whether you completed duties of this kind. Duty completions are always recorded, so turning this on also shows past completions. High end duties always show completions.</value>
+        <comment>Help shown when hovering the "Show Duty Completions" setting.</comment>
+    </data>
+    <data name="ShowDeathsHelp" xml:space="preserve">
+        <value>Show how many times each player died in duties of this kind on the encounter page. Deaths are always counted, so turning this on also shows past deaths.</value>
+        <comment>Help shown when hovering the "Show Deaths" setting.</comment>
+    </data>
+    <data name="TrackCriticalEngagementsHelp" xml:space="preserve">
+        <value>Record critical engagements in field operations, including Castrum Lacus Litore and the Dalriada.</value>
+        <comment>Help shown when hovering the "Track Critical Engagements" setting.</comment>
+    </data>
+    <data name="TrackNotoriousMonstersHelp" xml:space="preserve">
+        <value>Record notorious monsters in Eureka.</value>
+        <comment>Help shown when hovering the "Track Notorious Monsters" setting.</comment>
+    </data>
+    <data name="ShowKdaHelp" xml:space="preserve">
+        <value>Show each player&apos;s kills, deaths and assists on the match page, and their averages on their own page.</value>
+        <comment>Help shown when hovering the "Show K/D/A" setting.</comment>
+    </data>
+    <data name="ShowMatchResultHelp" xml:space="preserve">
+        <value>Show whether each match was a win or a loss, as a tag at the end of its row, and the winner, placings and team scores on the match page.</value>
+        <comment>Help shown when hovering the "Show Match Result" setting.</comment>
+    </data>
+    <data name="ShowMatchStatisticsHelp" xml:space="preserve">
+        <value>Show the other statistics from the results screen on the match page, such as damage dealt, damage taken, HP restored and each map&apos;s own objective.</value>
+        <comment>Help shown when hovering the "Show Match Statistics" setting.</comment>
+    </data>
+    <data name="ShowMedalsHelp" xml:space="preserve">
+        <value>Show the medals players earn in each match, such as Team MVP and Battle Medic, and the button that hides them on a match page.</value>
+        <comment>Help shown when hovering the "Show Medals" setting.</comment>
+    </data>
+    <data name="SplitModesByMapHelp" xml:space="preserve">
+        <value>Show each mode&apos;s maps on a player&apos;s duty page. Opening a map lists the matches played on it. When off, opening a mode lists all its matches.</value>
+        <comment>Help shown when hovering the "Split Game Modes by Map" setting.</comment>
+    </data>
+    <data name="ThemeHelp" xml:space="preserve">
+        <value>The color theme Have We Met? uses for its windows, buttons and headings.</value>
+        <comment>Help shown when hovering the "Theme" setting.</comment>
+    </data>
+    <data name="AppearanceHelp" xml:space="preserve">
+        <value>Whether the windows are dark or light.</value>
+        <comment>Help shown when hovering the "Appearance" setting.</comment>
+    </data>
+    <data name="YearDisplayHelp" xml:space="preserve">
+        <value>How the year is shown in dates.</value>
+        <comment>Help shown when hovering the "Year" setting.</comment>
+    </data>
+    <data name="DateOrderHelp" xml:space="preserve">
+        <value>The order dates are written in.</value>
+        <comment>Help shown when hovering the "Date format" setting.</comment>
+    </data>
+    <data name="TimeDisplayHelp" xml:space="preserve">
+        <value>How times of day are written.</value>
+        <comment>Help shown when hovering the "Time format" setting.</comment>
+    </data>
+    <data name="NameColorHelp" xml:space="preserve">
+        <value>The color of this player&apos;s name in the player list and on encounter pages.</value>
+        <comment>Help shown when hovering the "Name Color" setting.</comment>
+    </data>
 </root>

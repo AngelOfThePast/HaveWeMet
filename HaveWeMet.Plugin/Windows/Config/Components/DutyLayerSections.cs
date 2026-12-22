@@ -198,12 +198,12 @@ public class DutyLayerSections
         target.DrawToggle(Language.AddEncounters, layer => layer.AddEncounters, (layer, value) => layer.AddEncounters = value, target.Inherited.AddEncounters, save);
         if (target.CanShowClears)
         {
-            target.DrawToggle(SettingHelp.ShowClears, layer => layer.ShowClears, (layer, value) => layer.ShowClears = value, target.Inherited.ShowClears, save);
+            target.DrawToggle(Language.ShowClears, layer => layer.ShowClears, (layer, value) => layer.ShowClears = value, target.Inherited.ShowClears, save);
         }
 
         if (target.CanShowDeaths)
         {
-            target.DrawToggle(SettingHelp.ShowDeaths, layer => layer.ShowDeaths, (layer, value) => layer.ShowDeaths = value, target.Inherited.ShowDeaths, save);
+            target.DrawToggle(Language.ShowDeaths, layer => layer.ShowDeaths, (layer, value) => layer.ShowDeaths = value, target.Inherited.ShowDeaths, save);
         }
 
         DrawGroups(target, groups, group_options, save);

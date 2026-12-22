@@ -131,7 +131,7 @@ public class DeepDungeonService
     {
         lock (this.Gate)
         {
-            foreach (var save in Saves.GetActiveSaves(content_id, deep_dungeon_id).Where(s => !slots.Any(slot => IsShownIn(s, slot))))
+            foreach (var save in Saves.GetActiveSaves(content_id, deep_dungeon_id).Where(s => !slots.Any(l => IsShownIn(s, l))))
             {
                 Abandon(save);
             }

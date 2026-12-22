@@ -77,7 +77,7 @@ public class PlayerDutyComponent : ViewComponent
 
     #region Properties
 
-    private string SeenHeading => this.DutyType == LocationType.Overworld ? PanelLabels.TimesMetInOverworld : PanelLabels.TimesSeenInDuty;
+    private string SeenHeading => this.DutyType == LocationType.Overworld ? Language.TimesMetInOverworld : Language.TimesSeenInDuty;
 
     private bool ListShowsClears => this.Summaries.Any(ShowsClears);
 
@@ -197,7 +197,7 @@ public class PlayerDutyComponent : ViewComponent
             }
 
             var seenWidth = ColumnWidth(this.SeenHeading);
-            var clearsWidth = ColumnWidth(PanelLabels.DutyCompletions);
+            var clearsWidth = ColumnWidth(Language.DutyCompletions);
             var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
             var clearsX = rightEdge - clearsWidth;
             var seenX = this.ListShowsClears ? clearsX - seenWidth : rightEdge - seenWidth;
@@ -213,7 +213,7 @@ public class PlayerDutyComponent : ViewComponent
             if (this.ListShowsClears)
             {
                 ImGui.SameLine(columns.ClearsX);
-                PanelText.Heading(PanelLabels.DutyCompletions);
+                PanelText.Heading(Language.DutyCompletions);
             }
 
             var interactionsIndex = this.InteractionsIndex();
@@ -392,7 +392,7 @@ public class PlayerDutyComponent : ViewComponent
         if (ShowsClears(summary))
         {
             ImGui.SameLine(columns.ClearsX);
-            DefaultTagLabel.TextCenteredUnder(PanelLabels.DutyCompletions, summary.Clears.ToString());
+            DefaultTagLabel.TextCenteredUnder(Language.DutyCompletions, summary.Clears.ToString());
         }
 
         return clicked;
@@ -401,8 +401,8 @@ public class PlayerDutyComponent : ViewComponent
     public void DrawFooter(bool beside_other_button)
     {
         var goBack = beside_other_button
-            ? Helper.FooterButtonAfter(PanelLabels.BackToDuties, PanelLabels.BackToDutiesTooltip)
-            : Helper.FooterButtonLeft(PanelLabels.BackToDuties, PanelLabels.BackToDutiesTooltip);
+            ? Helper.FooterButtonAfter(Language.BackToDuties, Language.BackToDutiesTooltip)
+            : Helper.FooterButtonLeft(Language.BackToDuties, Language.BackToDutiesTooltip);
         if (goBack)
         {
             this.GoBack();
@@ -711,7 +711,7 @@ public class PlayerDutyComponent : ViewComponent
 
         if (this.OpenedDutyShowsClears)
         {
-            PanelText.LabelValue(PanelLabels.DutyCompletions, encounters.Count(e => e.Cleared)
+            PanelText.LabelValue(Language.DutyCompletions, encounters.Count(e => e.Cleared)
                                                                         .ToString());
         }
     }
@@ -828,7 +828,7 @@ public class PlayerDutyComponent : ViewComponent
 
     private List<RowColumn<PlayerEncounterView>> OpenedRowColumns(bool shows_groups)
     {
-        var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(PanelLabels.Date, encounter => EncounterFormat.LocalTime(encounter.CreatedAt)) };
+        var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(Language.Date, encounter => EncounterFormat.LocalTime(encounter.CreatedAt)) };
         if (this.OpenedDuty is { IsHuntTrain: true })
         {
             columns.Add(HuntColumn());
@@ -857,7 +857,7 @@ public class PlayerDutyComponent : ViewComponent
             }
         }
 
-        columns.Add(TextColumn<PlayerEncounterView>(PanelLabels.TimeAgo, encounter => encounter.CreatedAt.ToTimeSpan()));
+        columns.Add(TextColumn<PlayerEncounterView>(Language.TimeAgo, encounter => encounter.CreatedAt.ToTimeSpan()));
         if (this.OpenedDuty is not { IsHuntTrain: true })
         {
             columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, encounter => encounter.Duration));
@@ -951,13 +951,13 @@ public class PlayerDutyComponent : ViewComponent
         }
 
         if (!player.IsYourCharacter &&
-            GlassMenu.Item(PanelLabels.DeleteForThisPlayer, FontAwesomeIcon.UserMinus))
+            GlassMenu.Item(Language.DeleteForThisPlayer, FontAwesomeIcon.UserMinus))
         {
             this.AskToDeleteForThisPlayer(player, encounter);
         }
 
         using var disabled = ImRaii.Disabled(is_in_progress);
-        if (GlassMenu.Item(player.IsYourCharacter ? PanelLabels.DeleteEncounter : PanelLabels.DeleteForEveryone, FontAwesomeIcon.Trash))
+        if (GlassMenu.Item(player.IsYourCharacter ? Language.DeleteEncounter : Language.DeleteForEveryone, FontAwesomeIcon.Trash))
         {
             this.AskToDeleteForEveryone(player, encounter);
         }
@@ -966,7 +966,7 @@ public class PlayerDutyComponent : ViewComponent
     private void DrawClearedToggle(PlayerView player, PlayerEncounterView encounter, bool is_in_progress)
     {
         using var disabled = ImRaii.Disabled(is_in_progress);
-        var label = encounter.Cleared ? PanelLabels.MarkAsNotCleared : PanelLabels.MarkAsCleared;
+        var label = encounter.Cleared ? Language.MarkAsNotCleared : Language.MarkAsCleared;
         if (GlassMenu.Item(label, encounter.Cleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
         {
             this.SetCleared(player, encounter, !encounter.Cleared);

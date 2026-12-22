@@ -48,37 +48,37 @@ public class PvpSettingsSections
         {
             var config = Config;
             var tracking = config.Tracking;
-            if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, TrackingChoices, SettingHelp.PvpTrackingHelp))
+            if (Helper.DrawEnumPillRow(Language.AddPlayers, ref tracking, TrackingChoices, Language.PvpTrackingHelp))
             {
                 Change(() => config.Tracking = tracking);
             }
 
             var showKda = config.ShowKda;
-            if (Helper.Checkbox(SettingHelp.ShowKda, ref showKda))
+            if (Helper.Checkbox(Language.ShowKda, ref showKda))
             {
                 Change(() => config.ShowKda = showKda);
             }
 
             var showMatchResult = config.ShowMatchResult;
-            if (Helper.Checkbox(SettingHelp.ShowMatchResult, ref showMatchResult))
+            if (Helper.Checkbox(Language.ShowMatchResult, ref showMatchResult))
             {
                 Change(() => config.ShowMatchResult = showMatchResult);
             }
 
             var showMatchStatistics = config.ShowMatchStatistics;
-            if (Helper.Checkbox(SettingHelp.ShowMatchStatistics, ref showMatchStatistics))
+            if (Helper.Checkbox(Language.ShowMatchStatistics, ref showMatchStatistics))
             {
                 Change(() => config.ShowMatchStatistics = showMatchStatistics);
             }
 
             var showMedals = config.ShowMedals;
-            if (Helper.Checkbox(SettingHelp.ShowMedals, ref showMedals))
+            if (Helper.Checkbox(Language.ShowMedals, ref showMedals))
             {
                 Change(() => config.ShowMedals = showMedals);
             }
 
             var splitModesByMap = config.SplitModesByMap;
-            if (Helper.Checkbox(SettingHelp.SplitModesByMap, ref splitModesByMap))
+            if (Helper.Checkbox(Language.SplitModesByMap, ref splitModesByMap))
             {
                 Change(() => config.SplitModesByMap = splitModesByMap);
             }
@@ -97,10 +97,10 @@ public class PvpSettingsSections
             var inherited = PvpSettings.Defaults();
             var key = $"PvpMode{mode}";
             DrawTrackingRow(key, layer?.Tracking, inherited.Tracking, value => PvpSettings.EditModeLayer(mode).Tracking = value);
-            DrawToggleRow(key, SettingHelp.ShowKda, layer?.ShowKda, inherited.ShowKda, value => PvpSettings.EditModeLayer(mode).ShowKda = value);
-            DrawToggleRow(key, SettingHelp.ShowMatchResult, layer?.ShowMatchResult, inherited.ShowMatchResult, value => PvpSettings.EditModeLayer(mode).ShowMatchResult = value);
-            DrawToggleRow(key, SettingHelp.ShowMatchStatistics, layer?.ShowMatchStatistics, inherited.ShowMatchStatistics, value => PvpSettings.EditModeLayer(mode).ShowMatchStatistics = value);
-            DrawToggleRow(key, SettingHelp.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
+            DrawToggleRow(key, Language.ShowKda, layer?.ShowKda, inherited.ShowKda, value => PvpSettings.EditModeLayer(mode).ShowKda = value);
+            DrawToggleRow(key, Language.ShowMatchResult, layer?.ShowMatchResult, inherited.ShowMatchResult, value => PvpSettings.EditModeLayer(mode).ShowMatchResult = value);
+            DrawToggleRow(key, Language.ShowMatchStatistics, layer?.ShowMatchStatistics, inherited.ShowMatchStatistics, value => PvpSettings.EditModeLayer(mode).ShowMatchStatistics = value);
+            DrawToggleRow(key, Language.ShowMedals, layer?.ShowMedals, inherited.ShowMedals, value => PvpSettings.EditModeLayer(mode).ShowMedals = value);
 
             var own = layer?.DefaultGroupIds;
             var groupIds = (own ?? inherited.DefaultGroupIds).ToList();
@@ -131,7 +131,7 @@ public class PvpSettingsSections
     {
         var selected = (int)(own ?? inherited);
         var rowKey = $"{key}_Tracking";
-        using var row = Helper.BeginSettingRow(Language.AddPlayers, $"###{rowKey}_Row", SettingHelp.PvpTrackingHelp);
+        using var row = Helper.BeginSettingRow(Language.AddPlayers, $"###{rowKey}_Row", Language.PvpTrackingHelp);
         using var choice = BeginChoice(rowKey, own == null, () => set(null));
         ImGui.SetNextItemWidth(Helper.PillWidth(TrackingChoices));
         if (GlassControls.Segmented(ref selected, TrackingChoices))

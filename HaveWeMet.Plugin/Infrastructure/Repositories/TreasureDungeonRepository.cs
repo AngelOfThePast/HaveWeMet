@@ -71,8 +71,8 @@ public class TreasureDungeonRepository : BaseRepository
                                          .Select(s => new TreasureSummon((uint)s.NameId, (TreasureSummonKind)s.Kind, s.Seen, s.Beaten != 0))
                                          .ToList();
             var latest = summons.FindLastIndex(s => s.Kind != TreasureSummonKind.RareGuest);
-            return summons.Select((s, index) => s with { IsDrivenOff = s.Kind == TreasureSummonKind.Failed &&
-                                                                       index < latest })
+            return summons.Select((s, i) => s with { IsDrivenOff = s.Kind == TreasureSummonKind.Failed &&
+                                                                   i < latest })
                           .ToList();
         }
         catch (Exception ex)

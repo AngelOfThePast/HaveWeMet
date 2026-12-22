@@ -119,8 +119,8 @@ public sealed class FarmRuns
     {
         List<RowColumn<RunRow>> columns =
         [
-            TextColumn<RunRow>(PanelLabels.Date, row => EncounterFormat.LocalTime(row.Run.Created)),
-            TextColumn<RunRow>(PanelLabels.TimeAgo, row => row.Run.Created.ToTimeSpan()),
+            TextColumn<RunRow>(Language.Date, row => EncounterFormat.LocalTime(row.Run.Created)),
+            TextColumn<RunRow>(Language.TimeAgo, row => row.Run.Created.ToTimeSpan()),
             TextColumn<RunRow>(Language.Duration, row => EncounterFormat.Duration(row.Run.Created, row.Run.Ended)),
         ];
         if (DutyCategories.Of(this.Farm.TerritoryId) == DutyCategory.TreasureDungeon)
@@ -139,8 +139,8 @@ public sealed class FarmRuns
             return columns;
         }
 
-        columns.Add(TextColumn<RunRow>(PanelLabels.Pulls, row => row.Run.Wipes is { } wipes ? (wipes + (row.Run.Cleared ? 1 : 0)).ToString() : string.Empty));
-        columns.Add(TextColumn<RunRow>(PanelLabels.Result, row => row.Run.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared));
+        columns.Add(TextColumn<RunRow>(Language.Pulls, row => row.Run.Wipes is { } wipes ? (wipes + (row.Run.Cleared ? 1 : 0)).ToString() : string.Empty));
+        columns.Add(TextColumn<RunRow>(Language.Result, row => row.Run.Cleared ? Language.Cleared : Language.NotCleared));
         columns.Add(TextColumn<RunRow>(PlayersHeading, row => row.PlayerCount.ToString()));
         return columns;
     }

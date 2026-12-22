@@ -85,13 +85,13 @@ public class WindowComponent : ConfigViewComponent
         var selected = GlassThemes.IndexOf(this.Config.GlassFamily);
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
-        Gw.BeginRow(SettingHelp.ThemeLabel, default, ThemeRowId);
+        Gw.BeginRow(Language.Theme, default, ThemeRowId);
         ImGui.SetNextItemWidth(ThemeControlWidth * ImGuiHelpers.GlobalScale);
         ImGui.PushID(ThemeRowId);
         var changed = GlassControls.ComboBox(ref selected, GlassThemes.FamilyLabels);
         ImGui.PopID();
         Gw.EndRow();
-        Helper.ShowRowHelp(SettingHelp.ThemeLabel, rowMin, rowWidth);
+        Helper.ShowRowHelp(Language.Theme, rowMin, rowWidth);
 
         if (!changed)
         {
@@ -117,7 +117,7 @@ public class WindowComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(HoverHeading))
         {
-            this.DrawSettingToggle(SettingHelp.ShowTimesMetLabel, this.Config.ShowTimesMetOnHover, value => this.Config.ShowTimesMetOnHover = value);
+            this.DrawSettingToggle(Language.ShowTimesMet, this.Config.ShowTimesMetOnHover, value => this.Config.ShowTimesMetOnHover = value);
         }
 
         using (SettingsSection.Begin(StyleHeading))
@@ -125,7 +125,7 @@ public class WindowComponent : ConfigViewComponent
             this.DrawThemeRow();
 
             var selected = this.Config.GlassLight ? LightIndex : DarkIndex;
-            if (Helper.DrawPillRow(SettingHelp.AppearanceLabel, ref selected, AppearanceChoices))
+            if (Helper.DrawPillRow(Language.Appearance, ref selected, AppearanceChoices))
             {
                 this.SaveSetting(() => this.Config.GlassLight = selected == LightIndex);
             }
@@ -134,19 +134,19 @@ public class WindowComponent : ConfigViewComponent
         using (SettingsSection.Begin(DatesHeading))
         {
             var yearDisplay = (int)this.Config.DateYearDisplay;
-            if (DrawChoiceRow(SettingHelp.YearDisplayLabel, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
+            if (DrawChoiceRow(Language.YearDisplay, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
             {
                 this.SaveSetting(() => this.Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
             }
 
             var dateOrder = (int)this.Config.DateOrder;
-            if (DrawChoiceRow(SettingHelp.DateOrderLabel, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
+            if (DrawChoiceRow(Language.DateOrder, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
             {
                 this.SaveSetting(() => this.Config.DateOrder = (DateOrder)dateOrder);
             }
 
             var timeDisplay = (int)this.Config.TimeDisplay;
-            if (DrawChoiceRow(SettingHelp.TimeDisplayLabel, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
+            if (DrawChoiceRow(Language.TimeDisplay, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
             {
                 this.SaveSetting(() => this.Config.TimeDisplay = (TimeDisplay)timeDisplay);
             }
@@ -171,7 +171,7 @@ public class WindowComponent : ConfigViewComponent
             this.WindowConfigComponentWindowConfigChanged?.Invoke();
         }
 
-        this.DrawSettingToggle(SettingHelp.PreserveWindowStateLabel, this.Config.PreserveMainWindowState, value => this.Config.PreserveMainWindowState = value);
+        this.DrawSettingToggle(Language.PreserveWindowState, this.Config.PreserveMainWindowState, value => this.Config.PreserveMainWindowState = value);
     }
 
     private void DrawSettingToggle(string label, bool value, Action<bool> apply)
@@ -201,7 +201,7 @@ public class WindowComponent : ConfigViewComponent
     {
         using (SettingsSection.Begin(ListHeading))
         {
-            this.DrawSettingToggle(SettingHelp.GroupSeparatorLabel, this.Config.ShowCategorySeparator, value => this.Config.ShowCategorySeparator = value);
+            this.DrawSettingToggle(Language.GroupSeparator, this.Config.ShowCategorySeparator, value => this.Config.ShowCategorySeparator = value);
 
             var sortOrder = this.Config.PlayerSortOrder;
             if (Helper.DrawEnumPillRow(PlayerSortLabel, ref sortOrder, PlayerSortChoices, PlayerSortHelp))
@@ -246,15 +246,15 @@ public class WindowComponent : ConfigViewComponent
     {
         using (SettingsSection.Begin(FilterHeading))
         {
-            this.DrawSettingToggle(SettingHelp.ShowEncounterFilterLabel, this.Config.ShowEncounterFilter, value => this.Config.ShowEncounterFilter = value);
-            this.DrawSettingToggle(SettingHelp.ShowEncounterCountLabel, this.Config.ShowEncounterCountInFilter, value => this.Config.ShowEncounterCountInFilter = value);
+            this.DrawSettingToggle(Language.ShowEncounterFilter, this.Config.ShowEncounterFilter, value => this.Config.ShowEncounterFilter = value);
+            this.DrawSettingToggle(Language.ShowEncounterCount, this.Config.ShowEncounterCountInFilter, value => this.Config.ShowEncounterCountInFilter = value);
 
             var options = DutyCategories.All.Where(c => c != DutyCategory.Interaction)
                                             .Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
                                             .ToList();
             var excludedIds = this.Config.ExcludedDutyCategories.Select(c => (int)c)
                                                                 .ToList();
-            if (Helper.CheckCombo(SettingHelp.ExcludedDutyTypesLabel, options, excludedIds))
+            if (Helper.CheckCombo(Language.ExcludedDutyTypes, options, excludedIds))
             {
                 this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i)
                                                                                        .ToList());
@@ -263,10 +263,10 @@ public class WindowComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(SearchHeading))
         {
-            this.DrawSettingToggle(SettingHelp.ShowEncounterSearchLabel, this.Config.ShowEncounterSearchBox, value => this.Config.ShowEncounterSearchBox = value);
+            this.DrawSettingToggle(Language.ShowEncounterSearch, this.Config.ShowEncounterSearchBox, value => this.Config.ShowEncounterSearchBox = value);
 
             var searchType = this.Config.EncounterSearchType;
-            if (DrawEnumPillRow(SettingHelp.EncounterSearchTypeLabel, ref searchType))
+            if (DrawEnumPillRow(Language.EncounterSearchType, ref searchType))
             {
                 this.SaveSetting(() => this.Config.EncounterSearchType = searchType);
             }
@@ -275,13 +275,13 @@ public class WindowComponent : ConfigViewComponent
         using (SettingsSection.Begin(RowsHeading))
         {
             var timeDisplay = (int)this.Config.EncounterTimeDisplay;
-            if (Helper.DrawPillRow(SettingHelp.EncounterTimeLabel, ref timeDisplay, EncounterTimeLabels))
+            if (Helper.DrawPillRow(Language.EncounterTime, ref timeDisplay, EncounterTimeLabels))
             {
                 this.SaveSetting(() => this.Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
             }
 
             var sortOrder = (int)this.Config.EncounterSortOrder;
-            if (Helper.DrawPillRow(SettingHelp.EncounterSortLabel, ref sortOrder, EncounterSortLabels))
+            if (Helper.DrawPillRow(Language.EncounterSort, ref sortOrder, EncounterSortLabels))
             {
                 this.SaveSetting(() => this.Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
             }
@@ -295,7 +295,7 @@ public class WindowComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(EncounterPageHeading))
         {
-            this.DrawSettingToggle(SettingHelp.ShowYourCharacterLabel, this.Config.ShowYourCharacterOnEncounters, value => this.Config.ShowYourCharacterOnEncounters = value);
+            this.DrawSettingToggle(Language.ShowYourCharacter, this.Config.ShowYourCharacterOnEncounters, value => this.Config.ShowYourCharacterOnEncounters = value);
         }
     }
 

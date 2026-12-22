@@ -38,7 +38,7 @@ internal class ClearSettingsRows
         }
 
         using var idScope = ImRaii.PushId(target.Key);
-        target.DrawToggle(SettingHelp.UseClearSettings, layer => layer.UseClearSettings, (layer, value) => layer.UseClearSettings = value, target.InheritedClears.Use, save);
+        target.DrawToggle(Language.UseClearSettings, layer => layer.UseClearSettings, (layer, value) => layer.UseClearSettings = value, target.InheritedClears.Use, save);
         var clears = target.InheritedClears.With(target.Layer);
         if (!clears.Use)
         {
@@ -46,13 +46,13 @@ internal class ClearSettingsRows
         }
 
         Helper.PairedRow("ClearedAssignments",
-            IdListCell(target, SettingHelp.ClearedGroups, group_options, layer => layer.ClearedCategoryIds, (layer, ids) => layer.ClearedCategoryIds = ids, target.InheritedClears.GroupIds, save),
-            IdListCell(target, SettingHelp.ClearedTags, TagOptions(), layer => layer.ClearedTagIds, (layer, ids) => layer.ClearedTagIds = ids, target.InheritedClears.TagIds, save));
+            IdListCell(target, Language.ClearedGroups, group_options, layer => layer.ClearedCategoryIds, (layer, ids) => layer.ClearedCategoryIds = ids, target.InheritedClears.GroupIds, save),
+            IdListCell(target, Language.ClearedTags, TagOptions(), layer => layer.ClearedTagIds, (layer, ids) => layer.ClearedTagIds = ids, target.InheritedClears.TagIds, save));
         Helper.PairedRow("ClearedDuty",
-            ColorCell(target, SettingHelp.ClearedDutyColor, ClearedMark.ColorOf(clears.DutyColorId), layer => layer.ClearedDutyColorId, (layer, colorId) => layer.ClearedDutyColorId = colorId, save),
+            ColorCell(target, Language.ClearedDutyColor, ClearedMark.ColorOf(clears.DutyColorId), layer => layer.ClearedDutyColorId, (layer, colorId) => layer.ClearedDutyColorId = colorId, save),
             this.DutyIconCell(target, clears, save));
         Helper.PairedRow("ClearedPlayer",
-            ColorCell(target, SettingHelp.ClearedPlayerColor, Sheets.GetUiColorAsVector4(clears.PlayerColorId), layer => layer.ClearedPlayerColorId, (layer, colorId) => layer.ClearedPlayerColorId = colorId, save),
+            ColorCell(target, Language.ClearedPlayerColor, Sheets.GetUiColorAsVector4(clears.PlayerColorId), layer => layer.ClearedPlayerColorId, (layer, colorId) => layer.ClearedPlayerColorId = colorId, save),
             this.PlayerIconsCell(target, clears, save));
     }
 
@@ -96,9 +96,9 @@ internal class ClearSettingsRows
 
     private Helper.PairCell DutyIconCell(DutyLayerTarget target, ClearSettings clears, Action save)
     {
-        return new(SettingHelp.ClearedDutyIcon, () =>
+        return new(Language.ClearedDutyIcon, () =>
         {
-            using var choice = target.BeginChoice(SettingHelp.ClearedDutyIcon, target.Layer?.ClearedDutyIcon == null, layer => layer.ClearedDutyIcon, layer => layer.ClearedDutyIcon = null, save);
+            using var choice = target.BeginChoice(Language.ClearedDutyIcon, target.Layer?.ClearedDutyIcon == null, layer => layer.ClearedDutyIcon, layer => layer.ClearedDutyIcon = null, save);
             if (TagIconPicker.DrawButton("##ClearedDutyIcon", clears.DutyIcon, ImGui.GetColorU32(ClearedMark.ColorOf(clears.DutyColorId))))
             {
                 this.DutyIconPicker.Open();
@@ -113,9 +113,9 @@ internal class ClearSettingsRows
 
     private Helper.PairCell PlayerIconsCell(DutyLayerTarget target, ClearSettings clears, Action save)
     {
-        return new(SettingHelp.ClearedPlayerIcons, () =>
+        return new(Language.ClearedPlayerIcons, () =>
         {
-            using var choice = target.BeginChoice(SettingHelp.ClearedPlayerIcons, target.Layer?.ClearedPlayerIcons == null, layer => layer.ClearedPlayerIcons, layer => layer.ClearedPlayerIcons = null, save);
+            using var choice = target.BeginChoice(Language.ClearedPlayerIcons, target.Layer?.ClearedPlayerIcons == null, layer => layer.ClearedPlayerIcons, layer => layer.ClearedPlayerIcons = null, save);
             for (var slot = 0; slot < PlayerConfig.ListIconSlotCount; slot++)
             {
                 if (slot > 0)

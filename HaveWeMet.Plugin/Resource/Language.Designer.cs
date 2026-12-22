@@ -537,6 +537,1401 @@ namespace HaveWeMet {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Back to duties.
+        /// </summary>
+        internal static string BackToDuties {
+            get {
+                return ResourceManager.GetString("BackToDuties", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Return to this player&apos;s duty list..
+        /// </summary>
+        internal static string BackToDutiesTooltip {
+            get {
+                return ResourceManager.GetString("BackToDutiesTooltip", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Back to player.
+        /// </summary>
+        internal static string BackToPlayer {
+            get {
+                return ResourceManager.GetString("BackToPlayer", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Return to the player you opened this encounter from..
+        /// </summary>
+        internal static string BackToPlayerTooltip {
+            get {
+                return ResourceManager.GetString("BackToPlayerTooltip", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Return to encounter.
+        /// </summary>
+        internal static string ReturnToEncounter {
+            get {
+                return ResourceManager.GetString("ReturnToEncounter", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Go back to the encounter you opened this player from..
+        /// </summary>
+        internal static string ReturnToEncounterTooltip {
+            get {
+                return ResourceManager.GetString("ReturnToEncounterTooltip", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Times Seen in Duty.
+        /// </summary>
+        internal static string TimesSeenInDuty {
+            get {
+                return ResourceManager.GetString("TimesSeenInDuty", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Times Met in Overworld.
+        /// </summary>
+        internal static string TimesMetInOverworld {
+            get {
+                return ResourceManager.GetString("TimesMetInOverworld", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duty Completions.
+        /// </summary>
+        internal static string DutyCompletions {
+            get {
+                return ResourceManager.GetString("DutyCompletions", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Date.
+        /// </summary>
+        internal static string Date {
+            get {
+                return ResourceManager.GetString("Date", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Ago.
+        /// </summary>
+        internal static string TimeAgo {
+            get {
+                return ResourceManager.GetString("TimeAgo", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Class.
+        /// </summary>
+        internal static string Class {
+            get {
+                return ResourceManager.GetString("Class", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Result.
+        /// </summary>
+        internal static string Result {
+            get {
+                return ResourceManager.GetString("Result", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pulls.
+        /// </summary>
+        internal static string Pulls {
+            get {
+                return ResourceManager.GetString("Pulls", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Deaths.
+        /// </summary>
+        internal static string Deaths {
+            get {
+                return ResourceManager.GetString("Deaths", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your Deaths.
+        /// </summary>
+        internal static string YourDeaths {
+            get {
+                return ResourceManager.GetString("YourDeaths", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Character.
+        /// </summary>
+        internal static string Character {
+            get {
+                return ResourceManager.GetString("Character", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Completed.
+        /// </summary>
+        internal static string Cleared {
+            get {
+                return ResourceManager.GetString("Cleared", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not completed.
+        /// </summary>
+        internal static string NotCleared {
+            get {
+                return ResourceManager.GetString("NotCleared", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark as completed.
+        /// </summary>
+        internal static string MarkAsCleared {
+            get {
+                return ResourceManager.GetString("MarkAsCleared", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mark as not completed.
+        /// </summary>
+        internal static string MarkAsNotCleared {
+            get {
+                return ResourceManager.GetString("MarkAsNotCleared", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete (this player only).
+        /// </summary>
+        internal static string DeleteForThisPlayer {
+            get {
+                return ResourceManager.GetString("DeleteForThisPlayer", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete for everyone in this encounter.
+        /// </summary>
+        internal static string DeleteForEveryone {
+            get {
+                return ResourceManager.GetString("DeleteForEveryone", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete encounter.
+        /// </summary>
+        internal static string DeleteEncounter {
+            get {
+                return ResourceManager.GetString("DeleteEncounter", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete floor set.
+        /// </summary>
+        internal static string DeleteFloorSet {
+            get {
+                return ResourceManager.GetString("DeleteFloorSet", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete event.
+        /// </summary>
+        internal static string DeleteEvent {
+            get {
+                return ResourceManager.GetString("DeleteEvent", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete this event? The visit and its players stay..
+        /// </summary>
+        internal static string DeleteEventQuestion {
+            get {
+                return ResourceManager.GetString("DeleteEventQuestion", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Encounter not found..
+        /// </summary>
+        internal static string EncounterNotFound {
+            get {
+                return ResourceManager.GetString("EncounterNotFound", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Encounters.
+        /// </summary>
+        internal static string Encounters {
+            get {
+                return ResourceManager.GetString("Encounters", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No encounters.
+        /// </summary>
+        internal static string NoEncounters {
+            get {
+                return ResourceManager.GetString("NoEncounters", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search encounters.
+        /// </summary>
+        internal static string SearchEncounters {
+            get {
+                return ResourceManager.GetString("SearchEncounters", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete this floor set? It&apos;s the only one in the run, so the run is deleted too..
+        /// </summary>
+        internal static string DeleteOnlyFloorSetQuestion {
+            get {
+                return ResourceManager.GetString("DeleteOnlyFloorSetQuestion", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Delete this floor set? The run stays..
+        /// </summary>
+        internal static string DeleteFloorSetQuestion {
+            get {
+                return ResourceManager.GetString("DeleteFloorSetQuestion", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your Marker.
+        /// </summary>
+        internal static string YourMarker {
+            get {
+                return ResourceManager.GetString("YourMarker", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your Markers.
+        /// </summary>
+        internal static string YourMarkers {
+            get {
+                return ResourceManager.GetString("YourMarkers", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your Job.
+        /// </summary>
+        internal static string YourJob {
+            get {
+                return ResourceManager.GetString("YourJob", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Your Jobs.
+        /// </summary>
+        internal static string YourJobs {
+            get {
+                return ResourceManager.GetString("YourJobs", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Players ({0}).
+        /// </summary>
+        internal static string PlayersCount {
+            get {
+                return ResourceManager.GetString("PlayersCount", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hunters ({0}).
+        /// </summary>
+        internal static string HuntersCount {
+            get {
+                return ResourceManager.GetString("HuntersCount", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        internal static string Theme {
+            get {
+                return ResourceManager.GetString("Theme", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Year.
+        /// </summary>
+        internal static string YearDisplay {
+            get {
+                return ResourceManager.GetString("YearDisplay", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Date format.
+        /// </summary>
+        internal static string DateOrder {
+            get {
+                return ResourceManager.GetString("DateOrder", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Time format.
+        /// </summary>
+        internal static string TimeDisplay {
+            get {
+                return ResourceManager.GetString("TimeDisplay", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Duty Completions.
+        /// </summary>
+        internal static string ShowClears {
+            get {
+                return ResourceManager.GetString("ShowClears", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Deaths.
+        /// </summary>
+        internal static string ShowDeaths {
+            get {
+                return ResourceManager.GetString("ShowDeaths", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Which players to add in Eureka, Bozja and Occult Crescent. Never adds no one. Party adds only your party. Events adds your party and players at a tracked notorious monster or critical engagement. Instance adds everyone in the zone and at each event..
+        /// </summary>
+        internal static string FieldOpTrackingHelp {
+            get {
+                return ResourceManager.GetString("FieldOpTrackingHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Which players to add in PvP matches. Never adds no one. Party adds only your party. Team adds everyone on your team. Match adds everyone in the match, enemies included..
+        /// </summary>
+        internal static string PvpTrackingHelp {
+            get {
+                return ResourceManager.GetString("PvpTrackingHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show K/D/A.
+        /// </summary>
+        internal static string ShowKda {
+            get {
+                return ResourceManager.GetString("ShowKda", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Match Result.
+        /// </summary>
+        internal static string ShowMatchResult {
+            get {
+                return ResourceManager.GetString("ShowMatchResult", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Match Statistics.
+        /// </summary>
+        internal static string ShowMatchStatistics {
+            get {
+                return ResourceManager.GetString("ShowMatchStatistics", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Medals.
+        /// </summary>
+        internal static string ShowMedals {
+            get {
+                return ResourceManager.GetString("ShowMedals", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Split Game Modes by Map.
+        /// </summary>
+        internal static string SplitModesByMap {
+            get {
+                return ResourceManager.GetString("SplitModesByMap", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Track Critical Engagements.
+        /// </summary>
+        internal static string TrackCriticalEngagements {
+            get {
+                return ResourceManager.GetString("TrackCriticalEngagements", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Track Notorious Monsters.
+        /// </summary>
+        internal static string TrackNotoriousMonsters {
+            get {
+                return ResourceManager.GetString("TrackNotoriousMonsters", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Preserve Window State on Next Load.
+        /// </summary>
+        internal static string PreserveWindowState {
+            get {
+                return ResourceManager.GetString("PreserveWindowState", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Times Met on Hover.
+        /// </summary>
+        internal static string ShowTimesMet {
+            get {
+                return ResourceManager.GetString("ShowTimesMet", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Group Separator.
+        /// </summary>
+        internal static string GroupSeparator {
+            get {
+                return ResourceManager.GetString("GroupSeparator", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Encounter Filter.
+        /// </summary>
+        internal static string ShowEncounterFilter {
+            get {
+                return ResourceManager.GetString("ShowEncounterFilter", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Encounter Count in Filter.
+        /// </summary>
+        internal static string ShowEncounterCount {
+            get {
+                return ResourceManager.GetString("ShowEncounterCount", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show Encounter Search Box.
+        /// </summary>
+        internal static string ShowEncounterSearch {
+            get {
+                return ResourceManager.GetString("ShowEncounterSearch", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Display Your Character Name.
+        /// </summary>
+        internal static string ShowYourCharacter {
+            get {
+                return ResourceManager.GetString("ShowYourCharacter", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Encounter Search Type.
+        /// </summary>
+        internal static string EncounterSearchType {
+            get {
+                return ResourceManager.GetString("EncounterSearchType", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Time Above Each Encounter.
+        /// </summary>
+        internal static string EncounterTime {
+            get {
+                return ResourceManager.GetString("EncounterTime", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sort Order.
+        /// </summary>
+        internal static string EncounterSort {
+            get {
+                return ResourceManager.GetString("EncounterSort", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duty Types to Exclude.
+        /// </summary>
+        internal static string ExcludedDutyTypes {
+            get {
+                return ResourceManager.GetString("ExcludedDutyTypes", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Use Duty Completion Settings.
+        /// </summary>
+        internal static string UseClearSettings {
+            get {
+                return ResourceManager.GetString("UseClearSettings", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Completion Groups.
+        /// </summary>
+        internal static string ClearedGroups {
+            get {
+                return ResourceManager.GetString("ClearedGroups", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Completion Tags.
+        /// </summary>
+        internal static string ClearedTags {
+            get {
+                return ResourceManager.GetString("ClearedTags", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Completed Duty Color.
+        /// </summary>
+        internal static string ClearedDutyColor {
+            get {
+                return ResourceManager.GetString("ClearedDutyColor", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Completion Player Color.
+        /// </summary>
+        internal static string ClearedPlayerColor {
+            get {
+                return ResourceManager.GetString("ClearedPlayerColor", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Completed Duty Icon.
+        /// </summary>
+        internal static string ClearedDutyIcon {
+            get {
+                return ResourceManager.GetString("ClearedDutyIcon", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Completion Player Icons.
+        /// </summary>
+        internal static string ClearedPlayerIcons {
+            get {
+                return ResourceManager.GetString("ClearedPlayerIcons", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add button to Party Finder.
+        /// </summary>
+        internal static string PartyFinderButton {
+            get {
+                return ResourceManager.GetString("PartyFinderButton", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show marks on nameplates.
+        /// </summary>
+        internal static string NameplateMarks {
+            get {
+                return ResourceManager.GetString("NameplateMarks", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Track Hunts.
+        /// </summary>
+        internal static string TrackHunts {
+            get {
+                return ResourceManager.GetString("TrackHunts", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Encounters.
+        /// </summary>
+        internal static string HuntEncounters {
+            get {
+                return ResourceManager.GetString("HuntEncounters", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show in Encounters.
+        /// </summary>
+        internal static string ShowInEncounters {
+            get {
+                return ResourceManager.GetString("ShowInEncounters", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to List FATEs in the Encounters list..
+        /// </summary>
+        internal static string ShowFatesInEncountersHelp {
+            get {
+                return ResourceManager.GetString("ShowFatesInEncountersHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Who FATEs save. You join a FATE once you fight one of its enemies or interact with something in it. None: FATEs aren&apos;t tracked. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the FATE. FATEs stay together as one meeting until 2 hours pass without one..
+        /// </summary>
+        internal static string FateEncountersHelp {
+            get {
+                return ResourceManager.GetString("FateEncountersHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Areas.
+        /// </summary>
+        internal static string OverworldAreas {
+            get {
+                return ResourceManager.GetString("OverworldAreas", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Where passersby are saved. Residences: housing wards and the houses in them. Cities: residences, plus cities and their inns. All: everywhere..
+        /// </summary>
+        internal static string OverworldAreasHelp {
+            get {
+                return ResourceManager.GetString("OverworldAreasHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Who hunts save. None: only the hunt itself. Party: only people in your party. Known Players: your party and anyone already on your player list. All: everyone at the hunt. Conductors are always saved on trains..
+        /// </summary>
+        internal static string HuntEncountersHelp {
+            get {
+                return ResourceManager.GetString("HuntEncountersHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A Trains: saves each hunt train you ride as an encounter, with its conductors, its route and everyone at four or more of its marks. S Ranks: saves each S rank you fight as its own event with everyone around it, even during a train. Hunts are saved even when passersby aren&apos;t..
+        /// </summary>
+        internal static string TrackHuntsHelp {
+            get {
+                return ResourceManager.GetString("TrackHuntsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Track Passersby.
+        /// </summary>
+        internal static string TrackPassersby {
+            get {
+                return ResourceManager.GetString("TrackPassersby", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save Emotes.
+        /// </summary>
+        internal static string SaveEmotes {
+            get {
+                return ResourceManager.GetString("SaveEmotes", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Group Interactions.
+        /// </summary>
+        internal static string GroupInteractions {
+            get {
+                return ResourceManager.GetString("GroupInteractions", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save All Interactions.
+        /// </summary>
+        internal static string SaveAllInteractions {
+            get {
+                return ResourceManager.GetString("SaveAllInteractions", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save empty zones.
+        /// </summary>
+        internal static string SaveEmptyZones {
+            get {
+                return ResourceManager.GetString("SaveEmptyZones", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Encounters.
+        /// </summary>
+        internal static string OverworldEncounters {
+            get {
+                return ResourceManager.GetString("OverworldEncounters", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Who gets saved when you meet them in the overworld. Social Lists: your friends and free company mates. Known Players: those, plus anyone already on your player list. Strangers are never saved for passing by..
+        /// </summary>
+        internal static string OverworldEncountersHelp {
+            get {
+                return ResourceManager.GetString("OverworldEncountersHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Meeting distance.
+        /// </summary>
+        internal static string OverworldProximity {
+            get {
+                return ResourceManager.GetString("OverworldProximity", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How close someone has to come to you in the overworld before they count as met..
+        /// </summary>
+        internal static string OverworldProximityHelp {
+            get {
+                return ResourceManager.GetString("OverworldProximityHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How Have We Met? looks and behaves: the window, theme and date formats, and what the player and encounter lists show, sort and hide..
+        /// </summary>
+        internal static string WindowPageHelp {
+            get {
+                return ResourceManager.GetString("WindowPageHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Where Have We Met? shows up in the game itself: the right-click menu on players, the Party Finder and nameplates..
+        /// </summary>
+        internal static string ContextMenuPageHelp {
+            get {
+                return ResourceManager.GetString("ContextMenuPageHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The things that help you recognize someone at a glance: make and edit your groups, tags, icons and marks..
+        /// </summary>
+        internal static string PlayerIdentifiersPageHelp {
+            get {
+                return ResourceManager.GetString("PlayerIdentifiersPageHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The starting settings for every player, such as their name color and list icons. Groups and individual players can override them..
+        /// </summary>
+        internal static string PlayerDefaultsPageHelp {
+            get {
+                return ResourceManager.GetString("PlayerDefaultsPageHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Who gets saved, and where: the overworld, PvP, duties and field operations. If someone is missing, or too many people are being saved, look here..
+        /// </summary>
+        internal static string WhatCountsAsMeetingPageHelp {
+            get {
+                return ResourceManager.GetString("WhatCountsAsMeetingPageHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save people from your friend list, blacklist, free company and linkshells, even if you haven&apos;t met them, and turn those lists into groups..
+        /// </summary>
+        internal static string SocialListsPageHelp {
+            get {
+                return ResourceManager.GetString("SocialListsPageHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Look after what&apos;s been saved: delete records you don&apos;t want, and make or clean up backups..
+        /// </summary>
+        internal static string DataPageHelp {
+            get {
+                return ResourceManager.GetString("DataPageHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds a "Have we met?" entry to the in-game player right-click menu that opens that player here..
+        /// </summary>
+        internal static string ShowOpenHaveWeMetHelp {
+            get {
+                return ResourceManager.GetString("ShowOpenHaveWeMetHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Saves the people you pass in the overworld outside hunts and FATEs, and the zone visits they were met in. Off by default, because it gets noisy fast..
+        /// </summary>
+        internal static string TrackPassersbyHelp {
+            get {
+                return ResourceManager.GetString("TrackPassersbyHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to When you share emotes with two people and they also share one with each other, their interactions are merged into one, along with the emotes they used with each other since you met the first of them. Off: everyone gets their own interaction..
+        /// </summary>
+        internal static string GroupInteractionsHelp {
+            get {
+                return ResourceManager.GetString("GroupInteractionsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Also saves emotes you share with people inside duties, field operations included. Each is its own interaction, listed on the run&apos;s Interactions tab. Off by default..
+        /// </summary>
+        internal static string SaveAllInteractionsHelp {
+            get {
+                return ResourceManager.GetString("SaveAllInteractionsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Saves emotes other players aim at you, and the ones you aim at them. Anyone you share an emote with is saved, even a stranger. After that, emotes either of you use with no target are saved too, until that person aims one at someone else. Works anywhere in the overworld, with or without Track Passersby..
+        /// </summary>
+        internal static string SaveEmotesHelp {
+            get {
+                return ResourceManager.GetString("SaveEmotesHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Keeps zone visits where nobody was saved. Off by default, so a visit with no passersby is deleted when you leave it..
+        /// </summary>
+        internal static string SaveEmptyZonesHelp {
+            get {
+                return ResourceManager.GetString("SaveEmptyZonesHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Adds your marks around the names of players you know. Choose the marks in Player Identifiers &gt; Marks. They still show on the player page when this is off..
+        /// </summary>
+        internal static string NameplateMarksHelp {
+            get {
+                return ResourceManager.GetString("NameplateMarksHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Shows a "Have we met?" button on Party Finder listings that lists the players in that party..
+        /// </summary>
+        internal static string PartyFinderButtonHelp {
+            get {
+                return ResourceManager.GetString("PartyFinderButtonHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Automatically start tracking players found here..
+        /// </summary>
+        internal static string AddPlayersHelp {
+            get {
+                return ResourceManager.GetString("AddPlayersHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Record an encounter whenever you are in this kind of area with other players..
+        /// </summary>
+        internal static string AddEncountersHelp {
+            get {
+                return ResourceManager.GetString("AddEncountersHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The group new players from this source are placed in..
+        /// </summary>
+        internal static string DefaultCategoryHelp {
+            get {
+                return ResourceManager.GetString("DefaultCategoryHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Make a backup before running a data action, so a mistake can be undone..
+        /// </summary>
+        internal static string RunBackupBeforeDataActionsHelp {
+            get {
+                return ResourceManager.GetString("RunBackupBeforeDataActionsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show the player list and details in one window instead of two..
+        /// </summary>
+        internal static string CombineWindowsHelp {
+            get {
+                return ResourceManager.GetString("CombineWindowsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stops the window from being moved..
+        /// </summary>
+        internal static string LockWindowPositionHelp {
+            get {
+                return ResourceManager.GetString("LockWindowPositionHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stops the window from being resized..
+        /// </summary>
+        internal static string LockWindowSizeHelp {
+            get {
+                return ResourceManager.GetString("LockWindowSizeHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hides the window while you are not logged in to a character..
+        /// </summary>
+        internal static string OnlyShowLoggedInHelp {
+            get {
+                return ResourceManager.GetString("OnlyShowLoggedInHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to In notes, use CTRL + Enter to start a new line..
+        /// </summary>
+        internal static string OptionCtrlNewlineHelp {
+            get {
+                return ResourceManager.GetString("OptionCtrlNewlineHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show the filter dropdown above the player list..
+        /// </summary>
+        internal static string ShowPlayerFilterHelp {
+            get {
+                return ResourceManager.GetString("ShowPlayerFilterHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show how many players match each filter..
+        /// </summary>
+        internal static string ShowPlayerCountInFilterHelp {
+            get {
+                return ResourceManager.GetString("ShowPlayerCountInFilterHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show the search box above the player list..
+        /// </summary>
+        internal static string ShowSearchBoxHelp {
+            get {
+                return ResourceManager.GetString("ShowSearchBoxHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How the search box matches player names..
+        /// </summary>
+        internal static string SearchTypeHelp {
+            get {
+                return ResourceManager.GetString("SearchTypeHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hovering a player&apos;s name in an encounter&apos;s player list says how many times you&apos;ve met them..
+        /// </summary>
+        internal static string ShowTimesMetHelp {
+            get {
+                return ResourceManager.GetString("ShowTimesMetHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reopen the window in the same state the next time the game starts..
+        /// </summary>
+        internal static string PreserveWindowStateHelp {
+            get {
+                return ResourceManager.GetString("PreserveWindowStateHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Keep the players in this list in sync with a dynamic group..
+        /// </summary>
+        internal static string SyncWithCategoryHelp {
+            get {
+                return ResourceManager.GetString("SyncWithCategoryHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Draw a divider between groups when Marked Players shows all groups..
+        /// </summary>
+        internal static string GroupSeparatorHelp {
+            get {
+                return ResourceManager.GetString("GroupSeparatorHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hide icons that have not been enabled..
+        /// </summary>
+        internal static string OnlyShowEnabledIconsHelp {
+            get {
+                return ResourceManager.GetString("OnlyShowEnabledIconsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show the filter dropdown above the encounter list..
+        /// </summary>
+        internal static string ShowEncounterFilterHelp {
+            get {
+                return ResourceManager.GetString("ShowEncounterFilterHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show how many encounters match the filter..
+        /// </summary>
+        internal static string ShowEncounterCountHelp {
+            get {
+                return ResourceManager.GetString("ShowEncounterCountHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show which of your characters played the encounter, above your job on the encounter page..
+        /// </summary>
+        internal static string ShowYourCharacterHelp {
+            get {
+                return ResourceManager.GetString("ShowYourCharacterHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show the search box above the encounter list..
+        /// </summary>
+        internal static string ShowEncounterSearchHelp {
+            get {
+                return ResourceManager.GetString("ShowEncounterSearchHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How the search box matches duty names..
+        /// </summary>
+        internal static string EncounterSearchTypeHelp {
+            get {
+                return ResourceManager.GetString("EncounterSearchTypeHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to What to show above each encounter: nothing, the date and time it happened, or how long ago it was..
+        /// </summary>
+        internal static string EncounterTimeHelp {
+            get {
+                return ResourceManager.GetString("EncounterTimeHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The order encounters are listed in..
+        /// </summary>
+        internal static string EncounterSortHelp {
+            get {
+                return ResourceManager.GetString("EncounterSortHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Do things when you complete duties of this kind: add everyone in the duty to groups and tags, give them a name color and icons, and choose how completed duties look. Unmarking a completion does not undo any of it..
+        /// </summary>
+        internal static string UseClearSettingsHelp {
+            get {
+                return ResourceManager.GetString("UseClearSettingsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Groups everyone in the duty is added to when you complete it..
+        /// </summary>
+        internal static string ClearedGroupsHelp {
+            get {
+                return ResourceManager.GetString("ClearedGroupsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tags everyone in the duty is given when you complete it..
+        /// </summary>
+        internal static string ClearedTagsHelp {
+            get {
+                return ResourceManager.GetString("ClearedTagsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The color completed duties show in the encounter list and duty pages. This applies to past completions too..
+        /// </summary>
+        internal static string ClearedDutyColorHelp {
+            get {
+                return ResourceManager.GetString("ClearedDutyColorHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The icon shown next to completed duties. This applies to past completions too. Choose No Icon to hide it..
+        /// </summary>
+        internal static string ClearedDutyIconHelp {
+            get {
+                return ResourceManager.GetString("ClearedDutyIconHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The name color everyone in the duty is given once when you complete it. Changing this later does not change players who already have it..
+        /// </summary>
+        internal static string ClearedPlayerColorHelp {
+            get {
+                return ResourceManager.GetString("ClearedPlayerColorHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Icons everyone in the duty is given once in their list icon slots when you complete it. Changing this later does not change players who already have them. Slots left on No Icon are not changed..
+        /// </summary>
+        internal static string ClearedPlayerIconsHelp {
+            get {
+                return ResourceManager.GetString("ClearedPlayerIconsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Duty types that never appear in the encounter list..
+        /// </summary>
+        internal static string ExcludedDutyTypesHelp {
+            get {
+                return ResourceManager.GetString("ExcludedDutyTypesHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show whether you completed duties of this kind. Duty completions are always recorded, so turning this on also shows past completions. High end duties always show completions..
+        /// </summary>
+        internal static string ShowClearsHelp {
+            get {
+                return ResourceManager.GetString("ShowClearsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show how many times each player died in duties of this kind on the encounter page. Deaths are always counted, so turning this on also shows past deaths..
+        /// </summary>
+        internal static string ShowDeathsHelp {
+            get {
+                return ResourceManager.GetString("ShowDeathsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Record critical engagements in field operations, including Castrum Lacus Litore and the Dalriada..
+        /// </summary>
+        internal static string TrackCriticalEngagementsHelp {
+            get {
+                return ResourceManager.GetString("TrackCriticalEngagementsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Record notorious monsters in Eureka..
+        /// </summary>
+        internal static string TrackNotoriousMonstersHelp {
+            get {
+                return ResourceManager.GetString("TrackNotoriousMonstersHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show each player&apos;s kills, deaths and assists on the match page, and their averages on their own page..
+        /// </summary>
+        internal static string ShowKdaHelp {
+            get {
+                return ResourceManager.GetString("ShowKdaHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show whether each match was a win or a loss, as a tag at the end of its row, and the winner, placings and team scores on the match page..
+        /// </summary>
+        internal static string ShowMatchResultHelp {
+            get {
+                return ResourceManager.GetString("ShowMatchResultHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show the other statistics from the results screen on the match page, such as damage dealt, damage taken, HP restored and each map&apos;s own objective..
+        /// </summary>
+        internal static string ShowMatchStatisticsHelp {
+            get {
+                return ResourceManager.GetString("ShowMatchStatisticsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show the medals players earn in each match, such as Team MVP and Battle Medic, and the button that hides them on a match page..
+        /// </summary>
+        internal static string ShowMedalsHelp {
+            get {
+                return ResourceManager.GetString("ShowMedalsHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show each mode&apos;s maps on a player&apos;s duty page. Opening a map lists the matches played on it. When off, opening a mode lists all its matches..
+        /// </summary>
+        internal static string SplitModesByMapHelp {
+            get {
+                return ResourceManager.GetString("SplitModesByMapHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The color theme Have We Met? uses for its windows, buttons and headings..
+        /// </summary>
+        internal static string ThemeHelp {
+            get {
+                return ResourceManager.GetString("ThemeHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Whether the windows are dark or light..
+        /// </summary>
+        internal static string AppearanceHelp {
+            get {
+                return ResourceManager.GetString("AppearanceHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How the year is shown in dates..
+        /// </summary>
+        internal static string YearDisplayHelp {
+            get {
+                return ResourceManager.GetString("YearDisplayHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The order dates are written in..
+        /// </summary>
+        internal static string DateOrderHelp {
+            get {
+                return ResourceManager.GetString("DateOrderHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How times of day are written..
+        /// </summary>
+        internal static string TimeDisplayHelp {
+            get {
+                return ResourceManager.GetString("TimeDisplayHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The color of this player&apos;s name in the player list and on encounter pages..
+        /// </summary>
+        internal static string NameColorHelp {
+            get {
+                return ResourceManager.GetString("NameColorHelp", ResourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Duration.
         /// </summary>
         internal static string Duration {

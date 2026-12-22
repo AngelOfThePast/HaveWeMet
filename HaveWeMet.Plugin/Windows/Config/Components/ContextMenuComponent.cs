@@ -22,14 +22,14 @@ public class ContextMenuComponent : ConfigViewComponent
         }
 
         var showPartyFinderButton = this.Config.ShowPartyFinderButton;
-        if (Helper.Checkbox(SettingHelp.PartyFinderButtonLabel, ref showPartyFinderButton))
+        if (Helper.Checkbox(Language.PartyFinderButton, ref showPartyFinderButton))
         {
             this.Config.ShowPartyFinderButton = showPartyFinderButton;
             ServiceContext.ConfigService.SaveConfig(this.Config);
         }
 
         var showNameplateMarks = this.Config.ShowNameplateMarks;
-        if (Helper.Checkbox(SettingHelp.NameplateMarksLabel, ref showNameplateMarks))
+        if (Helper.Checkbox(Language.NameplateMarks, ref showNameplateMarks))
         {
             this.Config.ShowNameplateMarks = showNameplateMarks;
             ServiceContext.ConfigService.SaveConfig(this.Config);

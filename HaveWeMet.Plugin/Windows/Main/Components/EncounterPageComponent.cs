@@ -541,7 +541,7 @@ public class EncounterPageComponent
 
     private bool DrawBackButton(bool after_other_button)
     {
-        var (label, tooltip) = this.Presenter.CanReturnToSession ? (BackToSessionLabel, BackToSessionTooltip) : (PanelLabels.BackToPlayer, PanelLabels.BackToPlayerTooltip);
+        var (label, tooltip) = this.Presenter.CanReturnToSession ? (BackToSessionLabel, BackToSessionTooltip) : (Language.BackToPlayer, Language.BackToPlayerTooltip);
         return after_other_button ? Helper.FooterButtonAfter(label, tooltip) : Helper.FooterButtonLeft(label, tooltip);
     }
 
@@ -610,7 +610,7 @@ public class EncounterPageComponent
     {
         if (this.OpenedEncounter == null)
         {
-            ImGui.TextUnformatted(PanelLabels.EncounterNotFound);
+            ImGui.TextUnformatted(Language.EncounterNotFound);
             return;
         }
 
@@ -665,7 +665,7 @@ public class EncounterPageComponent
         List<PillTab> tabs =
         [
             new(farm.Farm.IsFocused ? farm.Farm.Name : FarmTabLabel, () => this.DrawFarmTab(farm, latest_run)),
-            new(PanelLabels.Encounters, () => farm.DrawList(this.Presenter.ShowEncounterInPlace)),
+            new(Language.Encounters, () => farm.DrawList(this.Presenter.ShowEncounterInPlace)),
         ];
         if (this.Participants.Count > 0)
         {
@@ -714,7 +714,7 @@ public class EncounterPageComponent
         if (this.ShowsDeaths &&
             farm.YourDeaths is { } yourDeaths)
         {
-            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
+            LabelRow(Language.YourDeaths, yourDeaths.ToString());
         }
 
         var clears = farm.Farm.Clears;
@@ -722,7 +722,7 @@ public class EncounterPageComponent
             (this.IsHighEnd ||
              wipes > 0))
         {
-            LabelRow(PanelLabels.Pulls, (wipes + clears).ToString(CultureInfo.CurrentCulture));
+            LabelRow(Language.Pulls, (wipes + clears).ToString(CultureInfo.CurrentCulture));
         }
 
         if (DutySettings.ShowsClears(farm.Farm.TerritoryId))
@@ -959,8 +959,8 @@ public class EncounterPageComponent
 
     private void DrawEventSummary(EncounterEvent opened_event)
     {
-        LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(opened_event.Started));
-        LabelRow(PanelLabels.TimeAgo, opened_event.Started.ToTimeSpan());
+        LabelRow(Language.Date, EncounterFormat.LocalTime(opened_event.Started));
+        LabelRow(Language.TimeAgo, opened_event.Started.ToTimeSpan());
         if (opened_event.Ended > 0)
         {
             LabelRow(Language.Duration, EncounterFormat.Duration(opened_event.Started, opened_event.Ended));
@@ -971,7 +971,7 @@ public class EncounterPageComponent
         if (this.ShowsDeaths &&
             opened_event.YourDeaths is { } yourDeaths)
         {
-            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
+            LabelRow(Language.YourDeaths, yourDeaths.ToString());
         }
 
         DefaultTagLabel.YourMarkers(this.YourEventMarkers);
@@ -1388,8 +1388,8 @@ public class EncounterPageComponent
 
     private void DrawHuntTrainSummary(Encounter encounter)
     {
-        LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
-        LabelRow(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
+        LabelRow(Language.Date, EncounterFormat.LocalTime(encounter.Created));
+        LabelRow(Language.TimeAgo, encounter.Created.ToTimeSpan());
         LabelRow(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
         this.DrawYourCharacter();
         DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
@@ -1548,7 +1548,7 @@ public class EncounterPageComponent
         if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters &&
             this.YourCharacterName.Length > 0)
         {
-            LabelRow(PanelLabels.Character, this.YourCharacterName);
+            LabelRow(Language.Character, this.YourCharacterName);
         }
     }
 
@@ -1562,7 +1562,7 @@ public class EncounterPageComponent
         if (encounter == null ||
             !Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var location))
         {
-            return (PanelLabels.UnknownDuty, false);
+            return (Language.Unknown, false);
         }
 
         return (DeepDungeonSets.RunName(encounter.TerritoryTypeId) ?? location.GetName(), location.LocationType == LocationType.HighEndContent);
@@ -1669,8 +1669,8 @@ public class EncounterPageComponent
 
     private void DrawDutySummary(Encounter encounter)
     {
-        LabelRow(PanelLabels.Date, EncounterFormat.LocalTime(encounter.Created));
-        LabelRow(PanelLabels.TimeAgo, encounter.Created.ToTimeSpan());
+        LabelRow(Language.Date, EncounterFormat.LocalTime(encounter.Created));
+        LabelRow(Language.TimeAgo, encounter.Created.ToTimeSpan());
         LabelRow(Language.Duration, EncounterFormat.Duration(encounter.Created, encounter.Ended));
         if (this.ChamberReached is { } chamber)
         {
@@ -1693,7 +1693,7 @@ public class EncounterPageComponent
             (this.IsHighEnd ||
              wipes > 0))
         {
-            LabelRow(PanelLabels.Pulls, (wipes + (encounter.Cleared ? 1 : 0)).ToString(CultureInfo.CurrentCulture));
+            LabelRow(Language.Pulls, (wipes + (encounter.Cleared ? 1 : 0)).ToString(CultureInfo.CurrentCulture));
         }
 
         if (showsPull)
@@ -1758,7 +1758,7 @@ public class EncounterPageComponent
         }
         else if (encounter.YourDeaths is { } yourDeaths)
         {
-            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
+            LabelRow(Language.YourDeaths, yourDeaths.ToString());
         }
     }
 
@@ -2131,7 +2131,7 @@ public class EncounterPageComponent
         if (this.ShowsDeaths &&
             encounter.YourDeaths is { } yourDeaths)
         {
-            LabelRow(PanelLabels.YourDeaths, yourDeaths.ToString());
+            LabelRow(Language.YourDeaths, yourDeaths.ToString());
         }
     }
 
@@ -2149,8 +2149,8 @@ public class EncounterPageComponent
             return;
         }
 
-        var result = encounter.Cleared ? PanelLabels.Cleared : PanelLabels.NotCleared;
-        LabelRow(PanelLabels.Result, result, encounter.Cleared ? ClearedMark.Color(encounter.TerritoryTypeId) : null);
+        var result = encounter.Cleared ? Language.Cleared : Language.NotCleared;
+        LabelRow(Language.Result, result, encounter.Cleared ? ClearedMark.Color(encounter.TerritoryTypeId) : null);
     }
 
     private void DrawParticipants()

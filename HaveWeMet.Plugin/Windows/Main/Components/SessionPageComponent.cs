@@ -257,7 +257,7 @@ public class SessionPageComponent
                 shownWorld = worldNow;
             }
 
-            rows.Add(new TableRow(entry.Id, null, entry.Created, () => DrawArea(entry), AreaWidth(entry), [this.PeopleIn(entry).Count.ToString(), this.NewPeopleByEntry.GetValueOrDefault(entry.Id).ToString()], () => this.Presenter.OpenEncounterFromSession(entry.Id), [entry.Id], entry.IsZoneVisit ? DeleteVisitLabel : PanelLabels.DeleteEncounter));
+            rows.Add(new TableRow(entry.Id, null, entry.Created, () => DrawArea(entry), AreaWidth(entry), [this.PeopleIn(entry).Count.ToString(), this.NewPeopleByEntry.GetValueOrDefault(entry.Id).ToString()], () => this.Presenter.OpenEncounterFromSession(entry.Id), [entry.Id], entry.IsZoneVisit ? DeleteVisitLabel : Language.DeleteEncounter));
         }
 
         return rows;

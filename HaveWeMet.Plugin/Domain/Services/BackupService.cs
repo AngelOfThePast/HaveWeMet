@@ -22,7 +22,9 @@ public class BackupService
 
     public static List<Backup> GetBackups()
     {
-        return RepositoryContext.BackupRepository.GetAllBackups()?.OrderByDescending(b => b.Created).ToList() ?? [];
+        var backups = RepositoryContext.BackupRepository.GetAllBackups() ?? [];
+        return backups.OrderByDescending(b => b.Created)
+                      .ToList();
     }
 
     public static List<Backup> GetUnprotectedBackups()

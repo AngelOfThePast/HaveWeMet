@@ -54,10 +54,10 @@ public static class RecentHistory
     private static List<RowColumn<PlayerEncounterView>> MeetingColumns()
     {
         return [
-        TextColumn<PlayerEncounterView>(PanelLabels.Date, meeting => EncounterFormat.LocalTime(meeting.CreatedAt)),
-        TextColumn<PlayerEncounterView>(PanelLabels.TimeAgo, meeting => meeting.CreatedAt.ToTimeSpan()),
+        TextColumn<PlayerEncounterView>(Language.Date, meeting => EncounterFormat.LocalTime(meeting.CreatedAt)),
+        TextColumn<PlayerEncounterView>(Language.TimeAgo, meeting => meeting.CreatedAt.ToTimeSpan()),
         new(DutyHeading, DutyWidth, DrawDuty, HoldsPills: true),
-        new(PanelLabels.Class, meeting => DefaultTagLabel.JobsWidth(meeting.AllJobIds), meeting => DefaultTagLabel.Jobs(meeting.AllJobIds), HoldsPills: true),
+        new(Language.Class, meeting => DefaultTagLabel.JobsWidth(meeting.AllJobIds), meeting => DefaultTagLabel.Jobs(meeting.AllJobIds), HoldsPills: true),
         new(YourClassHeading, meeting => DefaultTagLabel.JobsWidth(meeting.YourJobIds), DrawYourClass, HoldsPills: true),
     ];
     }
