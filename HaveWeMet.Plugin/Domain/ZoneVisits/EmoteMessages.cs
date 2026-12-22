@@ -48,21 +48,17 @@ public static class EmoteMessages
         if (MessageIds.Contains(message.LogMessageId) &&
             message.SourceEntity is { IsPlayer: true } source)
         {
-            Remember(source.Name.ExtractText(), source.HomeWorldId);
-        }
-    }
+            var name = source.Name.ExtractText();
+            var now = Environment.TickCount64;
+            foreach (var old in LastMessages.Where(e => now - e.Value > MatchWindowMs)
+                                            .Select(e => e.Key)
+                                            .ToList())
+            {
+                LastMessages.Remove(old);
+            }
 
-    private static void Remember(string name, uint world_id)
-    {
-        var now = Environment.TickCount64;
-        foreach (var old in LastMessages.Where(e => now - e.Value > MatchWindowMs)
-                                        .Select(e => e.Key)
-                                        .ToList())
-        {
-            LastMessages.Remove(old);
+            LastMessages[(name, source.HomeWorldId)] = now;
         }
-
-        LastMessages[(name, world_id)] = now;
     }
 
     #endregion

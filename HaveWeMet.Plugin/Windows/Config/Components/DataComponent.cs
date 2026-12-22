@@ -189,7 +189,13 @@ public class DataComponent : ConfigViewComponent
         ImGuiHelpers.ScaledDummy(1f);
         if (GlassControls.Button(Language.Execute))
         {
-            this.ExecuteSql();
+            this.SqlResult = string.Empty;
+            this.SqlResultDisplay = string.Empty;
+            if (!string.IsNullOrEmpty(this.SqlQuery))
+            {
+                this.SqlResult = RepositoryContext.ExecuteSqlQuery(this.SqlQuery);
+                this.SqlResultDisplay = this.SqlResult.Length > 1000 ? this.SqlResult[..1000] : this.SqlResult;
+            }
         }
 
         ImGui.SameLine();
@@ -198,19 +204,6 @@ public class DataComponent : ConfigViewComponent
         {
             ImGui.SetClipboardText(this.SqlResult);
         }
-    }
-
-    private void ExecuteSql()
-    {
-        this.SqlResult = string.Empty;
-        this.SqlResultDisplay = string.Empty;
-        if (string.IsNullOrEmpty(this.SqlQuery))
-        {
-            return;
-        }
-
-        this.SqlResult = RepositoryContext.ExecuteSqlQuery(this.SqlQuery);
-        this.SqlResultDisplay = this.SqlResult.Length > 1000 ? this.SqlResult[..1000] : this.SqlResult;
     }
 
     private void MarkOptionsChanged()
@@ -226,29 +219,25 @@ public class DataComponent : ConfigViewComponent
         var groupIds = this.SelectedGroupIds.ToList();
         this.DeleteTask = Task.Run(() =>
             {
-                RunDelete(action, groupIds);
+                switch (action)
+                {
+                    case DataActionType.DeletePlayers:
+                        ServiceContext.PlayerDataService.DeletePlayers(groupIds);
+                        break;
+                    case DataActionType.DeletePlayerSettings:
+                        ServiceContext.PlayerDataService.DeletePlayerConfigs(groupIds);
+                        break;
+                    case DataActionType.DeleteEncounters:
+                        ServiceContext.EncounterService.DeleteEncounters();
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(action));
+                }
+
                 this.StatusMessage = Language.DeleteRecordsSuccess;
                 this.StatusColor = ImGuiColors.HealerGreen;
             })
             .ContinueWith(_ => this.HandlePostTaskSuccess());
-    }
-
-    private static void RunDelete(DataActionType action, IReadOnlyCollection<int> group_ids)
-    {
-        switch (action)
-        {
-            case DataActionType.DeletePlayers:
-                ServiceContext.PlayerDataService.DeletePlayers(group_ids);
-                break;
-            case DataActionType.DeletePlayerSettings:
-                ServiceContext.PlayerDataService.DeletePlayerConfigs(group_ids);
-                break;
-            case DataActionType.DeleteEncounters:
-                ServiceContext.EncounterService.DeleteEncounters();
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(action));
-        }
     }
 
     private void HandlePostTaskSuccess()

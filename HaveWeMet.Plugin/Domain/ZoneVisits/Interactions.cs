@@ -180,7 +180,15 @@ public static class Interactions
         if (!IsOpenWith(player, visit) &&
             !WasMetAsPasserby(player, visit))
         {
-            CountMeeting(player, emote, visit);
+            player.OverworldSeenCount += 1;
+            player.LastSeen = emote.At;
+            player.LastTerritoryType = visit.TerritoryTypeId;
+            if (player.FirstSeen == 0)
+            {
+                player.FirstSeen = emote.At;
+            }
+
+            ServiceContext.PlayerDataService.UpdatePlayer(player);
         }
 
         var encounterId = RepositoryContext.InteractionRepository.SaveEmote(visit, your_content_id, OpenSince(visit), player.Id, emote);
@@ -318,19 +326,6 @@ public static class Interactions
     {
         return visit.IsZoneVisit &&
                RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, visit.Id) != null;
-    }
-
-    private static void CountMeeting(Player player, SeenEmote emote, Encounter visit)
-    {
-        player.OverworldSeenCount += 1;
-        player.LastSeen = emote.At;
-        player.LastTerritoryType = visit.TerritoryTypeId;
-        if (player.FirstSeen == 0)
-        {
-            player.FirstSeen = emote.At;
-        }
-
-        ServiceContext.PlayerDataService.UpdatePlayer(player);
     }
 
     private static Player Create(SeenEmote emote)

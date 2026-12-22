@@ -52,9 +52,23 @@ public class PlayerCacheService
         try
         {
             var currentIds = this.PlayerCurrentCache.GetIds();
-            this.Initialize();
-            this.CopyUnsavedProperties();
-            this.FetchDataFromDatabase();
+
+            this.YourCharacters = [];
+            this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId)
+                                                                      .ToHashSet();
+            this.InitializeComparer();
+            this.PlayerCurrentCache.ClearIds();
+            this.PlayerCache.Initialize(this.Comparer);
+            this.PlayerCurrentCache.Initialize(this.Comparer);
+            this.PlayerCategoryCache.Initialize(this.Comparer);
+            this.PlayerTagCache.Initialize(this.Comparer);
+
+            this.PlayerCurrentCache.SaveIds();
+
+            this.DbPlayers = RepositoryContext.PlayerRepository.GetAllPlayersWithRelations().ToList();
+            EncounterTallyService.LoadAll(this.DbPlayers);
+            this.DbCategoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
+
             this.PlayerCurrentCache.SetIds(currentIds);
             foreach (var player in this.DbPlayers)
             {
@@ -1000,36 +1014,6 @@ public class PlayerCacheService
         this.PlayerCurrentCache.Remove(player_to_remove);
         this.PlayerCategoryCache.Remove(player_to_remove);
         this.PlayerTagCache.Remove(player_to_remove);
-    }
-
-    private void CopyUnsavedProperties()
-    {
-        this.PlayerCurrentCache.SaveIds();
-    }
-
-    private void FetchDataFromDatabase()
-    {
-        this.DbPlayers = RepositoryContext.PlayerRepository.GetAllPlayersWithRelations().ToList();
-        EncounterTallyService.LoadAll(this.DbPlayers);
-        this.DbCategoryRanks = ServiceContext.CategoryService.GetCategoryRanks();
-    }
-
-    private void Initialize()
-    {
-        this.YourCharacters = [];
-        this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId)
-                                                                  .ToHashSet();
-        this.InitializeComparer();
-        this.InitializeUnsavedProperties();
-        this.PlayerCache.Initialize(this.Comparer);
-        this.PlayerCurrentCache.Initialize(this.Comparer);
-        this.PlayerCategoryCache.Initialize(this.Comparer);
-        this.PlayerTagCache.Initialize(this.Comparer);
-    }
-
-    private void InitializeUnsavedProperties()
-    {
-        this.PlayerCurrentCache.ClearIds();
     }
 
     private void InitializeComparer()

@@ -183,30 +183,25 @@ public class SocialListComponent : ConfigViewComponent
 
         if (social_list_types.Any(x => x is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell))
         {
-            this.DrawLinkShells(social_list_types);
+            for (var i = 1; i <= MaxLinkShells; i++)
+            {
+                foreach (var type in social_list_types.Where(t => t is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell))
+                {
+                    var socialList = this.GetSocialList(type, i);
+                    if (socialList == null)
+                    {
+                        continue;
+                    }
+
+                    this.DrawSocialList(socialList);
+                }
+            }
         }
         else
         {
             foreach (var type in social_list_types)
             {
                 var socialList = this.GetSocialList(type);
-                if (socialList == null)
-                {
-                    continue;
-                }
-
-                this.DrawSocialList(socialList);
-            }
-        }
-    }
-
-    private void DrawLinkShells(SocialListType[] social_list_types)
-    {
-        for (var i = 1; i <= MaxLinkShells; i++)
-        {
-            foreach (var type in social_list_types.Where(t => t is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell))
-            {
-                var socialList = this.GetSocialList(type, i);
                 if (socialList == null)
                 {
                     continue;

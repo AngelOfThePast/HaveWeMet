@@ -76,7 +76,7 @@ public static class PvpRecord
 
     private static PvpResult ParseFrontline(IReadOnlyList<AddonValue> values)
     {
-        var rows = IsShatter()
+        var rows = ((uint)Plugin.ClientStateHandler.TerritoryType == FieldsOfGlory)
             ? ReadShatterRows(values)
             : ReadRows(values, start => Number(values, start + OccupationsOffset), splits_damage: false);
         var teams = Enumerable.Range(0, FrontlineTeams)
@@ -105,11 +105,6 @@ public static class PvpRecord
         var winner = winners is [var team] ? team + FirstTeam : PvpStats.NoWinner;
         var rows = ReadRows(values, start => Number(values, start + CeruleumOffset), splits_damage: true);
         return new PvpResult(PvpMode.RivalWings, winner, [], rows);
-    }
-
-    private static bool IsShatter()
-    {
-        return (uint)Plugin.ClientStateHandler.TerritoryType == FieldsOfGlory;
     }
 
     private static List<PvpResultRow> ReadShatterRows(IReadOnlyList<AddonValue> values)

@@ -42,12 +42,20 @@ public unsafe class SocialListHandler
     public SocialListHandler()
     {
         Plugin.PluginLog.Verbose("Entering SocialListHandler.Start()");
-        SetupUnavailableMessage();
-        this.SetupFriendList();
-        this.SetupFreeCompany();
-        this.SetupLinkShell();
-        this.SetupCrossWorldLinkShell();
-        this.SetupBlackList();
+
+        var isUnavailable = Sheets.AddonSheet.GetRowOrDefault(964)?.Text.ExtractText();
+        if (string.IsNullOrEmpty(isUnavailable))
+        {
+            throw new DataException("Unable to retrieve the message for unavailable players.");
+        }
+
+        UnableToRetrieveMessage = isUnavailable;
+
+        this.InfoProxyFriendListEndRequestHook = CreateHook<InfoProxyFriendList.Delegates.EndRequest>(&InfoProxyFriendList.Instance()->VirtualTable->EndRequest, this.InfoProxyFriendListEndRequestDetour);
+        this.InfoProxyFreeCompanyEndRequestHook = CreateHook<InfoProxyFreeCompanyMember.Delegates.EndRequest>(&InfoProxyFreeCompanyMember.Instance()->VirtualTable->EndRequest, this.InfoProxyFreeCompanyEndRequestDetour);
+        this.InfoProxyLinkShellEndRequestHook = CreateHook<InfoProxyLinkshellMember.Delegates.EndRequest>(&InfoProxyLinkshellMember.Instance()->VirtualTable->EndRequest, this.InfoProxyLinkShellEndRequestDetour);
+        this.InfoProxyCrossWorldLinkShellEndRequestHook = CreateHook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>(&InfoProxyCrossWorldLinkshellMember.Instance()->VirtualTable->EndRequest, this.InfoProxyCrossWorldLinkShellEndRequestDetour);
+        this.InfoProxyBlackListEndRequestHook = CreateHook<InfoProxyBlacklist.Delegates.EndRequest>(&InfoProxyBlacklist.Instance()->VirtualTable->EndRequest, this.InfoProxyBlackListEndRequestDetour);
     }
 
     #endregion
@@ -133,47 +141,11 @@ public unsafe class SocialListHandler
         return members;
     }
 
-    private static void SetupUnavailableMessage()
-    {
-        var isUnavailable = Sheets.AddonSheet.GetRowOrDefault(964)?.Text.ExtractText();
-        if (string.IsNullOrEmpty(isUnavailable))
-        {
-            throw new DataException("Unable to retrieve the message for unavailable players.");
-        }
-
-        UnableToRetrieveMessage = isUnavailable;
-    }
-
     private static Hook<T> CreateHook<T>(void* table_slot, T detour) where T : Delegate
     {
         var hook = Plugin.HookManager.HookFromFunctionPointerVariable((nint)table_slot, detour);
         hook.Enable();
         return hook;
-    }
-
-    private void SetupFriendList()
-    {
-        this.InfoProxyFriendListEndRequestHook = CreateHook<InfoProxyFriendList.Delegates.EndRequest>(&InfoProxyFriendList.Instance()->VirtualTable->EndRequest, this.InfoProxyFriendListEndRequestDetour);
-    }
-
-    private void SetupFreeCompany()
-    {
-        this.InfoProxyFreeCompanyEndRequestHook = CreateHook<InfoProxyFreeCompanyMember.Delegates.EndRequest>(&InfoProxyFreeCompanyMember.Instance()->VirtualTable->EndRequest, this.InfoProxyFreeCompanyEndRequestDetour);
-    }
-
-    private void SetupLinkShell()
-    {
-        this.InfoProxyLinkShellEndRequestHook = CreateHook<InfoProxyLinkshellMember.Delegates.EndRequest>(&InfoProxyLinkshellMember.Instance()->VirtualTable->EndRequest, this.InfoProxyLinkShellEndRequestDetour);
-    }
-
-    private void SetupCrossWorldLinkShell()
-    {
-        this.InfoProxyCrossWorldLinkShellEndRequestHook = CreateHook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>(&InfoProxyCrossWorldLinkshellMember.Instance()->VirtualTable->EndRequest, this.InfoProxyCrossWorldLinkShellEndRequestDetour);
-    }
-
-    private void SetupBlackList()
-    {
-        this.InfoProxyBlackListEndRequestHook = CreateHook<InfoProxyBlacklist.Delegates.EndRequest>(&InfoProxyBlacklist.Instance()->VirtualTable->EndRequest, this.InfoProxyBlackListEndRequestDetour);
     }
 
     private void InfoProxyFriendListEndRequestDetour(InfoProxyFriendList* info_proxy_friend_list)

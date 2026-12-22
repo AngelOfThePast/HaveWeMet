@@ -304,7 +304,7 @@ public static class DefaultTagCatalog
             return null;
         }
 
-        var fullName = TitleCase(job.Name);
+        var fullName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(job.Name);
         return new Tag
         {
             Type = TagType.Job,
@@ -385,7 +385,7 @@ public static class DefaultTagCatalog
         }
 
         var name = CapitalizeFirst(location.ContentName);
-        var iconId = DutyIcon(location.ContentId);
+        var iconId = Sheets.ContentFinderSheet.GetRowOrDefault(location.ContentId)?.ContentType.ValueNullable?.Icon ?? 0;
         return new Tag
         {
             Type = TagType.Duty,
@@ -446,16 +446,6 @@ public static class DefaultTagCatalog
             0 => CrafterGathererUiColor,
             _ => DamageUiColor,
         };
-    }
-
-    private static uint DutyIcon(uint content_id)
-    {
-        return Sheets.ContentFinderSheet.GetRowOrDefault(content_id)?.ContentType.ValueNullable?.Icon ?? 0;
-    }
-
-    private static string TitleCase(string text)
-    {
-        return CultureInfo.CurrentCulture.TextInfo.ToTitleCase(text);
     }
 
     public static string CapitalizeFirst(string text)

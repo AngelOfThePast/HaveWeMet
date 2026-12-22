@@ -22,7 +22,7 @@ public static class ObjectTableExtension
     {
         return object_table.Skip(1)
                            .Where(x => x.ObjectKind == ObjectKind.Pc &&
-                               x is IPlayerCharacter)
+                                       x is IPlayerCharacter)
                            .OfType<IPlayerCharacter>()
                            .Select(p => p.ToPlayerData())
                            .Where(t => t.IsValid())

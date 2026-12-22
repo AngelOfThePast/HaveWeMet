@@ -14,7 +14,8 @@ public static class HuntDescriptions
 
     public static string Of(HuntTrainMark mark)
     {
-        var association = AssociationOf(mark.TerritoryId);
+        var expansion = (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(mark.TerritoryId)?.ExVersion.RowId ?? 0);
+        var association = Associations[System.Math.Min(expansion, Associations.Length - 1)];
         var place = HuntTrainPlaces.Zone(mark);
         return HuntMarks.RankOf(mark.MarkId) switch
         {
@@ -23,12 +24,6 @@ public static class HuntDescriptions
             HuntRank.S => $"An Extremely Dangerous Mark known by {association} to be located in {place}.",
             _ => $"A Dangerous Mark known by {association} to be located in {place}.",
         };
-    }
-
-    private static string AssociationOf(uint territory_id)
-    {
-        var expansion = (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id)?.ExVersion.RowId ?? 0);
-        return Associations[System.Math.Min(expansion, Associations.Length - 1)];
     }
 
     #endregion

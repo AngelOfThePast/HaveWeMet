@@ -70,20 +70,16 @@ public class PlayerLocationManager
         }
 
         SafeAction.Run(ServiceContext.DeepDungeonService.LeaveSet, "Failed to record leaving a floor set.");
-        this.EndLocation(this.CurrentTerritoryType);
-        this.StartLocation(new_territory_type);
-        this.CurrentTerritoryType = new_territory_type;
-    }
 
-    private void EndLocation(uint territory_type)
-    {
-        if (territory_type == 0 ||
-            !Sheets.Locations.TryGetValue(territory_type, out var location))
+        var territoryType = this.CurrentTerritoryType;
+        if (territoryType != 0 &&
+            Sheets.Locations.TryGetValue(territoryType, out var location))
         {
-            return;
+            SafeAction.Run(() => this.OnLocationEnded?.Invoke(location), $"Failed to end location {territoryType}.");
         }
 
-        SafeAction.Run(() => this.OnLocationEnded?.Invoke(location), $"Failed to end location {territory_type}.");
+        this.StartLocation(new_territory_type);
+        this.CurrentTerritoryType = new_territory_type;
     }
 
     private void StartLocation(uint territory_type)

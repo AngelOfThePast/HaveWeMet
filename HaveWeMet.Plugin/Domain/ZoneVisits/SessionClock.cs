@@ -34,7 +34,7 @@ public static class SessionClock
     {
         lock (Lock)
         {
-            Started ??= StartsFresh ? Now() : ResumedSession() ?? Now();
+            Started ??= StartsFresh ? Now() : RepositoryContext.EncounterRepository.LatestSessionSince(Now() - ResumeGapMilliseconds) ?? Now();
             StartsFresh = false;
             return Started.Value;
         }
@@ -47,11 +47,6 @@ public static class SessionClock
             Started = null;
             StartsFresh = true;
         }
-    }
-
-    private static long? ResumedSession()
-    {
-        return RepositoryContext.EncounterRepository.LatestSessionSince(Now() - ResumeGapMilliseconds);
     }
 
     private static long Now()

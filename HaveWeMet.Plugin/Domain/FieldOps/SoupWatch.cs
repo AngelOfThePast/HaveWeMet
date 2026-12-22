@@ -38,7 +38,14 @@ public class SoupWatch
         this.SawVirtueAlive = false;
         this.IsRaidenDead = was_resumed;
         this.IsVirtueDead = false;
-        this.JoinWithSupportGroup(encounter);
+
+        var supportFate = FieldOpEvents.ForEncounter(encounter.Id).LastOrDefault(IsRecentSupportFate);
+        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId)
+                                                                                                .ToHashSet();
+        if (supportFate != null)
+        {
+            PlayerEncounterService.MarkYourselfSoup(encounter, supportFate.YourJobIds.LastOrDefault());
+        }
     }
 
     public void Watch(IReadOnlyCollection<IBattleNpc> npcs)
@@ -62,17 +69,6 @@ public class SoupWatch
                                                       this.SupportPlayerIds.Contains(p.Id)))
         {
             PlayerEncounterService.MarkSoup(this.EncounterId, player.Id);
-        }
-    }
-
-    private void JoinWithSupportGroup(Encounter encounter)
-    {
-        var supportFate = FieldOpEvents.ForEncounter(encounter.Id).LastOrDefault(IsRecentSupportFate);
-        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId)
-                                                                                                .ToHashSet();
-        if (supportFate != null)
-        {
-            PlayerEncounterService.MarkYourselfSoup(encounter, supportFate.YourJobIds.LastOrDefault());
         }
     }
 

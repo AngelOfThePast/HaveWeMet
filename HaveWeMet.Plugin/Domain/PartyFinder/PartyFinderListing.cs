@@ -30,21 +30,11 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
 
         if (this.Category == AgentLookingForGroup.DutyCategory.DeepDungeons)
         {
-            return IsForDeepDungeon(territory_id);
+            return DeepDungeonSets.Of(territory_id) != null;
         }
 
         return (this.Category & SingleDutyCategories) != 0 &&
-               this.DutyTerritory() == territory_id;
-    }
-
-    private static bool IsForDeepDungeon(uint territory_id)
-    {
-        return DeepDungeonSets.Of(territory_id) != null;
-    }
-
-    private uint DutyTerritory()
-    {
-        return Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(this.DutyId)?.TerritoryType.RowId ?? 0;
+               (Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(this.DutyId)?.TerritoryType.RowId ?? 0) == territory_id;
     }
 
     #endregion

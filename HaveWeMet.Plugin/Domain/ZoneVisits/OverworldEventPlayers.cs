@@ -13,15 +13,10 @@ public static class OverworldEventPlayers
         {
             ActivityEncounters.All => true,
             ActivityEncounters.KnownPlayers => was_in_party ||
-                                               IsKnown(player),
+                                               (ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null),
             ActivityEncounters.Party => was_in_party,
             _ => false,
         };
-    }
-
-    private static bool IsKnown(PlayerData player)
-    {
-        return ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
     }
 
     public static Player SeeOrCreate(PlayerData seen, LocationData location, long ended)

@@ -126,23 +126,18 @@ public class CategoryComponent : ConfigViewComponent
     {
         if (Helper.FooterButton(SaveLabel, SaveTooltip, this.HasUnsavedGroupChanges))
         {
-            this.SaveGroupSettings(category);
-        }
-    }
+            if (this.WorkingGroupConfig == null)
+            {
+                return;
+            }
 
-    private void SaveGroupSettings(Category category)
-    {
-        if (this.WorkingGroupConfig == null)
-        {
-            return;
+            category.PlayerConfig = this.WorkingGroupConfig.Clone();
+            PlayerConfigService.UpdateCategoryConfig(category.Id, category.PlayerConfig);
+            PlayerConfigService.PruneRedundantPlayerOverrides();
+            ServiceContext.PlayerDataService.RefreshAllPlayers();
+            this.NotifyConfigChanged();
+            this.HasUnsavedGroupChanges = false;
         }
-
-        category.PlayerConfig = this.WorkingGroupConfig.Clone();
-        PlayerConfigService.UpdateCategoryConfig(category.Id, category.PlayerConfig);
-        PlayerConfigService.PruneRedundantPlayerOverrides();
-        ServiceContext.PlayerDataService.RefreshAllPlayers();
-        this.NotifyConfigChanged();
-        this.HasUnsavedGroupChanges = false;
     }
 
     private void DrawCategoryManagementTab()

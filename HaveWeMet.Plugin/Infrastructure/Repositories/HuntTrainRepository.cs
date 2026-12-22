@@ -32,7 +32,20 @@ public class HuntTrainRepository : BaseRepository
             var encounterId = this.InsertEncounter(train, transaction);
             this.InsertRiders(encounterId, train.Riders, transaction);
             this.InsertMarks(encounterId, train.Marks, transaction);
-            this.InsertTeleports(encounterId, train.Teleports, transaction);
+
+            const string sql = "INSERT INTO hunt_train_teleports (encounter_id, territory_type_id, x, z, landed, by_gate, from_x, from_z) VALUES (@encounter_id, @territory_type_id, @x, @z, @landed, @by_gate, @from_x, @from_z)";
+            this.Connection.Execute(sql, train.Teleports.Select(t => new
+            {
+                encounter_id = encounterId,
+                territory_type_id = (int)t.TerritoryId,
+                x = t.X,
+                z = t.Z,
+                landed = t.Landed,
+                by_gate = t.ByGate ? 1 : 0,
+                from_x = t.FromX,
+                from_z = t.FromZ,
+            }), transaction);
+
             transaction.Commit();
             return encounterId;
         }
@@ -142,22 +155,6 @@ public class HuntTrainRepository : BaseRepository
             ended = r.Ended,
             marker_ids = IdListFormat.Join(r.MarkerIds),
             in_party = r.InParty ? 1 : 0,
-        }), transaction);
-    }
-
-    private void InsertTeleports(int encounter_id, IEnumerable<HuntTeleport> teleports, IDbTransaction transaction)
-    {
-        const string sql = "INSERT INTO hunt_train_teleports (encounter_id, territory_type_id, x, z, landed, by_gate, from_x, from_z) VALUES (@encounter_id, @territory_type_id, @x, @z, @landed, @by_gate, @from_x, @from_z)";
-        this.Connection.Execute(sql, teleports.Select(t => new
-        {
-            encounter_id = encounter_id,
-            territory_type_id = (int)t.TerritoryId,
-            x = t.X,
-            z = t.Z,
-            landed = t.Landed,
-            by_gate = t.ByGate ? 1 : 0,
-            from_x = t.FromX,
-            from_z = t.FromZ,
         }), transaction);
     }
 

@@ -232,7 +232,7 @@ public static class PvpStats
             };
         }
 
-        var teams = Enumerable.Range(FirstTeam, TeamCount(mode))
+        var teams = Enumerable.Range(FirstTeam, mode == PvpMode.Frontline ? FrontlineTeams : TwoTeams)
                               .ToList();
         var score = TeamScore(encounter, team) ?? 0;
         var place = teams.Count(o => o != team &&
@@ -240,11 +240,6 @@ public static class PvpStats
         var isDraw = mode != PvpMode.Frontline &&
                      teams.Count(o => (TeamScore(encounter, o) ?? 0) == score) > 1;
         return isDraw ? PvpPlacing.Draw : (PvpPlacing)place;
-    }
-
-    private static int TeamCount(PvpMode mode)
-    {
-        return mode == PvpMode.Frontline ? FrontlineTeams : TwoTeams;
     }
 
     public static List<int> TeamOrder(Encounter encounter, IEnumerable<int> teams)

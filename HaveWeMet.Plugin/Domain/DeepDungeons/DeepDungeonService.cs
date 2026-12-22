@@ -56,7 +56,12 @@ public class DeepDungeonService
                 this.FloorSetId = floorSetId;
             }
 
-            this.LogPomChange(frame);
+            if (this.LastFrame is { } last &&
+                last.Poms != frame.Poms)
+            {
+                Log($"Poms changed in {DescribeSet(frame.Set)}: {last.Poms} -> {frame.Poms}.");
+            }
+
             if (this.IsNextSet(frame))
             {
                 this.IsCompleted = false;
@@ -111,7 +116,7 @@ public class DeepDungeonService
 
             if (this.SaveId == 0)
             {
-                this.StartSave(frame);
+                this.SaveId = Saves.CreateSave(this.EncounterId, frame.YourContentId, frame.Set.DeepDungeonId, frame.Set.Index, frame.Party, frame.Poms);
             }
             else
             {
@@ -205,7 +210,12 @@ public class DeepDungeonService
     {
         this.HasLooked = true;
         var set = frame.Set;
-        var save = this.MatchingSave(frame);
+
+        var poms = this.EnteredPoms ?? frame.Poms;
+        var candidates = Saves.FindCandidates(frame.YourContentId, frame.Set.DeepDungeonId, frame.Set.PreviousIndex, frame.Party);
+        var save = candidates.FirstOrDefault(s => s.EncounterId == this.EncounterId)
+            ?? candidates.FirstOrDefault(s => s.Poms == poms) ?? candidates.FirstOrDefault(s => DeepDungeonPoms.IsCloseTo(poms, s.Poms));
+
         if (save == null)
         {
             Log($"Entered {DescribeSet(set)}; no save matched (party {frame.Party}, poms on entry {this.EnteredPoms}), so a new run starts when this set is completed.");
@@ -299,28 +309,6 @@ public class DeepDungeonService
         if (this.FloorSetId != 0)
         {
             mark(this.FloorSetId);
-        }
-    }
-
-    private DeepDungeonSave? MatchingSave(DeepDungeonFrame frame)
-    {
-        var poms = this.EnteredPoms ?? frame.Poms;
-        var candidates = Saves.FindCandidates(frame.YourContentId, frame.Set.DeepDungeonId, frame.Set.PreviousIndex, frame.Party);
-        return candidates.FirstOrDefault(s => s.EncounterId == this.EncounterId)
-            ?? candidates.FirstOrDefault(s => s.Poms == poms) ?? candidates.FirstOrDefault(s => DeepDungeonPoms.IsCloseTo(poms, s.Poms));
-    }
-
-    private void StartSave(DeepDungeonFrame frame)
-    {
-        this.SaveId = Saves.CreateSave(this.EncounterId, frame.YourContentId, frame.Set.DeepDungeonId, frame.Set.Index, frame.Party, frame.Poms);
-    }
-
-    private void LogPomChange(DeepDungeonFrame frame)
-    {
-        if (this.LastFrame is { } last &&
-            last.Poms != frame.Poms)
-        {
-            Log($"Poms changed in {DescribeSet(frame.Set)}: {last.Poms} -> {frame.Poms}.");
         }
     }
 

@@ -157,8 +157,23 @@ public class PlayerProcessService
             this.RecordDeaths(currentPlayers, object_players);
             this.RecordJobChanges(currentPlayers, object_players);
             this.RecordJobPairs(currentPlayers, object_players);
-            RecordYourJobPair(you);
-            this.RecordPartyMembers(currentPlayers, party_ids);
+
+            if (you.PhantomJobId is { } phantomJobId)
+            {
+                var pair = new JobPair(you.JobId, phantomJobId);
+                ServiceContext.EncounterService.RecordYourJobPair(pair);
+                ServiceContext.FieldOpService.RecordYourJobPair(pair);
+            }
+
+            foreach (var player in currentPlayers.Where(p => p.OpenPlayerEncounterId != 0 &&
+                                                             party_ids.Contains(p.ContentId)))
+            {
+                if (this.PartiedPlayerEncounterIds.Add(player.OpenPlayerEncounterId))
+                {
+                    PlayerEncounterService.SetInParty(player);
+                }
+            }
+
             this.RemovePlayersWhoLeft(currentPlayers, object_players);
             var eventFrame = field_op ?? deep_dungeon?.FloorSet;
             ServiceContext.FieldOpService.SyncEvent(eventFrame);
@@ -261,30 +276,6 @@ public class PlayerProcessService
                 SafeAction.Run(() => PlayerEncounterService.AddJobPair(player, pair), $"Failed to record a job pair for player {player.Id}.");
             }
         }
-    }
-
-    private void RecordPartyMembers(List<Player> current_players, HashSet<ulong> party_ids)
-    {
-        foreach (var player in current_players.Where(p => p.OpenPlayerEncounterId != 0 &&
-                                                          party_ids.Contains(p.ContentId)))
-        {
-            if (this.PartiedPlayerEncounterIds.Add(player.OpenPlayerEncounterId))
-            {
-                PlayerEncounterService.SetInParty(player);
-            }
-        }
-    }
-
-    private static void RecordYourJobPair(YouThisFrame you)
-    {
-        if (you.PhantomJobId is not { } phantomJobId)
-        {
-            return;
-        }
-
-        var pair = new JobPair(you.JobId, phantomJobId);
-        ServiceContext.EncounterService.RecordYourJobPair(pair);
-        ServiceContext.FieldOpService.RecordYourJobPair(pair);
     }
 
     private void RemovePlayersFromLastEncounter()
@@ -488,18 +479,6 @@ public class PlayerProcessService
         return ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
     }
 
-    private static void CountSighting(Player player)
-    {
-        if (IsZoneVisit())
-        {
-            player.OverworldSeenCount += 1;
-        }
-        else
-        {
-            player.SeenCount += 1;
-        }
-    }
-
     private void CreateNewPlayer(PlayerData toad_player, string key, bool is_current, IReadOnlyCollection<int> default_category_ids, GroupSource default_group_source, LocationData loc)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -590,7 +569,14 @@ public class PlayerProcessService
                 !(IsZoneVisit() &&
                   Interactions.IsOpenWith(player)))
             {
-                CountSighting(player);
+                if (IsZoneVisit())
+                {
+                    player.OverworldSeenCount += 1;
+                }
+                else
+                {
+                    player.SeenCount += 1;
+                }
             }
 
             player.LastTerritoryType = loc.TerritoryId;

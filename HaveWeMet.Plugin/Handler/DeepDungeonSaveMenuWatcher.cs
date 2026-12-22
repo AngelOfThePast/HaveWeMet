@@ -60,7 +60,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
     private static void OnConfirmClicked(AddonEvent event_type, AddonArgs args)
     {
         if (args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.ButtonClick } click ||
-            !IsSaveMenuOpen())
+            !!Plugin.GameGui.GetAddonByName(SaveMenuName).IsNull)
         {
             return;
         }
@@ -73,11 +73,6 @@ public unsafe class DeepDungeonSaveMenuWatcher
         }
 
         PickedSlot = null;
-    }
-
-    private static bool IsSaveMenuOpen()
-    {
-        return !Plugin.GameGui.GetAddonByName(SaveMenuName).IsNull;
     }
 
     private static void ReconcileSaves(AtkUnitBase* addon)

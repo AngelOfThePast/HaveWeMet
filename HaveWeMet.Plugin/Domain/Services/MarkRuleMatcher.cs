@@ -145,7 +145,18 @@ public static class MarkRuleMatcher
             if (condition.Category == DutyCategory.HuntTrain ||
                 condition.Category == DutyCategory.Fate)
             {
-                return this.EventCountOf(condition.Category, cleared);
+                if (cleared)
+                {
+                    return 0;
+                }
+
+                this.OverworldEvents ??= RepositoryContext.PlayerEncounterRepository.GetOverworldEventCounts(this.PlayerId);
+                if (condition.Category == DutyCategory.HuntTrain)
+                {
+                    return this.OverworldEvents.Value.Hunts;
+                }
+
+                return this.OverworldEvents.Value.Fates;
             }
 
             if (condition.RaidId != null)
@@ -177,22 +188,6 @@ public static class MarkRuleMatcher
             return count;
         }
 
-        private int EventCountOf(DutyCategory category, bool cleared)
-        {
-            if (cleared)
-            {
-                return 0;
-            }
-
-            this.OverworldEvents ??= RepositoryContext.PlayerEncounterRepository.GetOverworldEventCounts(this.PlayerId);
-            if (category == DutyCategory.HuntTrain)
-            {
-                return this.OverworldEvents.Value.Hunts;
-            }
-
-            return this.OverworldEvents.Value.Fates;
-        }
-
         private Dictionary<uint, (int Seen, int Cleared)> Raids()
         {
             this.ByRaid ??= RepositoryContext.PlayerEncounterRepository.GetFieldOpRaidCounts(this.PlayerId);
@@ -210,7 +205,7 @@ public static class MarkRuleMatcher
                 .GroupBy(d => DeepDungeonSets.DutyTerritory((uint)d.territory_type_id))
                 .ToDictionary(g => g.Key, g => (Seen: g.Sum(d => d.seen), Cleared: g.Sum(d => d.cleared)));
             foreach (var repeat in FarmParties.AllRepeats.Where(r => r.PlayerId == this.PlayerId &&
-                                                                    !r.IsAcrossDuties))
+                                                                     !r.IsAcrossDuties))
             {
                 if (!this.ByDuty.TryGetValue(repeat.TerritoryId, out var duty))
                 {

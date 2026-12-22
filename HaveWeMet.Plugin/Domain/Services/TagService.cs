@@ -24,9 +24,47 @@ public class TagService : CacheService<Tag>
     public TagService()
     {
         this.ReloadTagCache();
-        this.SyncDefaultTags();
+
+        try
+        {
+            var repository = RepositoryContext.TagRepository;
+            var territoryIds = repository.GetEncounterTerritoryIds().ToList();
+            var dutyTags = territoryIds.Select(DefaultTagCatalog.Duty)
+                                       .OfType<Tag>();
+            var areaTags = territoryIds.Select(DefaultTagCatalog.Area)
+                                       .OfType<Tag>();
+            var missingTags = DefaultTagCatalog.Jobs()
+                .Concat(dutyTags)
+                .Concat(areaTags)
+                .Concat(DefaultTagCatalog.Markers())
+                .Concat(FieldOpEvents.TagsForRecordedEvents())
+                .Where(t => this.GetDefaultTag(t.Type, t.GameId) == null);
+            foreach (var tag in missingTags)
+            {
+                repository.CreateTag(tag);
+            }
+
+            repository.LinkPlayersToJobTags();
+            repository.LinkPlayersToDutyTags();
+        }
+        catch (System.Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, "Failed to sync default tags.");
+        }
+
         this.ReloadTagCache();
-        this.SeedStarterTags();
+
+        var config = ServiceContext.ConfigService.GetConfig();
+        if (!config.StarterTagsSeeded)
+        {
+            if (this.GetTagByName(BlacklistedMeName) == null)
+            {
+                this.AddTagToCacheAndRepository(BlacklistedMeTag());
+            }
+
+            config.StarterTagsSeeded = true;
+            ServiceContext.ConfigService.SaveConfig(config);
+        }
     }
 
     #endregion
@@ -73,53 +111,6 @@ public class TagService : CacheService<Tag>
         this.UpdateTag(tag);
     }
 
-    private void SyncDefaultTags()
-    {
-        try
-        {
-            var repository = RepositoryContext.TagRepository;
-            var territoryIds = repository.GetEncounterTerritoryIds().ToList();
-            var dutyTags = territoryIds.Select(DefaultTagCatalog.Duty)
-                                       .OfType<Tag>();
-            var areaTags = territoryIds.Select(DefaultTagCatalog.Area)
-                                       .OfType<Tag>();
-            var missingTags = DefaultTagCatalog.Jobs()
-                .Concat(dutyTags)
-                .Concat(areaTags)
-                .Concat(DefaultTagCatalog.Markers())
-                .Concat(FieldOpEvents.TagsForRecordedEvents())
-                .Where(t => this.GetDefaultTag(t.Type, t.GameId) == null);
-            foreach (var tag in missingTags)
-            {
-                repository.CreateTag(tag);
-            }
-
-            repository.LinkPlayersToJobTags();
-            repository.LinkPlayersToDutyTags();
-        }
-        catch (System.Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to sync default tags.");
-        }
-    }
-
-    private void SeedStarterTags()
-    {
-        var config = ServiceContext.ConfigService.GetConfig();
-        if (config.StarterTagsSeeded)
-        {
-            return;
-        }
-
-        if (this.GetTagByName(BlacklistedMeName) == null)
-        {
-            this.AddTagToCacheAndRepository(BlacklistedMeTag());
-        }
-
-        config.StarterTagsSeeded = true;
-        ServiceContext.ConfigService.SaveConfig(config);
-    }
-
     private static Tag BlacklistedMeTag()
     {
         return new()
@@ -149,7 +140,14 @@ public class TagService : CacheService<Tag>
 
     public void UpdateTag(Tag tag)
     {
-        this.UpdateTagInCacheAndRepository(tag);
+        if (this.Cache.TryGetValue(tag.Id, out var existingValue))
+        {
+            this.Cache.TryUpdate(tag.Id, tag, existingValue);
+        }
+
+        RepositoryContext.TagRepository.UpdateTag(tag);
+        ServiceContext.PlayerDataService.RefreshAllPlayers();
+
         PlayerTagService.ClearRedundantVisibility(tag);
     }
 
@@ -177,19 +175,14 @@ public class TagService : CacheService<Tag>
         }
 
         PlayerTagService.DeletePlayerTagsByTagId(tag.Id);
-        RemoveFromClearSettings(tag.Id);
-        this.DeleteTagFromCacheAndRepository(tag);
-    }
 
-    private void UpdateTagInCacheAndRepository(Tag tag)
-    {
-        if (this.Cache.TryGetValue(tag.Id, out var existingValue))
-        {
-            this.Cache.TryUpdate(tag.Id, tag, existingValue);
-        }
+        var config = ServiceContext.ConfigService.GetConfig();
+        config.ClearTagIds(tag.Id);
+        DutySettings.Prune();
+        ServiceContext.ConfigService.SaveConfig(config);
 
-        RepositoryContext.TagRepository.UpdateTag(tag);
-        ServiceContext.PlayerDataService.RefreshAllPlayers();
+        this.Cache.TryRemove(tag.Id, out _);
+        RepositoryContext.TagRepository.DeleteTag(tag.Id);
     }
 
     private void AddTagToCacheAndRepository(Tag tag)
@@ -197,20 +190,6 @@ public class TagService : CacheService<Tag>
         tag.Id = RepositoryContext.TagRepository.CreateTag(tag);
         this.Cache.TryAdd(tag.Id, tag);
         ServiceContext.PlayerCacheService.AddTag(tag.Id);
-    }
-
-    private static void RemoveFromClearSettings(int tag_id)
-    {
-        var config = ServiceContext.ConfigService.GetConfig();
-        config.ClearTagIds(tag_id);
-        DutySettings.Prune();
-        ServiceContext.ConfigService.SaveConfig(config);
-    }
-
-    private void DeleteTagFromCacheAndRepository(Tag tag)
-    {
-        this.Cache.TryRemove(tag.Id, out _);
-        RepositoryContext.TagRepository.DeleteTag(tag.Id);
     }
 
     private void ReloadTagCache()

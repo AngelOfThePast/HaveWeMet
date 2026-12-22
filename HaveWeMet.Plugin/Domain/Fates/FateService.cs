@@ -57,12 +57,7 @@ public class FateService
         return fate.AreYouFighting ||
                (FateInteractions.Last is { } interaction &&
                 now - interaction.At <= InteractionFreshMilliseconds &&
-                IsPartOf(interaction, fate));
-    }
-
-    private static bool IsPartOf(FateInteraction interaction, NearbyFate fate)
-    {
-        return interaction.FateId == 0 ? fate.Contains(interaction.Position) : interaction.FateId == fate.FateId;
+                (interaction.FateId == 0 ? fate.Contains(interaction.Position) : interaction.FateId == fate.FateId));
     }
 
     private void End(List<FateRun> ended, bool wait_for_save)

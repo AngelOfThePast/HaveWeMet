@@ -202,14 +202,9 @@ public class PlayerCategoryService
         player.GroupLinks.RemoveAll(link => link.CategoryId == category_id);
         if (player.AssignedCategories.RemoveAll(c => c.Id == category_id) > 0)
         {
-            RefreshPlayerGroups(player);
+            SavePrimaryCategory(player);
+            ServiceContext.PlayerDataService.RecalculatePlayerRankings();
         }
-    }
-
-    private static void RefreshPlayerGroups(Player player)
-    {
-        SavePrimaryCategory(player);
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     }
 
     private static void SavePrimaryCategory(Player player)

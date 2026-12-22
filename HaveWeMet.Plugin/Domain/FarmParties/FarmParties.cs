@@ -43,7 +43,12 @@ public static class FarmParties
 
     private static FarmIndex ReadIndex()
     {
-        var farmsByRun = ReadFarms();
+        var farmsByRun = RepositoryContext.EncounterRepository.GetFarmRunRows()
+                      .Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id))
+                      .GroupBy(r => r.your_content_id)
+                      .SelectMany(FarmsIn)
+                      .SelectMany(f => f.Runs.Select(r => (r.EncounterId, Farm: f)))
+                      .ToDictionary(e => e.EncounterId, e => e.Farm);
         var repeats = RepositoryContext.PlayerEncounterRepository.GetPlayersInRuns(farmsByRun.Keys.ToList())
             .GroupBy(e => (e.PlayerId, Farm: farmsByRun[e.EncounterId]))
             .SelectMany(r => RepeatsIn(r.Key.PlayerId, r.Key.Farm, r.Select(e => e.EncounterId)
@@ -64,16 +69,6 @@ public static class FarmParties
                                 .ToList();
         repeats.Add(new RepeatMeetings(player_id, farm.TerritoryId, runsByDuty.Count - 1, IsAcrossDuties: true));
         return repeats;
-    }
-
-    private static Dictionary<int, FarmParty> ReadFarms()
-    {
-        return RepositoryContext.EncounterRepository.GetFarmRunRows()
-            .Where(r => LocationTypeExtension.IsDutyTerritory((uint)r.territory_type_id))
-            .GroupBy(r => r.your_content_id)
-            .SelectMany(FarmsIn)
-            .SelectMany(f => f.Runs.Select(r => (r.EncounterId, Farm: f)))
-            .ToDictionary(e => e.EncounterId, e => e.Farm);
     }
 
     private static List<FarmParty> FarmsIn(IEnumerable<FarmRunRow> duties)

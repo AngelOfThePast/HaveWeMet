@@ -25,7 +25,18 @@ public static class EncounterTallyService
                 continue;
             }
 
-            AddCharacterRows(player.EncounterTallies, rowsByCharacter[player.ContentId]);
+            var tallies = player.EncounterTallies;
+            var rows = rowsByCharacter[player.ContentId];
+            foreach (var row in rows)
+            {
+                var territoryId = (uint)row.territory_type_id;
+                AddDutyType(tallies, territoryId, row.count, row.last_played);
+                foreach (var jobId in row.JobIds)
+                {
+                    AddJob(tallies, jobId, territoryId, row.count, row.last_played);
+                }
+            }
+
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachRaid(raidsByCharacter[player.ContentId]));
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachVisit(visitEventsByCharacter[player.ContentId]));
         }
@@ -88,19 +99,6 @@ public static class EncounterTallyService
         }
 
         return tallies;
-    }
-
-    private static void AddCharacterRows(EncounterTallies tallies, IEnumerable<CharacterEncounterRow> rows)
-    {
-        foreach (var row in rows)
-        {
-            var territoryId = (uint)row.territory_type_id;
-            AddDutyType(tallies, territoryId, row.count, row.last_played);
-            foreach (var jobId in row.JobIds)
-            {
-                AddJob(tallies, jobId, territoryId, row.count, row.last_played);
-            }
-        }
     }
 
     private static void Add(EncounterTallies tallies, uint job_id, uint territory_id, int count, long last_seen)

@@ -41,7 +41,19 @@ public static unsafe class DeepDungeonReader
         }
 
         var lineup = ReadLineup(your_content_id, your_job_id);
-        var partySize = CountPartySlots(director->Party);
+
+        var party = director->Party;
+        var count = 0;
+        foreach (var member in party)
+        {
+            if (member.EntityId is not (NoEntity or InvalidEntity))
+            {
+                count++;
+            }
+        }
+
+        var partySize = count;
+
         var isPartyLoaded = lineup.Count == partySize &&
                             lineup.All(m => m.Value != 0);
         return new DeepDungeonFrame(set, your_content_id, Join(lineup), ReadPoms(director->Items), isPartyLoaded, FloorSetFrame(territoryId, lineup), director->Floor);
@@ -59,20 +71,6 @@ public static unsafe class DeepDungeonReader
             .ToDictionary(m => (ulong)m.ContentId, m => m.ClassJob.RowId);
         lineup[your_content_id] = your_job_id;
         return lineup;
-    }
-
-    private static int CountPartySlots(Span<InstanceContentDeepDungeon.DeepDungeonPartyInfo> party)
-    {
-        var count = 0;
-        foreach (var member in party)
-        {
-            if (member.EntityId is not (NoEntity or InvalidEntity))
-            {
-                count++;
-            }
-        }
-
-        return count;
     }
 
     private static string ReadPoms(Span<InstanceContentDeepDungeon.DeepDungeonItemInfo> items)

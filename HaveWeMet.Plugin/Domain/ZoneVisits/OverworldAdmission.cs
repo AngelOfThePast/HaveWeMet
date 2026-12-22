@@ -27,21 +27,11 @@ public static class OverworldAdmission
         }
 
         var savesKnownPlayers = config.OverworldEncounters == OverworldEncounters.KnownPlayers;
-        var admitted = players.Where(p => IsInCircle(p, circle) ||
+        var admitted = players.Where(p => (circle?.Includes(p) == true) ||
                                           (savesKnownPlayers &&
-                                           IsKnown(p)))
+                                           (ServiceContext.PlayerDataService.GetPlayer(p.ContentId, p.Name, p.HomeWorld) != null)))
                               .ToList();
         return OverworldProximity.Near(admitted, visit);
-    }
-
-    private static bool IsInCircle(PlayerData player, SocialCircle? circle)
-    {
-        return circle?.Includes(player) == true;
-    }
-
-    private static bool IsKnown(PlayerData player)
-    {
-        return ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null;
     }
 
     #endregion

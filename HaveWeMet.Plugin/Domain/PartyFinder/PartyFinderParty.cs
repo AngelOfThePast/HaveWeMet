@@ -49,8 +49,19 @@ public static class PartyFinderParty
         var partyIds = PartyRoster.ReadCurrentContentIds();
         partyIds.Add(your_content_id);
         var own = NotDropped(PartyFinderReader.ReadOwn(your_content_id));
-        ForgetAfterLeavingParty(partyIds.Count > 1 ||
-                                own != null, now);
+
+        var isGrouped = partyIds.Count > 1 ||
+                        own != null;
+        if (isGrouped ||
+            IsBetweenAreas())
+        {
+            LastGroupedAt = now;
+        }
+        else if (Joined != null &&
+                 now - LastGroupedAt > AloneGraceMilliseconds)
+        {
+            Drop(Joined, LeftPartyReason);
+        }
 
         if (NotDropped(ReadJustViewed(now)) is { } viewed &&
             partyIds.Contains(viewed.LeaderContentId))
@@ -66,20 +77,6 @@ public static class PartyFinderParty
 
         return Joined != null &&
                partyIds.Contains(Joined.LeaderContentId) ? Joined : null;
-    }
-
-    private static void ForgetAfterLeavingParty(bool is_grouped, long now)
-    {
-        if (is_grouped ||
-            IsBetweenAreas())
-        {
-            LastGroupedAt = now;
-        }
-        else if (Joined != null &&
-                 now - LastGroupedAt > AloneGraceMilliseconds)
-        {
-            Drop(Joined, LeftPartyReason);
-        }
     }
 
     private static PartyFinderListing? ReadJustViewed(long now)

@@ -112,7 +112,10 @@ public sealed class HuntTrainRun
         }
 
         this.CityEnteredAt = frame.IsCity ? this.CityEnteredAt ?? now : null;
-        this.NoteParty(party_ids);
+
+        this.PartyContentIds.UnionWith(party_ids);
+        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) &&
+                              !this.HasOthers(party_ids);
     }
 
     public void SeeRiders(List<PlayerData> object_players, HashSet<ulong> rider_ids)
@@ -127,13 +130,6 @@ public sealed class HuntTrainRun
     {
         this.Marks.Add(mark);
         this.LastMarkAt = mark.Ended;
-    }
-
-    private void NoteParty(HashSet<ulong> party_ids)
-    {
-        this.PartyContentIds.UnionWith(party_ids);
-        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) &&
-                              !this.HasOthers(party_ids);
     }
 
     private bool HasOthers(HashSet<ulong> content_ids)

@@ -318,7 +318,7 @@ public class PlayerEncounterService
             return;
         }
 
-        if (IsOnePerEncounter(marker))
+        if (marker == EncounterMarker.FirstToLeave)
         {
             foreach (var other in playerEncounters.Where(p => p != target))
             {
@@ -330,11 +330,6 @@ public class PlayerEncounterService
                                                          .ToHashSet();
         RepositoryContext.PlayerEncounterRepository.SetMarkers(target.Id, target.MarkerIds.Where(m => !exclusive.Contains(m))
                                                                                           .Append((uint)marker));
-    }
-
-    private static bool IsOnePerEncounter(EncounterMarker marker)
-    {
-        return marker == EncounterMarker.FirstToLeave;
     }
 
     private static bool HasMarker(PlayerEncounter player_encounter, EncounterMarker marker)

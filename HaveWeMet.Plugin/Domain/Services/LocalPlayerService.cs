@@ -61,15 +61,8 @@ public class LocalPlayerService
 
     public static void DeleteYourCharacter(Player character)
     {
-        DeleteCharacterEncounters(character.ContentId);
-        DeleteLocalPlayerRecord(character.ContentId);
-        ServiceContext.PlayerDataService.DeletePlayer(character.Id);
-    }
-
-    private static void DeleteCharacterEncounters(ulong content_id)
-    {
         var currentEncounterId = ServiceContext.EncounterService.CurrentEncounter?.Id;
-        var encounterIds = EncounterService.GetEncountersForCharacter(content_id)
+        var encounterIds = EncounterService.GetEncountersForCharacter(character.ContentId)
             .Select(e => e.Id)
             .Where(i => i != currentEncounterId)
             .ToList();
@@ -77,14 +70,13 @@ public class LocalPlayerService
         {
             PlayerEncounterService.DeleteEncountersForEveryone(encounterIds);
         }
-    }
 
-    private static void DeleteLocalPlayerRecord(ulong content_id)
-    {
-        if (GetLocalPlayer(content_id) is { } localPlayer)
+        if (GetLocalPlayer(character.ContentId) is { } localPlayer)
         {
             RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(localPlayer.Id);
         }
+
+        ServiceContext.PlayerDataService.DeletePlayer(character.Id);
     }
 
     public static string CharacterDisplayName(ulong content_id)

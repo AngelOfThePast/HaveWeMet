@@ -44,7 +44,10 @@ public static class FirstClears
         }
 
         var name = earner.Name.ExtractText();
-        var isFirstClear = IsFirstClear((uint)achievementId);
+        var isFirstClear = Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(((uint)achievementId)) is { } achievement &&
+                           (achievement.Type == DutyAchievementType ||
+                            (achievement.Type == CountAchievementType &&
+                             achievement.Data[0].RowId == FirstCount));
         Plugin.PluginLog.Information($"[FirstClear] {name} earned achievement {achievementId} (first clear: {isFirstClear}).");
         if (!isFirstClear ||
             ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } encounter ||
@@ -57,14 +60,6 @@ public static class FirstClears
         {
             PlayerEncounterService.AddMarker(encounter.Id, player.Id, EncounterMarker.FirstTimeClear);
         }
-    }
-
-    private static bool IsFirstClear(uint achievement_id)
-    {
-        return Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(achievement_id) is { } achievement &&
-               (achievement.Type == DutyAchievementType ||
-                (achievement.Type == CountAchievementType &&
-                 achievement.Data[0].RowId == FirstCount));
     }
 
     #endregion

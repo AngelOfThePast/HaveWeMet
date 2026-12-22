@@ -73,16 +73,11 @@ public static class FieldOpRaidClears
 
     private static void CheckForClear(IChatMessage message)
     {
-        if (IsFromGame(message) &&
+        if ((message.Sender.TextValue.Length == 0) &&
             MentionsRaidReward(message))
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }
-    }
-
-    private static bool IsFromGame(IChatMessage message)
-    {
-        return message.Sender.TextValue.Length == 0;
     }
 
     private static bool MentionsRaidReward(IChatMessage message)

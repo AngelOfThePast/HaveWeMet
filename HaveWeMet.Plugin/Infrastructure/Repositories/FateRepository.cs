@@ -44,7 +44,14 @@ public class FateRepository : BaseRepository
             var encounterId = farm_id ?? this.CreateFarm(fate, transaction);
             if (farm_id != null)
             {
-                this.ContinueFarm(encounterId, fate, transaction);
+                var yourJobs = this.Connection.ExecuteScalar<string?>("SELECT your_jobs FROM encounters WHERE id = @id", new { id = encounterId }, transaction);
+                this.Connection.Execute("UPDATE encounters SET ended = MAX(ended, @ended), updated = MAX(updated, @ended), your_jobs = @your_jobs WHERE id = @id", new
+                {
+                    id = encounterId,
+                    ended = fate.Mark.Ended,
+                    your_jobs = IdListFormat.Join(IdListFormat.Parse(yourJobs ?? string.Empty).Union(fate.YourJobIds)
+                                                                                              .ToList()),
+                }, transaction);
             }
 
             this.SaveParticipants(encounterId, fate, transaction);
@@ -91,18 +98,6 @@ public class FateRepository : BaseRepository
             your_jobs = IdListFormat.Join(fate.YourJobIds),
             your_content_id = (long)fate.YourContentId,
             session_started = fate.SessionStarted,
-        }, transaction);
-    }
-
-    private void ContinueFarm(int encounter_id, FateRecord fate, IDbTransaction transaction)
-    {
-        var yourJobs = this.Connection.ExecuteScalar<string?>("SELECT your_jobs FROM encounters WHERE id = @id", new { id = encounter_id }, transaction);
-        this.Connection.Execute("UPDATE encounters SET ended = MAX(ended, @ended), updated = MAX(updated, @ended), your_jobs = @your_jobs WHERE id = @id", new
-        {
-            id = encounter_id,
-            ended = fate.Mark.Ended,
-            your_jobs = IdListFormat.Join(IdListFormat.Parse(yourJobs ?? string.Empty).Union(fate.YourJobIds)
-                                                                                      .ToList()),
         }, transaction);
     }
 

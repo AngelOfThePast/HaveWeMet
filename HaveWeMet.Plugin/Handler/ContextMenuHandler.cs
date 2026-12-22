@@ -80,7 +80,13 @@ public static class ContextMenuHandler
             return;
         }
 
-        var listFilter = ListFilterFor(menu_item_clicked_args.AddonName);
+        var listFilter = menu_item_clicked_args.AddonName switch
+                  {
+                      "_PartyList" or "PartyMemberList" => PlayerListFilter.CurrentParty,
+                      "FriendList" => PlayerListFilter.PlayersBySocialList,
+                      "LookingForGroupDetail" => PlayerListFilter.SelectedPartyFinder,
+                      _ => PlayerListFilter.AllPlayers,
+                  };
         Plugin.GameFramework.RunOnFrameworkThread(() =>
         {
             var currentPlayer = Plugin.ObjectCollection.GetPlayerByContentId(selectedPlayer.ContentId);
@@ -93,17 +99,6 @@ public static class ContextMenuHandler
                 OnSelectPlayer?.Invoke(selectedPlayer, false, listFilter);
             }
         });
-    }
-
-    private static PlayerListFilter ListFilterFor(string? addon_name)
-    {
-        return addon_name switch
-        {
-            "_PartyList" or "PartyMemberList" => PlayerListFilter.CurrentParty,
-            "FriendList" => PlayerListFilter.PlayersBySocialList,
-            "LookingForGroupDetail" => PlayerListFilter.SelectedPartyFinder,
-            _ => PlayerListFilter.AllPlayers,
-        };
     }
 
     #endregion

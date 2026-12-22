@@ -189,21 +189,16 @@ public static class DutySettings
                                    .ToList();
         if (type == DutyCategory.FieldOperationRaid)
         {
-            return InReleaseOrder(duties);
+            var raids = FieldOpRaids.All.Select(r => new DutyChoice(r.Name, null, r.Id))
+                                        .ToList();
+            var delubrumIndex = raids.FindIndex(r => r.RaidId == FieldOpRaids.CastrumLacusLitoreId) + 1;
+            return raids.Take(delubrumIndex)
+                        .Concat(duties)
+                        .Concat(raids.Skip(delubrumIndex))
+                        .ToList();
         }
 
         return duties;
-    }
-
-    private static List<DutyChoice> InReleaseOrder(List<DutyChoice> delubrum_duties)
-    {
-        var raids = FieldOpRaids.All.Select(r => new DutyChoice(r.Name, null, r.Id))
-                                    .ToList();
-        var delubrumIndex = raids.FindIndex(r => r.RaidId == FieldOpRaids.CastrumLacusLitoreId) + 1;
-        return raids.Take(delubrumIndex)
-                    .Concat(delubrum_duties)
-                    .Concat(raids.Skip(delubrumIndex))
-                    .ToList();
     }
 
     public static void Prune()
@@ -219,41 +214,38 @@ public static class DutySettings
     {
         foreach (var (key, layer) in layers.ToList())
         {
-            PruneLayer(layer, inherited_for(key));
+            var inherited = inherited_for(key);
+            if (layer.AddPlayers == inherited.AddPlayers)
+            {
+                layer.AddPlayers = null;
+            }
+
+            if (layer.AddEncounters == inherited.AddEncounters)
+            {
+                layer.AddEncounters = null;
+            }
+
+            if (layer.ShowClears == inherited.ShowClears)
+            {
+                layer.ShowClears = null;
+            }
+
+            if (layer.ShowDeaths == inherited.ShowDeaths)
+            {
+                layer.ShowDeaths = null;
+            }
+
+            if (layer.DefaultCategoryIds != null &&
+                SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
+            {
+                layer.DefaultCategoryIds = null;
+            }
+
             PruneClears(layer, inherited_clears_for(key));
             if (layer.IsEmpty)
             {
                 layers.Remove(key);
             }
-        }
-    }
-
-    private static void PruneLayer(DutySettingsLayer layer, TrackingSettings inherited)
-    {
-        if (layer.AddPlayers == inherited.AddPlayers)
-        {
-            layer.AddPlayers = null;
-        }
-
-        if (layer.AddEncounters == inherited.AddEncounters)
-        {
-            layer.AddEncounters = null;
-        }
-
-        if (layer.ShowClears == inherited.ShowClears)
-        {
-            layer.ShowClears = null;
-        }
-
-        if (layer.ShowDeaths == inherited.ShowDeaths)
-        {
-            layer.ShowDeaths = null;
-        }
-
-        if (layer.DefaultCategoryIds != null &&
-            SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
-        {
-            layer.DefaultCategoryIds = null;
         }
     }
 

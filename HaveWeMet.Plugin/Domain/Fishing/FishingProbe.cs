@@ -84,7 +84,11 @@ public static unsafe class FishingProbe
             return;
         }
 
-        var fishers = NearbyFishers(you);
+        var fishers = Plugin.ObjectTable.OfType<IPlayerCharacter>()
+                                        .Where(p => p.EntityId != you.EntityId &&
+                                                    p.ClassJob.RowId == FisherJobId)
+                                        .OrderBy(p => Vector3.Distance(p.Position, you.Position))
+                                        .ToList();
         var summary = $"{state} bait {YourBait()} {string.Join(";", fishers.Select(f => $"{f.EntityId:X}{Animations(f)}"))}";
         if (summary == LastSummary &&
             now - LastWritten < RepeatMilliseconds)
@@ -117,15 +121,6 @@ public static unsafe class FishingProbe
     {
         var baitId = PlayerState.Instance()->FishingBait;
         return $"{baitId} ({Plugin.DataManager.GetExcelSheet<Item>().GetRowOrDefault(baitId)?.Name.ExtractText()})";
-    }
-
-    private static List<IPlayerCharacter> NearbyFishers(IPlayerCharacter you)
-    {
-        return Plugin.ObjectTable.OfType<IPlayerCharacter>()
-                                 .Where(p => p.EntityId != you.EntityId &&
-                                             p.ClassJob.RowId == FisherJobId)
-                                 .OrderBy(p => Vector3.Distance(p.Position, you.Position))
-                                 .ToList();
     }
 
     private static string Describe(IPlayerCharacter player, Vector3 your_position)

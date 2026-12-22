@@ -86,7 +86,35 @@ public static unsafe class TreasureDungeonProbe
             Write($"Party: {party}");
         }
 
-        CheckObjects(you.Position);
+        var yourPosition = you.Position;
+        var isInDungeon = IsTreasureDungeon();
+        var present = new HashSet<ulong>();
+        foreach (var item in Plugin.ObjectTable)
+        {
+            if (!IsWorthNoting(item, isInDungeon, yourPosition))
+            {
+                continue;
+            }
+
+            present.Add(item.GameObjectId);
+            var gameObject = (GameObject*)item.Address;
+            var state = $"{item.ObjectKind} {item.BaseId} \"{item.Name}\", targetable {item.IsTargetable}, dead {item.IsDead}, event state {gameObject->EventState}, draws {gameObject->RenderFlags}";
+            if (SeenObjects.TryGetValue(item.GameObjectId, out var lastState) &&
+                lastState == state)
+            {
+                continue;
+            }
+
+            SeenObjects[item.GameObjectId] = state;
+            Write($"    {(lastState == null ? "New" : "Changed")} {item.GameObjectId:X}: {state}, {Vector3.Distance(item.Position, yourPosition):F0}y at {item.Position.X:F1},{item.Position.Y:F1},{item.Position.Z:F1}");
+        }
+
+        foreach (var goneId in SeenObjects.Keys.Where(k => !present.Contains(k))
+                                               .ToList())
+        {
+            Write($"    Gone {goneId:X}: {SeenObjects[goneId]}");
+            SeenObjects.Remove(goneId);
+        }
     }
 
     private static string DescribeDirector()
@@ -106,37 +134,6 @@ public static unsafe class TreasureDungeonProbe
         return $"director {director->InstanceContentType}, content {director->ContentDirector.Director.ContentId}, sequence {director->ContentDirector.Director.Sequence}";
     }
 
-    private static void CheckObjects(Vector3 your_position)
-    {
-        var isInDungeon = IsTreasureDungeon();
-        var present = new HashSet<ulong>();
-        foreach (var item in Plugin.ObjectTable)
-        {
-            if (!IsWorthNoting(item, isInDungeon, your_position))
-            {
-                continue;
-            }
-
-            present.Add(item.GameObjectId);
-            var state = Describe(item);
-            if (SeenObjects.TryGetValue(item.GameObjectId, out var lastState) &&
-                lastState == state)
-            {
-                continue;
-            }
-
-            SeenObjects[item.GameObjectId] = state;
-            Write($"    {(lastState == null ? "New" : "Changed")} {item.GameObjectId:X}: {state}, {Vector3.Distance(item.Position, your_position):F0}y at {item.Position.X:F1},{item.Position.Y:F1},{item.Position.Z:F1}");
-        }
-
-        foreach (var goneId in SeenObjects.Keys.Where(k => !present.Contains(k))
-                                               .ToList())
-        {
-            Write($"    Gone {goneId:X}: {SeenObjects[goneId]}");
-            SeenObjects.Remove(goneId);
-        }
-    }
-
     private static bool IsWorthNoting(IGameObject item, bool is_in_dungeon, Vector3 your_position)
     {
         if (item.ObjectKind == ObjectKind.Treasure)
@@ -152,12 +149,6 @@ public static unsafe class TreasureDungeonProbe
 
         return is_in_dungeon &&
                item.ObjectKind == ObjectKind.BattleNpc;
-    }
-
-    private static string Describe(IGameObject item)
-    {
-        var gameObject = (GameObject*)item.Address;
-        return $"{item.ObjectKind} {item.BaseId} \"{item.Name}\", targetable {item.IsTargetable}, dead {item.IsDead}, event state {gameObject->EventState}, draws {gameObject->RenderFlags}";
     }
 
     private static void OnLogMessage(ILogMessage message)

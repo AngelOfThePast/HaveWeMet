@@ -140,9 +140,9 @@ public static class Sheets
                                                  !x.Name.ExtractText().Contains('-') &&
                                                  !x.Name.ExtractText().Contains('_'))
                                      .Where(x => DataCenterOf(x)?.Region.RowId != 5 ||
-                                         (x.RowId > 1000 &&
-                                          x.RowId != 1200 &&
-                                          IsCJKString(x.Name.ExtractText())));
+                                                 (x.RowId > 1000 &&
+                                                  x.RowId != 1200 &&
+                                                  IsCJKString(x.Name.ExtractText())));
 
         return luminaWorlds.ToDictionary(
             l => l.RowId,

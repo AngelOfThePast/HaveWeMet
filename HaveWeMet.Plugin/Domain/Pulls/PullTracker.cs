@@ -40,7 +40,20 @@ public static class PullTracker
         }
 
         LastInCombatAt = now;
-        WatchBoss();
+
+        var boss = Plugin.ObjectTable.OfType<IBattleNpc>()
+                                     .Where(n => n.SubKind == EnemySubKind &&
+                                                 n.IsTargetable &&
+                                                 n.MaxHp > 0 &&
+                                                 n.CurrentHp > 0)
+                                     .MaxBy(n => n.MaxHp);
+        if (boss == null)
+        {
+            return;
+        }
+
+        BossNameId = boss.NameId;
+        BossHpTenths = (int)Math.Ceiling((double)boss.CurrentHp * TenthsPerWhole / boss.MaxHp);
     }
 
     public static void EndPull(bool cleared)
@@ -57,23 +70,6 @@ public static class PullTracker
         Plugin.PluginLog.Information($"[Pulls] Pull {pull.Number} {(cleared ? "cleared" : "wiped")} after {TimeSpan.FromMilliseconds(pull.Milliseconds):m\\:ss} on boss {pull.BossNameId} at {pull.HpTenths / 10f:0.0}%.");
         RepositoryContext.EncounterRepository.KeepLongestPull(encounter.Id, pull);
         Forget();
-    }
-
-    private static void WatchBoss()
-    {
-        var boss = Plugin.ObjectTable.OfType<IBattleNpc>()
-                                     .Where(n => n.SubKind == EnemySubKind &&
-                        n.IsTargetable &&
-                        n.MaxHp > 0 &&
-                        n.CurrentHp > 0)
-                                     .MaxBy(n => n.MaxHp);
-        if (boss == null)
-        {
-            return;
-        }
-
-        BossNameId = boss.NameId;
-        BossHpTenths = (int)Math.Ceiling((double)boss.CurrentHp * TenthsPerWhole / boss.MaxHp);
     }
 
     private static bool IsHighEndDuty()

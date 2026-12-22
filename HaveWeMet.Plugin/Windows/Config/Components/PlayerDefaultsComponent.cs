@@ -37,24 +37,19 @@ public class PlayerDefaultsComponent : ConfigViewComponent
     {
         if (Helper.FooterButton(SaveLabel, SaveTooltip, this.HasUnsavedChanges))
         {
-            this.Save();
-        }
-    }
+            if (this.WorkingConfig == null)
+            {
+                return;
+            }
 
-    private void Save()
-    {
-        if (this.WorkingConfig == null)
-        {
-            return;
+            this.Config.PlayerConfig = this.WorkingConfig.Clone();
+            ServiceContext.ConfigService.SaveConfig(this.Config);
+            PlayerConfigService.PruneRedundantCategoryOverrides();
+            PlayerConfigService.PruneRedundantPlayerOverrides();
+            ServiceContext.PlayerDataService.RefreshAllPlayers();
+            this.NotifyConfigChanged();
+            this.HasUnsavedChanges = false;
         }
-
-        this.Config.PlayerConfig = this.WorkingConfig.Clone();
-        ServiceContext.ConfigService.SaveConfig(this.Config);
-        PlayerConfigService.PruneRedundantCategoryOverrides();
-        PlayerConfigService.PruneRedundantPlayerOverrides();
-        ServiceContext.PlayerDataService.RefreshAllPlayers();
-        this.NotifyConfigChanged();
-        this.HasUnsavedChanges = false;
     }
 
     #endregion

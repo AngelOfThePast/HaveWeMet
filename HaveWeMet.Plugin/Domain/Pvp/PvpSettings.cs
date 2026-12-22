@@ -59,7 +59,38 @@ public static class PvpSettings
         var defaults = Defaults();
         foreach (var (mode, layer) in Config.ModeSettings.ToList())
         {
-            PruneLayer(layer, defaults);
+            if (layer.Tracking == defaults.Tracking)
+            {
+                layer.Tracking = null;
+            }
+
+            if (layer.ShowKda == defaults.ShowKda)
+            {
+                layer.ShowKda = null;
+            }
+
+            if (layer.ShowMatchResult == defaults.ShowMatchResult)
+            {
+                layer.ShowMatchResult = null;
+            }
+
+            if (layer.ShowMatchStatistics == defaults.ShowMatchStatistics)
+            {
+                layer.ShowMatchStatistics = null;
+            }
+
+            if (layer.ShowMedals == defaults.ShowMedals)
+            {
+                layer.ShowMedals = null;
+            }
+
+            if (layer.DefaultGroupIds != null &&
+                layer.DefaultGroupIds.Order()
+                                     .SequenceEqual(defaults.DefaultGroupIds.Order()))
+            {
+                layer.DefaultGroupIds = null;
+            }
+
             if (layer.IsEmpty)
             {
                 Config.ModeSettings.Remove(mode);
@@ -83,41 +114,6 @@ public static class PvpSettings
             layer.ShowMedals ?? defaults.ShowMedals,
             layer.DefaultGroupIds ?? defaults.DefaultGroupIds,
             layer.DefaultGroupIds != null ? GroupSource.PvpModeDefault(mode) : defaults.DefaultGroupSource);
-    }
-
-    private static void PruneLayer(PvpSettingsLayer layer, PvpTrackingSettings inherited)
-    {
-        if (layer.Tracking == inherited.Tracking)
-        {
-            layer.Tracking = null;
-        }
-
-        if (layer.ShowKda == inherited.ShowKda)
-        {
-            layer.ShowKda = null;
-        }
-
-        if (layer.ShowMatchResult == inherited.ShowMatchResult)
-        {
-            layer.ShowMatchResult = null;
-        }
-
-        if (layer.ShowMatchStatistics == inherited.ShowMatchStatistics)
-        {
-            layer.ShowMatchStatistics = null;
-        }
-
-        if (layer.ShowMedals == inherited.ShowMedals)
-        {
-            layer.ShowMedals = null;
-        }
-
-        if (layer.DefaultGroupIds != null &&
-            layer.DefaultGroupIds.Order()
-                                 .SequenceEqual(inherited.DefaultGroupIds.Order()))
-        {
-            layer.DefaultGroupIds = null;
-        }
     }
 
     #endregion

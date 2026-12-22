@@ -23,16 +23,11 @@ public static class OverworldProximity
             return players;
         }
 
-        var range = RangeOf(ServiceContext.ConfigService.GetConfig().OverworldProximity);
+        var range = Yalms[Math.Clamp(ServiceContext.ConfigService.GetConfig().OverworldProximity, 0, Yalms.Length - 1)];
         var you = new Vector2(visit.YourPosition.X, visit.YourPosition.Z);
         return players.Where(p => !p.IsOutOfSight &&
                                   Vector2.Distance(new Vector2(p.Position.X, p.Position.Z), you) <= range)
                       .ToList();
-    }
-
-    private static float RangeOf(int index)
-    {
-        return Yalms[Math.Clamp(index, 0, Yalms.Length - 1)];
     }
 
     #endregion

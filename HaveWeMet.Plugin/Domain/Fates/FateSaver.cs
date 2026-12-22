@@ -18,47 +18,38 @@ public static class FateSaver
     {
         lock (Lock)
         {
-            SaveToFarm(run);
-        }
-    }
+            if (Sheets.Locations.TryGetValue(run.TerritoryId, out var location))
+            {
+                var admitted = ServiceContext.ConfigService.GetConfig().FateEncounters;
+                var people = run.SeenPeople
+                    .Where(p => p.ContentId != run.YourContentId &&
+                                OverworldEventPlayers.IsAdmitted(p, run.WasInParty(p.ContentId), admitted))
+                    .ToList();
+                var farmId = RepositoryContext.FateRepository.FindFarm(run.YourContentId, run.Started - FarmBreakMilliseconds);
+                if (people.Count != 0 ||
+                    run.IsBeaten ||
+                    farmId != null)
+                {
+                    var alreadyInFarm = farmId is { } id ? RepositoryContext.FateRepository.GetPlayerIds(id) : [];
+                    var participants = people.Select(p => ToParticipant(p, run, location, alreadyInFarm))
+                                             .DistinctBy(p => p.PlayerId)
+                                             .ToList();
+                    var playerIds = participants.Select(p => p.PlayerId)
+                                                .ToList();
+                    var mark = new FateMark(run.FateId, run.TerritoryId, run.WorldId, run.Center.X, run.Center.Z, run.Started, run.LastInsideAt, run.IsBeaten, playerIds.Select(p => (uint)p)
+                                                                                                                                                                        .ToList());
+                    var encounterId = RepositoryContext.FateRepository.Save(new FateRecord(mark, run.YourContentId, run.YourJobIds, participants, run.SessionStarted), farmId);
+                    FateFarms.Changed();
+                    if (encounterId != 0 &&
+                        playerIds.Count > 0)
+                    {
+                        OverworldEventPlayers.ReplaceVisitMeetings([run.TerritoryId], playerIds, run.Started, run.LastInsideAt);
+                    }
 
-    private static void SaveToFarm(FateRun run)
-    {
-        if (!Sheets.Locations.TryGetValue(run.TerritoryId, out var location))
-        {
-            return;
+                    Plugin.PluginLog.Information($"[Fate] Saved FATE {run.FateId} to {(farmId == null ? "new" : "open")} farm {encounterId}: {(run.IsBeaten ? "beaten" : "not beaten")} ({run.Ending}), {people.Count} of {run.SeenPeople.Count} people.");
+                }
+            }
         }
-
-        var admitted = ServiceContext.ConfigService.GetConfig().FateEncounters;
-        var people = run.SeenPeople
-            .Where(p => p.ContentId != run.YourContentId &&
-                        OverworldEventPlayers.IsAdmitted(p, run.WasInParty(p.ContentId), admitted))
-            .ToList();
-        var farmId = RepositoryContext.FateRepository.FindFarm(run.YourContentId, run.Started - FarmBreakMilliseconds);
-        if (people.Count == 0 &&
-            !run.IsBeaten &&
-            farmId == null)
-        {
-            return;
-        }
-
-        var alreadyInFarm = farmId is { } id ? RepositoryContext.FateRepository.GetPlayerIds(id) : [];
-        var participants = people.Select(p => ToParticipant(p, run, location, alreadyInFarm))
-                                 .DistinctBy(p => p.PlayerId)
-                                 .ToList();
-        var playerIds = participants.Select(p => p.PlayerId)
-                                    .ToList();
-        var mark = new FateMark(run.FateId, run.TerritoryId, run.WorldId, run.Center.X, run.Center.Z, run.Started, run.LastInsideAt, run.IsBeaten, playerIds.Select(p => (uint)p)
-                                                                                                                                                            .ToList());
-        var encounterId = RepositoryContext.FateRepository.Save(new FateRecord(mark, run.YourContentId, run.YourJobIds, participants, run.SessionStarted), farmId);
-        FateFarms.Changed();
-        if (encounterId != 0 &&
-            playerIds.Count > 0)
-        {
-            OverworldEventPlayers.ReplaceVisitMeetings([run.TerritoryId], playerIds, run.Started, run.LastInsideAt);
-        }
-
-        Plugin.PluginLog.Information($"[Fate] Saved FATE {run.FateId} to {(farmId == null ? "new" : "open")} farm {encounterId}: {(run.IsBeaten ? "beaten" : "not beaten")} ({run.Ending}), {people.Count} of {run.SeenPeople.Count} people.");
     }
 
     private static FateParticipant ToParticipant(PlayerData seen, FateRun run, LocationData location, HashSet<int> already_in_farm)

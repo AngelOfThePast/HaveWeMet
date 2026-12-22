@@ -13,33 +13,6 @@ public class ConfigService
 
     public ConfigService()
     {
-        this.ReloadCache();
-    }
-
-    #endregion
-
-    #region Methods
-
-    public void SaveConfig(IPluginConfig config)
-    {
-        Plugin.PluginLog.Verbose("Entering ConfigService.SaveConfig()");
-        var updatedPluginConfig = (PluginConfig)config;
-
-        Plugin.PluginLog.Verbose($"Saving config with playerConfig of type: {updatedPluginConfig.PlayerConfig.PlayerConfigType}");
-        RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(updatedPluginConfig.PlayerConfig);
-        if (RepositoryContext.ConfigRepository.UpdatePluginConfig(updatedPluginConfig))
-        {
-            this.PluginConfig = updatedPluginConfig;
-        }
-    }
-
-    public PluginConfig GetConfig()
-    {
-        return this.PluginConfig;
-    }
-
-    private void ReloadCache()
-    {
         Plugin.PluginLog.Verbose("Entering ConfigService.ReloadCache()");
         var config = RepositoryContext.ConfigRepository.GetPluginConfig();
         if (config == null)
@@ -66,6 +39,28 @@ public class ConfigService
 
             this.PluginConfig = config;
         }
+    }
+
+    #endregion
+
+    #region Methods
+
+    public void SaveConfig(IPluginConfig config)
+    {
+        Plugin.PluginLog.Verbose("Entering ConfigService.SaveConfig()");
+        var updatedPluginConfig = (PluginConfig)config;
+
+        Plugin.PluginLog.Verbose($"Saving config with playerConfig of type: {updatedPluginConfig.PlayerConfig.PlayerConfigType}");
+        RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(updatedPluginConfig.PlayerConfig);
+        if (RepositoryContext.ConfigRepository.UpdatePluginConfig(updatedPluginConfig))
+        {
+            this.PluginConfig = updatedPluginConfig;
+        }
+    }
+
+    public PluginConfig GetConfig()
+    {
+        return this.PluginConfig;
     }
 
     #endregion
