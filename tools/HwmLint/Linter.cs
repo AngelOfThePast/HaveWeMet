@@ -6,7 +6,7 @@ public class Linter : IDisposable
 
     public const string ProjectFileName = "HaveWeMet.Plugin.csproj";
 
-    public static readonly List<Rule> AllRules = [new BracesRule(), new RegionsRule(), new DeclarationRule(), new ConditionsRule(), new LinqChainRule(), new NamingRule(), new LambdaRule(), new RowRule(), new NameTypeRule(), new GenericNameRule(), new NamespaceRule(), new ArrowRule(), new ThisRule(), new IsAsRule(), new PrimaryConstructorRule(), new TernaryRule(), new ContinueRule(), new SingleUseRule(), new UnusedRule(), new WrapperRule(), new LabelVariableRule()];
+    public static readonly List<Rule> AllRules = [new BracesRule(), new RegionsRule(), new DeclarationRule(), new ConditionsRule(), new LinqChainRule(), new NamingRule(), new LambdaRule(), new RowRule(), new NameTypeRule(), new GenericNameRule(), new NamespaceRule(), new ArrowRule(), new ThisRule(), new IsAsRule(), new PrimaryConstructorRule(), new ContinueRule(), new SingleUseRule(), new OneCallerRule(), new UnusedRule(), new WrapperRule(), new LabelVariableRule()];
 
     #endregion
 
@@ -19,6 +19,8 @@ public class Linter : IDisposable
     public List<FileContext> Files { get; } = [];
 
     public Dictionary<ISymbol, int> MethodReferences { get; } = new(SymbolEqualityComparer.Default);
+
+    public Dictionary<ISymbol, List<SimpleNameSyntax>> MethodUses { get; } = new(SymbolEqualityComparer.Default);
 
     public bool MethodReferencesCounted { get; set; }
 
@@ -141,6 +143,12 @@ public class Linter : IDisposable
                     var method = (IMethodSymbol)symbol;
                     var key = (method.ReducedFrom ?? method).OriginalDefinition;
                     this.MethodReferences[key] = this.MethodReferences.GetValueOrDefault(key) + 1;
+                    if (!this.MethodUses.TryGetValue(key, out var uses))
+                    {
+                        uses = [];
+                        this.MethodUses[key] = uses;
+                    }
+                    uses.Add(name);
                 }
             }
         }

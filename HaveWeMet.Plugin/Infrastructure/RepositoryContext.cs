@@ -69,7 +69,27 @@ public static class RepositoryContext
     public static void Initialize(string path)
     {
         Database = SQLiteDbConnectionBuilder.Build(path);
-        Mapper = CreateMapper();
+
+        var mapperConfig = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<BackupMappingProfile>();
+            cfg.AddProfile<CategoryMappingProfile>();
+            cfg.AddProfile<EncounterMappingProfile>();
+            cfg.AddProfile<PlayerCustomizeHistoryMappingProfile>();
+            cfg.AddProfile<PlayerEncounterMappingProfile>();
+            cfg.AddProfile<PlayerMappingProfile>();
+            cfg.AddProfile<PlayerNameWorldHistoryMappingProfile>();
+            cfg.AddProfile<PlayerConfigMappingProfile>();
+            cfg.AddProfile<PlayerTagMappingProfile>();
+            cfg.AddProfile<TagMappingProfile>();
+            cfg.AddProfile<ArchiveRecordMappingProfile>();
+            cfg.AddProfile<LocalPlayerMappingProfile>();
+            cfg.AddProfile<SocialListMappingProfile>();
+            cfg.AddProfile<SocialListMemberMappingProfile>();
+        });
+
+        Mapper = mapperConfig.CreateMapper();
+
         BackupRepository = new BackupRepository(Database, Mapper);
         CategoryRepository = new CategoryRepository(Database, Mapper);
         EncounterRepository = new EncounterRepository(Database, Mapper);
@@ -120,8 +140,7 @@ public static class RepositoryContext
         }
 
         const long weekInMillis = 604800000; // 7 days in milliseconds
-        if (currentTime - config.MaintenanceLastRunOn >= weekInMillis ||
-            force_check)
+        if (currentTime - config.MaintenanceLastRunOn >= weekInMillis || force_check)
         {
             try
             {
@@ -183,29 +202,6 @@ public static class RepositoryContext
         using var cmd = Database.CreateCommand();
         cmd.CommandText = "PRAGMA cache_size = 32768;";
         cmd.ExecuteNonQuery();
-    }
-
-    private static IMapper CreateMapper()
-    {
-        var mapperConfig = new MapperConfiguration(cfg =>
-        {
-            cfg.AddProfile<BackupMappingProfile>();
-            cfg.AddProfile<CategoryMappingProfile>();
-            cfg.AddProfile<EncounterMappingProfile>();
-            cfg.AddProfile<PlayerCustomizeHistoryMappingProfile>();
-            cfg.AddProfile<PlayerEncounterMappingProfile>();
-            cfg.AddProfile<PlayerMappingProfile>();
-            cfg.AddProfile<PlayerNameWorldHistoryMappingProfile>();
-            cfg.AddProfile<PlayerConfigMappingProfile>();
-            cfg.AddProfile<PlayerTagMappingProfile>();
-            cfg.AddProfile<TagMappingProfile>();
-            cfg.AddProfile<ArchiveRecordMappingProfile>();
-            cfg.AddProfile<LocalPlayerMappingProfile>();
-            cfg.AddProfile<SocialListMappingProfile>();
-            cfg.AddProfile<SocialListMemberMappingProfile>();
-        });
-
-        return mapperConfig.CreateMapper();
     }
 
     #endregion

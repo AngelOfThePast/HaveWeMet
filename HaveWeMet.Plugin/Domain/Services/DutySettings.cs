@@ -235,8 +235,7 @@ public static class DutySettings
                 layer.ShowDeaths = null;
             }
 
-            if (layer.DefaultCategoryIds != null &&
-                SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
+            if (layer.DefaultCategoryIds != null && SameGroups(layer.DefaultCategoryIds, inherited.DefaultGroupIds))
             {
                 layer.DefaultCategoryIds = null;
             }
@@ -256,14 +255,12 @@ public static class DutySettings
             layer.UseClearSettings = null;
         }
 
-        if (layer.ClearedCategoryIds != null &&
-            SameGroups(layer.ClearedCategoryIds, inherited.GroupIds))
+        if (layer.ClearedCategoryIds != null && SameGroups(layer.ClearedCategoryIds, inherited.GroupIds))
         {
             layer.ClearedCategoryIds = null;
         }
 
-        if (layer.ClearedTagIds != null &&
-            SameGroups(layer.ClearedTagIds, inherited.TagIds))
+        if (layer.ClearedTagIds != null && SameGroups(layer.ClearedTagIds, inherited.TagIds))
         {
             layer.ClearedTagIds = null;
         }

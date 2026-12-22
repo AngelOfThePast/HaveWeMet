@@ -134,8 +134,7 @@ public class SessionListComponent : ViewComponent
 
     private void GoToPageOf(ListPager pager, int index)
     {
-        if (index >= 0 &&
-            !pager.IsOnPage(index, this.Config.EncounterListPageSize))
+        if (index >= 0 && !pager.IsOnPage(index, this.Config.EncounterListPageSize))
         {
             pager.GoToItem(index, this.Config.EncounterListPageSize);
         }
@@ -216,10 +215,18 @@ public class SessionListComponent : ViewComponent
         var rowMin = ImGui.GetCursorScreenPos();
         if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.DateLineHeight + DefaultTagLabel.RowHeight)))
         {
-            this.ToggleOpen(entry, isSelected);
+            if (isSelected)
+            {
+                this.Presenter.CloseEncounter();
+            }
+            else
+            {
+                this.Presenter.OpenEncounter(entry.Id);
+            }
         }
 
-        GlassMenu.OpenOnRightClick(EntryMenuId(entry));
+        var menuId = $"###OverworldEntryMenu_{entry.Id}";
+        GlassMenu.OpenOnRightClick(menuId);
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         if (this.ShowsTimeLine)
@@ -247,7 +254,7 @@ public class SessionListComponent : ViewComponent
 
         ImGui.SetCursorScreenPos(nextRowStart);
 
-        using var popup = GlassMenu.Begin(EntryMenuId(entry));
+        using var popup = GlassMenu.Begin(menuId);
         if (popup.Success)
         {
             if (GlassMenu.Item(OpenEntryLabel, FontAwesomeIcon.FolderOpen))
@@ -263,29 +270,11 @@ public class SessionListComponent : ViewComponent
         }
     }
 
-    private static string EntryMenuId(SessionEntry entry)
-    {
-        return $"###OverworldEntryMenu_{entry.Id}";
-    }
-
     private void DeleteEntry(SessionEntry entry)
     {
-        if (LoginSessions.Delete([entry.Id]) &&
-            this.Presenter.SelectedEncounterId == entry.Id)
+        if (LoginSessions.Delete([entry.Id]) && this.Presenter.SelectedEncounterId == entry.Id)
         {
             this.Presenter.CloseEncounter();
-        }
-    }
-
-    private void ToggleOpen(SessionEntry entry, bool is_selected)
-    {
-        if (is_selected)
-        {
-            this.Presenter.CloseEncounter();
-        }
-        else
-        {
-            this.Presenter.OpenEncounter(entry.Id);
         }
     }
 
@@ -335,10 +324,18 @@ public class SessionListComponent : ViewComponent
         var lineCount = isCurrent ? 1 : 2;
         if (ImGui.Selectable($"###SessionListRow_{session.Started}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), lineHeight * lineCount)))
         {
-            this.ToggleOpen(session, isSelected);
+            if (isSelected)
+            {
+                this.Presenter.CloseSession();
+            }
+            else
+            {
+                this.Presenter.OpenSession(session.Started);
+            }
         }
 
-        GlassMenu.OpenOnRightClick(MenuId(session));
+        var menuId = $"###SessionListMenu_{session.Started}";
+        GlassMenu.OpenOnRightClick(menuId);
 
         var nextRowStart = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
@@ -350,7 +347,7 @@ public class SessionListComponent : ViewComponent
 
         ImGui.SetCursorScreenPos(nextRowStart);
 
-        using var popup = GlassMenu.Begin(MenuId(session));
+        using var popup = GlassMenu.Begin(menuId);
         if (!popup.Success)
         {
             return;
@@ -368,11 +365,6 @@ public class SessionListComponent : ViewComponent
         }
     }
 
-    private static string MenuId(LoginSession session)
-    {
-        return $"###SessionListMenu_{session.Started}";
-    }
-
     private void DeleteSession(LoginSession session)
     {
         if (!LoginSessions.Delete(LoginSessions.OverworldIds(session)))
@@ -383,18 +375,6 @@ public class SessionListComponent : ViewComponent
         if (this.Presenter.SelectedSessionStarted == session.Started)
         {
             this.Presenter.CloseSession();
-        }
-    }
-
-    private void ToggleOpen(LoginSession session, bool is_selected)
-    {
-        if (is_selected)
-        {
-            this.Presenter.CloseSession();
-        }
-        else
-        {
-            this.Presenter.OpenSession(session.Started);
         }
     }
 

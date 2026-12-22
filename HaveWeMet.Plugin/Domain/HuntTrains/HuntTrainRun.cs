@@ -100,8 +100,7 @@ public sealed class HuntTrainRun
             this.YourContentId = your_content_id;
         }
 
-        if (frame.YourJobId != 0 &&
-            !this.YourJobs.Contains(frame.YourJobId))
+        if (frame.YourJobId != 0 && !this.YourJobs.Contains(frame.YourJobId))
         {
             this.YourJobs.Add(frame.YourJobId);
         }

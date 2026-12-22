@@ -39,16 +39,13 @@ public static class MenuOpenedArgsExtensions
             case "CrossWorldLinkshell":
             case "ContentMemberList":
             case "BeginnerChatList":
-                if (menuTargetDefault.TargetName != string.Empty &&
-                    Sheets.IsValidWorld(menuTargetDefault.TargetHomeWorld.RowId))
+                if (menuTargetDefault.TargetName != string.Empty && Sheets.IsValidWorld(menuTargetDefault.TargetHomeWorld.RowId))
                 {
-                    if (!include_self &&
-                        Plugin.PlayerState.IsLoaded)
+                    if (!include_self && Plugin.PlayerState.IsLoaded)
                     {
                         var name = Plugin.PlayerState.CharacterName;
                         var worldId = Plugin.PlayerState.HomeWorld.RowId;
-                        if (menuTargetDefault.TargetName == name &&
-                            menuTargetDefault.TargetHomeWorld.RowId == worldId)
+                        if (menuTargetDefault.TargetName == name && menuTargetDefault.TargetHomeWorld.RowId == worldId)
                         {
                             Plugin.PluginLog.Verbose("ContextMenu: Self context menu.");
                             return false;

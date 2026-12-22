@@ -43,7 +43,16 @@ public class DeepDungeonService
             var encounterId = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
             if (encounterId != this.EncounterId)
             {
-                this.Reset(encounterId);
+                this.EncounterId = encounterId;
+                this.EnteredAt = Now();
+                this.HasLooked = false;
+                this.HasMarkedOngoing = false;
+                this.IsCompleted = false;
+                this.HasFailed = false;
+                this.SaveId = 0;
+                this.FloorSetId = 0;
+                this.EnteredPoms = null;
+                this.LastFrame = null;
             }
 
             if (encounterId == 0)
@@ -69,15 +78,32 @@ public class DeepDungeonService
 
             this.LastFrame = frame;
             this.EnteredPoms ??= frame.Poms;
-            if (!this.HasLooked &&
-                this.IsReadyToLook(frame))
+            if (!this.HasLooked && this.IsReadyToLook(frame))
             {
                 this.LookForSave(frame);
             }
 
             if (this.HasLooked)
             {
-                this.RecordProgress(frame);
+                if (ServiceContext.EncounterService.CurrentEncounter is { } run)
+                {
+                    var isNewFloor = frame.Floor > (DeepDungeonRun.FloorReached(run) ?? 0);
+                    if (isNewFloor || !this.HasMarkedOngoing)
+                    {
+                        if (isNewFloor)
+                        {
+                            DeepDungeonRun.SetFloorReached(run, frame.Floor);
+                        }
+
+                        if (!this.HasMarkedOngoing)
+                        {
+                            DeepDungeonRun.SetStatus(run, RunStatus.Ongoing);
+                        }
+
+                        this.HasMarkedOngoing = true;
+                        EncounterService.UpdateEncounter(run);
+                    }
+                }
             }
         }
     }
@@ -168,8 +194,7 @@ public class DeepDungeonService
             this.HasFailed = true;
             this.MarkOpenFloorSet(RepositoryContext.EncounterEventRepository.MarkWiped);
             this.SetRunStatus(RunStatus.FloorWipe);
-            if (!frame.Set.IsRecoverable &&
-                this.SaveId != 0)
+            if (!frame.Set.IsRecoverable && this.SaveId != 0)
             {
                 Saves.Deactivate(this.SaveId);
             }
@@ -178,20 +203,6 @@ public class DeepDungeonService
                 : this.SaveId == 0 ? "the run ends here" : $"save {this.SaveId} can't be continued";
             Log($"{how} {DescribeSet(frame.Set)} before clearing it, so it's a floor wipe and {outcome}.");
         }
-    }
-
-    private void Reset(int encounter_id)
-    {
-        this.EncounterId = encounter_id;
-        this.EnteredAt = Now();
-        this.HasLooked = false;
-        this.HasMarkedOngoing = false;
-        this.IsCompleted = false;
-        this.HasFailed = false;
-        this.SaveId = 0;
-        this.FloorSetId = 0;
-        this.EnteredPoms = null;
-        this.LastFrame = null;
     }
 
     private bool IsNextSet(DeepDungeonFrame frame)
@@ -225,34 +236,6 @@ public class DeepDungeonService
         this.SaveId = save.Id;
         this.JoinRun(save);
         Log($"Entered {DescribeSet(set)}; continuing save {this.SaveId} in encounter {this.EncounterId} (poms on entry {this.EnteredPoms}, saved {save.Poms}).");
-    }
-
-    private void RecordProgress(DeepDungeonFrame frame)
-    {
-        if (ServiceContext.EncounterService.CurrentEncounter is not { } run)
-        {
-            return;
-        }
-
-        var isNewFloor = frame.Floor > (DeepDungeonRun.FloorReached(run) ?? 0);
-        if (!isNewFloor &&
-            this.HasMarkedOngoing)
-        {
-            return;
-        }
-
-        if (isNewFloor)
-        {
-            DeepDungeonRun.SetFloorReached(run, frame.Floor);
-        }
-
-        if (!this.HasMarkedOngoing)
-        {
-            DeepDungeonRun.SetStatus(run, RunStatus.Ongoing);
-        }
-
-        this.HasMarkedOngoing = true;
-        EncounterService.UpdateEncounter(run);
     }
 
     private void SetRunStatus(RunStatus status)

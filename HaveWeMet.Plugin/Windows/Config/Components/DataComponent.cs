@@ -155,7 +155,32 @@ public class DataComponent : ConfigViewComponent
         if (GlassControls.Button(Language.Yes))
         {
             ImGui.CloseCurrentPopup();
-            this.StartDelete(this.SelectedAction);
+
+            var action = this.SelectedAction;
+            this.StatusMessage = Language.DeleteRecordsInProgress;
+            this.StatusColor = ImGuiColors.DalamudYellow;
+            var groupIds = this.SelectedGroupIds.ToList();
+            this.DeleteTask = Task.Run(() =>
+                {
+                    switch (action)
+                    {
+                        case DataActionType.DeletePlayers:
+                            ServiceContext.PlayerDataService.DeletePlayers(groupIds);
+                            break;
+                        case DataActionType.DeletePlayerSettings:
+                            ServiceContext.PlayerDataService.DeletePlayerConfigs(groupIds);
+                            break;
+                        case DataActionType.DeleteEncounters:
+                            ServiceContext.EncounterService.DeleteEncounters();
+                            break;
+                        default:
+                            throw new ArgumentOutOfRangeException(nameof(action));
+                    }
+
+                    this.StatusMessage = Language.DeleteRecordsSuccess;
+                    this.StatusColor = ImGuiColors.HealerGreen;
+                })
+                .ContinueWith(_ => this.HandlePostTaskSuccess());
         }
 
         ImGui.SameLine();
@@ -212,34 +237,6 @@ public class DataComponent : ConfigViewComponent
         this.StatusMessage = string.Empty;
     }
 
-    private void StartDelete(DataActionType action)
-    {
-        this.StatusMessage = Language.DeleteRecordsInProgress;
-        this.StatusColor = ImGuiColors.DalamudYellow;
-        var groupIds = this.SelectedGroupIds.ToList();
-        this.DeleteTask = Task.Run(() =>
-            {
-                switch (action)
-                {
-                    case DataActionType.DeletePlayers:
-                        ServiceContext.PlayerDataService.DeletePlayers(groupIds);
-                        break;
-                    case DataActionType.DeletePlayerSettings:
-                        ServiceContext.PlayerDataService.DeletePlayerConfigs(groupIds);
-                        break;
-                    case DataActionType.DeleteEncounters:
-                        ServiceContext.EncounterService.DeleteEncounters();
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(action));
-                }
-
-                this.StatusMessage = Language.DeleteRecordsSuccess;
-                this.StatusColor = ImGuiColors.HealerGreen;
-            })
-            .ContinueWith(_ => this.HandlePostTaskSuccess());
-    }
-
     private void HandlePostTaskSuccess()
     {
         this.DeleteTask = null;
@@ -250,8 +247,7 @@ public class DataComponent : ConfigViewComponent
 
     private string DeleteRecordsTooltip()
     {
-        if (this.ItemsToDeleteCount == 0 ||
-            this.TotalItemsCount == 0)
+        if (this.ItemsToDeleteCount == 0 || this.TotalItemsCount == 0)
         {
             return Language.NoRecordsToDelete;
         }

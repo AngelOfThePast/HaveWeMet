@@ -160,8 +160,7 @@ public static class PlayerSearchService
 
         for (var i = 0; i < colonIndex; i++)
         {
-            if (token[i] == '!' ||
-                token[i] == '*')
+            if (token[i] == '!' || token[i] == '*')
             {
                 return false;
             }

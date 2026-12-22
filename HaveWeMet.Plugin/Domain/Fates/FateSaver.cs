@@ -26,9 +26,7 @@ public static class FateSaver
                                 OverworldEventPlayers.IsAdmitted(p, run.WasInParty(p.ContentId), admitted))
                     .ToList();
                 var farmId = RepositoryContext.FateRepository.FindFarm(run.YourContentId, run.Started - FarmBreakMilliseconds);
-                if (people.Count != 0 ||
-                    run.IsBeaten ||
-                    farmId != null)
+                if (people.Count != 0 || run.IsBeaten || farmId != null)
                 {
                     var alreadyInFarm = farmId is { } id ? RepositoryContext.FateRepository.GetPlayerIds(id) : [];
                     var participants = people.Select(p => ToParticipant(p, run, location, alreadyInFarm))
@@ -40,8 +38,7 @@ public static class FateSaver
                                                                                                                                                                         .ToList());
                     var encounterId = RepositoryContext.FateRepository.Save(new FateRecord(mark, run.YourContentId, run.YourJobIds, participants, run.SessionStarted), farmId);
                     FateFarms.Changed();
-                    if (encounterId != 0 &&
-                        playerIds.Count > 0)
+                    if (encounterId != 0 && playerIds.Count > 0)
                     {
                         OverworldEventPlayers.ReplaceVisitMeetings([run.TerritoryId], playerIds, run.Started, run.LastInsideAt);
                     }

@@ -98,14 +98,9 @@ public class SocialListRepository : BaseRepository
     private SocialList ToModel(SocialListDTO social_list_dto)
     {
         var socialList = this.Mapper.Map<SocialList>(social_list_dto);
-        socialList.DefaultCategoryIds = this.GetDefaultCategoryIds(socialList.Id);
-        return socialList;
-    }
-
-    private List<int> GetDefaultCategoryIds(int social_list_id)
-    {
         const string sql = "SELECT category_id FROM social_list_default_groups WHERE social_list_id = @socialListId";
-        return this.Connection.Query<int>(sql, new { socialListId = social_list_id }).ToList();
+        socialList.DefaultCategoryIds = this.Connection.Query<int>(sql, new { socialListId = socialList.Id }).ToList();
+        return socialList;
     }
 
     private void ReplaceDefaultCategoryIds(int social_list_id, IEnumerable<int> category_ids)

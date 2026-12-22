@@ -59,8 +59,7 @@ public static class PvpRecord
 
     public static PvpResult? Parse(string addon_name, IReadOnlyList<AddonValue> values)
     {
-        if (values.Count <= RowsEnd + FrontlineScoresAfterRows + FrontlineTeams ||
-            values[PlayerCountIndex].Number == 0)
+        if (values.Count <= RowsEnd + FrontlineScoresAfterRows + FrontlineTeams || values[PlayerCountIndex].Number == 0)
         {
             return null;
         }

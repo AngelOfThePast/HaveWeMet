@@ -23,8 +23,7 @@ public static class ConfigMapper
             }
 
             object typedValue;
-            if (property.PropertyType.IsPrimitive ||
-                property.PropertyType == typeof(string))
+            if (property.PropertyType.IsPrimitive || property.PropertyType == typeof(string))
             {
                 typedValue = Convert.ChangeType(configEntryDTO.value, property.PropertyType);
             }
@@ -56,8 +55,7 @@ public static class ConfigMapper
             var propertyValue = property.GetValue(plugin_config);
 
             string value;
-            if (property.PropertyType.IsPrimitive ||
-                property.PropertyType == typeof(string))
+            if (property.PropertyType.IsPrimitive || property.PropertyType == typeof(string))
             {
                 value = Convert.ToString(propertyValue) ?? string.Empty;
             }

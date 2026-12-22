@@ -81,8 +81,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     {
         var tags = PartyFinderTags.BracketText(encounter.PartyFinderObjective, encounter.PartyFinderTags);
         var message = string.IsNullOrEmpty(encounter.PartyFinderMessage) ? null : encounter.PartyFinderMessage;
-        if (tags == null &&
-            message == null)
+        if (tags == null && message == null)
         {
             return null;
         }
@@ -212,8 +211,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             }
         }
 
-        if (layout.ShowsDetails &&
-            PartyFinderTags.HasLanguages(this.Flags))
+        if (layout.ShowsDetails && PartyFinderTags.HasLanguages(this.Flags))
         {
             ImGui.Dummy(new Vector2(0f, gap));
             this.DrawLanguages(ImGui.GetCursorPosX() + inner_width, layout);
@@ -310,8 +308,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             }
 
             Helper.DrawGameIcon(condition.IconId, min, slotSize);
-            if (ImGui.IsWindowHovered() &&
-                ImGui.IsMouseHoveringRect(min, max))
+            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max))
             {
                 ImGui.SetTooltip(condition.Text);
             }

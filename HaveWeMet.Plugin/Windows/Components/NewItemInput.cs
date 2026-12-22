@@ -50,9 +50,7 @@ public class NewItemInput
         var hintX = hint_x ?? ImGui.GetItemRectMax().X + (DefaultHintGap * ImGuiHelpers.GlobalScale);
         var hintY = fieldTop + ((fieldHeight - ImGui.GetTextLineHeight()) / 2f);
         ImGui.GetWindowDrawList().AddText(new Vector2(hintX, hintY), ImGui.GetColorU32(ImGuiCol.TextDisabled), this.Hint);
-        if ((!submitted &&
-             !clicked) ||
-            string.IsNullOrWhiteSpace(this.Text))
+        if ((!submitted && !clicked) || string.IsNullOrWhiteSpace(this.Text))
         {
             return null;
         }

@@ -67,8 +67,7 @@ public static class LoginSessions
         var inProgressId = ServiceContext.EncounterService.CurrentEncounter?.Id;
         var ids = encounter_ids.Where(i => i != inProgressId)
                                .ToList();
-        if (ids.Count == 0 ||
-            !PlayerEncounterService.DeleteEncountersForEveryone(ids))
+        if (ids.Count == 0 || !PlayerEncounterService.DeleteEncountersForEveryone(ids))
         {
             return false;
         }
@@ -136,8 +135,7 @@ public static class LoginSessions
             return new SessionEntry(row.id, row.created, ended, territoryId, ZoneVisitNames.Name(territoryId, row.ward), true, false, (uint?)row.world_id);
         }
 
-        if (!Sheets.Locations.TryGetValue(territoryId, out var location) ||
-            !location.LocationType.IsDuty())
+        if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
         {
             return null;
         }

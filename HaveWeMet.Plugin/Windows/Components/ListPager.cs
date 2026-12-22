@@ -189,8 +189,7 @@ public class ListPager
             }
 
             this.MeasuredPageRowHeight = ImGui.GetCursorPosY() - rowTop;
-            if (page == this.PageIndex &&
-                this.IsPageListOpening)
+            if (page == this.PageIndex && this.IsPageListOpening)
             {
                 ImGui.SetScrollHereY();
             }
@@ -201,7 +200,8 @@ public class ListPager
 
     private string PageLabel(int page_index)
     {
-        return this.Description(page_index) is { } description ? $"{PageNumber(page_index)}  ({description})" : PageNumber(page_index);
+        var pageNumber = (page_index + 1).ToString(CultureInfo.CurrentCulture);
+        return this.Description(page_index) is { } description ? $"{pageNumber}  ({description})" : pageNumber;
     }
 
     private string? Description(int page_index)
@@ -223,11 +223,6 @@ public class ListPager
         }
 
         return description;
-    }
-
-    private static string PageNumber(int page_index)
-    {
-        return (page_index + 1).ToString(CultureInfo.CurrentCulture);
     }
 
     private static bool DrawPagerButton(FontAwesomeIcon icon, string tooltip, bool is_disabled)

@@ -265,11 +265,18 @@ public class PlayerNotesComponent : ViewComponent
         var isHidden = PlayerTagService.IsHidden(tag, player.TagVisibilities);
         if (Helper.CardMenuItem(isHidden ? UnhideTagLabel : HideTagLabel, isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
         {
-            ToggleTagHidden(player, tag);
+            var visibility = PlayerTagService.ToggleHidden(player.Id, tag, player.TagVisibilities);
+            if (visibility == TagVisibility.Inherit)
+            {
+                player.TagVisibilities.Remove(tag.Id);
+            }
+            else
+            {
+                player.TagVisibilities[tag.Id] = visibility;
+            }
         }
 
-        if (!tag.IsDefault &&
-            Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
+        if (!tag.IsDefault && Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
         {
             RemovePlayerTag(player, tag.Id);
         }
@@ -343,19 +350,6 @@ public class PlayerNotesComponent : ViewComponent
         return true;
     }
 
-    private static void ToggleTagHidden(PlayerView player, Tag tag)
-    {
-        var visibility = PlayerTagService.ToggleHidden(player.Id, tag, player.TagVisibilities);
-        if (visibility == TagVisibility.Inherit)
-        {
-            player.TagVisibilities.Remove(tag.Id);
-        }
-        else
-        {
-            player.TagVisibilities[tag.Id] = visibility;
-        }
-    }
-
     private IEnumerable<Tag> ShownTags(PlayerView player, bool hidden)
     {
         return CurrentTags(player).Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == hidden &&
@@ -403,27 +397,19 @@ public class PlayerNotesComponent : ViewComponent
 
         foreach (var addedId in assignedIds.Except(previousIds))
         {
-            AddPlayerTag(player, addedId);
+            var tag = ServiceContext.TagService.GetTagById(addedId);
+            if (tag != null && !player.AssignedTags.Any(a => a.Id == addedId))
+            {
+                PlayerTagService.AssignTag(player.Id, addedId);
+                player.AssignedTags.Add(tag);
+                player.UnassignedTags.RemoveAll(unassigned => unassigned.Id == addedId);
+            }
         }
 
         foreach (var removedId in previousIds.Except(assignedIds))
         {
             RemovePlayerTag(player, removedId);
         }
-    }
-
-    private static void AddPlayerTag(PlayerView player, int tag_id)
-    {
-        var tag = ServiceContext.TagService.GetTagById(tag_id);
-        if (tag == null ||
-            player.AssignedTags.Any(a => a.Id == tag_id))
-        {
-            return;
-        }
-
-        PlayerTagService.AssignTag(player.Id, tag_id);
-        player.AssignedTags.Add(tag);
-        player.UnassignedTags.RemoveAll(unassigned => unassigned.Id == tag_id);
     }
 
     private static void RemovePlayerTag(PlayerView player, int tag_id)

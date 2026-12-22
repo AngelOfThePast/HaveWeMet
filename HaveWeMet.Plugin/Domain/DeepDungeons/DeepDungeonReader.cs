@@ -34,8 +34,7 @@ public static unsafe class DeepDungeonReader
 
         var framework = EventFramework.Instance();
         var director = framework == null ? null : framework->GetInstanceContentDeepDungeon();
-        if (director == null ||
-            director->Floor == NotLoadedFloor)
+        if (director == null || director->Floor == NotLoadedFloor)
         {
             return null;
         }

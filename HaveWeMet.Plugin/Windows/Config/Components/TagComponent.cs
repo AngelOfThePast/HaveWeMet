@@ -189,8 +189,7 @@ public class TagComponent : ConfigViewComponent
         }
 
         var subtypes = section.SubtypeOf == null ? [] : SubtypesOf(section);
-        if (this.SubtypeFilterIndex == 0 ||
-            this.SubtypeFilterIndex > subtypes.Count)
+        if (this.SubtypeFilterIndex == 0 || this.SubtypeFilterIndex > subtypes.Count)
         {
             return [section];
         }
@@ -271,16 +270,6 @@ public class TagComponent : ConfigViewComponent
 
     private void DrawTagList(IEnumerable<TagSection> sections, bool show_hidden_tags)
     {
-        if (this.DrawSections(sections, show_hidden_tags))
-        {
-            return;
-        }
-
-        ImGui.TextDisabled(this.IsSearching ? NoMatchText : NothingHiddenText);
-    }
-
-    private bool DrawSections(IEnumerable<TagSection> sections, bool show_hidden_tags)
-    {
         var shownTags = ServiceContext.TagService.GetAllTags()
             .Where(t => t.IsHidden == show_hidden_tags &&
                         this.MatchesSearch(t))
@@ -292,9 +281,7 @@ public class TagComponent : ConfigViewComponent
         {
             var tags = shownTags.Where(section.Includes)
                                 .ToList();
-            if ((show_hidden_tags ||
-                 this.IsSearching) &&
-                tags.Count == 0)
+            if ((show_hidden_tags || this.IsSearching) && tags.Count == 0)
             {
                 continue;
             }
@@ -322,7 +309,10 @@ public class TagComponent : ConfigViewComponent
             anyDrawn = true;
         }
 
-        return anyDrawn;
+        if (!anyDrawn)
+        {
+            ImGui.TextDisabled(this.IsSearching ? NoMatchText : NothingHiddenText);
+        }
     }
 
     private void DrawTagRow(Tag tag, bool is_first)

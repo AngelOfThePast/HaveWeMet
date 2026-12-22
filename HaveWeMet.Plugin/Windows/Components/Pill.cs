@@ -128,9 +128,7 @@ public static class Pill
         DrawBody(min, size, label, style, icon, pill_size, paired_icon);
         ImGui.Dummy(size);
 
-        if (tooltip.Length > 0 &&
-            ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(min, min + size))
+        if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(tooltip);
         }
@@ -146,9 +144,7 @@ public static class Pill
         DrawLabel(drawList, label, new Vector2(labelLeft, min.Y), size.Y, ImGui.GetColorU32(style.Text), PillSize.Normal);
         ImGui.Dummy(size);
 
-        if (tooltip.Length > 0 &&
-            ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(min, min + size))
+        if (tooltip.Length > 0 && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(tooltip);
         }
@@ -249,13 +245,11 @@ public static class Pill
 
     private static void ShowTooltip(bool hovered, bool is_over_action, PillAction? action, string label_tooltip)
     {
-        if (is_over_action &&
-            action.HasValue)
+        if (is_over_action && action.HasValue)
         {
             ImGui.SetTooltip(action.Value.Tooltip);
         }
-        else if (hovered &&
-                 label_tooltip.Length > 0)
+        else if (hovered && label_tooltip.Length > 0)
         {
             ImGui.SetTooltip(label_tooltip);
         }

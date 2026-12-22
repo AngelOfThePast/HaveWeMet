@@ -31,7 +31,19 @@ public class IconComponent : ConfigViewComponent
         this.Icons = FontAwesomeHelpers.GetIcons();
         this.Icons.Remove(FontAwesomeIcon.None);
         this.EnabledIcons = this.Config.Icons;
-        this.CategorizedIcons = SetupCategorizedIcons(this.Icons, this.IconCategories);
+
+        var iconsToCategorize = this.Icons;
+        var iconsDict = this.IconCategories.ToDictionary(c => c, _ => new List<FontAwesomeIcon>());
+
+        foreach (var icon in iconsToCategorize)
+        {
+            foreach (var category in icon.GetCategories())
+            {
+                iconsDict[category].Add(icon);
+            }
+        }
+
+        this.CategorizedIcons = iconsDict;
     }
 
     #endregion
@@ -92,21 +104,6 @@ public class IconComponent : ConfigViewComponent
 
             ImGui.TableNextColumn();
         }
-    }
-
-    private static Dictionary<string, List<FontAwesomeIcon>> SetupCategorizedIcons(List<FontAwesomeIcon> icons_to_categorize, IEnumerable<string> categories)
-    {
-        var iconsDict = categories.ToDictionary(c => c, _ => new List<FontAwesomeIcon>());
-
-        foreach (var icon in icons_to_categorize)
-        {
-            foreach (var category in icon.GetCategories())
-            {
-                iconsDict[category].Add(icon);
-            }
-        }
-
-        return iconsDict;
     }
 
     #endregion

@@ -25,8 +25,7 @@ public class PlayerTagService
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagService.UnassignTagsFromPlayer(), playerId: {player_id}");
         var tags = ServiceContext.PlayerDataService.GetPlayer(player_id)?.AssignedTags;
-        if (tags == null ||
-            tags.Count == 0)
+        if (tags == null || tags.Count == 0)
         {
             Plugin.PluginLog.Warning("Player not found, cannot remove tag.");
             return;
@@ -41,8 +40,7 @@ public class PlayerTagService
     {
         Plugin.PluginLog.Verbose($"Entering PlayerTagService.UnassignTagFromPlayer(), playerId: {player_id}, tagId: {tag_id}");
         var tags = ServiceContext.PlayerDataService.GetPlayer(player_id)?.AssignedTags;
-        if (tags == null ||
-            tags.Count == 0)
+        if (tags == null || tags.Count == 0)
         {
             Plugin.PluginLog.Warning("Player not found, cannot remove tag.");
             return;

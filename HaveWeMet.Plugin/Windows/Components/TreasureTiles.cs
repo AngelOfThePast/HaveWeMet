@@ -161,8 +161,7 @@ public static class TreasureTiles
         }
 
         ImGui.Dummy(size);
-        if (ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(min, min + size))
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
         {
             var format = summon.IsDrivenOff ? Language.TreasureTileDrivenOffHover : Language.TreasureTileHover;
             ImGui.SetTooltip(string.Format(format, TypeOf(summon.Kind), NameOf(summon)));

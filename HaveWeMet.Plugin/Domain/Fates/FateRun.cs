@@ -87,8 +87,7 @@ public sealed class FateRun
             this.YourContentId = your_content_id;
         }
 
-        if (your_job_id != 0 &&
-            !this.YourJobs.Contains(your_job_id))
+        if (your_job_id != 0 && !this.YourJobs.Contains(your_job_id))
         {
             this.YourJobs.Add(your_job_id);
         }

@@ -180,8 +180,7 @@ public class PlayerDutyComponent : ViewComponent
                 .ToList();
         }
 
-        if (this.IsInteractionsOpen &&
-            this.HasInteractions)
+        if (this.IsInteractionsOpen && this.HasInteractions)
         {
             InteractionLabel.Heading(InteractionsName);
             PanelText.SectionBreak();
@@ -189,8 +188,7 @@ public class PlayerDutyComponent : ViewComponent
         }
         else if (this.OpenedDuty == null)
         {
-            if (this.Summaries.Count == 0 &&
-                !this.HasInteractions)
+            if (this.Summaries.Count == 0 && !this.HasInteractions)
             {
                 ImGui.TextUnformatted(Language.NoEncountersMessage);
                 return;
@@ -513,7 +511,14 @@ public class PlayerDutyComponent : ViewComponent
             return;
         }
 
-        var classes = ClassRows(encounters);
+        var classes = encounters
+               .Where(StayedOnOneClass)
+               .GroupBy(e => JobRoleData.ResolveJob(e.AllJobIds[0]))
+               .Select(g => new ClassRow(g.Key, g.Count(), AverageText(g.Select(e => e.Pvp)
+                                                                        .OfType<PvpMatchResult>()) ?? string.Empty))
+               .OrderByDescending(r => r.Matches)
+               .ThenBy(r => r.JobId)
+               .ToList();
         if (classes.Count == 0)
         {
             return;
@@ -528,18 +533,6 @@ public class PlayerDutyComponent : ViewComponent
             ImGui.Dummy(Vector2.Zero);
             DrawCells(layout, row, left);
         }
-    }
-
-    private static List<ClassRow> ClassRows(List<PlayerEncounterView> encounters)
-    {
-        return encounters
-        .Where(StayedOnOneClass)
-        .GroupBy(e => JobRoleData.ResolveJob(e.AllJobIds[0]))
-        .Select(g => new ClassRow(g.Key, g.Count(), AverageText(g.Select(e => e.Pvp)
-                                                                 .OfType<PvpMatchResult>()) ?? string.Empty))
-        .OrderByDescending(r => r.Matches)
-        .ThenBy(r => r.JobId)
-        .ToList();
     }
 
     private static bool StayedOnOneClass(PlayerEncounterView encounter)
@@ -562,8 +555,7 @@ public class PlayerDutyComponent : ViewComponent
     {
         var encounters = Meetings.Of(runs).ToList();
         var layout = LayOut(this.OpenedRowColumns(encounters.Any(e => e.Farm != null)), encounters);
-        if (this.ShowsMedals ||
-            encounters.Any(HasVisibleMarkers))
+        if (this.ShowsMedals || encounters.Any(HasVisibleMarkers))
         {
             layout = layout with { MarkersX = this.MarkersX(layout, encounters) };
         }
@@ -582,8 +574,7 @@ public class PlayerDutyComponent : ViewComponent
         foreach (var encounter in encounters)
         {
             this.DrawEncounterRow(encounter, layout);
-            if (encounter.Raid == null &&
-                encounter.Farm == null)
+            if (encounter.Raid == null && encounter.Farm == null)
             {
                 this.DrawEncounterMenu(player, encounter, encounter.EncounterId == inProgressEncounterId);
             }
@@ -893,8 +884,7 @@ public class PlayerDutyComponent : ViewComponent
             }
         }
 
-        if (encounter.Raid == null &&
-            encounter.Farm == null)
+        if (encounter.Raid == null && encounter.Farm == null)
         {
             GlassMenu.OpenOnRightClick(this.MenuId(encounter));
         }
@@ -908,8 +898,7 @@ public class PlayerDutyComponent : ViewComponent
             DefaultTagLabel.Text(string.Format(FloorFormat, floor));
         }
 
-        if (this.OpenedDutyShowsClears &&
-            encounter.Cleared)
+        if (this.OpenedDutyShowsClears && encounter.Cleared)
         {
             ClearedMark.DrawInPillRow(this.OpenedTerritoryId);
         }
@@ -950,8 +939,7 @@ public class PlayerDutyComponent : ViewComponent
             this.DrawClearedToggle(player, encounter, is_in_progress);
         }
 
-        if (!player.IsYourCharacter &&
-            GlassMenu.Item(Language.DeleteForThisPlayer, FontAwesomeIcon.UserMinus))
+        if (!player.IsYourCharacter && GlassMenu.Item(Language.DeleteForThisPlayer, FontAwesomeIcon.UserMinus))
         {
             this.AskToDeleteForThisPlayer(player, encounter);
         }
@@ -969,28 +957,20 @@ public class PlayerDutyComponent : ViewComponent
         var label = encounter.Cleared ? Language.MarkAsNotCleared : Language.MarkAsCleared;
         if (GlassMenu.Item(label, encounter.Cleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
         {
-            this.SetCleared(player, encounter, !encounter.Cleared);
-        }
-    }
+            var cleared = !encounter.Cleared;
+            if (encounter.Raid is { } raid)
+            {
+                var raidId = raid.Id;
+                FieldOpEvents.SetCleared(raidId, cleared);
+                SetRowsCleared(player.FieldOpRaids.Where(r => r.Raid?.Id == raidId), cleared);
+            }
+            else if (PlayerEncounterService.SetEncounterCleared(encounter.EncounterId, cleared))
+            {
+                SetRowsCleared(player.Encounters.Where(e => e.EncounterId == encounter.EncounterId), cleared);
+            }
 
-    private void SetCleared(PlayerView player, PlayerEncounterView encounter, bool cleared)
-    {
-        if (encounter.Raid is { } raid)
-        {
-            SetRaidCleared(player, raid.Id, cleared);
+            this.RebuildSummaries();
         }
-        else if (PlayerEncounterService.SetEncounterCleared(encounter.EncounterId, cleared))
-        {
-            SetRowsCleared(player.Encounters.Where(e => e.EncounterId == encounter.EncounterId), cleared);
-        }
-
-        this.RebuildSummaries();
-    }
-
-    private static void SetRaidCleared(PlayerView player, int raid_id, bool cleared)
-    {
-        FieldOpEvents.SetCleared(raid_id, cleared);
-        SetRowsCleared(player.FieldOpRaids.Where(r => r.Raid?.Id == raid_id), cleared);
     }
 
     private static void SetRowsCleared(IEnumerable<PlayerEncounterView> rows, bool cleared)
@@ -1037,8 +1017,7 @@ public class PlayerDutyComponent : ViewComponent
                 .Where(e => !e.IsFateFarm)
                 .Where(e => e.TerritoryTypeId == area.TerritoryId)
                 .ToList();
-            if (!player.IsYourCharacter &&
-                GlassMenu.Item(DeleteAreaForThisPlayerLabel, FontAwesomeIcon.UserMinus))
+            if (!player.IsYourCharacter && GlassMenu.Item(DeleteAreaForThisPlayerLabel, FontAwesomeIcon.UserMinus))
             {
                 this.DeletePrompt.AskToDelete(string.Format(DeleteAreaForThisPlayerQuestion, player.Name, visits.Count, area.Name), () => this.DeleteAreaForThisPlayer(player, visits));
             }

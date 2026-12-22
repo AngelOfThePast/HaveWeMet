@@ -39,7 +39,8 @@ public static unsafe class ZoneVisitPlaces
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         var worldId = Plugin.PlayerState.CurrentWorld.RowId;
         if (worldId == 0 ||
-            IsBetweenAreas() ||
+            Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
+            Plugin.ConditionHandler[ConditionFlag.BetweenAreas51] ||
             Sheets.Locations.GetValueOrDefault(territoryId)?.LocationType != LocationType.Overworld)
         {
             return null;
@@ -47,8 +48,7 @@ public static unsafe class ZoneVisitPlaces
 
         var use = IntendedUse(territoryId);
         var ward = IsHousingUse(use) ? CurrentWard() : null;
-        if (IsHousingUse(use) &&
-            ward == null)
+        if (IsHousingUse(use) && ward == null)
         {
             return null;
         }
@@ -75,7 +75,9 @@ public static unsafe class ZoneVisitPlaces
             HousingInteriorUse => HouseOutdoorTerritory() ?? OutdoorInZone(territory_id, HousingWardUse),
             InnUse when last_place is { } last &&
                         last.WorldId == world_id &&
-                        SharesZone(last.TerritoryId, territory_id) &&
+                        Territory(last.TerritoryId)?.PlaceNameZone.RowId is { } zone &&
+                        zone != 0 &&
+                        zone == Territory(territory_id)?.PlaceNameZone.RowId &&
                         IntendedUse(last.TerritoryId) == TownUse => last.TerritoryId,
             InnUse => OutdoorInZone(territory_id, TownUse),
             _ => territory_id,
@@ -114,13 +116,6 @@ public static unsafe class ZoneVisitPlaces
         return outdoor;
     }
 
-    private static bool SharesZone(uint first, uint second)
-    {
-        return Territory(first)?.PlaceNameZone.RowId is { } zone &&
-               zone != 0 &&
-               zone == Territory(second)?.PlaceNameZone.RowId;
-    }
-
     private static uint IntendedUse(uint territory_id)
     {
         return Territory(territory_id)?.TerritoryIntendedUse.RowId ?? uint.MaxValue;
@@ -134,12 +129,6 @@ public static unsafe class ZoneVisitPlaces
     private static bool IsHousingUse(uint use)
     {
         return use is HousingWardUse or HousingInteriorUse;
-    }
-
-    private static bool IsBetweenAreas()
-    {
-        return Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
-               Plugin.ConditionHandler[ConditionFlag.BetweenAreas51];
     }
 
     #endregion

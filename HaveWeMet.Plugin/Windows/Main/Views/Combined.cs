@@ -58,18 +58,14 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
         var headerActed = action is HeaderAction.ToggleMinimize or HeaderAction.Close;
 
-        if (headerActed ||
-            (this.IsMinimized &&
-             !isAnimating))
+        if (headerActed || (this.IsMinimized && !isAnimating))
         {
             return;
         }
 
-        if (!sizeApplied &&
-            !isAnimating)
+        if (!sizeApplied && !isAnimating)
         {
-            if (ImGui.GetWindowSize() != this.LastSize ||
-                this.IsPendingSizeUpdate)
+            if (ImGui.GetWindowSize() != this.LastSize || this.IsPendingSizeUpdate)
             {
                 this.LastSize = ImGui.GetWindowSize();
                 this.Config.MainWindowWidth = this.LastSize.X / ImGuiHelpers.GlobalScale;
@@ -155,12 +151,7 @@ public class Combined : HaveWeMetView, IViewWithPanel
 
         var step = ImGui.GetIO().DeltaTime / AnimationSeconds;
         this.CollapseProgress = target > this.CollapseProgress ? Math.Min(this.CollapseProgress + step, target) : Math.Max(this.CollapseProgress - step, target);
-        this.ApplyAnimatedSize();
-        return true;
-    }
 
-    private void ApplyAnimatedSize()
-    {
         var scale = ImGuiHelpers.GlobalScale;
         var collapsedHeight = this.HeaderBlockHeight / scale;
         var height = collapsedHeight + ((this.Config.MainWindowHeight - collapsedHeight) * (1f - Ease(this.CollapseProgress)));
@@ -173,6 +164,8 @@ public class Combined : HaveWeMetView, IViewWithPanel
         };
         this.Size = new Vector2(ImGui.GetWindowWidth() / scale, height);
         this.SizeCondition = ImGuiCond.Always;
+
+        return true;
     }
 
     private static float Ease(float progress)
@@ -189,8 +182,7 @@ public class Combined : HaveWeMetView, IViewWithPanel
         }
 
         this.IsPendingSizeUpdate = false;
-        if (this.IsMinimized ||
-            this.CollapseProgress > 0f)
+        if (this.IsMinimized || this.CollapseProgress > 0f)
         {
             return false;
         }

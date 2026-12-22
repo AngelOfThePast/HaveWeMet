@@ -41,45 +41,41 @@ public class SeenMinimumRow
         foreach (var row in rows)
         {
             var minimum = minimum_of(row.Category);
-            if (this.DrawContentRow(row, ref minimum))
+
+            var start = ImGui.GetCursorScreenPos();
+            var rowWidth = ImGui.GetContentRegionAvail().X;
+            var iconSize = ImGui.GetFrameHeight() * IconShare;
+            var spacing = ImGui.GetStyle().ItemSpacing.X;
+            var iconLeft = start.X + (NameIndent * ImGuiHelpers.GlobalScale);
+            var nameLeft = iconLeft + iconSize + spacing;
+
+            ImGui.SetCursorScreenPos(new Vector2(nameLeft + this.NameColumnWidth + spacing, start.Y));
+            var changed = this.DrawNumber(row.Category.ToString(), ref minimum, PlayerListHiding.UsesDefault);
+            var boxMin = ImGui.GetItemRectMin();
+            var boxMax = ImGui.GetItemRectMax();
+            var centerY = (boxMin.Y + boxMax.Y) / 2f;
+
+            TagIcon.Draw(row.Icon.Type, row.Icon.Id, new Vector2(iconLeft, centerY - (iconSize / 2f)), iconSize, ImGui.GetColorU32(ImGuiCol.Text));
+
+            var nameHeight = this.NameHeight > 0f ? this.NameHeight : ImGui.GetTextLineHeight();
+            ImGui.SetCursorScreenPos(new Vector2(nameLeft, centerY - (nameHeight / 2f)));
+            Gw.Text(row.Name, TextRole.Body, null);
+            var size = ImGui.GetItemRectSize();
+            this.NameHeight = size.Y;
+            this.WidestName = Math.Max(this.WidestName, size.X);
+
+            ImGui.SetCursorScreenPos(start);
+            ImGui.Dummy(new Vector2(boxMax.X - start.X, boxMax.Y - start.Y));
+            var isHovered = ImGui.IsWindowHovered() &&
+                            ImGui.IsMouseHoveringRect(start, new Vector2(start.X + rowWidth, ImGui.GetCursorScreenPos().Y));
+            Gw.TooltipFor(isHovered, ContentRowHelp);
+            if (changed)
             {
                 apply(row.Category, minimum);
             }
         }
 
         this.NameColumnWidth = this.WidestName;
-    }
-
-    private bool DrawContentRow(ContentRow row, ref int minimum)
-    {
-        var start = ImGui.GetCursorScreenPos();
-        var rowWidth = ImGui.GetContentRegionAvail().X;
-        var iconSize = ImGui.GetFrameHeight() * IconShare;
-        var spacing = ImGui.GetStyle().ItemSpacing.X;
-        var iconLeft = start.X + (NameIndent * ImGuiHelpers.GlobalScale);
-        var nameLeft = iconLeft + iconSize + spacing;
-
-        ImGui.SetCursorScreenPos(new Vector2(nameLeft + this.NameColumnWidth + spacing, start.Y));
-        var changed = this.DrawNumber(row.Category.ToString(), ref minimum, PlayerListHiding.UsesDefault);
-        var boxMin = ImGui.GetItemRectMin();
-        var boxMax = ImGui.GetItemRectMax();
-        var centerY = (boxMin.Y + boxMax.Y) / 2f;
-
-        TagIcon.Draw(row.Icon.Type, row.Icon.Id, new Vector2(iconLeft, centerY - (iconSize / 2f)), iconSize, ImGui.GetColorU32(ImGuiCol.Text));
-
-        var nameHeight = this.NameHeight > 0f ? this.NameHeight : ImGui.GetTextLineHeight();
-        ImGui.SetCursorScreenPos(new Vector2(nameLeft, centerY - (nameHeight / 2f)));
-        Gw.Text(row.Name, TextRole.Body, null);
-        var size = ImGui.GetItemRectSize();
-        this.NameHeight = size.Y;
-        this.WidestName = Math.Max(this.WidestName, size.X);
-
-        ImGui.SetCursorScreenPos(start);
-        ImGui.Dummy(new Vector2(boxMax.X - start.X, boxMax.Y - start.Y));
-        var isHovered = ImGui.IsWindowHovered() &&
-                        ImGui.IsMouseHoveringRect(start, new Vector2(start.X + rowWidth, ImGui.GetCursorScreenPos().Y));
-        Gw.TooltipFor(isHovered, ContentRowHelp);
-        return changed;
     }
 
     private bool DrawNumber(string id, ref int minimum, int lowest)
@@ -92,8 +88,7 @@ public class SeenMinimumRow
         this.TypedNumbers[id] = text = new string(text.Where(char.IsAsciiDigit)
                                                       .ToArray());
         var number = int.TryParse(text, CultureInfo.InvariantCulture, out var typed) ? Math.Max(typed, lowest) : lowest;
-        if (!changed ||
-            number == minimum)
+        if (!changed || number == minimum)
         {
             return false;
         }

@@ -77,22 +77,16 @@ public class RenamePrompt
 
         if (save)
         {
-            this.Save();
+            var name = this.Text.Trim();
+            if (name.Length > 0)
+            {
+                this.OnSave?.Invoke(name);
+            }
         }
 
-        if (save ||
-            cancel)
+        if (save || cancel)
         {
             ImGui.CloseCurrentPopup();
-        }
-    }
-
-    private void Save()
-    {
-        var name = this.Text.Trim();
-        if (name.Length > 0)
-        {
-            this.OnSave?.Invoke(name);
         }
     }
 

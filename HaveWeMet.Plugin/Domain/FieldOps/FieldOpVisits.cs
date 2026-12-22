@@ -58,7 +58,8 @@ public static class FieldOpVisits
             var place = (encounter.territory_type_id, encounter.your_content_id);
             if (isVisit &&
                 lastVisits.TryGetValue(place, out var earlier) &&
-                IsShortGap(earlier, encounter))
+                earlier.ended != 0 &&
+                encounter.created - earlier.ended < MaxGapMilliseconds)
             {
                 earlierByLater[encounter.id] = earlier.id;
             }
@@ -97,12 +98,6 @@ public static class FieldOpVisits
         EncounterFold.AddYourDetails(later, earlier);
         earlier.Ended = later.Ended;
         EncounterService.UpdateEncounter(earlier);
-    }
-
-    private static bool IsShortGap(EncounterListRow earlier, EncounterListRow later)
-    {
-        return earlier.ended != 0 &&
-               later.created - earlier.ended < MaxGapMilliseconds;
     }
 
     #endregion

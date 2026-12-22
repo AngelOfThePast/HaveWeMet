@@ -57,13 +57,20 @@ public class FieldOpService
             return object_players;
         }
 
-        return Config.Tracking switch
+        if (Config.Tracking != FieldOpTracking.Party && Config.Tracking != FieldOpTracking.Events)
         {
-            FieldOpTracking.Party => InParty(object_players, frame),
-            FieldOpTracking.Events => InParty(object_players, frame).Union(AtTrackedEvent(object_players, frame))
-                                                                    .ToList(),
-            _ => object_players,
-        };
+            return object_players;
+        }
+
+        var admitted = object_players.Where(p => frame.PartyContentIds.Contains(p.ContentId))
+                                     .ToList();
+        if (Config.Tracking == FieldOpTracking.Events)
+        {
+            admitted = admitted.Union(AtTrackedEvent(object_players, frame))
+                               .ToList();
+        }
+
+        return admitted;
     }
 
     public void SyncEvent(FieldOpFrame? frame)
@@ -119,14 +126,12 @@ public class FieldOpService
 
     public void RecordEvent(List<PlayerData> object_players, FieldOpFrame? frame, uint your_job_id, uint[] your_status_ids, HashSet<ulong> party_ids)
     {
-        if (this.OpenEventId == 0 ||
-            frame == null)
+        if (this.OpenEventId == 0 || frame == null)
         {
             return;
         }
 
-        if (your_job_id != 0 &&
-            !this.YourJobIds.Contains(your_job_id))
+        if (your_job_id != 0 && !this.YourJobIds.Contains(your_job_id))
         {
             this.YourJobIds.Add(your_job_id);
             RepositoryContext.EncounterEventRepository.SetYourJobs(this.OpenEventId, this.YourJobIds);
@@ -147,12 +152,6 @@ public class FieldOpService
         {
             RaidStatusProbe.Log(object_players, your_status_ids, Now());
         }
-    }
-
-    private static List<PlayerData> InParty(List<PlayerData> players, FieldOpFrame frame)
-    {
-        return players.Where(p => frame.PartyContentIds.Contains(p.ContentId))
-                      .ToList();
     }
 
     private static List<PlayerData> AtTrackedEvent(List<PlayerData> players, FieldOpFrame frame)
@@ -192,15 +191,12 @@ public class FieldOpService
         var wasResumed = encounter.WasResumed;
         encounter.WasResumed = false;
         var last = RepositoryContext.EncounterEventRepository.GetEvents(encounter.Id).MaxBy(e => e.Started);
-        if (last == null ||
-            last.Type != field_op_event.Type ||
-            last.GameId != field_op_event.GameId)
+        if (last == null || last.Type != field_op_event.Type || last.GameId != field_op_event.GameId)
         {
             return null;
         }
 
-        if (!wasResumed &&
-            !this.IsRejoin(last, encounter))
+        if (!wasResumed && !this.IsRejoin(last, encounter))
         {
             return null;
         }
@@ -264,9 +260,7 @@ public class FieldOpService
                              .ToList();
             this.BossesSeenAlive.UnionWith(bosses.Where(b => b.CurrentHp > 0)
                                                  .Select(b => b.NameId));
-            if (bosses.Count > 0 &&
-                this.BossesSeenAlive.Count == bossNameIds.Length &&
-                bosses.All(b => b.CurrentHp == 0))
+            if (bosses.Count > 0 && this.BossesSeenAlive.Count == bossNameIds.Length && bosses.All(b => b.CurrentHp == 0))
             {
                 this.MarkOpenEventCleared();
             }
@@ -306,8 +300,7 @@ public class FieldOpService
 
     public void RecordYourJobPair(JobPair pair)
     {
-        if (this.OpenEventId == 0 ||
-            this.YourJobPairs.Contains(pair))
+        if (this.OpenEventId == 0 || this.YourJobPairs.Contains(pair))
         {
             return;
         }
@@ -318,9 +311,7 @@ public class FieldOpService
 
     public void RecordDeath(int player_id)
     {
-        if (this.OpenEventId != 0 &&
-            this.RecordsDeaths &&
-            this.RecordedPlayerIds.Contains(player_id))
+        if (this.OpenEventId != 0 && this.RecordsDeaths && this.RecordedPlayerIds.Contains(player_id))
         {
             RepositoryContext.EncounterEventRepository.AddDeath(this.OpenEventId, player_id);
         }
@@ -328,8 +319,7 @@ public class FieldOpService
 
     public void RecordJob(int player_id, uint job_id)
     {
-        if (this.OpenEventId != 0 &&
-            this.RecordedPlayerIds.Contains(player_id))
+        if (this.OpenEventId != 0 && this.RecordedPlayerIds.Contains(player_id))
         {
             RepositoryContext.EncounterEventRepository.AddJob(this.OpenEventId, player_id, job_id);
             if (this.OpenEvent?.Type != EncounterEventType.FieldOpRaid &&
@@ -342,8 +332,7 @@ public class FieldOpService
 
     public void RecordYourDeath()
     {
-        if (this.OpenEventId != 0 &&
-            this.RecordsDeaths)
+        if (this.OpenEventId != 0 && this.RecordsDeaths)
         {
             RepositoryContext.EncounterEventRepository.AddYourDeath(this.OpenEventId);
         }

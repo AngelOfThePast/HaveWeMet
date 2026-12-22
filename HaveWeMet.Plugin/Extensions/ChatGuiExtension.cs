@@ -21,22 +21,17 @@ public static class ChatGuiExtensions
     /// <param name="payloads">list of payloads.</param>
     public static void PluginPrintNotice(this IChatGui value, IEnumerable<Payload> payloads)
     {
-        value.Print(new XivChatEntry
-        {
-            Message = BuildSeString(Plugin.PluginInterface.InternalName, payloads),
-            Type = XivChatType.Notice,
-        });
-    }
-
-    private static SeString BuildSeString(string? plugin_name, IEnumerable<Payload> payloads)
-    {
         var builder = new SeStringBuilder();
         builder.AddUiForeground(548);
-        builder.AddText($"[{plugin_name}] ");
+        builder.AddText($"[{Plugin.PluginInterface.InternalName}] ");
         builder.Append(payloads);
         builder.AddUiForegroundOff();
 
-        return builder.BuiltString;
+        value.Print(new XivChatEntry
+        {
+            Message = builder.BuiltString,
+            Type = XivChatType.Notice,
+        });
     }
 
     #endregion

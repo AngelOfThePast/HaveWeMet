@@ -116,8 +116,7 @@ public static class HuntTrainShouts
                                                  .Any();
         var saysTyft = TyftChats.Contains(message.LogKind) &&
                        message.Message.TextValue.Contains(TyftWord, StringComparison.OrdinalIgnoreCase);
-        if (!hasMapLink &&
-            !saysTyft)
+        if (!hasMapLink && !saysTyft)
         {
             return;
         }

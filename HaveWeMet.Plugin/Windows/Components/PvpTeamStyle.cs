@@ -40,8 +40,7 @@ public static class PvpTeamStyle
         else if (ArtFor(mode, team) is { } art)
         {
             var texture = Texture(art.Path);
-            if (texture.Size.X > 0f &&
-                texture.Size.Y > 0f)
+            if (texture.Size.X > 0f && texture.Size.Y > 0f)
             {
                 var width = size * art.SpritePixels.X / art.SpritePixels.Y;
                 var topLeft = min + new Vector2((size - width) / 2f, 0f);
@@ -93,8 +92,7 @@ public static class PvpTeamStyle
         drawList.PushClipRect(clipMin, clipMax, true);
         DrawBannerArt(art, team, min, size);
         drawList.PopClipRect();
-        if (ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(clipMin, clipMax))
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(clipMin, clipMax))
         {
             ImGui.SetTooltip(PvpTeams.Name(mode, team));
         }
@@ -107,7 +105,8 @@ public static class PvpTeamStyle
 
     public static float FlagWidth(float height)
     {
-        return height * FlagAspect();
+        var size = Texture(FrontlineFlagsPath).Size;
+        return height * (size.Y <= 0 ? 1f : size.X / FrontlineFlagCount / size.Y);
     }
 
     public static void Flag(int team, float height, float layout_height, string? score_text = null)
@@ -119,8 +118,7 @@ public static class PvpTeamStyle
         var left = (team - FirstTeam) * share;
         ImGui.GetWindowDrawList().AddImage(texture.Handle, min, min + size, new Vector2(left, 0f), new Vector2(left + share, 1f));
         ImGui.Dummy(new Vector2(size.X, layout_height));
-        if (ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(min, min + size))
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(HoverText(PvpMode.Frontline, team, score_text));
         }
@@ -150,8 +148,7 @@ public static class PvpTeamStyle
     private static void DrawBannerArt(TeamArt art, int team, Vector2 min, Vector2 size, float shown_share = 1f, Vector4? tint = null)
     {
         var texture = Texture(art.Path);
-        if (texture.Size.X <= 0f ||
-            texture.Size.Y <= 0f)
+        if (texture.Size.X <= 0f || texture.Size.Y <= 0f)
         {
             return;
         }
@@ -165,12 +162,6 @@ public static class PvpTeamStyle
     private static IDalamudTextureWrap Texture(string path)
     {
         return Plugin.TextureProvider.GetFromGame(path).GetWrapOrEmpty();
-    }
-
-    private static float FlagAspect()
-    {
-        var size = Texture(FrontlineFlagsPath).Size;
-        return size.Y <= 0 ? 1f : size.X / FrontlineFlagCount / size.Y;
     }
 
     private static string HoverText(PvpMode mode, int team, string? score_text)

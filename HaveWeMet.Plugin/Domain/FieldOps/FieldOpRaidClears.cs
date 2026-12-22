@@ -47,16 +47,10 @@ public static class FieldOpRaidClears
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }
-        else if (IsRaidMettle(message))
+        else if (message.LogMessageId == MettleGainedMessage && ServiceContext.FieldOpService.IsInBozjaRaid)
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }
-    }
-
-    private static bool IsRaidMettle(ILogMessage message)
-    {
-        return message.LogMessageId == MettleGainedMessage &&
-               ServiceContext.FieldOpService.IsInBozjaRaid;
     }
 
     private static IEnumerable<int> NumberParameters(ILogMessage message)
@@ -73,8 +67,7 @@ public static class FieldOpRaidClears
 
     private static void CheckForClear(IChatMessage message)
     {
-        if ((message.Sender.TextValue.Length == 0) &&
-            MentionsRaidReward(message))
+        if ((message.Sender.TextValue.Length == 0) && MentionsRaidReward(message))
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }

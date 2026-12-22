@@ -74,8 +74,7 @@ public class HuntTrainService
 
     private bool StoreForNextLoad()
     {
-        if (this.Run == null &&
-            this.SRankRun == null)
+        if (this.Run == null && this.SRankRun == null)
         {
             return true;
         }
@@ -105,7 +104,35 @@ public class HuntTrainService
                                 : $"[HuntTrain] You teleported to {Aetherytes.NearestName(landing.TerritoryId, landing.Position.X, landing.Position.Z)}.");
             }
 
-            this.WatchMarks(frame, object_players, now);
+            var seenIds = new HashSet<ulong>();
+            foreach (var mark in frame.Marks)
+            {
+                seenIds.Add(mark.ObjectId);
+                if (!this.ActiveMarks.TryGetValue(mark.ObjectId, out var inProgress))
+                {
+                    if (!mark.IsEngaged || mark.IsDead)
+                    {
+                        continue;
+                    }
+
+                    inProgress = this.StartMark(mark, frame.TerritoryId, now);
+                }
+
+                inProgress.Position = mark.Position;
+                inProgress.RiderIds.UnionWith(RidersAround(mark.Position, object_players));
+                this.RunFor(inProgress.Info)?.SeeRiders(object_players, inProgress.RiderIds);
+                if (mark.IsDead)
+                {
+                    this.FinishMark(mark.ObjectId, now, died: true);
+                }
+            }
+
+            foreach (var goneId in this.ActiveMarks.Keys.Where(i => !seenIds.Contains(i))
+                                                        .ToList())
+            {
+                this.FinishMark(goneId, now, died: false);
+            }
+
             if (this.Run is { } run)
             {
                 if ((LeftReason(run, frame, your_content_id) ?? (this.IsFighting(false) ? null : QuietReason(run, now))) is { } reason)
@@ -132,46 +159,12 @@ public class HuntTrainService
         }
     }
 
-    private void WatchMarks(HuntFrame frame, List<PlayerData> object_players, long now)
-    {
-        var seenIds = new HashSet<ulong>();
-        foreach (var mark in frame.Marks)
-        {
-            seenIds.Add(mark.ObjectId);
-            if (!this.ActiveMarks.TryGetValue(mark.ObjectId, out var inProgress))
-            {
-                if (!mark.IsEngaged ||
-                    mark.IsDead)
-                {
-                    continue;
-                }
-
-                inProgress = this.StartMark(mark, frame.TerritoryId, now);
-            }
-
-            inProgress.Position = mark.Position;
-            inProgress.RiderIds.UnionWith(RidersAround(mark.Position, object_players));
-            this.RunFor(inProgress.Info)?.SeeRiders(object_players, inProgress.RiderIds);
-            if (mark.IsDead)
-            {
-                this.FinishMark(mark.ObjectId, now, died: true);
-            }
-        }
-
-        foreach (var goneId in this.ActiveMarks.Keys.Where(i => !seenIds.Contains(i))
-                                                    .ToList())
-        {
-            this.FinishMark(goneId, now, died: false);
-        }
-    }
-
     private MarkInProgress StartMark(VisibleMark mark, uint territory_id, long now)
     {
         if (mark.Info.IsSRankFamily)
         {
             var info = mark.Info;
-            if (info.Rank == HuntRank.S &&
-                this.SRankRun != null)
+            if (info.Rank == HuntRank.S && this.SRankRun != null)
             {
                 this.EndSRank("a new S rank being engaged", wait_for_save: false);
             }
@@ -259,9 +252,7 @@ public class HuntTrainService
 
     private static string? LeftReason(HuntTrainRun run, HuntFrame frame, ulong your_content_id)
     {
-        if (your_content_id != 0 &&
-            run.YourContentId != 0 &&
-            your_content_id != run.YourContentId)
+        if (your_content_id != 0 && run.YourContentId != 0 && your_content_id != run.YourContentId)
         {
             return "changing characters";
         }
@@ -288,8 +279,7 @@ public class HuntTrainService
             return "3 minutes in a city";
         }
 
-        if (run.PartyDisbanded &&
-            HuntTrainShouts.TyftsSince(run.Started) >= TyftsToEnd)
+        if (run.PartyDisbanded && HuntTrainShouts.TyftsSince(run.Started) >= TyftsToEnd)
         {
             return "5 tyfts and the party disbanding";
         }

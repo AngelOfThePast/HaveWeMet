@@ -124,8 +124,7 @@ public class MainPresenter : IMainPresenter
 
     public int GetPlayersCount()
     {
-        if (this.PlayerCacheDelayedClear &&
-            Environment.TickCount64 >= this.LastDelayedCacheClear)
+        if (this.PlayerCacheDelayedClear && Environment.TickCount64 >= this.LastDelayedCacheClear)
         {
             this.PlayerCacheDelayedClear = false;
 
@@ -235,8 +234,7 @@ public class MainPresenter : IMainPresenter
         this.InvalidateCacheIfSearchChanged();
 
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (this.IsPlayerCacheStale &&
-            currentTime - this.PlayerCacheLastUpdated > CacheTtl)
+        if (this.IsPlayerCacheStale && currentTime - this.PlayerCacheLastUpdated > CacheTtl)
         {
             this.PlayerCache.Clear();
             this.IsPlayerCacheStale = false;
@@ -554,8 +552,7 @@ public class MainPresenter : IMainPresenter
 
     public void RestoreOpenItem(MainListMode mode)
     {
-        if (!this.OpenItems.TryGetValue(mode, out var item) ||
-            !BelongsTo(item, mode))
+        if (!this.OpenItems.TryGetValue(mode, out var item) || !BelongsTo(item, mode))
         {
             this.HidePanel();
             return;
@@ -575,8 +572,7 @@ public class MainPresenter : IMainPresenter
         {
             this.OpenFarm(farm);
         }
-        else if (item.EncounterId != 0 &&
-                 PlayerEncounterService.GetEncounter(item.EncounterId) != null)
+        else if (item.EncounterId != 0 && PlayerEncounterService.GetEncounter(item.EncounterId) != null)
         {
             this.OpenEncounter(item.EncounterId);
         }
@@ -711,8 +707,7 @@ public class MainPresenter : IMainPresenter
     private static void InvalidateCacheIfStale(IDictionary cache, ref long last_updated, ref bool is_stale)
     {
         var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        if (is_stale &&
-            currentTime - last_updated > CacheTtl)
+        if (is_stale && currentTime - last_updated > CacheTtl)
         {
             cache.Clear();
             last_updated = currentTime;

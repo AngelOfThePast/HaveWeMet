@@ -53,19 +53,13 @@ public static class PluginInterfaceExtension
     public static bool IsDifferentVersionLoaded(this IDalamudPluginInterface value, string version = "Canary")
     {
         var internalName = value.InternalName;
-        if (!internalName.EndsWith(version, StringComparison.CurrentCulture))
+        var otherName = $"{internalName}{version}";
+        if (internalName.EndsWith(version, StringComparison.CurrentCulture))
         {
-            return IsPluginLoaded(value, $"{internalName}{version}");
+            otherName = internalName.Replace(version, string.Empty);
         }
 
-        var stableName = internalName.Replace(version, string.Empty);
-        return IsPluginLoaded(value, stableName);
-    }
-
-    private static bool IsPluginLoaded(IDalamudPluginInterface plugin_interface, string plugin_name)
-    {
-        var plugin = plugin_interface.InstalledPlugins.FirstOrDefault(p => p.Name == plugin_name);
-        return plugin is { IsLoaded: true };
+        return value.InstalledPlugins.FirstOrDefault(p => p.Name == otherName)?.IsLoaded == true;
     }
 
     #endregion

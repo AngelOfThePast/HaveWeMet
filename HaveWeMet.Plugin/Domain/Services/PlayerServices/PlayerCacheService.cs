@@ -471,8 +471,7 @@ public class PlayerCacheService
 
     private void RefreshContentPlayerSetsIfStale()
     {
-        if (this.ContentPlayerSetsUpdated != 0 &&
-            Environment.TickCount64 - this.ContentPlayerSetsUpdated < PlayerSetsTtlMs)
+        if (this.ContentPlayerSetsUpdated != 0 && Environment.TickCount64 - this.ContentPlayerSetsUpdated < PlayerSetsTtlMs)
         {
             return;
         }

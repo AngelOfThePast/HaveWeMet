@@ -73,8 +73,7 @@ public static class DefaultTagLabel
         for (var index = 0; index < pills.Count; index++)
         {
             var top = firstTop + (RowsHeight(index / ClassPillsPerRow + 1) - RowHeight);
-            if (index % ClassPillsPerRow == 0 &&
-                index > 0)
+            if (index % ClassPillsPerRow == 0 && index > 0)
             {
                 ImGui.SetCursorPos(new Vector2(startX, top));
             }
@@ -97,13 +96,11 @@ public static class DefaultTagLabel
     {
         var jobTag = VisibleTag(TagType.Job, pair.JobId);
         var phantomTag = VisibleTag(TagType.PhantomJob, pair.PhantomJobId);
-        if (jobTag != null &&
-            phantomTag != null)
+        if (jobTag != null && phantomTag != null)
         {
             TagPill.DrawPair(jobTag, phantomTag);
         }
-        else if (jobTag == null &&
-                 phantomTag != null)
+        else if (jobTag == null && phantomTag != null)
         {
             Draw(phantomTag, PhantomJobs.Code(pair.PhantomJobId));
         }

@@ -330,28 +330,6 @@ public class PrimaryConstructorRule : Rule
     #endregion
 }
 
-public class TernaryRule : Rule
-{
-    #region Constructors
-
-    public TernaryRule() : base("ternary", false)
-    {
-    }
-
-    #endregion
-
-    #region Methods
-
-    public override IEnumerable<TextSpan> Find(FileContext file)
-    {
-        return file.Root.DescendantNodes()
-                        .OfType<ConditionalExpressionSyntax>()
-                        .Select(c => c.QuestionToken.Span);
-    }
-
-    #endregion
-}
-
 public class ContinueRule : Rule
 {
     #region Constructors
@@ -383,6 +361,13 @@ public class SingleUseRule : Rule
 {
     #region Fields
 
+    public const int LongestCaller = 150;
+    public const int ShortBody = 8;
+    public const int DeepestNesting = 5;
+    public const string MigrationsFolder = "Infrastructure/Migrations/";
+
+    public static readonly HashSet<SyntaxKind> OnlySometimesRun = [SyntaxKind.SwitchExpressionArm, SyntaxKind.ConditionalExpression, SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression, SyntaxKind.CoalesceExpression];
+
     public readonly int UseCount;
 
     #endregion
@@ -402,11 +387,121 @@ public class SingleUseRule : Rule
 
     #region Methods
 
+    public static string ReasonToKeep(SyntaxNode method, SimpleNameSyntax use, Dictionary<SyntaxNode, int> caller_lines, bool can_move_call = false)
+    {
+        SyntaxNode target = use;
+        if (use.Parent != null &&
+            use.Parent.IsKind(SyntaxKind.SimpleMemberAccessExpression))
+        {
+            target = use.Parent;
+        }
+        if (target.Parent == null ||
+            !target.Parent.IsKind(SyntaxKind.InvocationExpression))
+        {
+            return "passed as a callback";
+        }
+
+        var call = target.Parent;
+        if (method.Span.Contains(call.Span))
+        {
+            return "calls itself";
+        }
+        var ownNodes = MethodInliner.OwnNodes(method).ToList();
+        if (ownNodes.OfType<YieldStatementSyntax>().Any())
+        {
+            return "yields";
+        }
+
+        var body = ownNodes.OfType<BlockSyntax>().FirstOrDefault(b => b.Parent == method);
+        var statementCount = body?.Statements.Count ?? 1;
+        var statement = call.Ancestors().OfType<StatementSyntax>().FirstOrDefault();
+        var isInsideExpression = statement == null ||
+                                 statement.IsKind(SyntaxKind.WhileStatement) ||
+                                 (statement.IsKind(SyntaxKind.IfStatement) && statement.Parent.IsKind(SyntaxKind.ElseClause)) ||
+                                 call.Ancestors().TakeWhile(a => a != statement).Any(a => OnlySometimesRun.Contains(a.Kind()) || MethodInliner.IsFunction(a));
+        var onlyExpression = ownNodes.OfType<ArrowExpressionClauseSyntax>().FirstOrDefault(a => a.Parent == method)?.Expression ??
+                             ownNodes.OfType<ReturnStatementSyntax>().FirstOrDefault(r => r.Parent == body)?.Expression;
+        var isLongExpression = onlyExpression != null &&
+                               MethodInliner.LineCount(onlyExpression) > 1 &&
+                               !FitsLongExpression(call, onlyExpression);
+        var isLineTooLong = onlyExpression != null &&
+                            statementCount == 1 &&
+                            MethodInliner.LineCount(onlyExpression) == 1 &&
+                            call.SyntaxTree.GetText().Lines.GetLineFromPosition(call.SpanStart).Span.Length - call.Span.Length + onlyExpression.Span.Length > MethodInliner.LongestLine;
+        if (!can_move_call &&
+            ((isInsideExpression && statementCount > 1) || (statementCount == 1 && isLongExpression) || isLineTooLong))
+        {
+            return "too much to fit inside an expression";
+        }
+
+        // A guard at the top of a void method folds into a plain if, so only deeper returns count there.
+        var earlyReturns = ownNodes.OfType<ReturnStatementSyntax>().Where(r => r.Parent != body &&
+                                                                              (r.Expression != null || NestingOf(r, method) > 1 || r.Ancestors().TakeWhile(a => a != method).Any(a => a.IsKind(SyntaxKind.ForEachStatement) || a.IsKind(SyntaxKind.ForStatement) || a.IsKind(SyntaxKind.WhileStatement))));
+        if (!call.Parent.IsKind(SyntaxKind.ReturnStatement) &&
+            !(statement != null && MethodInliner.IsLastThingDone(statement)) &&
+            earlyReturns.Any())
+        {
+            return "answers from the middle";
+        }
+
+        var caller = call.Ancestors().OfType<MemberDeclarationSyntax>().First();
+        var methodLines = MethodInliner.LineCount(method);
+        if (methodLines > ShortBody &&
+            IsNamedOutcome(call))
+        {
+            return "names one outcome of a choice";
+        }
+        var callerLines = caller_lines.GetValueOrDefault(caller, MethodInliner.LineCount(caller));
+        if (methodLines > ShortBody &&
+            callerLines + methodLines > LongestCaller)
+        {
+            return "caller would be too long";
+        }
+        if (NestingOf(call, caller) + ownNodes.OfType<BlockSyntax>().Select(b => NestingOf(b, method)).DefaultIfEmpty(0).Max() > DeepestNesting)
+        {
+            return "nested too deep";
+        }
+        caller_lines[caller] = callerLines + methodLines;
+        return "";
+    }
+
+    public static bool IsNamedOutcome(SyntaxNode call)
+    {
+        // The call is all one branch does, so the choice reads as a list of what can happen.
+        return call.Parent.IsKind(SyntaxKind.ExpressionStatement) &&
+               call.Parent!.Parent.IsKind(SyntaxKind.Block) &&
+               (call.Parent.Parent!.Parent.IsKind(SyntaxKind.IfStatement) || call.Parent.Parent.Parent.IsKind(SyntaxKind.ElseClause)) &&
+               ((BlockSyntax)call.Parent.Parent).Statements.Where(s => !s.IsKind(SyntaxKind.ReturnStatement)).Count() == 1;
+    }
+
+    public static bool FitsLongExpression(SyntaxNode call, ExpressionSyntax expression)
+    {
+        // Joined conditions fit into an if that asks them on their own or joins them the same way.
+        var isCondition = expression.IsKind(SyntaxKind.LogicalAndExpression) || expression.IsKind(SyntaxKind.LogicalOrExpression);
+        return call.Parent.IsKind(SyntaxKind.ReturnStatement) ||
+               call.Parent.IsKind(SyntaxKind.EqualsValueClause) ||
+               call.Parent.IsKind(SyntaxKind.ExpressionStatement) ||
+               (isCondition && (call.Parent.IsKind(SyntaxKind.IfStatement) || call.Parent.IsKind(expression.Kind())));
+    }
+
+    public static int NestingOf(SyntaxNode node, SyntaxNode owner)
+    {
+        return node.Ancestors().TakeWhile(a => a != owner).Count(a => a.IsKind(SyntaxKind.Block) && a.Parent != owner);
+    }
+
     public override IEnumerable<TextSpan> Find(FileContext file)
     {
+        if (this.UseCount == 1 &&
+            file.RelativePath.StartsWith(MigrationsFolder))
+        {
+            yield break;
+        }
+
         file.Owner.CountMethodReferences();
+        var callerLines = new Dictionary<SyntaxNode, int>();
         foreach (var declared in DeclaredName.FindAll(file.Root).Where(d => d.Kind == NameKind.Member &&
-                                                                            (d.Declaration.IsKind(SyntaxKind.MethodDeclaration) || d.Declaration.IsKind(SyntaxKind.LocalFunctionStatement))))
+                                                                            (d.Declaration.IsKind(SyntaxKind.MethodDeclaration) || d.Declaration.IsKind(SyntaxKind.LocalFunctionStatement)))
+                                             .OrderBy(d => MethodInliner.LineCount(d.Declaration)))
         {
             var method = (IMethodSymbol?)file.Model.GetDeclaredSymbol(declared.Declaration);
             if (method != null &&
@@ -415,7 +510,111 @@ public class SingleUseRule : Rule
                 method.GetAttributes().Length == 0 &&
                 file.Owner.MethodReferences.GetValueOrDefault(method.OriginalDefinition) == this.UseCount)
             {
-                yield return declared.Identifier.Span;
+                var reason = this.UseCount == 0 ? "" : ReasonToKeep(declared.Declaration, file.Owner.MethodUses[method.OriginalDefinition][0], callerLines);
+                if (reason == "")
+                {
+                    yield return declared.Identifier.Span;
+                }
+            }
+        }
+    }
+
+    #endregion
+}
+
+public class OneCallerRule : Rule
+{
+    #region Fields
+
+    public const int MostChoices = 4;
+
+    #endregion
+
+    #region Constructors
+
+    public OneCallerRule() : base("onecaller", false)
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public static bool AreOneChoice(SyntaxNode first, SyntaxNode second)
+    {
+        // Only one of the two can run: they sit in different branches, or the first branch returns before the second.
+        var shared = first.Ancestors().First(a => a.Span.Contains(second.Span));
+        if (IsRepeatedOrPassedOn(first, shared) ||
+            IsRepeatedOrPassedOn(second, shared))
+        {
+            return false;
+        }
+
+        var firstBranch = first.AncestorsAndSelf().First(a => a.Parent == shared);
+        var secondBranch = second.AncestorsAndSelf().First(a => a.Parent == shared);
+        if (shared.IsKind(SyntaxKind.IfStatement))
+        {
+            return firstBranch != ((IfStatementSyntax)shared).Condition &&
+                   secondBranch != ((IfStatementSyntax)shared).Condition;
+        }
+        if (shared.IsKind(SyntaxKind.ConditionalExpression))
+        {
+            return firstBranch != ((ConditionalExpressionSyntax)shared).Condition &&
+                   secondBranch != ((ConditionalExpressionSyntax)shared).Condition;
+        }
+        if (shared.IsKind(SyntaxKind.SwitchStatement) ||
+            shared.IsKind(SyntaxKind.SwitchExpression))
+        {
+            return true;
+        }
+        if (shared.IsKind(SyntaxKind.Block) &&
+            firstBranch.IsKind(SyntaxKind.IfStatement))
+        {
+            var branch = ((IfStatementSyntax)firstBranch).Statement;
+            return branch.Span.Contains(first.Span) &&
+                   branch.DescendantNodesAndSelf().OfType<StatementSyntax>().Last().IsKind(SyntaxKind.ReturnStatement);
+        }
+        return false;
+    }
+
+    public static bool IsRepeatedOrPassedOn(SyntaxNode node, SyntaxNode shared)
+    {
+        return node.Ancestors().TakeWhile(a => a != shared).Any(a => a.IsKind(SyntaxKind.ForEachStatement) ||
+                                                                     a.IsKind(SyntaxKind.ForStatement) ||
+                                                                     a.IsKind(SyntaxKind.WhileStatement) ||
+                                                                     MethodInliner.IsFunction(a));
+    }
+
+    public override IEnumerable<TextSpan> Find(FileContext file)
+    {
+        if (file.RelativePath.StartsWith(SingleUseRule.MigrationsFolder))
+        {
+            yield break;
+        }
+
+        file.Owner.CountMethodReferences();
+        var callerLines = new Dictionary<SyntaxNode, int>();
+        foreach (var declared in DeclaredName.FindAll(file.Root).Where(d => d.Kind == NameKind.Member &&
+                                                                            (d.Declaration.IsKind(SyntaxKind.MethodDeclaration) || d.Declaration.IsKind(SyntaxKind.LocalFunctionStatement)))
+                                             .OrderBy(d => MethodInliner.LineCount(d.Declaration)))
+        {
+            var method = (IMethodSymbol?)file.Model.GetDeclaredSymbol(declared.Declaration);
+            if (method != null &&
+                (method.DeclaredAccessibility == Accessibility.Private || method.MethodKind == MethodKind.LocalFunction) &&
+                method.GetAttributes().Length == 0 &&
+                file.Owner.MethodUses.TryGetValue(method.OriginalDefinition, out var uses) &&
+                uses.Count > 1 &&
+                uses.Select(u => u.Ancestors().OfType<MemberDeclarationSyntax>().First()).Distinct().Count() == 1)
+            {
+                var isOneChoice = uses.Count <= MostChoices &&
+                                  uses.SelectMany((u, i) => uses.Skip(i + 1).Select(v => AreOneChoice(u, v))).All(c => c);
+                var isSameQuestion = !method.ReturnsVoid &&
+                                     uses.Select(u => u.Ancestors().FirstOrDefault(a => a.IsKind(SyntaxKind.InvocationExpression))?.ToString()).Distinct().Count() == 1;
+                if ((isOneChoice || isSameQuestion) &&
+                    SingleUseRule.ReasonToKeep(declared.Declaration, uses[0], callerLines, true) == "")
+                {
+                    yield return declared.Identifier.Span;
+                }
             }
         }
     }

@@ -61,8 +61,7 @@ public class PillTabs
         var visibleTabs = Enumerable.Range(0, tabs.Count)
                                     .Where(i => !tabs[i].IsHidden)
                                     .ToList();
-        if (visibleTabs.Count > 1 ||
-            show_single_tab)
+        if (visibleTabs.Count > 1 || show_single_tab)
         {
             this.DrawPills(tabs, visibleTabs);
             ImGuiHelpers.ScaledDummy(SpacingBelow);

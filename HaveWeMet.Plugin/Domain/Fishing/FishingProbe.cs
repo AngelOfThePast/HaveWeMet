@@ -66,8 +66,7 @@ public static unsafe class FishingProbe
     private static void Check(long now)
     {
         var you = Plugin.ObjectTable.LocalPlayer;
-        if (you == null ||
-            you.ClassJob.RowId != FisherJobId)
+        if (you == null || you.ClassJob.RowId != FisherJobId)
         {
             return;
         }
@@ -78,8 +77,7 @@ public static unsafe class FishingProbe
             LastFished = now;
         }
 
-        if (LastFished == 0 ||
-            now - LastFished > MessageWindowMilliseconds)
+        if (LastFished == 0 || now - LastFished > MessageWindowMilliseconds)
         {
             return;
         }
@@ -90,8 +88,7 @@ public static unsafe class FishingProbe
                                         .OrderBy(p => Vector3.Distance(p.Position, you.Position))
                                         .ToList();
         var summary = $"{state} bait {YourBait()} {string.Join(";", fishers.Select(f => $"{f.EntityId:X}{Animations(f)}"))}";
-        if (summary == LastSummary &&
-            now - LastWritten < RepeatMilliseconds)
+        if (summary == LastSummary && now - LastWritten < RepeatMilliseconds)
         {
             return;
         }
@@ -108,8 +105,7 @@ public static unsafe class FishingProbe
     private static FishingState YourState()
     {
         var framework = EventFramework.Instance();
-        if (framework == null ||
-            framework->EventHandlerModule.FishingEventHandler == null)
+        if (framework == null || framework->EventHandlerModule.FishingEventHandler == null)
         {
             return FishingState.None;
         }

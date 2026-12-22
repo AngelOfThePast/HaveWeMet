@@ -30,7 +30,7 @@ public sealed class ExpiringValue<T>
     {
         lock (this.Gate)
         {
-            if (this.IsStale())
+            if (this.ReadAt == 0 || Environment.TickCount64 - this.ReadAt >= this.LifetimeMs)
             {
                 this.Value = this.Read();
                 this.ReadAt = Environment.TickCount64;
@@ -46,12 +46,6 @@ public sealed class ExpiringValue<T>
         {
             this.ReadAt = 0;
         }
-    }
-
-    private bool IsStale()
-    {
-        return this.ReadAt == 0 ||
-               Environment.TickCount64 - this.ReadAt >= this.LifetimeMs;
     }
 
     #endregion

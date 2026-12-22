@@ -54,17 +54,12 @@ public unsafe class PvpResultsWatcher
 
         if (PvpRecord.Parse(addon_name, AddonValues.Read(addon)) is not { } result)
         {
-            Log($"Couldn't read the {addon_name} results screen, so nothing was saved.");
+            Plugin.PluginLog.Information($"[PvP] Couldn't read the {addon_name} results screen, so nothing was saved.");
             return;
         }
 
         PvpStats.Record(encounter, result);
-        Log($"Saved {PvpModes.Name(result.Mode)} results for encounter {encounter.Id}: {result.Rows.Count} players, your team {encounter.MiscInt1}, winner {result.WinningTeam}.");
-    }
-
-    private static void Log(string message)
-    {
-        Plugin.PluginLog.Information($"[PvP] {message}");
+        Plugin.PluginLog.Information($"[PvP] Saved {PvpModes.Name(result.Mode)} results for encounter {encounter.Id}: {result.Rows.Count} players, your team {encounter.MiscInt1}, winner {result.WinningTeam}.");
     }
 
     #endregion

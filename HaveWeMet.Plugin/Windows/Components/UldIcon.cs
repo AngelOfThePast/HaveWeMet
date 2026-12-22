@@ -50,8 +50,7 @@ public static class UldIcon
     private static void DrawPart(string texture_path, ushort u, ushort v, ushort part_size, Vector2 min, float size)
     {
         var texture = Plugin.TextureProvider.GetFromGame(texture_path).GetWrapOrEmpty();
-        if (texture.Size.X <= 0 ||
-            texture.Size.Y <= 0)
+        if (texture.Size.X <= 0 || texture.Size.Y <= 0)
         {
             return;
         }

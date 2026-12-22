@@ -121,8 +121,7 @@ public sealed class ZoneVisitMap
         var height = Math.Max(ImGui.GetContentRegionAvail().Y, MinHolderHeight * ImGuiHelpers.GlobalScale);
         var holder = new Vector2(width, height);
 
-        if (holder.X <= 0 ||
-            holder.Y <= 0)
+        if (holder.X <= 0 || holder.Y <= 0)
         {
             return;
         }
@@ -136,12 +135,27 @@ public sealed class ZoneVisitMap
         var holderMin = ImGui.GetCursorScreenPos();
         ImGui.InvisibleButton($"{id}_Surface", holder);
         var isHovered = ImGui.IsItemHovered();
-        this.Pan(holder);
+
+        if (ImGui.IsItemActivated())
+        {
+            this.PressedAt = ImGui.GetMousePos();
+        }
+
+        if (ImGui.IsItemActive())
+        {
+            var delta = ImGui.GetIO().MouseDelta;
+            if (delta != Vector2.Zero)
+            {
+                this.Focus -= delta / this.MapSize(holder);
+            }
+        }
+
         this.ZoomAtMouse(holder, holderMin, isHovered);
 
         var mapSize = this.MapSize(holder);
         var mapMin = this.MapMin(holder, holderMin, mapSize);
-        var texture = Plugin.TextureProvider.GetFromGame(TexturePath(map)).GetWrapOrEmpty();
+        var mapId = map.Id.ExtractText();
+        var texture = Plugin.TextureProvider.GetFromGame($"ui/map/{mapId}/{mapId.Replace("/", string.Empty)}_m.tex").GetWrapOrEmpty();
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddImage(texture.Handle, mapMin, mapMin + new Vector2(mapSize, mapSize));
         if (map.RowId == defaultMap.RowId)
@@ -211,7 +225,8 @@ public sealed class ZoneVisitMap
         }
 
         DrawTooltip(hovered);
-        if (this.WasClicked())
+        if (ImGui.IsItemDeactivated() &&
+            Vector2.Distance(this.PressedAt, ImGui.GetMousePos()) <= ClickSlop * ImGuiHelpers.GlobalScale)
         {
             open_player(hovered[0].PlayerId);
         }
@@ -314,30 +329,10 @@ public sealed class ZoneVisitMap
         return map_size <= holder_length ? (holder_length - map_size) / 2 : Math.Clamp(offset, holder_length - map_size, 0f);
     }
 
-    private void Pan(Vector2 holder)
-    {
-        if (ImGui.IsItemActivated())
-        {
-            this.PressedAt = ImGui.GetMousePos();
-        }
-
-        if (!ImGui.IsItemActive())
-        {
-            return;
-        }
-
-        var delta = ImGui.GetIO().MouseDelta;
-        if (delta != Vector2.Zero)
-        {
-            this.Focus -= delta / this.MapSize(holder);
-        }
-    }
-
     private void ZoomAtMouse(Vector2 holder, Vector2 holder_min, bool is_hovered)
     {
         var wheel = ImGui.GetIO().MouseWheel;
-        if (!is_hovered ||
-            wheel == 0)
+        if (!is_hovered || wheel == 0)
         {
             return;
         }
@@ -351,12 +346,6 @@ public sealed class ZoneVisitMap
         var newSize = this.MapSize(holder);
         var newMin = mouse - pointOnMap * newSize;
         this.Focus = (holder_min + holder / 2 - newMin) / newSize;
-    }
-
-    private bool WasClicked()
-    {
-        return ImGui.IsItemDeactivated() &&
-               Vector2.Distance(this.PressedAt, ImGui.GetMousePos()) <= ClickSlop * ImGuiHelpers.GlobalScale;
     }
 
     private static void DrawDots(ImDrawListPtr draw_list, IEnumerable<Vector2> positions)
@@ -454,8 +443,7 @@ public sealed class ZoneVisitMap
         foreach (var (from, to) in path.Zip(path.Skip(1)))
         {
             var length = Vector2.Distance(from, to);
-            if (length > 0f &&
-                remaining <= length)
+            if (length > 0f && remaining <= length)
             {
                 return (Vector2.Lerp(from, to, remaining / length), (to - from) / length);
             }
@@ -552,12 +540,6 @@ public sealed class ZoneVisitMap
     {
         var scale = map.SizeFactor / SizeFactorScale;
         return new Vector2(((x + map.OffsetX) * scale) + HalfTexturePixels, ((z + map.OffsetY) * scale) + HalfTexturePixels);
-    }
-
-    private static string TexturePath(Map map)
-    {
-        var mapId = map.Id.ExtractText();
-        return $"ui/map/{mapId}/{mapId.Replace("/", string.Empty)}_m.tex";
     }
 
     private static Map? MapOf(uint territory_id)

@@ -148,8 +148,7 @@ public static class HuntBills
         foreach (var bill in bills)
         {
             var width = SizeOf(bill.Poster, height).X;
-            if (row.Count > 0 &&
-                rowWidth + gap + width > available)
+            if (row.Count > 0 && rowWidth + gap + width > available)
             {
                 rows.Add(row);
                 row = [];
@@ -182,8 +181,7 @@ public static class HuntBills
         var rank = HuntMarks.RankOf(mark.MarkId);
         var nameId = HuntMarks.NameId(mark.MarkId);
         var texture = Plugin.TextureProvider.GetFromGame(poster.TexturePath).GetWrapOrEmpty();
-        if (texture.Size.X > 0 &&
-            texture.Size.Y > 0)
+        if (texture.Size.X > 0 && texture.Size.Y > 0)
         {
             var drawList = ImGui.GetWindowDrawList();
             DrawRegion(drawList, texture, poster.Bill, min, size, poster.BillTurn);
@@ -199,8 +197,7 @@ public static class HuntBills
             DrawRegion(drawList, texture, poster.Seal, sealMin, sealSize, poster.SealTurn);
         }
 
-        if (ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(min, min + size))
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, min + size))
         {
             ImGui.SetTooltip(HuntDescriptions.Of(mark));
         }

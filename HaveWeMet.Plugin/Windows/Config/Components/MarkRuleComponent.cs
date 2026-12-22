@@ -130,8 +130,7 @@ public class MarkRuleComponent : ConfigViewComponent
 
             this.RowTops.Add(ImGui.GetCursorScreenPos().Y);
             this.DrawRuleHeader(rules[index], index, previewOffset);
-            if (rules[index] == this.ExpandedRule &&
-                this.DraggingIndex < 0)
+            if (rules[index] == this.ExpandedRule && this.DraggingIndex < 0)
             {
                 this.DrawEditor(rules[index]);
             }
@@ -183,8 +182,7 @@ public class MarkRuleComponent : ConfigViewComponent
 
         ImGui.InvisibleButton("##DragRule", new Vector2(rowHeight, rowHeight));
         var gripHovered = ImGui.IsItemHovered();
-        if (ImGui.IsItemActive() &&
-            ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
         {
             this.DraggingIndex = index;
         }
@@ -223,9 +221,7 @@ public class MarkRuleComponent : ConfigViewComponent
         ImGui.SetCursorScreenPos(rowMin);
         ImGui.Dummy(new Vector2(rowWidth, rowHeight));
 
-        if (!this.RuleRows.Draw(index, rowMin, rowWidth, gripHovered ||
-                                                         nameHovered ||
-                                                         this.DraggingIndex >= 0))
+        if (!this.RuleRows.Draw(index, rowMin, rowWidth, gripHovered || nameHovered || this.DraggingIndex >= 0))
         {
             return;
         }
@@ -353,8 +349,7 @@ public class MarkRuleComponent : ConfigViewComponent
             toIndex = slot - 1;
         }
 
-        if (toIndex == fromIndex ||
-            fromIndex >= rules.Count)
+        if (toIndex == fromIndex || fromIndex >= rules.Count)
         {
             return;
         }
@@ -407,7 +402,13 @@ public class MarkRuleComponent : ConfigViewComponent
 
         if (hoveredSlot >= 0)
         {
-            Gw.TooltipFor(true, SlotTooltip(rule, hoveredSlot));
+            var position = $"Slot {hoveredSlot - MarkRule.SlotsPerSide + 1} after the name";
+            if (hoveredSlot < MarkRule.SlotsPerSide)
+            {
+                position = $"Slot {hoveredSlot + 1} before the name";
+            }
+
+            Gw.TooltipFor(true, $"{position}: {NameOf(rule.Slots.ElementAtOrDefault(hoveredSlot).Shape)}. Click to edit.");
         }
 
         this.DrawSlotEditor(rule);
@@ -740,17 +741,6 @@ public class MarkRuleComponent : ConfigViewComponent
         return hoveredSlot;
     }
 
-    private static string SlotTooltip(MarkRule rule, int index)
-    {
-        var position = $"Slot {index - MarkRule.SlotsPerSide + 1} after the name";
-        if (index < MarkRule.SlotsPerSide)
-        {
-            position = $"Slot {index + 1} before the name";
-        }
-
-        return $"{position}: {NameOf(rule.Slots.ElementAtOrDefault(index).Shape)}. Click to edit.";
-    }
-
     private static float BigPreviewWidth()
     {
         return (SlotSize().X * MarkRule.SlotCount) + ImGui.CalcTextSize(PreviewName).X + (ImGui.GetStyle().ItemSpacing.X * 2f);
@@ -812,8 +802,7 @@ public class MarkRuleComponent : ConfigViewComponent
     {
         var font = ImGui.GetFont();
         var glyph = font.FindGlyph(text[0]);
-        if (text == EmptySlot ||
-            glyph == null)
+        if (text == EmptySlot || glyph == null)
         {
             return ImGui.CalcTextSize(text) / 2f;
         }
@@ -940,8 +929,7 @@ public class MarkRuleComponent : ConfigViewComponent
         text = new string(text.Where(char.IsAsciiDigit)
                               .ToArray());
         this.TypedNumbers[id] = text;
-        if (!changed ||
-            !int.TryParse(text, CultureInfo.InvariantCulture, out var typed))
+        if (!changed || !int.TryParse(text, CultureInfo.InvariantCulture, out var typed))
         {
             return false;
         }

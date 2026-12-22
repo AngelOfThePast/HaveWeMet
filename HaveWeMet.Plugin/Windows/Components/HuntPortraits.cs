@@ -43,8 +43,7 @@ public static class HuntPortraits
         }
 
         var now = Environment.TickCount64;
-        if (portrait.CheckedAt != 0 &&
-            now - portrait.CheckedAt < RecheckMs)
+        if (portrait.CheckedAt != 0 && now - portrait.CheckedAt < RecheckMs)
         {
             return portrait;
         }

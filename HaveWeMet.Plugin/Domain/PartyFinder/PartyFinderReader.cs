@@ -29,8 +29,7 @@ public static class PartyFinderReader
     public static unsafe PartyFinderListing? ReadOwn(ulong your_content_id)
     {
         var agent = AgentLookingForGroup.Instance();
-        if (agent->OwnListingId == 0 ||
-            your_content_id == 0)
+        if (agent->OwnListingId == 0 || your_content_id == 0)
         {
             return null;
         }

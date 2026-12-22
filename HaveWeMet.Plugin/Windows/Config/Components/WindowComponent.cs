@@ -112,7 +112,23 @@ public class WindowComponent : ConfigViewComponent
     {
         using (SettingsSection.Begin(WindowHeading))
         {
-            this.DrawWindowLockRows();
+            var isWindowPositionLocked = this.Config.IsWindowPositionLocked;
+            if (Helper.Checkbox(Language.LockWindowPosition, ref isWindowPositionLocked))
+            {
+                this.Config.IsWindowPositionLocked = isWindowPositionLocked;
+                ServiceContext.ConfigService.SaveConfig(this.Config);
+                this.WindowConfigComponentWindowConfigChanged?.Invoke();
+            }
+
+            var isWindowSizeLocked = this.Config.IsWindowSizeLocked;
+            if (Helper.Checkbox(Language.LockWindowSize, ref isWindowSizeLocked))
+            {
+                this.Config.IsWindowSizeLocked = isWindowSizeLocked;
+                ServiceContext.ConfigService.SaveConfig(this.Config);
+                this.WindowConfigComponentWindowConfigChanged?.Invoke();
+            }
+
+            this.DrawSettingToggle(Language.PreserveWindowState, this.Config.PreserveMainWindowState, value => this.Config.PreserveMainWindowState = value);
         }
 
         using (SettingsSection.Begin(HoverHeading))
@@ -151,27 +167,6 @@ public class WindowComponent : ConfigViewComponent
                 this.SaveSetting(() => this.Config.TimeDisplay = (TimeDisplay)timeDisplay);
             }
         }
-    }
-
-    private void DrawWindowLockRows()
-    {
-        var isWindowPositionLocked = this.Config.IsWindowPositionLocked;
-        if (Helper.Checkbox(Language.LockWindowPosition, ref isWindowPositionLocked))
-        {
-            this.Config.IsWindowPositionLocked = isWindowPositionLocked;
-            ServiceContext.ConfigService.SaveConfig(this.Config);
-            this.WindowConfigComponentWindowConfigChanged?.Invoke();
-        }
-
-        var isWindowSizeLocked = this.Config.IsWindowSizeLocked;
-        if (Helper.Checkbox(Language.LockWindowSize, ref isWindowSizeLocked))
-        {
-            this.Config.IsWindowSizeLocked = isWindowSizeLocked;
-            ServiceContext.ConfigService.SaveConfig(this.Config);
-            this.WindowConfigComponentWindowConfigChanged?.Invoke();
-        }
-
-        this.DrawSettingToggle(Language.PreserveWindowState, this.Config.PreserveMainWindowState, value => this.Config.PreserveMainWindowState = value);
     }
 
     private void DrawSettingToggle(string label, bool value, Action<bool> apply)
@@ -238,7 +233,22 @@ public class WindowComponent : ConfigViewComponent
 
         using (SettingsSection.Begin(TimesSeenHeading))
         {
-            this.DrawTimesSeenFilter();
+            this.DrawTimesSeenSwitch(FilterByTimesSeenLabel, nameof(Config.FilterByTimesSeen), this.Config.FilterByTimesSeen, value => this.Config.FilterByTimesSeen = value, FilterByTimesSeenHelp);
+            if (this.Config.FilterByTimesSeen)
+            {
+                var minimum = this.Config.HideSeenFewerThan;
+                if (this.SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
+                {
+                    this.SaveContentFilter(() => this.Config.HideSeenFewerThan = minimum);
+                }
+
+                this.DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), this.Config.FilterTimesSeenByContent, value => this.Config.FilterTimesSeenByContent = value, FilterByContentHelp);
+                if (this.Config.FilterTimesSeenByContent)
+                {
+                    Helper.TextWrapped(ThresholdsNote);
+                    this.SeenMinimum.DrawContentRows(ContentRows, this.SavedMinimum, this.SaveMinimum);
+                }
+            }
         }
     }
 
@@ -309,30 +319,6 @@ public class WindowComponent : ConfigViewComponent
 
         this.SaveSetting(() => this.Config.MatchIconsToSeenLists = value);
         ServiceContext.PlayerCacheService.Resort();
-    }
-
-    private void DrawTimesSeenFilter()
-    {
-        this.DrawTimesSeenSwitch(FilterByTimesSeenLabel, nameof(Config.FilterByTimesSeen), this.Config.FilterByTimesSeen, value => this.Config.FilterByTimesSeen = value, FilterByTimesSeenHelp);
-        if (!this.Config.FilterByTimesSeen)
-        {
-            return;
-        }
-
-        var minimum = this.Config.HideSeenFewerThan;
-        if (this.SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
-        {
-            this.SaveContentFilter(() => this.Config.HideSeenFewerThan = minimum);
-        }
-
-        this.DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), this.Config.FilterTimesSeenByContent, value => this.Config.FilterTimesSeenByContent = value, FilterByContentHelp);
-        if (!this.Config.FilterTimesSeenByContent)
-        {
-            return;
-        }
-
-        Helper.TextWrapped(ThresholdsNote);
-        this.SeenMinimum.DrawContentRows(ContentRows, this.SavedMinimum, this.SaveMinimum);
     }
 
     private void DrawTimesSeenSwitch(string label, string id, bool value, Action<bool> apply, string help)

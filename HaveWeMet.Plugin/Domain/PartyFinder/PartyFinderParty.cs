@@ -34,9 +34,7 @@ public static class PartyFinderParty
 
         CheckedAt = now;
         Current = FindCurrent(your_content_id, now);
-        if (Current != null &&
-            LocationTypeExtension.IsDutyTerritory(territory_id) &&
-            !Current.IsFor(territory_id))
+        if (Current != null && LocationTypeExtension.IsDutyTerritory(territory_id) && !Current.IsFor(territory_id))
         {
             Current = Drop(Current, OtherDutyReason);
         }
@@ -53,26 +51,36 @@ public static class PartyFinderParty
         var isGrouped = partyIds.Count > 1 ||
                         own != null;
         if (isGrouped ||
-            IsBetweenAreas())
+            Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
+            Plugin.ConditionHandler[ConditionFlag.BetweenAreas51])
         {
             LastGroupedAt = now;
         }
-        else if (Joined != null &&
-                 now - LastGroupedAt > AloneGraceMilliseconds)
+        else if (Joined != null && now - LastGroupedAt > AloneGraceMilliseconds)
         {
             Drop(Joined, LeftPartyReason);
         }
 
-        if (NotDropped(ReadJustViewed(now)) is { } viewed &&
-            partyIds.Contains(viewed.LeaderContentId))
+        var viewed = NotDropped(ReadJustViewed(now));
+        var listing = Joined;
+        if (viewed != null && partyIds.Contains(viewed.LeaderContentId))
         {
-            Join(viewed);
+            listing = viewed;
         }
         else if (Joined == null ||
                  !partyIds.Contains(Joined.LeaderContentId) ||
                  Joined.LeaderContentId == your_content_id)
         {
-            Join(own ?? Joined);
+            listing = own ?? Joined;
+        }
+
+        if (listing != Joined)
+        {
+            Joined = listing;
+            if (listing != null)
+            {
+                Plugin.PluginLog.Information($"[PartyFinder] In the party for listing {listing.ListingId}: {listing.Category} duty {listing.DutyId}, objective {listing.Objective}, tags {listing.Tags}, message of {listing.Message.Length} characters.");
+            }
         }
 
         return Joined != null &&
@@ -91,8 +99,7 @@ public static class PartyFinderParty
             DroppedListingId = 0;
         }
 
-        if (viewed.ListingId != ViewedListingId ||
-            Plugin.PartyFinderWatcher.IsViewingListing)
+        if (viewed.ListingId != ViewedListingId || Plugin.PartyFinderWatcher.IsViewingListing)
         {
             ViewedListingId = viewed.ListingId;
             ViewedAt = now;
@@ -107,32 +114,12 @@ public static class PartyFinderParty
                listing.ListingId == DroppedListingId ? null : listing;
     }
 
-    private static bool IsBetweenAreas()
-    {
-        return Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
-               Plugin.ConditionHandler[ConditionFlag.BetweenAreas51];
-    }
-
     private static PartyFinderListing? Drop(PartyFinderListing listing, string reason)
     {
         DroppedListingId = listing.ListingId;
         Joined = null;
         Plugin.PluginLog.Information($"[PartyFinder] Forgot listing {listing.ListingId} after {reason}.");
         return null;
-    }
-
-    private static void Join(PartyFinderListing? listing)
-    {
-        if (listing == Joined)
-        {
-            return;
-        }
-
-        Joined = listing;
-        if (listing != null)
-        {
-            Plugin.PluginLog.Information($"[PartyFinder] In the party for listing {listing.ListingId}: {listing.Category} duty {listing.DutyId}, objective {listing.Objective}, tags {listing.Tags}, message of {listing.Message.Length} characters.");
-        }
     }
 
     #endregion

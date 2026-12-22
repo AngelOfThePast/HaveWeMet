@@ -107,40 +107,6 @@ public unsafe class SocialListHandler
         return members;
     }
 
-    private static List<SocialListMemberData> ExtractInfoProxyBlackListMembers(InfoProxyBlacklist* info_proxy_blacklist)
-    {
-        Plugin.PluginLog.Verbose($"Entering ExtractInfoProxyBlackListMembers: BlockedCharactersCount: {info_proxy_blacklist->BlockedCharactersCount}");
-
-        var members = new List<SocialListMemberData>();
-        for (var i = 0; i < info_proxy_blacklist->BlockedCharactersCount; i++)
-        {
-            var data = (nint*)AtkStage.Instance()->AtkArrayDataHolder->StringArrays[BlackListStringArray]->StringArray;
-            var worldName = MemoryHelper.ReadStringNullTerminated(data[BlackListWorldStartIndex + i]);
-            var member = new SocialListMemberData
-            {
-                Name = MemoryHelper.ReadStringNullTerminated(data[i]),
-                HomeWorld = (ushort)Sheets.GetWorldIdByName(worldName),
-                ShouldHaveContentId = false,
-            };
-
-            if (member.Name.Equals(UnableToRetrieveMessage, StringComparison.Ordinal))
-            {
-                Plugin.PluginLog.Verbose($"Skipping Blacklist Member: {i} {worldName}");
-                continue;
-            }
-
-            if (!member.IsValid())
-            {
-                Plugin.PluginLog.Warning($"Invalid Blacklist member: {member.Name} {member.HomeWorld}");
-                continue;
-            }
-
-            members.Add(member);
-        }
-
-        return members;
-    }
-
     private static Hook<T> CreateHook<T>(void* table_slot, T detour) where T : Delegate
     {
         var hook = Plugin.HookManager.HookFromFunctionPointerVariable((nint)table_slot, detour);
@@ -271,7 +237,36 @@ public unsafe class SocialListHandler
                 return;
             }
 
-            this.OnBlackListReceived?.Invoke(ExtractInfoProxyBlackListMembers(info_proxy_blacklist));
+            Plugin.PluginLog.Verbose($"Entering ExtractInfoProxyBlackListMembers: BlockedCharactersCount: {info_proxy_blacklist->BlockedCharactersCount}");
+
+            var members = new List<SocialListMemberData>();
+            for (var i = 0; i < info_proxy_blacklist->BlockedCharactersCount; i++)
+            {
+                var data = (nint*)AtkStage.Instance()->AtkArrayDataHolder->StringArrays[BlackListStringArray]->StringArray;
+                var worldName = MemoryHelper.ReadStringNullTerminated(data[BlackListWorldStartIndex + i]);
+                var member = new SocialListMemberData
+                {
+                    Name = MemoryHelper.ReadStringNullTerminated(data[i]),
+                    HomeWorld = (ushort)Sheets.GetWorldIdByName(worldName),
+                    ShouldHaveContentId = false,
+                };
+
+                if (member.Name.Equals(UnableToRetrieveMessage, StringComparison.Ordinal))
+                {
+                    Plugin.PluginLog.Verbose($"Skipping Blacklist Member: {i} {worldName}");
+                    continue;
+                }
+
+                if (!member.IsValid())
+                {
+                    Plugin.PluginLog.Warning($"Invalid Blacklist member: {member.Name} {member.HomeWorld}");
+                    continue;
+                }
+
+                members.Add(member);
+            }
+
+            this.OnBlackListReceived?.Invoke(members);
         }
         catch (Exception ex)
         {

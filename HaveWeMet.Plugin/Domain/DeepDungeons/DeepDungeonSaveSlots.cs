@@ -93,17 +93,13 @@ public static partial class DeepDungeonSaveSlots
                 return null;
             }
 
-            slots.Add(ToSlot(order, block, int.Parse(floor.Groups["floor"].Value)));
+            var nextFloor = int.Parse(floor.Groups["floor"].Value);
+            var isCleared = block[ClearedFlagOffset].Number == ClearedFlag;
+            var lastSet = ((nextFloor - 1) / FloorsPerSet) - (isCleared ? 0 : 1);
+            slots.Add(new SaveSlot(order, lastSet, JobsIn(block)));
         }
 
         return slots;
-    }
-
-    private static SaveSlot ToSlot(int index, List<AddonValue> block, int next_floor)
-    {
-        var isCleared = block[ClearedFlagOffset].Number == ClearedFlag;
-        var lastSet = ((next_floor - 1) / FloorsPerSet) - (isCleared ? 0 : 1);
-        return new SaveSlot(index, lastSet, JobsIn(block));
     }
 
     private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block)

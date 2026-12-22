@@ -43,8 +43,7 @@ public static class PlayerListHiding
 
     public static Func<Player, bool> Keeps()
     {
-        if (!IsActive ||
-            !AppliesToList)
+        if (!IsActive || !AppliesToList)
         {
             return _ => true;
         }

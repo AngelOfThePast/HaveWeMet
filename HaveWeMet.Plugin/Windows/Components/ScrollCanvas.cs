@@ -88,8 +88,7 @@ public sealed class ScrollCanvas
 
     public static void Block(Action content)
     {
-        if (!Active.TryPeek(out var canvas) ||
-            canvas.InBlock)
+        if (!Active.TryPeek(out var canvas) || canvas.InBlock)
         {
             content();
             return;
@@ -162,8 +161,7 @@ public sealed class ScrollCanvas
 
         this.RequiredWidth = this.PendingWidth;
         this.HadVerticalScrollbar = ImGui.GetScrollMaxY() > 0f;
-        if (fits &&
-            usedVerticalScrollbar == this.HadVerticalScrollbar)
+        if (fits && usedVerticalScrollbar == this.HadVerticalScrollbar)
         {
             this.ViewCorrection = Math.Min(this.ViewCorrection + ImGui.GetScrollMaxX(), ImGui.GetStyle().ScrollbarSize);
         }

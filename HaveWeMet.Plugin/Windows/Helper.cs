@@ -707,8 +707,7 @@ public static partial class Helper
             }
 
             shownCount++;
-            if (shownCount == itemsPerRow &&
-                right_padding > 0f)
+            if (shownCount == itemsPerRow && right_padding > 0f)
             {
                 ImGui.SameLine(0f, 0f);
                 ImGui.Dummy(new Vector2(right_padding, 1f));
@@ -735,8 +734,7 @@ public static partial class Helper
 
     private static Vector2 FitInSquare(Vector2 texture_size, float side)
     {
-        if (texture_size.X <= 0 ||
-            texture_size.Y <= 0)
+        if (texture_size.X <= 0 || texture_size.Y <= 0)
         {
             return new Vector2(side, side);
         }
@@ -1034,8 +1032,7 @@ public unsafe class ListClipper : IEnumerable<(int, int)>, IDisposable
         {
             while (this.Clipper.Step()) // Supposedly this calls End()
             {
-                if (this.Clipper.ItemsHeight > 0 &&
-                    this.FirstRow < 0)
+                if (this.Clipper.ItemsHeight > 0 && this.FirstRow < 0)
                 {
                     this.FirstRow = (int)(ImGui.GetScrollY() / this.Clipper.ItemsHeight);
                 }

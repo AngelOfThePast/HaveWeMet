@@ -41,8 +41,7 @@ public static class TeleportWatcher
             return null;
         }
 
-        if (you.IsCasting &&
-            you.CastActionId is TeleportActionId or ReturnActionId)
+        if (you.IsCasting && you.CastActionId is TeleportActionId or ReturnActionId)
         {
             LastCastAt = Environment.TickCount64;
         }

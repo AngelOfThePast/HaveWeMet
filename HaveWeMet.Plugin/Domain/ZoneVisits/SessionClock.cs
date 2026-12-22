@@ -34,7 +34,8 @@ public static class SessionClock
     {
         lock (Lock)
         {
-            Started ??= StartsFresh ? Now() : RepositoryContext.EncounterRepository.LatestSessionSince(Now() - ResumeGapMilliseconds) ?? Now();
+            var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            Started ??= StartsFresh ? now : RepositoryContext.EncounterRepository.LatestSessionSince(now - ResumeGapMilliseconds) ?? now;
             StartsFresh = false;
             return Started.Value;
         }
@@ -47,11 +48,6 @@ public static class SessionClock
             Started = null;
             StartsFresh = true;
         }
-    }
-
-    private static long Now()
-    {
-        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     }
 
     #endregion

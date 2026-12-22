@@ -241,9 +241,7 @@ public class PlayerListComponent : ViewComponent
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
                 if (player != null)
                 {
-                    if (showsSeparator &&
-                        i > 0 &&
-                        player.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
+                    if (showsSeparator && i > 0 && player.PrimaryCategoryId != players[i - 1].PrimaryCategoryId)
                     {
                         var start = ImGui.GetCursorScreenPos();
                         var lineY = start.Y - (ImGui.GetStyle().ItemSpacing.Y / 2f);
@@ -288,8 +286,7 @@ public class PlayerListComponent : ViewComponent
     private void SelectMode(MainListMode mode)
     {
         var isSameMode = this.Config.MainListMode == mode;
-        if (isSameMode &&
-            this.Config.PanelType != PanelType.Settings)
+        if (isSameMode && this.Config.PanelType != PanelType.Settings)
         {
             return;
         }
@@ -346,8 +343,7 @@ public class PlayerListComponent : ViewComponent
             labels[selected] = $"{labels[selected]} ({players_count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)})";
         }
 
-        if (this.DrawFilterCombo(ref selected, labels) &&
-            filters[selected] != current)
+        if (this.DrawFilterCombo(ref selected, labels) && filters[selected] != current)
         {
             this.OnPlayerFilterSelect(filters[selected]);
         }
@@ -355,8 +351,7 @@ public class PlayerListComponent : ViewComponent
 
     private bool DrawFilterCombo(ref int selected, string[] labels)
     {
-        if (!ShowsHideToggle ||
-            this.Config.ShowSearchBox)
+        if (!ShowsHideToggle || this.Config.ShowSearchBox)
         {
             return Helper.PlainCombo("###PlayerList_Filter", ref selected, labels);
         }
@@ -610,8 +605,7 @@ public class PlayerListComponent : ViewComponent
                     }
                 }
 
-                if (this.IsSearchDirty &&
-                    DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime)
+                if (this.IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime)
                 {
                     this.IsSearchDirty = false;
                     this.PendingFilterUpdate = true;
@@ -665,8 +659,7 @@ public class PlayerListComponent : ViewComponent
 
         for (var i = 0; i < colonIndex; i++)
         {
-            if (input[i] == '!' ||
-                input[i] == '*')
+            if (input[i] == '!' || input[i] == '*')
             {
                 return false;
             }
@@ -738,8 +731,7 @@ public class PlayerListComponent : ViewComponent
 
     private void ToggleOpenPlayer(Player player, bool is_selected)
     {
-        if (is_selected &&
-            this.Config.PanelType == PanelType.Player)
+        if (is_selected && this.Config.PanelType == PanelType.Player)
         {
             this.Presenter.ClosePlayer();
             this.Presenter.HidePanel();
@@ -783,8 +775,7 @@ public class PlayerListComponent : ViewComponent
         }
 
         PlayerAssignMenus.Draw(player);
-        if (!player.IsYourCharacter &&
-            GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
+        if (!player.IsYourCharacter && GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.DeletePlayer(player), () => this.Presenter.OpenBatchDelete(DataActionType.DeletePlayers));
         }

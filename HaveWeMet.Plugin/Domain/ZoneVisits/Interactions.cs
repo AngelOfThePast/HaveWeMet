@@ -55,8 +55,7 @@ public static class Interactions
             SafeAction.Run(() => SaveUntargeted(emote, visit, your_content_id, players), "Failed to save an untargeted emote.");
         }
 
-        if (groups &&
-            HasEmotes(emotes))
+        if (groups && HasEmotes(emotes))
         {
             SafeAction.Run(() => SaveHeldEmotes(visit, your_content_id), "Failed to save held emotes.");
         }
@@ -90,8 +89,7 @@ public static class Interactions
 
     private static void Hold(SeenEmote emote, ulong partner_id, Encounter visit)
     {
-        if (OpenInteraction(emote.Player.ContentId, visit) == null &&
-            OpenInteraction(partner_id, visit) == null)
+        if (OpenInteraction(emote.Player.ContentId, visit) == null && OpenInteraction(partner_id, visit) == null)
         {
             return;
         }
@@ -177,8 +175,7 @@ public static class Interactions
     private static void Save(SeenEmote emote, Encounter visit, ulong your_content_id)
     {
         var player = ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) ?? Create(emote);
-        if (!IsOpenWith(player, visit) &&
-            !WasMetAsPasserby(player, visit))
+        if (!IsOpenWith(player, visit) && !WasMetAsPasserby(player, visit))
         {
             player.OverworldSeenCount += 1;
             player.LastSeen = emote.At;
@@ -212,8 +209,7 @@ public static class Interactions
 
     private static void RememberPartner(ulong from, ulong to)
     {
-        if (from == 0 ||
-            to == 0)
+        if (from == 0 || to == 0)
         {
             return;
         }
@@ -250,13 +246,11 @@ public static class Interactions
         var seen = new SeenEmote(other, emote.EmoteId, emote.Player == null, emote.IsMessageHidden, emote.At, new Vector2(other.Position.X, other.Position.Z), emote.MapId, IsUntargeted: true);
         var isWithYou = emote.Player == null ||
                         partnerId == your_content_id;
-        if (!isWithYou &&
-            ServiceContext.ConfigService.GetConfig().GroupInteractions)
+        if (!isWithYou && ServiceContext.ConfigService.GetConfig().GroupInteractions)
         {
             Hold(seen, partnerId, visit);
         }
-        else if (isWithYou &&
-                 OpenInteraction(other.ContentId, visit) != null)
+        else if (isWithYou && OpenInteraction(other.ContentId, visit) != null)
         {
             Save(seen, visit, your_content_id);
         }
@@ -270,8 +264,7 @@ public static class Interactions
     private static void AddLink(EmoteBetweenOthers emote, Encounter visit)
     {
         var (first, second) = (emote.From.ContentId, emote.To.ContentId);
-        if (first == 0 ||
-            second == 0)
+        if (first == 0 || second == 0)
         {
             return;
         }

@@ -78,8 +78,7 @@ public static class FarmParties
         foreach (var duty in duties.OrderBy(d => d.created))
         {
             var key = KeyOf(duty);
-            if (key != null &&
-                key == previousKey)
+            if (key != null && key == previousKey)
             {
                 streaks[^1].Add(duty);
             }
@@ -99,8 +98,7 @@ public static class FarmParties
 
     private static GroupKey? KeyOf(FarmRunRow duty)
     {
-        if (duty.ended == 0 ||
-            IsNeverGrouped((uint)duty.territory_type_id))
+        if (duty.ended == 0 || IsNeverGrouped((uint)duty.territory_type_id))
         {
             return null;
         }

@@ -4,7 +4,7 @@ public class MethodInliner
 {
     #region Fields
 
-    private const int LongestLine = 160;
+    public const int LongestLine = 160;
     private readonly Linter Owner;
     private readonly int CallerLineLimit;
     private readonly HashSet<string> KeptNames;
@@ -66,18 +66,18 @@ public class MethodInliner
         }
     }
 
-    private static int LineCount(SyntaxNode node)
+    public static int LineCount(SyntaxNode node)
     {
         var span = node.GetLocation().GetLineSpan();
         return span.EndLinePosition.Line - span.StartLinePosition.Line + 1;
     }
 
-    private static IEnumerable<SyntaxNode> OwnNodes(SyntaxNode node)
+    public static IEnumerable<SyntaxNode> OwnNodes(SyntaxNode node)
     {
         return node.DescendantNodes(n => n == node || !IsFunction(n));
     }
 
-    private static bool IsFunction(SyntaxNode node)
+    public static bool IsFunction(SyntaxNode node)
     {
         return node.IsKind(SyntaxKind.LocalFunctionStatement) ||
                node.IsKind(SyntaxKind.SimpleLambdaExpression) ||
@@ -121,7 +121,7 @@ public class MethodInliner
         return names;
     }
 
-    private static bool IsLastThingDone(StatementSyntax statement)
+    public static bool IsLastThingDone(StatementSyntax statement)
     {
         SyntaxNode current = statement;
         while (true)
@@ -299,6 +299,11 @@ public class MethodInliner
         {
             return "has a comment or a multi-line string";
         }
+        var keepReason = SingleUseRule.ReasonToKeep(method, use, []);
+        if (keepReason != "")
+        {
+            return keepReason;
+        }
         if (LineCount(caller) + LineCount(method) > this.CallerLineLimit &&
             LineCount(method) > 8)
         {
@@ -447,7 +452,7 @@ public class MethodInliner
             }
             replacedSpan = call.Span;
             if (LineCount(onlyExpression) > 1 &&
-                call.Parent is not (ReturnStatementSyntax or EqualsValueClauseSyntax or ExpressionStatementSyntax))
+                !SingleUseRule.FitsLongExpression(call, onlyExpression))
             {
                 return "several lines inside a line";
             }
@@ -467,6 +472,7 @@ public class MethodInliner
         {
             var statement = call.Parent as StatementSyntax;
             var assigned = "";
+            var rest = "";
             var guards = new List<IfStatementSyntax>();
             var returns = OwnNodes(method.Body!).OfType<ReturnStatementSyntax>().ToList();
             if (call.Parent is ReturnStatementSyntax)
@@ -514,7 +520,29 @@ public class MethodInliner
             }
             else
             {
-                return "its answer is used inside a line";
+                statement = call.Ancestors().OfType<StatementSyntax>().First();
+                var answer = returns.Count == 1 && method.Body!.Statements.Last() == returns[0] ? returns[0].Expression : null;
+                if (answer == null ||
+                    LineCount(answer) > 1 ||
+                    answer is ImplicitObjectCreationExpressionSyntax or CollectionExpressionSyntax ||
+                    statement is not (LocalDeclarationStatementSyntax or ExpressionStatementSyntax or ReturnStatementSyntax or IfStatementSyntax) ||
+                    IsInsideFunction(call, caller))
+                {
+                    return "its answer is used inside a line";
+                }
+                if (method.Body!.Statements.Any(s => s is LocalDeclarationStatementSyntax d && !d.UsingKeyword.IsKind(SyntaxKind.None)))
+                {
+                    return "holds a using until it ends";
+                }
+
+                // The steps now run before the whole statement, so nothing in it may have run before the call.
+                if (statement.DescendantNodes().Any(n => n is InvocationExpressionSyntax or AssignmentExpressionSyntax or ObjectCreationExpressionSyntax &&
+                                                         n.Span.End <= call.SpanStart))
+                {
+                    return "something else in the line runs first";
+                }
+                assigned = text.ToString(TextSpan.FromBounds(statement.SpanStart, call.SpanStart));
+                rest = text.ToString(TextSpan.FromBounds(call.Span.End, statement.Span.End));
             }
             if (statement!.Parent is not BlockSyntax parentBlock)
             {
@@ -570,8 +598,23 @@ public class MethodInliner
                 var lastReturn = returns[0];
                 var lead = Swapped(TextSpan.FromBounds(bodySpan.Start, lastReturn.SpanStart));
                 code = lead + assigned + Swapped(TextSpan.FromBounds(lastReturn.Expression!.SpanStart, lastReturn.Span.End));
+                if (rest != "")
+                {
+                    code = lead;
+                    var answer = Swapped(lastReturn.Expression.Span);
+                    if (lastReturn.Expression is BinaryExpressionSyntax or ConditionalExpressionSyntax or CastExpressionSyntax or IsPatternExpressionSyntax or SwitchExpressionSyntax &&
+                        call.Parent is not (ArgumentSyntax or IfStatementSyntax or EqualsValueClauseSyntax))
+                    {
+                        answer = $"({answer})";
+                    }
+                    rest = assigned + answer + rest;
+                }
             }
             replacement = Reindent(new string(' ', bodyColumn) + code, bodyColumn, callColumn).TrimStart();
+            if (rest != "")
+            {
+                replacement = replacement.TrimEnd() + "\n" + (Regex.IsMatch(code, "\n\\s*\n\\s*$") ? "\n" : "") + new string(' ', callColumn) + rest.Replace("\r\n", "\n");
+            }
             if (setup.Count > 0)
             {
                 replacement = string.Join("\n" + new string(' ', callColumn), setup) + "\n" + new string(' ', callColumn) + replacement;

@@ -37,8 +37,7 @@ public static class FateInteractions
 
     private static void OnConditionChange(ConditionFlag flag, bool is_on)
     {
-        if (is_on &&
-            IsInteracting(flag))
+        if (is_on && IsInteracting(flag))
         {
             SafeAction.Run(Note, "Failed to note an interaction at a FATE.");
         }

@@ -75,8 +75,7 @@ public sealed unsafe class PartyFinderButton : IDisposable
     private void PlaceButton(AtkUnitBase* window)
     {
         var joinParty = (AtkResNode*)FindJoinPartyButton(window);
-        if (joinParty == null ||
-            this.Button == null)
+        if (joinParty == null || this.Button == null)
         {
             return;
         }

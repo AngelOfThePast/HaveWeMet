@@ -185,8 +185,7 @@ public class PlayerConfigRepository : BaseRepository
         var uniqueCategoryIds = new HashSet<int?>();
         foreach (var config in player_configs)
         {
-            if (config.CategoryId.HasValue &&
-                !uniqueCategoryIds.Add(config.CategoryId.Value))
+            if (config.CategoryId.HasValue && !uniqueCategoryIds.Add(config.CategoryId.Value))
             {
                 Plugin.PluginLog.Error($"Duplicate CategoryId: {config.CategoryId.Value}");
                 return false;

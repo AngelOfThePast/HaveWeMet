@@ -142,7 +142,7 @@ public static class Sheets
                                      .Where(x => DataCenterOf(x)?.Region.RowId != 5 ||
                                                  (x.RowId > 1000 &&
                                                   x.RowId != 1200 &&
-                                                  IsCJKString(x.Name.ExtractText())));
+                                                  x.Name.ExtractText().All(IsCJKCharacter)));
 
         return luminaWorlds.ToDictionary(
             l => l.RowId,
@@ -151,23 +151,12 @@ public static class Sheets
 
     private static WorldDCGroupType? DataCenterOf(World world)
     {
-        if (WorldDcGroupTypeSheet.TryGetRow(world.Unknown0, out var dataCenter) &&
-            !dataCenter.Name.IsEmpty)
+        if (WorldDcGroupTypeSheet.TryGetRow(world.Unknown0, out var dataCenter) && !dataCenter.Name.IsEmpty)
         {
             return dataCenter;
         }
 
         return world.DataCenter.ValueNullable;
-    }
-
-    /// <summary>
-    /// Checks if a string contains CJK characters.
-    /// </summary>
-    /// <param name="text">The text to check.</param>
-    /// <returns>True if the string contains CJK characters.</returns>
-    private static bool IsCJKString(string text)
-    {
-        return text.All(IsCJKCharacter);
     }
 
     /// <summary>
@@ -194,8 +183,7 @@ public static class Sheets
 
         foreach (var colorPair in UiColor)
         {
-            if (used_color_ids != null &&
-                used_color_ids.Contains(colorPair.Key))
+            if (used_color_ids != null && used_color_ids.Contains(colorPair.Key))
             {
                 continue;
             }
@@ -342,8 +330,7 @@ public static class Sheets
                 var location = new LocationData { TerritoryId = t.RowId };
                 location.TerritoryName = TerritoryTypeSheet.GetRowOrDefault(location.TerritoryId)?.PlaceName.Value.Name.ExtractText() ?? string.Empty;
                 var cfcFound = ContentFinderSheet.TryGetFirst(c => c.TerritoryType.RowId == location.TerritoryId, out var cfc);
-                if (cfcFound &&
-                    cfc.RowId != 0)
+                if (cfcFound && cfc.RowId != 0)
                 {
                     location.ContentId = cfc.RowId;
                     location.ContentName = Plugin.PluginInterface.Sanitizer.Sanitize(cfc.Name.ExtractText());

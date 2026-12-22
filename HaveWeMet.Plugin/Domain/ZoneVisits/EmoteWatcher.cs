@@ -64,7 +64,9 @@ public static unsafe class EmoteWatcher
                 betweenOthers.Add(new EmoteBetweenOthers(from, to, emote.EmoteId, isMessageHidden, now, Plugin.ClientStateHandler.MapId));
             }
             else if (!emote.IsSameEmote &&
-                     IsUntargeted(character, emote) &&
+                     (emote.TargetId is 0 or NoTarget ||
+                      emote.TargetId == character.GameObjectId) &&
+                     EmoteMessages.HasUntargetedMessage(emote.EmoteId) &&
                      (isFromYou ||
                       PlayerWith(character.GameObjectId, players) != null))
             {
@@ -79,13 +81,6 @@ public static unsafe class EmoteWatcher
         }
 
         return new EmoteFrame(seen, betweenOthers, untargeted);
-    }
-
-    private static bool IsUntargeted(IPlayerCharacter character, NewEmote emote)
-    {
-        return (emote.TargetId is 0 or NoTarget ||
-                emote.TargetId == character.GameObjectId) &&
-               EmoteMessages.HasUntargetedMessage(emote.EmoteId);
     }
 
     private static PlayerData? PlayerWith(ulong game_object_id, List<PlayerData> players)

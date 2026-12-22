@@ -39,7 +39,102 @@ public class BackupService
         this.BackupDir = Plugin.PluginInterface.PluginBackupDirectory();
         this.PluginVersion = ServiceContext.ConfigService.GetConfig().PluginVersion;
         this.LastVersionBackup = ServiceContext.ConfigService.GetConfig().LastVersionBackup;
-        this.RunStartupChecks();
+
+        Directory.CreateDirectory(this.PluginDir);
+        Directory.CreateDirectory(this.BackupDir);
+
+        // move files in old backup dir to new one
+        this.MigrateBackups(Path.Combine(this.PluginDir, "backups"));
+        if (Util.IsWine())
+        {
+            this.MigrateBackups(Plugin.PluginInterface.WindowsPluginBackupDirectory());
+        }
+
+        // create backup records for discovered files
+        var files = Directory.GetFiles(this.BackupDir);
+        foreach (var file in files)
+        {
+            var fileInfo = new FileInfo(file);
+            if (!fileInfo.Extension.Equals(".zip", StringComparison.Ordinal))
+            {
+                Plugin.PluginLog.Warning($"Found unknown file in backup directory: {fileInfo.Name}");
+                continue;
+            }
+
+            var backup = GetBackups().FirstOrDefault(b => b.Name.Equals(fileInfo.Name, StringComparison.Ordinal));
+            if (backup != null)
+            {
+                continue;
+            }
+
+            DateTimeOffset creationTime = fileInfo.CreationTimeUtc;
+            DateTimeOffset modificationTime = fileInfo.LastWriteTimeUtc;
+            var creationTimestamp = creationTime.ToUnixTimeMilliseconds();
+            var modificationTimestamp = modificationTime.ToUnixTimeMilliseconds();
+            var backupType = fileInfo.Name switch
+            {
+                { } name when name.Contains("UPGRADE") => BackupType.Upgrade,
+                { } name when name.Contains("AUTOMATIC") => BackupType.Automatic,
+                _ => BackupType.Unknown,
+            };
+
+            var regex = new Regex(@"\d{13}", RegexOptions.Compiled);
+            var match = regex.Match(fileInfo.Name);
+            if (match.Success)
+            {
+                if (long.TryParse(match.Value, out var filenameTimestamp))
+                {
+                    creationTimestamp = filenameTimestamp;
+                    modificationTimestamp = filenameTimestamp;
+                }
+            }
+
+            backup = new Backup
+            {
+                Name = fileInfo.Name,
+                Size = fileInfo.Length,
+                BackupType = backupType,
+                IsProtected = true,
+                Created = creationTimestamp,
+                Updated = modificationTimestamp,
+            };
+            RepositoryContext.BackupRepository.CreateBackup(backup, false);
+        }
+
+        // Run automatic scheduled backup if needed
+        const long backupInterval = 43200000;
+        var latestBackup = RepositoryContext.BackupRepository.GetLatestBackup();
+        if (latestBackup == null || latestBackup.Created + backupInterval < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+        {
+            Plugin.PluginLog.Verbose($"Running automatic backup.");
+            this.RunBackup(BackupType.Automatic);
+        }
+
+        // Run upgrade backup if needed
+        var config = ServiceContext.ConfigService.GetConfig();
+        Plugin.PluginLog.Verbose($"Checking for upgrade backup. Last backup version: {this.LastVersionBackup}. Current plugin version: {this.PluginVersion}.");
+        if (this.LastVersionBackup < this.PluginVersion)
+        {
+            Plugin.PluginLog.Verbose($"Running upgrade backup from v{this.LastVersionBackup} to v{this.PluginVersion}.");
+            this.RunBackup(BackupType.Upgrade);
+            this.LastVersionBackup = this.PluginVersion;
+            config.LastVersionBackup = this.PluginVersion;
+            ServiceContext.ConfigService.SaveConfig(config);
+        }
+        else
+        {
+            Plugin.PluginLog.Verbose($"No upgrade backup needed.");
+        }
+
+        // Clean up deleted backup records
+        foreach (var backup in GetBackups().Where(b => !File.Exists(Path.Combine(this.BackupDir, b.Name))))
+        {
+            Plugin.PluginLog.Verbose($"Backup {backup.Name} is missing. Marking as deleted.");
+            RepositoryContext.BackupRepository.DeleteBackup(backup.Id);
+        }
+
+        // delete old backups
+        this.AutoDeleteBackups();
     }
 
     public void AutoDeleteBackups()
@@ -144,107 +239,6 @@ public class BackupService
             Plugin.PluginLog.Error(ex, "Failed to move old backups to new directory.");
         }
 
-    }
-
-    private void RunStartupChecks()
-    {
-        // setup directories
-        Directory.CreateDirectory(this.PluginDir);
-        Directory.CreateDirectory(this.BackupDir);
-
-        // move files in old backup dir to new one
-        this.MigrateBackups(Path.Combine(this.PluginDir, "backups"));
-        if (Util.IsWine())
-        {
-            this.MigrateBackups(Plugin.PluginInterface.WindowsPluginBackupDirectory());
-        }
-
-        // create backup records for discovered files
-        var files = Directory.GetFiles(this.BackupDir);
-        foreach (var file in files)
-        {
-            var fileInfo = new FileInfo(file);
-            if (!fileInfo.Extension.Equals(".zip", StringComparison.Ordinal))
-            {
-                Plugin.PluginLog.Warning($"Found unknown file in backup directory: {fileInfo.Name}");
-                continue;
-            }
-
-            var backup = GetBackups().FirstOrDefault(b => b.Name.Equals(fileInfo.Name, StringComparison.Ordinal));
-            if (backup != null)
-            {
-                continue;
-            }
-
-            DateTimeOffset creationTime = fileInfo.CreationTimeUtc;
-            DateTimeOffset modificationTime = fileInfo.LastWriteTimeUtc;
-            var creationTimestamp = creationTime.ToUnixTimeMilliseconds();
-            var modificationTimestamp = modificationTime.ToUnixTimeMilliseconds();
-            var backupType = fileInfo.Name switch
-            {
-                { } name when name.Contains("UPGRADE") => BackupType.Upgrade,
-                { } name when name.Contains("AUTOMATIC") => BackupType.Automatic,
-                _ => BackupType.Unknown,
-            };
-
-            var regex = new Regex(@"\d{13}", RegexOptions.Compiled);
-            var match = regex.Match(fileInfo.Name);
-            if (match.Success)
-            {
-                if (long.TryParse(match.Value, out var filenameTimestamp))
-                {
-                    creationTimestamp = filenameTimestamp;
-                    modificationTimestamp = filenameTimestamp;
-                }
-            }
-
-            backup = new Backup
-            {
-                Name = fileInfo.Name,
-                Size = fileInfo.Length,
-                BackupType = backupType,
-                IsProtected = true,
-                Created = creationTimestamp,
-                Updated = modificationTimestamp,
-            };
-            RepositoryContext.BackupRepository.CreateBackup(backup, false);
-        }
-
-        // Run automatic scheduled backup if needed
-        const long backupInterval = 43200000;
-        var latestBackup = RepositoryContext.BackupRepository.GetLatestBackup();
-        if (latestBackup == null ||
-            latestBackup.Created + backupInterval < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
-        {
-            Plugin.PluginLog.Verbose($"Running automatic backup.");
-            this.RunBackup(BackupType.Automatic);
-        }
-
-        // Run upgrade backup if needed
-        var config = ServiceContext.ConfigService.GetConfig();
-        Plugin.PluginLog.Verbose($"Checking for upgrade backup. Last backup version: {this.LastVersionBackup}. Current plugin version: {this.PluginVersion}.");
-        if (this.LastVersionBackup < this.PluginVersion)
-        {
-            Plugin.PluginLog.Verbose($"Running upgrade backup from v{this.LastVersionBackup} to v{this.PluginVersion}.");
-            this.RunBackup(BackupType.Upgrade);
-            this.LastVersionBackup = this.PluginVersion;
-            config.LastVersionBackup = this.PluginVersion;
-            ServiceContext.ConfigService.SaveConfig(config);
-        }
-        else
-        {
-            Plugin.PluginLog.Verbose($"No upgrade backup needed.");
-        }
-
-        // Clean up deleted backup records
-        foreach (var backup in GetBackups().Where(b => !File.Exists(Path.Combine(this.BackupDir, b.Name))))
-        {
-            Plugin.PluginLog.Verbose($"Backup {backup.Name} is missing. Marking as deleted.");
-            RepositoryContext.BackupRepository.DeleteBackup(backup.Id);
-        }
-
-        // delete old backups
-        this.AutoDeleteBackups();
     }
 
     #endregion

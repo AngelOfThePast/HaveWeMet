@@ -125,7 +125,26 @@ public class PlayerCategoryService
 
     public static void SetPrimaryCategoryId(Player player, Dictionary<int, int> category_ranks)
     {
-        player.PrimaryCategoryId = GetPrimaryCategoryId(player, category_ranks);
+        var primaryCategoryId = 0;
+        var highestRank = int.MaxValue;
+
+        foreach (var category in player.AssignedCategories)
+        {
+            if (!category_ranks.TryGetValue(category.Id, out var rank))
+            {
+                continue;
+            }
+
+            if (rank >= highestRank)
+            {
+                continue;
+            }
+
+            highestRank = rank;
+            primaryCategoryId = category.Id;
+        }
+
+        player.PrimaryCategoryId = primaryCategoryId;
     }
 
     private static void AssignCategoriesToPlayerSync(int player_id, IReadOnlyCollection<int> category_ids, GroupSource source)
@@ -211,30 +230,6 @@ public class PlayerCategoryService
     {
         SetPrimaryCategoryId(player, ServiceContext.CategoryService.GetCategoryRanks());
         ServiceContext.PlayerDataService.UpdatePlayer(player);
-    }
-
-    private static int GetPrimaryCategoryId(Player player, IReadOnlyDictionary<int, int> category_ranks)
-    {
-        var primaryCategoryId = 0;
-        var highestRank = int.MaxValue;
-
-        foreach (var category in player.AssignedCategories)
-        {
-            if (!category_ranks.TryGetValue(category.Id, out var rank))
-            {
-                continue;
-            }
-
-            if (rank >= highestRank)
-            {
-                continue;
-            }
-
-            highestRank = rank;
-            primaryCategoryId = category.Id;
-        }
-
-        return primaryCategoryId;
     }
 
     #endregion

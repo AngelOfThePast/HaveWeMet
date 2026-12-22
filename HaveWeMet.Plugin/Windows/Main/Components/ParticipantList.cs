@@ -142,8 +142,7 @@ public static class ParticipantList
 
             var iconSize = DefaultTagLabel.RowHeight;
             var iconMin = new Vector2(ImGui.GetItemRectMax().X, ImGui.GetItemRectMin().Y);
-            if (layout.MarksParty &&
-                participant.InParty)
+            if (layout.MarksParty && participant.InParty)
             {
                 Helper.DrawGameIcon(PartyMemberIconId, iconMin, iconSize);
                 ShowOnHover(iconMin, iconSize, InPartyText);
@@ -240,8 +239,7 @@ public static class ParticipantList
 
     private static void ShowOnHover(Vector2 icon_min, float icon_size, string text)
     {
-        if (ImGui.IsWindowHovered() &&
-            ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(icon_min, icon_min + new Vector2(icon_size, icon_size)))
         {
             ImGui.SetTooltip(text);
         }

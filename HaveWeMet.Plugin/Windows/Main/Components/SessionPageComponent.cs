@@ -170,14 +170,20 @@ public class SessionPageComponent
         }
 
         PanelText.SectionBreak();
+        string[] headings;
+        List<TableRow> rows;
         if (View == SessionView.ByZone)
         {
-            this.DrawTable([TimeHeading, AreaHeading, VisitsHeading, PeopleHeading, NewPeopleHeading], this.ZoneRows());
+            headings = [TimeHeading, AreaHeading, VisitsHeading, PeopleHeading, NewPeopleHeading];
+            rows = this.ZoneRows();
         }
         else
         {
-            this.DrawTable([TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading], this.TimelineRows(session));
+            headings = [TimeHeading, AreaHeading, PeopleHeading, NewPeopleHeading];
+            rows = this.TimelineRows(session);
         }
+
+        this.DrawTable(headings, rows);
     }
 
     private void DrawAreaStats(LoginSession session)
@@ -250,8 +256,7 @@ public class SessionPageComponent
         uint? shownWorld = null;
         foreach (var (entry, worldNow) in InSortOrder(EntriesWithWorlds(session)))
         {
-            if (worldNow != null &&
-                worldNow != shownWorld)
+            if (worldNow != null && worldNow != shownWorld)
             {
                 rows.Add(WorldRow(worldNow.Value));
                 shownWorld = worldNow;
@@ -269,8 +274,7 @@ public class SessionPageComponent
         uint? shownWorld = null;
         foreach (var zone in this.Zones)
         {
-            if (zone.WorldId != null &&
-                zone.WorldId != shownWorld)
+            if (zone.WorldId != null && zone.WorldId != shownWorld)
             {
                 rows.Add(WorldRow(zone.WorldId.Value));
                 shownWorld = zone.WorldId;
@@ -387,8 +391,7 @@ public class SessionPageComponent
             return;
         }
 
-        if (row.Open != null &&
-            GlassMenu.Item(OpenLabel, FontAwesomeIcon.FolderOpen))
+        if (row.Open != null && GlassMenu.Item(OpenLabel, FontAwesomeIcon.FolderOpen))
         {
             row.Open();
         }

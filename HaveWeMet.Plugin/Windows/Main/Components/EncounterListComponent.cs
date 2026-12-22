@@ -87,8 +87,7 @@ public class EncounterListComponent : ViewComponent
             }
         }
 
-        if (this.ActiveFilter() == EncounterFilter.ByDutyType &&
-            this.FilterCategories.Count != 0)
+        if (this.ActiveFilter() == EncounterFilter.ByDutyType && this.FilterCategories.Count != 0)
         {
             var options = this.FilterCategories.Select(c => new Helper.IconOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
                                                .ToList();
@@ -181,8 +180,7 @@ public class EncounterListComponent : ViewComponent
             row.id.ToString(CultureInfo.InvariantCulture));
         }
 
-        if (!Sheets.Locations.TryGetValue(territoryId, out var location) ||
-            !location.LocationType.IsDuty())
+        if (!Sheets.Locations.TryGetValue(territoryId, out var location) || !location.LocationType.IsDuty())
         {
             return null;
         }
@@ -402,8 +400,7 @@ public class EncounterListComponent : ViewComponent
 
     private void ListEncounter(int selected_id)
     {
-        if (this.IsVisible(selected_id) ||
-            !this.AllItems.Any(i => i.Holds(selected_id)))
+        if (this.IsVisible(selected_id) || !this.AllItems.Any(i => i.Holds(selected_id)))
         {
             return;
         }
@@ -558,8 +555,7 @@ public class EncounterListComponent : ViewComponent
         var isOpen = this.IsSelected(item) &&
                      (item.Farm == null ||
                       this.Presenter.IsFarmOpen);
-        if (isOpen &&
-            this.Config.PanelType == PanelType.Encounter)
+        if (isOpen && this.Config.PanelType == PanelType.Encounter)
         {
             this.Presenter.CloseEncounter();
             return;
@@ -609,8 +605,7 @@ public class EncounterListComponent : ViewComponent
 
         var isInProgress = ServiceContext.EncounterService.CurrentEncounter?.Id == item.Id;
         using var disabled = ImRaii.Disabled(isInProgress);
-        if (!item.IsFloorSet &&
-            ShowsClears(item))
+        if (!item.IsFloorSet && ShowsClears(item))
         {
             var label = item.IsCleared ? Language.MarkAsNotCleared : Language.MarkAsCleared;
             if (GlassMenu.Item(label, item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check) &&
@@ -631,8 +626,7 @@ public class EncounterListComponent : ViewComponent
                 this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(DeepDungeonRun.IsOnlyFloorSet(item.Id)), () => this.DeleteFloorSet(item));
             }
         }
-        else if (!item.IsRaid &&
-                 GlassMenu.Item(Language.DeleteEncounter, FontAwesomeIcon.Trash))
+        else if (!item.IsRaid && GlassMenu.Item(Language.DeleteEncounter, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDeleteOrBatch(DeleteEncounterQuestion, ConfirmPrompt.EncountersName, () => this.DeleteEncounter(item), () => this.Presenter.OpenBatchDelete(DataActionType.DeleteEncounters));
         }

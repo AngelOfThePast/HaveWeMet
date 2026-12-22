@@ -89,8 +89,7 @@ public class SocialListComponent : ConfigViewComponent
             }
 
             ImGui.SameLine();
-            if (GlassControls.Button(ForgetLabel) &&
-                this.LocalPlayerToRemove != null)
+            if (GlassControls.Button(ForgetLabel) && this.LocalPlayerToRemove != null)
             {
                 LocalPlayerService.DeleteLocalPlayer(this.LocalPlayerToRemove.Item2);
                 this.LocalPlayerToRemove = null;
@@ -166,8 +165,7 @@ public class SocialListComponent : ConfigViewComponent
 
     private void DrawSocialListTab(string tab_key, params SocialListType[] social_list_types)
     {
-        if (this.Player == null ||
-            this.Players.Count == 0)
+        if (this.Player == null || this.Players.Count == 0)
         {
             return;
         }
@@ -254,8 +252,7 @@ public class SocialListComponent : ConfigViewComponent
 
     private SocialList? FindLegacyCrossWorldLinkShell(SocialListType type, int list_number)
     {
-        if (this.Player == null ||
-            type != SocialListType.CrossWorldLinkShell)
+        if (this.Player == null || type != SocialListType.CrossWorldLinkShell)
         {
             return null;
         }
@@ -316,8 +313,7 @@ public class SocialListComponent : ConfigViewComponent
 
         this.DrawSyncConfirmation(social_list);
 
-        if (social_list.SyncWithCategory &&
-            this.SocialListToUnsync == null)
+        if (social_list.SyncWithCategory && this.SocialListToUnsync == null)
         {
             var groupName = ServiceContext.CategoryService.GetSyncedCategory(social_list.Id)?.Name;
             if (!string.IsNullOrEmpty(groupName))
@@ -333,8 +329,7 @@ public class SocialListComponent : ConfigViewComponent
 
     private void DrawSyncConfirmation(SocialList social_list)
     {
-        if (this.SocialListToUnsync == null ||
-            this.SocialListToUnsync.Item2.Id != social_list.Id)
+        if (this.SocialListToUnsync == null || this.SocialListToUnsync.Item2.Id != social_list.Id)
         {
             return;
         }

@@ -57,8 +57,7 @@ public static class MarkRuleDescription
             return "This rule doesn't show anywhere yet. Check at least one place next to Shown In.";
         }
 
-        if (rule.Type != MarkRuleType.Known &&
-            rule.Conditions.Count == 0)
+        if (rule.Type != MarkRuleType.Known && rule.Conditions.Count == 0)
         {
             return "This rule doesn't match anyone yet. Add a condition.";
         }
@@ -139,8 +138,7 @@ public static class MarkRuleDescription
             return FieldOpRaids.Name(condition.RaidId.Value);
         }
 
-        if (condition.TerritoryId != 0 &&
-            Sheets.Locations.TryGetValue(condition.TerritoryId, out var location))
+        if (condition.TerritoryId != 0 && Sheets.Locations.TryGetValue(condition.TerritoryId, out var location))
         {
             return DeepDungeonSets.RunName(condition.TerritoryId) ?? location.GetName();
         }

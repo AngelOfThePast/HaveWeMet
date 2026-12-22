@@ -30,8 +30,7 @@ public static class RouletteQueue
     public static unsafe void Watch()
     {
         var finder = ContentsFinder.Instance();
-        if (finder == null ||
-            finder->QueueInfo.QueueState == ContentsFinderQueueState.None)
+        if (finder == null || finder->QueueInfo.QueueState == ContentsFinderQueueState.None)
         {
             return;
         }

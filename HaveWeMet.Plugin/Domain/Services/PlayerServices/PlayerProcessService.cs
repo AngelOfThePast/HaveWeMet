@@ -151,7 +151,17 @@ public class PlayerProcessService
             ServiceContext.EncounterService.RecordYourCharacter(you.ContentId);
             ServiceContext.EncounterService.RecordYourJob(you.JobId);
             ServiceContext.EncounterService.RecordPartyFinder(party_finder);
-            this.RecordYourDeath(you.IsDead);
+
+            var areYouDead = you.IsDead;
+            var justDied = areYouDead &&
+                           !this.WereYouDead;
+            this.WereYouDead = areYouDead;
+            if (justDied)
+            {
+                ServiceContext.EncounterService.AddYourDeath();
+                ServiceContext.FieldOpService.RecordYourDeath();
+            }
+
             this.RemovePlayersFromLastEncounter();
             var currentPlayers = ServiceContext.PlayerCacheService.GetCurrentPlayers();
             this.RecordDeaths(currentPlayers, object_players);
@@ -196,20 +206,6 @@ public class PlayerProcessService
         }
     }
 
-    private void RecordYourDeath(bool are_you_dead)
-    {
-        var justDied = are_you_dead &&
-                       !this.WereYouDead;
-        this.WereYouDead = are_you_dead;
-        if (!justDied)
-        {
-            return;
-        }
-
-        ServiceContext.EncounterService.AddYourDeath();
-        ServiceContext.FieldOpService.RecordYourDeath();
-    }
-
     private void RecordDeaths(List<Player> current_players, List<PlayerData> object_players)
     {
         foreach (var objectPlayer in object_players)
@@ -242,8 +238,7 @@ public class PlayerProcessService
         {
             var hadJob = this.LastJobs.TryGetValue(objectPlayer.ContentId, out var lastJob);
             this.LastJobs[objectPlayer.ContentId] = objectPlayer.ClassJob;
-            if (!hadJob ||
-                lastJob == objectPlayer.ClassJob)
+            if (!hadJob || lastJob == objectPlayer.ClassJob)
             {
                 continue;
             }
@@ -365,6 +360,7 @@ public class PlayerProcessService
             Plugin.PluginLog.Verbose("Player not found.");
             return;
         }
+
         this.OnPlayerSelected?.Invoke(player, PlayerListFilter.AllPlayers);
     }
 
@@ -382,8 +378,7 @@ public class PlayerProcessService
         }
 
         var raidSettings = ServiceContext.FieldOpService.RaidSettingsFor(toad_player);
-        if (!(raidSettings?.AddPlayers ?? enc.SavePlayers) &&
-            !is_user_request)
+        if (!(raidSettings?.AddPlayers ?? enc.SavePlayers) && !is_user_request)
         {
             HandleContentIdUpdateOnly(player, toad_player);
             Plugin.PluginLog.Verbose("Encounter is not set to save players.");
@@ -416,17 +411,15 @@ public class PlayerProcessService
                 }
             }
         }
-        else if (is_user_request)
+        else if (is_user_request || !player.IsCurrent)
         {
-            Plugin.PluginLog.Verbose("Force load player, used for player search.");
+            Plugin.PluginLog.Verbose(is_user_request ? "Force load player, used for player search." : "Player found, updating existing player.");
             player = this.UpdateExistingPlayer(player, toad_player, isSighting, loc);
-            this.OnPlayerSelected?.Invoke(player, list_filter);
-        }
-        else if (!player.IsCurrent)
-        {
-            Plugin.PluginLog.Verbose("Player found, updating existing player.");
-            player = this.UpdateExistingPlayer(player, toad_player, is_current, loc);
-            if (enc.SaveEncounter)
+            if (is_user_request)
+            {
+                this.OnPlayerSelected?.Invoke(player, list_filter);
+            }
+            else if (enc.SaveEncounter)
             {
                 player.OpenPlayerEncounterId = PlayerEncounterService.CreatePlayerEncounter(toad_player, player);
             }
@@ -548,8 +541,7 @@ public class PlayerProcessService
     {
         if (is_current)
         {
-            if (player.Name != toad_player.Name ||
-                player.WorldId != toad_player.HomeWorld)
+            if (player.Name != toad_player.Name || player.WorldId != toad_player.HomeWorld)
             {
                 PlayerChangeService.AddNameWorldHistory(player.Id, player.Name, player.WorldId);
             }
@@ -565,9 +557,7 @@ public class PlayerProcessService
 
             player.EntityId = toad_player.EntityId;
             player.ContentId = toad_player.ContentId;
-            if (!PlayerEncounterService.AlreadyMetThisEncounter(player) &&
-                !(IsZoneVisit() &&
-                  Interactions.IsOpenWith(player)))
+            if (!PlayerEncounterService.AlreadyMetThisEncounter(player) && !(IsZoneVisit() && Interactions.IsOpenWith(player)))
             {
                 if (IsZoneVisit())
                 {

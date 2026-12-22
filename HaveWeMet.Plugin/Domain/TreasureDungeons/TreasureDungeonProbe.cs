@@ -66,8 +66,7 @@ public static unsafe class TreasureDungeonProbe
     private static void Check()
     {
         var you = Plugin.ObjectTable.LocalPlayer;
-        if (you == null ||
-            !IsWatching())
+        if (you == null || !IsWatching())
         {
             return;
         }
@@ -99,8 +98,7 @@ public static unsafe class TreasureDungeonProbe
             present.Add(item.GameObjectId);
             var gameObject = (GameObject*)item.Address;
             var state = $"{item.ObjectKind} {item.BaseId} \"{item.Name}\", targetable {item.IsTargetable}, dead {item.IsDead}, event state {gameObject->EventState}, draws {gameObject->RenderFlags}";
-            if (SeenObjects.TryGetValue(item.GameObjectId, out var lastState) &&
-                lastState == state)
+            if (SeenObjects.TryGetValue(item.GameObjectId, out var lastState) && lastState == state)
             {
                 continue;
             }

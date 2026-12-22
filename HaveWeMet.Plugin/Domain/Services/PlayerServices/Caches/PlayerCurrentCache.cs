@@ -38,8 +38,7 @@ public class PlayerCurrentCache: IBasicPlayerCache
         this.CacheLock.EnterWriteLock();
         try
         {
-            if (this.CurrentPlayerIds.Contains(player_to_add.Id) ||
-                player_to_add.IsCurrent)
+            if (this.CurrentPlayerIds.Contains(player_to_add.Id) || player_to_add.IsCurrent)
             {
                 player_to_add.IsCurrent = true;
                 this.CurrentDict.TryAdd(player_to_add.Id, player_to_add);

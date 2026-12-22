@@ -61,8 +61,7 @@ public class InteractionTable
 
     public bool HasRows(int id)
     {
-        if (id != this.LoadedId ||
-            Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
+        if (id != this.LoadedId || Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
         {
             this.LoadedId = id;
             this.LoadedAt = Environment.TickCount64;
@@ -74,11 +73,12 @@ public class InteractionTable
 
     public void DrawEncounter(uint? world_id, Action<int> open_player, Action? open_session, Action? open_visit)
     {
+        var timeRange = EncounterFormat.LocalTimeRange(this.Rows.Min(r => r.Created), this.Rows.Max(r => r.Created));
         if (open_session == null)
         {
-            PanelText.LabelValue(TimeLabel, TimeRange(this.Rows));
+            PanelText.LabelValue(TimeLabel, timeRange);
         }
-        else if (PanelText.LinkValue(TimeLabel, TimeRange(this.Rows), SessionTooltip))
+        else if (PanelText.LinkValue(TimeLabel, timeRange, SessionTooltip))
         {
             open_session();
         }
@@ -156,11 +156,6 @@ public class InteractionTable
         }
 
         return clicked;
-    }
-
-    private static string TimeRange(List<Interaction> rows)
-    {
-        return EncounterFormat.LocalTimeRange(rows.Min(r => r.Created), rows.Max(r => r.Created));
     }
 
     private static float MessageWidth(Interaction row)

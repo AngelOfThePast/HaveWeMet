@@ -109,7 +109,46 @@ public class Plugin : IDalamudPlugin
 
         RepositoryContext.Initialize(PluginInterface.GetPluginConfigDirectory());
         ServiceContext.Initialize();
-        this.RunPostStartup();
+
+        Task.Run(async () =>
+        {
+            PluginLog.Verbose("Entering Plugin.RunPostStartup()");
+            EncounterService.EnsureNoOpenEncounters();
+            ServiceContext.PlayerCacheService.LoadPlayers();
+            LocalPlayerService.EnsureYourCharacterPlayers();
+
+            PluginLog.Verbose("Entering Plugin.SetPluginVersion()");
+            var pluginVersion = PluginInterface.GetPluginVersion();
+            var config = ServiceContext.ConfigService.GetConfig();
+            config.PluginVersion = pluginVersion;
+            ServiceContext.ConfigService.SaveConfig(config);
+
+            ServiceContext.BackupService.Startup();
+            GuiController.Start();
+            ContextMenuHandler.Start();
+            EventDispatcher.Start();
+            NameplateHandler.Start();
+            CommandHandler.Start();
+            PlayerLocationManager.Start();
+            PartyFinderWatcher.Start();
+            DeepDungeonSaveMenuWatcher.Start();
+            PvpResultsWatcher.Start();
+            BrawlerResultsWatcher.Start();
+            FieldOpRaidClears.Start();
+            HuntTrainShouts.Start();
+            FishingProbe.Start();
+            TreasureDungeonProbe.Start();
+            TreasureDungeonTracker.Start();
+            FateInteractions.Start();
+            EmoteMessages.Start();
+            FirstClears.Start();
+            SocialListHandler.Start();
+            ServiceContext.PlayerProcessService.Start();
+            this.HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());
+            await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Have We Met?");
+            this.PartyFinderButton = new PartyFinderButton();
+            await this.PartyFinderButton.EnableAsync();
+        });
 
         PluginInterface.LanguageChanged += this.LanguageChanged;
     }
@@ -169,15 +208,6 @@ public class Plugin : IDalamudPlugin
         Utils.CurrentCulture = culture;
     }
 
-    private static void SetPluginVersion()
-    {
-        PluginLog.Verbose("Entering Plugin.SetPluginVersion()");
-        var pluginVersion = PluginInterface.GetPluginVersion();
-        var config = ServiceContext.ConfigService.GetConfig();
-        config.PluginVersion = pluginVersion;
-        ServiceContext.ConfigService.SaveConfig(config);
-    }
-
     private static bool LoadDatabase()
     {
         try
@@ -195,43 +225,6 @@ public class Plugin : IDalamudPlugin
             PluginLog.Error(exception, "Failed to load database.");
             return false;
         }
-    }
-
-    private void RunPostStartup()
-    {
-        Task.Run(async () =>
-    {
-        PluginLog.Verbose("Entering Plugin.RunPostStartup()");
-        EncounterService.EnsureNoOpenEncounters();
-        ServiceContext.PlayerCacheService.LoadPlayers();
-        LocalPlayerService.EnsureYourCharacterPlayers();
-        SetPluginVersion();
-        ServiceContext.BackupService.Startup();
-        GuiController.Start();
-        ContextMenuHandler.Start();
-        EventDispatcher.Start();
-        NameplateHandler.Start();
-        CommandHandler.Start();
-        PlayerLocationManager.Start();
-        PartyFinderWatcher.Start();
-        DeepDungeonSaveMenuWatcher.Start();
-        PvpResultsWatcher.Start();
-        BrawlerResultsWatcher.Start();
-        FieldOpRaidClears.Start();
-        HuntTrainShouts.Start();
-        FishingProbe.Start();
-        TreasureDungeonProbe.Start();
-        TreasureDungeonTracker.Start();
-        FateInteractions.Start();
-        EmoteMessages.Start();
-        FirstClears.Start();
-        SocialListHandler.Start();
-        ServiceContext.PlayerProcessService.Start();
-        this.HaveWeMetProvider = new HaveWeMetProvider(PluginInterface, new HaveWeMetAPI());
-        await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Have We Met?");
-        this.PartyFinderButton = new PartyFinderButton();
-        await this.PartyFinderButton.EnableAsync();
-    });
     }
 
     #endregion

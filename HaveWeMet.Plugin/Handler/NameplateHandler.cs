@@ -81,8 +81,7 @@ public static class NameplateHandler
 
         var nameplate = new PlayerNameplate();
         var player = ServiceContext.PlayerDataService.GetPlayer(content_id, seenName.Name, seenName.WorldId);
-        if (player != null &&
-            !player.IsYourCharacter)
+        if (player != null && !player.IsYourCharacter)
         {
             nameplate = PlayerNameplateService.GetPlayerNameplate(player);
         }
@@ -103,8 +102,7 @@ public static class NameplateHandler
     {
         var previousWrap = previous.NameTextWrap;
         var currentWrap = current.NameTextWrap;
-        if (previousWrap == null ||
-            currentWrap == null)
+        if (previousWrap == null || currentWrap == null)
         {
             return previousWrap == null &&
                    currentWrap == null;
@@ -136,8 +134,7 @@ public static class NameplateHandler
 
     private static void UpdateNameplates(INamePlateUpdateContext name_plate_update_context, IReadOnlyList<INamePlateUpdateHandler> handlers)
     {
-        if (Plugin.ClientStateHandler.IsPvP ||
-            !ServiceContext.ConfigService.GetConfig().ShowNameplateMarks)
+        if (Plugin.ClientStateHandler.IsPvP || !ServiceContext.ConfigService.GetConfig().ShowNameplateMarks)
         {
             return;
         }
@@ -145,8 +142,7 @@ public static class NameplateHandler
         var newNames = new List<ulong>();
         foreach (var handler in handlers)
         {
-            if (handler.NamePlateKind != NamePlateKind.PlayerCharacter ||
-                handler.PlayerCharacter == null)
+            if (handler.NamePlateKind != NamePlateKind.PlayerCharacter || handler.PlayerCharacter == null)
             {
                 continue;
             }

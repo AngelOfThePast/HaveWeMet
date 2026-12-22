@@ -83,15 +83,16 @@ public class PlayerComponent
         using var disabled = ImRaii.Disabled(isLoadingPlayer);
 
         var dutyFooter = this.OpenDutyComponent(player) is { HasFooter: true } duty ? duty : null;
+        var tabs = this.BuildTabs(player);
         var hasPageFooter = (this.Presenter.CanReturnToEncounter ||
                              dutyFooter != null) &&
-                            !(this.PlayerTabs.CurrentIndex == this.BuildTabs(player).Count - 1);
+                            !(this.PlayerTabs.CurrentIndex == tabs.Count - 1);
         var footerHeight = hasPageFooter ? Helper.FooterHeight * ImGuiHelpers.GlobalScale : 0f;
         using (var content = ImRaii.Child("###PlayerPageContent", new Vector2(-1, -footerHeight), false))
         {
             if (content.Success)
             {
-                this.PlayerTabs.Draw(this.BuildTabs(player));
+                this.PlayerTabs.Draw(tabs);
             }
         }
 

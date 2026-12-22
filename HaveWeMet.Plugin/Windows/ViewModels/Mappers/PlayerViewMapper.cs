@@ -108,7 +108,47 @@ public static class PlayerViewMapper
         else
         {
             playerView.Marks = MarkRuleMatcher.MarksAnywhere(player);
-            AddEncounters(player.Id, playerView);
+
+            playerView.Encounters = [];
+            var pEncs = PlayerEncounterService.GetPlayerEncountersByPlayer(player.Id);
+            if (pEncs != null && pEncs.Count != 0)
+            {
+                foreach (var pEnc in pEncs)
+                {
+                    var enc = EncounterService.GetEncounter(pEnc.EncounterId);
+                    if (enc == null || enc.IsInteraction)
+                    {
+                        continue;
+                    }
+
+                    var locationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId);
+
+                    playerView.Encounters.Add(new PlayerEncounterView
+                    {
+                        Id = pEnc.Id,
+                        Time = pEnc.Created.ToTimeSpan(),
+                        Duration = PlayerDuration(enc, pEnc),
+                        JobId = pEnc.JobId,
+                        JobIds = pEnc.JobIds,
+                        YourJobIds = enc.YourJobIds,
+                        Level = pEnc.JobLvl.ToString(),
+                        Location = GetLastLocation(enc.TerritoryTypeId),
+                        EncounterId = enc.Id,
+                        MeetingId = FarmParties.MeetingId(enc.Id),
+                        Cleared = enc.Cleared,
+                        TerritoryTypeId = enc.TerritoryTypeId,
+                        LocationName = enc.IsFateFarm ? FateLabel.AllName : enc.IsHuntTrain ? enc.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
+                        LocationType = locationType,
+                        CreatedAt = pEnc.Created,
+                        IsHuntTrain = enc.IsHuntTrain,
+                        IsFateFarm = enc.IsFateFarm,
+                        MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds, enc.TerritoryTypeId),
+                        FloorReached = DeepDungeonRun.FloorReached(enc),
+                        Pvp = PvpStats.MatchResult(enc, pEnc),
+                        IsRanked = enc.IsRanked,
+                    });
+                }
+            }
 
             var playerId = player.Id;
             playerView.FieldOpRaids = RepositoryContext.EncounterEventRepository.GetEventsWithPlayer(EncounterEventType.FieldOpRaid, playerId)
@@ -233,58 +273,6 @@ public static class PlayerViewMapper
         var typeName = socialList.ListType.ToLocalizedString();
         var hasNumberedLists = socialList.ListType is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell;
         return hasNumberedLists ? $"{typeName} {socialList.ListNumber}" : typeName;
-    }
-
-    private static void AddEncounters(int player_id, PlayerView player_view)
-    {
-        player_view.Encounters = [];
-        var pEncs = PlayerEncounterService.GetPlayerEncountersByPlayer(player_id);
-        if (pEncs == null)
-        {
-            return;
-        }
-
-        if (pEncs.Count == 0)
-        {
-            return;
-        }
-
-        foreach (var pEnc in pEncs)
-        {
-            var enc = EncounterService.GetEncounter(pEnc.EncounterId);
-            if (enc == null ||
-                enc.IsInteraction)
-            {
-                continue;
-            }
-
-            var locationType = enc.IsHuntTrain ? HuntTrainLocationType : LocationTypeOf(enc.TerritoryTypeId);
-
-            player_view.Encounters.Add(new PlayerEncounterView
-            {
-                Id = pEnc.Id,
-                Time = pEnc.Created.ToTimeSpan(),
-                Duration = PlayerDuration(enc, pEnc),
-                JobId = pEnc.JobId,
-                JobIds = pEnc.JobIds,
-                YourJobIds = enc.YourJobIds,
-                Level = pEnc.JobLvl.ToString(),
-                Location = GetLastLocation(enc.TerritoryTypeId),
-                EncounterId = enc.Id,
-                MeetingId = FarmParties.MeetingId(enc.Id),
-                Cleared = enc.Cleared,
-                TerritoryTypeId = enc.TerritoryTypeId,
-                LocationName = enc.IsFateFarm ? FateLabel.AllName : enc.IsHuntTrain ? enc.HuntLabel ?? HuntTrainLabel.Name : GetLastLocation(enc.TerritoryTypeId),
-                LocationType = locationType,
-                CreatedAt = pEnc.Created,
-                IsHuntTrain = enc.IsHuntTrain,
-                IsFateFarm = enc.IsFateFarm,
-                MarkerIds = PlayerEncounterService.VisitMarkers(pEnc.MarkerIds, enc.TerritoryTypeId),
-                FloorReached = DeepDungeonRun.FloorReached(enc),
-                Pvp = PvpStats.MatchResult(enc, pEnc),
-                IsRanked = enc.IsRanked,
-            });
-        }
     }
 
     private static void MarkGoatRuns(PlayerView player_view)

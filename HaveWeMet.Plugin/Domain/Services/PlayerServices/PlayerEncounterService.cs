@@ -127,7 +127,11 @@ public class PlayerEncounterService
         {
             if (!encounter!.IsCompleted)
             {
-                ReopenIfLeft(playerEncounter);
+                if (HasLeft(playerEncounter))
+                {
+                    playerEncounter.Ended = 0;
+                    RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(playerEncounter);
+                }
             }
 
             RepositoryContext.PlayerEncounterRepository.AddJob(playerEncounter.Id, toad_player.ClassJob);
@@ -165,8 +169,7 @@ public class PlayerEncounterService
 
     private static (Vector2 Position, uint MapId)? VisitSpot(Encounter encounter, PlayerData toad_player)
     {
-        if (!encounter.IsZoneVisit ||
-            toad_player.IsOutOfSight)
+        if (!encounter.IsZoneVisit || toad_player.IsOutOfSight)
         {
             return null;
         }
@@ -267,8 +270,7 @@ public class PlayerEncounterService
         }
 
         var markers = new List<uint>();
-        if (FieldOpRaids.IsBaldesionArsenal(raid) &&
-            HasMarker(playerEncounter, EncounterMarker.Soup))
+        if (FieldOpRaids.IsBaldesionArsenal(raid) && HasMarker(playerEncounter, EncounterMarker.Soup))
         {
             markers.Add((uint)EncounterMarker.Soup);
         }
@@ -376,17 +378,6 @@ public class PlayerEncounterService
         return player_encounter.Ended != 0;
     }
 
-    private static void ReopenIfLeft(PlayerEncounter player_encounter)
-    {
-        if (!HasLeft(player_encounter))
-        {
-            return;
-        }
-
-        player_encounter.Ended = 0;
-        RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(player_encounter);
-    }
-
     public static void AddDeath(Player player)
     {
         if (player.OpenPlayerEncounterId != 0 &&
@@ -444,8 +435,7 @@ public class PlayerEncounterService
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterService.EndPlayerEncounters(): {encounter_id}");
         var playerEncounters = RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounter_id);
-        if (playerEncounters == null ||
-            playerEncounters.Count == 0)
+        if (playerEncounters == null || playerEncounters.Count == 0)
         {
             return;
         }
@@ -466,8 +456,7 @@ public class PlayerEncounterService
     public static void EndPlayerEncounter(Player player, Encounter? encounter)
     {
         Plugin.PluginLog.Verbose($"Entering PlayerEncounterService.EndPlayerEncounter(): {player.Id}, {encounter?.Id}");
-        if (encounter == null ||
-            encounter.Id == 0)
+        if (encounter == null || encounter.Id == 0)
         {
             Plugin.PluginLog.Verbose("Encounter Id is 0, cannot end player encounter.");
             return;
@@ -486,8 +475,7 @@ public class PlayerEncounterService
         }
 
         var pEnc = RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(player.Id, encounter.Id);
-        if (pEnc == null ||
-            HasLeft(pEnc))
+        if (pEnc == null || HasLeft(pEnc))
         {
             return;
         }

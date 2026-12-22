@@ -99,8 +99,7 @@ public class TagEditPanel
             return;
         }
 
-        if (this.WorkingTag == null ||
-            !this.HasUnsavedChanges)
+        if (this.WorkingTag == null || !this.HasUnsavedChanges)
         {
             this.WorkingTag = source.Clone();
         }
@@ -125,7 +124,12 @@ public class TagEditPanel
 
         if (Helper.FooterButton(SaveLabel, SaveTooltip, this.HasUnsavedChanges))
         {
-            this.Save();
+            if (this.WorkingTag != null)
+            {
+                ServiceContext.TagService.UpdateTag(this.WorkingTag.Clone());
+                this.HasUnsavedChanges = false;
+                this.OnTagChanged();
+            }
         }
 
         ImGui.SameLine();
@@ -268,18 +272,6 @@ public class TagEditPanel
     {
         apply();
         this.HasUnsavedChanges = true;
-    }
-
-    private void Save()
-    {
-        if (this.WorkingTag == null)
-        {
-            return;
-        }
-
-        ServiceContext.TagService.UpdateTag(this.WorkingTag.Clone());
-        this.HasUnsavedChanges = false;
-        this.OnTagChanged();
     }
 
     private void Delete(Tag tag)

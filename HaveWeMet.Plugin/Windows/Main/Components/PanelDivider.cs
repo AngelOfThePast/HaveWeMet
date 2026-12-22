@@ -35,14 +35,12 @@ public static class PanelDivider
 
         var isActive = ImGui.IsItemActive();
         var isHovered = ImGui.IsItemHovered();
-        if (isActive ||
-            isHovered)
+        if (isActive || isHovered)
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeEw);
         }
 
-        if (isActive ||
-            isHovered)
+        if (isActive || isHovered)
         {
             var colorId = isActive ? ImGuiCol.SeparatorActive : ImGuiCol.SeparatorHovered;
             var x = min.X + (size.X / 2f);

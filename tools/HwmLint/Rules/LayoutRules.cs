@@ -363,6 +363,12 @@ public class ConditionsRule : Rule
                                                                    !IsLogical(n.Parent) &&
                                                                    !(n.Parent.IsKind(SyntaxKind.ParenthesizedExpression) && IsLogical(n.Parent!.Parent))))
         {
+            // Whether a condition gets broken up is judged by eye (too long? one thought?), so one line is always fine.
+            if (file.LineOf(top.SpanStart) == file.LineOf(top.Span.End))
+            {
+                continue;
+            }
+
             var broken = top.DescendantNodesAndSelf()
                             .Where(n => IsLogical(n))
                             .Select(n => (BinaryExpressionSyntax)n)
@@ -423,6 +429,7 @@ public class ConditionsRule : Rule
         var changes = new List<TextChange>();
         var tops = file.Root.DescendantNodes()
                             .Where(n => IsLogical(n) &&
+                                        file.LineOf(n.SpanStart) != file.LineOf(n.Span.End) &&
                                         !IsLogical(n.Parent) &&
                                         !(n.Parent.IsKind(SyntaxKind.ParenthesizedExpression) && IsLogical(n.Parent!.Parent)) &&
                                         !n.Ancestors().Any(a => a.IsKind(SyntaxKind.InterpolatedStringExpression)) &&
@@ -481,7 +488,9 @@ public class LinqChainRule : Rule
                                             .Where(i => i.Expression.IsKind(SyntaxKind.SimpleMemberAccessExpression)))
         {
             var access = (MemberAccessExpressionSyntax)invocation.Expression;
-            if (IsLinqCall(invocation, file.Model) &&
+            var top = invocation.AncestorsAndSelf().First(a => IsChainTop(a));
+            if (file.LineOf(top.SpanStart) != file.LineOf(top.Span.End) &&
+                IsLinqCall(invocation, file.Model) &&
                 IsLinqCall(access.Expression, file.Model) &&
                 file.LineOf(access.OperatorToken.SpanStart) == file.LineOf(access.Expression.Span.End))
             {
@@ -551,6 +560,7 @@ public class LinqChainRule : Rule
     {
         var pending = file.Root.DescendantNodes()
                                .Where(n => IsChainTop(n) &&
+                                           file.LineOf(n.SpanStart) != file.LineOf(n.Span.End) &&
                                            !n.Ancestors().Any(a => a.IsKind(SyntaxKind.InterpolatedStringExpression)) &&
                                            !n.DescendantTrivia().Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia)))
                                .Select(n => (Top: (ExpressionSyntax)n, Rendered: Render((ExpressionSyntax)n, file)))

@@ -72,7 +72,14 @@ public static partial class Helper
             foreach (var option in options)
             {
                 var rowTop = ImGui.GetCursorPosY();
-                if (DrawIconOption(option, option.Id == selected_id))
+
+                var isSelected = option.Id == selected_id;
+                var rowHeight = ImGui.GetFrameHeight();
+                var rowStart = ImGui.GetCursorPos();
+                var clicked = ImGui.Selectable($"##IconOption{option.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(0, rowHeight));
+                ImGui.SetCursorPos(rowStart);
+                DrawOptionLabel(option.Icon, option.Name, rowHeight);
+                if (clicked)
                 {
                     chosen = option.Id;
                 }
@@ -87,16 +94,6 @@ public static partial class Helper
         }
 
         return chosen;
-    }
-
-    private static bool DrawIconOption(IconOption option, bool is_selected)
-    {
-        var rowHeight = ImGui.GetFrameHeight();
-        var rowStart = ImGui.GetCursorPos();
-        var clicked = ImGui.Selectable($"##IconOption{option.Id}", is_selected, ImGuiSelectableFlags.None, new Vector2(0, rowHeight));
-        ImGui.SetCursorPos(rowStart);
-        DrawOptionLabel(option.Icon, option.Name, rowHeight);
-        return clicked;
     }
 
     private static void DrawOptionLabel(TagIconChoice icon, string name, float row_height)

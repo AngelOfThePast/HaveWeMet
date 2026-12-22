@@ -91,8 +91,7 @@ public class CategoryComponent : ConfigViewComponent
         var categoryNames = categories.Select(c => c.Name)
                                       .ToList();
         Helper.Combo(Language.SelectCategory, ref this.SelectedCategoryIndex, categoryNames, GroupPickerWidth);
-        if (this.SelectedCategoryIndex >= 0 &&
-            this.SelectedCategoryIndex < categories.Count)
+        if (this.SelectedCategoryIndex >= 0 && this.SelectedCategoryIndex < categories.Count)
         {
             var category = categories[this.SelectedCategoryIndex];
             ImGuiHelpers.ScaledDummy(ConfigTabsTopSpacing);
@@ -104,8 +103,7 @@ public class CategoryComponent : ConfigViewComponent
                 this.HasUnsavedGroupChanges = false;
             }
 
-            if (this.WorkingGroupConfig == null ||
-                !this.HasUnsavedGroupChanges)
+            if (this.WorkingGroupConfig == null || !this.HasUnsavedGroupChanges)
             {
                 this.WorkingGroupConfig = category.PlayerConfig.Clone();
             }
@@ -245,14 +243,32 @@ public class CategoryComponent : ConfigViewComponent
             var gripTop = ImGui.GetItemRectMin().Y;
             var gripHeight = ImGui.GetItemRectSize().Y;
             var buttonsHovered = ImGui.IsItemHovered();
-            if (ImGui.IsItemActive() &&
-                ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+            if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
             {
                 this.DraggingGroupId = group.Id;
             }
 
             Gw.EndRow();
-            buttonsHovered |= this.DrawSettingsRowLeading(group, $"{position + 1}. {group.Name}", rowMin.X, gripTop, gripHeight);
+
+            var label = $"{position + 1}. {group.Name}";
+            var resume = ImGui.GetCursorScreenPos();
+            ImGui.SetCursorScreenPos(new Vector2(rowMin.X, gripTop));
+            ImGui.BeginGroup();
+            if (GlassControls.IconButton(FontAwesomeIcon.ArrowLeft, ButtonStyle.Default, ButtonSize.Small, MoveOutTooltip))
+            {
+                this.AskToRemoveSettings(group);
+            }
+
+            ImGui.EndGroup();
+            var hovered = ImGui.IsItemHovered();
+            var labelLeft = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X;
+            var labelHeight = this.RowLabelHeight > 0f ? this.RowLabelHeight : ImGui.GetTextLineHeight();
+            ImGui.SetCursorScreenPos(new Vector2(labelLeft, gripTop + ((gripHeight - labelHeight) / 2f)));
+            Gw.Text(label, TextRole.Body, null);
+            this.RowLabelHeight = ImGui.GetItemRectSize().Y;
+            ImGui.SetCursorScreenPos(resume);
+            buttonsHovered |= hovered;
+
             this.HandleRowInteraction(group, rowMin, rowWidth, buttonsHovered);
         }
 
@@ -264,31 +280,9 @@ public class CategoryComponent : ConfigViewComponent
         this.HandleDrag(groups, cardLeft, cardWidth);
     }
 
-    private bool DrawSettingsRowLeading(Category group, string label, float row_left, float grip_top, float grip_height)
-    {
-        var resume = ImGui.GetCursorScreenPos();
-        ImGui.SetCursorScreenPos(new Vector2(row_left, grip_top));
-        ImGui.BeginGroup();
-        if (GlassControls.IconButton(FontAwesomeIcon.ArrowLeft, ButtonStyle.Default, ButtonSize.Small, MoveOutTooltip))
-        {
-            this.AskToRemoveSettings(group);
-        }
-
-        ImGui.EndGroup();
-        var hovered = ImGui.IsItemHovered();
-        var labelLeft = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X;
-        var labelHeight = this.RowLabelHeight > 0f ? this.RowLabelHeight : ImGui.GetTextLineHeight();
-        ImGui.SetCursorScreenPos(new Vector2(labelLeft, grip_top + ((grip_height - labelHeight) / 2f)));
-        Gw.Text(label, TextRole.Body, null);
-        this.RowLabelHeight = ImGui.GetItemRectSize().Y;
-        ImGui.SetCursorScreenPos(resume);
-        return hovered;
-    }
-
     private void HandleRowInteraction(Category group, Vector2 row_min, float row_width, bool buttons_hovered)
     {
-        if (!this.GroupRows.Draw(group.Id, row_min, row_width, buttons_hovered ||
-                                                               this.DraggingGroupId != 0))
+        if (!this.GroupRows.Draw(group.Id, row_min, row_width, buttons_hovered || this.DraggingGroupId != 0))
         {
             return;
         }
@@ -346,7 +340,13 @@ public class CategoryComponent : ConfigViewComponent
         }
         else if (Helper.CardMenuItem(DeleteLabel, FontAwesomeIcon.Trash))
         {
-            this.DeleteGroup(group);
+            ServiceContext.CategoryService.DeleteCategory(group);
+            if (this.WorkingGroupId == group.Id)
+            {
+                this.WorkingGroupId = -1;
+            }
+
+            this.NotifyConfigChanged();
         }
     }
 
@@ -365,8 +365,7 @@ public class CategoryComponent : ConfigViewComponent
 
         var fromIndex = groups.ToList()
                               .FindIndex(group => group.Id == this.DraggingGroupId);
-        if (fromIndex < 0 ||
-            this.SettingsRowTops.Count != groups.Count)
+        if (fromIndex < 0 || this.SettingsRowTops.Count != groups.Count)
         {
             this.DraggingGroupId = 0;
             return;
@@ -413,17 +412,6 @@ public class CategoryComponent : ConfigViewComponent
         }
 
         return slot;
-    }
-
-    private void DeleteGroup(Category group)
-    {
-        ServiceContext.CategoryService.DeleteCategory(group);
-        if (this.WorkingGroupId == group.Id)
-        {
-            this.WorkingGroupId = -1;
-        }
-
-        this.NotifyConfigChanged();
     }
 
     private void AskToRemoveSettings(Category group)

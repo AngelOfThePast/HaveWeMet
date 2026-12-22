@@ -26,8 +26,7 @@ public static unsafe class BrawlerResultsWatcher
 
     private static void Record(AtkUnitBase* addon)
     {
-        if (addon == null ||
-            addon->AtkValuesCount == 0)
+        if (addon == null || addon->AtkValuesCount == 0)
         {
             return;
         }

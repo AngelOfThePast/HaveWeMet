@@ -55,8 +55,7 @@ public static class TreasureDungeonTracker
                 GuestsHere[guest.GameObjectId] = summonId;
             }
 
-            if (guest.IsDead &&
-                GuestsBeaten.Add(guest.GameObjectId))
+            if (guest.IsDead && GuestsBeaten.Add(guest.GameObjectId))
             {
                 RepositoryContext.TreasureDungeonRepository.MarkBeaten(summonId);
             }

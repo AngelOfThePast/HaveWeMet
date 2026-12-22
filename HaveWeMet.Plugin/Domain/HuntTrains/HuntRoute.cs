@@ -70,11 +70,6 @@ public static class HuntRoute
         return arrival is { ByGate: true, FromX: { } x, FromZ: { } z } ? new Vector2(x, z) : null;
     }
 
-    private static Vector2? WayOut(Stop from)
-    {
-        return from.Kind == StopKind.Teleport ? Aetherytes.WayOut(from.TerritoryId, from.Position) : null;
-    }
-
     private static RouteLeg? LegBetween(Stop from, Stop to)
     {
         if (to.Kind == StopKind.Teleport)
@@ -82,14 +77,15 @@ public static class HuntRoute
             return null;
         }
 
+        var wayOut = from.Kind == StopKind.Teleport ? Aetherytes.WayOut(from.TerritoryId, from.Position) : null;
         if (from.TerritoryId == to.TerritoryId)
         {
-            return new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? to.Position, to.Entrance == null ? null : to.TerritoryId, WayOut(from));
+            return new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? to.Position, to.Entrance == null ? null : to.TerritoryId, wayOut);
         }
 
         return to.Kind == StopKind.Gate &&
                Aetherytes.GateTo(from.TerritoryId, to.TerritoryId, from.Position) is { } gate
-            ? new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? gate, to.TerritoryId, WayOut(from))
+            ? new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? gate, to.TerritoryId, wayOut)
             : null;
     }
 

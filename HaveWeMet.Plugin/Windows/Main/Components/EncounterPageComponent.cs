@@ -277,8 +277,7 @@ public class EncounterPageComponent
 
     public void Open(int encounter_id)
     {
-        if (this.OpenedEncounter?.Id != encounter_id ||
-            this.IsFarmOpen)
+        if (this.OpenedEncounter?.Id != encounter_id || this.IsFarmOpen)
         {
             this.Tabs.Select(0);
         }
@@ -314,14 +313,14 @@ public class EncounterPageComponent
         this.IsFateFarm = this.OpenedEncounter?.IsFateFarm == true;
         this.LoadFates();
 
-        if (this.IsZoneVisit ||
-            this.IsInteraction)
+        if (this.IsZoneVisit || this.IsInteraction)
         {
             this.Title = ZoneVisitNames.Name(this.OpenedEncounter!.TerritoryTypeId, this.OpenedEncounter.Ward);
             this.VisitHeading = BuildVisitHeading(this.OpenedEncounter, this.Title);
             this.VisitMap.Reset();
         }
-        this.YourCharacterName = CharacterName(this.OpenedEncounter?.YourContentId);
+
+        this.YourCharacterName = (this.OpenedEncounter?.YourContentId) is { } id ? LocalPlayerService.CharacterDisplayName(id) : string.Empty;
         this.Participants = this.LoadParticipants(encounter_id);
         this.IsRun = this.OpenedEncounter != null &&
                      DeepDungeonSets.IsSet(this.OpenedEncounter.TerritoryTypeId);
@@ -333,7 +332,20 @@ public class EncounterPageComponent
         this.IsMerging = false;
         this.RunDuration = this.IsRun ? DeepDungeonRun.TotalDuration(encounter_id) : 0;
         this.RunLastPlayed = this.IsRun ? DeepDungeonRun.LastPlayed(encounter_id) : 0;
-        this.LoadMatch(this.OpenedEncounter);
+
+        var encounter = this.OpenedEncounter;
+        this.MatchMode = encounter == null ? null : PvpModes.Of(encounter.TerritoryTypeId);
+        this.YourTeam = encounter == null ? null : PvpStats.YourTeam(encounter);
+        this.WinningTeam = encounter == null ? null : PvpStats.WinningTeam(encounter);
+        var teams = this.Participants.Select(p => p.Team)
+                                     .Append(this.YourTeam)
+                                     .OfType<int>();
+        this.TeamOrder = encounter == null ||
+                         this.WinningTeam == null ? [] : PvpStats.TeamOrder(encounter, teams);
+        this.Winners = encounter == null ||
+                       this.WinningTeam is not { } winner ? [] : this.WinnersOf(encounter, winner);
+        this.LoadStatistics(encounter);
+
         this.Events.Load(encounter_id, this.IsRun);
         this.LoadPartyStyle();
         this.ClearPartyAssignments();
@@ -358,21 +370,6 @@ public class EncounterPageComponent
         return this.WithGoats(this.WithYouInParty(farm.Players));
     }
 
-    private void LoadMatch(Encounter? encounter)
-    {
-        this.MatchMode = encounter == null ? null : PvpModes.Of(encounter.TerritoryTypeId);
-        this.YourTeam = encounter == null ? null : PvpStats.YourTeam(encounter);
-        this.WinningTeam = encounter == null ? null : PvpStats.WinningTeam(encounter);
-        var teams = this.Participants.Select(p => p.Team)
-                                     .Append(this.YourTeam)
-                                     .OfType<int>();
-        this.TeamOrder = encounter == null ||
-                         this.WinningTeam == null ? [] : PvpStats.TeamOrder(encounter, teams);
-        this.Winners = encounter == null ||
-                       this.WinningTeam is not { } winner ? [] : this.WinnersOf(encounter, winner);
-        this.LoadStatistics(encounter);
-    }
-
     private void LoadStatistics(Encounter? encounter)
     {
         var showsStatistics = encounter != null &&
@@ -389,8 +386,7 @@ public class EncounterPageComponent
             this.VisibleSorts.AddRange(StatisticSorts);
         }
 
-        if (showsStatistics &&
-            this.SplitsDamage)
+        if (showsStatistics && this.SplitsDamage)
         {
             this.VisibleSorts.Insert(this.VisibleSorts.IndexOf(PlayerSort.DamageDealt) + 1, PlayerSort.DamageToOther);
         }
@@ -459,7 +455,14 @@ public class EncounterPageComponent
 
     public void Draw()
     {
-        this.OpenMergedVisit();
+        if (this.IsMerging &&
+            !FieldOpVisits.IsMergePending &&
+            this.EarlierVisitId is { } mergedId)
+        {
+            this.IsMerging = false;
+            this.Presenter.OpenEncounter(mergedId);
+        }
+
         this.MergePrompt.Draw();
         using var child = ImRaii.Child("###EncounterPage", new Vector2(-1, 0), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         if (!child.Success)
@@ -498,87 +501,63 @@ public class EncounterPageComponent
         if (canReturnToFarm &&
             Helper.FooterButtonLeft(this.ParentFarm!.IsFocused ? ReturnToFocusedLabel : ReturnToFarmLabel, ReturnToFarmTooltip))
         {
-            this.ReturnToFarm();
+            if (this.ParentFarm is { } farm)
+            {
+                this.Presenter.ShowFarmInPlace(farm);
+                this.Tabs.Select(EventsTabIndex);
+            }
         }
 
-        if (canReturn &&
-            this.DrawBackButton(canReturnToVisit ||
-                                canReturnToFarm))
+        if (canReturn && this.DrawBackButton(canReturnToVisit || canReturnToFarm))
         {
-            this.GoBack();
+            if (this.Presenter.CanReturnToSession)
+            {
+                this.Presenter.ReturnToSession();
+            }
+            else
+            {
+                this.Presenter.ReturnToPlayer();
+            }
         }
 
-        if (showsMedalToggle &&
-            MedalToggle.DrawFooterButton(canReturn, this.MedalsHidden))
+        if (showsMedalToggle && MedalToggle.DrawFooterButton(canReturn, this.MedalsHidden))
         {
             this.MedalsHidden = !this.MedalsHidden;
         }
 
         if (showsMerge)
         {
-            this.DrawMergeButton(canReturn);
+            if (canReturn)
+            {
+                ImGui.SameLine();
+            }
+
+            if (Helper.FooterButton(MergeVisitLabel, MergeVisitTooltip, !this.IsMerging))
+            {
+                this.MergePrompt.AskToConfirm(string.Format(MergeQuestionFormat, this.Title), MergeLabel, this.MergeWithEarlierVisit);
+            }
         }
 
         if (showsMapPicker)
         {
-            this.DrawMapPicker(canReturnToVisit ||
-                               canReturn);
-        }
-    }
+            var besideOtherButton = canReturnToVisit ||
+                                    canReturn;
+            if (besideOtherButton)
+            {
+                ImGui.SameLine();
+            }
 
-    private void DrawMapPicker(bool beside_other_button)
-    {
-        if (beside_other_button)
-        {
-            ImGui.SameLine();
+            var width = this.MapPickerDrawnWidth > 0 ? this.MapPickerDrawnWidth : ZoneVisitMap.MapPickerWidth * ImGuiHelpers.GlobalScale;
+            ImGui.SetCursorPosX(ImGui.GetContentRegionMax().X - width);
+            this.VisitMap.DrawMapPicker(this.OpenedEncounter!.TerritoryTypeId, this.VisitDots);
+            this.MapPickerDrawnWidth = ImGui.GetItemRectSize().X;
         }
-
-        var width = this.MapPickerDrawnWidth > 0 ? this.MapPickerDrawnWidth : ZoneVisitMap.MapPickerWidth * ImGuiHelpers.GlobalScale;
-        ImGui.SetCursorPosX(ImGui.GetContentRegionMax().X - width);
-        this.VisitMap.DrawMapPicker(this.OpenedEncounter!.TerritoryTypeId, this.VisitDots);
-        this.MapPickerDrawnWidth = ImGui.GetItemRectSize().X;
     }
 
     private bool DrawBackButton(bool after_other_button)
     {
         var (label, tooltip) = this.Presenter.CanReturnToSession ? (BackToSessionLabel, BackToSessionTooltip) : (Language.BackToPlayer, Language.BackToPlayerTooltip);
         return after_other_button ? Helper.FooterButtonAfter(label, tooltip) : Helper.FooterButtonLeft(label, tooltip);
-    }
-
-    private void ReturnToFarm()
-    {
-        if (this.ParentFarm is not { } farm)
-        {
-            return;
-        }
-
-        this.Presenter.ShowFarmInPlace(farm);
-        this.Tabs.Select(EventsTabIndex);
-    }
-
-    private void GoBack()
-    {
-        if (this.Presenter.CanReturnToSession)
-        {
-            this.Presenter.ReturnToSession();
-        }
-        else
-        {
-            this.Presenter.ReturnToPlayer();
-        }
-    }
-
-    private void DrawMergeButton(bool beside_other_button)
-    {
-        if (beside_other_button)
-        {
-            ImGui.SameLine();
-        }
-
-        if (Helper.FooterButton(MergeVisitLabel, MergeVisitTooltip, !this.IsMerging))
-        {
-            this.MergePrompt.AskToConfirm(string.Format(MergeQuestionFormat, this.Title), MergeLabel, this.MergeWithEarlierVisit);
-        }
     }
 
     private void MergeWithEarlierVisit()
@@ -593,19 +572,6 @@ public class EncounterPageComponent
         this.IsMerging = true;
     }
 
-    private void OpenMergedVisit()
-    {
-        if (!this.IsMerging ||
-            FieldOpVisits.IsMergePending ||
-            this.EarlierVisitId is not { } mergedId)
-        {
-            return;
-        }
-
-        this.IsMerging = false;
-        this.Presenter.OpenEncounter(mergedId);
-    }
-
     private void DrawContent()
     {
         if (this.OpenedEncounter == null)
@@ -617,13 +583,29 @@ public class EncounterPageComponent
         var encounter = this.OpenedEncounter;
         if (this.OpenedEvent is { } openedEvent)
         {
-            this.DrawEventContent(openedEvent);
+            DefaultTagLabel.EventHeading(openedEvent, this.OpenedEventName);
+            PanelText.SectionBreak();
+            this.Tabs.Draw(this.BuildTabs(this.IsRun ? FloorSetTabLabel : EncounterTabLabel, () => this.DrawEventTab(openedEvent), false), show_single_tab: true);
+
             return;
         }
 
         if (this.OpenedFarm is { } farm)
         {
-            this.DrawFarmContent(farm, encounter);
+            FarmPartyLabel.Heading(farm.Farm, this.Title);
+            PanelText.SectionBreak();
+            List<PillTab> tabs =
+            [
+                new(farm.Farm.IsFocused ? farm.Farm.Name : FarmTabLabel, () => this.DrawFarmTab(farm, encounter)),
+                new(Language.Encounters, () => farm.DrawList(this.Presenter.ShowEncounterInPlace)),
+            ];
+            if (this.Participants.Count > 0)
+            {
+                tabs.Add(new PillTab(PlayerSettingsTabLabel, this.DrawPlayerSettingsTab));
+            }
+
+            this.Tabs.Draw(tabs, show_single_tab: true);
+
             return;
         }
 
@@ -656,23 +638,6 @@ public class EncounterPageComponent
         RouletteLabel.UnderHeading(encounter.RouletteId);
         PanelText.SectionBreak();
         this.Tabs.Draw(this.BuildTabs(this.FirstTabLabel, () => this.DrawEncounterTab(encounter), this.HasEvents), show_single_tab: true);
-    }
-
-    private void DrawFarmContent(FarmRuns farm, Encounter latest_run)
-    {
-        FarmPartyLabel.Heading(farm.Farm, this.Title);
-        PanelText.SectionBreak();
-        List<PillTab> tabs =
-        [
-            new(farm.Farm.IsFocused ? farm.Farm.Name : FarmTabLabel, () => this.DrawFarmTab(farm, latest_run)),
-            new(Language.Encounters, () => farm.DrawList(this.Presenter.ShowEncounterInPlace)),
-        ];
-        if (this.Participants.Count > 0)
-        {
-            tabs.Add(new PillTab(PlayerSettingsTabLabel, this.DrawPlayerSettingsTab));
-        }
-
-        this.Tabs.Draw(tabs, show_single_tab: true);
     }
 
     private void DrawFarmTab(FarmRuns farm, Encounter latest_run)
@@ -737,19 +702,10 @@ public class EncounterPageComponent
         }
     }
 
-    private void DrawEventContent(EncounterEvent opened_event)
-    {
-        DefaultTagLabel.EventHeading(opened_event, this.OpenedEventName);
-        PanelText.SectionBreak();
-        this.Tabs.Draw(this.BuildTabs(this.IsRun ? FloorSetTabLabel : EncounterTabLabel, () => this.DrawEventTab(opened_event), false), show_single_tab: true);
-    }
-
     private List<PillTab> BuildTabs(string first_tab_label, Action draw_first_tab, bool shows_events)
     {
         var tabs = new List<PillTab>();
-        if (this.IsHuntTrain &&
-            this.OpenedEvent == null &&
-            this.HuntZones.Count > 0)
+        if (this.IsHuntTrain && this.OpenedEvent == null && this.HuntZones.Count > 0)
         {
             tabs.Add(new PillTab(MapInfoTabLabel, this.DrawHuntMap));
         }
@@ -757,7 +713,23 @@ public class EncounterPageComponent
         if (this.IsFateFarm &&
             this.OpenedEncounter is { } farm)
         {
-            this.AddFateTabs(tabs, farm);
+            if (this.LoadedFatesVersion != FateFarms.Version)
+            {
+                this.LoadFates();
+                this.Participants = this.LoadParticipants(farm.Id);
+            }
+
+            if (this.HuntZones.Count > 0)
+            {
+                tabs.Add(new PillTab(MapInfoTabLabel, this.DrawHuntMap));
+            }
+
+            if (this.FateTallies.Count > 0)
+            {
+                tabs.Add(new PillTab(FateLabel.AllName, () => ScrollCanvas.Block(() => DrawCenteredTable(this.FateColumns(), this.FateTallies))));
+            }
+
+            tabs.Add(new PillTab(VisitPlayersTabLabel, () => this.DrawHuntPlayersTab(farm)));
         }
         else if (!this.IsHuntTrain ||
                  this.IsTrainHunt ||
@@ -817,33 +789,6 @@ public class EncounterPageComponent
         return tabs;
     }
 
-    private void AddFateTabs(List<PillTab> tabs, Encounter farm)
-    {
-        this.RefreshFates(farm);
-        if (this.HuntZones.Count > 0)
-        {
-            tabs.Add(new PillTab(MapInfoTabLabel, this.DrawHuntMap));
-        }
-
-        if (this.FateTallies.Count > 0)
-        {
-            tabs.Add(new PillTab(FateLabel.AllName, () => ScrollCanvas.Block(() => DrawCenteredTable(this.FateColumns(), this.FateTallies))));
-        }
-
-        tabs.Add(new PillTab(VisitPlayersTabLabel, () => this.DrawHuntPlayersTab(farm)));
-    }
-
-    private void RefreshFates(Encounter farm)
-    {
-        if (this.LoadedFatesVersion == FateFarms.Version)
-        {
-            return;
-        }
-
-        this.LoadFates();
-        this.Participants = this.LoadParticipants(farm.Id);
-    }
-
     private void LoadFates()
     {
         this.LoadedFatesVersion = FateFarms.Version;
@@ -865,7 +810,13 @@ public class EncounterPageComponent
 
     private void DrawNotesTab(Encounter encounter)
     {
-        this.LoadMemory(encounter.Id);
+        var encounterId = encounter.Id;
+        if (this.MemoryEncounterId != encounterId)
+        {
+            this.MemoryEncounterId = encounterId;
+            (this.Rating, this.Notes) = RepositoryContext.EncounterRepository.GetMemory(encounterId);
+        }
+
         var rating = this.Rating;
         if (RatingMark.DrawCycleRow(ref rating))
         {
@@ -883,17 +834,6 @@ public class EncounterPageComponent
             this.Notes = notes;
             RepositoryContext.EncounterRepository.SetNotes(encounter.Id, notes);
         }
-    }
-
-    private void LoadMemory(int encounter_id)
-    {
-        if (this.MemoryEncounterId == encounter_id)
-        {
-            return;
-        }
-
-        this.MemoryEncounterId = encounter_id;
-        (this.Rating, this.Notes) = RepositoryContext.EncounterRepository.GetMemory(encounter_id);
     }
 
     public void Close()
@@ -927,22 +867,17 @@ public class EncounterPageComponent
         Gw.TooltipFor(ImGui.IsItemHovered(), this.IsRun ? ReturnToRunTooltip : ReturnToVisitTooltip);
         if (clicked)
         {
-            this.ReturnToVisit();
-        }
-    }
+            if (this.OpenedEncounter == null)
+            {
+                return;
+            }
 
-    private void ReturnToVisit()
-    {
-        if (this.OpenedEncounter == null)
-        {
-            return;
+            this.OpenedEvent = null;
+            this.Participants = this.LoadParticipants(this.OpenedEncounter.Id);
+            this.Tabs.Select(EventsTabIndex);
+            this.LoadPartyStyle();
+            this.ClearPartyAssignments();
         }
-
-        this.OpenedEvent = null;
-        this.Participants = this.LoadParticipants(this.OpenedEncounter.Id);
-        this.Tabs.Select(EventsTabIndex);
-        this.LoadPartyStyle();
-        this.ClearPartyAssignments();
     }
 
     private void DrawEventTab(EncounterEvent opened_event)
@@ -1012,19 +947,46 @@ public class EncounterPageComponent
     {
         if (this.IsHuntTrain)
         {
-            this.DrawHuntTrainTab(encounter);
+            if (this.DrawConductors())
+            {
+                PanelText.SectionBreak();
+            }
+
+            HuntBills.Draw(BillMarks(this.RouteMarks), TrainBillScale);
+            if (this.IsTrainHunt)
+            {
+                PanelText.SectionBreak();
+                ScrollCanvas.Block(this.DrawHuntRoute);
+            }
+
             return;
         }
 
         if (this.IsInteraction)
         {
-            this.DrawInteractionTab(encounter);
+            if (this.EncounterInteractions.HasRows(encounter.Id))
+            {
+                if (this.EncounterInteractions.PlayerCount != this.Participants.Count)
+                {
+                    this.Participants = this.LoadParticipants(encounter.Id);
+                }
+
+                Action? openVisit = this.InteractionVisitId is { } visitId ? () => this.Presenter.OpenEncounter(visitId) : null;
+                Action? openSession = openVisit != null &&
+                                      encounter.SessionStarted is { } started ? () => this.Presenter.OpenSession(started) : null;
+                this.EncounterInteractions.DrawEncounter(encounter.WorldId, this.OpenPlayer, openSession, openVisit);
+            }
+
             return;
         }
 
         if (this.IsZoneVisit)
         {
-            this.DrawZoneVisitTab(encounter);
+            if (ZoneVisitMap.CanDraw(encounter.TerritoryTypeId))
+            {
+                this.VisitMap.Draw(VisitMapId, encounter.TerritoryTypeId, this.VisitDots, this.OpenPlayer);
+            }
+
             return;
         }
 
@@ -1036,32 +998,6 @@ public class EncounterPageComponent
 
         PanelText.SectionBreak();
         this.DrawParticipants();
-    }
-
-    private void DrawInteractionTab(Encounter encounter)
-    {
-        if (!this.EncounterInteractions.HasRows(encounter.Id))
-        {
-            return;
-        }
-
-        if (this.EncounterInteractions.PlayerCount != this.Participants.Count)
-        {
-            this.Participants = this.LoadParticipants(encounter.Id);
-        }
-
-        Action? openVisit = this.InteractionVisitId is { } visitId ? () => this.Presenter.OpenEncounter(visitId) : null;
-        Action? openSession = openVisit != null &&
-                              encounter.SessionStarted is { } started ? () => this.Presenter.OpenSession(started) : null;
-        this.EncounterInteractions.DrawEncounter(encounter.WorldId, this.OpenPlayer, openSession, openVisit);
-    }
-
-    private void DrawZoneVisitTab(Encounter encounter)
-    {
-        if (ZoneVisitMap.CanDraw(encounter.TerritoryTypeId))
-        {
-            this.VisitMap.Draw(VisitMapId, encounter.TerritoryTypeId, this.VisitDots, this.OpenPlayer);
-        }
     }
 
     private static string BuildVisitHeading(Encounter encounter, string area)
@@ -1089,7 +1025,31 @@ public class EncounterPageComponent
     {
         if (this.HuntZones.Count > 1)
         {
-            this.DrawHuntZoneStepper();
+            var (previousLabel, nextLabel) = this.IsFateFarm ? (PreviousMapLabel, NextMapLabel) : (PreviousHuntLabel, NextHuntLabel);
+            var start = ImGui.GetCursorPosX();
+            var available = ScrollCanvas.VisibleWidth() - start;
+            if (GlassControls.Button(previousLabel))
+            {
+                this.StepHuntZone(-1);
+            }
+
+            var spacing = ImGui.GetStyle().ItemSpacing.X;
+            var previousEnd = start + ImGui.GetItemRectSize().X + spacing;
+            var buttonPadding = ImGui.GetItemRectSize().X - ImGui.CalcTextSize(previousLabel).X;
+            var pickerWidth = HuntZonePickerWidth * ImGuiHelpers.GlobalScale;
+            var pickerStart = Math.Max(start + ((available - pickerWidth) / 2f), previousEnd);
+            ImGui.SameLine(pickerStart);
+            if (Helper.Combo(HuntZoneKey, ref this.HuntZoneIndex, this.HuntZones.Select(ZoneName), HuntZonePickerWidth, false, false))
+            {
+                this.ShowHuntZone();
+            }
+
+            var nextWidth = ImGui.CalcTextSize(nextLabel).X + buttonPadding;
+            ImGui.SameLine(Math.Max(start + available - nextWidth, pickerStart + pickerWidth + spacing));
+            if (GlassControls.Button(nextLabel))
+            {
+                this.StepHuntZone(1);
+            }
         }
 
         var territoryId = this.HuntZones[Math.Clamp(this.HuntZoneIndex, 0, this.HuntZones.Count - 1)];
@@ -1198,35 +1158,6 @@ public class EncounterPageComponent
         return count.ToString(CultureInfo.CurrentCulture);
     }
 
-    private void DrawHuntZoneStepper()
-    {
-        var (previousLabel, nextLabel) = this.IsFateFarm ? (PreviousMapLabel, NextMapLabel) : (PreviousHuntLabel, NextHuntLabel);
-        var start = ImGui.GetCursorPosX();
-        var available = ScrollCanvas.VisibleWidth() - start;
-        if (GlassControls.Button(previousLabel))
-        {
-            this.StepHuntZone(-1);
-        }
-
-        var spacing = ImGui.GetStyle().ItemSpacing.X;
-        var previousEnd = start + ImGui.GetItemRectSize().X + spacing;
-        var buttonPadding = ImGui.GetItemRectSize().X - ImGui.CalcTextSize(previousLabel).X;
-        var pickerWidth = HuntZonePickerWidth * ImGuiHelpers.GlobalScale;
-        var pickerStart = Math.Max(start + ((available - pickerWidth) / 2f), previousEnd);
-        ImGui.SameLine(pickerStart);
-        if (Helper.Combo(HuntZoneKey, ref this.HuntZoneIndex, this.HuntZones.Select(ZoneName), HuntZonePickerWidth, false, false))
-        {
-            this.ShowHuntZone();
-        }
-
-        var nextWidth = ImGui.CalcTextSize(nextLabel).X + buttonPadding;
-        ImGui.SameLine(Math.Max(start + available - nextWidth, pickerStart + pickerWidth + spacing));
-        if (GlassControls.Button(nextLabel))
-        {
-            this.StepHuntZone(1);
-        }
-    }
-
     private void StepHuntZone(int step)
     {
         this.HuntZoneIndex = (this.HuntZoneIndex + step + this.HuntZones.Count) % this.HuntZones.Count;
@@ -1236,8 +1167,7 @@ public class EncounterPageComponent
     private void ShowHuntZone()
     {
         this.HuntMap.Reset();
-        if (this.HuntZones.Count == 0 ||
-            this.IsFateFarm)
+        if (this.HuntZones.Count == 0 || this.IsFateFarm)
         {
             return;
         }
@@ -1357,23 +1287,6 @@ public class EncounterPageComponent
         return ZoneVisitNames.Name(territory_id, null);
     }
 
-    private void DrawHuntTrainTab(Encounter encounter)
-    {
-        if (this.DrawConductors())
-        {
-            PanelText.SectionBreak();
-        }
-
-        HuntBills.Draw(BillMarks(this.RouteMarks), TrainBillScale);
-        if (!this.IsTrainHunt)
-        {
-            return;
-        }
-
-        PanelText.SectionBreak();
-        ScrollCanvas.Block(this.DrawHuntRoute);
-    }
-
     private void DrawHuntPlayersTab(Encounter encounter)
     {
         ScrollCanvas.Block(() => this.DrawHuntTrainSummary(encounter));
@@ -1453,14 +1366,33 @@ public class EncounterPageComponent
         rowHeight = Math.Max(rowHeight, ImGui.GetTextLineHeight());
         foreach (var (conductor, index) in conductors.Select((c, i) => (c, i)))
         {
-            if (tag != null ||
-                index > 0)
+            if (tag != null || index > 0)
             {
                 ImGui.SameLine(0f, gap);
             }
 
             ImGui.SetCursorPosY(top);
-            this.DrawConductorName(conductor, rowHeight);
+
+            ImGui.BeginGroup();
+            var color = conductor.Player?.PlayerListNameColor ?? ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
+            if (conductor.Player is { } player &&
+                ListIconStrip.Draw(player.ListIcons, color, rowHeight, ImGui.GetTextLineHeight()))
+            {
+                ImGui.SameLine();
+            }
+
+            var min = ImGui.GetCursorScreenPos();
+            ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, TextCentering.TopForCentredCapitals(rowHeight)), ImGui.GetColorU32(color), conductor.Name);
+            ImGui.Dummy(new Vector2(ImGui.CalcTextSize(conductor.Name).X, rowHeight));
+            ImGui.EndGroup();
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                if (ImGui.IsItemClicked())
+                {
+                    this.OpenPlayer(conductor.PlayerId);
+                }
+            }
         }
 
         return true;
@@ -1472,32 +1404,6 @@ public class EncounterPageComponent
         var iconsWidth = conductor.Player is { } player ? ListIconStrip.Width(player.ListIcons.Count, lineHeight) : 0f;
         var iconsGap = iconsWidth > 0f ? ImGui.GetStyle().ItemSpacing.X : 0f;
         return iconsWidth + iconsGap + ImGui.CalcTextSize(conductor.Name).X;
-    }
-
-    private void DrawConductorName(Participant conductor, float row_height)
-    {
-        ImGui.BeginGroup();
-        var color = conductor.Player?.PlayerListNameColor ?? ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
-        if (conductor.Player is { } player &&
-            ListIconStrip.Draw(player.ListIcons, color, row_height, ImGui.GetTextLineHeight()))
-        {
-            ImGui.SameLine();
-        }
-
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, TextCentering.TopForCentredCapitals(row_height)), ImGui.GetColorU32(color), conductor.Name);
-        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(conductor.Name).X, row_height));
-        ImGui.EndGroup();
-        if (!ImGui.IsItemHovered())
-        {
-            return;
-        }
-
-        ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-        if (ImGui.IsItemClicked())
-        {
-            this.OpenPlayer(conductor.PlayerId);
-        }
     }
 
     private static bool IsConductor(Participant participant)
@@ -1545,22 +1451,15 @@ public class EncounterPageComponent
 
     private void DrawYourCharacter()
     {
-        if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters &&
-            this.YourCharacterName.Length > 0)
+        if (ServiceContext.ConfigService.GetConfig().ShowYourCharacterOnEncounters && this.YourCharacterName.Length > 0)
         {
             LabelRow(Language.Character, this.YourCharacterName);
         }
     }
 
-    private static string CharacterName(ulong? content_id)
-    {
-        return content_id is { } id ? LocalPlayerService.CharacterDisplayName(id) : string.Empty;
-    }
-
     private static (string Title, bool IsHighEnd) DescribeLocation(Encounter? encounter)
     {
-        if (encounter == null ||
-            !Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var location))
+        if (encounter == null || !Sheets.Locations.TryGetValue(encounter.TerritoryTypeId, out var location))
         {
             return (Language.Unknown, false);
         }
@@ -1614,7 +1513,16 @@ public class EncounterPageComponent
 
     private void DrawSummary(Encounter encounter)
     {
-        this.DrawDetails(encounter);
+        Action drawLeft = this.IsRun ? () => this.DrawRunSummary(encounter) : () => this.DrawDutySummary(encounter);
+        var right = this.IsRun ? this.PartyFinderPiece(encounter) : this.ResultPiece(encounter) ?? this.PartyFinderPiece(encounter);
+        if (right is { } piece)
+        {
+            CollisionRow.Draw(drawLeft, piece);
+        }
+        else
+        {
+            drawLeft();
+        }
     }
 
     private RightPiece? PartyFinderPiece(Encounter encounter)
@@ -1653,20 +1561,6 @@ public class EncounterPageComponent
                                 .Player;
     }
 
-    private void DrawDetails(Encounter encounter)
-    {
-        Action drawLeft = this.IsRun ? () => this.DrawRunSummary(encounter) : () => this.DrawDutySummary(encounter);
-        var right = this.IsRun ? this.PartyFinderPiece(encounter) : this.ResultPiece(encounter) ?? this.PartyFinderPiece(encounter);
-        if (right is { } piece)
-        {
-            CollisionRow.Draw(drawLeft, piece);
-        }
-        else
-        {
-            drawLeft();
-        }
-    }
-
     private void DrawDutySummary(Encounter encounter)
     {
         LabelRow(Language.Date, EncounterFormat.LocalTime(encounter.Created));
@@ -1678,7 +1572,13 @@ public class EncounterPageComponent
         }
 
         this.DrawYourCharacter();
-        this.DrawYourTeam();
+
+        if (this.MatchMode is { } mode &&
+            this.YourTeam is { } team)
+        {
+            PanelText.LabelCenteredOn(YourTeamLabel, DefaultTagLabel.RowHeight);
+            PvpTeamStyle.CrestAndName(mode, team);
+        }
 
         DefaultTagLabel.YourJobs(encounter.YourJobIds, encounter.YourJobPairs);
         this.DrawYourDeaths(encounter);
@@ -1686,7 +1586,11 @@ public class EncounterPageComponent
                         !encounter.Cleared;
         if (!showsPull)
         {
-            DrawResult(encounter);
+            if (DutySettings.ShowsClears(encounter.TerritoryTypeId))
+            {
+                var result = encounter.Cleared ? Language.Cleared : Language.NotCleared;
+                LabelRow(Language.Result, result, encounter.Cleared ? ClearedMark.Color(encounter.TerritoryTypeId) : null);
+            }
         }
 
         if (encounter.Wipes is { } wipes &&
@@ -1723,18 +1627,6 @@ public class EncounterPageComponent
         return boss.Length == 0 ? $"{length} - {hp}%" : $"{length} - {boss} {hp}%";
     }
 
-    private void DrawYourTeam()
-    {
-        if (this.MatchMode is not { } mode ||
-            this.YourTeam is not { } team)
-        {
-            return;
-        }
-
-        PanelText.LabelCenteredOn(YourTeamLabel, DefaultTagLabel.RowHeight);
-        PvpTeamStyle.CrestAndName(mode, team);
-    }
-
     private void DrawYourDeaths(Encounter encounter)
     {
         if (BrawlerScores.YourScore(encounter) is { } brawlerScore)
@@ -1769,9 +1661,25 @@ public class EncounterPageComponent
 
     private RightPiece? StandingsPiece(Encounter encounter)
     {
-        if (this.IsLeftBeforeResults(encounter))
+        if (this.MatchMode != null &&
+            encounter.Ended > 0 &&
+            this.WinningTeam == null &&
+            PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult)
         {
-            return LeftBeforeResultsPiece();
+            float bannerWidth;
+            using (Plugin.Fonts.Banner.Push())
+            {
+                bannerWidth = LeftBeforeResultsLines.Max(l => ImGui.CalcTextSize(l).X);
+            }
+
+            float noteWidth;
+            using (Plugin.Fonts.Heading.Push())
+            {
+                noteWidth = ImGui.CalcTextSize(MissingMatchDataText).X;
+            }
+
+            var halfWidth = Math.Max(bannerWidth, noteWidth) / 2f;
+            return new RightPiece(halfWidth, halfWidth, StandingsCenterShare, DrawLeftBeforeResults);
         }
 
         if (this.MatchMode is not { } mode ||
@@ -1787,32 +1695,6 @@ public class EncounterPageComponent
         var leftReach = Math.Max(titleHalf, Math.Max(-art.Left, placeReach.Left));
         var rightReach = Math.Max(titleHalf, Math.Max(art.Left + art.Width, placeReach.Right));
         return new RightPiece(leftReach, rightReach, StandingsCenterShare, center => this.DrawStandings(center, mode, art));
-    }
-
-    private bool IsLeftBeforeResults(Encounter encounter)
-    {
-        return this.MatchMode != null &&
-               encounter.Ended > 0 &&
-               this.WinningTeam == null &&
-               PvpSettings.ForTerritory(encounter.TerritoryTypeId).ShowMatchResult;
-    }
-
-    private static RightPiece LeftBeforeResultsPiece()
-    {
-        float bannerWidth;
-        using (Plugin.Fonts.Banner.Push())
-        {
-            bannerWidth = LeftBeforeResultsLines.Max(l => ImGui.CalcTextSize(l).X);
-        }
-
-        float noteWidth;
-        using (Plugin.Fonts.Heading.Push())
-        {
-            noteWidth = ImGui.CalcTextSize(MissingMatchDataText).X;
-        }
-
-        var halfWidth = Math.Max(bannerWidth, noteWidth) / 2f;
-        return new RightPiece(halfWidth, halfWidth, StandingsCenterShare, DrawLeftBeforeResults);
     }
 
     private static void DrawLeftBeforeResults(float center)
@@ -1852,8 +1734,7 @@ public class EncounterPageComponent
         {
             this.DrawWinnerFlags(center, art);
         }
-        else if (this.IsDraw &&
-                 StacksDraw(mode))
+        else if (this.IsDraw && StacksDraw(mode))
         {
             this.DrawStackedDraw(center, mode, art);
         }
@@ -1879,7 +1760,13 @@ public class EncounterPageComponent
 
     private void DrawWinnerFlags(float center, WinnerArt art)
     {
-        DrawWinnerTitle(center, this.WinnerTitle());
+        var title = this.WinnerTitle();
+        ImGui.SetCursorPosX(center - (WinnerTitleWidth(title) / 2f));
+        using (Plugin.Fonts.Heading.Push())
+        {
+            Helper.TextColored(WinnerColor, title);
+        }
+
         var top = ImGui.GetCursorPosY();
         var scale = ImGuiHelpers.GlobalScale;
         var step = PvpTeamStyle.FlagWidth(art.Height) - (FlagOverlap(this.Winners.Count) * scale);
@@ -1894,97 +1781,14 @@ public class EncounterPageComponent
 
         if (this.IsDraw)
         {
-            DrawDrawLabel(center, top + this.DrawLabelOffset(art));
+            var middle = top + this.DrawLabelOffset(art);
+            using (Plugin.Fonts.TieTitle.Push())
+            {
+                DrawCentered(DrawLabel, DrawLabelColor, center, middle - (ImGui.GetTextLineHeight() / 2f));
+            }
         }
 
         ImGui.SetCursorPosY(top + art.LayoutHeight);
-    }
-
-    private float DrawLabelOffset(WinnerArt art)
-    {
-        return this.Winners.Count >= AllTeamsTied ? ((art.Height + (SideFlagDrop * ImGuiHelpers.GlobalScale)) * ThreeWayDrawLabelShare) - art.Lift : art.Height * DrawLabelHeightShare;
-    }
-
-    private static float FlagOverlap(int count)
-    {
-        return count >= AllTeamsTied ? ThreeFlagOverlap : TwoFlagOverlap;
-    }
-
-    private static float FlagDrop(int index, int count)
-    {
-        return count >= AllTeamsTied &&
-               index != count / 2 ? SideFlagDrop : 0f;
-    }
-
-    private static void DrawDrawLabel(float center, float middle)
-    {
-        using (Plugin.Fonts.TieTitle.Push())
-        {
-            DrawCentered(DrawLabel, DrawLabelColor, center, middle - (ImGui.GetTextLineHeight() / 2f));
-        }
-    }
-
-    private string WinnerTitle()
-    {
-        return this.IsDraw ? WinnersLabel : WinnerLabel;
-    }
-
-    private List<int> WinnersOf(Encounter encounter, int winner)
-    {
-        if (winner == PvpStats.NoWinner ||
-            PvpStats.Placing(encounter, winner) == PvpPlacing.Draw)
-        {
-            return this.TeamOrder.Order()
-                                 .ToList();
-        }
-
-        if (this.MatchMode is not { } mode ||
-            !PvpTeamStyle.HasFlag(mode))
-        {
-            return [winner];
-        }
-
-        var tied = this.TeamOrder.Where(t => PvpStats.Placing(encounter, t) == PvpPlacing.First)
-                                 .Order()
-                                 .ToList();
-        return tied.Count == 0 ? [winner] : tied;
-    }
-
-    private string PlaceLabel(int team)
-    {
-        return this.OpenedEncounter is { } encounter &&
-               PvpStats.Placing(encounter, team) == PvpPlacing.Third ? ThirdLabel : SecondLabel;
-    }
-
-    private void DrawWinnerBanner(float center, PvpMode mode, int winner, WinnerArt art)
-    {
-        var top = ImGui.GetCursorPosY();
-        ImGui.SetCursorPosX(center + art.Left);
-        PvpTeamStyle.Banner(mode, winner, art.Width, this.ShownScore(mode, winner));
-        var below = ImGui.GetCursorPosY();
-        var titleHeight = TextHeight(Plugin.Fonts.BannerTitle);
-        var rowTop = top + ((art.Height - titleHeight - TextHeight(Plugin.Fonts.Banner)) / 2f) + titleHeight;
-        using (Plugin.Fonts.BannerTitle.Push())
-        {
-            DrawCentered(WinnerLabel, WinnerColor, center, rowTop - titleHeight);
-        }
-
-        using (Plugin.Fonts.Banner.Push())
-        {
-            DrawCentered(this.BannerResultText(mode, winner), this.IsBlue(mode, winner) ? BlueTeamColor : RedTeamColor, center, rowTop);
-        }
-
-        ImGui.SetCursorPosY(below);
-    }
-
-    private bool IsBlue(PvpMode mode, int team)
-    {
-        return mode == PvpMode.RivalWings ? team == PvpTeams.Falcons : team == this.YourTeam;
-    }
-
-    private static bool StacksDraw(PvpMode mode)
-    {
-        return mode == PvpMode.CrystallineConflict;
     }
 
     private void DrawStackedDraw(float center, PvpMode mode, WinnerArt art)
@@ -2022,6 +1826,96 @@ public class EncounterPageComponent
         }
 
         ImGui.SetCursorPosY(below);
+    }
+
+    private string PlaceLabel(int team)
+    {
+        return this.OpenedEncounter is { } encounter &&
+               PvpStats.Placing(encounter, team) == PvpPlacing.Third ? ThirdLabel : SecondLabel;
+    }
+
+    private static void DrawPlace(string label, PvpMode mode, int team, string? score_text)
+    {
+        var startX = ImGui.GetCursorPosX();
+        var crestSize = PlaceCrestSize * ImGuiHelpers.GlobalScale;
+        var top = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosY(top + ((crestSize - DefaultTagLabel.RowHeight) / 2f));
+        DefaultTagLabel.Text(label, PlaceColor);
+        ImGui.SameLine();
+        ImGui.SetCursorPos(new Vector2(startX + (PlaceLabelWidth * ImGuiHelpers.GlobalScale), top));
+        PvpTeamStyle.Crest(mode, team, crestSize, score_text);
+    }
+
+    private float DrawLabelOffset(WinnerArt art)
+    {
+        return this.Winners.Count >= AllTeamsTied ? ((art.Height + (SideFlagDrop * ImGuiHelpers.GlobalScale)) * ThreeWayDrawLabelShare) - art.Lift : art.Height * DrawLabelHeightShare;
+    }
+
+    private static float FlagOverlap(int count)
+    {
+        return count >= AllTeamsTied ? ThreeFlagOverlap : TwoFlagOverlap;
+    }
+
+    private static float FlagDrop(int index, int count)
+    {
+        return count >= AllTeamsTied &&
+               index != count / 2 ? SideFlagDrop : 0f;
+    }
+
+    private string WinnerTitle()
+    {
+        return this.IsDraw ? WinnersLabel : WinnerLabel;
+    }
+
+    private List<int> WinnersOf(Encounter encounter, int winner)
+    {
+        if (winner == PvpStats.NoWinner || PvpStats.Placing(encounter, winner) == PvpPlacing.Draw)
+        {
+            return this.TeamOrder.Order()
+                                 .ToList();
+        }
+
+        if (this.MatchMode is not { } mode ||
+            !PvpTeamStyle.HasFlag(mode))
+        {
+            return [winner];
+        }
+
+        var tied = this.TeamOrder.Where(t => PvpStats.Placing(encounter, t) == PvpPlacing.First)
+                                 .Order()
+                                 .ToList();
+        return tied.Count == 0 ? [winner] : tied;
+    }
+
+    private void DrawWinnerBanner(float center, PvpMode mode, int winner, WinnerArt art)
+    {
+        var top = ImGui.GetCursorPosY();
+        ImGui.SetCursorPosX(center + art.Left);
+        PvpTeamStyle.Banner(mode, winner, art.Width, this.ShownScore(mode, winner));
+        var below = ImGui.GetCursorPosY();
+        var titleHeight = TextHeight(Plugin.Fonts.BannerTitle);
+        var rowTop = top + ((art.Height - titleHeight - TextHeight(Plugin.Fonts.Banner)) / 2f) + titleHeight;
+        using (Plugin.Fonts.BannerTitle.Push())
+        {
+            DrawCentered(WinnerLabel, WinnerColor, center, rowTop - titleHeight);
+        }
+
+        using (Plugin.Fonts.Banner.Push())
+        {
+            DrawCentered(this.BannerResultText(mode, winner), this.IsBlue(mode, winner) ? BlueTeamColor : RedTeamColor, center, rowTop);
+        }
+
+        ImGui.SetCursorPosY(below);
+    }
+
+    private bool IsBlue(PvpMode mode, int team)
+    {
+        return mode == PvpMode.RivalWings ? team == PvpTeams.Falcons : team == this.YourTeam;
+    }
+
+    private static bool StacksDraw(PvpMode mode)
+    {
+        return mode == PvpMode.CrystallineConflict;
     }
 
     private static float DrawCutOffset()
@@ -2073,30 +1967,9 @@ public class EncounterPageComponent
         return (ImGui.CalcTextSize(WinnerLabel).X - ImGui.CalcTextSize(WinnerLabel[..1]).X) / 2f;
     }
 
-    private static void DrawWinnerTitle(float center, string title)
-    {
-        ImGui.SetCursorPosX(center - (WinnerTitleWidth(title) / 2f));
-        using (Plugin.Fonts.Heading.Push())
-        {
-            Helper.TextColored(WinnerColor, title);
-        }
-    }
-
     private static float PlaceWidth()
     {
         return (PlaceLabelWidth + PlaceCrestSize) * ImGuiHelpers.GlobalScale;
-    }
-
-    private static void DrawPlace(string label, PvpMode mode, int team, string? score_text)
-    {
-        var startX = ImGui.GetCursorPosX();
-        var crestSize = PlaceCrestSize * ImGuiHelpers.GlobalScale;
-        var top = ImGui.GetCursorPosY();
-        ImGui.SetCursorPosY(top + ((crestSize - DefaultTagLabel.RowHeight) / 2f));
-        DefaultTagLabel.Text(label, PlaceColor);
-        ImGui.SameLine();
-        ImGui.SetCursorPos(new Vector2(startX + (PlaceLabelWidth * ImGuiHelpers.GlobalScale), top));
-        PvpTeamStyle.Crest(mode, team, crestSize, score_text);
     }
 
     private string? ShownScore(PvpMode mode, int team)
@@ -2122,7 +1995,9 @@ public class EncounterPageComponent
 
         if (status is { } runStatus)
         {
-            DrawRunStatus(runStatus);
+            var marker = DeepDungeonRun.StatusMarker(runStatus);
+            PanelText.LabelCenteredOn(StatusLabel, DefaultTagLabel.RowHeight);
+            DefaultTagLabel.Default(TagType.Marker, (uint)marker, marker.ToString());
         }
 
         this.DrawYourCharacter();
@@ -2133,24 +2008,6 @@ public class EncounterPageComponent
         {
             LabelRow(Language.YourDeaths, yourDeaths.ToString());
         }
-    }
-
-    private static void DrawRunStatus(RunStatus status)
-    {
-        var marker = DeepDungeonRun.StatusMarker(status);
-        PanelText.LabelCenteredOn(StatusLabel, DefaultTagLabel.RowHeight);
-        DefaultTagLabel.Default(TagType.Marker, (uint)marker, marker.ToString());
-    }
-
-    private static void DrawResult(Encounter encounter)
-    {
-        if (!DutySettings.ShowsClears(encounter.TerritoryTypeId))
-        {
-            return;
-        }
-
-        var result = encounter.Cleared ? Language.Cleared : Language.NotCleared;
-        LabelRow(Language.Result, result, encounter.Cleared ? ClearedMark.Color(encounter.TerritoryTypeId) : null);
     }
 
     private void DrawParticipants()
@@ -2168,6 +2025,22 @@ public class EncounterPageComponent
         this.DrawParticipantMenu();
     }
 
+    private void DrawMatchPlayers(PvpMode mode)
+    {
+        ScrollCanvas.Block(this.DrawSortPicker);
+
+        var keys = SortPriority.Where(s => s != this.SortBy)
+                               .Prepend(this.SortBy)
+                               .ToList();
+        var ordered = this.Participants.OrderBy(p => this.SortKey(keys[0], p));
+        foreach (var key in keys.Skip(1))
+        {
+            ordered = ordered.ThenBy(p => this.SortKey(key, p));
+        }
+
+        ParticipantList.Draw(ParticipantListId, this.WithVisibleMedals(ordered.ToList()), this.ShowsDeaths, this.OpenPlayer, this.OpenParticipantMenu, participant => DrawTeamCell(mode, participant), this.StatColumns, this.MarksParty());
+    }
+
     private void DrawUnsortedPlayers()
     {
         var marksParty = this.MarksParty();
@@ -2176,6 +2049,40 @@ public class EncounterPageComponent
         IReadOnlyList<StatColumn>? scoreColumns = showsBrawlerScores ? [new StatColumn(ScoreHeading, participant => BrawlerScores.Text(participant.BrawlerScore))] : null;
         var heading = this.IsHuntTrain ? PanelLabels.Hunters(players.Count) : null;
         ParticipantList.Draw(ParticipantListId, players, this.ShowsDeaths, this.OpenPlayer, this.OpenParticipantMenu, stat_columns: this.OpenedFarm?.PlayerColumns ?? scoreColumns, marks_party: marksParty, heading: heading);
+    }
+
+    private void DrawParticipantMenu()
+    {
+        using var popup = GlassMenu.Begin(ParticipantMenuPopupId);
+        if (!popup.Success)
+        {
+            return;
+        }
+
+        var player = ServiceContext.PlayerCacheService.GetPlayer(this.MenuPlayerId);
+        if (player == null)
+        {
+            ImGui.CloseCurrentPopup();
+            return;
+        }
+
+        if (GlassMenu.Item(Language.OpenPlayer, FontAwesomeIcon.User))
+        {
+            this.Presenter.OpenPlayerFromEncounter(player);
+        }
+
+        PlayerAssignMenus.Draw(player);
+
+        var playerId = player.Id;
+        if (this.OpenedEncounter != null && this.OpenedEvent == null && !this.IsFarmOpen)
+        {
+            if (GlassMenu.CheckItem(PinRunLabel, PinnedRuns.IsPinned(playerId, this.OpenedEncounter.Id)))
+            {
+                PinnedRuns.Toggle(playerId, this.OpenedEncounter.Id);
+            }
+        }
+
+        this.DrawMarkerMenu();
     }
 
     private static List<Participant> HighestScoreFirst(IEnumerable<Participant> participants)
@@ -2215,12 +2122,6 @@ public class EncounterPageComponent
         return ParticipantList.Sort(participants.Select(p => this.IsYou(p) ? p with { InParty = true } : p));
     }
 
-    private void DrawMatchPlayers(PvpMode mode)
-    {
-        ScrollCanvas.Block(this.DrawSortPicker);
-        ParticipantList.Draw(ParticipantListId, this.WithVisibleMedals(this.SortedMatchPlayers()), this.ShowsDeaths, this.OpenPlayer, this.OpenParticipantMenu, participant => DrawTeamCell(mode, participant), this.StatColumns, this.MarksParty());
-    }
-
     private void DrawSortPicker()
     {
         var start = ImGui.GetCursorPos();
@@ -2254,20 +2155,6 @@ public class EncounterPageComponent
             : participants;
     }
 
-    private List<Participant> SortedMatchPlayers()
-    {
-        var keys = SortPriority.Where(s => s != this.SortBy)
-                               .Prepend(this.SortBy)
-                               .ToList();
-        var ordered = this.Participants.OrderBy(p => this.SortKey(keys[0], p));
-        foreach (var key in keys.Skip(1))
-        {
-            ordered = ordered.ThenBy(p => this.SortKey(key, p));
-        }
-
-        return ordered.ToList();
-    }
-
     private int SortKey(PlayerSort sort, Participant participant)
     {
         return sort switch
@@ -2292,51 +2179,10 @@ public class EncounterPageComponent
         ImGui.OpenPopup(ParticipantMenuPopupId);
     }
 
-    private void DrawParticipantMenu()
-    {
-        using var popup = GlassMenu.Begin(ParticipantMenuPopupId);
-        if (!popup.Success)
-        {
-            return;
-        }
-
-        var player = ServiceContext.PlayerCacheService.GetPlayer(this.MenuPlayerId);
-        if (player == null)
-        {
-            ImGui.CloseCurrentPopup();
-            return;
-        }
-
-        if (GlassMenu.Item(Language.OpenPlayer, FontAwesomeIcon.User))
-        {
-            this.Presenter.OpenPlayerFromEncounter(player);
-        }
-
-        PlayerAssignMenus.Draw(player);
-        this.DrawPinItem(player.Id);
-        this.DrawMarkerMenu();
-    }
-
-    private void DrawPinItem(int player_id)
-    {
-        if (this.OpenedEncounter == null ||
-            this.OpenedEvent != null ||
-            this.IsFarmOpen)
-        {
-            return;
-        }
-
-        if (GlassMenu.CheckItem(PinRunLabel, PinnedRuns.IsPinned(player_id, this.OpenedEncounter.Id)))
-        {
-            PinnedRuns.Toggle(player_id, this.OpenedEncounter.Id);
-        }
-    }
-
     private void DrawMarkerMenu()
     {
         var markers = this.AssignableMarkers();
-        if (this.OpenedEncounter == null ||
-            markers.Length == 0)
+        if (this.OpenedEncounter == null || markers.Length == 0)
         {
             return;
         }
@@ -2353,7 +2199,13 @@ public class EncounterPageComponent
         foreach (var marker in markers)
         {
             var clicked = GlassMenu.CheckItem(MarkerName(marker), markerIds.Contains((uint)marker));
-            ShowMarkerDescription(marker);
+
+            if (ImGui.IsItemHovered() &&
+                ServiceContext.TagService.GetDefaultTag(TagType.Marker, (uint)marker)?.Description is { Length: > 0 } description)
+            {
+                ImGui.SetTooltip(description);
+            }
+
             if (!clicked)
             {
                 continue;
@@ -2372,8 +2224,7 @@ public class EncounterPageComponent
             return FieldOpRaids.IsBaldesionArsenal(this.OpenedEvent) ? [.. BaldesionArsenalMarkers, .. LeadMarkers.RaidMarkers] : IsRaidEvent(this.OpenedEvent) ? LeadMarkers.RaidMarkers : [];
         }
 
-        if (this.OpenedEncounter == null ||
-            this.IsFarmOpen)
+        if (this.OpenedEncounter == null || this.IsFarmOpen)
         {
             return [];
         }
@@ -2395,15 +2246,6 @@ public class EncounterPageComponent
         }
 
         return participant.Player is { IsFemale: true } ? EncounterMarker.CalloutQueen : EncounterMarker.CalloutKing;
-    }
-
-    private static void ShowMarkerDescription(EncounterMarker marker)
-    {
-        if (ImGui.IsItemHovered() &&
-            ServiceContext.TagService.GetDefaultTag(TagType.Marker, (uint)marker)?.Description is { Length: > 0 } description)
-        {
-            ImGui.SetTooltip(description);
-        }
     }
 
     private static string MarkerName(EncounterMarker marker)
@@ -2434,11 +2276,7 @@ public class EncounterPageComponent
         using var section = SettingsSection.Begin(PartyHeaderText);
         this.DrawPartyColorRow();
         this.DrawPartyIconRow();
-        this.DrawPartyAssignments();
-    }
 
-    private void DrawPartyAssignments()
-    {
         Helper.CheckCombo(GroupsLabel, GroupOptions(), this.PartyGroupIds, GroupsHelp);
         Helper.CheckCombo(TagsLabel, TagOptions(), this.PartyTagIds, TagsHelp);
 
@@ -2447,7 +2285,9 @@ public class EncounterPageComponent
         {
             if (GlassControls.Button(SaveGroupsAndTagsLabel))
             {
-                this.SavePartyAssignments();
+                PlayerBatch.Assign(this.PartyPlayerIds, this.PartyGroupIds.ToList(), this.PartyTagIds.ToList(), GroupSource.Manual);
+
+                this.ClearPartyAssignments();
             }
         }
     }
@@ -2466,13 +2306,6 @@ public class EncounterPageComponent
             .ToList();
     }
 
-    private void SavePartyAssignments()
-    {
-        PlayerBatch.Assign(this.PartyPlayerIds, this.PartyGroupIds.ToList(), this.PartyTagIds.ToList(), GroupSource.Manual);
-
-        this.ClearPartyAssignments();
-    }
-
     private void ClearPartyAssignments()
     {
         this.PartyGroupIds.Clear();
@@ -2486,7 +2319,10 @@ public class EncounterPageComponent
         var color = Sheets.GetUiColorAsVector4(this.PartyColorId);
         if (Helper.SimpleUiColorPicker(PartyColorKey, ref color, false))
         {
-            this.ApplyPartyColor(Sheets.FindClosestUiColor(color).Id);
+            var colorId = Sheets.FindClosestUiColor(color).Id;
+            this.PartyColorId = colorId;
+            PlayerBatch.SetNameColor(this.PartyPlayerIds, colorId);
+            this.ReloadParticipants();
         }
     }
 
@@ -2503,7 +2339,15 @@ public class EncounterPageComponent
 
         if (this.PartyIconPicker.Draw() is { } choice)
         {
-            this.ApplyPartyIcon(new ListIconSlot(ListIconSource.Custom, choice));
+            var slot = new ListIconSlot(ListIconSource.Custom, choice);
+            var slotIndex = this.PartySlotIndex;
+            if (slotIndex < this.PartySlots.Length)
+            {
+                this.PartySlots[slotIndex] = slot;
+            }
+
+            PlayerBatch.SetListIcon(this.PartyPlayerIds, slotIndex, slot);
+            this.ReloadParticipants();
         }
     }
 
@@ -2516,25 +2360,6 @@ public class EncounterPageComponent
 
         var slot = this.PartySlots[this.PartySlotIndex];
         return slot.Source == ListIconSource.Custom ? slot.CustomIcon : default;
-    }
-
-    private void ApplyPartyColor(uint color_id)
-    {
-        this.PartyColorId = color_id;
-        PlayerBatch.SetNameColor(this.PartyPlayerIds, color_id);
-        this.ReloadParticipants();
-    }
-
-    private void ApplyPartyIcon(ListIconSlot slot)
-    {
-        var slotIndex = this.PartySlotIndex;
-        if (slotIndex < this.PartySlots.Length)
-        {
-            this.PartySlots[slotIndex] = slot;
-        }
-
-        PlayerBatch.SetListIcon(this.PartyPlayerIds, slotIndex, slot);
-        this.ReloadParticipants();
     }
 
     private void OpenPlayer(int player_id)
@@ -2573,8 +2398,7 @@ public class EncounterPageComponent
             if (!PvpTeamStyle.HasFlag(mode))
             {
                 var bannerHeight = TeamBannerHeight * scale;
-                if (flag_count > 1 &&
-                    StacksDraw(mode))
+                if (flag_count > 1 && StacksDraw(mode))
                 {
                     var stackHeight = bannerHeight + (PlaceCrestSize * scale);
                     var stripHeight = stackHeight / flag_count;

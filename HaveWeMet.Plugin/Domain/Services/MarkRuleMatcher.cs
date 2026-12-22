@@ -142,8 +142,7 @@ public static class MarkRuleMatcher
 
         public int CountOf(MarkCondition condition, bool cleared)
         {
-            if (condition.Category == DutyCategory.HuntTrain ||
-                condition.Category == DutyCategory.Fate)
+            if (condition.Category == DutyCategory.HuntTrain || condition.Category == DutyCategory.Fate)
             {
                 if (cleared)
                 {

@@ -60,8 +60,7 @@ public static class PvpTiers
         foreach (var start in Enumerable.Range(0, PlayersPerTeam)
                                         .Select(p => FirstPlayerIndex + (p * ValuesPerPlayer)))
         {
-            if (start + RankOffset >= values.Count ||
-                values[start + NameOffset].Text.Length == 0)
+            if (start + RankOffset >= values.Count || values[start + NameOffset].Text.Length == 0)
             {
                 continue;
             }

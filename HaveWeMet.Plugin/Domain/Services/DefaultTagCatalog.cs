@@ -330,8 +330,7 @@ public static class DefaultTagCatalog
             return null;
         }
 
-        if (!AreaUses.Contains(territory.TerritoryIntendedUse.RowId) &&
-            LocationTypeExtension.IsDutyTerritory(territory_id))
+        if (!AreaUses.Contains(territory.TerritoryIntendedUse.RowId) && LocationTypeExtension.IsDutyTerritory(territory_id))
         {
             return null;
         }
@@ -345,25 +344,42 @@ public static class DefaultTagCatalog
         var regionId = territory.PlaceNameRegion.RowId;
         var region = territory.PlaceNameRegion.ValueNullable?.Name.ExtractText() ?? string.Empty;
         var description = string.IsNullOrEmpty(region) ? name : string.Format(DutyDescriptionFormat, region, name);
-        if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse ||
-            territory_id == KeyboundSquareId)
+        var gameIcon = 0u;
+        var gameIconColor = 0u;
+        if (territory.TerritoryIntendedUse.RowId == GoldSaucerUse || territory_id == KeyboundSquareId)
         {
-            return IconArea(territory_id, name, description, DutyTypeIcon(GoldSaucerContentType), DutyTypeUiColors[GoldSaucerContentType]);
+            gameIcon = DutyTypeIcon(GoldSaucerContentType);
+            gameIconColor = DutyTypeUiColors[GoldSaucerContentType];
+        }
+        else if (territory_id == GangosId)
+        {
+            gameIcon = DutyTypeIcon(BozjaContentType);
+            gameIconColor = FieldOpUiColor;
+        }
+        else if (territory_id == PhantomVillageId)
+        {
+            gameIcon = DutyTypeIcon(OccultCrescentContentType);
+            gameIconColor = FieldOpUiColor;
+        }
+        else if (territory.TerritoryIntendedUse.RowId == CosmicExplorationUse)
+        {
+            gameIcon = CosmicExplorationIcon;
+            gameIconColor = CosmicExplorationUiColor;
         }
 
-        if (territory_id == GangosId)
+        if (gameIcon != 0)
         {
-            return IconArea(territory_id, name, description, DutyTypeIcon(BozjaContentType), FieldOpUiColor);
-        }
-
-        if (territory_id == PhantomVillageId)
-        {
-            return IconArea(territory_id, name, description, DutyTypeIcon(OccultCrescentContentType), FieldOpUiColor);
-        }
-
-        if (territory.TerritoryIntendedUse.RowId == CosmicExplorationUse)
-        {
-            return IconArea(territory_id, name, description, CosmicExplorationIcon, CosmicExplorationUiColor);
+            return new Tag
+            {
+                Type = TagType.Area,
+                IsDefault = true,
+                GameId = territory_id,
+                Name = name,
+                Description = description,
+                IconType = TagIconType.Game,
+                IconId = gameIcon,
+                Color = gameIconColor,
+            };
         }
 
         var areaEmblem = RegionEmblems.OfArea(territory_id);
@@ -381,25 +397,9 @@ public static class DefaultTagCatalog
         };
     }
 
-    private static Tag IconArea(uint territory_id, string name, string description, uint icon_id, uint color)
-    {
-        return new()
-        {
-            Type = TagType.Area,
-            IsDefault = true,
-            GameId = territory_id,
-            Name = name,
-            Description = description,
-            IconType = TagIconType.Game,
-            IconId = icon_id,
-            Color = color,
-        };
-    }
-
     public static Tag? Duty(uint territory_id)
     {
-        if (!Sheets.Locations.TryGetValue(territory_id, out var location) ||
-            !location.InContent())
+        if (!Sheets.Locations.TryGetValue(territory_id, out var location) || !location.InContent())
         {
             return null;
         }

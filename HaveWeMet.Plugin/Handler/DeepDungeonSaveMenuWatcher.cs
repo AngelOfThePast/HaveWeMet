@@ -79,8 +79,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
     {
         Menu = null;
         var contentId = Plugin.PlayerState.ContentId;
-        if (addon == null ||
-            contentId == 0)
+        if (addon == null || contentId == 0)
         {
             return;
         }

@@ -120,13 +120,11 @@ public class EncounterEventsComponent
             return;
         }
 
-        if (this.IsRun &&
-            GlassMenu.Item(Language.DeleteFloorSet, FontAwesomeIcon.Trash))
+        if (this.IsRun && GlassMenu.Item(Language.DeleteFloorSet, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDelete(PanelLabels.DeleteFloorSetQuestion(this.Rows.Count == 1), () => this.DeleteFloorSet(encounter_event));
         }
-        else if (!this.IsRun &&
-                 GlassMenu.Item(Language.DeleteEvent, FontAwesomeIcon.Trash))
+        else if (!this.IsRun && GlassMenu.Item(Language.DeleteEvent, FontAwesomeIcon.Trash))
         {
             this.DeletePrompt.AskToDelete(Language.DeleteEventQuestion, () => this.DeleteEvent(encounter_event));
         }

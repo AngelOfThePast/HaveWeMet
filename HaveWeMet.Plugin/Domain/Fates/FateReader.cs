@@ -43,8 +43,7 @@ public static unsafe class FateReader
     public static FateFrame? Read(uint your_job_id)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
-        if (ServiceContext.ConfigService.GetConfig().FateEncounters == ActivityEncounters.None ||
-            !IsOverworld(territoryId))
+        if (ServiceContext.ConfigService.GetConfig().FateEncounters == ActivityEncounters.None || !IsOverworld(territoryId))
         {
             return null;
         }

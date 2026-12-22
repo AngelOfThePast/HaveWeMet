@@ -53,8 +53,7 @@ public class EncounterService
     {
         Plugin.PluginLog.Verbose("Entering EncounterService.EnsureNoOpenEncounters()");
         var encounters = RepositoryContext.EncounterRepository.GetAllOpenEncounters();
-        if (encounters == null ||
-            encounters.Count == 0)
+        if (encounters == null || encounters.Count == 0)
         {
             Plugin.PluginLog.Verbose("No open encounters found.");
             return;
@@ -203,8 +202,7 @@ public class EncounterService
                 this.StartVisit(frame.Place);
             }
 
-            if (!frame.IsInside &&
-                this.CurrentVisitPlace == frame.Place)
+            if (!frame.IsInside && this.CurrentVisitPlace == frame.Place)
             {
                 this.VisitDoor = new Vector2(frame.YourPosition.X, frame.YourPosition.Z);
                 this.VisitDoorMap = Plugin.ClientStateHandler.MapId;
@@ -245,8 +243,7 @@ public class EncounterService
             this.VisitDoor = null;
         }
 
-        if (this.LastVisitPlace != null &&
-            this.LastVisitPlace != place)
+        if (this.LastVisitPlace != null && this.LastVisitPlace != place)
         {
             Interactions.Close();
         }
@@ -261,10 +258,7 @@ public class EncounterService
     {
         var lastId = this.LastVisitPlace == place ? this.LastVisitId : 0;
         var last = lastId != 0 ? GetEncounter(lastId) : RepositoryContext.EncounterRepository.GetLatestEncounter();
-        if (last == null ||
-            !IsSamePlace(last, place) ||
-            (lastId == 0 &&
-             !IsWithinResumeWindow(last)))
+        if (last == null || !IsSamePlace(last, place) || (lastId == 0 && !IsWithinResumeWindow(last)))
         {
             return null;
         }
@@ -321,7 +315,8 @@ public class EncounterService
     {
         if (DutyCategories.IsFieldOpVisit(location.TerritoryId))
         {
-            ApplyTracking(encounter, TracksFieldOps(), TracksFieldOps(), FieldOpConfig.DefaultGroupIds, GroupSource.FieldOpsDefault);
+            var tracksFieldOps = FieldOpConfig.Tracking != FieldOpTracking.DontTrack;
+            ApplyTracking(encounter, tracksFieldOps, tracksFieldOps, FieldOpConfig.DefaultGroupIds, GroupSource.FieldOpsDefault);
             return;
         }
 
@@ -348,8 +343,7 @@ public class EncounterService
     {
         CreateEncounter(new Encounter { TerritoryTypeId = territory_id, Wipes = 0, YourDeaths = records_deaths ? 0 : null, SessionStarted = SessionClock.Current(), RouletteId = roulette?.RouletteId });
         var encounter = RepositoryContext.EncounterRepository.GetOpenEncounter();
-        if (encounter != null &&
-            roulette != null)
+        if (encounter != null && roulette != null)
         {
             encounter.QueuedWithContentIds = roulette.PartyContentIds;
         }
@@ -613,8 +607,7 @@ public class EncounterService
         }
 
         var emptyIds = RepositoryContext.EncounterRepository.GetEmptyZoneVisitIds();
-        if (emptyIds.Count == 0 ||
-            !RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(emptyIds))
+        if (emptyIds.Count == 0 || !RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(emptyIds))
         {
             return;
         }
@@ -652,11 +645,6 @@ public class EncounterService
         ServiceContext.PlayerDataService.RefreshAllPlayers();
     }
 
-    private static bool TracksFieldOps()
-    {
-        return FieldOpConfig.Tracking != FieldOpTracking.DontTrack;
-    }
-
     private List<Encounter> GetEncountersForDeletion()
     {
         var allEncounters = RepositoryContext.EncounterRepository.GetAllEncounters();
@@ -682,8 +670,7 @@ public class EncounterService
             }
         }
 
-        if (this.CurrentEncounter != null &&
-            encountersForDeletion.Any(e => e.Id == this.CurrentEncounter?.Id))
+        if (this.CurrentEncounter != null && encountersForDeletion.Any(e => e.Id == this.CurrentEncounter?.Id))
         {
             encountersForDeletion.Remove(this.CurrentEncounter);
         }
