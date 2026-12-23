@@ -30,7 +30,7 @@ Release comes once overworld tracking is finished: tracking has to be in place b
 - **Translations.** On hold for the same reason. The text moves into `Language.resx` during the restyle. After that, generate `TRANSLATION.md` from the entries and their comments instead of updating it by hand (it was last updated 2026-12-16 and is missing a few hundred pieces; keep its official FF14 matches), then translate Japanese, French and German first and have a native player check each. Also make the FATE, hunt, roulette and interaction pills change language right away; now they wait until HWM reloads.
 - **Remove PlayerTrack's leftover XML docs.**
 - **Rename category to group in the saved names:** the `categories` table, the `category_id` and `sync_with_category` columns, and the settings that still say category. Needs a migration, so do it before the squash.
-- **Squash every migration into one,** as the last step after all other schema changes. Mark it as applied in your own data.db first.
+- **Squash every migration into one,** as the last step after all other schema changes. Put out one more alpha release with the final schema first, so every tester's database is caught up. Give the squashed migration the same number as the last old one: a database that already ran that number skips it. A database that missed that release has to be stopped with a clear message, not run through it.
 - **README finishing touches** (screenshots with names hidden, install steps, anything tracked since the rewrite), and the **AI disclosure** block (your own words).
 
 ## Stretch Goals
