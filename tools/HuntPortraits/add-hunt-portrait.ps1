@@ -23,7 +23,7 @@ foreach ($line in Get-Content (Join-Path $PSScriptRoot "HUNT_PORTRAITS.md")) {
     elseif ($line -match "^- (.+ $Number)$") { $picture = "$expansion\$rank\$($Matches[1]).png" }
 }
 if (-not $picture) { throw "$Number is not a mark in HUNT_PORTRAITS.md." }
-$target = Join-Path $PSScriptRoot "..\..\HaveWeMet.Plugin\Resources\HuntPortraits\$picture"
+$target = Join-Path $PSScriptRoot "..\..\HaveWeMet.Plugin\Frontend\Resources\HuntPortraits\$picture"
 $null = New-Item -ItemType Directory -Force (Split-Path $target)
 $trimmed.Save($target, [System.Drawing.Imaging.ImageFormat]::Png)
 $image.Dispose(); $trimmed.Dispose()

@@ -33,7 +33,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-        <None Include="Resources\HuntPortraits\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="Frontend\Resources\HuntPortraits\**\*.png" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -59,8 +59,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <EmbeddedResource Include="Resources\Icons\WindowHeaderIcon.png" />
-	  <EmbeddedResource Update="Resources\Language\Language.resx">
+	  <EmbeddedResource Include="Frontend\Resources\Icons\WindowHeaderIcon.png" />
+	  <EmbeddedResource Update="Frontend\Resources\Language\Language.resx">
 	    <Generator>ResXFileCodeGenerator</Generator>
 	    <LastGenOutput>Language.Designer.cs</LastGenOutput>
 	    <CustomToolNamespace>HaveWeMet</CustomToolNamespace>
@@ -68,7 +68,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Compile Update="Resources\Language\Language.Designer.cs">
+	  <Compile Update="Frontend\Resources\Language\Language.Designer.cs">
 	    <DesignTime>True</DesignTime>
 	    <AutoGen>True</AutoGen>
 	    <DependentUpon>Language.resx</DependentUpon>
