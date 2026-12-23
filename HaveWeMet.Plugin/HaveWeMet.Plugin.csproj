@@ -4,11 +4,12 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<Title>HaveWeMet.Plugin</Title>
 		<Authors>AngelOfThePast</Authors>
-		<Version>0.1.0.0</Version>
+		<Version>0.2.0.0</Version>
 		<AssemblyName>HaveWeMet</AssemblyName>
 		<RootNamespace>HaveWeMet</RootNamespace>
 		<PackageVersion>$(Version)</PackageVersion>
 		<AssemblyVersion>$(Version)</AssemblyVersion>
+		<PathMap>$(MSBuildProjectDirectory)=HaveWeMet.Plugin</PathMap>
 	</PropertyGroup>
 
 	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">

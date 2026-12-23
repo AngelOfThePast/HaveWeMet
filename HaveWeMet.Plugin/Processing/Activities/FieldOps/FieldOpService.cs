@@ -145,10 +145,12 @@ public class FieldOpService
             }
         }
 
+#if DEBUG
         if (this.OpenEvent?.Type == EncounterEventType.FieldOpRaid)
         {
             RaidStatusProbe.Log(object_players, your_status_ids, Now());
         }
+#endif
     }
 
     private static List<PlayerData> AtTrackedEvent(List<PlayerData> players, FieldOpFrame frame)

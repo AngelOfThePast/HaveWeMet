@@ -31,11 +31,11 @@ public interface IMainPresenter
     void RestoreListFilter();
     void OpenPlayerFromEncounter(Player player_to_open);
     void OpenEncounter(int encounter_id);
-    void OpenFarm(FarmParty farm);
-    void OpenFarmFromPlayer(FarmParty farm);
-    void ShowFarmInPlace(FarmParty farm);
+    void OpenRunGroup(RunGroup run_group);
+    void OpenRunGroupFromPlayer(RunGroup run_group);
+    void ShowRunGroupInPlace(RunGroup run_group);
     void ShowEncounterInPlace(int encounter_id);
-    bool IsFarmOpen { get; }
+    bool IsRunGroupOpen { get; }
     void CloseEncounter();
     void RefreshSelectedPlayer(int player_id);
     void RememberOpenItem();

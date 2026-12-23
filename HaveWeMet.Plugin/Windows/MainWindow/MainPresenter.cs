@@ -58,7 +58,7 @@ public class MainPresenter : IMainPresenter
     private bool IsPlainList => string.IsNullOrEmpty(this.Config.SearchInput) &&
                                 !SeenMinimum.IsActive;
 
-    public bool IsFarmOpen => this.PlayerComponent.EncounterPage.IsFarmOpen;
+    public bool IsRunGroupOpen => this.PlayerComponent.EncounterPage.IsRunGroupOpen;
 
     public long SelectedSessionStarted { get; private set; }
 
@@ -338,22 +338,22 @@ public class MainPresenter : IMainPresenter
         this.IsEncounterFromSession = false;
     }
 
-    public void OpenFarm(FarmParty farm)
+    public void OpenRunGroup(RunGroup run_group)
     {
-        this.OpenEncounter(farm.Latest.EncounterId);
-        this.PlayerComponent.EncounterPage.OpenFarm(farm);
+        this.OpenEncounter(run_group.Latest.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenRunGroup(run_group);
     }
 
-    public void OpenFarmFromPlayer(FarmParty farm)
+    public void OpenRunGroupFromPlayer(RunGroup run_group)
     {
-        this.OpenEncounterFromPlayer(farm.Latest.EncounterId);
-        this.PlayerComponent.EncounterPage.OpenFarm(farm);
+        this.OpenEncounterFromPlayer(run_group.Latest.EncounterId);
+        this.PlayerComponent.EncounterPage.OpenRunGroup(run_group);
     }
 
-    public void ShowFarmInPlace(FarmParty farm)
+    public void ShowRunGroupInPlace(RunGroup run_group)
     {
-        this.SelectedEncounterId = farm.Latest.EncounterId;
-        this.PlayerComponent.EncounterPage.OpenFarm(farm);
+        this.SelectedEncounterId = run_group.Latest.EncounterId;
+        this.PlayerComponent.EncounterPage.OpenRunGroup(run_group);
     }
 
     public void ShowEncounterInPlace(int encounter_id)
@@ -517,15 +517,15 @@ public class MainPresenter : IMainPresenter
         return this.Config.PanelType switch
         {
             PanelType.Player when this.SelectedPlayerId != 0 => ItemOn(this.PlayerComponent.PlayerTabs, player_id: this.SelectedPlayerId),
-            PanelType.Encounter when this.SelectedEncounterId != 0 => ItemOn(this.PlayerComponent.EncounterPage.Tabs, encounter_id: this.SelectedEncounterId, open_event: this.PlayerComponent.EncounterPage.CurrentEvent, is_farm: this.IsFarmOpen),
+            PanelType.Encounter when this.SelectedEncounterId != 0 => ItemOn(this.PlayerComponent.EncounterPage.Tabs, encounter_id: this.SelectedEncounterId, open_event: this.PlayerComponent.EncounterPage.CurrentEvent, is_run_group: this.IsRunGroupOpen),
             PanelType.Session when this.SelectedSessionStarted != 0 => ItemOn(this.PlayerComponent.SessionPage.Tabs, session_started: this.SelectedSessionStarted),
             _ => null,
         };
     }
 
-    private static OpenItem ItemOn(PillTabs tabs, int player_id = 0, int encounter_id = 0, EncounterEvent? open_event = null, long session_started = 0, bool is_farm = false)
+    private static OpenItem ItemOn(PillTabs tabs, int player_id = 0, int encounter_id = 0, EncounterEvent? open_event = null, long session_started = 0, bool is_run_group = false)
     {
-        return new(player_id, encounter_id, open_event, session_started, tabs, tabs.CurrentIndex, is_farm);
+        return new(player_id, encounter_id, open_event, session_started, tabs, tabs.CurrentIndex, is_run_group);
     }
 
     public void RestoreOpenItem(MainListMode mode)
@@ -545,10 +545,10 @@ public class MainPresenter : IMainPresenter
         {
             this.OpenEvent(encounterEvent);
         }
-        else if (rememberedItem.IsFarm &&
-                 FarmParties.Find(rememberedItem.EncounterId) is { } farm)
+        else if (rememberedItem.IsRunGroup &&
+                 RunGroups.Find(rememberedItem.EncounterId) is { } runGroup)
         {
-            this.OpenFarm(farm);
+            this.OpenRunGroup(runGroup);
         }
         else if (rememberedItem.EncounterId != 0 && PlayerEncounterService.GetEncounter(rememberedItem.EncounterId) != null)
         {
@@ -711,7 +711,7 @@ public class MainPresenter : IMainPresenter
 
     #region Nested Classes
 
-    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted, PillTabs Tabs, int TabIndex, bool IsFarm);
+    private sealed record OpenItem(int PlayerId, int EncounterId, EncounterEvent? Event, long SessionStarted, PillTabs Tabs, int TabIndex, bool IsRunGroup);
 
     private sealed record PlayerListState(PlayerListFilter Filter, string SearchInput);
 

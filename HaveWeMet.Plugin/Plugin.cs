@@ -134,8 +134,10 @@ public class Plugin : IDalamudPlugin
             BrawlerResultsWatcher.Start();
             FieldOpRaidClearWatcher.Start();
             HuntShoutWatcher.Start();
+#if DEBUG
             FishingProbe.Start();
             TreasureDungeonProbe.Start();
+#endif
             TreasureDungeonTracker.Start();
             FateInteractionWatcher.Start();
             EmoteMessageWatcher.Start();
@@ -178,8 +180,10 @@ public class Plugin : IDalamudPlugin
         DisposePart(BrawlerResultsWatcher.Dispose, nameof(BrawlerResultsWatcher));
         DisposePart(FieldOpRaidClearWatcher.Dispose, nameof(FieldOpRaidClearWatcher));
         DisposePart(HuntShoutWatcher.Dispose, nameof(HuntShoutWatcher));
+#if DEBUG
         DisposePart(FishingProbe.Dispose, nameof(FishingProbe));
         DisposePart(TreasureDungeonProbe.Dispose, nameof(TreasureDungeonProbe));
+#endif
         DisposePart(TreasureDungeonTracker.Dispose, nameof(TreasureDungeonTracker));
         DisposePart(FateInteractionWatcher.Dispose, nameof(FateInteractionWatcher));
         DisposePart(EmoteMessageWatcher.Dispose, nameof(EmoteMessageWatcher));
