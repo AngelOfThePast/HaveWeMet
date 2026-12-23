@@ -17,7 +17,7 @@ public static class GuiController
         ServiceContext.ConfigService.GetConfig().PanelType = PanelType.None;
         Presenter = new MainPresenter();
 
-        ServiceContext.PlayerCacheService.CacheUpdated += Presenter.ClearCache;
+        ServiceContext.PlayerCacheService.CacheUpdated += Presenter.PlayerListLoader.ClearCache;
         ServiceContext.PlayerTrackingService.PlayerSelected += OnPlayerSelected;
         CommandHandler.PlayerWindowToggled += OnPlayerWindowToggled;
         CommandHandler.CurrentPartyRequested += ShowCurrentParty;

@@ -94,8 +94,6 @@ public class ListPane : ScreenBase
             {
                 page.Invalidate();
             }
-
-            this.Presenter.ClearCache();
         }
 
         this.Presenter.RestoreOpenItem(list_page.Mode);

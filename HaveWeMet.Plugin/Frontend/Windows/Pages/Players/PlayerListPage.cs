@@ -33,6 +33,7 @@ public class PlayerListPage : PlayerListPageBase
         PlayerListFilter.MostSeenPlayers,
     ];
 
+    private PlayerListLoader PlayerListLoader { get; }
     private ScrollingList<Player> PlayerRows { get; }
     private float MeasuredHideToggleWidth { get; set; } = 30f;
     private bool PendingFilterUpdate { get; set; }
@@ -58,6 +59,7 @@ public class PlayerListPage : PlayerListPageBase
 
     public PlayerListPage(IMainPresenter presenter) : base(presenter, "##PlayerListDeletePrompt")
     {
+        this.PlayerListLoader = presenter.PlayerListLoader;
         this.PlayerRows = new ScrollingList<Player>("###PlayerList", new ScrollingListRow<Player>(p => $"{p.Id}", this.IsOpen, RowHeight, DrawPlayer, this.ToggleOpen, this.DrawPlayerMenu, this.DrawGroupSeparator));
     }
 
@@ -70,7 +72,7 @@ public class PlayerListPage : PlayerListPageBase
         this.DeletePrompt.Draw();
         if (!PlayerSearchService.IsValidSearch(this.Config.SearchInput))
         {
-            this.Presenter.ClearCache();
+            this.PlayerListLoader.ClearCache();
             this.DrawControls(0);
             return;
         }
@@ -84,15 +86,15 @@ public class PlayerListPage : PlayerListPageBase
             this.SaveListFilter();
         }
 
-        var playersCount = this.Presenter.GetPlayersCount();
+        var playersCount = this.PlayerListLoader.GetPlayersCount();
         this.DrawControls(playersCount);
-        var scrollTarget = this.PlayerRows.Pager.HasPendingScroll ? null : this.Presenter.ConsumeScrollTargetIndex();
+        var scrollTarget = this.PlayerRows.Pager.HasPendingScroll ? null : this.PlayerListLoader.ConsumeScrollTargetIndex();
         if (scrollTarget != null)
         {
             this.PlayerRows.Pager.GoToItem(scrollTarget.Value, this.Config.PlayerListPageSize);
         }
 
-        this.PlayerRows.Draw(playersCount, this.Presenter.GetPlayers, this.Config.PlayerListPageSize, describe_rows: this.IsAlphabetical ? this.LettersOnPage : null);
+        this.PlayerRows.Draw(playersCount, this.PlayerListLoader.GetPlayers, this.Config.PlayerListPageSize, describe_rows: this.IsAlphabetical ? this.LettersOnPage : null);
     }
 
     private void DrawControls(int players_count)
@@ -392,6 +394,8 @@ public class PlayerListPage : PlayerListPageBase
 
     #region Actions
 
+    public override void Invalidate() => this.PlayerListLoader.ClearCache();
+
     private void OnPlayerFilterSelect(PlayerListFilter player_list_filter)
     {
         this.Config.PlayerListFilter = player_list_filter;
@@ -403,7 +407,7 @@ public class PlayerListPage : PlayerListPageBase
     {
         this.PlayerRows.Pager.GoToFirstPage();
         ServiceContext.ConfigService.SaveConfig(this.Config);
-        this.Presenter.ClearCache();
+        this.PlayerListLoader.ClearCacheNow();
     }
 
     private void Search(string typed_text)
@@ -412,7 +416,7 @@ public class PlayerListPage : PlayerListPageBase
         {
             this.Config.SearchInput = string.Empty;
             this.PendingFilterUpdate = true;
-            this.Presenter.ClearCache();
+            this.PlayerListLoader.ClearCache();
         }
         else if (IsValidInput(typed_text))
         {
@@ -435,9 +439,9 @@ public class PlayerListPage : PlayerListPageBase
 
     private string? LettersOnPage(int page_start, int page_end)
     {
-        return LetterRange.Of(this.Presenter.GetPlayers(page_start, page_end)
-                                            .Select(p => p.Name)
-                                            .ToList());
+        return LetterRange.Of(this.PlayerListLoader.GetPlayers(page_start, page_end)
+                                                   .Select(p => p.Name)
+                                                   .ToList());
     }
 
     private static string FilterName(PlayerListFilter filter)

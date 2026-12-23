@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
-
-namespace HaveWeMet;
+﻿namespace HaveWeMet;
 
 public interface IMainPresenter
 {
     SettingsPage Settings { get; }
+
+    PlayerListLoader PlayerListLoader { get; }
 
     PlayerView? SelectedPlayer { get; }
 
@@ -80,13 +80,5 @@ public interface IMainPresenter
 
     void RestoreListFilter();
 
-    int GetPlayersCount();
-
-    List<Player> GetPlayers(int display_start, int display_end);
-
-    int? ConsumeScrollTargetIndex();
-
     void RefreshSelectedPlayer(int player_id);
-
-    void ClearCache();
 }

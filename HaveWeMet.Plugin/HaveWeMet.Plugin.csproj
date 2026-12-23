@@ -59,7 +59,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <EmbeddedResource Include="Frontend\Resources\Icons\WindowHeaderIcon.png" />
+	  <EmbeddedResource Include="Frontend\Resources\WindowHeaderIcon.png" />
 	  <EmbeddedResource Update="Frontend\Resources\Language\Language.resx">
 	    <Generator>ResXFileCodeGenerator</Generator>
 	    <LastGenOutput>Language.Designer.cs</LastGenOutput>

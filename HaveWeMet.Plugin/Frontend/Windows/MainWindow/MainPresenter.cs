@@ -6,27 +6,14 @@ namespace HaveWeMet;
 
 public class MainPresenter : IMainPresenter
 {
-    #region Fields
-
-    private const int CacheChunkSize = 100;
-    private const int OneSecond = 1000;
-
-    #endregion
-
     #region Properties
 
     private PluginConfig Config { get; }
-    private Dictionary<int, List<Player>> PlayerCache { get; } = new();
-    private Dictionary<string, int> PlayerCountCache { get; } = new();
     private int SelectedPlayerId { get; set; }
     private PlayerPage PlayerPage { get; }
     private EncounterPage EncounterPage { get; }
     private SessionPage SessionPage { get; }
-    private string LastSearchInput { get; set; } = string.Empty;
-    private long NextCacheClear { get; set; } = Environment.TickCount64;
-    private bool IsCacheClearWaiting { get; set; }
     private Dictionary<MainListMode, OpenItem> OpenItems { get; } = [];
-    private int? ScrollTargetPlayerId { get; set; }
     private bool IsPlayerFromEncounter { get; set; }
     private bool IsEncounterFromPlayer { get; set; }
     private bool IsEncounterFromSession { get; set; }
@@ -40,6 +27,8 @@ public class MainPresenter : IMainPresenter
     public bool IsPlayerLoading { get; private set; }
 
     public SettingsPage Settings { get; }
+
+    public PlayerListLoader PlayerListLoader { get; }
 
     public CombinedWindow MainWindow { get; }
 
@@ -68,6 +57,7 @@ public class MainPresenter : IMainPresenter
     {
         this.Config = ServiceContext.ConfigService.GetConfig();
 
+        this.PlayerListLoader = new PlayerListLoader(this.Config);
         this.PlayerPage = new PlayerPage(this);
         this.EncounterPage = new EncounterPage(this);
         this.SessionPage = new SessionPage(this);
@@ -107,7 +97,7 @@ public class MainPresenter : IMainPresenter
     {
         this.SelectPlayer(player_to_open);
         this.ShowPlayerListFilter(list_filter);
-        this.ScrollTargetPlayerId = player_to_open.Id;
+        this.PlayerListLoader.ScrollTo(player_to_open);
         this.ShowPanel(PanelType.Player);
     }
 
@@ -419,7 +409,7 @@ public class MainPresenter : IMainPresenter
     private void SaveConfigAndClearCache()
     {
         ServiceContext.ConfigService.SaveConfig(this.Config);
-        this.ClearCache();
+        this.PlayerListLoader.ClearCacheNow();
     }
 
     private static MainListMode ListModeForEncounter(int encounter_id)
@@ -439,113 +429,9 @@ public class MainPresenter : IMainPresenter
 
     #region Loading
 
-    public int GetPlayersCount()
-    {
-        if (this.IsCacheClearWaiting && Environment.TickCount64 >= this.NextCacheClear)
-        {
-            this.IsCacheClearWaiting = false;
-            this.ClearCacheNow();
-        }
-
-        this.ClearCacheIfSearchChanged();
-
-        var cacheKey = $"{this.Config.PlayerListFilter}_{this.Config.SearchInput}_{this.Config.SearchType}_{SeenMinimum.Key}";
-
-        if (this.PlayerCountCache.TryGetValue(cacheKey, out var cachedCount))
-        {
-            return cachedCount;
-        }
-
-        var count = this.Config.PlayerListFilter switch
-        {
-            PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayersCount(this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayersCount(this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetRecentPlayersCount(this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersByGroup => ServiceContext.PlayerCacheService.GetGroupPlayersCount(this.Config.FilterCategoryId, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayersCount(this.Config.FilterTagId, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayersCount(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayersCount(this.Config.FilterSocialListType, this.Config.SearchInput, this.Config.SearchType),
-            var list when MarkedPlayerLists.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayersCount(list, this.Config.FilterMarkerId, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayersCount(this.Config.SearchInput, this.Config.SearchType),
-            _ => 0,
-        };
-
-        this.PlayerCountCache[cacheKey] = count;
-        return count;
-    }
-
-    public List<Player> GetPlayers(int display_start, int display_end)
-    {
-        if (!PlayerSearchService.IsValidSearch(this.Config.SearchInput))
-        {
-            return [];
-        }
-
-        this.ClearCacheIfSearchChanged();
-
-        var playersCount = display_end - display_start;
-        var players = new List<Player>(playersCount);
-
-        var startChunkIndex = display_start / CacheChunkSize;
-        var endChunkIndex = (display_end - 1) / CacheChunkSize;
-
-        for (var chunkIndex = startChunkIndex; chunkIndex <= endChunkIndex; chunkIndex++)
-        {
-            if (!this.PlayerCache.TryGetValue(chunkIndex, out var cachedChunk))
-            {
-                var chunkStart = chunkIndex * CacheChunkSize;
-                var chunkEnd = Math.Min(chunkStart + CacheChunkSize, this.GetPlayersCount());
-                cachedChunk = this.GetPlayersList(chunkStart, chunkEnd - chunkStart);
-                this.PlayerCache[chunkIndex] = cachedChunk;
-            }
-
-            var relativeStart = Math.Max(display_start - chunkIndex * CacheChunkSize, 0);
-            var relativeEnd = Math.Min(display_end - chunkIndex * CacheChunkSize, cachedChunk.Count);
-
-            for (var i = relativeStart; i < relativeEnd; i++)
-            {
-                players.Add(cachedChunk[i]);
-            }
-        }
-
-        return players;
-    }
-
-    public List<Player> GetPlayersList(int start, int count)
-    {
-        return this.Config.PlayerListFilter switch
-        {
-            PlayerListFilter.AllPlayers => ServiceContext.PlayerCacheService.GetAllPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.CurrentParty => ServiceContext.PlayerCacheService.GetPartyPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.RecentPlayers => ServiceContext.PlayerCacheService.GetRecentPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.MostSeenPlayers => ServiceContext.PlayerCacheService.GetMostSeenPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersByGroup => ServiceContext.PlayerCacheService.GetGroupPlayers(this.Config.FilterCategoryId, start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersByTag => ServiceContext.PlayerCacheService.GetTagPlayers(this.Config.FilterTagId, start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersByContentType => ServiceContext.PlayerCacheService.GetContentPlayers(this.Config.FilterDutyCategory, this.Config.FilterDutyTerritoryId, start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.PlayersBySocialList => ServiceContext.PlayerCacheService.GetSocialListPlayers(this.Config.FilterSocialListType, start, count, this.Config.SearchInput, this.Config.SearchType),
-            var list when MarkedPlayerLists.IsMarkList(list) => ServiceContext.PlayerCacheService.GetMarkedPlayers(list, this.Config.FilterMarkerId, start, count, this.Config.SearchInput, this.Config.SearchType),
-            PlayerListFilter.SelectedPartyFinder => ServiceContext.PlayerCacheService.GetViewedListingPlayers(start, count, this.Config.SearchInput, this.Config.SearchType),
-            _ => [],
-        };
-    }
-
-    public int? ConsumeScrollTargetIndex()
-    {
-        if (this.ScrollTargetPlayerId == null)
-        {
-            return null;
-        }
-
-        var targetPlayerId = this.ScrollTargetPlayerId.Value;
-        this.ScrollTargetPlayerId = null;
-        var index = this.GetPlayersList(0, this.GetPlayersCount()).FindIndex(p => p.Id == targetPlayerId);
-        return index >= 0 ? index : null;
-    }
-
     public void ReloadPlayer()
     {
-        this.ClearCache();
+        this.PlayerListLoader.ClearCache();
         var reloadedPlayer = this.SelectedPlayer == null ? null : ServiceContext.PlayerDataService.GetPlayer(this.SelectedPlayer.Id);
         if (reloadedPlayer != null)
         {
@@ -569,35 +455,6 @@ public class MainPresenter : IMainPresenter
         {
             this.SelectedPlayer = loadedPlayer;
             this.IsPlayerLoading = false;
-        }
-    }
-
-    // Runs at most once a second: a call before then waits its turn.
-    public void ClearCache()
-    {
-        if (Environment.TickCount64 < this.NextCacheClear)
-        {
-            this.IsCacheClearWaiting = true;
-        }
-        else
-        {
-            this.NextCacheClear = Environment.TickCount64 + OneSecond;
-            this.ClearCacheNow();
-        }
-    }
-
-    private void ClearCacheNow()
-    {
-        this.PlayerCache.Clear();
-        this.PlayerCountCache.Clear();
-    }
-
-    private void ClearCacheIfSearchChanged()
-    {
-        if (this.LastSearchInput != this.Config.SearchInput)
-        {
-            this.ClearCacheNow();
-            this.LastSearchInput = this.Config.SearchInput;
         }
     }
 
