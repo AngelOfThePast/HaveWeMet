@@ -71,4 +71,4 @@ Found a bug or have an idea? Open an [issue on GitHub](https://github.com/AngelO
 
 Have We Met? started as a fork of [PlayerTrack](https://github.com/Infiziert90/PlayerTrack) by Infi and kalilistic. The glass look comes from [Glasswork](https://www.nuget.org/packages/Glasswork) by XeldarAlz and contributors.
 
-Released under the [MIT License](LICENSE). See the [third party notices](THIRD-PARTY-NOTICES.md) for everything else it uses.
+Released under the [MIT License](LICENSE). See the [third party notices](docs/THIRD-PARTY-NOTICES.md) for everything else it uses.
