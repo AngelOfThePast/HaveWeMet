@@ -1,7 +1,7 @@
 # Adding a hunt portrait
 
 1. Find the mark below; its number is after its name.
-2. Run `powershell -File tools/add-hunt-portrait.ps1 -Source "<image path>" -Number <number>` from the repo root. It trims empty space, and saves the picture under its expansion, rank and name from the list below, such as `Resources/HuntPortraits/Dawntrail/S Rank/Neyoozoteel 12754.png`.
+2. Run `powershell -File tools/HuntPortraits/add-hunt-portrait.ps1 -Source "<image path>" -Number <number>` from the repo root. It trims empty space, and saves the picture under its expansion, rank and name from the list below, such as `Resources/HuntPortraits/Dawntrail/S Rank/Neyoozoteel 12754.png`.
 3. Run `dotnet build HaveWeMet.Plugin/HaveWeMet.Plugin.csproj -p:Platform=x64` from the repo root.
 4. Reply "Done." Nothing else.
 
