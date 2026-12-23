@@ -14,9 +14,9 @@ public enum SocialListType
 
 public static class SocialListTypeExtensions
 {
-    #region Methods
+    #region Answers
 
-    public static string ToLocalizedString(this SocialListType social_list_type)
+    public static string ToName(this SocialListType social_list_type)
     {
         return social_list_type switch
         {
@@ -26,11 +26,11 @@ public static class SocialListTypeExtensions
             SocialListType.FreeCompany => Language.FreeCompany,
             SocialListType.LinkShell => Language.LinkShell,
             SocialListType.CrossWorldLinkShell => Language.CrossWorldLinkShell,
-            _ => throw new ArgumentOutOfRangeException(nameof(social_list_type), social_list_type, null)
+            _ => throw new ArgumentOutOfRangeException(nameof(social_list_type), social_list_type, null),
         };
     }
 
-    public static string ToAbrLocalizedString(this SocialListType social_list_type)
+    public static string ToAbbreviation(this SocialListType social_list_type)
     {
         return social_list_type switch
         {
@@ -40,7 +40,7 @@ public static class SocialListTypeExtensions
             SocialListType.FreeCompany => Language.FreeCompanyAbbreviation,
             SocialListType.LinkShell => Language.LinkShellAbbreviation,
             SocialListType.CrossWorldLinkShell => Language.CrossWorldLinkShellAbbreviation,
-            _ => throw new ArgumentOutOfRangeException(nameof(social_list_type), social_list_type, null)
+            _ => throw new ArgumentOutOfRangeException(nameof(social_list_type), social_list_type, null),
         };
     }
 

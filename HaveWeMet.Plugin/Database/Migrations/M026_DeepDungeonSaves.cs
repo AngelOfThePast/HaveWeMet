@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261220120000)]
 public class M026_DeepDungeonSaves : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261214120000)]
 public class M020_EncounterEvents : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

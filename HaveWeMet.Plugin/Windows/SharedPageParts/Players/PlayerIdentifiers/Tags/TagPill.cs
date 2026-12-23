@@ -1,38 +1,43 @@
-
 namespace HaveWeMet;
 
 public static class TagPill
 {
-    #region Methods
+    #region Drawing
 
-    public static TagIconChoice Icon(Tag tag) => new(tag.IconType, tag.IconId);
-
-    public static float Width(Tag tag, PillSize pill_size = PillSize.Normal, string? label = null)
+    public static void Draw(string control_id, Tag shown_tag)
     {
-        return Pill.Width(label ?? tag.Name, false, Icon(tag), pill_size);
+        Pill.Draw(control_id, shown_tag.Name, PillStyle.FromUiColor(shown_tag.Color), null, shown_tag.Description, Icon(shown_tag));
     }
 
-    public static void Draw(string control_id, Tag tag) => Pill.Draw(control_id, tag.Name, PillStyle.FromUiColor(tag.Color), null, tag.Description, Icon(tag));
-
-    public static void DrawStatic(Tag tag, PillSize pill_size = PillSize.Normal, string? label = null)
+    public static void DrawStatic(Tag shown_tag, PillSize pill_size = PillSize.Normal, string? label = null)
     {
-        Pill.DrawStatic(label ?? tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag), pill_size);
+        Pill.DrawStatic(label ?? shown_tag.Name, PillStyle.FromUiColor(shown_tag.Color), shown_tag.Description, Icon(shown_tag), pill_size);
     }
 
-    public static void DrawPair(Tag tag, Tag paired_tag)
+    public static void DrawPair(Tag shown_tag, Tag paired_tag)
     {
-        Pill.DrawStatic(PairLabel(tag, paired_tag), PillStyle.FromUiColor(tag.Color), $"{tag.Description} / {paired_tag.Description}", Icon(tag), PillSize.Normal, Icon(paired_tag));
+        Pill.DrawStatic($"{shown_tag.Name}/{paired_tag.Name}", PillStyle.FromUiColor(shown_tag.Color), $"{shown_tag.Description} / {paired_tag.Description}", Icon(shown_tag), PillSize.Normal, Icon(paired_tag));
     }
 
-    private static string PairLabel(Tag tag, Tag paired_tag)
+    public static bool DrawClickable(string control_id, Tag shown_tag, string? label = null)
     {
-        return $"{tag.Name}/{paired_tag.Name}";
+        return Pill.DrawClickable(control_id, label ?? shown_tag.Name, PillStyle.FromUiColor(shown_tag.Color), shown_tag.Description, Icon(shown_tag));
     }
 
-    public static bool DrawClickable(string control_id, Tag tag, string? label = null)
+    #endregion
+
+    #region Layout
+
+    public static float Width(Tag shown_tag, PillSize pill_size = PillSize.Normal, string? label = null)
     {
-        return Pill.DrawClickable(control_id, label ?? tag.Name, PillStyle.FromUiColor(tag.Color), tag.Description, Icon(tag));
+        return Pill.Width(label ?? shown_tag.Name, false, Icon(shown_tag), pill_size);
     }
+
+    #endregion
+
+    #region Answers
+
+    public static TagIconChoice Icon(Tag shown_tag) => new(shown_tag.IconType, shown_tag.IconId);
 
     #endregion
 }

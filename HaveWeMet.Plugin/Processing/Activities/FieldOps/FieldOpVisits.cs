@@ -18,7 +18,7 @@ public static class FieldOpVisits
 
     #endregion
 
-    #region Methods
+    #region Update
 
     public static int? EarlierVisit(int encounter_id)
     {
@@ -29,18 +29,17 @@ public static class FieldOpVisits
 
     public static void MergeRequested()
     {
-        if (Requested is not { } merge)
+        var merge = Requested;
+        if (merge != null)
         {
-            return;
-        }
-
-        try
-        {
-            Merge(merge.LaterId, merge.EarlierId);
-        }
-        finally
-        {
-            Requested = null;
+            try
+            {
+                Merge(merge.LaterId, merge.EarlierId);
+            }
+            finally
+            {
+                Requested = null;
+            }
         }
     }
 
@@ -53,10 +52,7 @@ public static class FieldOpVisits
         {
             var isVisit = DutyCategories.IsFieldOpVisit((uint)encounter.territory_type_id);
             var place = (encounter.territory_type_id, encounter.your_content_id);
-            if (isVisit &&
-                lastVisits.TryGetValue(place, out var earlier) &&
-                earlier.ended != 0 &&
-                encounter.created - earlier.ended < MaxGapMilliseconds)
+            if (isVisit && lastVisits.TryGetValue(place, out var earlier) && earlier.ended != 0 && encounter.created - earlier.ended < MaxGapMilliseconds)
             {
                 earlierByLater[encounter.id] = earlier.id;
             }
@@ -84,16 +80,15 @@ public static class FieldOpVisits
             return;
         }
 
-        if (EncounterService.GetEncounter(later_id) is not { } later ||
-            EncounterService.GetEncounter(earlier_id) is not { } earlier)
+        var later = EncounterService.GetEncounter(later_id);
+        var earlier = EncounterService.GetEncounter(earlier_id);
+        if (later != null && earlier != null)
         {
-            return;
+            EncounterMerger.Move(later_id, earlier_id);
+            EncounterMerger.AddYourDetails(later, earlier);
+            earlier.Ended = later.Ended;
+            EncounterService.UpdateEncounter(earlier);
         }
-
-        EncounterMerger.Move(later_id, earlier_id);
-        EncounterMerger.AddYourDetails(later, earlier);
-        earlier.Ended = later.Ended;
-        EncounterService.UpdateEncounter(earlier);
     }
 
     #endregion

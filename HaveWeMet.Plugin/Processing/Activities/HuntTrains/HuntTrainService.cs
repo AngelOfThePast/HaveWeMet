@@ -16,11 +16,16 @@ public class HuntTrainService
     private const long ShoutLeadMilliseconds = 480000;
     private const long SsMessageWaitMilliseconds = 20000;
     private const int TyftsToEnd = 5;
-    private readonly Dictionary<ulong, MarkInProgress> ActiveMarks = [];
-    private readonly object Lock = new();
-    private HuntTrainRun? Run;
-    private HuntTrainRun? SRankRun;
-    private long? SRankDiedAt;
+
+    #endregion
+
+    #region Properties
+
+    private Dictionary<ulong, MarkInProgress> ActiveMarks { get; } = [];
+    private object Lock { get; } = new();
+    private HuntTrainRun? Run { get; set; }
+    private HuntTrainRun? SRankRun { get; set; }
+    private long? SRankDiedAt { get; set; }
 
     #endregion
 
@@ -28,10 +33,11 @@ public class HuntTrainService
 
     public HuntTrainService()
     {
-        if (HuntInProgress.Take() is { } state)
+        var state = HuntInProgress.Take();
+        if (state != null)
         {
-            this.Run = state.Train is { } train ? HuntTrainRun.Restore(train) : null;
-            this.SRankRun = state.SRank is { } sRank ? HuntTrainRun.Restore(sRank) : null;
+            this.Run = state.Train == null ? null : HuntTrainRun.Restore(state.Train);
+            this.SRankRun = state.SRank == null ? null : HuntTrainRun.Restore(state.SRank);
             this.SRankDiedAt = state.SRankDiedAt;
             HuntShoutWatcher.Restore(state.Shouts);
             foreach (var mark in state.ActiveMarks)
@@ -56,19 +62,17 @@ public class HuntTrainService
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public void Dispose()
     {
         lock (this.Lock)
         {
-            if (this.StoreForNextLoad())
+            if (!this.StoreForNextLoad())
             {
-                return;
+                this.EndTrain("the plugin unloading", wait_for_save: true);
+                this.EndSRank("the plugin unloading", wait_for_save: true);
             }
-
-            this.EndTrain("the plugin unloading", wait_for_save: true);
-            this.EndSRank("the plugin unloading", wait_for_save: true);
         }
     }
 
@@ -84,6 +88,10 @@ public class HuntTrainService
         return HuntInProgress.Store(new HuntInProgressState(Now(), this.Run?.ToState(), this.SRankRun?.ToState(), this.SRankDiedAt, activeMarks, HuntShoutWatcher.ToState()));
     }
 
+    #endregion
+
+    #region Update
+
     public void Update(HuntFrame? frame, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id)
     {
         lock (this.Lock)
@@ -96,66 +104,83 @@ public class HuntTrainService
             }
 
             var now = Now();
-            if (frame.Landing is { } landing &&
-                this.Run != null)
+            this.LogLanding(frame.Landing);
+            this.FollowMarks(frame, object_players, now);
+            this.FollowTrain(frame, party_ids, your_content_id, now);
+            this.FollowSRank(frame, party_ids, your_content_id, now);
+        }
+    }
+
+    private void LogLanding(TeleportLanding? landing)
+    {
+        if (landing != null && this.Run != null)
+        {
+            var (x, z) = (landing.Position.X, landing.Position.Z);
+            var arrival = landing.ByGate ? $"came in through {Aetherytes.NearestGateName(landing.TerritoryId, x, z)}" : $"teleported to {Aetherytes.NearestName(landing.TerritoryId, x, z)}";
+            Plugin.PluginLog.Information($"[HuntTrain] You {arrival}.");
+        }
+    }
+
+    private void FollowMarks(HuntFrame frame, List<PlayerData> object_players, long now)
+    {
+        foreach (var mark in frame.Marks.Where(m => this.ActiveMarks.ContainsKey(m.ObjectId) || (m.IsEngaged && !m.IsDead)))
+        {
+            if (!this.ActiveMarks.TryGetValue(mark.ObjectId, out var inProgress))
             {
-                Plugin.PluginLog.Information(landing.ByGate
-                                ? $"[HuntTrain] You came in through {Aetherytes.NearestGateName(landing.TerritoryId, landing.Position.X, landing.Position.Z)}."
-                                : $"[HuntTrain] You teleported to {Aetherytes.NearestName(landing.TerritoryId, landing.Position.X, landing.Position.Z)}.");
+                inProgress = this.StartMark(mark, frame.TerritoryId, now);
             }
 
-            var seenIds = new HashSet<ulong>();
-            foreach (var mark in frame.Marks)
+            inProgress.Position = mark.Position;
+            inProgress.RiderIds.UnionWith(RidersAround(mark.Position, object_players));
+            this.RunFor(inProgress.Info)?.SeeRiders(object_players, inProgress.RiderIds);
+            if (mark.IsDead)
             {
-                seenIds.Add(mark.ObjectId);
-                if (!this.ActiveMarks.TryGetValue(mark.ObjectId, out var inProgress))
-                {
-                    if (!mark.IsEngaged || mark.IsDead)
-                    {
-                        continue;
-                    }
-
-                    inProgress = this.StartMark(mark, frame.TerritoryId, now);
-                }
-
-                inProgress.Position = mark.Position;
-                inProgress.RiderIds.UnionWith(RidersAround(mark.Position, object_players));
-                this.RunFor(inProgress.Info)?.SeeRiders(object_players, inProgress.RiderIds);
-                if (mark.IsDead)
-                {
-                    this.FinishMark(mark.ObjectId, now, has_died: true);
-                }
+                this.FinishMark(mark.ObjectId, now, has_died: true);
             }
+        }
 
-            foreach (var goneId in this.ActiveMarks.Keys.Where(i => !seenIds.Contains(i))
-                                                        .ToList())
-            {
-                this.FinishMark(goneId, now, has_died: false);
-            }
+        var goneIds = this.ActiveMarks.Keys.Except(frame.Marks.Select(m => m.ObjectId))
+                                           .ToList();
+        foreach (var goneId in goneIds)
+        {
+            this.FinishMark(goneId, now, has_died: false);
+        }
+    }
 
-            if (this.Run is { } run)
-            {
-                if ((LeftReason(run, frame, your_content_id) ?? (this.IsFighting(false) ? null : QuietReason(run, now))) is { } reason)
-                {
-                    this.EndTrain(reason, wait_for_save: false);
-                }
-                else
-                {
-                    run.Note(frame, party_ids, your_content_id, now);
-                }
-            }
+    private void FollowTrain(HuntFrame frame, HashSet<ulong> party_ids, ulong your_content_id, long now)
+    {
+        if (this.Run == null)
+        {
+            return;
+        }
 
-            if (this.SRankRun is { } sRankRun)
-            {
-                if (this.SRankEndReason(sRankRun, frame, your_content_id, now) is { } reason)
-                {
-                    this.EndSRank(reason, wait_for_save: false);
-                }
-                else
-                {
-                    sRankRun.Note(frame, party_ids, your_content_id, now);
-                }
-            }
+        var quietReason = this.IsFighting(false) ? null : QuietReason(this.Run, now);
+        var endReason = LeftReason(this.Run, frame, your_content_id) ?? quietReason;
+        if (endReason == null)
+        {
+            this.Run.Note(frame, party_ids, your_content_id, now);
+        }
+        else
+        {
+            this.EndTrain(endReason, wait_for_save: false);
+        }
+    }
+
+    private void FollowSRank(HuntFrame frame, HashSet<ulong> party_ids, ulong your_content_id, long now)
+    {
+        if (this.SRankRun == null)
+        {
+            return;
+        }
+
+        var endReason = this.SRankEndReason(this.SRankRun, frame, your_content_id, now);
+        if (endReason == null)
+        {
+            this.SRankRun.Note(frame, party_ids, your_content_id, now);
+        }
+        else
+        {
+            this.EndSRank(endReason, wait_for_save: false);
         }
     }
 
@@ -190,24 +215,20 @@ public class HuntTrainService
 
     private void FinishMark(ulong object_id, long now, bool has_died)
     {
-        if (!this.ActiveMarks.Remove(object_id, out var mark) ||
-            this.RunFor(mark.Info) is not { } run)
+        this.ActiveMarks.Remove(object_id, out var mark);
+        var run = mark == null ? null : this.RunFor(mark.Info);
+        if (mark == null || run == null)
         {
             return;
         }
 
         run.AddMark(new HuntMarkFought(mark.Info, mark.TerritoryId, mark.Position, mark.Started, now, mark.RiderIds.ToHashSet()));
         Plugin.PluginLog.Information($"[HuntTrain] {HuntMarks.Name(mark.Info.MarkId)} fought with {mark.RiderIds.Count} players nearby (mark {run.MarkCount}).");
-        if (!has_died)
-        {
-            return;
-        }
-
-        if (mark.Info.Rank == HuntRank.S)
+        if (has_died && mark.Info.Rank == HuntRank.S)
         {
             this.SRankDiedAt = now;
         }
-        else if (mark.Info.Rank == HuntRank.SS)
+        else if (has_died && mark.Info.Rank == HuntRank.SS)
         {
             this.EndSRank("the SS rank dying", wait_for_save: false);
         }
@@ -215,10 +236,9 @@ public class HuntTrainService
 
     private static IEnumerable<ulong> RidersAround(Vector3 mark_position, List<PlayerData> object_players)
     {
-        return object_players
-            .Where(p => !p.IsOutOfSight &&
-                        Vector2.Distance(new Vector2(p.Position.X, p.Position.Z), new Vector2(mark_position.X, mark_position.Z)) <= RiderRadius)
-            .Select(p => p.ContentId);
+        var markSpot = new Vector2(mark_position.X, mark_position.Z);
+        return object_players.Where(p => !p.IsOutOfSight && Vector2.Distance(new Vector2(p.Position.X, p.Position.Z), markSpot) <= RiderRadius)
+                             .Select(p => p.ContentId);
     }
 
     private bool IsFighting(bool s_rank_family)
@@ -228,20 +248,15 @@ public class HuntTrainService
 
     private string? SRankEndReason(HuntTrainRun run, HuntFrame frame, ulong your_content_id, long now)
     {
-        if (LeftReason(run, frame, your_content_id) is { } left)
+        var leftReason = LeftReason(run, frame, your_content_id);
+        if (leftReason != null || this.IsFighting(true))
         {
-            return left;
+            return leftReason;
         }
 
-        if (this.IsFighting(true))
+        if (this.SRankDiedAt != null && !HuntShoutWatcher.SsSpawnedSince(this.SRankDiedAt.Value))
         {
-            return null;
-        }
-
-        if (this.SRankDiedAt is { } diedAt &&
-            !HuntShoutWatcher.SsSpawnedSince(diedAt))
-        {
-            return now - diedAt > SsMessageWaitMilliseconds ? "the S rank dying with no SS" : null;
+            return now - this.SRankDiedAt > SsMessageWaitMilliseconds ? "the S rank dying with no SS" : null;
         }
 
         return QuietReason(run, now);
@@ -259,8 +274,7 @@ public class HuntTrainService
             return "entering a duty";
         }
 
-        return run.WorldId != 0 &&
-               frame.WorldId != run.WorldId ? "changing worlds" : null;
+        return run.WorldId != 0 && frame.WorldId != run.WorldId ? "changing worlds" : null;
     }
 
     private static string? QuietReason(HuntTrainRun run, long now)
@@ -270,8 +284,7 @@ public class HuntTrainService
             return "8 minutes without a mark";
         }
 
-        if (run.CityEnteredAt is { } cityEnteredAt &&
-            now - cityEnteredAt > CityEndMilliseconds)
+        if (now - run.CityEnteredAt > CityEndMilliseconds)
         {
             return "3 minutes in a city";
         }
@@ -286,14 +299,16 @@ public class HuntTrainService
 
     private void EndTrain(string reason, bool wait_for_save)
     {
-        foreach (var objectId in this.ActiveMarks.Where(e => !e.Value.Info.IsSRankFamily)
-                                                 .Select(e => e.Key)
-                                                 .ToList())
+        var trainMarkIds = this.ActiveMarks.Where(m => !m.Value.Info.IsSRankFamily)
+                                           .Select(m => m.Key)
+                                           .ToList();
+        foreach (var objectId in trainMarkIds)
         {
             this.FinishMark(objectId, Now(), has_died: false);
         }
 
-        if (this.Run is not { } run)
+        var run = this.Run;
+        if (run == null)
         {
             return;
         }
@@ -306,7 +321,8 @@ public class HuntTrainService
 
     private void EndSRank(string reason, bool wait_for_save)
     {
-        if (this.SRankRun is not { } run)
+        var run = this.SRankRun;
+        if (run == null)
         {
             return;
         }
@@ -314,8 +330,9 @@ public class HuntTrainService
         this.SRankRun = null;
         this.SRankDiedAt = null;
 
-        foreach (var (objectId, mark) in this.ActiveMarks.Where(e => e.Value.Info.IsSRankFamily)
-                                                         .ToList())
+        var sRankMarks = this.ActiveMarks.Where(m => m.Value.Info.IsSRankFamily)
+                                         .ToList();
+        foreach (var (objectId, mark) in sRankMarks)
         {
             this.ActiveMarks.Remove(objectId);
             run.AddMark(new HuntMarkFought(mark.Info, mark.TerritoryId, mark.Position, mark.Started, Now(), mark.RiderIds.ToHashSet()));

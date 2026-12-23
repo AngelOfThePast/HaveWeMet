@@ -4,13 +4,13 @@ namespace HaveWeMet;
 
 public static class LanguageLookup
 {
-    #region Fields
+    #region Properties
 
-    public static CultureInfo CurrentCulture = CultureInfo.InvariantCulture;
+    public static CultureInfo CurrentCulture { get; set; } = CultureInfo.InvariantCulture;
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static string TextOf(string key) => Language.ResourceManager.GetString(key, CurrentCulture) ?? key;
 

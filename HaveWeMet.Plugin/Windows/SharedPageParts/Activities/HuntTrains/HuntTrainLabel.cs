@@ -9,50 +9,59 @@ public static class HuntTrainLabel
 
     public const string Name = HuntNames.Train;
     public const uint HuntIconId = 61819;
-    private const string TrainDescription = "A hunt train you rode, from the first mark to the last.";
-    private const string SRankDescription = "An S rank you fought, with everyone around it.";
-    private static readonly Vector4 HuntColor = new(0.78f, 0.2f, 0.18f, 1f);
-    private static readonly Dictionary<string, Tag> Tags = [];
-    private static readonly Dictionary<string, Tag> MarkTags = [];
 
     #endregion
 
-    #region Methods
+    #region Properties
 
-    public static void Pill(string? label = null) => TagPill.DrawStatic(TagFor(label));
+    private static Vector4 HuntColor { get; } = new(0.78f, 0.2f, 0.18f, 1f);
+    private static Dictionary<string, Tag> Tags { get; } = [];
+    private static Dictionary<string, Tag> MarkTags { get; } = [];
 
-    public static float Width(string? label = null) => TagPill.Width(TagFor(label));
+    #endregion
+
+    #region Drawing
 
     public static void Heading(string? label = null) => DefaultTagLabel.TagHeading(TagFor(label));
 
+    public static void Pill(string? label = null) => TagPill.DrawStatic(TagFor(label));
+
     public static void MarkPill(HuntTrainMark mark) => TagPill.DrawStatic(MarkTagFor(mark));
+
+    #endregion
+
+    #region Layout
+
+    public static float Width(string? label = null) => TagPill.Width(TagFor(label));
 
     public static float MarkWidth(HuntTrainMark mark) => TagPill.Width(MarkTagFor(mark));
 
-    private static Tag MarkTagFor(HuntTrainMark mark)
-    {
-        var key = $"{mark.MarkId}_{mark.TerritoryId}";
-        if (MarkTags.TryGetValue(key, out var markTag))
-        {
-            return markTag;
-        }
+    #endregion
 
-        markTag = HuntTag(HuntMarks.Name(mark.MarkId), HuntDescriptions.Of(mark));
-        MarkTags[key] = markTag;
-        return markTag;
-    }
+    #region Helpers
 
     private static Tag TagFor(string? label)
     {
         var huntName = string.IsNullOrEmpty(label) ? Name : label;
-        if (Tags.TryGetValue(huntName, out var trainTag))
+        if (!Tags.TryGetValue(huntName, out var trainTag))
         {
-            return trainTag;
+            trainTag = HuntTag(huntName, HuntNames.IsTrain(huntName) ? Language.HuntTrainDescription : Language.SRankDescription);
+            Tags[huntName] = trainTag;
         }
 
-        trainTag = HuntTag(huntName, HuntNames.IsTrain(huntName) ? TrainDescription : SRankDescription);
-        Tags[huntName] = trainTag;
         return trainTag;
+    }
+
+    private static Tag MarkTagFor(HuntTrainMark mark)
+    {
+        var key = $"{mark.MarkId}_{mark.TerritoryId}";
+        if (!MarkTags.TryGetValue(key, out var markTag))
+        {
+            markTag = HuntTag(HuntMarks.Name(mark.MarkId), HuntDescriptions.Of(mark));
+            MarkTags[key] = markTag;
+        }
+
+        return markTag;
     }
 
     private static Tag HuntTag(string hunt_name, string description)

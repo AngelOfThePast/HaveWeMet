@@ -5,9 +5,9 @@ namespace HaveWeMet;
 
 public class PlayerComparer : IComparer<Player>
 {
-    #region Fields
+    #region Properties
 
-    private readonly PlayerSortOrder SortOrder;
+    private PlayerSortOrder SortOrder { get; }
 
     #endregion
 
@@ -20,64 +20,36 @@ public class PlayerComparer : IComparer<Player>
 
     #endregion
 
-    #region Methods
+    #region Answers
 
-    public int Compare(Player? x, Player? y)
+    public int Compare(Player? first_player, Player? second_player)
     {
-        try
-        {
-            if (ReferenceEquals(x, y))
-            {
-                return 0;
-            }
-
-            if (ReferenceEquals(null, y))
-            {
-                return 1;
-            }
-
-            if (ReferenceEquals(null, x))
-            {
-                return -1;
-            }
-
-            var orderComparison = this.CompareBySortOrder(x, y);
-            if (orderComparison != 0)
-            {
-                return orderComparison;
-            }
-
-            var nameComparison = string.Compare(x.Name, y.Name, StringComparison.OrdinalIgnoreCase);
-            if (nameComparison != 0)
-            {
-                return nameComparison;
-            }
-
-            var worldComparison = x.WorldId.CompareTo(y.WorldId);
-
-            // ReSharper disable once ConvertIfStatementToReturnStatement
-            if (worldComparison != 0)
-            {
-                return worldComparison;
-            }
-
-            return x.Created.CompareTo(y.Created);
-        }
-        catch (Exception)
+        if (ReferenceEquals(first_player, second_player))
         {
             return 0;
         }
+
+        if (first_player == null || second_player == null)
+        {
+            return first_player == null ? -1 : 1;
+        }
+
+        var order = this.CompareBySortOrder(first_player, second_player);
+        order = order == 0 ? string.Compare(first_player.Name, second_player.Name, StringComparison.OrdinalIgnoreCase) : order;
+        order = order == 0 ? first_player.WorldId.CompareTo(second_player.WorldId) : order;
+        return order == 0 ? first_player.Created.CompareTo(second_player.Created) : order;
     }
 
-    private int CompareBySortOrder(Player x, Player y)
+    private int CompareBySortOrder(Player first_player, Player second_player)
     {
         return this.SortOrder switch
         {
-            PlayerSortOrder.Recent => y.LastSeen.CompareTo(x.LastSeen),
-            PlayerSortOrder.MostSeen => TimesSeen.Meetings(y).CompareTo(TimesSeen.Meetings(x)),
+            PlayerSortOrder.Recent => second_player.LastSeen.CompareTo(first_player.LastSeen),
+            PlayerSortOrder.MostSeen => TimesSeen.Meetings(second_player).CompareTo(TimesSeen.Meetings(first_player)),
             _ => 0,
         };
     }
 
     #endregion
+
 }

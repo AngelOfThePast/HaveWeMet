@@ -14,39 +14,7 @@ public static class RowTable
 
     #endregion
 
-    #region Methods
-
-    public static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text_of)
-    {
-        return new(heading, item => DefaultTagLabel.TextWidth(text_of(item)), item => DefaultTagLabel.Text(text_of(item)));
-    }
-
-    public static RowLayout<T> LayOut<T>(List<RowColumn<T>> columns, List<T> items)
-    {
-        var gap = RowColumnGap * ImGuiHelpers.GlobalScale;
-        var placed = new List<PlacedColumn<T>>();
-        var x = 0f;
-        foreach (var column in columns)
-        {
-            var columnWidth = items.Select(column.Width)
-                                   .Append(PanelText.HeadingWidth(column.Heading))
-                                   .Max();
-            placed.Add(new PlacedColumn<T>(column, x, columnWidth));
-            x += columnWidth + gap;
-        }
-
-        return new RowLayout<T>(placed, x);
-    }
-
-    public static void MoveTo(float left, float x, bool starts_line)
-    {
-        if (!starts_line)
-        {
-            ImGui.SameLine();
-        }
-
-        ImGui.SetCursorPosX(left + x);
-    }
+    #region Drawing
 
     public static void DrawHeadings<T>(RowLayout<T> layout, params (float X, string Heading)[] trailing)
     {
@@ -76,6 +44,42 @@ public static class RowTable
     private static float AlignmentShift<T>(RowColumn<T> column, float column_width, float content_width)
     {
         return column.HoldsPills ? 0f : (column_width - content_width) / 2f;
+    }
+
+    #endregion
+
+    #region Layout
+
+    public static RowColumn<T> TextColumn<T>(string heading, Func<T, string> text_of)
+    {
+        return new(heading, i => DefaultTagLabel.TextWidth(text_of(i)), i => DefaultTagLabel.Text(text_of(i)));
+    }
+
+    public static RowLayout<T> LayOut<T>(List<RowColumn<T>> columns, List<T> items)
+    {
+        var gap = RowColumnGap * ImGuiHelpers.GlobalScale;
+        var placed = new List<PlacedColumn<T>>();
+        var x = 0f;
+        foreach (var column in columns)
+        {
+            var columnWidth = items.Select(column.Width)
+                                   .Append(PanelText.HeadingWidth(column.Heading))
+                                   .Max();
+            placed.Add(new PlacedColumn<T>(column, x, columnWidth));
+            x += columnWidth + gap;
+        }
+
+        return new RowLayout<T>(placed, x);
+    }
+
+    public static void MoveTo(float left, float x, bool starts_line)
+    {
+        if (!starts_line)
+        {
+            ImGui.SameLine();
+        }
+
+        ImGui.SetCursorPosX(left + x);
     }
 
     #endregion

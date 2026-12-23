@@ -1,9 +1,79 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace HaveWeMet;
 
 public static class SettingHelp
 {
-    #region Methods
+    #region Properties
+
+    private static CultureInfo? LoadedCulture { get; set; }
+    private static Dictionary<string, string> HelpByLabel { get; set; } = [];
+
+    private static (string Label, string Help)[] Helps =>
+    [
+        (Language.ShowOpenHaveWeMet, Language.ShowOpenHaveWeMetHelp),
+        (Language.TrackPassersby, Language.TrackPassersbyHelp),
+        (Language.GroupInteractions, Language.GroupInteractionsHelp),
+        (Language.SaveAllInteractions, Language.SaveAllInteractionsHelp),
+        (Language.SaveEmotes, Language.SaveEmotesHelp),
+        (Language.SaveEmptyZones, Language.SaveEmptyZonesHelp),
+        (Language.NameplateMarks, Language.NameplateMarksHelp),
+        (Language.PartyFinderButton, Language.PartyFinderButtonHelp),
+        (Language.AddPlayers, Language.AddPlayersHelp),
+        (Language.AddEncounters, Language.AddEncountersHelp),
+        (Language.DefaultGroup, Language.DefaultGroupHelp),
+        (Language.RunBackupBeforeDataActions, Language.RunBackupBeforeDataActionsHelp),
+        (Language.CombineWindows, Language.CombineWindowsHelp),
+        (Language.LockWindowPosition, Language.LockWindowPositionHelp),
+        (Language.LockWindowSize, Language.LockWindowSizeHelp),
+        (Language.OnlyShowLoggedIn, Language.OnlyShowLoggedInHelp),
+        (Language.OptionCtrlNewline, Language.OptionCtrlNewlineHelp),
+        (Language.ShowPlayerFilter, Language.ShowPlayerFilterHelp),
+        (Language.ShowPlayerCountInFilter, Language.ShowPlayerCountInFilterHelp),
+        (Language.ShowSearchBox, Language.ShowSearchBoxHelp),
+        (Language.SearchType, Language.SearchTypeHelp),
+        (Language.ShowTimesMet, Language.ShowTimesMetHelp),
+        (Language.PreserveWindowState, Language.PreserveWindowStateHelp),
+        (Language.SyncWithGroup, Language.SyncWithGroupHelp),
+        (Language.GroupSeparator, Language.GroupSeparatorHelp),
+        (Language.OnlyShowEnabledIcons, Language.OnlyShowEnabledIconsHelp),
+        (Language.ShowEncounterFilter, Language.ShowEncounterFilterHelp),
+        (Language.ShowEncounterCount, Language.ShowEncounterCountHelp),
+        (Language.ShowYourCharacter, Language.ShowYourCharacterHelp),
+        (Language.ShowEncounterSearch, Language.ShowEncounterSearchHelp),
+        (Language.EncounterSearchType, Language.EncounterSearchTypeHelp),
+        (Language.EncounterTime, Language.EncounterTimeHelp),
+        (Language.EncounterSort, Language.EncounterSortHelp),
+        (Language.UseClearSettings, Language.UseClearSettingsHelp),
+        (Language.ClearedGroups, Language.ClearedGroupsHelp),
+        (Language.ClearedTags, Language.ClearedTagsHelp),
+        (Language.ClearedDutyColor, Language.ClearedDutyColorHelp),
+        (Language.ClearedDutyIcon, Language.ClearedDutyIconHelp),
+        (Language.ClearedPlayerColor, Language.ClearedPlayerColorHelp),
+        (Language.ClearedPlayerIcons, Language.ClearedPlayerIconsHelp),
+        (Language.ExcludedDutyTypes, Language.ExcludedDutyTypesHelp),
+        (Language.ShowClears, Language.ShowClearsHelp),
+        (Language.ShowDeaths, Language.ShowDeathsHelp),
+        (Language.TrackCriticalEngagements, Language.TrackCriticalEngagementsHelp),
+        (Language.TrackNotoriousMonsters, Language.TrackNotoriousMonstersHelp),
+        (Language.ShowKda, Language.ShowKdaHelp),
+        (Language.ShowMatchResult, Language.ShowMatchResultHelp),
+        (Language.ShowMatchStatistics, Language.ShowMatchStatisticsHelp),
+        (Language.ShowMedals, Language.ShowMedalsHelp),
+        (Language.SplitModesByMap, Language.SplitModesByMapHelp),
+        (Language.Theme, Language.ThemeHelp),
+        (Language.Appearance, Language.AppearanceHelp),
+        (Language.YearDisplay, Language.YearDisplayHelp),
+        (Language.DateOrder, Language.DateOrderHelp),
+        (Language.TimeDisplay, Language.TimeDisplayHelp),
+        (Language.NameColor, Language.NameColorHelp),
+    ];
+
+    #endregion
+
+    #region Answers
 
     public static string ForPage(ConfigMenuOption page)
     {
@@ -22,287 +92,14 @@ public static class SettingHelp
 
     public static string? For(string label)
     {
-        if (label == Language.ShowOpenHaveWeMet)
+        if (LoadedCulture != LanguageLookup.CurrentCulture)
         {
-            return Language.ShowOpenHaveWeMetHelp;
+            LoadedCulture = LanguageLookup.CurrentCulture;
+            HelpByLabel = Helps.DistinctBy(h => h.Label)
+                               .ToDictionary(h => h.Label, h => h.Help);
         }
 
-        if (label == Language.TrackPassersby)
-        {
-            return Language.TrackPassersbyHelp;
-        }
-
-        if (label == Language.GroupInteractions)
-        {
-            return Language.GroupInteractionsHelp;
-        }
-
-        if (label == Language.SaveAllInteractions)
-        {
-            return Language.SaveAllInteractionsHelp;
-        }
-
-        if (label == Language.SaveEmotes)
-        {
-            return Language.SaveEmotesHelp;
-        }
-
-        if (label == Language.SaveEmptyZones)
-        {
-            return Language.SaveEmptyZonesHelp;
-        }
-
-        if (label == Language.NameplateMarks)
-        {
-            return Language.NameplateMarksHelp;
-        }
-
-        if (label == Language.PartyFinderButton)
-        {
-            return Language.PartyFinderButtonHelp;
-        }
-
-        if (label == Language.AddPlayers)
-        {
-            return Language.AddPlayersHelp;
-        }
-
-        if (label == Language.AddEncounters)
-        {
-            return Language.AddEncountersHelp;
-        }
-
-        if (label == Language.DefaultGroup)
-        {
-            return Language.DefaultGroupHelp;
-        }
-
-        if (label == Language.RunBackupBeforeDataActions)
-        {
-            return Language.RunBackupBeforeDataActionsHelp;
-        }
-
-        if (label == Language.CombineWindows)
-        {
-            return Language.CombineWindowsHelp;
-        }
-
-        if (label == Language.LockWindowPosition)
-        {
-            return Language.LockWindowPositionHelp;
-        }
-
-        if (label == Language.LockWindowSize)
-        {
-            return Language.LockWindowSizeHelp;
-        }
-
-        if (label == Language.OnlyShowLoggedIn)
-        {
-            return Language.OnlyShowLoggedInHelp;
-        }
-
-        if (label == Language.OptionCtrlNewline)
-        {
-            return Language.OptionCtrlNewlineHelp;
-        }
-
-        if (label == Language.ShowPlayerFilter)
-        {
-            return Language.ShowPlayerFilterHelp;
-        }
-
-        if (label == Language.ShowPlayerCountInFilter)
-        {
-            return Language.ShowPlayerCountInFilterHelp;
-        }
-
-        if (label == Language.ShowSearchBox)
-        {
-            return Language.ShowSearchBoxHelp;
-        }
-
-        if (label == Language.SearchType)
-        {
-            return Language.SearchTypeHelp;
-        }
-
-        if (label == Language.ShowTimesMet)
-        {
-            return Language.ShowTimesMetHelp;
-        }
-
-        if (label == Language.PreserveWindowState)
-        {
-            return Language.PreserveWindowStateHelp;
-        }
-
-        if (label == Language.SyncWithGroup)
-        {
-            return Language.SyncWithGroupHelp;
-        }
-
-        if (label == Language.GroupSeparator)
-        {
-            return Language.GroupSeparatorHelp;
-        }
-
-        if (label == Language.OnlyShowEnabledIcons)
-        {
-            return Language.OnlyShowEnabledIconsHelp;
-        }
-
-        if (label == Language.ShowEncounterFilter)
-        {
-            return Language.ShowEncounterFilterHelp;
-        }
-
-        if (label == Language.ShowEncounterCount)
-        {
-            return Language.ShowEncounterCountHelp;
-        }
-
-        if (label == Language.ShowYourCharacter)
-        {
-            return Language.ShowYourCharacterHelp;
-        }
-
-        if (label == Language.ShowEncounterSearch)
-        {
-            return Language.ShowEncounterSearchHelp;
-        }
-
-        if (label == Language.EncounterSearchType)
-        {
-            return Language.EncounterSearchTypeHelp;
-        }
-
-        if (label == Language.EncounterTime)
-        {
-            return Language.EncounterTimeHelp;
-        }
-
-        if (label == Language.EncounterSort)
-        {
-            return Language.EncounterSortHelp;
-        }
-
-        if (label == Language.UseClearSettings)
-        {
-            return Language.UseClearSettingsHelp;
-        }
-
-        if (label == Language.ClearedGroups)
-        {
-            return Language.ClearedGroupsHelp;
-        }
-
-        if (label == Language.ClearedTags)
-        {
-            return Language.ClearedTagsHelp;
-        }
-
-        if (label == Language.ClearedDutyColor)
-        {
-            return Language.ClearedDutyColorHelp;
-        }
-
-        if (label == Language.ClearedDutyIcon)
-        {
-            return Language.ClearedDutyIconHelp;
-        }
-
-        if (label == Language.ClearedPlayerColor)
-        {
-            return Language.ClearedPlayerColorHelp;
-        }
-
-        if (label == Language.ClearedPlayerIcons)
-        {
-            return Language.ClearedPlayerIconsHelp;
-        }
-
-        if (label == Language.ExcludedDutyTypes)
-        {
-            return Language.ExcludedDutyTypesHelp;
-        }
-
-        if (label == Language.ShowClears)
-        {
-            return Language.ShowClearsHelp;
-        }
-
-        if (label == Language.ShowDeaths)
-        {
-            return Language.ShowDeathsHelp;
-        }
-
-        if (label == Language.TrackCriticalEngagements)
-        {
-            return Language.TrackCriticalEngagementsHelp;
-        }
-
-        if (label == Language.TrackNotoriousMonsters)
-        {
-            return Language.TrackNotoriousMonstersHelp;
-        }
-
-        if (label == Language.ShowKda)
-        {
-            return Language.ShowKdaHelp;
-        }
-
-        if (label == Language.ShowMatchResult)
-        {
-            return Language.ShowMatchResultHelp;
-        }
-
-        if (label == Language.ShowMatchStatistics)
-        {
-            return Language.ShowMatchStatisticsHelp;
-        }
-
-        if (label == Language.ShowMedals)
-        {
-            return Language.ShowMedalsHelp;
-        }
-
-        if (label == Language.SplitModesByMap)
-        {
-            return Language.SplitModesByMapHelp;
-        }
-
-        if (label == Language.Theme)
-        {
-            return Language.ThemeHelp;
-        }
-
-        if (label == Language.Appearance)
-        {
-            return Language.AppearanceHelp;
-        }
-
-        if (label == Language.YearDisplay)
-        {
-            return Language.YearDisplayHelp;
-        }
-
-        if (label == Language.DateOrder)
-        {
-            return Language.DateOrderHelp;
-        }
-
-        if (label == Language.TimeDisplay)
-        {
-            return Language.TimeDisplayHelp;
-        }
-
-        if (label == Language.NameColor)
-        {
-            return Language.NameColorHelp;
-        }
-
-        return null;
+        return HelpByLabel.GetValueOrDefault(label);
     }
 
     #endregion

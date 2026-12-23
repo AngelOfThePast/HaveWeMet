@@ -5,31 +5,34 @@ namespace HaveWeMet;
 
 public abstract class ConfigComponentBase : ComponentBase, IDisposable
 {
-    #region Fields
+    #region Properties
 
-    private readonly TimeSpan DebounceDelay = TimeSpan.FromMilliseconds(300);
-    private Timer? DebounceTimer;
-    public event Action OnPlayerConfigChanged = null!;
+    private TimeSpan DebounceDelay { get; } = TimeSpan.FromMilliseconds(300);
+    private Timer? DebounceTimer { get; set; }
 
     #endregion
 
-    #region Methods
+    #region Events
+
+    public event Action? OnPlayerConfigChanged;
+
+    #endregion
+
+    #region Actions
 
     public void Dispose()
     {
-        this.DisposeDebounceTimer();
+        this.DebounceTimer?.Dispose();
         GC.SuppressFinalize(this);
     }
 
     protected void NotifyConfigChanged()
     {
-        this.DisposeDebounceTimer();
-        this.DebounceTimer = new Timer(this.DebounceCallback, null, this.DebounceDelay, Timeout.InfiniteTimeSpan);
+        this.DebounceTimer?.Dispose();
+        this.DebounceTimer = new Timer(this.AfterChangesSettle, null, this.DebounceDelay, Timeout.InfiniteTimeSpan);
     }
 
-    private void DisposeDebounceTimer() => this.DebounceTimer?.Dispose();
-
-    private void DebounceCallback(object? state) => this.OnPlayerConfigChanged();
+    private void AfterChangesSettle(object? state) => this.OnPlayerConfigChanged?.Invoke();
 
     #endregion
 }

@@ -19,17 +19,26 @@ public static class TreasureDungeonTracker
     private const uint LaterGateOpensMessage = 9365;
     private const uint TrappedMessage = 6999;
     private const int FirstChamber = 1;
-    private static readonly uint[] RareGuestNameIds = [8682, 8683, 9773, 9774];
-    private static readonly Dictionary<ulong, int> GuestsHere = [];
-    private static readonly HashSet<ulong> GuestsBeaten = [];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static uint[] RareGuestNameIds { get; } = [8682, 8683, 9773, 9774];
+    private static Dictionary<ulong, int> GuestsHere { get; } = [];
+    private static HashSet<ulong> GuestsBeaten { get; } = [];
+
+    #endregion
+
+    #region Start and Stop
 
     public static void Start() => Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
 
     public static void Dispose() => Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+
+    #endregion
+
+    #region Game Events
 
     public static void WatchRareGuests()
     {
@@ -40,8 +49,9 @@ public static class TreasureDungeonTracker
             return;
         }
 
-        foreach (var guest in Plugin.ObjectTable.OfType<IBattleNpc>()
-                                                .Where(n => RareGuestNameIds.Contains(n.NameId)))
+        var rareGuests = Plugin.ObjectTable.OfType<IBattleNpc>()
+                                           .Where(n => RareGuestNameIds.Contains(n.NameId));
+        foreach (var guest in rareGuests)
         {
             if (!GuestsHere.TryGetValue(guest.GameObjectId, out var summonId))
             {
@@ -54,17 +64,6 @@ public static class TreasureDungeonTracker
                 RepositoryContext.TreasureDungeonRepository.MarkBeaten(summonId);
             }
         }
-    }
-
-    private static bool TryGetRun(out int encounter_id)
-    {
-        encounter_id = 0;
-        if (DutyCategories.Of(Plugin.ClientStateHandler.TerritoryType) == DutyCategory.TreasureDungeon)
-        {
-            encounter_id = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
-        }
-
-        return encounter_id != 0;
     }
 
     private static void OnLogMessage(ILogMessage message)
@@ -108,6 +107,17 @@ public static class TreasureDungeonTracker
     private static int AddSummon(int encounter_id, uint name_id, TreasureSummonKind kind)
     {
         return RepositoryContext.TreasureDungeonRepository.AddSummon(encounter_id, new TreasureSummon(name_id, kind, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), false));
+    }
+
+    private static bool TryGetRun(out int encounter_id)
+    {
+        encounter_id = 0;
+        if (DutyCategories.Of(Plugin.ClientStateHandler.TerritoryType) == DutyCategory.TreasureDungeon)
+        {
+            encounter_id = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
+        }
+
+        return encounter_id != 0;
     }
 
     #endregion

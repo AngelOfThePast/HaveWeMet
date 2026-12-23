@@ -15,7 +15,7 @@ public static class MarkedName
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void Draw(string player_name, string? name_tooltip, IReadOnlyList<PlayerMark> marks, float row_height)
     {
@@ -39,31 +39,38 @@ public static class MarkedName
         }
     }
 
+    private static void DrawMark(PlayerMark mark, float row_height)
+    {
+        DefaultTagLabel.Text(PlayerNameplateService.GlyphOf(mark.Slot.Shape), ColorOf(mark.Slot), row_height);
+        Gw.Tooltip(mark.RuleName);
+    }
+
+    #endregion
+
+    #region Layout
+
     public static float Width(string player_name, IReadOnlyList<PlayerMark> marks)
     {
         var gap = MarkGap * ImGuiHelpers.GlobalScale;
         return DefaultTagLabel.TextWidth(player_name) + Drawn(marks).Sum(m => DefaultTagLabel.TextWidth(PlayerNameplateService.GlyphOf(m.Slot.Shape)) + gap);
     }
 
+    #endregion
+
+    #region Answers
+
     public static Vector4 ColorOf(MarkSlot slot)
     {
-        if (slot.ColorId == 0)
-        {
-            return ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
-        }
-
-        return Sheets.GetUiColorAsVector4(slot.ColorId);
+        return slot.ColorId == 0 ? ImGui.GetStyle().Colors[(int)ImGuiCol.Text] : Sheets.GetUiColorAsVector4(slot.ColorId);
     }
+
+    #endregion
+
+    #region Helpers
 
     private static IEnumerable<PlayerMark> Drawn(IEnumerable<PlayerMark> marks)
     {
         return marks.Where(m => m.Slot.Shape != NameplateMarkShape.None);
-    }
-
-    private static void DrawMark(PlayerMark mark, float row_height)
-    {
-        DefaultTagLabel.Text(PlayerNameplateService.GlyphOf(mark.Slot.Shape), ColorOf(mark.Slot), row_height);
-        Gw.Tooltip(mark.RuleName);
     }
 
     #endregion

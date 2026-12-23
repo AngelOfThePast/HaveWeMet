@@ -1,19 +1,16 @@
-﻿
-namespace HaveWeMet;
+﻿namespace HaveWeMet;
 
 public class PlayerDefaultsComponent : ConfigComponentBase
 {
-    #region Fields
+    #region Properties
 
-    private const string SaveLabel = "Save";
-    private const string SaveTooltip = "Saving player settings defaults updates every player who uses the default. Players with a custom setting that now matches the default go back to using it.";
-    private readonly PillTabs Tabs = new("PlayerDefaultsTabs");
-    private PlayerConfig? WorkingConfig;
-    private bool HasUnsavedChanges;
+    private PillTabs Tabs { get; } = new("PlayerDefaultsTabs");
+    private PlayerConfig? WorkingConfig { get; set; }
+    private bool HasUnsavedChanges { get; set; }
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
@@ -22,25 +19,19 @@ public class PlayerDefaultsComponent : ConfigComponentBase
             this.WorkingConfig = this.Config.PlayerConfig.Clone();
         }
 
-        var drawnConfig = PlayerConfigComponent.DrawDefaultConfigTabs(this.Tabs, this.WorkingConfig, this.DrawSaveButton);
-        if (!drawnConfig.IsChanged)
+        var drawnConfig = PlayerConfigComponent.DrawDefaultConfigTabs(this.Tabs, this.WorkingConfig, has_footer: true);
+        this.DrawSaveButton();
+        if (drawnConfig.IsChanged)
         {
-            return;
+            drawnConfig.IsChanged = false;
+            this.HasUnsavedChanges = true;
         }
-
-        drawnConfig.IsChanged = false;
-        this.HasUnsavedChanges = true;
     }
 
     private void DrawSaveButton()
     {
-        if (Helper.FooterButton(SaveLabel, SaveTooltip, this.HasUnsavedChanges))
+        if (FooterButton.DrawRight(Language.Save, Language.SavePlayerDefaultsTooltip, this.HasUnsavedChanges) && this.WorkingConfig != null)
         {
-            if (this.WorkingConfig == null)
-            {
-                return;
-            }
-
             this.Config.PlayerConfig = this.WorkingConfig.Clone();
             ServiceContext.ConfigService.SaveConfig(this.Config);
             PlayerConfigService.PruneRedundantGroupOverrides();

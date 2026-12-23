@@ -13,15 +13,19 @@ public sealed unsafe class PartyFinderButton : IDisposable
     #region Fields
 
     private const string ListingWindowName = "LookingForGroupDetail";
-    private const string ButtonLabel = "Have we met?";
-    private const string ButtonTooltip = "Show the players in this listing that you've met.";
     private const uint ButtonNodeId = 100_000;
     private const float HeightAboveJoinPartyButton = 244f;
     private const int FirstComponentNodeType = 1000;
     private const float AllianceLabelHeight = 14f;
-    private readonly AddonController<AtkUnitBase> ListingWindow;
-    private TextButtonNode? Button;
-    private float PlacedRowsShift = -1f;
+    private const float NotPlaced = -1f;
+
+    #endregion
+
+    #region Properties
+
+    private AddonController<AtkUnitBase> ListingWindow { get; }
+    private TextButtonNode? Button { get; set; }
+    private float PlacedRowsShift { get; set; } = NotPlaced;
 
     #endregion
 
@@ -32,110 +36,100 @@ public sealed unsafe class PartyFinderButton : IDisposable
         this.ListingWindow = new AddonController<AtkUnitBase>
         {
             AddonName = ListingWindowName,
-            OnUpdate = this.ShowOrAttach,
+            OnUpdate = this.ShowButton,
             OnFinalize = _ => this.DetachButton(),
         };
     }
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public Task EnableAsync() => this.ListingWindow.EnableAsync();
-
-    private void ShowOrAttach(AtkUnitBase* window)
-    {
-        if (this.Button == null)
-        {
-            var joinParty = FindJoinPartyButton(window);
-            if (joinParty != null)
-            {
-                var joinPartyNode = (AtkResNode*)joinParty;
-                this.Button = new TextButtonNode
-                {
-                    NodeId = ButtonNodeId,
-                    String = ButtonLabel,
-                    TextTooltip = ButtonTooltip,
-                    Size = new Vector2(joinPartyNode->Width, joinPartyNode->Height),
-                };
-                this.Button.OnClick = GuiController.ShowPartyFinderPlayers;
-                this.Button.AttachNode(joinParty, NodePosition.AfterTarget);
-            }
-        }
-
-        if (this.Button == null)
-        {
-            return;
-        }
-
-        this.Button.IsVisible = ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton;
-        this.PlaceButton(window);
-    }
-
-    private void PlaceButton(AtkUnitBase* window)
-    {
-        var joinParty = (AtkResNode*)FindJoinPartyButton(window);
-        if (joinParty == null || this.Button == null)
-        {
-            return;
-        }
-
-        var top = float.MaxValue;
-        var bottom = float.MinValue;
-        for (var i = 0; i < window->UldManager.NodeListCount; i++)
-        {
-            var node = window->UldManager.NodeList[i];
-            if (!IsPartyRowButton(node, joinParty))
-            {
-                continue;
-            }
-
-            top = Math.Min(top, node->ScreenY);
-            bottom = Math.Max(bottom, node->ScreenY);
-        }
-
-        var rowsShift = top >= bottom ? 0f : ((bottom - top) / window->Scale) + AllianceLabelHeight;
-
-        this.Button.Position = new Vector2(joinParty->X, joinParty->Y - HeightAboveJoinPartyButton - rowsShift);
-        if (rowsShift == this.PlacedRowsShift)
-        {
-            return;
-        }
-
-        this.PlacedRowsShift = rowsShift;
-        Plugin.PluginLog.Information($"[PartyFinder] Placed the Have we met? button {rowsShift} higher for the listing's extra party rows.");
-    }
-
-    private static bool IsPartyRowButton(AtkResNode* node, AtkResNode* bottom_button)
-    {
-        return node != null &&
-               node->NodeId != ButtonNodeId &&
-               IsVisibleButton(node) &&
-               node->Width == bottom_button->Width &&
-               node->Height == bottom_button->Height &&
-               node->ScreenY < bottom_button->ScreenY - 1f;
-    }
 
     private void DetachButton()
     {
         this.Button?.Dispose();
         this.Button = null;
-        this.PlacedRowsShift = -1f;
+        this.PlacedRowsShift = NotPlaced;
+    }
+
+    public void Dispose()
+    {
+        this.ListingWindow.Dispose();
+        this.DetachButton();
+    }
+
+    #endregion
+
+    #region Game Events
+
+    private void ShowButton(AtkUnitBase* window)
+    {
+        var joinParty = FindJoinPartyButton(window);
+        if (joinParty == null)
+        {
+            return;
+        }
+
+        this.Button ??= AttachButton(joinParty);
+        this.Button.IsVisible = ServiceContext.ConfigService.GetConfig().ShowPartyFinderButton;
+        this.PlaceButton(this.Button, window, (AtkResNode*)joinParty);
+    }
+
+    private static TextButtonNode AttachButton(AtkComponentNode* join_party)
+    {
+        var joinPartyNode = (AtkResNode*)join_party;
+        var button = new TextButtonNode
+        {
+            NodeId = ButtonNodeId,
+            String = Language.PartyFinderButtonLabel,
+            TextTooltip = Language.PartyFinderButtonTooltip,
+            Size = new Vector2(joinPartyNode->Width, joinPartyNode->Height),
+        };
+
+        button.OnClick = GuiController.ShowPartyFinderPlayers;
+        button.AttachNode(join_party, NodePosition.AfterTarget);
+        return button;
+    }
+
+    private void PlaceButton(TextButtonNode button, AtkUnitBase* window, AtkResNode* join_party)
+    {
+        var top = float.MaxValue;
+        var bottom = float.MinValue;
+        for (var index = 0; index < window->UldManager.NodeListCount; index++)
+        {
+            var node = window->UldManager.NodeList[index];
+            if (IsPartyRowButton(node, join_party))
+            {
+                top = Math.Min(top, node->ScreenY);
+                bottom = Math.Max(bottom, node->ScreenY);
+            }
+        }
+
+        var rowsShift = top >= bottom ? 0f : ((bottom - top) / window->Scale) + AllianceLabelHeight;
+        button.Position = new Vector2(join_party->X, join_party->Y - HeightAboveJoinPartyButton - rowsShift);
+        if (rowsShift != this.PlacedRowsShift)
+        {
+            this.PlacedRowsShift = rowsShift;
+            Plugin.PluginLog.Information($"[PartyFinder] Placed the Have we met? button {rowsShift} higher for the listing's extra party rows.");
+        }
+    }
+
+    private static bool IsPartyRowButton(AtkResNode* node, AtkResNode* bottom_button)
+    {
+        var isOtherButton = IsVisibleButton(node) && node->NodeId != ButtonNodeId;
+        return isOtherButton && node->Width == bottom_button->Width && node->Height == bottom_button->Height && node->ScreenY < bottom_button->ScreenY - 1f;
     }
 
     private static AtkComponentNode* FindJoinPartyButton(AtkUnitBase* window)
     {
         AtkResNode* joinParty = null;
-        for (var i = 0; i < window->UldManager.NodeListCount; i++)
+        for (var index = 0; index < window->UldManager.NodeListCount; index++)
         {
-            var node = window->UldManager.NodeList[i];
-            if (IsVisibleButton(node) &&
-                node->NodeId != ButtonNodeId &&
-                (joinParty == null ||
-                 IsFurtherDownLeft(node, joinParty)))
-            {
-                joinParty = node;
-            }
+            var node = window->UldManager.NodeList[index];
+            var isOtherButton = IsVisibleButton(node) && node->NodeId != ButtonNodeId;
+            joinParty = isOtherButton && (joinParty == null || IsFurtherDownLeft(node, joinParty)) ? node : joinParty;
         }
 
         return (AtkComponentNode*)joinParty;
@@ -143,23 +137,13 @@ public sealed unsafe class PartyFinderButton : IDisposable
 
     private static bool IsVisibleButton(AtkResNode* node)
     {
-        return node != null &&
-               node->IsVisible() &&
-               (int)node->Type >= FirstComponentNodeType &&
-               ((AtkComponentNode*)node)->GetAsAtkComponentButton() != null;
+        var isVisibleComponent = node != null && node->IsVisible() && (int)node->Type >= FirstComponentNodeType;
+        return isVisibleComponent && ((AtkComponentNode*)node)->GetAsAtkComponentButton() != null;
     }
 
     private static bool IsFurtherDownLeft(AtkResNode* node, AtkResNode* current)
     {
-        return node->ScreenY > current->ScreenY ||
-               (node->ScreenY == current->ScreenY &&
-                node->ScreenX < current->ScreenX);
-    }
-
-    public void Dispose()
-    {
-        this.ListingWindow.Dispose();
-        this.DetachButton();
+        return node->ScreenY > current->ScreenY || (node->ScreenY == current->ScreenY && node->ScreenX < current->ScreenX);
     }
 
     #endregion

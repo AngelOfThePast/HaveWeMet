@@ -96,7 +96,9 @@ public class RegionsRule : Rule
 {
     #region Fields
 
-    public static readonly string[] GroupNames = ["Fields", "Properties", "Constructors", "Methods", "Nested Classes"];
+    public static readonly string[] MethodRegions = ["Start and Stop", "Up and Down", "Game Events", "Responses", "Drawing", "Layout", "Actions", "Loading", "Get", "Add", "Update", "Delete", "Answers", "Methods", "Helpers"];
+
+    public static readonly string[] GroupNames = ["Fields", "Properties", "Events", "Constructors", .. MethodRegions, "Nested Classes"];
 
     #endregion
 
@@ -110,25 +112,28 @@ public class RegionsRule : Rule
 
     #region Methods
 
-    public static int GroupOf(MemberDeclarationSyntax member)
+    public static string GroupOf(MemberDeclarationSyntax member)
     {
         switch (member.Kind())
         {
             case SyntaxKind.FieldDeclaration:
-            case SyntaxKind.EventFieldDeclaration:
             {
-                return 0;
+                return "Fields";
+            }
+            case SyntaxKind.EventFieldDeclaration:
+            case SyntaxKind.EventDeclaration:
+            {
+                return "Events";
             }
             case SyntaxKind.PropertyDeclaration:
             case SyntaxKind.IndexerDeclaration:
-            case SyntaxKind.EventDeclaration:
             {
-                return 1;
+                return "Properties";
             }
             case SyntaxKind.ConstructorDeclaration:
             case SyntaxKind.DestructorDeclaration:
             {
-                return 2;
+                return "Constructors";
             }
             case SyntaxKind.ClassDeclaration:
             case SyntaxKind.StructDeclaration:
@@ -138,10 +143,37 @@ public class RegionsRule : Rule
             case SyntaxKind.EnumDeclaration:
             case SyntaxKind.DelegateDeclaration:
             {
-                return 4;
+                return "Nested Classes";
             }
         }
-        return 3;
+        return MethodRegionOf(member);
+    }
+
+    public static string MethodRegionOf(MemberDeclarationSyntax method)
+    {
+        var openRegions = new Stack<string>();
+        foreach (var directive in method.Parent!.DescendantTrivia()
+                                                .Where(t => t.SpanStart < method.SpanStart))
+        {
+            if (directive.IsKind(SyntaxKind.RegionDirectiveTrivia))
+            {
+                openRegions.Push(directive.ToString()["#region".Length..].Trim());
+            }
+            else if (directive.IsKind(SyntaxKind.EndRegionDirectiveTrivia) &&
+                     openRegions.Count > 0)
+            {
+                openRegions.Pop();
+            }
+        }
+        return openRegions.TryPeek(out var region) && MethodRegions.Contains(region) ? region : "Methods";
+    }
+
+    public static bool IsPrivateAutoProperty(MemberDeclarationSyntax member)
+    {
+        return member.IsKind(SyntaxKind.PropertyDeclaration) &&
+               member.Modifiers.Any(SyntaxKind.PrivateKeyword) &&
+               ((PropertyDeclarationSyntax)member).AccessorList != null &&
+               !member.ToString().Contains('\n');
     }
 
     public static bool CanRebuild(TypeDeclarationSyntax type)
@@ -153,13 +185,13 @@ public class RegionsRule : Rule
                !type.DescendantTrivia().Any(t => t.IsKind(SyntaxKind.IfDirectiveTrivia));
     }
 
-    public static string Rebuild(TypeDeclarationSyntax type, string indent, string newline, bool rebuild_nested)
+    public static string Rebuild(TypeDeclarationSyntax type, string indent, string newline, bool rebuild_nested, Func<string, List<MemberDeclarationSyntax>>? choose_members = null)
     {
         var memberIndent = indent + "    ";
         var builder = new StringBuilder();
         builder.Append(type.SyntaxTree.GetText().ToString(TextSpan.FromBounds(type.SpanStart, type.OpenBraceToken.Span.End)));
         builder.Append(newline);
-        var groups = GroupNames.Select((g, i) => (Name: g, Members: type.Members.Where(m => GroupOf(m) == i).ToList()))
+        var groups = GroupNames.Select(g => (Name: g, Members: choose_members?.Invoke(g) ?? type.Members.Where(m => GroupOf(m) == g).ToList()))
                                .Where(g => g.Members.Count > 0)
                                .ToList();
         foreach (var group in groups)
@@ -197,12 +229,14 @@ public class RegionsRule : Rule
                 }
                 memberTexts.Add(memberText.ToString());
             }
-            var separator = newline + newline;
-            if (group.Name == "Fields")
+            for (var i = 0; i < memberTexts.Count; i++)
             {
-                separator = newline;
+                var staysTogether = i > 0 &&
+                                    (group.Name is "Fields" or "Events" ||
+                                     (IsPrivateAutoProperty(group.Members[i - 1]) && IsPrivateAutoProperty(group.Members[i])));
+                builder.Append((i == 0 ? "" : staysTogether ? newline : newline + newline) + memberTexts[i]);
             }
-            builder.Append(string.Join(separator, memberTexts) + newline + newline);
+            builder.Append(newline + newline);
             builder.Append(memberIndent + "#endregion" + newline);
         }
         builder.Append(indent + "}");

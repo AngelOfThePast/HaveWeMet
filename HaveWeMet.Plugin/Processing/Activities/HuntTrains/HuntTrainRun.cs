@@ -4,21 +4,15 @@ using System.Numerics;
 
 namespace HaveWeMet;
 
-public sealed record HuntMarkFought(HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, long Ended, HashSet<ulong> RiderIds);
-
 public sealed class HuntTrainRun
 {
-    #region Fields
-
-    private readonly List<HuntMarkFought> Marks = [];
-    private readonly Dictionary<ulong, PlayerData> Riders = [];
-    private readonly HashSet<ulong> PartyContentIds = [];
-    private readonly List<uint> YourJobs = [];
-    private readonly List<HuntTeleport> Teleports = [];
-
-    #endregion
-
     #region Properties
+
+    private List<HuntMarkFought> Marks { get; } = [];
+    private Dictionary<ulong, PlayerData> Riders { get; } = [];
+    private HashSet<ulong> PartyContentIds { get; } = [];
+    private List<uint> YourJobs { get; } = [];
+    private List<HuntTeleport> Teleports { get; } = [];
 
     public long Started { get; }
 
@@ -57,7 +51,7 @@ public sealed class HuntTrainRun
 
     #endregion
 
-    #region Methods
+    #region Update
 
     public static HuntTrainRun Restore(HuntRunState state)
     {
@@ -105,7 +99,8 @@ public sealed class HuntTrainRun
             this.YourJobs.Add(frame.YourJobId);
         }
 
-        if (frame.Landing is { } landing)
+        var landing = frame.Landing;
+        if (landing != null)
         {
             this.Teleports.Add(new HuntTeleport(landing.TerritoryId, landing.Position.X, landing.Position.Z, now, landing.ByGate, landing.Entrance?.X, landing.Entrance?.Z));
         }
@@ -113,8 +108,7 @@ public sealed class HuntTrainRun
         this.CityEnteredAt = frame.IsCity ? this.CityEnteredAt ?? now : null;
 
         this.PartyContentIds.UnionWith(party_ids);
-        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) &&
-                              !this.HasOthers(party_ids);
+        this.PartyDisbanded = this.HasOthers(this.PartyContentIds) && !this.HasOthers(party_ids);
     }
 
     public void SeeRiders(List<PlayerData> object_players, HashSet<ulong> rider_ids)
@@ -138,3 +132,5 @@ public sealed class HuntTrainRun
 
     #endregion
 }
+
+public sealed record HuntMarkFought(HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, long Ended, HashSet<ulong> RiderIds);

@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270122120000)]
 public class M051_DropPlayerConfigVisibility : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up() => this.Execute.Sql("ALTER TABLE player_config DROP COLUMN visibility_type");
 

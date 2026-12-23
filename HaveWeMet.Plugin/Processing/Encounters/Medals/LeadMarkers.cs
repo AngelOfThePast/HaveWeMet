@@ -5,11 +5,15 @@ namespace HaveWeMet;
 
 public static class LeadMarkers
 {
-    #region Fields
+    #region Properties
 
-    public static readonly EncounterMarker[] RaidMarkers = [EncounterMarker.RaidLead];
-    private static readonly EncounterMarker[] PvpMarkers = [EncounterMarker.ShotCaller, EncounterMarker.TerribleShotCaller];
-    private static readonly Dictionary<EncounterMarker, EncounterMarker> Previous = new()
+    private static HashSet<DutyCategory> RaidTypes { get; } = [DutyCategory.FieldOperationRaid, DutyCategory.NormalRaid, DutyCategory.SavageRaid, DutyCategory.AllianceRaid, DutyCategory.ChaoticAllianceRaid, DutyCategory.UltimateRaid];
+
+    public static EncounterMarker[] RaidMarkers { get; } = [EncounterMarker.RaidLead];
+
+    private static EncounterMarker[] PvpMarkers { get; } = [EncounterMarker.ShotCaller, EncounterMarker.TerribleShotCaller];
+
+    private static Dictionary<EncounterMarker, EncounterMarker> Previous { get; } = new()
     {
         [EncounterMarker.RaidLead] = EncounterMarker.PreviousRaidLead,
         [EncounterMarker.ShotCaller] = EncounterMarker.PreviousShotCaller,
@@ -18,7 +22,7 @@ public static class LeadMarkers
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static EncounterMarker[] For(uint territory_id)
     {
@@ -43,20 +47,19 @@ public static class LeadMarkers
             return [];
         }
 
-        return RepositoryContext.PlayerEncounterRepository.GetMarkersBefore(player_ids.ToList(), territory_id, before)
-            .GroupBy(r => r.PlayerId)
-            .ToDictionary(g => g.Key, g => shown
-                .Where(m => g.Any(r => r.MarkerIds.Contains((uint)m)))
-                .Select(m => (uint)Previous[m])
-                .ToList());
+        var earlier = RepositoryContext.PlayerEncounterRepository.GetMarkersBefore(player_ids.ToList(), territory_id, before);
+        return earlier.GroupBy(r => r.PlayerId, r => r.MarkerIds)
+                      .ToDictionary(g => g.Key, g => PreviousOf(shown, g.SelectMany(m => m).ToHashSet()));
     }
 
-    private static bool IsRaid(uint territory_id, DutyCategory category)
+    private static List<uint> PreviousOf(EncounterMarker[] shown, HashSet<uint> earlier_marker_ids)
     {
-        return category is DutyCategory.FieldOperationRaid or DutyCategory.NormalRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid or DutyCategory.UltimateRaid ||
-               (Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
-                foundTerritory.LocationType == LocationType.HighEndContent);
+        return shown.Where(m => earlier_marker_ids.Contains((uint)m))
+                    .Select(m => (uint)Previous[m])
+                    .ToList();
     }
+
+    private static bool IsRaid(uint territory_id, DutyCategory category) => RaidTypes.Contains(category) || DutySettings.IsHighEnd(territory_id);
 
     #endregion
 }

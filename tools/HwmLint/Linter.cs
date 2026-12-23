@@ -6,7 +6,7 @@ public class Linter : IDisposable
 
     public const string ProjectFileName = "HaveWeMet.Plugin.csproj";
 
-    public static readonly List<Rule> AllRules = [new BracesRule(), new RegionsRule(), new DeclarationRule(), new ConditionsRule(), new SummaryCommentRule(), new LinqChainRule(), new NamingRule(), new LambdaRule(), new RowRule(), new NameTypeRule(), new GenericNameRule(), new NamespaceRule(), new ArrowRule(), new ThisRule(), new IsAsRule(), new PrimaryConstructorRule(), new ContinueRule(), new SingleUseRule(), new OneCallerRule(), new UnusedRule(), new WrapperRule(), new LabelVariableRule()];
+    public static readonly List<Rule> AllRules = [new BracesRule(), new RegionsRule(), new DeclarationRule(), new ConditionsRule(), new SummaryCommentRule(), new LinqChainRule(), new NamingRule(), new LambdaRule(), new RowRule(), new NameTypeRule(), new GenericNameRule(), new NamespaceRule(), new ArrowRule(), new ThisRule(), new IsAsRule(), new PrimaryConstructorRule(), new ContinueRule(), new SingleUseRule(), new OneCallerRule(), new UnusedRule(), new WrapperRule(), new LabelVariableRule(), new PropertiesRule()];
 
     #endregion
 
@@ -49,11 +49,17 @@ public class Linter : IDisposable
             command != "inline" &&
             command != "variables" &&
             command != "rename" &&
-            command != "classes")
+            command != "classes" &&
+            command != "layout")
         {
-            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep] | variables <type, or = for names that repeat their type> [path] | rename <list file> | classes <list file>");
+            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep] | variables <type, or = for names that repeat their type> [path] | rename <list file> | classes <list file> | layout <list file>");
             Console.WriteLine("rules (* can fix): " + string.Join(", ", AllRules.Select(r => r.Name + (r.CanFix ? "*" : ""))));
             return 1;
+        }
+
+        if (command == "layout")
+        {
+            return MethodLayout.ApplyAll(FindProjectFolder(), args[1]);
         }
 
         var ruleName = "";

@@ -3,11 +3,10 @@ using System.Data;
 using System.Linq;
 using AutoMapper;
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class LocalPlayerRepository : BaseRepository
+public class LocalPlayerRepository : RepositoryBase
 {
     #region Constructors
 
@@ -15,7 +14,7 @@ public class LocalPlayerRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public List<LocalPlayer> GetAllLocalPlayers()
     {
@@ -31,6 +30,10 @@ public class LocalPlayerRepository : BaseRepository
         return savedCharacterDTO == null ? null : this.Mapper.Map<LocalPlayer>(savedCharacterDTO);
     }
 
+    #endregion
+
+    #region Add
+
     public int CreateLocalPlayer(LocalPlayer local_player)
     {
         var newCharacterDTO = this.Mapper.Map<LocalPlayerDTO>(local_player);
@@ -41,6 +44,10 @@ public class LocalPlayerRepository : BaseRepository
             RETURNING id;";
         return this.Connection.ExecuteScalar<int>(sql, newCharacterDTO);
     }
+
+    #endregion
+
+    #region Update
 
     public void UpdateLocalPlayer(LocalPlayer local_player)
     {
@@ -56,6 +63,10 @@ public class LocalPlayerRepository : BaseRepository
             WHERE id = @id;";
         this.Connection.Execute(sql, changedCharacterDTO);
     }
+
+    #endregion
+
+    #region Delete
 
     public void DeleteLocalPlayer(int local_player_id)
     {

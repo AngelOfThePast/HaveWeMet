@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Interface;
-using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
-using Glasswork.Backend;
 
 namespace HaveWeMet;
 
@@ -15,43 +13,22 @@ public class PlayerNotesComponent : ComponentBase
 {
     #region Fields
 
-    private const string NotesTabLabel = "Notes";
-    private const string NotesHint = "Personal notes about this player";
     private const int MinNotesLines = 4;
-    private const string GroupsTabLabel = "Groups";
-    private const string TagsTabLabel = "Tags";
-    private const string GroupsHelp = "Groups are sets of players. Inherited groups come from defaults and list syncs and can't be removed here.";
-    private const string PlayerGroupsLabel = "Player Groups";
-    private const string PlayerGroupsHelp = "The groups you added this player to yourself.";
-    private const string PlayerAddedHeading = "Added by you";
-    private const string InheritedHeading = "Inherited";
-    private static readonly PillAction RemoveGroupAction = new(FontAwesomeIcon.Trash, "Remove from this group");
-    private static readonly PillAction MakePlayerAddedAction = new(FontAwesomeIcon.Plus, "Add to this group yourself");
-    private const string TagsHelp = "Tags are quick ways to recognize a player. Job and duty tags are added for you as you meet them; your own tags are added here.";
-    private const string AddTagsLabel = "Add Tags";
-    private const string PlayerTagsHelp = "The tags you added to this player yourself.";
-    private const string CustomTagsHeading = "Added by you";
-    private const string JobTagsHeading = "Jobs";
-    private const string SectionHeadingFormat = "{0} ({1})";
-    private const string CustomTagsTabLabel = "Custom";
-    private const string DefaultTagsTabLabel = "Default";
-    private const string HiddenTagsTabLabel = "Hidden";
-    private const string TagSearchHint = "search tags";
     private const int TagSearchMaxLength = 80;
-    private const string NoTagsText = "No tags here.";
-    private const string NoMatchingTagsText = "No tags match your search.";
     private const string TagMenuPopupId = "##PlayerTagMenu";
     private const float TagMenuWidth = 220f;
-    private const string HideTagLabel = "Hide";
-    private const string UnhideTagLabel = "Unhide";
-    private const string DeleteTagLabel = "Delete";
     private const float HelpSpacing = 4f;
-    private readonly IMainPresenter Presenter;
-    private readonly PillTabs Tabs = new("PlayerNotesTabs");
-    private readonly PillTabs TagTabs = new("PlayerTagTabs");
     private string TagSearchText = string.Empty;
-    private int MenuTagId;
-    private bool MenuOpenRequested;
+
+    #endregion
+
+    #region Properties
+
+    private IMainPresenter Presenter { get; }
+    private PillTabs Tabs { get; } = new("PlayerNotesTabs");
+    private PillTabs TagTabs { get; } = new("PlayerTagTabs");
+    private int MenuTagId { get; set; }
+    private bool MenuOpenRequested { get; set; }
 
     #endregion
 
@@ -64,11 +41,11 @@ public class PlayerNotesComponent : ComponentBase
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
-        var player = this.Presenter.GetSelectedPlayer();
+        var player = this.Presenter.SelectedPlayer;
         if (player == null)
         {
             return;
@@ -82,25 +59,26 @@ public class PlayerNotesComponent : ComponentBase
 
         if (player.IsYourCharacter)
         {
-            this.DrawNotes(player);
-            return;
+            DrawNotes(player);
         }
-
-        this.Tabs.Draw(
-        [
-            new PillTab(NotesTabLabel, () => this.DrawNotes(player)),
-            new PillTab(GroupsTabLabel, () => DrawGroupsTab(player)),
-            new PillTab(TagsTabLabel, () => this.DrawTagsTab(player)),
-        ]);
+        else
+        {
+            this.Tabs.Draw(
+            [
+                new PillTab(Language.Notes, () => DrawNotes(player)),
+                new PillTab(Language.Groups, () => DrawGroupsTab(player)),
+                new PillTab(Language.Tags, () => this.DrawTagsTab(player)),
+            ]);
+        }
     }
 
-    private void DrawNotes(PlayerView player)
+    private static void DrawNotes(PlayerView player)
     {
         var notes = player.Notes;
         ImGui.PushID("PlayerNotesText");
-        var changed = WrappingTextBox.Draw(ref notes, NotesHint, MinNotesLines);
+        var isChanged = WrappingTextBox.Draw(ref notes, Language.NotesHint, MinNotesLines);
         ImGui.PopID();
-        if (changed)
+        if (isChanged)
         {
             player.Notes = notes;
             ServiceContext.PlayerDataService.UpdatePlayerNotes(player.Id, notes);
@@ -111,35 +89,29 @@ public class PlayerNotesComponent : ComponentBase
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
         {
-            Helper.TextWrapped(GroupsHelp);
+            PanelText.Wrapped(Language.PlayerGroupsTabHelp);
         }
 
         DrawPlayerGroupsCombo(player);
-        DrawGroupPillSection(PlayerAddedHeading, player, player.GroupPills.Where(p => p.IsPlayerAdded)
+        DrawGroupPillSection(Language.AddedByYou, player, player.GroupPills.Where(p => p.IsPlayerAdded)
+                                                                           .ToList());
+        DrawGroupPillSection(Language.Inherited, player, player.GroupPills.Where(p => !p.IsPlayerAdded)
                                                                           .ToList());
-        DrawGroupPillSection(InheritedHeading, player, player.GroupPills.Where(p => !p.IsPlayerAdded)
-                                                                        .ToList());
     }
 
     private static void DrawPlayerGroupsCombo(PlayerView player)
     {
         var groupOptions = ServiceContext.GroupService.GetGroups(false)
-            .Select(c => new Helper.CheckOption(c.Id, c.Name))
-            .ToList();
+                                                      .Select(g => new DropdownOption(g.Id, g.Name))
+                                                      .ToList();
         var playerAddedIds = player.GroupPills.Where(p => p.IsPlayerAdded)
                                               .Select(p => p.ShownGroup.Id)
                                               .ToList();
         var previousIds = playerAddedIds.ToList();
 
-        bool changed;
         using (ImRaii.Disabled(groupOptions.Count == 0))
         {
-            changed = Helper.CheckCombo(PlayerGroupsLabel, groupOptions, playerAddedIds, PlayerGroupsHelp);
-        }
-
-        if (!changed)
-        {
-            return;
+            Dropdown.DrawCheckRow(Language.PlayerGroups, groupOptions, playerAddedIds, Language.PlayerGroupsHelp);
         }
 
         foreach (var addedId in playerAddedIds.Except(previousIds))
@@ -153,24 +125,6 @@ public class PlayerNotesComponent : ComponentBase
         }
     }
 
-    private static void AddPlayerGroup(PlayerView player, int group_id)
-    {
-        var addedGroup = ServiceContext.GroupService.GetGroupById(group_id);
-        if (addedGroup == null)
-        {
-            return;
-        }
-
-        PlayerGroupService.AssignGroupToPlayer(player.Id, group_id, GroupSource.Manual);
-        player.MarkGroupPlayerAdded(addedGroup);
-    }
-
-    private static void RemovePlayerGroup(PlayerView player, int group_id)
-    {
-        PlayerGroupService.RemoveSourceFromPlayer(player.Id, group_id, GroupSource.Manual);
-        player.UnmarkGroupPlayerAdded(group_id);
-    }
-
     private static void DrawGroupPillSection(string heading, PlayerView player, IReadOnlyList<GroupPillView> pills)
     {
         if (pills.Count == 0)
@@ -182,62 +136,137 @@ public class PlayerNotesComponent : ComponentBase
         ImGui.TextDisabled(heading);
         for (var i = 0; i < pills.Count; i++)
         {
+            var groupPill = pills[i];
+            var pillAction = PillActionFor(groupPill);
             if (i > 0)
             {
-                PlaceNextPill(PillWidth(pills[i]));
+                PlaceNextPill(Pill.Width(groupPill.ShownGroup.Name, pillAction != null));
             }
 
-            var pill = pills[i];
-            var style = PillStyle.FromUiColor(PlayerConfigService.GetGroupColor(pill.ShownGroup));
-            if (Pill.Draw($"##GroupPill{pill.ShownGroup.Id}", pill.ShownGroup.Name, style, PillActionFor(pill), pill.InheritedSourceText))
+            var style = PillStyle.FromUiColor(PlayerConfigService.GetGroupColor(groupPill.ShownGroup));
+            if (Pill.Draw($"##GroupPill{groupPill.ShownGroup.Id}", groupPill.ShownGroup.Name, style, pillAction, groupPill.InheritedSourceText))
             {
-                if (pill.IsPlayerAdded)
+                if (groupPill.IsPlayerAdded)
                 {
-                    RemovePlayerGroup(player, pill.ShownGroup.Id);
+                    RemovePlayerGroup(player, groupPill.ShownGroup.Id);
                 }
                 else
                 {
-                    AddPlayerGroup(player, pill.ShownGroup.Id);
+                    AddPlayerGroup(player, groupPill.ShownGroup.Id);
                 }
             }
         }
     }
 
-    private static void PlaceNextPill(float pill_width)
+    private static PillAction? PillActionFor(GroupPillView group_pill)
     {
-        ImGui.SameLine();
-        if (ImGui.GetContentRegionAvail().X < pill_width)
+        if (group_pill.IsPlayerAdded)
         {
-            ImGui.NewLine();
-        }
-    }
-
-    private static float PillWidth(GroupPillView pill) => Pill.Width(pill.ShownGroup.Name, PillActionFor(pill).HasValue);
-
-    private static PillAction? PillActionFor(GroupPillView pill)
-    {
-        if (pill.IsPlayerAdded)
-        {
-            return RemoveGroupAction;
+            return new PillAction(FontAwesomeIcon.Trash, Language.RemoveFromGroup);
         }
 
-        return pill.CanBecomePlayerAdded ? MakePlayerAddedAction : null;
+        return group_pill.CanBecomePlayerAdded ? new PillAction(FontAwesomeIcon.Plus, Language.AddToGroupYourself) : null;
     }
 
     private void DrawTagsTab(PlayerView player)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
         {
-            Helper.TextWrapped(TagsHelp);
+            PanelText.Wrapped(Language.PlayerTagsTabHelp);
         }
 
         this.TagTabs.Draw(
         [
-            new PillTab(CustomTagsTabLabel, () => this.DrawCustomTags(player)),
-            new PillTab(DefaultTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, false).Where(t => t.IsDefault))),
-            new PillTab(HiddenTagsTabLabel, () => this.DrawTagList(player, this.ShownTags(player, true))),
+            new PillTab(Language.CustomTags, () => this.DrawCustomTags(player)),
+            new PillTab(Language.DefaultTags, () => this.DrawTagList(this.ShownTags(player, false).Where(t => t.IsDefault))),
+            new PillTab(Language.HiddenTags, () => this.DrawTagList(this.ShownTags(player, true))),
         ]);
+        this.DrawTagMenu(player);
+    }
 
+    private void DrawCustomTags(PlayerView player)
+    {
+        DrawPlayerTagsCombo(player);
+        this.DrawTagList(this.ShownTags(player, false).Where(t => !t.IsDefault));
+    }
+
+    private static void DrawPlayerTagsCombo(PlayerView player)
+    {
+        var tagOptions = ServiceContext.TagService.GetAllTags()
+                                                  .Where(t => !t.IsDefault)
+                                                  .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+                                                  .Select(t => new DropdownOption(t.Id, t.Name))
+                                                  .ToList();
+        var assignedIds = player.AssignedTags.Where(t => !t.IsDefault)
+                                             .Select(t => t.Id)
+                                             .ToList();
+        var previousIds = assignedIds.ToList();
+
+        using (ImRaii.Disabled(tagOptions.Count == 0))
+        {
+            Dropdown.DrawCheckRow(Language.AddTags, tagOptions, assignedIds, Language.AddTagsHelp);
+        }
+
+        foreach (var addedId in assignedIds.Except(previousIds))
+        {
+            AddPlayerTag(player, addedId);
+        }
+
+        foreach (var removedId in previousIds.Except(assignedIds))
+        {
+            RemovePlayerTag(player, removedId);
+        }
+    }
+
+    private void DrawTagList(IEnumerable<Tag> tags)
+    {
+        ImGuiHelpers.ScaledDummy(HelpSpacing);
+        ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
+        GlassControls.SearchField("PlayerTagSearch", Language.SearchTagsHint, ref this.TagSearchText, TagSearchMaxLength);
+
+        var tagsByType = tags.ToLookup(t => t.Type);
+        if (tagsByType.Count == 0)
+        {
+            ImGuiHelpers.ScaledDummy(HelpSpacing);
+            ImGui.TextDisabled(this.TagSearchText.Trim().Length > 0 ? Language.NoMatchingTags : Language.NoTagsHere);
+            return;
+        }
+
+        this.DrawTagPillSection(Language.AddedByYou, tagsByType[TagType.Custom].ToList());
+        this.DrawTagPillSection(Language.Jobs, tagsByType[TagType.Job].ToList());
+        foreach (var dutyTypeTags in tagsByType[TagType.Duty].GroupBy(t => DefaultTagCatalog.DutyType(t.GameId))
+                                                             .OrderBy(g => g.Key.Order))
+        {
+            this.DrawTagPillSection(dutyTypeTags.Key.Name, dutyTypeTags.ToList());
+        }
+    }
+
+    private void DrawTagPillSection(string heading, List<Tag> tags)
+    {
+        if (tags.Count == 0)
+        {
+            return;
+        }
+
+        ImGuiHelpers.ScaledDummy(HelpSpacing);
+        ImGui.TextDisabled($"{heading} ({tags.Count})");
+        for (var i = 0; i < tags.Count; i++)
+        {
+            if (i > 0)
+            {
+                PlaceNextPill(TagPill.Width(tags[i]));
+            }
+
+            if (TagPill.DrawClickable($"##TagPill{tags[i].Id}", tags[i]))
+            {
+                this.MenuTagId = tags[i].Id;
+                this.MenuOpenRequested = true;
+            }
+        }
+    }
+
+    private void DrawTagMenu(PlayerView player)
+    {
         if (this.MenuOpenRequested)
         {
             ImGui.OpenPopup(TagMenuPopupId);
@@ -245,7 +274,7 @@ public class PlayerNotesComponent : ComponentBase
         }
 
         ImGui.SetNextWindowSize(new Vector2(TagMenuWidth * ImGuiHelpers.GlobalScale, 0f));
-        using var popup = Helper.BeginCardPopup(TagMenuPopupId);
+        using var popup = CardPopup.Begin(TagMenuPopupId);
         if (!popup.Success)
         {
             return;
@@ -259,7 +288,7 @@ public class PlayerNotesComponent : ComponentBase
         }
 
         var isHidden = PlayerTagService.IsHidden(clickedTag, player.TagVisibilities);
-        if (Helper.CardMenuItem(isHidden ? UnhideTagLabel : HideTagLabel, isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
+        if (GlassMenu.Item(isHidden ? Language.Unhide : Language.Hide, isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
         {
             var visibility = PlayerTagService.ToggleHidden(player.Id, clickedTag, player.TagVisibilities);
             if (visibility == TagVisibility.Inherit)
@@ -272,84 +301,77 @@ public class PlayerNotesComponent : ComponentBase
             }
         }
 
-        if (!clickedTag.IsDefault && Helper.CardMenuItem(DeleteTagLabel, FontAwesomeIcon.Trash))
+        if (!clickedTag.IsDefault && GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
             RemovePlayerTag(player, clickedTag.Id);
         }
     }
 
-    private void DrawCustomTags(PlayerView player)
+    #endregion
+
+    #region Layout
+
+    private static void PlaceNextPill(float pill_width)
     {
-        DrawPlayerTagsCombo(player);
-        this.DrawTagList(player, this.ShownTags(player, false).Where(t => !t.IsDefault));
+        ImGui.SameLine();
+        if (ImGui.GetContentRegionAvail().X < pill_width)
+        {
+            ImGui.NewLine();
+        }
     }
 
-    private void DrawTagList(PlayerView player, IEnumerable<Tag> tags)
+    #endregion
+
+    #region Actions
+
+    private static void AddPlayerGroup(PlayerView player, int group_id)
     {
-        ImGuiHelpers.ScaledDummy(HelpSpacing);
-        ImGui.SetNextItemWidth(NewItemInput.FieldWidth * ImGuiHelpers.GlobalScale);
-        Helper.GlassSearch("PlayerTagSearch", TagSearchHint, ref this.TagSearchText, TagSearchMaxLength);
-
-        var byType = tags.ToLookup(t => t.Type);
-        var anyDrawn = this.DrawTagPillSection(CustomTagsHeading, byType[TagType.Custom].ToList());
-        anyDrawn |= this.DrawTagPillSection(JobTagsHeading, byType[TagType.Job].ToList());
-        anyDrawn |= this.DrawDutyTagSections(byType[TagType.Duty]);
-        if (anyDrawn)
+        var addedGroup = ServiceContext.GroupService.GetGroup(group_id);
+        if (addedGroup != null)
         {
-            return;
+            PlayerGroupService.AssignGroupToPlayer(player.Id, group_id, GroupSource.Manual);
+            player.MarkGroupPlayerAdded(addedGroup);
         }
-
-        ImGuiHelpers.ScaledDummy(HelpSpacing);
-        ImGui.TextDisabled(this.TagSearchText.Trim().Length > 0 ? NoMatchingTagsText : NoTagsText);
     }
 
-    private bool DrawDutyTagSections(IEnumerable<Tag> duty_tags)
+    private static void RemovePlayerGroup(PlayerView player, int group_id)
     {
-        var byDutyType = duty_tags
-            .GroupBy(t => DefaultTagCatalog.DutyType(t.GameId))
-            .OrderBy(g => g.Key.Order);
-
-        var anyDrawn = false;
-        foreach (var group in byDutyType)
-        {
-            anyDrawn |= this.DrawTagPillSection(group.Key.Name, group.ToList());
-        }
-
-        return anyDrawn;
+        PlayerGroupService.RemoveSourceFromPlayer(player.Id, group_id, GroupSource.Manual);
+        player.UnmarkGroupPlayerAdded(group_id);
     }
 
-    private bool DrawTagPillSection(string heading, IReadOnlyList<Tag> tags)
+    private static void AddPlayerTag(PlayerView player, int tag_id)
     {
-        if (tags.Count == 0)
+        var addedTag = ServiceContext.TagService.GetTagById(tag_id);
+        if (addedTag != null)
         {
-            return false;
+            PlayerTagService.AssignTag(player.Id, tag_id);
+            player.AssignedTags.Add(addedTag);
+            player.UnassignedTags.RemoveAll(t => t.Id == tag_id);
         }
-
-        ImGuiHelpers.ScaledDummy(HelpSpacing);
-        ImGui.TextDisabled(string.Format(SectionHeadingFormat, heading, tags.Count));
-        for (var i = 0; i < tags.Count; i++)
-        {
-            if (i > 0)
-            {
-                PlaceNextPill(TagPill.Width(tags[i]));
-            }
-
-            if (!TagPill.DrawClickable($"##TagPill{tags[i].Id}", tags[i]))
-            {
-                continue;
-            }
-
-            this.MenuTagId = tags[i].Id;
-            this.MenuOpenRequested = true;
-        }
-
-        return true;
     }
+
+    private static void RemovePlayerTag(PlayerView player, int tag_id)
+    {
+        var removedTag = player.AssignedTags.FirstOrDefault(t => t.Id == tag_id);
+        if (removedTag != null)
+        {
+            PlayerTagService.UnassignTagFromPlayer(player.Id, tag_id);
+            player.AssignedTags.Remove(removedTag);
+            player.UnassignedTags.Add(removedTag);
+        }
+    }
+
+    #endregion
+
+    #region Loading
 
     private IEnumerable<Tag> ShownTags(PlayerView player, bool is_hidden)
     {
-        return CurrentTags(player).Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == is_hidden &&
-                                              this.MatchesTagSearch(t));
+        return player.AssignedTags.Select(t => ServiceContext.TagService.GetTagById(t.Id) ?? t)
+                                  .Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == is_hidden &&
+                                              this.MatchesTagSearch(t))
+                                  .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase);
     }
 
     private bool MatchesTagSearch(Tag listed_tag)
@@ -358,67 +380,6 @@ public class PlayerNotesComponent : ComponentBase
         return search.Length == 0 ||
                listed_tag.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
                listed_tag.Description.Contains(search, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static List<Tag> CurrentTags(PlayerView player)
-    {
-        return player.AssignedTags
-            .Select(t => ServiceContext.TagService.GetTagById(t.Id) ?? t)
-            .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
-
-    private static void DrawPlayerTagsCombo(PlayerView player)
-    {
-        var tagOptions = ServiceContext.TagService.GetAllTags()
-            .Where(t => !t.IsDefault)
-            .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(t => new Helper.CheckOption(t.Id, t.Name))
-            .ToList();
-        var assignedIds = player.AssignedTags.Where(t => !t.IsDefault)
-                                             .Select(t => t.Id)
-                                             .ToList();
-        var previousIds = assignedIds.ToList();
-
-        bool changed;
-        using (ImRaii.Disabled(tagOptions.Count == 0))
-        {
-            changed = Helper.CheckCombo(AddTagsLabel, tagOptions, assignedIds, PlayerTagsHelp);
-        }
-
-        if (!changed)
-        {
-            return;
-        }
-
-        foreach (var addedId in assignedIds.Except(previousIds))
-        {
-            var addedTag = ServiceContext.TagService.GetTagById(addedId);
-            if (addedTag != null && !player.AssignedTags.Any(a => a.Id == addedId))
-            {
-                PlayerTagService.AssignTag(player.Id, addedId);
-                player.AssignedTags.Add(addedTag);
-                player.UnassignedTags.RemoveAll(unassigned => unassigned.Id == addedId);
-            }
-        }
-
-        foreach (var removedId in previousIds.Except(assignedIds))
-        {
-            RemovePlayerTag(player, removedId);
-        }
-    }
-
-    private static void RemovePlayerTag(PlayerView player, int tag_id)
-    {
-        var removedTag = player.AssignedTags.FirstOrDefault(a => a.Id == tag_id);
-        if (removedTag == null)
-        {
-            return;
-        }
-
-        PlayerTagService.UnassignTagFromPlayer(player.Id, tag_id);
-        player.AssignedTags.Remove(removedTag);
-        player.UnassignedTags.Add(removedTag);
     }
 
     #endregion

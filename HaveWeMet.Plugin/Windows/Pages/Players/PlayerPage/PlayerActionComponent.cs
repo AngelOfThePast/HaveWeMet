@@ -11,10 +11,14 @@ public class PlayerActionComponent : ComponentBase
 {
     #region Fields
 
-    private const string DeletePlayerQuestion = "Delete player {0}?";
-    private const string DeleteHistoryQuestion = "Delete {0}'s name, world and appearance history?";
-    private readonly IMainPresenter Presenter;
-    private readonly ConfirmPrompt DeletePrompt = new("##PlayerActionDeletePrompt");
+    private const float ButtonWidth = 120f;
+
+    #endregion
+
+    #region Properties
+
+    private IMainPresenter Presenter { get; }
+    private ConfirmPrompt DeletePrompt { get; } = new("##PlayerActionDeletePrompt");
 
     #endregion
 
@@ -27,12 +31,12 @@ public class PlayerActionComponent : ComponentBase
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
         this.DeletePrompt.Draw();
-        var player = this.Presenter.GetSelectedPlayer();
+        var player = this.Presenter.SelectedPlayer;
         if (player == null)
         {
             return;
@@ -44,7 +48,6 @@ public class PlayerActionComponent : ComponentBase
             return;
         }
 
-        var buttonSize = ImGuiHelpers.ScaledVector2(120f, 25f);
         ImGuiHelpers.ScaledDummy(1f);
         using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
         {
@@ -59,29 +62,43 @@ public class PlayerActionComponent : ComponentBase
 
         ImGuiHelpers.ScaledDummy(1f);
 
-        if (GlassControls.Button(Language.Reset, buttonSize))
+        if (GlassControls.Button(Language.Reset, ButtonWidth))
         {
-            PlayerConfigService.ResetPlayerConfig(player.Id);
+            PlayerConfigService.RestorePlayerDefaults(player.Id);
             PlayerGroupService.RemovePlayerAddedGroups(player.Id);
             PlayerTagService.UnassignTagsFromPlayer(player.Id);
-            this.Presenter.ClosePlayer();
-            this.Presenter.HidePanel();
+            this.CloseThePlayer();
         }
 
-        if (GlassControls.Button(Language.Delete, buttonSize))
+        if (GlassControls.Button(Language.Delete, ButtonWidth))
         {
-            this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeletePlayerQuestion, player.Name), ConfirmPrompt.PlayersName, () => this.RunAndClose(() => ServiceContext.PlayerDataService.DeletePlayer(player.Id)), () => this.Presenter.OpenBatchDelete(DeletionType.DeletePlayers));
+            this.DeletePrompt.AskToDeleteOrBatch(string.Format(Language.DeletePlayerQuestion, player.Name), Language.BatchDeletePlayersNote, () => this.DeletePlayer(player.Id), () => this.Presenter.OpenBatchDelete(DeletionType.DeletePlayers));
         }
 
-        if (GlassControls.Button(Language.DeleteHistory, buttonSize))
+        if (GlassControls.Button(Language.DeleteHistory, ButtonWidth))
         {
-            this.DeletePrompt.AskToDelete(string.Format(DeleteHistoryQuestion, player.Name), () => this.RunAndClose(() => ServiceContext.PlayerDataService.DeleteHistory(player.Id)));
+            this.DeletePrompt.AskToDelete(string.Format(Language.DeleteHistoryQuestion, player.Name), () => this.DeleteHistory(player.Id));
         }
     }
 
-    private void RunAndClose(System.Action action)
+    #endregion
+
+    #region Actions
+
+    private void DeletePlayer(int player_id)
     {
-        action();
+        ServiceContext.PlayerDataService.DeletePlayer(player_id);
+        this.CloseThePlayer();
+    }
+
+    private void DeleteHistory(int player_id)
+    {
+        ServiceContext.PlayerDataService.DeleteHistory(player_id);
+        this.CloseThePlayer();
+    }
+
+    private void CloseThePlayer()
+    {
         this.Presenter.ClosePlayer();
         this.Presenter.HidePanel();
     }

@@ -7,11 +7,11 @@ public static class OverworldAdmission
 {
     #region Properties
 
-    private static bool IsLeavingZone => ServiceContext.EncounterService.GetCurrentEncounter()?.IsZoneVisit == true;
+    private static bool IsLeavingZone => ServiceContext.EncounterService.CurrentEncounter?.IsZoneVisit == true;
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static List<PlayerData> Admit(List<PlayerData> players, VisitFrame? visit, SocialCircle? circle)
     {
@@ -27,9 +27,7 @@ public static class OverworldAdmission
         }
 
         var savesKnownPlayers = config.OverworldEncounters == OverworldEncounters.KnownPlayers;
-        var admitted = players.Where(p => (circle?.Includes(p) == true) ||
-                                          (savesKnownPlayers &&
-                                           (ServiceContext.PlayerDataService.GetPlayer(p.ContentId, p.Name, p.HomeWorld) != null)))
+        var admitted = players.Where(p => circle?.Includes(p) == true || (savesKnownPlayers && ServiceContext.PlayerDataService.GetPlayer(p.ContentId, p.Name, p.HomeWorld) != null))
                               .ToList();
         return OverworldProximity.Near(admitted, visit);
     }

@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270205120000)]
 public class M065_HuntTeleports : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

@@ -2,12 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using Dalamud.Interface;
-using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
-using Glasswork.Backend;
 
 namespace HaveWeMet;
 
@@ -15,124 +12,107 @@ public static class PlayerConfigComponent
 {
     #region Fields
 
-    private const string ListIconLabel = "Icon {0}";
-    private const string ListIconHelp = "Shown before the player's name in the list.";
     private const int ListIconSourceWidth = 150;
-    private static readonly string[] ListIconSourceNames = ["Empty", "Custom icon", "Most seen job", "Most seen duty type", "Recent job", "Recent duty type"];
-    private static readonly TagIconPicker[] ListIconPickers = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
-                                                                        .Select(i => new TagIconPicker($"##ListIconPicker{i}"))
-                                                                        .ToArray();
 
     #endregion
 
     #region Properties
 
-    public static string[] InheritOrOverride { get; } =
-    {
-        InheritOverride.Inherit.ToString(),
-        InheritOverride.Override.ToString(),
-    };
+    private static string[] ListIconSourceNames => [Language.EmptyIcon, Language.CustomIcon, Language.MostSeenJob, Language.MostSeenDutyType, Language.RecentJob, Language.RecentDutyType];
+
+    private static TagIconPicker[] ListIconPickers { get; } = Enumerable.Range(0, PlayerConfig.ListIconSlotCount)
+                                                                        .Select(i => new TagIconPicker($"##ListIconPicker{i}"))
+                                                                        .ToArray();
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
-    public static PlayerConfig DrawPlayerConfigTabs(PlayerView player, PillTabs tabs, PillTab? extra_tab = null, Action? footer = null, bool display_only = false)
+    public static PlayerConfig DrawPlayerConfigTabs(PlayerView player, PillTabs tabs, PillTab? extra_tab = null, bool has_footer = false)
     {
-
         var playerConfigSet = new PlayerConfigSet
         {
             PlayerConfigType = PlayerConfigType.Player,
             CurrentPlayerConfig = player.PlayerConfig,
-            GroupPlayerConfigs = ServiceContext.GroupService.GetSettingsConfigs(player.AssignedGroups.Select(c => c.Id)),
+            GroupPlayerConfigs = ServiceContext.GroupService.GetSettingsConfigs(player.AssignedGroups.Select(g => g.Id)),
         };
-
-        return DrawConfigTabs(playerConfigSet, tabs, extra_tab, footer, display_only);
+        return DrawConfigTabs(playerConfigSet, tabs, extra_tab, has_footer);
     }
 
-    public static PlayerConfig DrawGroupConfigTabs(PillTabs tabs, PlayerConfig working_config, Action? footer = null)
+    public static PlayerConfig DrawGroupConfigTabs(PillTabs tabs, PlayerConfig working_config, bool has_footer = false)
     {
         var playerConfigSet = new PlayerConfigSet
         {
             PlayerConfigType = PlayerConfigType.Group,
             CurrentPlayerConfig = working_config,
         };
-
-        return DrawConfigTabs(playerConfigSet, tabs, null, footer);
+        return DrawConfigTabs(playerConfigSet, tabs, null, has_footer);
     }
 
-    public static PlayerConfig DrawDefaultConfigTabs(PillTabs tabs, PlayerConfig working_config, Action? footer = null)
+    public static PlayerConfig DrawDefaultConfigTabs(PillTabs tabs, PlayerConfig working_config, bool has_footer = false)
     {
         var playerConfigSet = new PlayerConfigSet
         {
             PlayerConfigType = PlayerConfigType.Default,
             CurrentPlayerConfig = working_config,
         };
-
-        return DrawConfigTabs(playerConfigSet, tabs, null, footer);
+        return DrawConfigTabs(playerConfigSet, tabs, null, has_footer);
     }
 
-    private static PlayerConfig DrawConfigTabs(PlayerConfigSet player_config_set, PillTabs tabs, PillTab? extra_tab = null, Action? footer = null, bool display_only = false)
+    private static PlayerConfig DrawConfigTabs(PlayerConfigSet player_config_set, PillTabs tabs, PillTab? extra_tab = null, bool has_footer = false)
     {
         var pills = new List<PillTab>
         {
-            new(Language.Display, () => DrawTabContent("Display", () => DrawDisplayTab(player_config_set), footer)),
+            new(Language.Display, () => DrawTabContent("Display", () => DrawDisplayTab(player_config_set), has_footer)),
         };
-        if (extra_tab is { } extra)
+        if (extra_tab != null)
         {
-            pills.Add(new PillTab(extra.Label, () => DrawTabContent(extra.Label, extra.Content, footer)));
+            var extra = extra_tab.Value;
+            pills.Add(new PillTab(extra.Label, () => DrawTabContent(extra.Label, extra.Content, has_footer)));
         }
 
         tabs.Draw(pills);
-
         return player_config_set.CurrentPlayerConfig;
     }
 
-    private static void DrawTabContent(string control_id, Action content, Action? footer)
+    private static void DrawTabContent(string control_id, Action content, bool has_footer)
     {
-        if (footer == null)
+        if (!has_footer)
         {
             content();
             return;
         }
 
-        using (var child = ImRaii.Child($"###ConfigTab_{control_id}", new Vector2(-1, -Helper.FooterHeight * ImGuiHelpers.GlobalScale), false))
+        using var child = ImRaii.Child($"###ConfigTab_{control_id}", new Vector2(-1, -FooterButton.FooterHeight * ImGuiHelpers.GlobalScale), false);
+        if (child.Success)
         {
-            if (child.Success)
-            {
-                content();
-            }
-        }
-
-        footer();
-    }
-
-    private static InheritOverride ResolveInheritOverride<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, object? new_value)
-    {
-        switch (player_config_set.PlayerConfigType)
-        {
-            case PlayerConfigType.Default:
-                return InheritOverride.None;
-            default:
-                return Equals(PlayerConfigService.GetInheritedValue(player_config_set, property_selector), new_value) ? InheritOverride.Inherit : InheritOverride.Override;
+            content();
         }
     }
 
-    private static bool CanInherit(PlayerConfigSet player_config_set) => player_config_set.PlayerConfigType != PlayerConfigType.Default;
-
-    private static bool IsUsingDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
+    private static void DrawDisplayTab(PlayerConfigSet player_config_set)
     {
-        return CanInherit(player_config_set) &&
-               property_selector(player_config_set.CurrentPlayerConfig).InheritOverride != InheritOverride.Override;
+        ImGuiHelpers.ScaledDummy(2f);
+        DrawColorPicker(Language.NameColor, player_config_set, c => c.PlayerListNameColor, ref player_config_set.CurrentPlayerConfig.PlayerListNameColor, ref player_config_set.CurrentPlayerConfig.IsChanged);
+        for (var index = 0; index < PlayerConfig.ListIconSlotCount; index++)
+        {
+            DrawListIconSlot(player_config_set, index);
+        }
     }
 
-    private static string DefaultSourceLabel<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
+    private static void DrawColorPicker(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<uint>> property_selector, ref InheritableSetting<uint> saved_setting, ref bool is_changed)
     {
-        var inherited = PlayerConfigService.GetInheritedProperty(player_config_set, property_selector);
-        var groupName = inherited.PlayerConfigType == PlayerConfigType.Group
-            ? ServiceContext.GroupService.GetGroupById(inherited.GroupId)?.Name
-            : null;
-        return InheritChoice.SourceLabel(groupName);
+        var colorId = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
+        using var rowScope = SettingRow.Begin(key, $"###{key}_SettingRow");
+        using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref saved_setting, ref is_changed);
+
+        var color = Sheets.GetUiColorAsVector4(colorId);
+        if (ColorPicker.DrawButton(key, ref color))
+        {
+            saved_setting.Value = Sheets.FindClosestTextColor(color).Id;
+            saved_setting.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, saved_setting.Value);
+            is_changed = true;
+        }
     }
 
     private static IDisposable? BeginDefaultChoice<T>(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, ref InheritableSetting<T> saved_setting, ref bool is_changed)
@@ -151,38 +131,17 @@ public static class PlayerConfigComponent
         return choice;
     }
 
-    private static void ResetToDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, ref InheritableSetting<T> saved_setting, ref bool is_changed)
-    {
-        saved_setting.InheritOverride = InheritOverride.Inherit;
-        saved_setting.Value = PlayerConfigService.GetInheritedValue(player_config_set, property_selector);
-        is_changed = true;
-    }
-
-    private static void DrawDisplayTab(PlayerConfigSet player_config_set)
-    {
-        ImGuiHelpers.ScaledDummy(2f);
-
-        DrawColorPicker(Language.NameColor, player_config_set, pc => pc.PlayerListNameColor,
-                        ref player_config_set.CurrentPlayerConfig.PlayerListNameColor,
-                        ref player_config_set.CurrentPlayerConfig.IsChanged);
-
-        for (var index = 0; index < PlayerConfig.ListIconSlotCount; index++)
-        {
-            DrawListIconSlot(player_config_set, index);
-        }
-    }
-
     private static void DrawListIconSlot(PlayerConfigSet player_config_set, int index)
     {
-        Func<PlayerConfig, InheritableSetting<ListIconSlot>> selector = pc => pc.ListIcons[index];
+        Func<PlayerConfig, InheritableSetting<ListIconSlot>> selector = c => c.ListIcons[index];
         var slot = PlayerConfigService.ExtractProperty(player_config_set, selector).PropertyValue;
-        using var rowScope = Helper.BeginSettingRow(string.Format(ListIconLabel, index + 1), $"###ListIcon{index}_SettingRow", ListIconHelp);
+        using var rowScope = SettingRow.Begin(string.Format(Language.ListIcon, index + 1), $"###ListIcon{index}_SettingRow", Language.ListIconHelp);
 
         var canInherit = CanInherit(player_config_set);
         var firstSourceIndex = canInherit ? 1 : 0;
         var choices = canInherit ? ListIconChoicesWithDefault(player_config_set, selector) : ListIconSourceNames;
         var choiceIndex = IsUsingDefault(player_config_set, selector) ? 0 : (int)slot.Source + firstSourceIndex;
-        if (Helper.Combo($"###ListIcon{index}_Source", ref choiceIndex, choices, ListIconSourceWidth, false, false))
+        if (Dropdown.Draw($"###ListIcon{index}_Source", ref choiceIndex, choices, ListIconSourceWidth))
         {
             if (choiceIndex < firstSourceIndex)
             {
@@ -194,11 +153,14 @@ public static class PlayerConfigComponent
             }
         }
 
-        if (slot.Source != ListIconSource.Custom)
+        if (slot.Source == ListIconSource.Custom)
         {
-            return;
+            DrawCustomIconPicker(player_config_set, index, slot);
         }
+    }
 
+    private static void DrawCustomIconPicker(PlayerConfigSet player_config_set, int index, ListIconSlot slot)
+    {
         ImGui.SameLine();
         var picker = ListIconPickers[index];
         if (TagIconPicker.DrawButton($"##ListIcon{index}_Button", slot.CustomIcon))
@@ -206,16 +168,23 @@ public static class PlayerConfigComponent
             picker.Open();
         }
 
-        if (picker.Draw() is { } choice)
+        var pickedIcon = picker.Draw();
+        if (pickedIcon != null)
         {
-            SetListIconSlot(player_config_set, index, slot with { CustomIcon = choice });
+            SetListIconSlot(player_config_set, index, slot with { CustomIcon = pickedIcon.Value });
         }
     }
 
-    private static string[] ListIconChoicesWithDefault(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<ListIconSlot>> selector)
+    #endregion
+
+    #region Actions
+
+    private static void SetListIconSlot(PlayerConfigSet player_config_set, int index, ListIconSlot slot)
     {
-        var inheritedSource = PlayerConfigService.GetInheritedValue(player_config_set, selector).Source;
-        return [$"{DefaultSourceLabel(player_config_set, selector)}: {ListIconSourceNames[(int)inheritedSource]}", .. ListIconSourceNames];
+        var config = player_config_set.CurrentPlayerConfig;
+        config.ListIcons[index].InheritOverride = ResolveInheritOverride(player_config_set, c => c.ListIcons[index], slot);
+        config.ListIcons[index].Value = slot;
+        config.IsChanged = true;
     }
 
     private static ListIconSlot WithSource(ListIconSlot slot, ListIconSource source)
@@ -223,29 +192,53 @@ public static class PlayerConfigComponent
         return source == ListIconSource.Custom ? slot with { Source = source } : new ListIconSlot(source);
     }
 
-    private static void SetListIconSlot(PlayerConfigSet player_config_set, int index, ListIconSlot slot)
+    private static void ResetToDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, ref InheritableSetting<T> saved_setting, ref bool is_changed)
     {
-        var config = player_config_set.CurrentPlayerConfig;
-        config.ListIcons[index].InheritOverride = ResolveInheritOverride(player_config_set, pc => pc.ListIcons[index], slot);
-        config.ListIcons[index].Value = slot;
-        config.IsChanged = true;
+        saved_setting.InheritOverride = InheritOverride.Inherit;
+        saved_setting.Value = PlayerConfigService.GetInheritedValue(player_config_set, property_selector);
+        is_changed = true;
     }
 
-    private static void DrawColorPicker(string key, PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<uint>> property_selector, ref InheritableSetting<uint> saved_setting, ref bool is_changed)
+    private static InheritOverride ResolveInheritOverride<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector, object? new_value)
     {
-        var colorId = PlayerConfigService.ExtractProperty(player_config_set, property_selector).PropertyValue;
-        using var rowScope = Helper.BeginSettingRow(key, $"###{key}_SettingRow");
-        using var choice = BeginDefaultChoice(key, player_config_set, property_selector, ref saved_setting, ref is_changed);
-
-        var color = Sheets.GetUiColorAsVector4(colorId);
-        if (Helper.SimpleUiColorPicker(key, ref color, false))
+        if (!CanInherit(player_config_set))
         {
-            var selectedColorId = Sheets.FindClosestTextColor(color).Id;
-            saved_setting.InheritOverride = ResolveInheritOverride(player_config_set, property_selector, selectedColorId);
-            saved_setting.Value = selectedColorId;
-            is_changed = true;
+            return InheritOverride.None;
         }
+
+        return Equals(PlayerConfigService.GetInheritedValue(player_config_set, property_selector), new_value) ? InheritOverride.Inherit : InheritOverride.Override;
     }
+
+    #endregion
+
+    #region Loading
+
+    private static string[] ListIconChoicesWithDefault(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<ListIconSlot>> selector)
+    {
+        var inheritedSource = PlayerConfigService.GetInheritedValue(player_config_set, selector).Source;
+        var sourceNames = ListIconSourceNames;
+        return [$"{DefaultSourceLabel(player_config_set, selector)}: {sourceNames[(int)inheritedSource]}", .. sourceNames];
+    }
+
+    private static bool IsUsingDefault<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
+    {
+        return CanInherit(player_config_set) && property_selector(player_config_set.CurrentPlayerConfig).InheritOverride != InheritOverride.Override;
+    }
+
+    private static string DefaultSourceLabel<T>(PlayerConfigSet player_config_set, Func<PlayerConfig, InheritableSetting<T>> property_selector)
+    {
+        var inherited = PlayerConfigService.GetInheritedProperty(player_config_set, property_selector);
+        var groupName = inherited.PlayerConfigType == PlayerConfigType.Group
+            ? ServiceContext.GroupService.GetGroup(inherited.GroupId)?.Name
+            : null;
+        return InheritChoice.SourceLabel(groupName);
+    }
+
+    #endregion
+
+    #region Helpers
+
+    private static bool CanInherit(PlayerConfigSet player_config_set) => player_config_set.PlayerConfigType != PlayerConfigType.Default;
 
     #endregion
 }

@@ -4,18 +4,16 @@ using System.Numerics;
 
 namespace HaveWeMet;
 
+public sealed record FieldOpFrame(FieldOpEvent? Event, HashSet<ulong> PartyContentIds);
+
 public readonly record struct FieldOpEvent(EncounterEventType Type, uint GameId, Vector3 Center, float Radius, uint[]? JoinedStatusIds = null)
 {
-    #region Methods
+    #region Answers
 
     public bool IsPresent(PlayerData player)
     {
-        return this.JoinedStatusIds is { Length: > 0 } statusIds
-            ? player.StatusIds.Any(statusIds.Contains)
-            : Vector3.Distance(player.Position, this.Center) <= this.Radius;
+        return this.JoinedStatusIds == null ? Vector3.Distance(player.Position, this.Center) <= this.Radius : player.StatusIds.Any(this.JoinedStatusIds.Contains);
     }
 
     #endregion
 }
-
-public sealed record FieldOpFrame(FieldOpEvent? Event, HashSet<ulong> PartyContentIds);

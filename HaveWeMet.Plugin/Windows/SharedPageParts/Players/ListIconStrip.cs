@@ -10,14 +10,19 @@ public static class ListIconStrip
 {
     #region Fields
 
-    public static readonly string[] SlotNames = Enumerable.Range(1, PlayerConfig.ListIconSlotCount)
-                                                          .Select(s => $"Slot {s}")
-                                                          .ToArray();
     private const float IconGap = 2f;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    public static string[] SlotNames => Enumerable.Range(1, PlayerConfig.ListIconSlotCount)
+                                                  .Select(s => string.Format(Language.IconSlot, s))
+                                                  .ToArray();
+
+    #endregion
+
+    #region Drawing
 
     public static bool Draw(IReadOnlyList<ListIcon> icons, Vector4 symbol_color, float row_height, float icon_size)
     {
@@ -34,11 +39,8 @@ public static class ListIconStrip
         {
             var iconMin = new Vector2(min.X + (index * step), top);
             TagIcon.Draw(icons[index].Icon.Type, icons[index].Icon.Id, iconMin, icon_size, color);
-
             var reason = icons[index].Reason;
-            if (reason != null &&
-                ImGui.IsWindowHovered() &&
-                ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(icon_size, icon_size)))
+            if (reason != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(iconMin, iconMin + new Vector2(icon_size, icon_size)))
             {
                 ImGui.SetTooltip(reason);
             }
@@ -47,6 +49,10 @@ public static class ListIconStrip
         ImGui.Dummy(new Vector2(Width(icons.Count, icon_size), row_height));
         return true;
     }
+
+    #endregion
+
+    #region Layout
 
     public static float Width(int icon_count, float icon_size)
     {

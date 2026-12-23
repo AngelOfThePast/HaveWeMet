@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261205130000)]
 public class M009_SocialListDefaultGroups : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

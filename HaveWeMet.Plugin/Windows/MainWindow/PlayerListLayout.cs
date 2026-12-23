@@ -20,7 +20,5 @@ public static class PlayerListLayout
 
     public static float PanelWidth => ServiceContext.ConfigService.GetConfig().LeftPanelWidth * ImGuiHelpers.GlobalScale;
 
-    public static float ListOnlyWindowWidth => ServiceContext.ConfigService.GetConfig().LeftPanelWidth + LeftPanelPadding + RailWidth;
-
     #endregion
 }

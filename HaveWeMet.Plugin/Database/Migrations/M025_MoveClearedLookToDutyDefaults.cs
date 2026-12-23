@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261219120000)]
 public class M025_MoveClearedLookToDutyDefaults : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

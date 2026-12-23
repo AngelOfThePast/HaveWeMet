@@ -4,39 +4,31 @@ namespace HaveWeMet;
 
 public class SocialListMemberData
 {
-    #region Fields
+    #region Properties
 
-    public ulong ContentId;
-    public string Name = string.Empty;
-    public ushort HomeWorld;
-    public bool IsUnableToRetrieve;
-    public bool ShouldHaveContentId = true;
+    public ulong ContentId { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public ushort HomeWorld { get; set; }
+
+    public bool IsUnableToRetrieve { get; set; }
+
+    public bool ShouldHaveContentId { get; set; } = true;
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public bool IsValid()
     {
+        var hasValidName = Sheets.IsValidWorld(this.HomeWorld) && this.Name.IsValidCharacterName();
         if (!this.ShouldHaveContentId)
         {
-            return Sheets.IsValidWorld(this.HomeWorld) &&
-                   this.Name.IsValidCharacterName();
+            return hasValidName;
         }
 
-        if (this.ContentId == 0)
-        {
-            return false;
-        }
-
-        // If the player's name is null or empty, the player is valid only if they are marked as unable to retrieve.
-        if (string.IsNullOrEmpty(this.Name))
-        {
-            return this.IsUnableToRetrieve;
-        }
-
-        return Sheets.IsValidWorld(this.HomeWorld) &&
-               this.Name.IsValidCharacterName();
+        return this.ContentId != 0 && (string.IsNullOrEmpty(this.Name) ? this.IsUnableToRetrieve : hasValidName);
     }
 
     #endregion

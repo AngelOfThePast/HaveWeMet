@@ -1,3 +1,3 @@
 namespace HaveWeMet;
 
-public record struct TagIconChoice(TagIconType Type, uint Id);
+public readonly record struct TagIconChoice(TagIconType Type, uint Id);

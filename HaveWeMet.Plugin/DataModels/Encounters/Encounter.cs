@@ -87,8 +87,7 @@ public class Encounter
 
     [Write(false)] public bool IsDeepDungeon { get; set; }
 
-    [Write(false)] public bool HasEvents => this.IsFieldOp ||
-                                            this.IsDeepDungeon;
+    [Write(false)] public bool HasEvents => this.IsFieldOp || this.IsDeepDungeon;
 
     [Write(false)] public List<int> DefaultGroupIds { get; set; } = [];
 

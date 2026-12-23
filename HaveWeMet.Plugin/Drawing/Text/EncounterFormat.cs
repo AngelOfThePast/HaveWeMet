@@ -5,23 +5,17 @@ namespace HaveWeMet;
 
 public static class EncounterFormat
 {
-    #region Fields
+    #region Properties
 
-    public static readonly string[] YearDisplayLabels = ["Hide year", "Show year", "Show year if not this year"];
-    public static readonly string[] DateOrderLabels = ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY/MM/DD"];
-    public static readonly string[] TimeDisplayLabels = ["h:mm AM/PM", "HH:mm", "HH"];
+    public static string[] YearDisplayLabels => [Language.HideYear, Language.ShowYear, Language.ShowOtherYears];
+
+    public static string[] DateOrderLabels => [Language.MonthDayYear, Language.DayMonthYear, Language.YearMonthDay];
+
+    public static string[] TimeDisplayLabels => [Language.TwelveHourTime, Language.TwentyFourHourTime, Language.HourOnlyTime];
 
     #endregion
 
-    #region Methods
-
-    public static string LocalTime(long unix_ms)
-    {
-        var config = ServiceContext.ConfigService.GetConfig();
-        var local = DateTimeOffset.FromUnixTimeMilliseconds(unix_ms).LocalDateTime;
-        var pattern = $"{DatePattern(config.DateOrder, ShowsYear(config.DateYearDisplay, local))} {TimePattern(config.TimeDisplay)}";
-        return local.ToString(pattern, CultureInfo.InvariantCulture);
-    }
+    #region Answers
 
     public static string LocalTimeRange(long started_ms, long ended_ms)
     {
@@ -33,14 +27,17 @@ public static class EncounterFormat
         }
 
         var startDate = DateTimeOffset.FromUnixTimeMilliseconds(started_ms).LocalDateTime.Date;
-        var end = DateTimeOffset.FromUnixTimeMilliseconds(ended_ms).LocalDateTime;
-        return startDate == end.Date ? $"{started} - {end.ToString(TimePattern(ServiceContext.ConfigService.GetConfig().TimeDisplay), CultureInfo.InvariantCulture)}" : $"{started} - {ended}";
+        var endTime = DateTimeOffset.FromUnixTimeMilliseconds(ended_ms).LocalDateTime;
+        var timePattern = TimePattern(ServiceContext.ConfigService.GetConfig().TimeDisplay);
+        return startDate == endTime.Date ? $"{started} - {endTime.ToString(timePattern, CultureInfo.InvariantCulture)}" : $"{started} - {ended}";
     }
 
-    public static string Duration(long started_ms, long ended_ms)
+    public static string LocalTime(long unix_ms)
     {
-        var finishedMs = ended_ms == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : ended_ms;
-        return (finishedMs - started_ms).ToDuration();
+        var config = ServiceContext.ConfigService.GetConfig();
+        var local = DateTimeOffset.FromUnixTimeMilliseconds(unix_ms).LocalDateTime;
+        var pattern = $"{DatePattern(config.DateOrder, ShowsYear(config.DateYearDisplay, local))} {TimePattern(config.TimeDisplay)}";
+        return local.ToString(pattern, CultureInfo.InvariantCulture);
     }
 
     private static bool ShowsYear(DateYearDisplay display, DateTime date)
@@ -71,6 +68,12 @@ public static class EncounterFormat
             TimeDisplay.HourOnly => "HH",
             _ => "h:mm tt",
         };
+    }
+
+    public static string Duration(long started_ms, long ended_ms)
+    {
+        var finishedMs = ended_ms == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : ended_ms;
+        return (finishedMs - started_ms).ToDuration();
     }
 
     #endregion

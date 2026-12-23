@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -5,15 +6,14 @@ namespace HaveWeMet;
 
 public static class OverworldEventPlayers
 {
-    #region Methods
+    #region Update
 
     public static bool IsAdmitted(PlayerData player, bool was_in_party, ActivityEncounters admitted)
     {
         return admitted switch
         {
             ActivityEncounters.All => true,
-            ActivityEncounters.KnownPlayers => was_in_party ||
-                                               (ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null),
+            ActivityEncounters.KnownPlayers => was_in_party || ServiceContext.PlayerDataService.GetPlayer(player.ContentId, player.Name, player.HomeWorld) != null,
             ActivityEncounters.Party => was_in_party,
             _ => false,
         };
@@ -21,9 +21,8 @@ public static class OverworldEventPlayers
 
     public static Player SeeOrCreate(PlayerData seen, Territory event_territory, long ended)
     {
-        return ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld) is { } known
-            ? SeeAgain(known, seen, event_territory, ended)
-            : Create(seen.Name, seen.HomeWorld, seen.ContentId, event_territory, ended, seen);
+        var known = ServiceContext.PlayerDataService.GetPlayer(seen.ContentId, seen.Name, seen.HomeWorld);
+        return known == null ? Create(seen.Name, seen.HomeWorld, seen.ContentId, event_territory, ended, seen) : SeeAgain(known, seen, event_territory, ended);
     }
 
     public static Player SeeAgain(Player known_player, PlayerData? seen, Territory event_territory, long ended)
@@ -36,8 +35,7 @@ public static class OverworldEventPlayers
             known_player.FirstSeen = ended;
         }
 
-        if (seen is { ContentId: not 0 } &&
-            known_player.ContentId == 0)
+        if (seen != null && known_player.ContentId == 0)
         {
             known_player.ContentId = seen.ContentId;
         }
@@ -82,17 +80,17 @@ public static class OverworldEventPlayers
             return;
         }
 
-        RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetings.Select(m => m.Id)
-                                                                             .ToList());
-        foreach (var group in meetings.GroupBy(m => m.PlayerId))
+        var meetingIds = meetings.Select(m => m.Id)
+                                 .ToList();
+        RepositoryContext.HuntTrainRepository.DeletePlayerEncounters(meetingIds);
+        foreach (var playerMeetings in meetings.GroupBy(m => m.PlayerId))
         {
-            if (ServiceContext.PlayerDataService.GetPlayer(group.Key) is not { } metPlayer)
+            var metPlayer = ServiceContext.PlayerDataService.GetPlayer(playerMeetings.Key);
+            if (metPlayer != null)
             {
-                continue;
+                metPlayer.OverworldSeenCount = Math.Max(0, metPlayer.OverworldSeenCount - playerMeetings.Count());
+                ServiceContext.PlayerDataService.UpdatePlayer(metPlayer);
             }
-
-            metPlayer.OverworldSeenCount = System.Math.Max(0, metPlayer.OverworldSeenCount - group.Count());
-            ServiceContext.PlayerDataService.UpdatePlayer(metPlayer);
         }
 
         Plugin.PluginLog.Information($"[Overworld] Replaced {meetings.Count} zone visit meetings with the event they were at.");

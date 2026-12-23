@@ -33,7 +33,7 @@
         <value>批量添加玩家</value>
     </data>
   <data name="Ago" xml:space="preserve">
-        <value>前</value>
+        <value>{0} 前</value>
     </data>
   <data name="Appearance" xml:space="preserve">
         <value>外观</value>
@@ -74,9 +74,6 @@
   <data name="CombineWindows" xml:space="preserve">
         <value>窗口合并显示</value>
     </data>
-  <data name="ConfirmDelete" xml:space="preserve">
-        <value>确认删除?</value>
-    </data>
   <data name="Confirmation" xml:space="preserve">
         <value>确认</value>
     </data>
@@ -104,8 +101,8 @@
   <data name="Data" xml:space="preserve">
         <value>数据</value>
     </data>
-  <data name="Day" xml:space="preserve">
-        <value>日</value>
+  <data name="Days" xml:space="preserve">
+        <value>{0}日</value>
     </data>
   <data name="DefaultGroup" xml:space="preserve">
         <value>默认类别</value>
@@ -174,7 +171,7 @@
         <value>好友列表</value>
     </data>
   <data name="FromNow" xml:space="preserve">
-        <value>距今为止</value>
+        <value>{0} 距今为止</value>
     </data>
   <data name="General" xml:space="preserve">
         <value>一般</value>
@@ -185,8 +182,8 @@
   <data name="Homeworld" xml:space="preserve">
         <value>主服务器</value>
     </data>
-  <data name="Hour" xml:space="preserve">
-        <value>时</value>
+  <data name="Hours" xml:space="preserve">
+        <value>{0}时</value>
     </data>
   <data name="Icons" xml:space="preserve">
         <value>图标</value>
@@ -272,8 +269,8 @@
   <data name="Megabyte" xml:space="preserve">
         <value>MB</value>
     </data>
-  <data name="Minute" xml:space="preserve">
-        <value>分</value>
+  <data name="Minutes" xml:space="preserve">
+        <value>{0}分</value>
     </data>
   <data name="Name" xml:space="preserve">
         <value>名称</value>

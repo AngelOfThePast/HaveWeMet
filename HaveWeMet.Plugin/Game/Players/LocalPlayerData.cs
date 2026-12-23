@@ -4,22 +4,23 @@ namespace HaveWeMet;
 
 public class LocalPlayerData
 {
-    #region Fields
+    #region Properties
 
-    public ulong ContentId;
-    public string Name = string.Empty;
-    public uint HomeWorld;
-    public byte[]? Customize;
+    public ulong ContentId { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public uint HomeWorld { get; set; }
+
+    public byte[]? Customize { get; set; }
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public bool IsValid()
     {
-        return this.ContentId != 0 &&
-               this.Name.IsValidCharacterName() &&
-               this.HomeWorld != 0;
+        return this.ContentId != 0 && this.HomeWorld != 0 && this.Name.IsValidCharacterName();
     }
 
     #endregion

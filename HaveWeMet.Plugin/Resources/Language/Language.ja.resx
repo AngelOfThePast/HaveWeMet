@@ -33,7 +33,7 @@
         <value>プレイヤーを追加する:</value>
     </data>
   <data name="Ago" xml:space="preserve">
-        <value>前</value>
+        <value>{0} 前</value>
     </data>
   <data name="Appearance" xml:space="preserve">
         <value>表示</value>
@@ -107,9 +107,6 @@
     <data name="CombineWindows" xml:space="preserve">
         <value>ウィンドウを結合</value>
     </data>
-    <data name="ConfirmDelete" xml:space="preserve">
-        <value>削除しますか？</value>
-    </data>
     <data name="Confirmation" xml:space="preserve">
         <value>確認</value>
     </data>
@@ -134,8 +131,8 @@
     <data name="Data" xml:space="preserve">
         <value>データ</value>
     </data>
-    <data name="Day" xml:space="preserve">
-        <value>日</value>
+    <data name="Days" xml:space="preserve">
+        <value>{0}日</value>
     </data>
     <data name="DefaultGroup" xml:space="preserve">
         <value>既定のカテゴリ</value>
@@ -195,7 +192,7 @@
         <value>フレンドリスト</value>
     </data>
     <data name="FromNow" xml:space="preserve">
-        <value>今から</value>
+        <value>{0} 今から</value>
     </data>
     <data name="General" xml:space="preserve">
         <value>全般</value>
@@ -203,8 +200,8 @@
     <data name="Homeworld" xml:space="preserve">
         <value>ホームワールド</value>
     </data>
-    <data name="Hour" xml:space="preserve">
-        <value>時間</value>
+    <data name="Hours" xml:space="preserve">
+        <value>{0}時間</value>
     </data>
     <data name="Icons" xml:space="preserve">
         <value>アイコン</value>
@@ -278,8 +275,8 @@
     <data name="Manual" xml:space="preserve">
         <value>手動</value>
     </data>
-    <data name="Minute" xml:space="preserve">
-        <value>分</value>
+    <data name="Minutes" xml:space="preserve">
+        <value>{0}分</value>
     </data>
     <data name="Name" xml:space="preserve">
         <value>名前</value>

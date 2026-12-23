@@ -5,11 +5,54 @@ namespace HaveWeMet;
 
 public class LocalPlayerService
 {
-    #region Methods
+    #region Get
+
+    public static string CharacterDisplayName(ulong content_id)
+    {
+        var characters = GetLocalPlayers();
+        var character = characters.FirstOrDefault(l => l.ContentId == content_id);
+        if (character == null)
+        {
+            return string.Empty;
+        }
+
+        var sharesName = characters.Any(o => o.ContentId != content_id && o.Name == character.Name);
+        return sharesName ? $"{character.Name} ({Sheets.GetWorldNameById(character.WorldId)})" : character.Name;
+    }
+
+    public static string GetLocalPlayerFullName(ulong content_id)
+    {
+        var character = GetLocalPlayer(content_id);
+        return character == null ? string.Empty : FullName(character);
+    }
+
+    public static List<string> GetLocalPlayerNames()
+    {
+        return GetLocalPlayers().Select(FullName)
+                                .ToList();
+    }
+
+    private static string FullName(LocalPlayer character)
+    {
+        return $"{character.Name}@{Sheets.GetWorldNameById(character.WorldId)}";
+    }
+
+    public static List<LocalPlayer> GetLocalPlayers() => RepositoryContext.LocalPlayerRepository.GetAllLocalPlayers();
+
+    public static uint GetLocalPlayerDataCenter()
+    {
+        var localPlayer = LocalPlayerReader.Read();
+        return localPlayer == null ? 0 : Sheets.WorldLookup[localPlayer.HomeWorld].DataCenterId;
+    }
+
+    public static LocalPlayer? GetLocalPlayer(ulong content_id) => RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
+
+    #endregion
+
+    #region Add
 
     public static void AddOrUpdateLocalPlayer(LocalPlayerData? local_player)
     {
-        Plugin.PluginLog.Verbose($"AddOrUpdateLocalPlayer: {local_player?.ContentId}");
         if (local_player == null)
         {
             Plugin.PluginLog.Warning("AddOrUpdateLocalPlayer: localPlayer is null");
@@ -19,7 +62,6 @@ public class LocalPlayerService
         var existingPlayer = RepositoryContext.LocalPlayerRepository.GetLocalPlayer(local_player.ContentId);
         if (existingPlayer != null)
         {
-            Plugin.PluginLog.Verbose($"UpdateLocalPlayer: {local_player.ContentId}");
             existingPlayer.Name = local_player.Name;
             existingPlayer.WorldId = local_player.HomeWorld;
             existingPlayer.Key = PlayerKeyBuilder.Build(local_player.Name, local_player.HomeWorld);
@@ -28,7 +70,6 @@ public class LocalPlayerService
         }
         else
         {
-            Plugin.PluginLog.Verbose($"CreateLocalPlayer: {local_player.ContentId}");
             RepositoryContext.LocalPlayerRepository.CreateLocalPlayer(new LocalPlayer
             {
                 ContentId = local_player.ContentId,
@@ -42,6 +83,10 @@ public class LocalPlayerService
         EnsureCharacterPlayer(local_player.ContentId, local_player.Name, local_player.HomeWorld);
     }
 
+    #endregion
+
+    #region Update
+
     public static void EnsureYourCharacterPlayers()
     {
         foreach (var character in GetLocalPlayers())
@@ -50,28 +95,23 @@ public class LocalPlayerService
         }
     }
 
-    private static void EnsureCharacterPlayer(ulong content_id, string character_name, uint world_id)
-    {
-        ServiceContext.PlayerCacheService.MarkAsYourCharacter(content_id);
-        if (ServiceContext.PlayerDataService.GetPlayer(content_id) == null)
-        {
-            PlayerTrackingService.CreateNewPlayer(character_name, world_id, content_id, false);
-        }
-    }
+    #endregion
+
+    #region Delete
 
     public static void DeleteYourCharacter(Player character)
     {
         var currentEncounterId = ServiceContext.EncounterService.CurrentEncounter?.Id;
-        var encounterIds = EncounterService.GetEncountersForCharacter(character.ContentId)
-            .Select(e => e.Id)
-            .Where(i => i != currentEncounterId)
-            .ToList();
+        var encounterIds = EncounterService.GetEncountersForCharacter(character.ContentId).Select(e => e.Id)
+                                                                                          .Where(i => i != currentEncounterId)
+                                                                                          .ToList();
         if (encounterIds.Count > 0)
         {
             PlayerEncounterService.DeleteEncountersForEveryone(encounterIds);
         }
 
-        if (GetLocalPlayer(character.ContentId) is { } characterToDelete)
+        var characterToDelete = GetLocalPlayer(character.ContentId);
+        if (characterToDelete != null)
         {
             RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(characterToDelete.Id);
         }
@@ -79,52 +119,23 @@ public class LocalPlayerService
         ServiceContext.PlayerDataService.DeletePlayer(character.Id);
     }
 
-    public static string CharacterDisplayName(ulong content_id)
-    {
-        var characters = GetLocalPlayers();
-        var character = characters.FirstOrDefault(l => l.ContentId == content_id);
-        if (character == null)
-        {
-            return string.Empty;
-        }
-
-        var sharesName = characters.Any(o => o.ContentId != content_id &&
-                                             o.Name == character.Name);
-        return sharesName ? $"{character.Name} ({Sheets.GetWorldNameById(character.WorldId)})" : character.Name;
-    }
-
-    public static LocalPlayer? GetLocalPlayer(ulong content_id) => RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
-
-    public static string GetLocalPlayerFullName(ulong content_id)
-    {
-        var foundCharacter = RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);
-        return $"{foundCharacter?.Name}@{Sheets.GetWorldNameById(foundCharacter?.WorldId ?? 0)}";
-    }
-
-    public static List<LocalPlayer> GetLocalPlayers() => RepositoryContext.LocalPlayerRepository.GetAllLocalPlayers();
-
-    public static List<string> GetLocalPlayerNames()
-    {
-        var names = new List<string>();
-        foreach (var yourCharacter in GetLocalPlayers())
-        {
-            names.Add($"{yourCharacter.Name}@{Sheets.GetWorldNameById(yourCharacter.WorldId)}");
-        }
-
-        return names;
-    }
-
-    public static uint GetLocalPlayerDataCenter()
-    {
-        var localPlayer = Plugin.ClientStateHandler.GetLocalPlayer();
-        return localPlayer == null ? 0 : Sheets.WorldLookup[localPlayer.HomeWorld].DataCenterId;
-    }
-
     public static void DeleteLocalPlayer(LocalPlayer local_player)
     {
-        Plugin.PluginLog.Verbose($"DeleteLocalPlayer: {local_player.Id}");
         RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(local_player.Id);
         SocialListService.DeleteSocialLists(local_player.ContentId);
+    }
+
+    #endregion
+
+    #region Helpers
+
+    private static void EnsureCharacterPlayer(ulong content_id, string character_name, uint world_id)
+    {
+        ServiceContext.PlayerCacheService.MarkAsYourCharacter(content_id);
+        if (ServiceContext.PlayerDataService.GetPlayer(content_id) == null)
+        {
+            PlayerTrackingService.CreateNewPlayer(character_name, world_id, content_id, false);
+        }
     }
 
     #endregion

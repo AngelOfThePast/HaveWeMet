@@ -5,7 +5,7 @@ namespace HaveWeMet;
 
 public static class LineLayout
 {
-    #region Methods
+    #region Layout
 
     public static void SameLineAt(float offset)
     {

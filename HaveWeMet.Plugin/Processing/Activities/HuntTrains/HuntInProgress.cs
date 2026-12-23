@@ -6,28 +6,23 @@ using System.Text.Json;
 
 namespace HaveWeMet;
 
-public sealed record HuntRunState(long Started, long SessionStarted, long LastMarkAt, uint WorldId, long? CityEnteredAt, bool PartyDisbanded, ulong YourContentId, List<HuntMarkFought> Marks, Dictionary<ulong, PlayerData> Riders, HashSet<ulong> PartyContentIds, List<uint> YourJobs, List<HuntTeleport>? Teleports = null);
-
-public sealed record MarkInProgressState(ulong ObjectId, HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, HashSet<ulong> RiderIds);
-
-public sealed record HuntInProgressState(long StoredAt, HuntRunState? Train, HuntRunState? SRank, long? SRankDiedAt, List<MarkInProgressState> ActiveMarks, HuntShoutsState Shouts);
-
 public static class HuntInProgress
 {
     #region Fields
 
     private const string FileName = "hunt-in-progress.json";
-    private static readonly JsonSerializerOptions Options = new() { IncludeFields = true };
 
     #endregion
 
     #region Properties
 
+    private static JsonSerializerOptions Options { get; } = new() { IncludeFields = true };
+
     private static string FilePath => Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), FileName);
 
     #endregion
 
-    #region Methods
+    #region Update
 
     public static bool Store(HuntInProgressState state)
     {
@@ -65,3 +60,9 @@ public static class HuntInProgress
 
     #endregion
 }
+
+public sealed record HuntRunState(long Started, long SessionStarted, long LastMarkAt, uint WorldId, long? CityEnteredAt, bool PartyDisbanded, ulong YourContentId, List<HuntMarkFought> Marks, Dictionary<ulong, PlayerData> Riders, HashSet<ulong> PartyContentIds, List<uint> YourJobs, List<HuntTeleport>? Teleports = null);
+
+public sealed record MarkInProgressState(ulong ObjectId, HuntMarkInfo Info, uint TerritoryId, Vector3 Position, long Started, HashSet<ulong> RiderIds);
+
+public sealed record HuntInProgressState(long StoredAt, HuntRunState? Train, HuntRunState? SRank, long? SRankDiedAt, List<MarkInProgressState> ActiveMarks, HuntShoutsState Shouts);

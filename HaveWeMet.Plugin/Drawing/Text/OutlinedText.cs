@@ -9,12 +9,17 @@ public static class OutlinedText
     #region Fields
 
     private const float DefaultThickness = 2f;
-    private static readonly Vector4 DefaultOutlineColor = new(0f, 0f, 0f, 1f);
-    private static readonly Vector2[] Directions = [new(-1f, -1f), new(0f, -1f), new(1f, -1f), new(-1f, 0f), new(1f, 0f), new(-1f, 1f), new(0f, 1f), new(1f, 1f)];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static Vector4 DefaultOutlineColor { get; } = new(0f, 0f, 0f, 1f);
+    private static Vector2[] Directions { get; } = [new(-1f, -1f), new(0f, -1f), new(1f, -1f), new(-1f, 0f), new(1f, 0f), new(-1f, 1f), new(0f, 1f), new(1f, 1f)];
+
+    #endregion
+
+    #region Drawing
 
     public static void Draw(string text, Vector4 color) => Draw(text, color, DefaultOutlineColor, DefaultThickness);
 

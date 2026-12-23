@@ -4,9 +4,9 @@ namespace HaveWeMet;
 
 public abstract class MainWindowBase : WindowBase
 {
-    #region Fields
+    #region Properties
 
-    protected new readonly PluginConfig Config;
+    protected new PluginConfig Config { get; }
 
     #endregion
 

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 
@@ -12,20 +11,26 @@ public class TagIconPicker
 {
     #region Fields
 
-    private readonly string PopupId;
     private const float CellSize = 28f;
     private const int Columns = 10;
     private const float GridHeight = 320f;
     private const float HoverAlpha = 0.25f;
     private const float CellRounding = 4f;
-    private const string NoIconLabel = "No Icon";
-    private const string NoIconText = "-";
-    private const string EnabledIconsHeading = "Icons (enable more on the Icons page)";
-    private const string JobsHeading = "Jobs";
-    private const string DutiesHeading = "Duties";
-    private static List<TagIconChoice>? JobChoices;
-    private static List<TagIconChoice>? DutyChoices;
-    private bool OpenRequested;
+    private const string EmptyIcon = "-";
+
+    #endregion
+
+    #region Properties
+
+    private string PopupId { get; }
+
+    private static List<TagIconChoice> JobChoices { get; } = DefaultTagCatalog.JobIcons().Select(i => new TagIconChoice(TagIconType.Game, i))
+                                                                                         .ToList();
+
+    private static List<TagIconChoice> DutyChoices { get; } = DefaultTagCatalog.DutyTypeIcons().Select(i => new TagIconChoice(TagIconType.Game, i))
+                                                                                               .ToList();
+
+    private bool OpenRequested { get; set; }
 
     #endregion
 
@@ -38,25 +43,23 @@ public class TagIconPicker
 
     #endregion
 
-    #region Methods
-
-    public void Open() => this.OpenRequested = true;
+    #region Drawing
 
     public static bool DrawButton(string control_id, TagIconChoice icon, uint? symbol_color = null)
     {
-        var buttonSize = Helper.ControlHeight;
+        var buttonSize = GlassControls.Height;
         var min = ImGui.GetCursorScreenPos();
-        var clicked = GlassControls.SquareButton(control_id, buttonSize);
+        var isClicked = GlassControls.SquareButton(control_id, buttonSize);
         if (TagIcon.Has(icon.Type))
         {
             TagIcon.Draw(icon.Type, icon.Id, min, buttonSize, symbol_color);
         }
         else
         {
-            ImGui.GetWindowDrawList().AddText(min + ((new Vector2(buttonSize, buttonSize) - ImGui.CalcTextSize(NoIconText)) / 2f), ImGui.GetColorU32(ImGuiCol.TextDisabled), NoIconText);
+            ImGui.GetWindowDrawList().AddText(min + ((new Vector2(buttonSize, buttonSize) - ImGui.CalcTextSize(EmptyIcon)) / 2f), ImGui.GetColorU32(ImGuiCol.TextDisabled), EmptyIcon);
         }
 
-        return clicked;
+        return isClicked;
     }
 
     public TagIconChoice? Draw()
@@ -67,13 +70,13 @@ public class TagIconPicker
             this.OpenRequested = false;
         }
 
-        using var popup = Helper.BeginCardPopup(this.PopupId);
+        using var popup = CardPopup.Begin(this.PopupId);
         if (!popup.Success)
         {
             return null;
         }
 
-        var chosen = GlassControls.Button(NoIconLabel) ? new TagIconChoice(TagIconType.None, 0) : DrawGrids();
+        var chosen = GlassControls.Button(Language.NoIcon) ? new TagIconChoice(TagIconType.None, 0) : DrawGrids();
         if (chosen != null)
         {
             ImGui.CloseCurrentPopup();
@@ -82,18 +85,8 @@ public class TagIconPicker
         return chosen;
     }
 
-    private static float GridWidth()
-    {
-        return (Columns * ((CellSize * ImGuiHelpers.GlobalScale) + ImGui.GetStyle().ItemSpacing.X)) + ImGui.GetStyle().ScrollbarSize;
-    }
-
     private static TagIconChoice? DrawGrids()
     {
-        JobChoices ??= DefaultTagCatalog.JobIcons().Select(i => new TagIconChoice(TagIconType.Game, i))
-                                                   .ToList();
-        DutyChoices ??= DefaultTagCatalog.DutyTypeIcons().Select(i => new TagIconChoice(TagIconType.Game, i))
-                                                         .ToList();
-
         var gridSize = new Vector2(GridWidth(), GridHeight * ImGuiHelpers.GlobalScale);
         using var grids = ImRaii.Child("##TagIconGrids", gridSize, false, ImGuiWindowFlags.NoBackground);
         if (!grids.Success)
@@ -101,14 +94,7 @@ public class TagIconPicker
             return null;
         }
 
-        return DrawGrid(EnabledIconsHeading, EnabledIconChoices()) ?? DrawGrid(JobsHeading, JobChoices) ?? DrawGrid(DutiesHeading, DutyChoices);
-    }
-
-    private static List<TagIconChoice> EnabledIconChoices()
-    {
-        return ServiceContext.ConfigService.GetConfig().Icons
-            .Select(i => new TagIconChoice(TagIconType.FontAwesome, (uint)i))
-            .ToList();
+        return DrawGrid(Language.EnabledIcons, EnabledIconChoices()) ?? DrawGrid(Language.Jobs, JobChoices) ?? DrawGrid(Language.Duties, DutyChoices);
     }
 
     private static TagIconChoice? DrawGrid(string heading, IReadOnlyList<TagIconChoice> choices)
@@ -137,9 +123,7 @@ public class TagIconPicker
         var min = ImGui.GetCursorScreenPos();
         var max = min + new Vector2(cellSize, cellSize);
         ImGui.Dummy(new Vector2(cellSize, cellSize));
-
-        var isHovered = ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem) &&
-                        ImGui.IsMouseHoveringRect(min, max);
+        var isHovered = ImGui.IsWindowHovered(ImGuiHoveredFlags.AllowWhenBlockedByActiveItem) && ImGui.IsMouseHoveringRect(min, max);
         if (isHovered)
         {
             var fill = Plugin.Glass.Look.Accent.WithAlpha(HoverAlpha).ToAbgr();
@@ -148,8 +132,32 @@ public class TagIconPicker
         }
 
         TagIcon.Draw(choice.Type, choice.Id, min, cellSize);
-        return isHovered &&
-               ImGui.IsMouseClicked(ImGuiMouseButton.Left);
+        return isHovered && ImGui.IsMouseClicked(ImGuiMouseButton.Left);
+    }
+
+    #endregion
+
+    #region Layout
+
+    private static float GridWidth()
+    {
+        return (Columns * ((CellSize * ImGuiHelpers.GlobalScale) + ImGui.GetStyle().ItemSpacing.X)) + ImGui.GetStyle().ScrollbarSize;
+    }
+
+    #endregion
+
+    #region Actions
+
+    public void Open() => this.OpenRequested = true;
+
+    #endregion
+
+    #region Loading
+
+    private static List<TagIconChoice> EnabledIconChoices()
+    {
+        return ServiceContext.ConfigService.GetConfig().Icons.Select(i => new TagIconChoice(TagIconType.FontAwesome, (uint)i))
+                                                             .ToList();
     }
 
     #endregion

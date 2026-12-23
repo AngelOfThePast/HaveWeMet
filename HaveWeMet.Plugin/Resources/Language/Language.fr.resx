@@ -33,7 +33,7 @@
         <value>Ajouter des joueur·se·s</value>
     </data>
   <data name="Ago" xml:space="preserve">
-        <value>plus tôt</value>
+        <value>{0} plus tôt</value>
     </data>
   <data name="Appearance" xml:space="preserve">
         <value>Apparence</value>
@@ -74,9 +74,6 @@
   <data name="CombineWindows" xml:space="preserve">
         <value>Combiner les fenêtres</value>
     </data>
-  <data name="ConfirmDelete" xml:space="preserve">
-        <value>Supprimer ?</value>
-    </data>
   <data name="Confirmation" xml:space="preserve">
         <value>Confirmation</value>
     </data>
@@ -104,8 +101,8 @@
   <data name="Data" xml:space="preserve">
         <value>Données</value>
     </data>
-  <data name="Day" xml:space="preserve">
-        <value>j</value>
+  <data name="Days" xml:space="preserve">
+        <value>{0}j</value>
     </data>
   <data name="DefaultGroup" xml:space="preserve">
         <value>Catégorie par défaut</value>
@@ -174,7 +171,7 @@
         <value>LA</value>
     </data>
   <data name="FromNow" xml:space="preserve">
-        <value>à partir de maintenant</value>
+        <value>{0} à partir de maintenant</value>
     </data>
   <data name="General" xml:space="preserve">
         <value>Général</value>
@@ -185,8 +182,8 @@
   <data name="Homeworld" xml:space="preserve">
         <value>Monde d'origine</value>
     </data>
-  <data name="Hour" xml:space="preserve">
-        <value>h</value>
+  <data name="Hours" xml:space="preserve">
+        <value>{0}h</value>
     </data>
   <data name="Icons" xml:space="preserve">
         <value>Icônes</value>
@@ -272,8 +269,8 @@
   <data name="Megabyte" xml:space="preserve">
         <value>Mo</value>
     </data>
-  <data name="Minute" xml:space="preserve">
-        <value>min</value>
+  <data name="Minutes" xml:space="preserve">
+        <value>{0}min</value>
     </data>
   <data name="Name" xml:space="preserve">
         <value>Nom</value>

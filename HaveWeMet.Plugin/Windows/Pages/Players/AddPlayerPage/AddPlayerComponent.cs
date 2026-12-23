@@ -12,14 +12,17 @@ public class AddPlayerComponent : ComponentBase
 {
     #region Fields
 
-    private readonly uint[] WorldIds;
-    private readonly string[] WorldNames;
     private int SelectedWorld;
     private string AddPlayerInput = string.Empty;
-    private bool ShowInvalidNameError;
-    private bool ShowInvalidWorldError;
-    private bool ShowDuplicatePlayerError;
-    private bool ShowSuccessMessage;
+
+    #endregion
+
+    #region Properties
+
+    private uint[] WorldIds { get; }
+    private string[] WorldNames { get; }
+    private string ErrorMessage { get; set; } = string.Empty;
+    private bool WasPlayerAdded { get; set; }
 
     #endregion
 
@@ -37,7 +40,7 @@ public class AddPlayerComponent : ComponentBase
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
@@ -47,66 +50,61 @@ public class AddPlayerComponent : ComponentBase
             return;
         }
 
-        Helper.TextWrapped(Language.AddPlayerInstructions);
+        PanelText.Wrapped(Language.AddPlayerInstructions);
         ImGuiHelpers.ScaledDummy(3f);
         ImGui.SetNextItemWidth(150f * ImGuiHelpers.GlobalScale);
         if (ImGui.InputText(Language.PlayerName, ref this.AddPlayerInput, 30))
         {
-            this.ShowSuccessMessage = false;
+            this.WasPlayerAdded = false;
         }
 
-        if (Helper.Combo(Language.PlayerWorld, ref this.SelectedWorld, this.WorldNames, 150))
+        if (Dropdown.DrawRow(Language.PlayerWorld, ref this.SelectedWorld, this.WorldNames, 150))
         {
-            this.ShowSuccessMessage = false;
+            this.WasPlayerAdded = false;
         }
 
         ImGuiHelpers.ScaledDummy(10f);
         if (GlassControls.Button(Language.AddPlayer))
         {
-            this.ShowInvalidNameError = false;
-            this.ShowInvalidWorldError = false;
-            this.ShowDuplicatePlayerError = false;
-
-            if (this.SelectedWorld == 0)
-            {
-                this.ShowInvalidWorldError = true;
-            }
-            else if (this.AddPlayerInput.IsValidCharacterName())
-            {
-                var worldId = this.WorldIds[this.SelectedWorld];
-                if (ServiceContext.PlayerDataService.GetPlayer(this.AddPlayerInput, worldId) != null)
-                {
-                    this.ShowDuplicatePlayerError = true;
-                }
-                else
-                {
-                    PlayerTrackingService.CreateNewPlayer(this.AddPlayerInput, worldId, 0, false);
-                    this.AddPlayerInput = string.Empty;
-                    this.ShowSuccessMessage = true;
-                }
-            }
-            else
-            {
-                this.ShowInvalidNameError = true;
-            }
+            this.AddPlayer();
         }
 
         ImGui.Spacing();
-        if (this.ShowInvalidWorldError)
+        if (this.ErrorMessage.Length > 0)
         {
-            Helper.TextColored(ImGuiColors.DPSRed, Language.NoWorldError);
+            PanelText.Colored(ImGuiColors.DPSRed, this.ErrorMessage);
         }
-        else if (this.ShowInvalidNameError)
+        else if (this.WasPlayerAdded)
         {
-            Helper.TextColored(ImGuiColors.DPSRed, Language.InvalidNameError);
+            PanelText.Colored(ImGuiColors.HealerGreen, Language.PlayerAddedSuccessfully);
         }
-        else if (this.ShowDuplicatePlayerError)
+    }
+
+    #endregion
+
+    #region Actions
+
+    private void AddPlayer()
+    {
+        var worldId = this.WorldIds[this.SelectedWorld];
+        if (this.SelectedWorld == 0)
         {
-            Helper.TextColored(ImGuiColors.DPSRed, Language.DuplicatePlayerError);
+            this.ErrorMessage = Language.NoWorldError;
         }
-        else if (this.ShowSuccessMessage)
+        else if (!this.AddPlayerInput.IsValidCharacterName())
         {
-            Helper.TextColored(ImGuiColors.HealerGreen, Language.PlayerAddedSuccessfully);
+            this.ErrorMessage = Language.InvalidNameError;
+        }
+        else if (ServiceContext.PlayerDataService.GetPlayer(this.AddPlayerInput, worldId) != null)
+        {
+            this.ErrorMessage = Language.DuplicatePlayerError;
+        }
+        else
+        {
+            PlayerTrackingService.CreateNewPlayer(this.AddPlayerInput, worldId, 0, false);
+            this.AddPlayerInput = string.Empty;
+            this.ErrorMessage = string.Empty;
+            this.WasPlayerAdded = true;
         }
     }
 

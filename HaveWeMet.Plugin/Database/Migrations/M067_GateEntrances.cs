@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270207120000)]
 public class M067_GateEntrances : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

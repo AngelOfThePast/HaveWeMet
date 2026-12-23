@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Lumina.Excel.Sheets;
 
 namespace HaveWeMet;
@@ -11,21 +10,28 @@ public static class PvpModes
     private const uint CrystallineConflictUse = 28;
     private const uint CrystallineConflictCustomUse = 37;
     private const uint RivalWingsUse = 39;
-    public static readonly PvpMode[] All = [PvpMode.CrystallineConflict, PvpMode.Frontline, PvpMode.RivalWings];
-    private static readonly Dictionary<PvpMode, string> Names = new()
-    {
-        [PvpMode.CrystallineConflict] = "Crystalline Conflict",
-        [PvpMode.Frontline] = "Frontlines",
-        [PvpMode.RivalWings] = "Rival Wings",
-    };
 
     #endregion
 
-    #region Methods
+    #region Properties
 
-    public static string Name(PvpMode mode) => Names[mode];
+    public static PvpMode[] All { get; } = [PvpMode.CrystallineConflict, PvpMode.Frontline, PvpMode.RivalWings];
 
-    public static string WithRanked(string mode_name, bool is_ranked) => is_ranked ? $"{mode_name} (Ranked)" : mode_name;
+    #endregion
+
+    #region Answers
+
+    public static string Name(PvpMode mode)
+    {
+        return mode switch
+        {
+            PvpMode.CrystallineConflict => Language.CrystallineConflict,
+            PvpMode.Frontline => Language.Frontlines,
+            _ => Language.RivalWings,
+        };
+    }
+
+    public static string WithRanked(string mode_name, bool is_ranked) => is_ranked ? string.Format(Language.RankedMode, mode_name) : mode_name;
 
     public static PvpMode? Of(uint territory_id)
     {

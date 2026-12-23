@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261205140000)]
 public class M010_PlayerGroupSources : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

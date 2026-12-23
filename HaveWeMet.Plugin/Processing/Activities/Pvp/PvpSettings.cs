@@ -3,15 +3,6 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public readonly record struct PvpTrackingSettings(PvpTracking Tracking, bool ShowKda, bool ShowMatchResult, bool ShowMatchStatistics, bool ShowMedals, IReadOnlyList<int> DefaultGroupIds, GroupSource DefaultGroupSource)
-{
-    #region Properties
-
-    public bool SavesPlayers => this.Tracking != PvpTracking.DontTrack;
-
-    #endregion
-}
-
 public static class PvpSettings
 {
     #region Properties
@@ -22,21 +13,7 @@ public static class PvpSettings
 
     #endregion
 
-    #region Methods
-
-    public static PvpTrackingSettings Defaults()
-    {
-        return new(Config.Tracking, Config.ShowKda, Config.ShowMatchResult, Config.ShowMatchStatistics, Config.ShowMedals, Config.DefaultGroupIds, GroupSource.PvpDefault);
-    }
-
-    public static PvpTrackingSettings For(PvpMode? mode)
-    {
-        return mode is { } pvpMode ? ForMode(pvpMode) : Defaults();
-    }
-
-    public static PvpTrackingSettings ForTerritory(uint territory_id) => For(PvpModes.Of(territory_id));
-
-    public static PvpSettingsLayer? ModeLayer(PvpMode mode) => Config.ModeSettings.GetValueOrDefault(mode);
+    #region Update
 
     public static PvpSettingsLayer EditModeLayer(PvpMode mode)
     {
@@ -78,9 +55,7 @@ public static class PvpSettings
                 layer.ShowMedals = null;
             }
 
-            if (layer.DefaultGroupIds != null &&
-                layer.DefaultGroupIds.Order()
-                                     .SequenceEqual(defaults.DefaultGroupIds.Order()))
+            if (layer.DefaultGroupIds != null && layer.DefaultGroupIds.Order().SequenceEqual(defaults.DefaultGroupIds.Order()))
             {
                 layer.DefaultGroupIds = null;
             }
@@ -92,10 +67,29 @@ public static class PvpSettings
         }
     }
 
+    #endregion
+
+    #region Answers
+
+    public static PvpTrackingSettings Defaults()
+    {
+        return new(Config.Tracking, Config.ShowKda, Config.ShowMatchResult, Config.ShowMatchStatistics, Config.ShowMedals, Config.DefaultGroupIds, GroupSource.PvpDefault);
+    }
+
+    public static PvpTrackingSettings For(PvpMode? mode)
+    {
+        return mode == null ? Defaults() : ForMode(mode.Value);
+    }
+
+    public static PvpTrackingSettings ForTerritory(uint territory_id) => For(PvpModes.Of(territory_id));
+
+    public static PvpSettingsLayer? ModeLayer(PvpMode mode) => Config.ModeSettings.GetValueOrDefault(mode);
+
     private static PvpTrackingSettings ForMode(PvpMode mode)
     {
         var defaults = Defaults();
-        if (ModeLayer(mode) is not { } layer)
+        var layer = ModeLayer(mode);
+        if (layer == null)
         {
             return defaults;
         }
@@ -109,6 +103,15 @@ public static class PvpSettings
             layer.DefaultGroupIds ?? defaults.DefaultGroupIds,
             layer.DefaultGroupIds != null ? GroupSource.PvpModeDefault(mode) : defaults.DefaultGroupSource);
     }
+
+    #endregion
+}
+
+public readonly record struct PvpTrackingSettings(PvpTracking Tracking, bool ShowKda, bool ShowMatchResult, bool ShowMatchStatistics, bool ShowMedals, IReadOnlyList<int> DefaultGroupIds, GroupSource DefaultGroupSource)
+{
+    #region Properties
+
+    public bool SavesPlayers => this.Tracking != PvpTracking.DontTrack;
 
     #endregion
 }

@@ -15,13 +15,18 @@ public static class FieldOpRaidClearWatcher
     private const uint ObtainedCurrencyMessage = 3599;
     private const uint CurrencyCappedMessage = 3539;
     private const uint MettleGainedMessage = 9635;
-    private static readonly uint[] RewardMessages = [ObtainedCurrencyMessage, CurrencyCappedMessage];
-    private static readonly uint[] RaidOnlyRewards = [EnlightenmentSilverObol, EnlightenmentGoldObol];
-    private static HashSet<uint>? RewardItemIds;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static uint[] RewardMessages { get; } = [ObtainedCurrencyMessage, CurrencyCappedMessage];
+    private static uint[] RaidOnlyRewards { get; } = [EnlightenmentSilverObol, EnlightenmentGoldObol];
+    private static HashSet<uint>? RewardItemIds { get; set; }
+
+    #endregion
+
+    #region Start and Stop
 
     public static void Start()
     {
@@ -35,19 +40,33 @@ public static class FieldOpRaidClearWatcher
         Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
     }
 
+    #endregion
+
+    #region Game Events
+
     private static void OnLogMessage(ILogMessage message)
+    {
+        SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
+    }
+
+    private static void OnChat(IChatMessage message)
     {
         SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
     }
 
     private static void CheckForClear(ILogMessage message)
     {
-        if (RewardMessages.Contains(message.LogMessageId) &&
-            NumberParameters(message).Any(n => RewardItems().Contains((uint)n)))
+        var isReward = RewardMessages.Contains(message.LogMessageId) && NumberParameters(message).Any(n => RewardItems().Contains((uint)n));
+        var isBozjaRaidEnd = message.LogMessageId == MettleGainedMessage && ServiceContext.FieldOpService.IsInBozjaRaid;
+        if (isReward || isBozjaRaidEnd)
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }
-        else if (message.LogMessageId == MettleGainedMessage && ServiceContext.FieldOpService.IsInBozjaRaid)
+    }
+
+    private static void CheckForClear(IChatMessage message)
+    {
+        if (message.Sender.TextValue.Length == 0 && MentionsRaidReward(message))
         {
             ServiceContext.FieldOpService.MarkOpenRaidCleared();
         }
@@ -60,19 +79,6 @@ public static class FieldOpRaidClearWatcher
                          .Where(n => n > 0);
     }
 
-    private static void OnChat(IChatMessage message)
-    {
-        SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
-    }
-
-    private static void CheckForClear(IChatMessage message)
-    {
-        if ((message.Sender.TextValue.Length == 0) && MentionsRaidReward(message))
-        {
-            ServiceContext.FieldOpService.MarkOpenRaidCleared();
-        }
-    }
-
     private static bool MentionsRaidReward(IChatMessage message)
     {
         return message.Message.Payloads.OfType<ItemPayload>()
@@ -81,10 +87,11 @@ public static class FieldOpRaidClearWatcher
 
     private static HashSet<uint> RewardItems()
     {
-        return RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(r => r.Item.RowId)
-                                                                                   .Where(i => i != 0)
-                                                                                   .Concat(RaidOnlyRewards)
-                                                                                   .ToHashSet();
+        RewardItemIds ??= Plugin.DataManager.GetExcelSheet<TomestonesItem>().Select(t => t.Item.RowId)
+                                                                            .Where(i => i != 0)
+                                                                            .Concat(RaidOnlyRewards)
+                                                                            .ToHashSet();
+        return RewardItemIds;
     }
 
     #endregion

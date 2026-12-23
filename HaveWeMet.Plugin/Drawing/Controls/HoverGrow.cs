@@ -8,7 +8,7 @@ using Glasswork.Effects;
 
 namespace HaveWeMet;
 
-public static class HoverGrow
+public readonly struct HoverGrow : IDisposable
 {
     #region Fields
 
@@ -18,69 +18,105 @@ public static class HoverGrow
     private const float MaxLift = 1.05f;
     private const float NoTurnDegrees = 0.01f;
     private const double SettleSeconds = 0.6;
-    private static readonly Dictionary<uint, Activity> Activities = [];
-    private static bool IsOpen;
 
     #endregion
 
-    #region Methods
+    #region Properties
 
-    public static Scope Begin(string control_id, float width_pixels)
+    private static Dictionary<uint, Activity> Activities { get; } = [];
+    private static bool IsOpen { get; set; }
+    private uint Key { get; }
+    private bool IsTilting { get; }
+
+    #endregion
+
+    #region Constructors
+
+    private HoverGrow(uint key, bool is_tilting)
+    {
+        this.Key = key;
+        this.IsTilting = is_tilting;
+    }
+
+    #endregion
+
+    #region Drawing
+
+    public static HoverGrow BeginForItemWidth(string control_id) => Begin(control_id, ImGui.CalcItemWidth());
+
+    public static HoverGrow BeginForLogicalWidth(string control_id, float logical_width)
+    {
+        return Begin(control_id, logical_width * ImGuiHelpers.GlobalScale);
+    }
+
+    public static HoverGrow Begin(string control_id, float width_pixels)
     {
         if (IsOpen)
         {
             return default;
         }
 
-        var key = ImGui.GetID(control_id);
         IsOpen = true;
-        if (!IsActive(key))
+        var key = ImGui.GetID(control_id);
+        var isTilting = IsActive(key);
+        if (isTilting)
+        {
+            var tilt = new TiltSpec { MaxDegrees = NoTurnDegrees, Lift = LiftFor(width_pixels), Sheen = 0f };
+            Gw.BeginTilt(control_id, ref tilt);
+        }
+        else
         {
             ImGui.BeginGroup();
-            return new Scope(key, false);
         }
 
-        var tilt = new TiltSpec
-        {
-            MaxDegrees = NoTurnDegrees,
-            Lift = LiftFor(width_pixels),
-            Sheen = 0f,
-        };
-        Gw.BeginTilt(control_id, ref tilt);
-        return new Scope(key, true);
+        return new HoverGrow(key, isTilting);
     }
 
-    public static Scope BeginForItemWidth(string control_id) => Begin(control_id, ImGui.CalcItemWidth());
-
-    public static Scope BeginForLogicalWidth(string control_id, float logical_width)
+    public void Dispose()
     {
-        return Begin(control_id, logical_width * ImGuiHelpers.GlobalScale);
+        if (this.Key == 0)
+        {
+            return;
+        }
+
+        if (this.IsTilting)
+        {
+            Gw.EndTilt();
+        }
+        else
+        {
+            ImGui.EndGroup();
+        }
+
+        RememberActivity(this.Key);
+        IsOpen = false;
     }
 
     private static bool IsActive(uint key)
     {
-        return Activities.TryGetValue(key, out var activity) &&
-               (ImGui.IsMouseHoveringRect(activity.Min, activity.Max) ||
-                ImGui.GetTime() - activity.LastHovered < SettleSeconds);
+        if (!Activities.TryGetValue(key, out var activity))
+        {
+            return false;
+        }
+
+        return ImGui.IsMouseHoveringRect(activity.Min, activity.Max) || ImGui.GetTime() - activity.LastHovered < SettleSeconds;
     }
 
-    private static void Record(uint key)
+    private static void RememberActivity(uint key)
     {
         var min = ImGui.GetItemRectMin();
         var max = ImGui.GetItemRectMax();
-        var lastHovered = Activities.TryGetValue(key, out var lastActivity) ? lastActivity.LastHovered : double.MinValue;
-        if (ImGui.IsMouseHoveringRect(min, max))
-        {
-            lastHovered = ImGui.GetTime();
-        }
-
-        Activities[key] = new Activity(min, max, lastHovered);
+        var previousHover = Activities.TryGetValue(key, out var lastActivity) ? lastActivity.LastHovered : double.MinValue;
+        Activities[key] = new Activity(min, max, ImGui.IsMouseHoveringRect(min, max) ? ImGui.GetTime() : previousHover);
     }
+
+    #endregion
+
+    #region Layout
 
     private static float LiftFor(float width_pixels)
     {
-        var safeWidth = Math.Max(width_pixels, 1f);
-        return Math.Clamp(1f + (GrowPixels * ImGuiHelpers.GlobalScale / safeWidth), MinLift, MaxLift);
+        return Math.Clamp(1f + (GrowPixels * ImGuiHelpers.GlobalScale / Math.Max(width_pixels, 1f)), MinLift, MaxLift);
     }
 
     #endregion
@@ -88,50 +124,6 @@ public static class HoverGrow
     #region Nested Classes
 
     private readonly record struct Activity(Vector2 Min, Vector2 Max, double LastHovered);
-
-    public readonly struct Scope : IDisposable
-    {
-        #region Fields
-
-        private readonly uint Key;
-        private readonly bool IsTilting;
-
-        #endregion
-
-        #region Constructors
-
-        public Scope(uint key, bool is_tilting)
-        {
-            this.IsTilting = is_tilting;
-            this.Key = key;
-        }
-
-        #endregion
-
-        #region Methods
-
-        public void Dispose()
-        {
-            if (this.Key == 0)
-            {
-                return;
-            }
-
-            if (this.IsTilting)
-            {
-                Gw.EndTilt();
-            }
-            else
-            {
-                ImGui.EndGroup();
-            }
-
-            Record(this.Key);
-            IsOpen = false;
-        }
-
-        #endregion
-    }
 
     #endregion
 }

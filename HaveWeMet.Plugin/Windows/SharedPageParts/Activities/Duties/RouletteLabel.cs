@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Dalamud.Bindings.ImGui;
 
 namespace HaveWeMet;
 
@@ -10,34 +8,33 @@ public static class RouletteLabel
     #region Fields
 
     public const uint IconId = 61807;
-    public const string QueuedTogetherText = "You queued for this roulette together.";
-    private const string NameFormat = "{0} Roulette";
-    private const string DescriptionFormat = "You got this duty from Duty Roulette: {0}.";
-    private static readonly Vector4 RouletteColor = new(0.2f, 0.45f, 0.75f, 1f);
-    private static readonly Dictionary<uint, Tag> Tags = [];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static Vector4 RouletteColor { get; } = new(0.2f, 0.45f, 0.75f, 1f);
+    private static Dictionary<string, Tag> Tags { get; } = [];
+
+    #endregion
+
+    #region Drawing
 
     public static void UnderHeading(uint? roulette_id)
     {
-        if (roulette_id is not { } rouletteId ||
-            Roulettes.Name(rouletteId) is not { } rouletteName)
+        var rouletteName = roulette_id == null ? null : Roulettes.Name(roulette_id.Value);
+        if (rouletteName == null)
         {
             return;
         }
 
-        if (!Tags.TryGetValue(rouletteId, out var rouletteTag))
+        if (!Tags.TryGetValue(rouletteName, out var rouletteTag))
         {
-            Tags[rouletteId] = rouletteTag = CreateTag(rouletteName);
+            rouletteTag = CreateTag(rouletteName);
+            Tags[rouletteName] = rouletteTag;
         }
 
-        var left = ImGui.GetCursorPosX();
-        var pillWidth = TagPill.Width(rouletteTag);
-        var centered = left + Math.Max(0f, (ScrollCanvas.VisibleWidth() - left - pillWidth) / 2f);
-        ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(centered, pillWidth));
-        ScrollCanvas.RequireFrom(left, pillWidth);
+        DefaultTagLabel.CenterHeading(TagPill.Width(rouletteTag));
         TagPill.DrawStatic(rouletteTag);
     }
 
@@ -46,8 +43,8 @@ public static class RouletteLabel
         return new()
         {
             Type = TagType.Marker,
-            Name = string.Format(NameFormat, roulette_name),
-            Description = string.Format(DescriptionFormat, roulette_name),
+            Name = string.Format(Language.RouletteName, roulette_name),
+            Description = string.Format(Language.RouletteDescription, roulette_name),
             IconType = TagIconType.Game,
             IconId = IconId,
             Color = Sheets.FindClosestTextColor(RouletteColor).Id,

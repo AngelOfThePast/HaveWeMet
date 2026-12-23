@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270103120000)]
 public class M040_InParty : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

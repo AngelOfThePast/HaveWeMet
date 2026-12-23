@@ -9,11 +9,16 @@ public class M055_ContentSeenMinimums : FluentMigrator.Migration
     #region Fields
 
     private const int AlwaysHide = int.MaxValue;
-    private static readonly int[] SeenMinimums = [1, 2, 3, 5, 10, 25];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static int[] SeenMinimums { get; } = [1, 2, 3, 5, 10, 25];
+
+    #endregion
+
+    #region Up and Down
 
     public override void Up()
     {

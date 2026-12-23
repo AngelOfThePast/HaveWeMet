@@ -4,7 +4,7 @@ namespace HaveWeMet;
 
 public static class ClearRewards
 {
-    #region Methods
+    #region Update
 
     public static void Apply(Encounter cleared_encounter)
     {
@@ -14,10 +14,9 @@ public static class ClearRewards
             return;
         }
 
-        var playerIds = PlayerEncounterService.GetPlayerEncountersByEncounter(cleared_encounter.Id)
-            .Select(p => p.PlayerId)
-            .Distinct()
-            .ToList();
+        var playerIds = PlayerEncounterService.GetPlayerEncountersByEncounter(cleared_encounter.Id).Select(p => p.PlayerId)
+                                                                                                   .Distinct()
+                                                                                                   .ToList();
         if (playerIds.Count == 0)
         {
             return;
@@ -29,8 +28,9 @@ public static class ClearRewards
             PlayerBatchChanges.SetNameColor(playerIds, settings.PlayerColorId);
         }
 
-        foreach (var (icon, slotIndex) in settings.PlayerIcons.Select((i, s) => (i, s)))
+        for (var slotIndex = 0; slotIndex < settings.PlayerIcons.Count; slotIndex++)
         {
+            var icon = settings.PlayerIcons[slotIndex];
             if (icon.Type != TagIconType.None)
             {
                 PlayerBatchChanges.SetListIcon(playerIds, slotIndex, new ListIconSlot(ListIconSource.Custom, icon));

@@ -1,5 +1,7 @@
 namespace HaveWeMet;
 
+public readonly record struct ListIconSlot(ListIconSource Source, TagIconChoice CustomIcon = default);
+
 public enum ListIconSource
 {
     Empty,
@@ -9,5 +11,3 @@ public enum ListIconSource
     RecentJob,
     RecentDutyType,
 }
-
-public record struct ListIconSlot(ListIconSource Source, TagIconChoice CustomIcon = default);

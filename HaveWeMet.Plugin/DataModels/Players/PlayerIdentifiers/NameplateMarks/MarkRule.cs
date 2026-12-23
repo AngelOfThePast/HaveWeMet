@@ -13,7 +13,7 @@ public class MarkRule
 
     #region Properties
 
-    public string Name { get; set; } = "New Mark";
+    public string Name { get; set; } = Language.NewMark;
 
     public MarkPlaces ShownIn { get; set; } = MarkPlaces.All;
 
@@ -29,13 +29,13 @@ public class MarkRule
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static MarkRule Known()
     {
         var rule = new MarkRule
         {
-            Name = "Known",
+            Name = Language.Known,
             Type = MarkRuleType.Known,
         };
         rule.Slots[SlotsPerSide] = new MarkSlot(NameplateMarkShape.Hexagon, 0);

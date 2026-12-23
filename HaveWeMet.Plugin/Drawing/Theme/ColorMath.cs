@@ -5,43 +5,30 @@ namespace HaveWeMet;
 
 public static class ColorMath
 {
-    #region Methods
+    #region Answers
 
-    public static bool AreColorsSimilar(Vector4 a, Vector4 b, float tolerance = 0.05f)
+    public static bool AreSimilar(Vector4 first, Vector4 second, float tolerance = 0.05f)
     {
-        return Math.Abs(a.X - b.X) < tolerance &&
-               Math.Abs(a.Y - b.Y) < tolerance &&
-               Math.Abs(a.Z - b.Z) < tolerance;
+        return Math.Abs(first.X - second.X) < tolerance && Math.Abs(first.Y - second.Y) < tolerance && Math.Abs(first.Z - second.Z) < tolerance;
     }
 
-    public static float ColorToHue(Vector4 color)
+    public static float Hue(Vector4 color)
     {
-        var r = color.X;
-        var g = color.Y;
-        var b = color.Z;
-
-        var min = Math.Min(r, Math.Min(g, b));
-        var max = Math.Max(r, Math.Max(g, b));
-
-        var delta = max - min;
+        var (red, green, blue) = (color.X, color.Y, color.Z);
+        var brightest = Math.Max(red, Math.Max(green, blue));
+        var spread = brightest - Math.Min(red, Math.Min(green, blue));
         var hue = 0f;
-
-        if (!(Math.Abs(delta) > float.Epsilon))
+        if (spread > float.Epsilon && brightest == red)
         {
-            return hue;
+            hue = (green - blue) / spread;
         }
-
-        if (Math.Abs(max - r) < float.Epsilon)
+        else if (spread > float.Epsilon && brightest == green)
         {
-            hue = (g - b) / delta;
+            hue = 2 + ((blue - red) / spread);
         }
-        else if (Math.Abs(max - g) < float.Epsilon)
+        else if (spread > float.Epsilon)
         {
-            hue = 2 + ((b - r) / delta);
-        }
-        else if (Math.Abs(max - b) < float.Epsilon)
-        {
-            hue = 4 + ((r - g) / delta);
+            hue = 4 + ((red - green) / spread);
         }
 
         return ((hue * 60) + 360) % 360;

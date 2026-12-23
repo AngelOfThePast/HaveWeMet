@@ -33,7 +33,7 @@
         <value>Add Players</value>
     </data>
   <data name="Ago" xml:space="preserve">
-        <value>ago</value>
+        <value>{0} ago</value>
     </data>
   <data name="Appearance" xml:space="preserve">
         <value>Appearance</value>
@@ -74,9 +74,6 @@
   <data name="CombineWindows" xml:space="preserve">
         <value>Combine Windows</value>
     </data>
-  <data name="ConfirmDelete" xml:space="preserve">
-        <value>Delete?</value>
-    </data>
   <data name="Confirmation" xml:space="preserve">
         <value>Confirmation</value>
     </data>
@@ -104,8 +101,8 @@
   <data name="Data" xml:space="preserve">
         <value>Data</value>
     </data>
-  <data name="Day" xml:space="preserve">
-        <value>d</value>
+  <data name="Days" xml:space="preserve">
+        <value>{0}d</value>
     </data>
   <data name="DefaultGroup" xml:space="preserve">
         <value>Default Category</value>
@@ -174,7 +171,7 @@
         <value>FL</value>
     </data>
   <data name="FromNow" xml:space="preserve">
-        <value>from now</value>
+        <value>{0} from now</value>
     </data>
   <data name="General" xml:space="preserve">
         <value>General</value>
@@ -185,8 +182,8 @@
   <data name="Homeworld" xml:space="preserve">
         <value>Homeworld</value>
     </data>
-  <data name="Hour" xml:space="preserve">
-        <value>h</value>
+  <data name="Hours" xml:space="preserve">
+        <value>{0}h</value>
     </data>
   <data name="Icons" xml:space="preserve">
         <value>Icons</value>
@@ -272,8 +269,8 @@
   <data name="Megabyte" xml:space="preserve">
         <value>MB</value>
     </data>
-  <data name="Minute" xml:space="preserve">
-        <value>m</value>
+  <data name="Minutes" xml:space="preserve">
+        <value>{0}m</value>
     </data>
   <data name="Name" xml:space="preserve">
         <value>Name</value>

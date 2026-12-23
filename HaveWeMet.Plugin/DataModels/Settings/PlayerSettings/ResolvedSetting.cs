@@ -1,12 +1,3 @@
 ﻿namespace HaveWeMet;
 
-public struct ResolvedSetting<T>
-{
-    #region Fields
-
-    public PlayerConfigType PlayerConfigType;
-    public T PropertyValue;
-    public int GroupId;
-
-    #endregion
-}
+public readonly record struct ResolvedSetting<T>(PlayerConfigType PlayerConfigType, T PropertyValue, int GroupId = 0);

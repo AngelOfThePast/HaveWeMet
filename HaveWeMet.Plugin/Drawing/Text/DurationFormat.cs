@@ -1,64 +1,44 @@
-﻿using System;
+﻿using System.Linq;
 using System.Collections.Generic;
+using System;
 
 namespace HaveWeMet;
 
 public static class DurationFormat
 {
-    #region Methods
+    #region Answers
 
     public static string ToDuration(this long milliseconds)
     {
-        var parts = new List<string>();
-        void Add(int amount, string unit)
-        {
-            if (amount > 0)
-            {
-                parts.Add($"{amount}{unit}");
-            }
-        }
-
         var duration = TimeSpan.FromMilliseconds(milliseconds);
-        Add(duration.Days, Language.Day);
-        Add(duration.Hours, Language.Hour);
-        Add(duration.Minutes, Language.Minute);
-        var timeSpan = string.Join(" ", parts);
-        return string.IsNullOrEmpty(timeSpan) ? $"< 1 {Language.Minute}" : timeSpan;
+        var units = ShownUnits((duration.Days, Language.Days), (duration.Hours, Language.Hours), (duration.Minutes, Language.Minutes));
+        return units.Count == 0 ? Language.LessThanMinute : string.Join(" ", units);
     }
 
-    public static string ToTimeSpan(this long unix_milliseconds)
+    public static string ToTimeAgo(this long unix_milliseconds)
     {
-        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        string timeSpan;
-        if (currentTime > unix_milliseconds)
+        var elapsed = TimeSpan.FromMilliseconds(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - unix_milliseconds);
+        var units = ShortUnits(elapsed.Duration());
+        if (units.Count == 0)
         {
-            timeSpan = ConvertToShortTimeSpan(currentTime - unix_milliseconds);
-            return string.IsNullOrEmpty(timeSpan) ? Language.Now : $"{timeSpan} {Language.Ago}";
+            return Language.Now;
         }
 
-        timeSpan = ConvertToShortTimeSpan(unix_milliseconds - currentTime);
-        return string.IsNullOrEmpty(timeSpan) ? Language.Now : $"{timeSpan} {Language.FromNow}";
+        return string.Format(elapsed > TimeSpan.Zero ? Language.Ago : Language.FromNow, string.Join(" ", units));
     }
 
-    private static string ConvertToShortTimeSpan(long milliseconds)
+    private static List<string> ShortUnits(TimeSpan duration)
     {
-        var duration = TimeSpan.FromMilliseconds(milliseconds);
-        if (duration.Days > 0)
-        {
-            return duration.Hours > 0 ? $"{duration.Days}{Language.Day} {duration.Hours}{Language.Hour}" : $"{duration.Days}{Language.Day}";
-        }
+        return duration.Days > 0
+            ? ShownUnits((duration.Days, Language.Days), (duration.Hours, Language.Hours))
+            : ShownUnits((duration.Hours, Language.Hours), (duration.Hours > 0 ? 0 : duration.Minutes, Language.Minutes));
+    }
 
-        if (duration.Hours > 0)
-        {
-            return $"{duration.Hours}{Language.Hour}";
-        }
-
-        if (duration.Minutes > 0)
-        {
-            return $"{duration.Minutes}{Language.Minute}";
-        }
-
-        return string.Empty;
+    private static List<string> ShownUnits(params (int Amount, string Unit)[] units)
+    {
+        return units.Where(u => u.Amount > 0)
+                    .Select(u => string.Format(u.Unit, u.Amount))
+                    .ToList();
     }
 
     #endregion

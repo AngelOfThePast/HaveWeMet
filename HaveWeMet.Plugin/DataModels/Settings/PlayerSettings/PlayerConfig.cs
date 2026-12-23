@@ -7,16 +7,20 @@ public class PlayerConfig
     #region Fields
 
     public bool IsChanged;
-    public int? PlayerId;
-    public int? GroupId;
-    public PlayerConfigType PlayerConfigType;
     public InheritableSetting<uint> PlayerListNameColor;
     public const int ListIconSlotCount = 5;
-    public InheritableSetting<ListIconSlot>[] ListIcons = CreateListIcons(InheritOverride.Inherit);
 
     #endregion
 
     #region Properties
+
+    public int? PlayerId { get; set; }
+
+    public int? GroupId { get; set; }
+
+    public PlayerConfigType PlayerConfigType { get; set; }
+
+    public InheritableSetting<ListIconSlot>[] ListIcons { get; set; } = CreateListIcons(InheritOverride.Inherit);
 
     public int Id { get; set; }
 
@@ -40,7 +44,7 @@ public class PlayerConfig
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static InheritableSetting<ListIconSlot>[] CreateListIcons(InheritOverride inherit_override)
     {
@@ -60,8 +64,7 @@ public class PlayerConfig
 
     public bool HasOverrides()
     {
-        return this.PlayerListNameColor.InheritOverride == InheritOverride.Override ||
-               this.ListIcons.Any(s => s.InheritOverride == InheritOverride.Override);
+        return this.PlayerListNameColor.InheritOverride == InheritOverride.Override || this.ListIcons.Any(s => s.InheritOverride == InheritOverride.Override);
     }
 
     #endregion

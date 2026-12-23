@@ -2,7 +2,7 @@
 
 public enum InheritOverride
 {
-    None, // used for the top level config
+    None,
     Inherit,
     Override,
 }

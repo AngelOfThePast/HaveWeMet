@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using AutoMapper;
+using Dapper;
+using FluentDapperLite.Repository;
+
+namespace HaveWeMet;
+
+public abstract class RepositoryBase : BaseRepository
+{
+    #region Constructors
+
+    protected RepositoryBase(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
+
+    #endregion
+
+    #region Get
+
+    protected List<T> Read<T>(string sql, object? parameters, string task)
+    {
+        try
+        {
+            return this.Connection.Query<T>(sql, parameters).ToList();
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to {task}.");
+            return [];
+        }
+    }
+
+    protected List<TModel> ReadAs<TSaved, TModel>(string sql, object? parameters, string task)
+    {
+        return this.Read<TSaved>(sql, parameters, task).Select(s => this.Mapper.Map<TModel>(s))
+                                                       .ToList();
+    }
+
+    protected T? ReadFirst<T>(string sql, object? parameters, string task)
+    {
+        try
+        {
+            return this.Connection.QueryFirstOrDefault<T>(sql, parameters);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to {task}.");
+            return default;
+        }
+    }
+
+    #endregion
+
+    #region Add
+
+    protected int Insert(string sql, object parameters, string task)
+    {
+        try
+        {
+            return this.Connection.ExecuteScalar<int>(sql, parameters);
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to {task}.");
+            return 0;
+        }
+    }
+
+    #endregion
+
+    #region Update
+
+    protected bool Run(string sql, object parameters, string task)
+    {
+        try
+        {
+            this.Connection.Execute(sql, parameters);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.PluginLog.Error(ex, $"Failed to {task}.");
+            return false;
+        }
+    }
+
+    #endregion
+}

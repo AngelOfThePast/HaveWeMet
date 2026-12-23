@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270208120000)]
 public class M068_NameplateMarks : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

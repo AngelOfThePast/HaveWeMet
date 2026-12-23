@@ -9,33 +9,9 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
 namespace HaveWeMet;
 
-public readonly record struct NearbyFate(uint FateId, Vector3 Center, float Radius, bool AreYouFighting)
-{
-    #region Methods
-
-    public bool Contains(Vector3 position) => Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(this.Center.X, this.Center.Z)) <= this.Radius;
-
-    #endregion
-}
-
-public readonly record struct FateStatus(FateState State, byte Progress)
-{
-    #region Properties
-
-    public bool IsOngoing => this.State is FateState.Preparing or FateState.Running or FateState.Ending or FateState.Unk6;
-
-    public bool HasFailed => this.State == FateState.Failed;
-
-    public bool HasEnded => this.State == FateState.Ended;
-
-    #endregion
-}
-
-public sealed record FateFrame(uint TerritoryId, uint WorldId, uint YourJobId, NearbyFate? Current, Dictionary<uint, FateStatus> Statuses);
-
 public static unsafe class FateReader
 {
-    #region Methods
+    #region Get
 
     public static FateFrame? Read(uint your_job_id)
     {
@@ -51,15 +27,13 @@ public static unsafe class FateReader
 
     private static bool IsOverworld(uint territory_id)
     {
-        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
-               foundTerritory.LocationType == LocationType.Overworld;
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) && foundTerritory.LocationType == LocationType.Overworld;
     }
 
     private static NearbyFate? ReadCurrent(FateManager* manager)
     {
         var fate = manager->CurrentFate;
-        return fate == null ||
-               !StatusOf(fate).IsOngoing ? null : new NearbyFate(fate->FateId, fate->Location, fate->Radius, AreYouFighting(fate->FateId));
+        return fate == null || !StatusOf(fate).IsOngoing ? null : new NearbyFate(fate->FateId, fate->Location, fate->Radius, AreYouFighting(fate->FateId));
     }
 
     private static Dictionary<uint, FateStatus> ReadStatuses(FateManager* manager)
@@ -81,16 +55,39 @@ public static unsafe class FateReader
     {
         var hater = &UIState.Instance()->Hater;
         var enemyIds = new HashSet<uint>();
-        for (var i = 0; i < Math.Min(hater->HaterCount, hater->Haters.Length); i++)
+        for (var index = 0; index < Math.Min(hater->HaterCount, hater->Haters.Length); index++)
         {
-            enemyIds.Add(hater->Haters[i].EntityId);
+            enemyIds.Add(hater->Haters[index].EntityId);
         }
 
         return enemyIds.Count > 0 &&
-               Plugin.ObjectCollection.OfType<IBattleNpc>()
-                                      .Any(e => enemyIds.Contains(e.EntityId) &&
-                                                ((GameObject*)e.Address)->FateId == fate_id);
+               Plugin.ObjectTable.OfType<IBattleNpc>()
+                                 .Any(e => enemyIds.Contains(e.EntityId) && ((GameObject*)e.Address)->FateId == fate_id);
     }
 
     #endregion
 }
+
+public readonly record struct NearbyFate(uint FateId, Vector3 Center, float Radius, bool AreYouFighting)
+{
+    #region Answers
+
+    public bool Contains(Vector3 position) => Vector2.Distance(new Vector2(position.X, position.Z), new Vector2(this.Center.X, this.Center.Z)) <= this.Radius;
+
+    #endregion
+}
+
+public readonly record struct FateStatus(FateState State, byte Progress)
+{
+    #region Properties
+
+    public bool IsOngoing => this.State == FateState.Preparing || this.State == FateState.Running || this.State == FateState.Ending || this.State == FateState.Unk6;
+
+    public bool HasFailed => this.State == FateState.Failed;
+
+    public bool HasEnded => this.State == FateState.Ended;
+
+    #endregion
+}
+
+public sealed record FateFrame(uint TerritoryId, uint WorldId, uint YourJobId, NearbyFate? Current, Dictionary<uint, FateStatus> Statuses);

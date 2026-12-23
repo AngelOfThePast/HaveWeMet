@@ -5,7 +5,9 @@ namespace HaveWeMet;
 
 public readonly struct SettingsSection : IDisposable
 {
-    #region Methods
+    #region Drawing
+
+    public static void Heading(string title) => Gw.Heading(title);
 
     public static SettingsSection Begin(string title)
     {
@@ -13,8 +15,6 @@ public readonly struct SettingsSection : IDisposable
         Gw.BeginSection(default, default);
         return new SettingsSection();
     }
-
-    public static void Heading(string title) => Gw.Heading(title);
 
     public void Dispose() => Gw.EndSection();
 

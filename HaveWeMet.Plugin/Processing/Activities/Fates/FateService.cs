@@ -10,12 +10,17 @@ public class FateService
     #region Fields
 
     private const long InteractionFreshMilliseconds = 5000;
-    private readonly Dictionary<uint, FateRun> Runs = [];
-    private readonly object Lock = new();
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private Dictionary<uint, FateRun> Runs { get; } = [];
+    private object Lock { get; } = new();
+
+    #endregion
+
+    #region Start and Stop
 
     public void Dispose()
     {
@@ -25,39 +30,43 @@ public class FateService
         }
     }
 
+    #endregion
+
+    #region Update
+
     public void Update(FateFrame? frame, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id)
     {
         lock (this.Lock)
         {
-            this.End(this.Runs.Values.Where(r => r.IsOver(frame))
-                                     .ToList(), wait_for_save: false);
-            if (frame?.Current is not { } current)
+            var endedRuns = this.Runs.Values.Where(r => r.IsOver(frame))
+                                            .ToList();
+            this.End(endedRuns, wait_for_save: false);
+            if (frame?.Current == null)
             {
                 return;
             }
 
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            if (!this.Runs.TryGetValue(current.FateId, out var run))
+            var nearbyFate = frame.Current.Value;
+            if (!this.Runs.TryGetValue(nearbyFate.FateId, out var run) && HaveYouJoined(nearbyFate, now))
             {
-                if (!HaveYouJoined(current, now))
-                {
-                    return;
-                }
-
-                this.Runs[current.FateId] = run = new FateRun(current, frame, now);
-                Plugin.PluginLog.Information($"[Fate] Joined FATE {current.FateId} by {(current.AreYouFighting ? "fighting" : "interacting")}.");
+                this.Runs[nearbyFate.FateId] = run = new FateRun(nearbyFate, frame, now);
+                Plugin.PluginLog.Information($"[Fate] Joined FATE {nearbyFate.FateId} by {(nearbyFate.AreYouFighting ? "fighting" : "interacting")}.");
             }
 
-            run.Note(current, frame.YourJobId, object_players, party_ids, your_content_id, now);
+            run?.Note(nearbyFate, frame.YourJobId, object_players, party_ids, your_content_id, now);
         }
     }
 
-    private static bool HaveYouJoined(NearbyFate fate, long now)
+    private static bool HaveYouJoined(NearbyFate nearby_fate, long now)
     {
-        return fate.AreYouFighting ||
-               (FateInteractionWatcher.Last is { } interaction &&
-                now - interaction.At <= InteractionFreshMilliseconds &&
-                (interaction.FateId == 0 ? fate.Contains(interaction.Position) : interaction.FateId == fate.FateId));
+        var interaction = FateInteractionWatcher.Last;
+        if (nearby_fate.AreYouFighting || interaction == null || now - interaction.Value.At > InteractionFreshMilliseconds)
+        {
+            return nearby_fate.AreYouFighting;
+        }
+
+        return interaction.Value.FateId == 0 ? nearby_fate.Contains(interaction.Value.Position) : interaction.Value.FateId == nearby_fate.FateId;
     }
 
     private void End(List<FateRun> ended, bool wait_for_save)

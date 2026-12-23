@@ -1,13 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
-using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dapper.Contrib.Extensions;
 
 namespace HaveWeMet;
-
-using System.Linq;
 
 public class Player : IComparable<Player>, IEquatable<Player>
 {
@@ -18,7 +16,6 @@ public class Player : IComparable<Player>, IEquatable<Player>
     public long Created { get; set; }
 
     public long Updated { get; set; }
-
 
     public long FirstSeen { get; set; }
 
@@ -46,127 +43,79 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     public ulong ContentId { get; set; }
 
-    [Write(false)]
-    public int PrimaryGroupId { get; set; }
+    [Write(false)] public int PrimaryGroupId { get; set; }
 
-    [Write(false)]
-    public bool IsCurrent { get; set; }
+    [Write(false)] public bool IsCurrent { get; set; }
 
-    [Write(false)]
-    public bool IsYourCharacter { get; set; }
+    [Write(false)] public bool IsYourCharacter { get; set; }
 
-    [Write(false)]
-    public int OpenPlayerEncounterId { get; set; }
+    [Write(false)] public int OpenPlayerEncounterId { get; set; }
 
-    [Write(false)]
-    public string[] PreviousNames { get; set; } = [];
+    [Write(false)] public string[] PreviousNames { get; set; } = [];
 
-    [Write(false)]
-    public string[] PreviousWorlds { get; set; } = [];
+    [Write(false)] public string[] PreviousWorlds { get; set; } = [];
 
-    [Write(false)]
-    public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Player);
+    [Write(false)] public PlayerConfig PlayerConfig { get; set; } = new(PlayerConfigType.Player);
 
-    [Write(false)]
-    public List<Tag> AssignedTags { get; set; } = [];
+    [Write(false)] public List<Tag> AssignedTags { get; set; } = [];
 
     public Dictionary<int, TagVisibility> TagVisibilities { get; set; } = [];
 
-    [Write(false)]
-    public List<Group> AssignedGroups { get; set; } = [];
+    [Write(false)] public List<Group> AssignedGroups { get; set; } = [];
 
-    [Write(false)]
-    public List<GroupAssignment> GroupLinks { get; set; } = [];
+    [Write(false)] public List<GroupAssignment> GroupLinks { get; set; } = [];
 
-    [Write(false)]
-    public Vector4 PlayerListNameColor { get; set; } = ImGuiColors.DalamudWhite;
+    [Write(false)] public Vector4 PlayerListNameColor { get; set; } = ImGuiColors.DalamudWhite;
 
-    [Write(false)]
-    public List<ListIcon> ListIcons { get; set; } = [];
+    [Write(false)] public List<ListIcon> ListIcons { get; set; } = [];
 
-    [Write(false)]
-    public EncounterTallies EncounterTallies { get; set; } = new();
+    [Write(false)] public EncounterTallies EncounterTallies { get; set; } = new();
 
-    public bool IsFemale => this.Customize is { Length: > (int)CustomizeIndex.Gender } customize &&
-                            customize[(int)CustomizeIndex.Gender] == 1;
+    public bool IsFemale => this.Customize?.ElementAtOrDefault((int)CustomizeIndex.Gender) == 1;
 
     #endregion
 
-    #region Methods
-
-    public override int GetHashCode() => this.Key.GetHashCode();
+    #region Answers
 
     public int CompareTo(Player? other_player)
     {
-        if (other_player is null)
-        {
-            return -1;
-        }
-
-        return string.Compare(this.Name, other_player.Name, StringComparison.CurrentCultureIgnoreCase);
+        return other_player == null ? -1 : string.Compare(this.Name, other_player.Name, StringComparison.CurrentCultureIgnoreCase);
     }
 
-    public bool Equals(Player? other_player)
+    public bool Equals(Player? other_player) => this.GetHashCode() == other_player?.GetHashCode();
+
+    public override bool Equals(object? other)
     {
-        if (other_player is null)
-        {
-            return false;
-        }
-
-        return this.GetHashCode() == other_player.GetHashCode();
+        return other?.GetType() == typeof(Player) && this.GetHashCode() == other.GetHashCode();
     }
 
-    public override bool Equals(object? obj)
-    {
-        if (obj is not Player otherPlayer)
-        {
-            return false;
-        }
-
-        return this.GetHashCode() == otherPlayer.GetHashCode();
-    }
+    public override int GetHashCode() => this.Key.GetHashCode();
 
     public string WorldName() => Sheets.GetWorldNameById(this.WorldId);
 
     public string DataCenterName() => Sheets.GetDataCenterNameByWorldId(this.WorldId);
 
-    public string FullyQualifiedName()
-    {
-        return $"{this.Name}@{this.WorldName()} (#{this.Id})";
-    }
-
     public string RaceName()
     {
-        var appearanceBytes = this.Customize;
-        if (appearanceBytes is { Length: > 0 })
+        if (this.Customize == null || this.Customize.Length == 0)
         {
-            var savedAppearance = CharacterAppearance.MapCustomizeData(appearanceBytes);
-            return savedAppearance.Gender switch
-            {
-                0 => Sheets.RaceLookup[savedAppearance.Race].MasculineName,
-                1 => Sheets.RaceLookup[savedAppearance.Race].FeminineName,
-                _ => string.Empty
-            };
+            return string.Empty;
         }
 
-        return string.Empty;
+        var race = Sheets.RaceLookup[CharacterAppearance.Read(this.Customize).Race];
+        return this.IsFemale ? race.FeminineName : race.MasculineName;
     }
 
     public string GenderName()
     {
-        var appearanceBytes = this.Customize;
-        if (appearanceBytes is { Length: > 0 })
+        if (this.Customize == null || this.Customize.Length == 0)
         {
-            return CharacterAppearance.MapCustomizeData(appearanceBytes).Gender switch
-            {
-                0 => Language.Male,
-                1 => Language.Female,
-                _ => string.Empty
-            };
+            return string.Empty;
         }
 
-        return string.Empty;
+        return this.IsFemale ? Language.Female : Language.Male;
     }
 
     #endregion
+
 }

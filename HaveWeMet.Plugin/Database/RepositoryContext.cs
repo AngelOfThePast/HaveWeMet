@@ -12,6 +12,12 @@ namespace HaveWeMet;
 
 public static class RepositoryContext
 {
+    #region Fields
+
+    private const long WeekInMilliseconds = 7 * 24 * 60 * 60 * 1000;
+
+    #endregion
+
     #region Properties
 
     public static BackupRepository BackupRepository { get; set; } = null!;
@@ -38,8 +44,6 @@ public static class RepositoryContext
 
     public static PlayerConfigRepository PlayerConfigRepository { get; set; } = null!;
 
-    public static ArchiveRecordRepository ArchiveRecordRepository { get; set; } = null!;
-
     public static LocalPlayerRepository LocalPlayerRepository { get; set; } = null!;
 
     public static SocialListRepository SocialListRepository { get; set; } = null!;
@@ -59,33 +63,31 @@ public static class RepositoryContext
     public static TreasureDungeonRepository TreasureDungeonRepository { get; set; } = null!;
 
     private static IDbConnection Database { get; set; } = null!;
-
     private static IMapper Mapper { get; set; } = null!;
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public static void Initialize(string path)
     {
         Database = SQLiteDbConnectionBuilder.Build(path);
 
-        Mapper = new MapperConfiguration(cfg =>
+        Mapper = new MapperConfiguration(c =>
         {
-            cfg.AddProfile<BackupMappingProfile>();
-            cfg.AddProfile<GroupMappingProfile>();
-            cfg.AddProfile<EncounterMappingProfile>();
-            cfg.AddProfile<PlayerCustomizeHistoryMappingProfile>();
-            cfg.AddProfile<PlayerEncounterMappingProfile>();
-            cfg.AddProfile<PlayerMappingProfile>();
-            cfg.AddProfile<PlayerNameWorldHistoryMappingProfile>();
-            cfg.AddProfile<PlayerConfigMappingProfile>();
-            cfg.AddProfile<PlayerTagMappingProfile>();
-            cfg.AddProfile<TagMappingProfile>();
-            cfg.AddProfile<ArchiveRecordMappingProfile>();
-            cfg.AddProfile<LocalPlayerMappingProfile>();
-            cfg.AddProfile<SocialListMappingProfile>();
-            cfg.AddProfile<SocialListMemberMappingProfile>();
+            c.AddProfile<BackupMappingProfile>();
+            c.AddProfile<GroupMappingProfile>();
+            c.AddProfile<EncounterMappingProfile>();
+            c.AddProfile<PlayerCustomizeHistoryMappingProfile>();
+            c.AddProfile<PlayerEncounterMappingProfile>();
+            c.AddProfile<PlayerMappingProfile>();
+            c.AddProfile<PlayerNameWorldHistoryMappingProfile>();
+            c.AddProfile<PlayerConfigMappingProfile>();
+            c.AddProfile<PlayerTagMappingProfile>();
+            c.AddProfile<TagMappingProfile>();
+            c.AddProfile<LocalPlayerMappingProfile>();
+            c.AddProfile<SocialListMappingProfile>();
+            c.AddProfile<SocialListMemberMappingProfile>();
         }).CreateMapper();
 
         BackupRepository = new BackupRepository(Database, Mapper);
@@ -100,7 +102,6 @@ public static class RepositoryContext
         PlayerGroupRepository = new PlayerGroupRepository(Database, Mapper);
         PlayerTagRepository = new PlayerTagRepository(Database, Mapper);
         PlayerConfigRepository = new PlayerConfigRepository(Database, Mapper);
-        ArchiveRecordRepository = new ArchiveRecordRepository(Database, Mapper);
         LocalPlayerRepository = new LocalPlayerRepository(Database, Mapper);
         SocialListRepository = new SocialListRepository(Database, Mapper);
         SocialListMemberRepository = new SocialListMemberRepository(Database, Mapper);
@@ -112,6 +113,19 @@ public static class RepositoryContext
         TreasureDungeonRepository = new TreasureDungeonRepository(Database, Mapper);
         RunWinePragmas();
         RunMaintenanceChecks();
+    }
+
+    private static void RunWinePragmas()
+    {
+        if (!Util.IsWine())
+        {
+            return;
+        }
+
+        Plugin.PluginLog.Info("Wine detected, running Wine specific pragmas.");
+        using var command = Database.CreateCommand();
+        command.CommandText = "PRAGMA cache_size = 32768;";
+        command.ExecuteNonQuery();
     }
 
     public static void Dispose()
@@ -126,54 +140,16 @@ public static class RepositoryContext
         }
     }
 
-    public static void RunMaintenanceChecks(bool force_check = false)
-    {
-        Plugin.PluginLog.Verbose("Entering RepositoryContext.RunMaintenance()");
-        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var config = ConfigRepository.GetPluginConfig();
+    #endregion
 
-        if (config == null)
-        {
-            return;
-        }
-
-        const long weekInMillis = 604800000; // 7 days in milliseconds
-        if (currentTime - config.MaintenanceLastRunOn >= weekInMillis || force_check)
-        {
-            try
-            {
-                Plugin.PluginLog.Verbose($"It's been a week since the last maintenance. Current time: {currentTime}, Last run: {config.MaintenanceLastRunOn}");
-                SQLiteDbMaintenance.Reindex(Database);
-                SQLiteDbMaintenance.Vacuum(Database);
-                SQLiteDbMaintenance.Analyze(Database);
-                SQLiteDbMaintenance.Optimize(Database);
-                config.MaintenanceLastRunOn = currentTime;
-                ConfigRepository.UpdatePluginConfig(config);
-            }
-            catch
-            {
-                // If the database fails to load, we will want to dispose of it if it is loaded,
-                // we also do a null check just in case the Database object is null.
-                // This is so we can delete/alter/repair the database file while the game is running.
-                Database?.Dispose();
-                throw;
-            }
-        }
-        else
-        {
-            Plugin.PluginLog.Verbose("It hasn't been a week since the last maintenance, skipping");
-        }
-
-        Plugin.PluginLog.Verbose("Exiting RepositoryContext.RunMaintenance()");
-    }
+    #region Get
 
     public static string ExecuteSqlQuery(string sql)
     {
         Plugin.PluginLog.Debug($"Executing SQL query: {sql}.");
         try
         {
-            if (!sql.StartsWith("PRAGMA", StringComparison.OrdinalIgnoreCase) &&
-                !sql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
+            if (!sql.StartsWith("PRAGMA", StringComparison.OrdinalIgnoreCase) && !sql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase))
             {
                 return Language.SQLExecutorRestriction;
             }
@@ -188,17 +164,34 @@ public static class RepositoryContext
         }
     }
 
-    private static void RunWinePragmas()
-    {
-        if (!Util.IsWine())
-        {
-            return;
-        }
+    #endregion
 
-        Plugin.PluginLog.Info("Wine detected, running Wine specific pragmas.");
-        using var command = Database.CreateCommand();
-        command.CommandText = "PRAGMA cache_size = 32768;";
-        command.ExecuteNonQuery();
+    #region Update
+
+    public static void RunMaintenanceChecks(bool force_check = false)
+    {
+        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var config = ConfigRepository.GetPluginConfig();
+        if (config != null && (force_check || currentTime - config.MaintenanceLastRunOn >= WeekInMilliseconds))
+        {
+            try
+            {
+                Plugin.PluginLog.Verbose($"Running maintenance. Current time: {currentTime}, Last run: {config.MaintenanceLastRunOn}");
+                SQLiteDbMaintenance.Reindex(Database);
+                SQLiteDbMaintenance.Vacuum(Database);
+                SQLiteDbMaintenance.Analyze(Database);
+                SQLiteDbMaintenance.Optimize(Database);
+
+                config.MaintenanceLastRunOn = currentTime;
+                ConfigRepository.UpdatePluginConfig(config);
+            }
+            catch
+            {
+                // Closing the database lets its file be repaired or replaced while the game is running.
+                Database.Dispose();
+                throw;
+            }
+        }
     }
 
     #endregion

@@ -16,8 +16,6 @@ public static class ServiceContext
 
     public static PlayerDataService PlayerDataService { get; set; } = null!;
 
-    public static PlayerConfigService PlayerConfigService { get; set; } = null!;
-
     public static PlayerNameplateService PlayerNameplateService { get; set; } = null!;
 
     public static PlayerGroupService PlayerGroupService { get; set; } = null!;
@@ -48,11 +46,10 @@ public static class ServiceContext
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public static void Initialize()
     {
-        Plugin.PluginLog.Verbose("Entering ServiceContext.Initialize()");
         ConfigService = new ConfigService();
         BackupService = new BackupService();
         GroupService = new GroupService();
@@ -70,14 +67,12 @@ public static class ServiceContext
         HuntTrainService = new HuntTrainService();
         FateService = new FateService();
         DeepDungeonService = new DeepDungeonService();
-        PlayerConfigService = new PlayerConfigService();
         LocalPlayerService = new LocalPlayerService();
         SocialListService = new SocialListService();
     }
 
     public static void Dispose()
     {
-        Plugin.PluginLog.Verbose("Entering ServiceContext.Dispose()");
         try
         {
             PlayerTrackingService.Dispose();

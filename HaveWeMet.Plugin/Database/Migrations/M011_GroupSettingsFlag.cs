@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261205150000)]
 public class M011_GroupSettingsFlag : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

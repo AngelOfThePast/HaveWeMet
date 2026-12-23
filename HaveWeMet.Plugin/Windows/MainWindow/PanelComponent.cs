@@ -1,50 +1,50 @@
-﻿
-namespace HaveWeMet;
+﻿namespace HaveWeMet;
 
 public class PanelComponent : ComponentBase
 {
-    #region Fields
+    #region Properties
 
-    private readonly PlayerComponent PlayerComponent;
-    private readonly AddPlayerComponent AddPlayerComponent;
-    private readonly SettingsComponent SettingsComponent;
+    private PlayerComponent PlayerPage { get; }
+    private EncounterPageComponent EncounterPage { get; }
+    private SessionPageComponent SessionPage { get; }
+    private AddPlayerComponent AddPlayerPage { get; }
+    private SettingsComponent Settings { get; }
 
     #endregion
 
     #region Constructors
 
-    public PanelComponent(PlayerComponent player_component, AddPlayerComponent add_player_component, SettingsComponent settings_component)
+    public PanelComponent(PlayerComponent player_page, EncounterPageComponent encounter_page, SessionPageComponent session_page, AddPlayerComponent add_player_page, SettingsComponent settings)
     {
-        this.SettingsComponent = settings_component;
-        this.PlayerComponent = player_component;
-        this.AddPlayerComponent = add_player_component;
+        this.PlayerPage = player_page;
+        this.EncounterPage = encounter_page;
+        this.SessionPage = session_page;
+        this.AddPlayerPage = add_player_page;
+        this.Settings = settings;
     }
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
         switch (this.Config.PanelType)
         {
             case PanelType.Player:
-                this.PlayerComponent.Draw();
+                this.PlayerPage.Draw();
                 break;
             case PanelType.AddPlayer:
-                this.AddPlayerComponent.Draw();
+                this.AddPlayerPage.Draw();
                 break;
             case PanelType.Encounter:
-                this.PlayerComponent.EncounterPage.Draw();
+                this.EncounterPage.Draw();
                 break;
             case PanelType.Session:
-                this.PlayerComponent.SessionPage.Draw();
+                this.SessionPage.Draw();
                 break;
             case PanelType.Settings:
-                this.SettingsComponent.DrawPage();
-                break;
-            case PanelType.None:
-            default:
+                this.Settings.DrawPage();
                 break;
         }
     }

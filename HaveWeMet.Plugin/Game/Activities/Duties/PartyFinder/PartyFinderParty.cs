@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using Dalamud.Game.ClientState.Conditions;
 
@@ -12,34 +13,39 @@ public static class PartyFinderParty
     private const long AloneGraceMilliseconds = 10000;
     private const string OtherDutyReason = "entering a different duty";
     private const string LeftPartyReason = "leaving the party";
-    private static PartyFinderListing? Joined;
-    private static PartyFinderListing? Current;
-    private static ulong ViewedListingId;
-    private static ulong DroppedListingId;
-    private static long ViewedAt;
-    private static long LastGroupedAt;
-    private static long CheckedAt;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static PartyFinderListing? JoinedListing { get; set; }
+    private static PartyFinderListing? CurrentListing { get; set; }
+    private static ulong ViewedListingId { get; set; }
+    private static ulong DroppedListingId { get; set; }
+    private static long ViewedAt { get; set; }
+    private static long LastGroupedAt { get; set; }
+    private static long CheckedAt { get; set; }
+
+    #endregion
+
+    #region Get
 
     public static PartyFinderListing? ReadCurrent(ulong your_content_id, uint territory_id)
     {
         var now = Environment.TickCount64;
         if (now - CheckedAt < CheckIntervalMilliseconds)
         {
-            return Current;
+            return CurrentListing;
         }
 
         CheckedAt = now;
-        Current = FindCurrent(your_content_id, now);
-        if (Current != null && LocationTypeExtensions.IsDutyTerritory(territory_id) && !Current.IsFor(territory_id))
+        CurrentListing = FindCurrent(your_content_id, now);
+        if (CurrentListing != null && LocationTypeExtensions.IsDutyTerritory(territory_id) && !CurrentListing.IsFor(territory_id))
         {
-            Current = Drop(Current, OtherDutyReason);
+            CurrentListing = Drop(CurrentListing, OtherDutyReason);
         }
 
-        return Current;
+        return CurrentListing;
     }
 
     private static PartyFinderListing? FindCurrent(ulong your_content_id, long now)
@@ -47,48 +53,45 @@ public static class PartyFinderParty
         var partyIds = PartyRoster.ReadCurrentContentIds();
         partyIds.Add(your_content_id);
         var ownListing = NotDropped(PartyFinderReader.ReadOwn(your_content_id));
-
-        if (partyIds.Count > 1 ||
-            ownListing != null ||
-            Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
-            Plugin.ConditionHandler[ConditionFlag.BetweenAreas51])
+        var isLoading = Plugin.ConditionHandler.Any(ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
+        if (partyIds.Count > 1 || ownListing != null || isLoading)
         {
             LastGroupedAt = now;
         }
-        else if (Joined != null && now - LastGroupedAt > AloneGraceMilliseconds)
+        else if (JoinedListing != null && now - LastGroupedAt > AloneGraceMilliseconds)
         {
-            Drop(Joined, LeftPartyReason);
+            Drop(JoinedListing, LeftPartyReason);
         }
 
-        var viewed = NotDropped(ReadJustViewed(now));
-        var listing = Joined;
-        if (viewed != null && partyIds.Contains(viewed.LeaderContentId))
+        Join(PartyListing(partyIds, your_content_id, ownListing, NotDropped(ReadJustViewed(now))));
+        return JoinedListing != null && partyIds.Contains(JoinedListing.LeaderContentId) ? JoinedListing : null;
+    }
+
+    private static PartyFinderListing? PartyListing(HashSet<ulong> party_ids, ulong your_content_id, PartyFinderListing? own_listing, PartyFinderListing? viewed_listing)
+    {
+        if (viewed_listing != null && party_ids.Contains(viewed_listing.LeaderContentId))
         {
-            listing = viewed;
-        }
-        else if (Joined == null ||
-                 !partyIds.Contains(Joined.LeaderContentId) ||
-                 Joined.LeaderContentId == your_content_id)
-        {
-            listing = ownListing ?? Joined;
+            return viewed_listing;
         }
 
-        if (listing != Joined)
+        var isWithOtherLeader = JoinedListing != null && JoinedListing.LeaderContentId != your_content_id && party_ids.Contains(JoinedListing.LeaderContentId);
+        return isWithOtherLeader ? JoinedListing : own_listing ?? JoinedListing;
+    }
+
+    private static void Join(PartyFinderListing? listing)
+    {
+        if (listing != null && listing != JoinedListing)
         {
-            Joined = listing;
-            if (listing != null)
-            {
-                Plugin.PluginLog.Information($"[PartyFinder] In the party for listing {listing.ListingId}: {listing.Category} duty {listing.DutyId}, objective {listing.Objective}, tags {listing.Tags}, message of {listing.Message.Length} characters.");
-            }
+            Plugin.PluginLog.Information($"[PartyFinder] In the party for listing {listing.ListingId}: {listing.Category} duty {listing.DutyId}, objective {listing.Objective}, tags {listing.Tags}, message of {listing.Message.Length} characters.");
         }
 
-        return Joined != null &&
-               partyIds.Contains(Joined.LeaderContentId) ? Joined : null;
+        JoinedListing = listing;
     }
 
     private static PartyFinderListing? ReadJustViewed(long now)
     {
-        if (PartyFinderReader.ReadLastViewed() is not { } viewed)
+        var viewed = PartyFinderReader.ReadLastViewed();
+        if (viewed == null)
         {
             return null;
         }
@@ -109,14 +112,13 @@ public static class PartyFinderParty
 
     private static PartyFinderListing? NotDropped(PartyFinderListing? listing)
     {
-        return listing != null &&
-               listing.ListingId == DroppedListingId ? null : listing;
+        return listing?.ListingId == DroppedListingId ? null : listing;
     }
 
     private static PartyFinderListing? Drop(PartyFinderListing listing, string reason)
     {
         DroppedListingId = listing.ListingId;
-        Joined = null;
+        JoinedListing = null;
         Plugin.PluginLog.Information($"[PartyFinder] Forgot listing {listing.ListingId} after {reason}.");
         return null;
     }

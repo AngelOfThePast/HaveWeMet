@@ -5,34 +5,26 @@ using Lumina.Excel.Sheets;
 
 namespace HaveWeMet;
 
-public sealed record PhantomJob(uint Id, uint StatusId, string Name, uint IconId);
-
 public static class PhantomJobs
 {
-    #region Fields
+    #region Properties
 
-    private static readonly string[] Codes =
+    private static string[] Codes { get; } =
     [
         "pFRL", "pKNT", "pBSK", "pMNK", "pRNG", "pSAM", "pBRD", "pGEO", "pTMG", "pCAN", "pCHM", "pORC",
         "pTHF", "pMKN", "pGLD", "pDNC", "pNIN", "pWHM", "pBLM", "pDRG", "pSMN", "pBLU", "pRDM", "pNEC",
     ];
-    private static readonly Lazy<Dictionary<uint, PhantomJob>> ByStatusId = new(Build);
+
+    private static Lazy<Dictionary<uint, PhantomJob>> ByStatusId { get; } = new(Build);
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static uint? Of(IEnumerable<uint> status_ids)
     {
-        foreach (var statusId in status_ids)
-        {
-            if (ByStatusId.Value.TryGetValue(statusId, out var job))
-            {
-                return job.Id;
-            }
-        }
-
-        return null;
+        return status_ids.Select(s => ByStatusId.Value.GetValueOrDefault(s)?.Id)
+                         .FirstOrDefault(i => i != null);
     }
 
     public static PhantomJob? Get(uint phantom_job_id)
@@ -50,11 +42,12 @@ public static class PhantomJobs
     private static Dictionary<uint, PhantomJob> Build()
     {
         var jobIdsByName = Plugin.DataManager.GetExcelSheet<MKDSupportJob>().ToDictionary(j => j.Name.ExtractText(), j => j.RowId);
-        return Plugin.DataManager.GetExcelSheet<Status>()
-            .Select(s => (status: s, Name: s.Name.ExtractText()))
-            .Where(e => jobIdsByName.ContainsKey(e.Name))
-            .ToDictionary(e => e.status.RowId, e => new PhantomJob(jobIdsByName[e.Name], e.status.RowId, e.Name, e.status.Icon));
+        return Plugin.DataManager.GetExcelSheet<Status>().Select(s => (Status: s, Name: s.Name.ExtractText()))
+                                                         .Where(e => jobIdsByName.ContainsKey(e.Name))
+                                                         .ToDictionary(e => e.Status.RowId, e => new PhantomJob(jobIdsByName[e.Name], e.Status.RowId, e.Name, e.Status.Icon));
     }
 
     #endregion
 }
+
+public sealed record PhantomJob(uint Id, uint StatusId, string Name, uint IconId);

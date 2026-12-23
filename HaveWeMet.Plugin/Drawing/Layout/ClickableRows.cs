@@ -15,11 +15,16 @@ public class ClickableRows
     private const float FillAlpha = 0.18f;
     private const float BorderAlpha = 0.6f;
     private const float Rounding = 8f;
-    private readonly Dictionary<int, float> HoverAmounts = [];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private Dictionary<int, float> HoverAmounts { get; } = [];
+
+    #endregion
+
+    #region Drawing
 
     public bool Draw(int row_key, Vector2 row_min, float row_width, bool is_blocked, bool is_selected = false)
     {
@@ -41,14 +46,12 @@ public class ClickableRows
             drawList.AddRect(min, max, accent.WithAlpha(BorderAlpha * hoverAmount).ToAbgr(), rounding);
         }
 
-        if (!isHovered)
+        if (isHovered)
         {
-            return false;
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         }
 
-        ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-        return ImGui.IsMouseClicked(ImGuiMouseButton.Left) ||
-               ImGui.IsMouseClicked(ImGuiMouseButton.Right);
+        return isHovered && (ImGui.IsMouseClicked(ImGuiMouseButton.Left) || ImGui.IsMouseClicked(ImGuiMouseButton.Right));
     }
 
     private float Animate(int row_key, bool is_hovered)

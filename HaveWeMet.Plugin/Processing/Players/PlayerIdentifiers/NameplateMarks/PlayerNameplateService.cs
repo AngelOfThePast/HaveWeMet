@@ -1,4 +1,5 @@
-﻿using Dalamud.Game.Text;
+﻿using System.Linq;
+using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 
@@ -6,38 +7,30 @@ namespace HaveWeMet;
 
 public class PlayerNameplateService
 {
-    #region Methods
+    #region Answers
 
     public static PlayerNameplate GetPlayerNameplate(Player player)
     {
+        var slots = MarkRuleMatcher.MarksHere(player).Select(m => m.Slot)
+                                                     .ToList();
         var nameplate = new PlayerNameplate();
-        var marks = MarkRuleMatcher.MarksHere(player);
-        var start = new SeString();
-        var end = new SeString();
-        var hasMark = false;
-        for (var index = 0; index < MarkRule.SlotCount; index++)
+        if (slots.Any(s => s.Shape != NameplateMarkShape.None))
         {
-            var slot = marks[index].Slot;
-            if (slot.Shape == NameplateMarkShape.None)
+            var beforeName = new SeString();
+            foreach (var slot in slots.Take(MarkRule.SlotsPerSide).Where(s => s.Shape != NameplateMarkShape.None))
             {
-                continue;
+                AppendMark(beforeName, slot);
+                beforeName.Append(" ");
             }
 
-            hasMark = true;
-            if (index < MarkRule.SlotsPerSide)
+            var afterName = new SeString();
+            foreach (var slot in slots.Skip(MarkRule.SlotsPerSide).Where(s => s.Shape != NameplateMarkShape.None))
             {
-                AppendMark(start, slot);
-                start.Append(" ");
-                continue;
+                afterName.Append(" ");
+                AppendMark(afterName, slot);
             }
 
-            end.Append(" ");
-            AppendMark(end, slot);
-        }
-
-        if (hasMark)
-        {
-            nameplate.NameTextWrap = (start, end);
+            nameplate.NameTextWrap = (beforeName, afterName);
         }
 
         return nameplate;
@@ -45,42 +38,28 @@ public class PlayerNameplateService
 
     public static string GlyphOf(NameplateMarkShape shape)
     {
-        switch (shape)
+        return shape switch
         {
-            case NameplateMarkShape.Hexagon:
-            {
-                return SeIconChar.Hexagon.ToIconString();
-            }
-            case NameplateMarkShape.Crystal:
-            {
-                return SeIconChar.Hyadelyn.ToIconString();
-            }
-            case NameplateMarkShape.Star:
-            {
-                return SeIconChar.BoxedStar.ToIconString();
-            }
-            case NameplateMarkShape.Link:
-            {
-                return SeIconChar.LinkMarker.ToIconString();
-            }
-            default:
-            {
-                return string.Empty;
-            }
-        }
+            NameplateMarkShape.Hexagon => SeIconChar.Hexagon.ToIconString(),
+            NameplateMarkShape.Crystal => SeIconChar.Hyadelyn.ToIconString(),
+            NameplateMarkShape.Star => SeIconChar.BoxedStar.ToIconString(),
+            NameplateMarkShape.Link => SeIconChar.LinkMarker.ToIconString(),
+            _ => string.Empty,
+        };
     }
 
     private static void AppendMark(SeString nameplate_text, MarkSlot slot)
     {
-        if (slot.ColorId == 0)
+        if (slot.ColorId != 0)
         {
-            nameplate_text.Append(GlyphOf(slot.Shape));
-            return;
+            nameplate_text.Append(new UIForegroundPayload((ushort)slot.ColorId));
         }
 
-        nameplate_text.Append(new UIForegroundPayload((ushort)slot.ColorId));
         nameplate_text.Append(GlyphOf(slot.Shape));
-        nameplate_text.Append(UIForegroundPayload.UIForegroundOff);
+        if (slot.ColorId != 0)
+        {
+            nameplate_text.Append(UIForegroundPayload.UIForegroundOff);
+        }
     }
 
     #endregion

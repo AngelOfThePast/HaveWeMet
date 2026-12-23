@@ -3,22 +3,13 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public enum JobRole
-{
-    Tank,
-    Healer,
-    Melee,
-    Caster,
-    PhysicalRanged,
-}
-
 public static class JobRoleLookup
 {
-    #region Fields
+    #region Properties
 
-    public static readonly JobRole[] DisplayOrder =
-        [JobRole.Tank, JobRole.Healer, JobRole.Melee, JobRole.Caster, JobRole.PhysicalRanged];
-    private static readonly Dictionary<uint, uint> JobByBaseClass = new()
+    public static JobRole[] DisplayOrder { get; } = [JobRole.Tank, JobRole.Healer, JobRole.Melee, JobRole.Caster, JobRole.PhysicalRanged];
+
+    private static Dictionary<uint, uint> JobByBaseClass { get; } = new()
     {
         [JobId.Gladiator] = JobId.Paladin,
         [JobId.Pugilist] = JobId.Monk,
@@ -30,7 +21,8 @@ public static class JobRoleLookup
         [JobId.Arcanist] = JobId.Summoner,
         [JobId.Rogue] = JobId.Ninja,
     };
-    private static readonly Dictionary<JobRole, uint[]> JobsByRole = new()
+
+    private static Dictionary<JobRole, uint[]> JobsByRole { get; } = new()
     {
         [JobRole.Tank] = [JobId.Paladin, JobId.Warrior, JobId.DarkKnight, JobId.Gunbreaker],
         [JobRole.Healer] = [JobId.WhiteMage, JobId.Scholar, JobId.Astrologian, JobId.Sage],
@@ -38,23 +30,23 @@ public static class JobRoleLookup
         [JobRole.Caster] = [JobId.BlackMage, JobId.Summoner, JobId.RedMage, JobId.BlueMage, JobId.Pictomancer],
         [JobRole.PhysicalRanged] = [JobId.Bard, JobId.Machinist, JobId.Dancer],
     };
-    private static readonly Dictionary<uint, JobRole> RoleByJob = JobsByRole
-        .SelectMany(e => e.Value.Select(j => (jobId: j, role: e.Key)))
-        .ToDictionary(p => p.jobId, p => p.role);
+
+    private static Dictionary<uint, JobRole> RoleByJob { get; } = JobsByRole.SelectMany(r => r.Value.Select(j => (JobId: j, Role: r.Key)))
+                                                                            .ToDictionary(j => j.JobId, j => j.Role);
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static string NameOf(JobRole role)
     {
         return role switch
         {
-            JobRole.Tank => "Tank",
-            JobRole.Healer => "Healer",
-            JobRole.Melee => "Melee",
-            JobRole.Caster => "Caster",
-            JobRole.PhysicalRanged => "Phys Ranged",
+            JobRole.Tank => Language.TankRole,
+            JobRole.Healer => Language.HealerRole,
+            JobRole.Melee => Language.MeleeRole,
+            JobRole.Caster => Language.CasterRole,
+            JobRole.PhysicalRanged => Language.PhysicalRangedRole,
             _ => string.Empty,
         };
     }
@@ -110,4 +102,13 @@ public static class JobRoleLookup
     }
 
     #endregion
+}
+
+public enum JobRole
+{
+    Tank,
+    Healer,
+    Melee,
+    Caster,
+    PhysicalRanged,
 }

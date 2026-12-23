@@ -4,7 +4,7 @@ namespace HaveWeMet;
 
 public static class ScrollingRow
 {
-    #region Methods
+    #region Layout
 
     public static float Width()
     {

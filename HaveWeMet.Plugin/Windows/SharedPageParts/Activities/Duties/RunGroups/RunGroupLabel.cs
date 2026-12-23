@@ -4,74 +4,32 @@ namespace HaveWeMet;
 
 public static class RunGroupLabel
 {
-    #region Fields
-
-    private const string TagTooltipFormat = "{0}\nBack to back runs with the same group.";
-
-    #endregion
-
-    #region Methods
-
-    public static string Title(RunGroup run_group, string duty_name) => Label(run_group, duty_name, run_group.Name);
-
-    public static string DutyNames(RunGroup run_group)
-    {
-        return string.Join(' ', run_group.Runs.Select(r => PlayerViewMapper.DutyName(r.TerritoryId))
-                                              .Distinct());
-    }
-
-    public static void Pill(RunGroup run_group, string duty_name) => Draw(run_group, duty_name, run_group.Name, PillSize.Normal);
-
-    public static void PillWithCount(RunGroup run_group, string duty_name, int run_count)
-    {
-        Draw(run_group, duty_name, run_group.NameWithCount(run_count), PillSize.Normal);
-    }
-
-    public static float WidthWithCount(RunGroup run_group, string duty_name, int run_count)
-    {
-        var label = Label(run_group, duty_name, run_group.NameWithCount(run_count));
-        return DutyTag(run_group) is { } dutyTag
-            ? HaveWeMet.Pill.Width(label, false, TagPill.Icon(dutyTag), PillSize.Normal, TagPill.Icon(dutyTag))
-            : DefaultTagLabel.TextWidth(label);
-    }
-
-    public static void NamePill(RunGroup run_group, int run_count)
-    {
-        var countedName = run_group.NameWithCount(run_count);
-        if (DutyTag(run_group) is { } dutyTag)
-        {
-            HaveWeMet.Pill.DrawStatic(countedName, PillStyle.FromUiColor(dutyTag.Color), TooltipOf(run_group, dutyTag), TagPill.Icon(dutyTag), PillSize.Normal, TagPill.Icon(dutyTag));
-        }
-        else
-        {
-            DefaultTagLabel.Text(countedName);
-        }
-    }
-
-    public static float NameWidth(RunGroup run_group, int run_count)
-    {
-        var countedName = run_group.NameWithCount(run_count);
-        return DutyTag(run_group) is { } dutyTag
-            ? HaveWeMet.Pill.Width(countedName, false, TagPill.Icon(dutyTag), PillSize.Normal, TagPill.Icon(dutyTag))
-            : DefaultTagLabel.TextWidth(countedName);
-    }
+    #region Drawing
 
     public static void Heading(RunGroup run_group, string duty_name)
     {
         var title = Title(run_group, duty_name);
-        var headingWidth = DutyTag(run_group) is { } dutyTag
-            ? HaveWeMet.Pill.Width(title, false, TagPill.Icon(dutyTag), PillSize.Heading, TagPill.Icon(dutyTag))
-            : PanelText.HeadingWidth(title);
-        DefaultTagLabel.CenterHeading(headingWidth);
-        Draw(run_group, duty_name, run_group.Name, PillSize.Heading);
+        DefaultTagLabel.CenterHeading(Width(run_group, title, PillSize.Heading));
+        Draw(run_group, title, PillSize.Heading);
     }
 
-    private static void Draw(RunGroup run_group, string duty_name, string group_name, PillSize pill_size)
+    public static void TitlePill(RunGroup run_group, string duty_name) => Draw(run_group, Title(run_group, duty_name), PillSize.Normal);
+
+    public static void PillWithCount(RunGroup run_group, string duty_name, int run_count)
     {
-        var label = Label(run_group, duty_name, group_name);
-        if (DutyTag(run_group) is { } dutyTag)
+        Draw(run_group, TitleWithCount(run_group, duty_name, run_count), PillSize.Normal);
+    }
+
+    public static void NamePill(RunGroup run_group, int run_count) => Draw(run_group, run_group.NameWithCount(run_count), PillSize.Normal);
+
+    private static void Draw(RunGroup run_group, string label, PillSize pill_size)
+    {
+        var dutyTag = DutyTag(run_group);
+        if (dutyTag != null)
         {
-            HaveWeMet.Pill.DrawStatic(label, PillStyle.FromUiColor(dutyTag.Color), TooltipOf(run_group, dutyTag), TagPill.Icon(dutyTag), pill_size, TagPill.Icon(dutyTag));
+            var icon = TagPill.Icon(dutyTag);
+            var tooltip = run_group.SpansDuties ? Language.RunGroupDescription : $"{dutyTag.Description}\n{Language.RunGroupDescription}".Trim();
+            Pill.DrawStatic(label, PillStyle.FromUiColor(dutyTag.Color), tooltip, icon, pill_size, icon);
         }
         else if (pill_size == PillSize.Heading)
         {
@@ -83,20 +41,59 @@ public static class RunGroupLabel
         }
     }
 
-    private static string Label(RunGroup run_group, string duty_name, string group_name)
+    #endregion
+
+    #region Layout
+
+    public static float WidthWithCount(RunGroup run_group, string duty_name, int run_count)
     {
-        return $"{group_name} - {(run_group.SpansDuties ? Language.TreasureDungeons : DutyTag(run_group)?.Name ?? duty_name)}";
+        return Width(run_group, TitleWithCount(run_group, duty_name, run_count), PillSize.Normal);
     }
 
-    private static string TooltipOf(RunGroup run_group, Tag duty_tag)
+    public static float NameWidth(RunGroup run_group, int run_count) => Width(run_group, run_group.NameWithCount(run_count), PillSize.Normal);
+
+    private static float Width(RunGroup run_group, string label, PillSize pill_size)
     {
-        return string.Format(TagTooltipFormat, run_group.SpansDuties ? string.Empty : duty_tag.Description).Trim();
+        var dutyTag = DutyTag(run_group);
+        if (dutyTag == null)
+        {
+            return pill_size == PillSize.Heading ? PanelText.HeadingWidth(label) : DefaultTagLabel.TextWidth(label);
+        }
+
+        var icon = TagPill.Icon(dutyTag);
+        return Pill.Width(label, false, icon, pill_size, icon);
     }
 
-    private static Tag? DutyTag(RunGroup run_group)
+    #endregion
+
+    #region Answers
+
+    public static string Title(RunGroup run_group, string duty_name)
     {
-        return ServiceContext.TagService.GetDefaultTag(TagType.Duty, run_group.TerritoryId) is { IsHidden: false } dutyTag ? dutyTag : null;
+        return $"{run_group.Name} - {DutyNameOf(run_group, duty_name)}";
     }
+
+    private static string TitleWithCount(RunGroup run_group, string duty_name, int run_count)
+    {
+        return $"{run_group.NameWithCount(run_count)} - {DutyNameOf(run_group, duty_name)}";
+    }
+
+    public static string DutyNames(RunGroup run_group)
+    {
+        return string.Join(' ', run_group.Runs.Select(r => PlayerViewMapper.DutyName(r.TerritoryId))
+                                              .Distinct());
+    }
+
+    private static string DutyNameOf(RunGroup run_group, string duty_name)
+    {
+        return run_group.SpansDuties ? Language.TreasureDungeons : DutyTag(run_group)?.Name ?? duty_name;
+    }
+
+    #endregion
+
+    #region Helpers
+
+    private static Tag? DutyTag(RunGroup run_group) => DefaultTagLabel.VisibleTag(TagType.Duty, run_group.TerritoryId);
 
     #endregion
 }

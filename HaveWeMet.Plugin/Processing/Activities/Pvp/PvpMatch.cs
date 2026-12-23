@@ -16,7 +16,7 @@ public readonly record struct PvpScore(int Kills, int Deaths, int Assists)
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public override string ToString()
     {

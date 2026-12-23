@@ -3,18 +3,10 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
-using Dalamud.Interface.Utility.Raii;
 using Glasswork;
 using Glasswork.Backend;
 
 namespace HaveWeMet;
-
-public enum HeaderAction
-{
-    None,
-    ToggleMinimize,
-    Close,
-}
 
 public static class WindowHeader
 {
@@ -28,17 +20,19 @@ public static class WindowHeader
     private const string IconResource = "HaveWeMet.Resources.Icons.WindowHeaderIcon.png";
     private const float BottomSpacing = 4f;
     private const float SeparatorAlpha = 0.6f;
-    private const string MinimizeTooltip = "Minimize";
-    private const string ExpandTooltip = "Expand";
-    private const string CloseTooltip = "Close";
-    private static float MeasuredTitleHeight;
-    private static float MeasuredButtonHeight;
-    private static float MeasuredButtonWidth;
-    private static float MeasuredRowBottom;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static float MeasuredTitleHeight { get; set; }
+    private static float MeasuredButtonHeight { get; set; }
+    private static float MeasuredButtonWidth { get; set; }
+    private static float MeasuredRowBottom { get; set; }
+
+    #endregion
+
+    #region Drawing
 
     public static HeaderAction Draw(string title, bool is_minimized, out float row_bottom)
     {
@@ -53,11 +47,10 @@ public static class WindowHeader
         var min = windowMin + new Vector2(margin, margin);
         var max = min + new Vector2(iconSize, iconSize);
         var texture = Plugin.TextureProvider.GetFromManifestResource(typeof(WindowHeader).Assembly, IconResource).GetWrapOrEmpty();
-        var rounding = IconRounding * ImGuiHelpers.GlobalScale;
         var drawList = ImGui.GetWindowDrawList();
 
         drawList.PushClipRect(windowMin, windowMin + ImGui.GetWindowSize());
-        drawList.AddImageRounded(texture.Handle, min, max, Vector2.Zero, Vector2.One, uint.MaxValue, rounding);
+        drawList.AddImageRounded(texture.Handle, min, max, Vector2.Zero, Vector2.One, uint.MaxValue, IconRounding * scale);
         drawList.PopClipRect();
 
         var titleX = margin + iconSize + (TitleSpacing * scale);
@@ -74,7 +67,7 @@ public static class WindowHeader
             var start = ImGui.GetCursorScreenPos();
             var end = new Vector2(start.X + ImGui.GetContentRegionAvail().X, start.Y);
             var color = Plugin.Glass.Look.Separator.WithAlpha(SeparatorAlpha).ToAbgr();
-            ImGui.GetWindowDrawList().AddLine(start, end, color, 1f);
+            drawList.AddLine(start, end, color, 1f);
             ImGuiHelpers.ScaledDummy(BottomSpacing);
         }
 
@@ -92,14 +85,13 @@ public static class WindowHeader
 
         ImGui.SetCursorPos(new Vector2(minimizeX, buttonY));
         var chevron = is_minimized ? FontAwesomeIcon.ChevronDown : FontAwesomeIcon.ChevronUp;
-        var tooltip = is_minimized ? ExpandTooltip : MinimizeTooltip;
-        if (GlassControls.IconButton(chevron, ButtonStyle.Default, ButtonSize.Regular, tooltip))
+        if (GlassControls.IconButton(chevron, ButtonStyle.Default, ButtonSize.Regular, is_minimized ? Language.Expand : Language.Minimize))
         {
             action = HeaderAction.ToggleMinimize;
         }
 
         ImGui.SetCursorPos(new Vector2(closeX, buttonY));
-        if (GlassControls.IconButton(FontAwesomeIcon.Times, ButtonStyle.Default, ButtonSize.Regular, CloseTooltip))
+        if (GlassControls.IconButton(FontAwesomeIcon.Times, ButtonStyle.Default, ButtonSize.Regular, Language.Close))
         {
             action = HeaderAction.Close;
         }
@@ -111,4 +103,11 @@ public static class WindowHeader
     }
 
     #endregion
+}
+
+public enum HeaderAction
+{
+    None,
+    ToggleMinimize,
+    Close,
 }

@@ -4,8 +4,6 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public readonly record struct SeenTally(int Count, long LastSeen);
-
 public class EncounterTallies
 {
     #region Properties
@@ -18,27 +16,11 @@ public class EncounterTallies
 
     public Dictionary<uint, SeenTally> PasserbyJobs { get; } = [];
 
-    public Dictionary<uint, SeenTally> JobsForIcons
-    {
-        get
-        {
-            if (this.Jobs.Values.Any(t => t.Count > 0))
-            {
-                return this.Jobs;
-            }
-
-            if (this.FieldOpJobs.Values.Any(t => t.Count > 0))
-            {
-                return this.FieldOpJobs;
-            }
-
-            return this.PasserbyJobs;
-        }
-    }
+    public Dictionary<uint, SeenTally> JobsForIcons => new[] { this.Jobs, this.FieldOpJobs }.FirstOrDefault(HasAny) ?? this.PasserbyJobs;
 
     #endregion
 
-    #region Methods
+    #region Add
 
     public static void Add(Dictionary<uint, SeenTally> tallies, uint key, int count, long last_seen)
     {
@@ -46,20 +28,30 @@ public class EncounterTallies
         tallies[key] = new SeenTally(existing.Count + count, Math.Max(existing.LastSeen, last_seen));
     }
 
+    #endregion
+
+    #region Answers
+
+    private static bool HasAny(Dictionary<uint, SeenTally> tallies)
+    {
+        return tallies.Values.Any(t => t.Count > 0);
+    }
+
     public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies)
     {
-        return tallies
-        .OrderByDescending(e => e.Value.Count)
-        .ThenByDescending(e => e.Value.LastSeen)
-        .Select(e => e.Key);
+        return tallies.OrderByDescending(t => t.Value.Count)
+                      .ThenByDescending(t => t.Value.LastSeen)
+                      .Select(t => t.Key);
     }
 
     public static IEnumerable<uint> ByMostRecent(Dictionary<uint, SeenTally> tallies)
     {
-        return tallies
-        .OrderByDescending(e => e.Value.LastSeen)
-        .Select(e => e.Key);
+        return tallies.OrderByDescending(t => t.Value.LastSeen)
+                      .Select(t => t.Key);
     }
 
     #endregion
+
 }
+
+public readonly record struct SeenTally(int Count, long LastSeen);

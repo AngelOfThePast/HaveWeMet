@@ -10,7 +10,7 @@ public static unsafe class TextCentering
 
     #endregion
 
-    #region Methods
+    #region Layout
 
     public static float TopForCentredCapitals(float box_height)
     {
@@ -22,8 +22,8 @@ public static unsafe class TextCentering
         }
 
         var scale = ImGui.GetFontSize() / font.FontSize;
-        var capitalCentre = (glyph->Y0 + glyph->Y1) / 2f * scale;
-        return (box_height / 2f) - capitalCentre;
+        var capitalCenter = (glyph->Y0 + glyph->Y1) / 2f * scale;
+        return (box_height / 2f) - capitalCenter;
     }
 
     #endregion

@@ -7,55 +7,52 @@ namespace HaveWeMet;
 
 public class DefaultGroupsRow
 {
-    #region Fields
+    #region Properties
 
-    private const string Label = "Default Groups";
-    private const string RemoveAddedPlayersQuestion = "Would you like to remove all players added to these groups through this setting?";
-    private const string RemoveAllLabel = "Remove All";
-    private const string KeepGroupingLabel = "Keep Grouping";
-    private const string CancelLabel = "Cancel";
-    private readonly ConfirmPrompt RemoveAddedPlayersPrompt;
+    private ConfirmPrompt RemoveAddedPlayersPrompt { get; }
 
     #endregion
 
     #region Constructors
 
-    public DefaultGroupsRow(string id = "")
+    public DefaultGroupsRow(string prompt_id = "")
     {
-        this.RemoveAddedPlayersPrompt = new($"##RemoveDefaultGroupPlayers{id}");
+        this.RemoveAddedPlayersPrompt = new($"##RemoveDefaultGroupPlayers{prompt_id}");
     }
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
-    public void Draw(IReadOnlyList<Helper.CheckOption> group_options, List<int> default_group_ids, GroupSource source, string help, Action save, Func<IDisposable?>? before_field = null)
+    public void Draw(IReadOnlyList<DropdownOption> group_options, List<int> default_group_ids, GroupSource source, string help, Action save, Func<IDisposable?>? before_field = null)
     {
         var previousGroupIds = default_group_ids.ToList();
-        bool changed;
+        bool isChanged;
         using (ImRaii.Disabled(group_options.Count == 0))
         {
-            changed = Helper.CheckCombo(Label, group_options, default_group_ids, help, before_field: before_field);
+            isChanged = Dropdown.DrawCheckRow(Language.DefaultGroups, group_options, default_group_ids, help, before_field: before_field);
         }
 
-        if (changed)
+        if (isChanged)
         {
             save();
-            foreach (var uncheckedGroupId in previousGroupIds.Except(default_group_ids))
+            var uncheckedGroupIds = previousGroupIds.Except(default_group_ids)
+                                                    .Where(g => PlayerGroupService.CountPlayersAddedBy(g, source) != 0);
+            foreach (var uncheckedGroupId in uncheckedGroupIds)
             {
-                if (PlayerGroupService.CountPlayersAddedBy(uncheckedGroupId, source) != 0)
-                {
-                    this.RemoveAddedPlayersPrompt.Ask(
-                        RemoveAddedPlayersQuestion,
-                        new PromptChoice(RemoveAllLabel, () => PlayerGroupService.RemoveSourceFromAllPlayers(uncheckedGroupId, source)),
-                        new PromptChoice(KeepGroupingLabel, () => PlayerGroupService.ConvertSourceToManual(uncheckedGroupId, source)),
-                        new PromptChoice(CancelLabel, () => RecheckGroup(uncheckedGroupId, default_group_ids, save)));
-                }
+                this.RemoveAddedPlayersPrompt.Ask(Language.RemoveAddedPlayersQuestion,
+                    new PromptChoice(Language.RemoveAll, () => PlayerGroupService.RemoveSourceFromAllPlayers(uncheckedGroupId, source)),
+                    new PromptChoice(Language.KeepGrouping, () => PlayerGroupService.ConvertSourceToManual(uncheckedGroupId, source)),
+                    new PromptChoice(Language.Cancel, () => RecheckGroup(uncheckedGroupId, default_group_ids, save)));
             }
         }
 
         this.RemoveAddedPlayersPrompt.Draw();
     }
+
+    #endregion
+
+    #region Actions
 
     private static void RecheckGroup(int group_id, List<int> default_group_ids, Action save)
     {

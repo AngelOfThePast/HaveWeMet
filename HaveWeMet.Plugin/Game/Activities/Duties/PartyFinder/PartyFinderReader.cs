@@ -10,20 +10,27 @@ public static class PartyFinderReader
     #region Fields
 
     private const byte TextEnd = 0;
-    private static readonly string PhraseStart = $"{(char)SeIconChar.AutoTranslateOpen} ";
-    private static readonly string PhraseEnd = $" {(char)SeIconChar.AutoTranslateClose}";
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static string PhraseStart { get; } = $"{(char)SeIconChar.AutoTranslateOpen} ";
+    private static string PhraseEnd { get; } = $" {(char)SeIconChar.AutoTranslateClose}";
+
+    #endregion
+
+    #region Get
 
     public static unsafe PartyFinderListing? ReadLastViewed()
     {
         ref var listing = ref AgentLookingForGroup.Instance()->LastViewedListing;
-        return listing.ListingId == 0 ||
-               listing.LeaderContentId == 0
-            ? null
-            : new PartyFinderListing(listing.ListingId, listing.LeaderContentId, listing.Category, listing.DutyId, (int)listing.Objective, ReadTags(listing), ReadMessage(listing.Comment));
+        if (listing.ListingId == 0 || listing.LeaderContentId == 0)
+        {
+            return null;
+        }
+
+        return new PartyFinderListing(listing.ListingId, listing.LeaderContentId, listing.Category, listing.DutyId, (int)listing.Objective, ReadTags(listing), ReadMessage(listing.Comment));
     }
 
     public static unsafe PartyFinderListing? ReadOwn(ulong your_content_id)
@@ -54,7 +61,9 @@ public static class PartyFinderReader
     {
         var length = comment.IndexOf(TextEnd);
         var listingMessage = SeString.Parse(length < 0 ? comment : comment[..length]).TextValue;
-        return listingMessage.Replace(PhraseStart, string.Empty).Replace(PhraseEnd, string.Empty).Trim();
+        return listingMessage.Replace(PhraseStart, string.Empty)
+                             .Replace(PhraseEnd, string.Empty)
+                             .Trim();
     }
 
     #endregion

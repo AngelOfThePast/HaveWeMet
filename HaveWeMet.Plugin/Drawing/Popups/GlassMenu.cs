@@ -10,11 +10,11 @@ public static class GlassMenu
 {
     #region Fields
 
-    private const float Width = 220f;
+    private const float MenuWidth = 220f;
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void OpenOnRightClick(string popup_id)
     {
@@ -24,28 +24,38 @@ public static class GlassMenu
         }
     }
 
-    public static Helper.CardPopupScope Begin(string popup_id)
+    public static CardPopup Begin(string popup_id)
     {
-        ImGui.SetNextWindowSize(new Vector2(Width * ImGuiHelpers.GlobalScale, 0f));
-        return Helper.BeginCardPopup(popup_id);
+        ImGui.SetNextWindowSize(new Vector2(MenuWidth * ImGuiHelpers.GlobalScale, 0f));
+        return CardPopup.Begin(popup_id);
     }
 
-    public static bool Item(string label, FontAwesomeIcon icon) => Helper.CardMenuItem(label, icon);
+    public static bool Item(string label, FontAwesomeIcon icon)
+    {
+        var isClicked = Gw.Row(label, default, default, icon.ToIconString(), null, false, default);
+        if (isClicked)
+        {
+            ImGui.CloseCurrentPopup();
+        }
+
+        return isClicked;
+    }
 
     public static bool Submenu(string label, FontAwesomeIcon icon, string popup_id)
     {
-        var clicked = Gw.Row(label, default, default, icon.ToIconString(), null, true, default);
-        if (clicked)
+        var isClicked = Gw.Row(label, default, default, icon.ToIconString(), null, true, default);
+        if (isClicked)
         {
             ImGui.OpenPopup(popup_id);
         }
 
-        return clicked;
+        return isClicked;
     }
 
     public static bool CheckItem(string label, bool is_checked)
     {
-        return Gw.Row(label, default, default, (is_checked ? FontAwesomeIcon.CheckSquare : FontAwesomeIcon.Square).ToIconString(), null, false, default);
+        var icon = is_checked ? FontAwesomeIcon.CheckSquare : FontAwesomeIcon.Square;
+        return Gw.Row(label, default, default, icon.ToIconString(), null, false, default);
     }
 
     #endregion

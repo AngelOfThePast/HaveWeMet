@@ -1,19 +1,18 @@
-
 namespace HaveWeMet;
 
 public readonly record struct GroupSource(GroupSourceType Type, int SourceId)
 {
-    #region Fields
+    #region Properties
 
-    public static readonly GroupSource Manual = new(GroupSourceType.Manual, 0);
-    public static readonly GroupSource FieldOpsDefault = new(GroupSourceType.FieldOpsDefault, 0);
-    public static readonly GroupSource PvpDefault = new(GroupSourceType.PvpDefault, 0);
-    public static readonly GroupSource HuntDefault = new(GroupSourceType.HuntDefault, 0);
-    public static readonly GroupSource FateDefault = new(GroupSourceType.FateDefault, 0);
+    public static GroupSource Manual { get; } = new(GroupSourceType.Manual, 0);
+    public static GroupSource FieldOpsDefault { get; } = new(GroupSourceType.FieldOpsDefault, 0);
+    public static GroupSource PvpDefault { get; } = new(GroupSourceType.PvpDefault, 0);
+    public static GroupSource HuntDefault { get; } = new(GroupSourceType.HuntDefault, 0);
+    public static GroupSource FateDefault { get; } = new(GroupSourceType.FateDefault, 0);
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static GroupSource LocationDefault(LocationType location_type) => new(GroupSourceType.LocationDefault, (int)location_type);
 

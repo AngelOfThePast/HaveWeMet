@@ -13,7 +13,7 @@ public static class PartyRoster
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public static HashSet<ulong> ReadCurrentContentIds()
     {
@@ -36,13 +36,10 @@ public static class PartyRoster
     {
         var inSightIds = in_sight.Select(p => p.ContentId)
                                  .ToHashSet();
-        return Plugin.PartyList
-            .Where(m => m.Territory.RowId == Plugin.ClientStateHandler.TerritoryType)
-            .Select(ToPlayerData)
-            .Where(p => p.ContentId != your_content_id &&
-                        !inSightIds.Contains(p.ContentId) &&
-                        p.IsValid())
-            .ToList();
+        return Plugin.PartyList.Where(m => m.Territory.RowId == Plugin.ClientStateHandler.TerritoryType)
+                               .Select(ToPlayerData)
+                               .Where(p => p.ContentId != your_content_id && !inSightIds.Contains(p.ContentId) && p.IsValid())
+                               .ToList();
     }
 
     private static PlayerData ToPlayerData(IPartyMember member)

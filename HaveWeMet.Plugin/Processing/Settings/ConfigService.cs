@@ -1,11 +1,10 @@
-﻿
 namespace HaveWeMet;
 
 public class ConfigService
 {
-    #region Fields
+    #region Properties
 
-    private PluginConfig PluginConfig = null!;
+    private PluginConfig Config { get; set; }
 
     #endregion
 
@@ -13,52 +12,46 @@ public class ConfigService
 
     public ConfigService()
     {
-        Plugin.PluginLog.Verbose("Entering ConfigService.ReloadCache()");
-        var config = RepositoryContext.ConfigRepository.GetPluginConfig();
-        if (config == null)
+        var savedConfig = RepositoryContext.ConfigRepository.GetPluginConfig();
+        this.Config = savedConfig ?? new PluginConfig();
+        if (savedConfig == null)
         {
             Plugin.PluginLog.Verbose("Creating default config.");
-            this.PluginConfig = new PluginConfig();
+            this.SaveConfig(this.Config);
+        }
 
-            this.SaveConfig(this.PluginConfig);
-            this.PluginConfig.PlayerConfig.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(this.PluginConfig.PlayerConfig);
+        var defaultPlayerConfig = savedConfig == null ? null : RepositoryContext.PlayerConfigRepository.GetDefaultPlayerConfig();
+        if (defaultPlayerConfig == null)
+        {
+            Plugin.PluginLog.Verbose("Player config not found, creating default.");
+            this.Config.PlayerConfig.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(this.Config.PlayerConfig);
         }
         else
         {
-            var defaultPlayerConfig = RepositoryContext.PlayerConfigRepository.GetDefaultPlayerConfig();
-            if (defaultPlayerConfig == null)
-            {
-                Plugin.PluginLog.Verbose("Player config not found, creating default.");
-                config.PlayerConfig.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(config.PlayerConfig);
-            }
-            else
-            {
-                Plugin.PluginLog.Verbose($"Player config found with id {defaultPlayerConfig.Id}.");
-                config.PlayerConfig = defaultPlayerConfig;
-            }
-
-            this.PluginConfig = config;
+            Plugin.PluginLog.Verbose($"Player config found with id {defaultPlayerConfig.Id}.");
+            this.Config.PlayerConfig = defaultPlayerConfig;
         }
     }
 
     #endregion
 
-    #region Methods
+    #region Get
+
+    public PluginConfig GetConfig() => this.Config;
+
+    #endregion
+
+    #region Update
 
     public void SaveConfig(IPluginConfig config)
     {
-        Plugin.PluginLog.Verbose("Entering ConfigService.SaveConfig()");
-        var updatedPluginConfig = (PluginConfig)config;
-
-        Plugin.PluginLog.Verbose($"Saving config with playerConfig of type: {updatedPluginConfig.PlayerConfig.PlayerConfigType}");
-        RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(updatedPluginConfig.PlayerConfig);
-        if (RepositoryContext.ConfigRepository.UpdatePluginConfig(updatedPluginConfig))
+        var changedConfig = (PluginConfig)config;
+        RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(changedConfig.PlayerConfig);
+        if (RepositoryContext.ConfigRepository.UpdatePluginConfig(changedConfig))
         {
-            this.PluginConfig = updatedPluginConfig;
+            this.Config = changedConfig;
         }
     }
-
-    public PluginConfig GetConfig() => this.PluginConfig;
 
     #endregion
 }

@@ -7,7 +7,7 @@ namespace HaveWeMet;
 [Migration(20230915162000)]
 public class M001_Initialize : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

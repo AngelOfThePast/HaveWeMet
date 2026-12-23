@@ -7,8 +7,6 @@ using Dalamud.Interface.Utility;
 
 namespace HaveWeMet;
 
-public readonly record struct MarkerCount(uint MarkerId, int? Count, uint JobId = 0);
-
 public static class MarkerCounts
 {
     #region Fields
@@ -19,7 +17,7 @@ public static class MarkerCounts
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static float DrawRightAligned(string heading, IReadOnlyList<MarkerCount> counts)
     {
@@ -30,9 +28,10 @@ public static class MarkerCounts
                                .Chunk(MarkersPerRow)
                                .Select(r => r.ToList())
                                .ToList();
-        var boxWidth = Math.Min(markerRows.Select(RowWidth)
-                                          .DefaultIfEmpty(0f)
-                                          .Max(), available);
+        var widestRow = markerRows.Select(RowWidth)
+                                  .DefaultIfEmpty(0f)
+                                  .Max();
+        var boxWidth = Math.Min(widestRow, available);
         var boxLeft = start.X + available - boxWidth;
 
         ImGui.SetCursorPos(new Vector2(boxLeft + ((boxWidth - PanelText.HeadingWidth(heading)) / 2f), start.Y));
@@ -47,41 +46,42 @@ public static class MarkerCounts
         return y;
     }
 
-    private static MarkerItem ToItem(MarkerCount marker)
+    private static void DrawRow(List<MarkerItem> marker_row, float x, float y)
     {
-        var countText = marker.Count?.ToString() ?? string.Empty;
-        var pillWidth = DefaultTagLabel.MarkerWidth(marker.MarkerId);
-        var countWidth = countText.Length == 0 ? 0f : Scaled(CountGap) + DefaultTagLabel.TextWidth(countText);
-        return new MarkerItem(marker, countText, pillWidth, pillWidth + countWidth);
+        foreach (var markerItem in marker_row)
+        {
+            ImGui.SetCursorPos(new Vector2(x, y));
+            DefaultTagLabel.Marker(markerItem.Counted.MarkerId, markerItem.Counted.JobId);
+            ImGui.SetCursorPos(new Vector2(x + markerItem.PillWidth + (CountGap * ImGuiHelpers.GlobalScale), y));
+            DefaultTagLabel.Text(markerItem.CountText);
+            x += markerItem.TotalWidth + (ItemGap * ImGuiHelpers.GlobalScale);
+        }
+    }
+
+    #endregion
+
+    #region Layout
+
+    private static MarkerItem ToItem(MarkerCount marker_count)
+    {
+        var countText = marker_count.Count?.ToString() ?? string.Empty;
+        var pillWidth = DefaultTagLabel.MarkerWidth(marker_count.MarkerId);
+        var countWidth = countText.Length == 0 ? 0f : (CountGap * ImGuiHelpers.GlobalScale) + DefaultTagLabel.TextWidth(countText);
+        return new MarkerItem(marker_count, countText, pillWidth, pillWidth + countWidth);
     }
 
     private static float RowWidth(List<MarkerItem> marker_row)
     {
-        return marker_row.Sum(i => i.Width) + (Scaled(ItemGap) * (marker_row.Count - 1));
-    }
-
-    private static void DrawRow(List<MarkerItem> marker_row, float x, float y)
-    {
-        foreach (var markerCount in marker_row)
-        {
-            ImGui.SetCursorPos(new Vector2(x, y));
-            DefaultTagLabel.Marker(markerCount.Marker.MarkerId, markerCount.Marker.JobId);
-            ImGui.SetCursorPos(new Vector2(x + markerCount.PillWidth + Scaled(CountGap), y));
-            DefaultTagLabel.Text(markerCount.Count);
-            x += markerCount.Width + Scaled(ItemGap);
-        }
-    }
-
-    private static float Scaled(float unscaled_length)
-    {
-        return unscaled_length * ImGuiHelpers.GlobalScale;
+        return marker_row.Sum(i => i.TotalWidth) + (ItemGap * ImGuiHelpers.GlobalScale * (marker_row.Count - 1));
     }
 
     #endregion
 
     #region Nested Classes
 
-    private readonly record struct MarkerItem(MarkerCount Marker, string Count, float PillWidth, float Width);
+    private readonly record struct MarkerItem(MarkerCount Counted, string CountText, float PillWidth, float TotalWidth);
 
     #endregion
 }
+
+public readonly record struct MarkerCount(uint MarkerId, int? Count, uint JobId = 0);

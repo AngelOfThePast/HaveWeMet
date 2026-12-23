@@ -6,14 +6,15 @@ namespace HaveWeMet;
 
 public static class FieldOpEvents
 {
-    #region Fields
+    #region Properties
 
-    public static readonly EncounterEventType[] RaidTypes = [EncounterEventType.FieldOpRaid];
-    public static readonly EncounterEventType[] VisitEventTypes = [EncounterEventType.Fate, EncounterEventType.NotoriousMonster, EncounterEventType.CriticalEngagement];
+    public static EncounterEventType[] RaidTypes { get; } = [EncounterEventType.FieldOpRaid];
+
+    public static EncounterEventType[] VisitEventTypes { get; } = [EncounterEventType.Fate, EncounterEventType.NotoriousMonster, EncounterEventType.CriticalEngagement];
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public static IEnumerable<(List<uint> JobIds, long Started)> EachRaid<TOwner>(IEnumerable<EventJobs<TOwner>> raids)
     {
@@ -22,12 +23,16 @@ public static class FieldOpEvents
 
     public static IEnumerable<(List<uint> JobIds, long Started)> EachVisit<TOwner>(IEnumerable<EventJobs<TOwner>> events)
     {
-        return events
-        .GroupBy(v => v.EncounterId)
-        .Select(v => (v.SelectMany(e => e.JobIds)
-                       .Select(JobRoleLookup.ResolveJob)
-                       .Distinct()
-                       .ToList(), v.Max(e => e.Started)));
+        return events.GroupBy(v => v.EncounterId)
+                     .Select(v => (JobsIn(v), v.Max(e => e.Started)));
+    }
+
+    private static List<uint> JobsIn<TOwner>(IEnumerable<EventJobs<TOwner>> events)
+    {
+        return events.SelectMany(e => e.JobIds)
+                     .Select(JobRoleLookup.ResolveJob)
+                     .Distinct()
+                     .ToList();
     }
 
     public static List<EncounterEvent> ForEncounter(int encounter_id) => RepositoryContext.EncounterEventRepository.GetEvents(encounter_id);
@@ -57,7 +62,7 @@ public static class FieldOpEvents
             _ => Plugin.DataManager.GetExcelSheet<DynamicEvent>().GetRowOrDefault(encounter_event.GameId)?.Name.ExtractText(),
         };
 
-        return string.IsNullOrEmpty(eventName) ? $"{TypeName(encounter_event.Type)} {encounter_event.GameId}" : eventName;
+        return string.IsNullOrEmpty(eventName) ? string.Format(Language.EventWithoutName, TypeName(encounter_event.Type), encounter_event.GameId) : eventName;
     }
 
     public static TagType? TagTypeOf(EncounterEventType type)
@@ -73,16 +78,22 @@ public static class FieldOpEvents
 
     public static IEnumerable<Tag> TagsForRecordedEvents()
     {
-        return RepositoryContext.EncounterEventRepository.GetEventKeys()
-            .Select(k => TagTypeOf(k.Type) is { } tagType ? DefaultTagCatalog.Create(tagType, k.GameId) : null)
-            .OfType<Tag>();
+        return RepositoryContext.EncounterEventRepository.GetEventKeys().Select(k => TagFor(k.Type, k.GameId))
+                                                                        .OfType<Tag>();
+    }
+
+    private static Tag? TagFor(EncounterEventType type, uint game_id)
+    {
+        var tagType = TagTypeOf(type);
+        return tagType == null ? null : DefaultTagCatalog.Create(tagType.Value, game_id);
     }
 
     public static void EnsureTag(EncounterEventType type, uint game_id)
     {
-        if (TagTypeOf(type) is { } tagType)
+        var tagType = TagTypeOf(type);
+        if (tagType != null)
         {
-            ServiceContext.TagService.GetOrCreateDefaultTag(tagType, game_id);
+            ServiceContext.TagService.GetOrCreateDefaultTag(tagType.Value, game_id);
         }
     }
 
@@ -90,11 +101,11 @@ public static class FieldOpEvents
     {
         return type switch
         {
-            EncounterEventType.Fate => "FATE",
-            EncounterEventType.NotoriousMonster => "Notorious Monster",
-            EncounterEventType.CriticalEngagement => "Critical Engagement",
-            EncounterEventType.DeepDungeonSet => "Floor Set",
-            _ => "Raid",
+            EncounterEventType.Fate => Language.FateEvent,
+            EncounterEventType.NotoriousMonster => Language.NotoriousMonsterEvent,
+            EncounterEventType.CriticalEngagement => Language.CriticalEngagementEvent,
+            EncounterEventType.DeepDungeonSet => Language.FloorSetEvent,
+            _ => Language.RaidEvent,
         };
     }
 

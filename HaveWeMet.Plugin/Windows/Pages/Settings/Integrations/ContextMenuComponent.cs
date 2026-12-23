@@ -1,35 +1,27 @@
-﻿using System;
-
-namespace HaveWeMet;
+﻿namespace HaveWeMet;
 
 public class ContextMenuComponent : ConfigComponentBase
 {
-    #region Fields
-
-    public Action? UpdateContextMenu;
-
-    #endregion
-
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
         var showOpenInHaveWeMet = this.Config.ShowOpenInHaveWeMet;
-        if (Helper.Checkbox(Language.ShowOpenHaveWeMet, ref showOpenInHaveWeMet))
+        if (SettingControls.ToggleRow(Language.ShowOpenHaveWeMet, ref showOpenInHaveWeMet))
         {
             this.Config.ShowOpenInHaveWeMet = showOpenInHaveWeMet;
             ServiceContext.ConfigService.SaveConfig(this.Config);
         }
 
         var showPartyFinderButton = this.Config.ShowPartyFinderButton;
-        if (Helper.Checkbox(Language.PartyFinderButton, ref showPartyFinderButton))
+        if (SettingControls.ToggleRow(Language.PartyFinderButton, ref showPartyFinderButton))
         {
             this.Config.ShowPartyFinderButton = showPartyFinderButton;
             ServiceContext.ConfigService.SaveConfig(this.Config);
         }
 
         var showNameplateMarks = this.Config.ShowNameplateMarks;
-        if (Helper.Checkbox(Language.NameplateMarks, ref showNameplateMarks))
+        if (SettingControls.ToggleRow(Language.NameplateMarks, ref showNameplateMarks))
         {
             this.Config.ShowNameplateMarks = showNameplateMarks;
             ServiceContext.ConfigService.SaveConfig(this.Config);

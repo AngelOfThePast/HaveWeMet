@@ -6,7 +6,7 @@ namespace HaveWeMet;
 
 public static class PlayerCharacterExtensions
 {
-    #region Methods
+    #region Get
 
     public static PlayerData ToPlayerData(this IPlayerCharacter character)
     {
@@ -21,7 +21,6 @@ public static class PlayerCharacterExtensions
             Level = character.Level,
             Customize = character.Customize.ToArray(),
             CompanyTag = character.CompanyTag.TextValue,
-            IsLocalPlayer = false,
             IsDead = character.IsDead,
             Position = character.Position,
             StatusIds = character.GetStatusIds(),

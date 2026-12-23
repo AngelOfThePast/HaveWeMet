@@ -13,23 +13,23 @@ public class SoupWatcher
     private const uint AbsoluteVirtueNameId = 7976;
     private const uint SupportFateId = 1422;
     private const long SupportEntryWindowMilliseconds = 1800000;
-    private bool SawRaidenAlive;
-    private bool SawVirtueAlive;
-    private bool IsRaidenDead;
-    private bool IsVirtueDead;
-    private HashSet<int> SupportPlayerIds = [];
-    private int EncounterId;
 
     #endregion
 
     #region Properties
 
-    private bool IsBetweenRaidenAndVirtueDeaths => this.IsRaidenDead &&
-                                                   !this.IsVirtueDead;
+    private bool SawRaidenAlive { get; set; }
+    private bool SawVirtueAlive { get; set; }
+    private bool IsRaidenDead { get; set; }
+    private bool IsVirtueDead { get; set; }
+    private HashSet<int> SupportPlayerIds { get; } = [];
+    private int EncounterId { get; set; }
+
+    private bool IsBetweenRaidenAndVirtueDeaths => this.IsRaidenDead && !this.IsVirtueDead;
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public void Start(Encounter started_encounter, bool was_resumed)
     {
@@ -40,13 +40,23 @@ public class SoupWatcher
         this.IsVirtueDead = false;
 
         var supportFate = FieldOpEvents.ForEncounter(started_encounter.Id).LastOrDefault(IsRecentSupportFate);
-        this.SupportPlayerIds = supportFate == null ? [] : FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId)
-                                                                                                .ToHashSet();
+        this.SupportPlayerIds.Clear();
         if (supportFate != null)
         {
+            this.SupportPlayerIds.UnionWith(FieldOpEvents.Players(supportFate.Id).Select(p => p.PlayerId));
             PlayerEncounterService.MarkYourselfSoup(started_encounter, supportFate.YourJobIds.LastOrDefault());
         }
     }
+
+    private static bool IsRecentSupportFate(EncounterEvent encounter_event)
+    {
+        var isSupportFate = encounter_event.Type == EncounterEventType.NotoriousMonster && encounter_event.GameId == SupportFateId;
+        return isSupportFate && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter_event.Ended <= SupportEntryWindowMilliseconds;
+    }
+
+    #endregion
+
+    #region Game Events
 
     public void Watch(IReadOnlyCollection<IBattleNpc> npcs)
     {
@@ -54,31 +64,24 @@ public class SoupWatcher
         var virtue = npcs.FirstOrDefault(n => n.NameId == AbsoluteVirtueNameId);
         this.SawRaidenAlive |= IsAlive(raiden);
         this.SawVirtueAlive |= IsAlive(virtue);
-        this.IsRaidenDead = !IsAlive(raiden) &&
-                            (this.IsRaidenDead ||
-                             (this.SawRaidenAlive &&
-                              (raiden != null ||
-                               IsAlive(virtue))));
-        this.IsVirtueDead |= this.SawVirtueAlive &&
-                             virtue is { CurrentHp: 0 };
+        var isRaidenGone = this.SawRaidenAlive && (raiden != null || IsAlive(virtue));
+        this.IsRaidenDead = !IsAlive(raiden) && (this.IsRaidenDead || isRaidenGone);
+        this.IsVirtueDead |= this.SawVirtueAlive && virtue?.CurrentHp == 0;
     }
+
+    private static bool IsAlive(IBattleNpc? npc) => npc?.CurrentHp > 0;
+
+    #endregion
+
+    #region Responses
 
     public void MarkLateArrivals(IEnumerable<Player> new_players)
     {
-        foreach (var newPlayer in new_players.Where(p => this.IsBetweenRaidenAndVirtueDeaths ||
-                                                         this.SupportPlayerIds.Contains(p.Id)))
+        foreach (var newPlayer in new_players.Where(p => this.IsBetweenRaidenAndVirtueDeaths || this.SupportPlayerIds.Contains(p.Id)))
         {
             PlayerEncounterService.MarkSoup(this.EncounterId, newPlayer.Id);
         }
     }
-
-    private static bool IsRecentSupportFate(EncounterEvent encounter_event)
-    {
-        return encounter_event is { Type: EncounterEventType.NotoriousMonster, GameId: SupportFateId } &&
-               DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter_event.Ended <= SupportEntryWindowMilliseconds;
-    }
-
-    private static bool IsAlive(IBattleNpc? npc) => npc is { CurrentHp: > 0 };
 
     #endregion
 }

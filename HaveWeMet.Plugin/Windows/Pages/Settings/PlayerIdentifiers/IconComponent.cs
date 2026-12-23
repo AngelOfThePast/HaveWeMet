@@ -13,13 +13,18 @@ public class IconComponent : ConfigComponentBase
 {
     #region Fields
 
-    private readonly List<FontAwesomeIcon> Icons;
-    private readonly Dictionary<string, List<FontAwesomeIcon>> CategorizedIcons;
-    private readonly string[] IconCategories;
-    private readonly List<FontAwesomeIcon> EnabledIcons;
     private int SelectedIconCategory;
     private string IconSearchInput = string.Empty;
     private bool OnlyShowEnabledIcons;
+
+    #endregion
+
+    #region Properties
+
+    private List<FontAwesomeIcon> Icons { get; }
+    private Dictionary<string, List<FontAwesomeIcon>> CategorizedIcons { get; }
+    private string[] IconCategories { get; }
+    private List<FontAwesomeIcon> EnabledIcons { get; }
 
     #endregion
 
@@ -33,7 +38,6 @@ public class IconComponent : ConfigComponentBase
         this.EnabledIcons = this.Config.Icons;
 
         var iconsByCategory = this.IconCategories.ToDictionary(c => c, _ => new List<FontAwesomeIcon>());
-
         foreach (var icon in this.Icons)
         {
             foreach (var category in icon.GetCategories())
@@ -47,27 +51,21 @@ public class IconComponent : ConfigComponentBase
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
-        Helper.Combo("###FontAwesomeCategorySearch", ref this.SelectedIconCategory, this.IconCategories, 160);
+        Dropdown.Draw("###FontAwesomeCategorySearch", ref this.SelectedIconCategory, this.IconCategories, 160);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(180f * ImGuiHelpers.GlobalScale);
-        Helper.GlassSearch("###FontAwesomeInputSearch", Language.SearchIconsHint, ref this.IconSearchInput, 50);
+        GlassControls.SearchField("###FontAwesomeInputSearch", Language.SearchIconsHint, ref this.IconSearchInput, 50);
         ImGui.SameLine();
-        Helper.Checkbox(Language.OnlyShowEnabledIcons, ref this.OnlyShowEnabledIcons);
+        SettingControls.ToggleRow(Language.OnlyShowEnabledIcons, ref this.OnlyShowEnabledIcons);
 
         var category = this.IconCategories[this.SelectedIconCategory];
         var visibleIcons = this.SelectedIconCategory == 0 ? this.Icons : this.CategorizedIcons[category];
-        var filteredIcons = visibleIcons.Where(i =>
-            (!this.OnlyShowEnabledIcons ||
-             this.EnabledIcons.Contains(i)) &&
-            (string.IsNullOrEmpty(this.IconSearchInput) ||
-             Enum.GetName(i)!.Contains(this.IconSearchInput, StringComparison.OrdinalIgnoreCase)));
-
+        var filteredIcons = visibleIcons.Where(i => (!this.OnlyShowEnabledIcons || this.EnabledIcons.Contains(i)) && Enum.GetName(i)!.Contains(this.IconSearchInput, StringComparison.OrdinalIgnoreCase));
         ImGuiHelpers.ScaledDummy(2f);
-
         using var table = ImRaii.Table("IconTable", 3, ImGuiTableFlags.None);
         if (!table.Success)
         {
@@ -85,7 +83,6 @@ public class IconComponent : ConfigComponentBase
                 }
 
                 ImGui.SameLine();
-
                 ImGui.TextUnformatted(Enum.GetName(icon)!);
             }
 

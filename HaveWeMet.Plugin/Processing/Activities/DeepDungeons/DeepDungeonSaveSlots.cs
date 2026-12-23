@@ -6,18 +6,6 @@ using Lumina.Excel.Sheets;
 
 namespace HaveWeMet;
 
-public sealed record SaveSlot(int Index, int LastSet, HashSet<uint> JobIds)
-{
-    #region Methods
-
-    public override string ToString()
-    {
-        return $"slot {this.Index}: set {this.LastSet} with jobs {string.Join("/", this.JobIds)}";
-    }
-
-    #endregion
-}
-
 public static partial class DeepDungeonSaveSlots
 {
     #region Fields
@@ -35,19 +23,25 @@ public static partial class DeepDungeonSaveSlots
     private const uint MorDhona = 156;
     private const uint RubySea = 613;
     private const uint IlMheg = 816;
-    private static readonly Dictionary<uint, uint> DeepDungeonByEntrance = new()
+
+    #endregion
+
+    #region Properties
+
+    private static Dictionary<uint, uint> DeepDungeonByEntrance { get; } = new()
     {
         [SouthShroud] = PalaceOfTheDead,
         [RubySea] = HeavenOnHigh,
         [MorDhona] = EurekaOrthos,
         [IlMheg] = PilgrimsTraverse,
     };
-    private static readonly Lazy<Dictionary<string, uint>> JobIdsByName = new(BuildJobNames);
-    private static readonly Lazy<string> EntranceText = new(() => Plugin.DataManager.GetExcelSheet<Addon>().GetRow(EntranceAddonId).Text.ExtractText());
+
+    private static Lazy<Dictionary<string, uint>> JobIdsByName { get; } = new(BuildJobNames);
+    private static Lazy<string> EntranceText { get; } = new(() => Plugin.DataManager.GetExcelSheet<Addon>().GetRow(EntranceAddonId).Text.ExtractText());
 
     #endregion
 
-    #region Methods
+    #region Get
 
     [GeneratedRegex(@"^Save Slot \d+$")]
     private static partial Regex SlotNamePattern();
@@ -62,40 +56,36 @@ public static partial class DeepDungeonSaveSlots
         var slotStarts = Enumerable.Range(0, values.Count)
                                    .Where(i => SlotNamePattern().IsMatch(values[i].Text))
                                    .ToList();
-        if (slotStarts.Count == 0)
+        var slotEnds = slotStarts.Skip(1)
+                                 .Append(values.Count);
+        var blocks = slotStarts.Zip(slotEnds, (s, e) => values.Take(s..e).ToList())
+                               .ToList();
+        if (blocks.Count == 0 || !blocks.All(IsReadable))
         {
             return null;
         }
 
-        var slots = new List<SaveSlot>();
-        for (var order = 0; order < slotStarts.Count; order++)
-        {
-            var end = order + 1 < slotStarts.Count ? slotStarts[order + 1] : values.Count;
-            var slotValues = values.Skip(slotStarts[order])
-                                   .Take(end - slotStarts[order])
-                                   .ToList();
-            if (slotValues.Count <= FloorOffset)
-            {
-                return null;
-            }
+        return blocks.Select((b, i) => (Block: b, Index: i))
+                     .Where(s => !IsEmpty(s.Block))
+                     .Select(s => ToSlot(s.Block, s.Index))
+                     .ToList();
+    }
 
-            var floorText = slotValues[FloorOffset].Text.Trim();
-            if (floorText == EntranceText.Value)
-            {
-                continue;
-            }
+    private static bool IsReadable(List<AddonValue> block)
+    {
+        return block.Count > FloorOffset && (IsEmpty(block) || FloorPattern().IsMatch(FloorText(block)));
+    }
 
-            if (FloorPattern().Match(floorText) is not { Success: true } floor)
-            {
-                return null;
-            }
+    private static bool IsEmpty(List<AddonValue> block) => FloorText(block) == EntranceText.Value;
 
-            var nextFloor = int.Parse(floor.Groups["floor"].Value);
-            var lastSet = ((nextFloor - 1) / FloorsPerSet) - (slotValues[ClearedFlagOffset].Number == ClearedFlag ? 0 : 1);
-            slots.Add(new SaveSlot(order, lastSet, JobsIn(slotValues)));
-        }
+    private static string FloorText(List<AddonValue> block) => block[FloorOffset].Text.Trim();
 
-        return slots;
+    private static SaveSlot ToSlot(List<AddonValue> block, int index)
+    {
+        var nextFloor = int.Parse(FloorPattern().Match(FloorText(block)).Groups["floor"].Value);
+        var isSetCleared = block[ClearedFlagOffset].Number == ClearedFlag;
+        var lastSet = ((nextFloor - 1) / FloorsPerSet) - (isSetCleared ? 0 : 1);
+        return new SaveSlot(index, lastSet, JobsIn(block));
     }
 
     private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block)
@@ -108,12 +98,22 @@ public static partial class DeepDungeonSaveSlots
 
     private static Dictionary<string, uint> BuildJobNames()
     {
-        return Plugin.DataManager.GetExcelSheet<ClassJob>()
-            .Select(j => (j.RowId, Name: j.Name.ExtractText()))
-            .Where(j => j.RowId != 0 &&
-                        j.Name.Length > 0)
-            .GroupBy(j => j.Name, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(g => g.Key, g => g.Max(j => j.RowId), StringComparer.OrdinalIgnoreCase);
+        return Plugin.DataManager.GetExcelSheet<ClassJob>().Select(j => (j.RowId, Name: j.Name.ExtractText()))
+                                                           .Where(j => j.RowId != 0 && j.Name.Length > 0)
+                                                           .GroupBy(j => j.Name, StringComparer.OrdinalIgnoreCase)
+                                                           .ToDictionary(g => g.Key, g => g.Max(j => j.RowId), StringComparer.OrdinalIgnoreCase);
+    }
+
+    #endregion
+}
+
+public sealed record SaveSlot(int Index, int LastSet, HashSet<uint> JobIds)
+{
+    #region Answers
+
+    public override string ToString()
+    {
+        return $"slot {this.Index}: set {this.LastSet} with jobs {string.Join("/", this.JobIds)}";
     }
 
     #endregion

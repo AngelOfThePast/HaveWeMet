@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Glasswork.Backend;
 
@@ -9,13 +8,9 @@ namespace HaveWeMet;
 
 public class SettingsComponent : IDisposable
 {
-    #region Fields
+    #region Properties
 
-    private const string IconsTabLabel = "Icons";
-    private const string TagsTabLabel = "Tags";
-    private const string GroupsTabLabel = "Groups";
-    private const string MarksTabLabel = "Marks";
-    private static readonly ConfigMenuOption[] MenuOptions =
+    private static ConfigMenuOption[] MenuOptions { get; } =
     [
         ConfigMenuOption.WhatCountsAsMeeting,
         ConfigMenuOption.Window,
@@ -25,29 +20,34 @@ public class SettingsComponent : IDisposable
         ConfigMenuOption.ContextMenu,
         ConfigMenuOption.Data,
     ];
-    private readonly PillTabs IdentifierTabs = new("PlayerIdentifierTabs");
-    private readonly PluginConfig Config = ServiceContext.ConfigService.GetConfig();
-    private readonly WindowComponent WindowComponent = new();
-    private readonly ContextMenuComponent ContextMenuComponent = new();
-    private readonly IconComponent IconComponent = new();
-    private readonly TagComponent TagComponent = new();
-    private readonly PlayerDefaultsComponent PlayerDefaultsComponent = new();
-    private readonly GroupComponent GroupComponent = new();
-    private readonly MarkRuleComponent MarkRuleComponent = new();
-    private readonly WhatCountsAsMeetingComponent WhatCountsAsMeetingComponent = new();
-    private readonly SocialListComponent SocialListComponent = new();
-    private readonly BackupComponent BackupComponent = new();
-    private readonly DataComponent DataComponent = new();
-    private bool IsLanguageChanged = true;
-    public event WindowConfigChangedDelegate? OnWindowConfigChanged;
-    public event PlayerConfigChangedDelegate? OnPlayerConfigChanged;
-    public event ContextMenuUpdatedDelegate? OnContextMenuUpdated;
+
+    private PluginConfig Config { get; } = ServiceContext.ConfigService.GetConfig();
+    private WhatCountsAsMeetingComponent MeetingSettings { get; } = new();
+    private WindowComponent WindowSettings { get; } = new();
+    private PlayerDefaultsComponent PlayerDefaults { get; } = new();
+    private PillTabs IdentifierTabs { get; } = new("PlayerIdentifierTabs");
+    private GroupComponent GroupSettings { get; } = new();
+    private TagComponent TagSettings { get; } = new();
+    private IconComponent IconSettings { get; } = new();
+    private MarkRuleComponent MarkSettings { get; } = new();
+    private SocialListComponent SocialListSettings { get; } = new();
+    private ContextMenuComponent IntegrationSettings { get; } = new();
+    private DataComponent DataSettings { get; } = new();
+
+    private ConfigComponentBase[] Pages =>
+    [
+        this.MeetingSettings, this.WindowSettings, this.PlayerDefaults, this.GroupSettings, this.TagSettings,
+        this.IconSettings, this.MarkSettings, this.SocialListSettings, this.IntegrationSettings, this.DataSettings,
+    ];
+
+    private ConfigMenuOption SelectedOption => Enum.IsDefined(this.Config.SelectedConfigOption) ? PageHolding(this.Config.SelectedConfigOption) : ConfigMenuOption.Window;
 
     #endregion
 
-    #region Properties
+    #region Events
 
-    private ConfigMenuOption SelectedOption => Enum.IsDefined(this.Config.SelectedConfigOption) ? MapLegacyOption(this.Config.SelectedConfigOption) : ConfigMenuOption.Window;
+    public event Action? OnWindowConfigChanged;
+    public event Action? OnPlayerConfigChanged;
 
     #endregion
 
@@ -55,37 +55,30 @@ public class SettingsComponent : IDisposable
 
     public SettingsComponent()
     {
-        this.BackupComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.GroupComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.MarkRuleComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.ContextMenuComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.ContextMenuComponent.UpdateContextMenu += () => this.OnContextMenuUpdated?.Invoke();
-        this.IconComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.PlayerDefaultsComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.TagComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.WhatCountsAsMeetingComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.SocialListComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.WindowComponent.WindowConfigComponentWindowConfigChanged += () => this.OnWindowConfigChanged?.Invoke();
-        this.WindowComponent.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
-        this.DataComponent.DrawBackupsTab = this.BackupComponent.Draw;
-        Plugin.PluginInterface.LanguageChanged += this.OnLanguageChanged;
+        this.WindowSettings.OnWindowConfigChanged += () => this.OnWindowConfigChanged?.Invoke();
+        foreach (var page in this.Pages)
+        {
+            page.OnPlayerConfigChanged += () => this.OnPlayerConfigChanged?.Invoke();
+        }
     }
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
-    public void ShowBatchDelete(DeletionType wanted_deletion)
+    public void Dispose()
     {
-        this.DataComponent.ShowDeleteRecords(wanted_deletion);
-        this.Select(ConfigMenuOption.Data);
+        foreach (var page in this.Pages)
+        {
+            page.Dispose();
+        }
+
+        GC.SuppressFinalize(this);
     }
 
-    public void Select(ConfigMenuOption option)
-    {
-        this.Config.SelectedConfigOption = MapLegacyOption(option);
-        ServiceContext.ConfigService.SaveConfig(this.Config);
-    }
+    #endregion
+
+    #region Drawing
 
     public void DrawNavigation()
     {
@@ -108,12 +101,6 @@ public class SettingsComponent : IDisposable
 
     public void DrawPage()
     {
-        if (this.IsLanguageChanged)
-        {
-            this.IsLanguageChanged = false;
-            this.BackupComponent.CalcSize();
-        }
-
         using var child = ImRaii.Child("###Settings_Page", new Vector2(-1, 0), false);
         if (!child.Success)
         {
@@ -122,57 +109,62 @@ public class SettingsComponent : IDisposable
 
         switch (this.SelectedOption)
         {
-            case ConfigMenuOption.Window:
-                this.WindowComponent.Draw();
+            case ConfigMenuOption.WhatCountsAsMeeting:
+                this.MeetingSettings.Draw();
                 break;
-            case ConfigMenuOption.ContextMenu:
-                this.ContextMenuComponent.Draw();
+            case ConfigMenuOption.Window:
+                this.WindowSettings.Draw();
+                break;
+            case ConfigMenuOption.PlayerDefaults:
+                this.PlayerDefaults.Draw();
                 break;
             case ConfigMenuOption.PlayerIdentifiers:
                 this.DrawPlayerIdentifiers();
                 break;
-            case ConfigMenuOption.PlayerDefaults:
-                this.PlayerDefaultsComponent.Draw();
-                break;
-            case ConfigMenuOption.WhatCountsAsMeeting:
-                this.WhatCountsAsMeetingComponent.Draw();
-                break;
             case ConfigMenuOption.SocialLists:
-                this.SocialListComponent.Draw();
+                this.SocialListSettings.Draw();
+                break;
+            case ConfigMenuOption.ContextMenu:
+                this.IntegrationSettings.Draw();
                 break;
             case ConfigMenuOption.Data:
-                this.DataComponent.Draw();
+                this.DataSettings.Draw();
                 break;
         }
     }
-
-    public void Dispose()
-    {
-        Plugin.PluginInterface.LanguageChanged -= this.OnLanguageChanged;
-        this.GroupComponent.Dispose();
-        this.MarkRuleComponent.Dispose();
-        this.PlayerDefaultsComponent.Dispose();
-        this.TagComponent.Dispose();
-        this.WhatCountsAsMeetingComponent.Dispose();
-        this.SocialListComponent.Dispose();
-        this.BackupComponent.Dispose();
-        GC.SuppressFinalize(this);
-    }
-
-    private void OnLanguageChanged(string language_code) => this.IsLanguageChanged = true;
 
     private void DrawPlayerIdentifiers()
     {
         this.IdentifierTabs.Draw(
         [
-            new PillTab(GroupsTabLabel, this.GroupComponent.Draw),
-            new PillTab(TagsTabLabel, this.TagComponent.Draw),
-            new PillTab(IconsTabLabel, this.IconComponent.Draw),
-            new PillTab(MarksTabLabel, this.MarkRuleComponent.Draw),
+            new PillTab(Language.Groups, this.GroupSettings.Draw),
+            new PillTab(Language.Tags, this.TagSettings.Draw),
+            new PillTab(Language.Icons, this.IconSettings.Draw),
+            new PillTab(Language.NameplateMarksTab, this.MarkSettings.Draw),
         ]);
     }
 
-    private static ConfigMenuOption MapLegacyOption(ConfigMenuOption option)
+    #endregion
+
+    #region Actions
+
+    public void ShowBatchDelete(DeletionType wanted_deletion)
+    {
+        this.DataSettings.ShowDeleteRecords(wanted_deletion);
+        this.Select(ConfigMenuOption.Data);
+    }
+
+    public void Select(ConfigMenuOption option)
+    {
+        this.Config.SelectedConfigOption = PageHolding(option);
+        ServiceContext.ConfigService.SaveConfig(this.Config);
+    }
+
+    #endregion
+
+    #region Helpers
+
+    private static ConfigMenuOption PageHolding(ConfigMenuOption option)
     {
         return option switch
         {
@@ -181,16 +173,6 @@ public class SettingsComponent : IDisposable
             _ => option,
         };
     }
-
-    #endregion
-
-    #region Nested Classes
-
-    public delegate void WindowConfigChangedDelegate();
-
-    public delegate void PlayerConfigChangedDelegate();
-
-    public delegate void ContextMenuUpdatedDelegate();
 
     #endregion
 }

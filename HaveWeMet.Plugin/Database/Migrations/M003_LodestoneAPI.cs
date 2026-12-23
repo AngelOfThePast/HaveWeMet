@@ -6,7 +6,7 @@ namespace HaveWeMet;
 [Migration(20240604015600)]
 public class M003_LodestoneAPI : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

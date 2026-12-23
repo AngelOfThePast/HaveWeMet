@@ -20,27 +20,29 @@ public static class FieldOpRaids
     private const uint DiabloArmamentNameId = 10007;
     private const uint DawonNameId = 9452;
     private const uint ProtoOzmaNameId = 7981;
-    private const string BaldesionArsenalName = "The Baldesion Arsenal";
-    private static List<FieldOpRaid>? LoadedRaids;
 
     #endregion
 
     #region Properties
 
-    public static IReadOnlyList<FieldOpRaid> All => LoadedRaids ??= LoadRaids();
+    private static uint[] ForkedTowerIds { get; } = [ForkedTowerBloodId, ForkedTowerMagicId, ForkedTowerMagicExtremeId];
+    public static IReadOnlyList<FieldOpRaid> All => field ??= LoadRaids();
 
     #endregion
 
-    #region Methods
+    #region Answers
 
-    public static bool IsForkedTower(uint raid_id) => raid_id is ForkedTowerBloodId or ForkedTowerMagicId or ForkedTowerMagicExtremeId;
+    public static bool IsForkedTower(uint raid_id) => ForkedTowerIds.Contains(raid_id);
 
     public static bool IsBaldesionArsenal(EncounterEvent encounter_event)
     {
-        return encounter_event is { Type: EncounterEventType.FieldOpRaid, GameId: BaldesionArsenalId };
+        return encounter_event.Type == EncounterEventType.FieldOpRaid && encounter_event.GameId == BaldesionArsenalId;
     }
 
-    public static bool IsBozjaRaid(uint raid_id) => raid_id is CastrumLacusLitoreId or DalriadaId;
+    public static bool IsBozjaRaid(uint raid_id)
+    {
+        return raid_id == CastrumLacusLitoreId || raid_id == DalriadaId;
+    }
 
     public static bool HasClearSignal(uint raid_id) => FinalBossNameId(raid_id) != null;
 
@@ -65,11 +67,10 @@ public static class FieldOpRaids
 
     private static List<FieldOpRaid> LoadRaids()
     {
-        return Plugin.DataManager.GetExcelSheet<DynamicEvent>()
-            .Where(d => d.EventType.RowId == RaidEventType)
-            .Select(d => new FieldOpRaid(d.RowId, d.Name.ExtractText()))
-            .Prepend(new FieldOpRaid(BaldesionArsenalId, BaldesionArsenalName))
-            .ToList();
+        return Plugin.DataManager.GetExcelSheet<DynamicEvent>().Where(d => d.EventType.RowId == RaidEventType)
+                                                               .Select(d => new FieldOpRaid(d.RowId, d.Name.ExtractText()))
+                                                               .Prepend(new FieldOpRaid(BaldesionArsenalId, Language.BaldesionArsenal))
+                                                               .ToList();
     }
 
     #endregion

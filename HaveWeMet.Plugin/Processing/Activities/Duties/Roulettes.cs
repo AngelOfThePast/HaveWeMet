@@ -5,13 +5,13 @@ namespace HaveWeMet;
 
 public static class Roulettes
 {
-    #region Fields
+    #region Properties
 
-    private static readonly Dictionary<uint, string?> Names = [];
+    private static Dictionary<uint, string?> Names { get; } = [];
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static bool IsTracked(uint roulette_id) => Name(roulette_id) != null;
 
@@ -27,13 +27,9 @@ public static class Roulettes
 
     private static string? ReadName(uint roulette_id)
     {
-        if (roulette_id == 0 ||
-            Plugin.DataManager.GetExcelSheet<ContentRoulette>().GetRowOrDefault(roulette_id) is not { IsInDutyFinder: true, IsPvP: false, IsGoldSaucer: false } roulette)
-        {
-            return null;
-        }
-
-        return roulette.Category.ExtractText();
+        var roulette = roulette_id == 0 ? null : Plugin.DataManager.GetExcelSheet<ContentRoulette>().GetRowOrDefault(roulette_id);
+        var isTracked = roulette?.IsInDutyFinder == true && !roulette.Value.IsPvP && !roulette.Value.IsGoldSaucer;
+        return isTracked ? roulette!.Value.Category.ExtractText() : null;
     }
 
     #endregion

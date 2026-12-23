@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261206180000)]
 public class M013_ListIcons : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

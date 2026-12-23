@@ -19,14 +19,19 @@ public static unsafe class TreasureDungeonProbe
     private const long CheckMilliseconds = 500;
     private const float OverworldRange = 40f;
     private const string LogFileName = "treasure-probe.log";
-    private static readonly Dictionary<ulong, string> SeenObjects = [];
-    private static long LastChecked;
-    private static string LastPlace = string.Empty;
-    private static string LastParty = string.Empty;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static Dictionary<ulong, string> SeenObjects { get; } = [];
+    private static long LastChecked { get; set; }
+    private static string LastPlace { get; set; } = string.Empty;
+    private static string LastParty { get; set; } = string.Empty;
+
+    #endregion
+
+    #region Start and Stop
 
     public static void Start()
     {
@@ -40,24 +45,18 @@ public static unsafe class TreasureDungeonProbe
         Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
     }
 
-    private static bool IsTreasureDungeon() => DutyCategories.Of(Plugin.ClientStateHandler.TerritoryType) == DutyCategory.TreasureDungeon;
+    #endregion
 
-    private static bool IsWatching()
-    {
-        return IsTreasureDungeon() ||
-               !LocationTypeExtensions.IsDutyTerritory(Plugin.ClientStateHandler.TerritoryType);
-    }
+    #region Game Events
 
     private static void OnUpdate(IFramework framework)
     {
         var now = Environment.TickCount64;
-        if (now - LastChecked < CheckMilliseconds)
+        if (now - LastChecked >= CheckMilliseconds)
         {
-            return;
+            LastChecked = now;
+            SafeAction.Run(Check, "run the treasure dungeon probe");
         }
-
-        LastChecked = now;
-        SafeAction.Run(Check, "run the treasure dungeon probe");
     }
 
     private static void Check()
@@ -82,29 +81,22 @@ public static unsafe class TreasureDungeonProbe
             Write($"Party: {party}");
         }
 
-        var yourPosition = you.Position;
+        NoteObjects(you.Position);
+    }
+
+    private static void NoteObjects(Vector3 your_position)
+    {
         var isInDungeon = IsTreasureDungeon();
-        var present = new HashSet<ulong>();
-        foreach (var nearbyObject in Plugin.ObjectTable)
+        var nearbyObjects = Plugin.ObjectTable.Where(o => IsWorthNoting(o, isInDungeon, your_position))
+                                              .ToList();
+        foreach (var nearbyObject in nearbyObjects)
         {
-            if (!IsWorthNoting(nearbyObject, isInDungeon, yourPosition))
-            {
-                continue;
-            }
-
-            present.Add(nearbyObject.GameObjectId);
-            var gameObject = (GameObject*)nearbyObject.Address;
-            var state = $"{nearbyObject.ObjectKind} {nearbyObject.BaseId} \"{nearbyObject.Name}\", targetable {nearbyObject.IsTargetable}, dead {nearbyObject.IsDead}, event state {gameObject->EventState}, draws {gameObject->RenderFlags}";
-            if (SeenObjects.TryGetValue(nearbyObject.GameObjectId, out var lastState) && lastState == state)
-            {
-                continue;
-            }
-
-            SeenObjects[nearbyObject.GameObjectId] = state;
-            Write($"    {(lastState == null ? "New" : "Changed")} {nearbyObject.GameObjectId:X}: {state}, {Vector3.Distance(nearbyObject.Position, yourPosition):F0}y at {nearbyObject.Position.X:F1},{nearbyObject.Position.Y:F1},{nearbyObject.Position.Z:F1}");
+            NoteObject(nearbyObject, your_position);
         }
 
-        foreach (var goneId in SeenObjects.Keys.Where(k => !present.Contains(k))
+        var presentIds = nearbyObjects.Select(o => o.GameObjectId)
+                                      .ToHashSet();
+        foreach (var goneId in SeenObjects.Keys.Where(k => !presentIds.Contains(k))
                                                .ToList())
         {
             Write($"    Gone {goneId:X}: {SeenObjects[goneId]}");
@@ -112,38 +104,36 @@ public static unsafe class TreasureDungeonProbe
         }
     }
 
-    private static string DescribeDirector()
+    private static void NoteObject(IGameObject nearby_object, Vector3 your_position)
     {
-        var framework = EventFramework.Instance();
-        if (framework == null)
+        var gameObject = (GameObject*)nearby_object.Address;
+        var state = $"{nearby_object.ObjectKind} {nearby_object.BaseId} \"{nearby_object.Name}\", targetable {nearby_object.IsTargetable}, dead {nearby_object.IsDead}, event state {gameObject->EventState}, draws {gameObject->RenderFlags}";
+        var lastState = SeenObjects.GetValueOrDefault(nearby_object.GameObjectId);
+        if (lastState != state)
         {
-            return "no director";
+            SeenObjects[nearby_object.GameObjectId] = state;
+            Write($"    {(lastState == null ? "New" : "Changed")} {nearby_object.GameObjectId:X}: {state}, {Vector3.Distance(nearby_object.Position, your_position):F0}y at {nearby_object.Position.X:F1},{nearby_object.Position.Y:F1},{nearby_object.Position.Z:F1}");
         }
-
-        var director = framework->GetInstanceContentDirector();
-        if (director == null)
-        {
-            return "no director";
-        }
-
-        return $"director {director->InstanceContentType}, content {director->ContentDirector.Director.ContentId}, sequence {director->ContentDirector.Director.Sequence}";
     }
 
     private static bool IsWorthNoting(IGameObject nearby_object, bool is_in_dungeon, Vector3 your_position)
     {
-        if (nearby_object.ObjectKind == ObjectKind.Treasure)
+        return nearby_object.ObjectKind switch
         {
-            return true;
-        }
+            ObjectKind.Treasure => true,
+            ObjectKind.EventObj => is_in_dungeon || Vector3.Distance(nearby_object.Position, your_position) < OverworldRange,
+            ObjectKind.BattleNpc => is_in_dungeon,
+            _ => false,
+        };
+    }
 
-        if (nearby_object.ObjectKind == ObjectKind.EventObj)
-        {
-            return is_in_dungeon ||
-                   Vector3.Distance(nearby_object.Position, your_position) < OverworldRange;
-        }
-
-        return is_in_dungeon &&
-               nearby_object.ObjectKind == ObjectKind.BattleNpc;
+    private static string DescribeDirector()
+    {
+        var framework = EventFramework.Instance();
+        var director = framework == null ? null : framework->GetInstanceContentDirector();
+        return director == null
+            ? "no director"
+            : $"director {director->InstanceContentType}, content {director->ContentDirector.Director.ContentId}, sequence {director->ContentDirector.Director.Sequence}";
     }
 
     private static void OnLogMessage(ILogMessage message)
@@ -167,6 +157,10 @@ public static unsafe class TreasureDungeonProbe
     {
         File.AppendAllText(Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), LogFileName), $"{DateTime.Now:HH:mm:ss.fff} {line}{Environment.NewLine}");
     }
+
+    private static bool IsWatching() => IsTreasureDungeon() || !LocationTypeExtensions.IsDutyTerritory(Plugin.ClientStateHandler.TerritoryType);
+
+    private static bool IsTreasureDungeon() => DutyCategories.Of(Plugin.ClientStateHandler.TerritoryType) == DutyCategory.TreasureDungeon;
 
     #endregion
 }

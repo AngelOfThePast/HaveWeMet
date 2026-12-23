@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261215120000)]
 public class M021_EventYourJobs : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up() => this.Alter.Table("encounter_events").AddColumn("your_job_ids").AsString().NotNullable().WithDefaultValue(string.Empty);
 

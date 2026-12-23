@@ -1,39 +1,46 @@
-﻿namespace HaveWeMet;
+﻿using System.Numerics;
 
-// ReSharper disable ConditionIsAlwaysTrueOrFalse
+namespace HaveWeMet;
+
 public class PlayerData
 {
-    #region Fields
+    #region Properties
 
-    public uint ClassJob;
-    public string CompanyTag = null!;
-    public byte[]? Customize;
-    public uint HomeWorld;
-    public uint EntityId;
-    public ulong GameObjectId;
-    public bool IsDead;
-    public bool IsLocalPlayer;
-    public byte Level;
-    public string Name = null!;
-    public ulong ContentId;
-    public System.Numerics.Vector3 Position;
-    public uint[] StatusIds = [];
-    public bool IsOutOfSight;
+    public uint ClassJob { get; set; }
+
+    public string CompanyTag { get; set; } = string.Empty;
+
+    public byte[]? Customize { get; set; }
+
+    public uint HomeWorld { get; set; }
+
+    public uint EntityId { get; set; }
+
+    public ulong GameObjectId { get; set; }
+
+    public bool IsDead { get; set; }
+
+    public byte Level { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public ulong ContentId { get; set; }
+
+    public Vector3 Position { get; set; }
+
+    public uint[] StatusIds { get; set; } = [];
+
+    public bool IsOutOfSight { get; set; }
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     // Only checks that there is a name. IsValidCharacterName() is stricter.
     public bool IsValid()
     {
-        return this.ContentId > 0 &&
-               !string.IsNullOrEmpty(this.Name) &&
-               this.HomeWorld != ushort.MaxValue &&
-               this.HomeWorld != 0 &&
-               this.ClassJob != 0 &&
-               this.EntityId >= 0 &&
-               this.EntityId != uint.MaxValue;
+        var hasWorld = this.HomeWorld != 0 && this.HomeWorld != ushort.MaxValue;
+        return hasWorld && this.ContentId > 0 && !string.IsNullOrEmpty(this.Name) && this.ClassJob != 0 && this.EntityId != uint.MaxValue;
     }
 
     #endregion

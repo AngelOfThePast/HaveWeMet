@@ -4,49 +4,6 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public sealed record SessionEntry(int Id, long Created, long Ended, uint TerritoryId, string Name, bool IsZoneVisit, bool IsHuntTrain, uint? WorldId = null, bool IsInteraction = false, string Place = "", bool IsFateFarm = false)
-{
-    #region Properties
-
-    public bool IsOverworld => this.IsZoneVisit ||
-                               this.IsHuntTrain ||
-                               this.IsFateFarm ||
-                               this.IsInteraction;
-
-    #endregion
-
-    #region Methods
-
-    public bool Mentions(string search)
-    {
-        return this.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-               this.Place.Contains(search, StringComparison.OrdinalIgnoreCase);
-    }
-
-    #endregion
-}
-
-public sealed record LoginSession(long Started, long Ended, ulong? YourContentId, IReadOnlyList<SessionEntry> Entries)
-{
-    #region Properties
-
-    public int AreaCount => this.Entries.Where(e => e.IsZoneVisit)
-                                        .Select(e => e.Name)
-                                        .Distinct()
-                                        .Count();
-
-    #endregion
-
-    #region Methods
-
-    public bool Mentions(string search)
-    {
-        return this.Entries.Any(e => e.Mentions(search));
-    }
-
-    #endregion
-}
-
 public static class LoginSessions
 {
     #region Properties
@@ -55,23 +12,7 @@ public static class LoginSessions
 
     #endregion
 
-    #region Methods
-
-    public static void Changed() => Version++;
-
-    public static bool Delete(IReadOnlyCollection<int> encounter_ids)
-    {
-        var inProgressId = ServiceContext.EncounterService.CurrentEncounter?.Id;
-        var ids = encounter_ids.Where(i => i != inProgressId)
-                               .ToList();
-        if (ids.Count == 0 || !PlayerEncounterService.DeleteEncountersForEveryone(ids))
-        {
-            return false;
-        }
-
-        Version++;
-        return true;
-    }
+    #region Get
 
     public static List<int> OverworldIds(LoginSession session)
     {
@@ -83,13 +24,12 @@ public static class LoginSessions
     public static List<LoginSession> Load()
     {
         var interactionNames = Interactions.NamesByEncounter();
-        return PlayerEncounterService.GetEncounterListItems()
-            .Where(r => r.session_started != null)
-            .GroupBy(r => r.session_started!.Value)
-            .Select(r => ToSession(r, interactionNames))
-            .OfType<LoginSession>()
-            .OrderByDescending(s => s.Started)
-            .ToList();
+        return PlayerEncounterService.GetEncounterListItems().Where(r => r.session_started != null)
+                                                             .GroupBy(r => r.session_started!.Value)
+                                                             .Select(r => ToSession(r, interactionNames))
+                                                             .OfType<LoginSession>()
+                                                             .OrderByDescending(s => s.Started)
+                                                             .ToList();
     }
 
     private static LoginSession? ToSession(IGrouping<long, EncounterListItemDTO> saved_encounters, Dictionary<int, string> interaction_names)
@@ -112,33 +52,90 @@ public static class LoginSessions
     {
         var territoryId = (uint)saved_encounter.territory_type_id;
         var ended = saved_encounter.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : saved_encounter.ended;
+        var entry = new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, string.Empty, false, false);
         if (saved_encounter.hunt_train != 0)
         {
-            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, saved_encounter.hunt_label ?? HuntTrainLabel.Name, false, true);
+            return entry with { Name = saved_encounter.hunt_label ?? HuntNames.Train, IsHuntTrain = true };
         }
 
         if (saved_encounter.fate_farm != 0)
         {
-            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, FateLabel.AllName, false, false, Place: FateFarms.ZoneNames(saved_encounter.id), IsFateFarm: true);
+            return entry with { Name = FateLabel.AllName, Place = FateFarms.ZoneNames(saved_encounter.id), IsFateFarm = true };
         }
 
+        var zoneName = ZoneVisitNames.Name(territoryId, saved_encounter.ward);
         if (saved_encounter.interaction != 0)
         {
-            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, interaction_names.GetValueOrDefault(saved_encounter.id, string.Empty), false, false, (uint?)saved_encounter.world_id, true, ZoneVisitNames.Name(territoryId, saved_encounter.ward));
+            return entry with { Name = interaction_names.GetValueOrDefault(saved_encounter.id, string.Empty), Place = zoneName, WorldId = (uint?)saved_encounter.world_id, IsInteraction = true };
         }
 
         if (saved_encounter.zone_visit != 0)
         {
-            return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, ZoneVisitNames.Name(territoryId, saved_encounter.ward), true, false, (uint?)saved_encounter.world_id);
+            return entry with { Name = zoneName, WorldId = (uint?)saved_encounter.world_id, IsZoneVisit = true };
         }
 
-        if (!Sheets.TerritoryLookup.TryGetValue(territoryId, out var encounterTerritory) || !encounterTerritory.LocationType.IsDuty())
+        var encounterTerritory = Sheets.TerritoryLookup.GetValueOrDefault(territoryId);
+        if (encounterTerritory?.LocationType.IsDuty() != true)
         {
             return null;
         }
 
         var dutyName = DeepDungeonSets.RunName(territoryId) ?? encounterTerritory.GetName();
-        return new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, string.IsNullOrEmpty(dutyName) ? Language.Unknown : dutyName, false, false);
+        return entry with { Name = string.IsNullOrEmpty(dutyName) ? Language.Unknown : dutyName };
+    }
+
+    #endregion
+
+    #region Update
+
+    public static void Changed() => Version++;
+
+    #endregion
+
+    #region Delete
+
+    public static bool Delete(IReadOnlyCollection<int> encounter_ids)
+    {
+        var inProgressId = ServiceContext.EncounterService.CurrentEncounter?.Id;
+        var ids = encounter_ids.Where(i => i != inProgressId)
+                               .ToList();
+        if (ids.Count == 0 || !PlayerEncounterService.DeleteEncountersForEveryone(ids))
+        {
+            return false;
+        }
+
+        Version++;
+        return true;
+    }
+
+    #endregion
+}
+
+public sealed record SessionEntry(int Id, long Created, long Ended, uint TerritoryId, string Name, bool IsZoneVisit, bool IsHuntTrain, uint? WorldId = null, bool IsInteraction = false, string Place = "", bool IsFateFarm = false)
+{
+    #region Properties
+
+    public bool IsOverworld => this.IsZoneVisit || this.IsHuntTrain || this.IsFateFarm || this.IsInteraction;
+
+    #endregion
+
+    #region Answers
+
+    public bool Mentions(string search)
+    {
+        return this.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || this.Place.Contains(search, StringComparison.OrdinalIgnoreCase);
+    }
+
+    #endregion
+}
+
+public sealed record LoginSession(long Started, long Ended, ulong? YourContentId, IReadOnlyList<SessionEntry> Entries)
+{
+    #region Answers
+
+    public bool Mentions(string search)
+    {
+        return this.Entries.Any(e => e.Mentions(search));
     }
 
     #endregion

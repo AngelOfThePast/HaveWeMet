@@ -4,13 +4,13 @@ namespace HaveWeMet;
 
 public sealed class ExpiringValue<T>
 {
-    #region Fields
+    #region Properties
 
-    private readonly Func<T> Read;
-    private readonly long LifetimeMs;
-    private readonly object Gate = new();
-    private T? Value;
-    private long ReadAt;
+    private Func<T> Read { get; }
+    private long LifetimeMs { get; }
+    private object Gate { get; } = new();
+    private T? Value { get; set; }
+    private long ReadAt { get; set; }
 
     #endregion
 
@@ -24,7 +24,7 @@ public sealed class ExpiringValue<T>
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public T Get()
     {

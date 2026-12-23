@@ -11,7 +11,7 @@ public class M058_PasserbyWithoutNone : FluentMigrator.Migration
 
     #endregion
 
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

@@ -10,15 +10,19 @@ public class HaveWeMetIpcProvider
 {
     #region Fields
 
-    public const string LabelProviderApiVersion = "HaveWeMet.APIVersion";
-    public const string LabelProviderGetPlayerCurrentNameWorld = "HaveWeMet.GetPlayerCurrentNameWorld";
-    public const string LabelProviderGetPlayerNotes = "HaveWeMet.GetPlayerNotes";
-    public const string LabelProviderGetAllPlayerNameWorldHistories = "HaveWeMet.GetAllPlayerNameWorldHistories";
-    public readonly IHaveWeMetAPI API;
-    public readonly ICallGateProvider<int>? ProviderAPIVersion;
-    public readonly ICallGateProvider<string, uint, string>? ProviderGetPlayerCurrentNameWorld;
-    public readonly ICallGateProvider<string, uint, string>? ProviderGetPlayerNotes;
-    public readonly ICallGateProvider<((string, uint), (string, uint)[])[]>? ProviderGetAllPlayerNameWorldHistories;
+    private const string ApiVersionLabel = "HaveWeMet.APIVersion";
+    private const string GetPlayerCurrentNameWorldLabel = "HaveWeMet.GetPlayerCurrentNameWorld";
+    private const string GetPlayerNotesLabel = "HaveWeMet.GetPlayerNotes";
+    private const string GetAllPlayerNameWorldHistoriesLabel = "HaveWeMet.GetAllPlayerNameWorldHistories";
+
+    #endregion
+
+    #region Properties
+
+    private ICallGateProvider<int>? ApiVersion { get; set; }
+    private ICallGateProvider<string, uint, string>? GetPlayerCurrentNameWorld { get; set; }
+    private ICallGateProvider<string, uint, string>? GetPlayerNotes { get; set; }
+    private ICallGateProvider<((string, uint), (string, uint)[])[]>? GetAllPlayerNameWorldHistories { get; set; }
 
     #endregion
 
@@ -26,61 +30,43 @@ public class HaveWeMetIpcProvider
 
     public HaveWeMetIpcProvider(IDalamudPluginInterface plugin_interface, IHaveWeMetAPI api)
     {
-        Plugin.PluginLog.Verbose("Entering HaveWeMetIpcProvider");
-        this.API = api;
+        Register(ApiVersionLabel, () =>
+        {
+            this.ApiVersion = plugin_interface.GetIpcProvider<int>(ApiVersionLabel);
+            this.ApiVersion.RegisterFunc(() => api.APIVersion);
+        });
 
-        try
+        Register(GetPlayerCurrentNameWorldLabel, () =>
         {
-            this.ProviderAPIVersion = plugin_interface.GetIpcProvider<int>(LabelProviderApiVersion);
-            this.ProviderAPIVersion.RegisterFunc(() => api.APIVersion);
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error($"Error registering IPC provider for {LabelProviderApiVersion}:\n{ex}");
-        }
+            this.GetPlayerCurrentNameWorld = plugin_interface.GetIpcProvider<string, uint, string>(GetPlayerCurrentNameWorldLabel);
+            this.GetPlayerCurrentNameWorld.RegisterFunc(api.GetPlayerCurrentNameWorld);
+        });
 
-        try
+        Register(GetPlayerNotesLabel, () =>
         {
-            this.ProviderGetPlayerCurrentNameWorld = plugin_interface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerCurrentNameWorld);
-            this.ProviderGetPlayerCurrentNameWorld.RegisterFunc(api.GetPlayerCurrentNameWorld);
-        }
-        catch (Exception e)
-        {
-            Plugin.PluginLog.Error($"Error registering IPC provider for {LabelProviderGetPlayerCurrentNameWorld}:\n{e}");
-        }
+            this.GetPlayerNotes = plugin_interface.GetIpcProvider<string, uint, string>(GetPlayerNotesLabel);
+            this.GetPlayerNotes.RegisterFunc(api.GetPlayerNotes);
+        });
 
-        try
+        Register(GetAllPlayerNameWorldHistoriesLabel, () =>
         {
-            this.ProviderGetPlayerNotes = plugin_interface.GetIpcProvider<string, uint, string>(LabelProviderGetPlayerNotes);
-            this.ProviderGetPlayerNotes.RegisterFunc(api.GetPlayerNotes);
-        }
-        catch (Exception e)
-        {
-            Plugin.PluginLog.Error($"Error registering IPC provider for {LabelProviderGetPlayerNotes}:\n{e}");
-        }
-
-        try
-        {
-            this.ProviderGetAllPlayerNameWorldHistories = plugin_interface.GetIpcProvider<((string, uint), (string, uint)[])[]>(LabelProviderGetAllPlayerNameWorldHistories);
-            this.ProviderGetAllPlayerNameWorldHistories.RegisterFunc(api.GetAllPlayerNameWorldHistories);
-        }
-        catch (Exception e)
-        {
-            Plugin.PluginLog.Error($"Error registering IPC provider for {LabelProviderGetAllPlayerNameWorldHistories}:\n{e}");
-        }
+            this.GetAllPlayerNameWorldHistories = plugin_interface.GetIpcProvider<((string, uint), (string, uint)[])[]>(GetAllPlayerNameWorldHistoriesLabel);
+            this.GetAllPlayerNameWorldHistories.RegisterFunc(api.GetAllPlayerNameWorldHistories);
+        });
     }
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
+
+    private static void Register(string label, Action register) => SafeAction.Run(register, $"Error registering IPC provider for {label}");
 
     public void Dispose()
     {
-        Plugin.PluginLog.Verbose("Entering HaveWeMetIpcProvider.Dispose");
-        this.ProviderAPIVersion?.UnregisterFunc();
-        this.ProviderGetPlayerCurrentNameWorld?.UnregisterFunc();
-        this.ProviderGetPlayerNotes?.UnregisterFunc();
-        this.ProviderGetAllPlayerNameWorldHistories?.UnregisterFunc();
+        this.ApiVersion?.UnregisterFunc();
+        this.GetPlayerCurrentNameWorld?.UnregisterFunc();
+        this.GetPlayerNotes?.UnregisterFunc();
+        this.GetAllPlayerNameWorldHistories?.UnregisterFunc();
     }
 
     #endregion

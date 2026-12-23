@@ -5,7 +5,7 @@ namespace HaveWeMet;
 
 public static class Meetings
 {
-    #region Methods
+    #region Get
 
     public static IEnumerable<PlayerEncounterView> Of(IEnumerable<PlayerEncounterView> encounters)
     {
@@ -18,8 +18,8 @@ public static class Meetings
         var newestFirst = runs.OrderByDescending(r => r.CreatedAt)
                               .ToList();
         var latest = newestFirst[0];
-        if (newestFirst.Count == 1 ||
-            RunGroups.Find(latest.EncounterId) is not { } runGroup)
+        var runGroup = newestFirst.Count == 1 ? null : RunGroups.Find(latest.EncounterId);
+        if (runGroup == null)
         {
             return latest;
         }

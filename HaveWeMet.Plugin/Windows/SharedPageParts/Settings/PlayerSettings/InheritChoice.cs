@@ -7,13 +7,10 @@ namespace HaveWeMet;
 
 public readonly struct InheritChoice : IDisposable
 {
-    #region Fields
+    #region Properties
 
-    public const string DefaultLabel = "Default";
-    private const string UseDefaultLabel = "Use default";
-    private const string UseDefaultTooltip = "Go back to {0}.";
-    private readonly string? InheritedLabel;
-    private readonly float LabelX;
+    private string? InheritedLabel { get; }
+    private float LabelX { get; }
 
     #endregion
 
@@ -27,12 +24,7 @@ public readonly struct InheritChoice : IDisposable
 
     #endregion
 
-    #region Methods
-
-    public static string SourceLabel(string? source_name)
-    {
-        return source_name == null ? DefaultLabel : $"{DefaultLabel} ({source_name})";
-    }
+    #region Drawing
 
     public static InheritChoice Begin(string key, bool is_inheriting, string source_label, out bool reset_clicked)
     {
@@ -45,23 +37,28 @@ public readonly struct InheritChoice : IDisposable
             return new InheritChoice(source_label, labelX);
         }
 
-        reset_clicked = GlassControls.Button($"{UseDefaultLabel}###{key}_UseDefault");
-        Gw.TooltipFor(ImGui.IsItemHovered(), string.Format(UseDefaultTooltip, source_label));
+        reset_clicked = GlassControls.Button($"{Language.UseDefault}###{key}_UseDefault");
+        Gw.TooltipFor(ImGui.IsItemHovered(), string.Format(Language.UseDefaultTooltip, source_label));
         ImGui.SameLine();
         return default;
     }
 
     public void Dispose()
     {
-        if (this.InheritedLabel == null)
+        if (this.InheritedLabel != null)
         {
-            return;
+            var labelY = (ImGui.GetItemRectMin().Y + ImGui.GetItemRectMax().Y - ImGui.GetTextLineHeight()) / 2f;
+            ImGui.GetWindowDrawList().AddText(new Vector2(this.LabelX, labelY), ImGui.GetColorU32(ImGuiCol.TextDisabled), this.InheritedLabel);
         }
+    }
 
-        var controlMin = ImGui.GetItemRectMin();
-        var controlMax = ImGui.GetItemRectMax();
-        var labelY = ((controlMin.Y + controlMax.Y) - ImGui.GetTextLineHeight()) / 2f;
-        ImGui.GetWindowDrawList().AddText(new Vector2(this.LabelX, labelY), ImGui.GetColorU32(ImGuiCol.TextDisabled), this.InheritedLabel);
+    #endregion
+
+    #region Answers
+
+    public static string SourceLabel(string? source_name)
+    {
+        return source_name == null ? Language.Default : string.Format(Language.DefaultFrom, source_name);
     }
 
     #endregion

@@ -13,7 +13,7 @@ public static class PanelDivider
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void Draw(PluginConfig config)
     {
@@ -32,17 +32,12 @@ public static class PanelDivider
         ImGui.InvisibleButton("###PanelDivider", grabSize);
 
         var isActive = ImGui.IsItemActive();
-        var isHovered = ImGui.IsItemHovered();
-        if (isActive || isHovered)
+        if (isActive || ImGui.IsItemHovered())
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeEw);
-        }
-
-        if (isActive || isHovered)
-        {
             var colorId = isActive ? ImGuiCol.SeparatorActive : ImGuiCol.SeparatorHovered;
             var x = min.X + (grabSize.X / 2f);
-            ImGui.GetWindowDrawList().AddLine(new Vector2(x, min.Y), new Vector2(x, min.Y + grabSize.Y), ImGui.GetColorU32(colorId), LineThickness * ImGuiHelpers.GlobalScale);
+            ImGui.GetWindowDrawList().AddLine(new Vector2(x, min.Y), new Vector2(x, min.Y + grabSize.Y), ImGui.GetColorU32(colorId), LineThickness * scale);
         }
 
         if (isActive)

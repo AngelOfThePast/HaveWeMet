@@ -69,13 +69,7 @@ public sealed class PluginFonts : IDisposable
 
     #endregion
 
-    #region Methods
-
-    private static IFontHandle DefaultFontAt(IUiBuilder ui_builder, float multiplier)
-    {
-        return ui_builder.FontAtlas.NewDelegateFontHandle(handle =>
-            handle.OnPreBuild(toolkit => toolkit.AddDalamudDefaultFont(UiBuilder.DefaultFontSizePx * multiplier)));
-    }
+    #region Start and Stop
 
     public void Dispose()
     {
@@ -91,6 +85,15 @@ public sealed class PluginFonts : IDisposable
         this.BillText.Dispose();
         this.PartyFinderBox.Dispose();
         this.PartyFinderPage.Dispose();
+    }
+
+    #endregion
+
+    #region Loading
+
+    private static IFontHandle DefaultFontAt(IUiBuilder ui_builder, float multiplier)
+    {
+        return ui_builder.FontAtlas.NewDelegateFontHandle(h => h.OnPreBuild(t => t.AddDalamudDefaultFont(UiBuilder.DefaultFontSizePx * multiplier)));
     }
 
     private static GameFontStyle ScaledGameFont(GameFontFamilyAndSize font, float multiplier)

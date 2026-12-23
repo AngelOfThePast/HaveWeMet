@@ -1,134 +1,80 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace HaveWeMet;
 
 public static class MarkRuleDescription
 {
-    #region Fields
+    #region Properties
 
-    private static readonly (MarkPlaces Place, string Name)[] PlaceNames =
+    private static (MarkPlaces Place, string Name)[] PlaceNames =>
     [
-        (MarkPlaces.Overworld, "the overworld"),
-        (MarkPlaces.FieldOps, "field ops"),
-        (MarkPlaces.Duties, "duties"),
-        (MarkPlaces.HighEndDuties, "high end duties"),
+        (MarkPlaces.Overworld, Language.MarkPlaceOverworld),
+        (MarkPlaces.FieldOps, Language.MarkPlaceFieldOps),
+        (MarkPlaces.Duties, Language.MarkPlaceDuties),
+        (MarkPlaces.HighEndDuties, Language.MarkPlaceHighEndDuties),
     ];
-
-    private static readonly Dictionary<DutyCategory, string> CategoryNames = new()
-    {
-        [DutyCategory.Dungeon] = "any dungeon",
-        [DutyCategory.Guildhest] = "any guildhest",
-        [DutyCategory.Trial] = "any trial",
-        [DutyCategory.ExtremeTrial] = "any Extreme trial",
-        [DutyCategory.UnrealTrial] = "any Unreal trial",
-        [DutyCategory.NormalRaid] = "any normal raid",
-        [DutyCategory.SavageRaid] = "any Savage raid",
-        [DutyCategory.AllianceRaid] = "any alliance raid",
-        [DutyCategory.ChaoticAllianceRaid] = "any Chaotic alliance raid",
-        [DutyCategory.UltimateRaid] = "any Ultimate raid",
-        [DutyCategory.DeepDungeon] = "any deep dungeon",
-        [DutyCategory.VariantCriterion] = "any Variant or Criterion dungeon",
-        [DutyCategory.TreasureDungeon] = "any treasure dungeon",
-        [DutyCategory.FieldOperation] = "any field operation",
-        [DutyCategory.FieldOperationRaid] = "any field operation raid",
-        [DutyCategory.PvP] = "any PvP match",
-        [DutyCategory.GoldSaucer] = "any Gold Saucer duty",
-        [DutyCategory.OceanFishing] = "any ocean fishing trip",
-        [DutyCategory.Diadem] = "the Diadem",
-        [DutyCategory.HuntTrain] = "a hunt",
-        [DutyCategory.Fate] = "a FATE",
-    };
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static string Of(MarkRule rule)
     {
         if (rule.Slots.All(s => s.Shape == NameplateMarkShape.None))
         {
-            return "This rule doesn't show anything yet. Click a slot beside the name and pick a mark.";
+            return Language.MarkRuleShowsNothing;
         }
 
         if (rule.ShownIn == MarkPlaces.None)
         {
-            return "This rule doesn't show anywhere yet. Check at least one place next to Shown In.";
+            return Language.MarkRuleShownNowhere;
         }
 
         if (rule.Type != MarkRuleType.Known && rule.Conditions.Count == 0)
         {
-            return "This rule doesn't match anyone yet. Add a condition.";
+            return Language.MarkRuleMatchesNobody;
         }
 
-        return $"A player's name will have this rule's marks shown in {PlacesOf(rule)}, as long as {ReasonOf(rule)}.";
+        return string.Format(Language.MarkRuleSentence, PlacesOf(rule), ReasonOf(rule));
     }
 
     private static string PlacesOf(MarkRule rule)
     {
         if (rule.ShownIn == MarkPlaces.All)
         {
-            return "all locations";
+            return Language.MarkPlaceAll;
         }
 
         var places = PlaceNames.Where(p => (rule.ShownIn & p.Place) != MarkPlaces.None)
                                .Select(p => p.Name)
                                .ToList();
-        if (places.Count == 1)
-        {
-            return places[0];
-        }
-
-        return $"{string.Join(", ", places.SkipLast(1))} and {places[^1]}";
+        return places.Count == 1 ? places[0] : string.Format(Language.ListWithAnd, string.Join(Language.ListSeparator, places.SkipLast(1)), places[^1]);
     }
 
     private static string ReasonOf(MarkRule rule)
     {
         if (rule.Type == MarkRuleType.Known)
         {
-            return "they're on your player list";
-        }
-
-        var verb = "been in";
-        if (rule.Type == MarkRuleType.ClearedWith)
-        {
-            verb = "cleared";
+            return Language.MarkReasonKnown;
         }
 
         var conditions = rule.Conditions.Select(DescribeCondition)
                                         .ToList();
-        if (conditions.Count == 1)
+        var isClearedWith = rule.Type == MarkRuleType.ClearedWith;
+        if (rule.Resolution == MarkResolution.AtLeast && conditions.Count > 1)
         {
-            return $"you've {verb} {conditions[0]}";
+            var needed = Math.Clamp(rule.AtLeast, 1, conditions.Count);
+            return string.Format(isClearedWith ? Language.MarkReasonClearedAtLeast : Language.MarkReasonSeenAtLeast, needed, string.Join("; ", conditions));
         }
 
-        switch (rule.Resolution)
-        {
-            case MarkResolution.All:
-            {
-                return $"you've {verb} {string.Join(", and ", conditions)}";
-            }
-            case MarkResolution.AtLeast:
-            {
-                return $"you've {verb} at least {Math.Clamp(rule.AtLeast, 1, conditions.Count)} of these: {string.Join("; ", conditions)}";
-            }
-            default:
-            {
-                return $"you've {verb} {string.Join(", or ", conditions)}";
-            }
-        }
+        var separator = rule.Resolution == MarkResolution.All ? Language.MarkConditionsAnd : Language.MarkConditionsOr;
+        return string.Format(isClearedWith ? Language.MarkReasonCleared : Language.MarkReasonSeen, string.Join(separator, conditions));
     }
 
     private static string DescribeCondition(MarkCondition condition)
     {
-        var conditionText = $"{DutyOf(condition)} with them";
-        if (condition.Count > 1)
-        {
-            return $"{conditionText} at least {condition.Count} times";
-        }
-
-        return conditionText;
+        return condition.Count > 1 ? string.Format(Language.MarkConditionWithCount, DutyOf(condition), condition.Count) : string.Format(Language.MarkCondition, DutyOf(condition));
     }
 
     private static string DutyOf(MarkCondition condition)
@@ -143,7 +89,37 @@ public static class MarkRuleDescription
             return DeepDungeonSets.RunName(condition.TerritoryId) ?? dutyTerritory.GetName();
         }
 
-        return CategoryNames.GetValueOrDefault(condition.Category, DutyCategories.Name(condition.Category));
+        return AnyOf(condition.Category);
+    }
+
+    private static string AnyOf(DutyCategory category)
+    {
+        return category switch
+        {
+            DutyCategory.Dungeon => Language.AnyDungeon,
+            DutyCategory.Guildhest => Language.AnyGuildhest,
+            DutyCategory.Trial => Language.AnyTrial,
+            DutyCategory.ExtremeTrial => Language.AnyExtremeTrial,
+            DutyCategory.UnrealTrial => Language.AnyUnrealTrial,
+            DutyCategory.NormalRaid => Language.AnyNormalRaid,
+            DutyCategory.SavageRaid => Language.AnySavageRaid,
+            DutyCategory.AllianceRaid => Language.AnyAllianceRaid,
+            DutyCategory.ChaoticAllianceRaid => Language.AnyChaoticAllianceRaid,
+            DutyCategory.UltimateRaid => Language.AnyUltimateRaid,
+            DutyCategory.DeepDungeon => Language.AnyDeepDungeon,
+            DutyCategory.VariantCriterion => Language.AnyVariantCriterion,
+            DutyCategory.TreasureDungeon => Language.AnyTreasureDungeon,
+            DutyCategory.FieldOperation => Language.AnyFieldOperation,
+            DutyCategory.FieldOperationRaid => Language.AnyFieldOperationRaid,
+            DutyCategory.PvP => Language.AnyPvpMatch,
+            DutyCategory.GoldSaucer => Language.AnyGoldSaucerDuty,
+            DutyCategory.OceanFishing => Language.AnyOceanFishingTrip,
+            DutyCategory.Diadem => Language.TheDiadem,
+            DutyCategory.HuntTrain => Language.AnyHunt,
+            DutyCategory.Fate => Language.AnyFate,
+            DutyCategory.Crucible => Language.AnyCrucibleBoard,
+            _ => DutyCategories.Name(category),
+        };
     }
 
     #endregion

@@ -7,25 +7,24 @@ using Glasswork.Backend;
 
 namespace HaveWeMet;
 
-public readonly record struct PromptChoice(string Label, Action OnChosen, int DelaySeconds = 0);
-
 public class ConfirmPrompt
 {
     #region Fields
 
-    private readonly string PopupId;
-    public const string PlayersName = "players";
-    public const string EncountersName = "encounters";
     private const float PromptWidth = 380f;
     private const int MillisecondsPerSecond = 1000;
     private const int DefaultDeleteDelaySeconds = 3;
-    private const string BatchDeleteLabel = "Batch Delete";
-    private const string BatchDeleteNote = "You can delete multiple {0} at once in Batch Delete. Click the button to go there.";
-    private string Question = string.Empty;
-    private string Note = string.Empty;
-    private IReadOnlyList<PromptChoice> Choices = [];
-    private bool OpenRequested;
-    private long OpenedAt;
+
+    #endregion
+
+    #region Properties
+
+    private string PopupId { get; }
+    private string Question { get; set; } = string.Empty;
+    private string Note { get; set; } = string.Empty;
+    private IReadOnlyList<PromptChoice> Choices { get; set; } = [];
+    private bool IsOpenRequested { get; set; }
+    private long OpenedAt { get; set; }
 
     #endregion
 
@@ -38,17 +37,7 @@ public class ConfirmPrompt
 
     #endregion
 
-    #region Methods
-
-    public void Ask(string question, params PromptChoice[] choices) => this.AskWithNote(question, string.Empty, choices);
-
-    public void AskWithNote(string question, string note, params PromptChoice[] choices)
-    {
-        this.Question = question;
-        this.Note = note;
-        this.Choices = choices;
-        this.OpenRequested = true;
-    }
+    #region Drawing
 
     public void AskToDelete(string question, Action on_delete, int delay_seconds = DefaultDeleteDelaySeconds)
     {
@@ -60,32 +49,42 @@ public class ConfirmPrompt
         this.Ask(question, new PromptChoice(confirm_label, on_confirm, delay_seconds), new PromptChoice(Language.Cancel, () => { }));
     }
 
-    public void AskToDeleteOrBatch(string question, string items_name, Action on_delete, Action open_batch_delete)
+    public void Ask(string question, params PromptChoice[] choices) => this.AskWithNote(question, string.Empty, choices);
+
+    public void AskToDeleteOrBatch(string question, string batch_note, Action on_delete, Action open_batch_delete)
     {
-        this.AskWithNote(
-            question,
-            string.Format(BatchDeleteNote, items_name),
-            new PromptChoice(Language.Delete, on_delete, DefaultDeleteDelaySeconds),
-            new PromptChoice(BatchDeleteLabel, open_batch_delete),
-            new PromptChoice(Language.Cancel, () => { }));
+        var deleteChoice = new PromptChoice(Language.Delete, on_delete, DefaultDeleteDelaySeconds);
+        var batchChoice = new PromptChoice(Language.BatchDelete, open_batch_delete);
+        this.AskWithNote(question, batch_note, deleteChoice, batchChoice, new PromptChoice(Language.Cancel, () => { }));
+    }
+
+    public void AskWithNote(string question, string note, params PromptChoice[] choices)
+    {
+        this.Question = question;
+        this.Note = note;
+        this.Choices = choices;
+        this.IsOpenRequested = true;
     }
 
     public void Draw()
     {
-        if (this.OpenRequested)
+        if (this.IsOpenRequested)
         {
             ImGui.OpenPopup(this.PopupId);
             this.OpenedAt = Environment.TickCount64;
-            this.OpenRequested = false;
+            this.IsOpenRequested = false;
         }
 
-        Helper.CenterNextWindowOnScreen(PromptWidth);
-        using var popup = ImRaii.PopupModal(this.PopupId, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
-        if (!popup.Success)
+        using var popup = CenteredPopup.Begin(this.PopupId, PromptWidth);
+        if (popup.Success)
         {
-            return;
+            this.DrawQuestion();
+            this.DrawChoices();
         }
+    }
 
+    private void DrawQuestion()
+    {
         Gw.TextWrapped(this.Question, TextRole.Title2, null);
         if (this.Note.Length > 0)
         {
@@ -93,34 +92,38 @@ public class ConfirmPrompt
         }
 
         ImGui.Separator();
+    }
 
-        for (var i = 0; i < this.Choices.Count; i++)
+    private void DrawChoices()
+    {
+        PromptChoice? chosen = null;
+        for (var index = 0; index < this.Choices.Count; index++)
         {
-            if (i > 0)
+            if (index > 0)
             {
                 ImGui.SameLine();
             }
 
-            if (!this.DrawChoice(i, this.Choices[i]))
-            {
-                continue;
-            }
+            chosen = this.IsChosen(index, this.Choices[index]) ? this.Choices[index] : chosen;
+        }
 
+        if (chosen != null)
+        {
             ImGui.CloseCurrentPopup();
-            this.Choices[i].OnChosen();
-            return;
+            chosen.Value.OnChosen();
         }
     }
 
-    private bool DrawChoice(int index, PromptChoice choice)
+    private bool IsChosen(int index, PromptChoice choice)
     {
         var msLeft = (choice.DelaySeconds * MillisecondsPerSecond) - (Environment.TickCount64 - this.OpenedAt);
         var secondsLeft = msLeft > 0 ? (int)Math.Ceiling(msLeft / (double)MillisecondsPerSecond) : 0;
         var label = secondsLeft > 0 ? $"{choice.Label} ({secondsLeft})" : choice.Label;
         using var disabled = ImRaii.Disabled(secondsLeft > 0);
-        return GlassControls.Button($"{label}###PromptChoice{index}") &&
-               secondsLeft == 0;
+        return GlassControls.Button($"{label}###PromptChoice{index}") && secondsLeft == 0;
     }
 
     #endregion
 }
+
+public readonly record struct PromptChoice(string Label, Action OnChosen, int DelaySeconds = 0);

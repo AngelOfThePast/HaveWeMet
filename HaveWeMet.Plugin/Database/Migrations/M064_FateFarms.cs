@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270204130000)]
 public class M064_FateFarms : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

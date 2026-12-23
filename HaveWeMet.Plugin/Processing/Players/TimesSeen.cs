@@ -4,7 +4,7 @@ namespace HaveWeMet;
 
 public static class TimesSeen
 {
-    #region Methods
+    #region Answers
 
     public static bool HasMet(Player player)
     {

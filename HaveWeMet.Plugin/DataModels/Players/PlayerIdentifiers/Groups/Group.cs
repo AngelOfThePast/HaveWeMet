@@ -22,7 +22,7 @@ public class Group
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public bool IsDynamicGroup() => this.SocialListId != 0;
 

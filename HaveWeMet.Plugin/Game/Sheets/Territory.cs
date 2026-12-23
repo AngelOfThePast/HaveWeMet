@@ -1,17 +1,5 @@
 ﻿namespace HaveWeMet;
 
-public enum LocationType
-{
-    // No place at all, like the character select screen.
-    None,
-
-    Overworld,
-
-    Content,
-
-    HighEndContent,
-}
-
 public class Territory
 {
     #region Properties
@@ -28,11 +16,22 @@ public class Territory
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public bool InContent() => this.ContentId != 0;
 
-    public string GetName() => !this.InContent() ? this.TerritoryName : this.ContentName;
+    public string GetName() => this.InContent() ? this.ContentName : this.TerritoryName;
 
     #endregion
+}
+
+public enum LocationType
+{
+    None,
+
+    Overworld,
+
+    Content,
+
+    HighEndContent,
 }

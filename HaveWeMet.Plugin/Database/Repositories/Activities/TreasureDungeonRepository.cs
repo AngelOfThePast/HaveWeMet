@@ -1,14 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using AutoMapper;
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class TreasureDungeonRepository : BaseRepository
+public class TreasureDungeonRepository : RepositoryBase
 {
     #region Constructors
 
@@ -16,7 +14,27 @@ public class TreasureDungeonRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
+
+    public int? GetChamberReached(int encounter_id)
+    {
+        return this.ReadFirst<int?>("SELECT treasure_chamber FROM encounters WHERE id = @id", new { id = encounter_id }, $"get the chamber reached in encounter {encounter_id}");
+    }
+
+    public List<TreasureSummon> GetSummons(int encounter_id)
+    {
+        const string sql = "SELECT name_id AS NameId, kind AS Kind, seen AS Seen, beaten AS Beaten FROM treasure_summons WHERE encounter_id = @encounter_id ORDER BY seen, id";
+        var summons = this.Read<TreasureSummonDTO>(sql, new { encounter_id }, $"get the summons in encounter {encounter_id}")
+                                     .Select(s => new TreasureSummon((uint)s.NameId, (TreasureSummonKind)s.Kind, s.Seen, s.Beaten != 0))
+                                     .ToList();
+        var latest = summons.FindLastIndex(s => s.Kind != TreasureSummonKind.RareGuest);
+        return summons.Select((s, i) => s with { IsDrivenOff = s.Kind == TreasureSummonKind.Failed && i < latest })
+                      .ToList();
+    }
+
+    #endregion
+
+    #region Add
 
     public int AddSummon(int encounter_id, TreasureSummon summon)
     {
@@ -32,51 +50,22 @@ public class TreasureDungeonRepository : BaseRepository
         });
     }
 
+    #endregion
+
+    #region Update
+
     public void MarkBeaten(int summon_id) => this.Connection.Execute("UPDATE treasure_summons SET beaten = 1 WHERE id = @id", new { id = summon_id });
 
     public void MarkLatestBeaten(int encounter_id)
     {
         const string sql = @"UPDATE treasure_summons SET beaten = 1
                              WHERE id = (SELECT MAX(id) FROM treasure_summons WHERE encounter_id = @encounter_id AND kind NOT IN @other_kinds)";
-        this.Connection.Execute(sql, new { encounter_id = encounter_id, other_kinds = new[] { (int)TreasureSummonKind.Failed, (int)TreasureSummonKind.RareGuest } });
+        this.Connection.Execute(sql, new { encounter_id, other_kinds = new[] { (int)TreasureSummonKind.Failed, (int)TreasureSummonKind.RareGuest } });
     }
 
     public void ReachChamber(int encounter_id, int chamber)
     {
-        this.Connection.Execute("UPDATE encounters SET treasure_chamber = MAX(COALESCE(treasure_chamber, 0), @chamber) WHERE id = @id", new { id = encounter_id, chamber = chamber });
-    }
-
-    public int? GetChamberReached(int encounter_id)
-    {
-        try
-        {
-            return this.Connection.QueryFirstOrDefault<int?>("SELECT treasure_chamber FROM encounters WHERE id = @id", new { id = encounter_id });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to get the chamber reached in encounter {encounter_id}.");
-            return null;
-        }
-    }
-
-    public List<TreasureSummon> GetSummons(int encounter_id)
-    {
-        const string sql = "SELECT name_id AS NameId, kind AS Kind, seen AS Seen, beaten AS Beaten FROM treasure_summons WHERE encounter_id = @encounter_id ORDER BY seen, id";
-        try
-        {
-            var summons = this.Connection.Query<TreasureSummonDTO>(sql, new { encounter_id = encounter_id })
-                                         .Select(s => new TreasureSummon((uint)s.NameId, (TreasureSummonKind)s.Kind, s.Seen, s.Beaten != 0))
-                                         .ToList();
-            var latest = summons.FindLastIndex(s => s.Kind != TreasureSummonKind.RareGuest);
-            return summons.Select((s, i) => s with { IsDrivenOff = s.Kind == TreasureSummonKind.Failed &&
-                                                                   i < latest })
-                          .ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to get the summons in encounter {encounter_id}.");
-            return [];
-        }
+        this.Connection.Execute("UPDATE encounters SET treasure_chamber = MAX(COALESCE(treasure_chamber, 0), @chamber) WHERE id = @id", new { id = encounter_id, chamber });
     }
 
     #endregion

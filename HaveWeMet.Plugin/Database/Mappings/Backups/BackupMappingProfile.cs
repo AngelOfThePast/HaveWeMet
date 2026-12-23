@@ -9,26 +9,26 @@ public class BackupMappingProfile : Profile
     public BackupMappingProfile()
     {
         this.CreateMap<Backup, BackupDTO>()
-            .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
-            .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
-            .ForMember(dest => dest.backup_type, opt => opt.MapFrom(src => (int)src.BackupType))
-            .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.Name))
-            .ForMember(dest => dest.size, opt => opt.MapFrom(src => src.Size))
-            .ForMember(dest => dest.is_restorable, opt => opt.MapFrom(src => src.IsRestorable))
-            .ForMember(dest => dest.is_protected, opt => opt.MapFrom(src => src.IsProtected))
-            .ForMember(dest => dest.notes, opt => opt.MapFrom(src => src.Notes));
+            .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.created, o => o.MapFrom(s => s.Created))
+            .ForMember(d => d.updated, o => o.MapFrom(s => s.Updated))
+            .ForMember(d => d.backup_type, o => o.MapFrom(s => (int)s.BackupType))
+            .ForMember(d => d.name, o => o.MapFrom(s => s.Name))
+            .ForMember(d => d.size, o => o.MapFrom(s => s.Size))
+            .ForMember(d => d.is_restorable, o => o.MapFrom(s => s.IsRestorable))
+            .ForMember(d => d.is_protected, o => o.MapFrom(s => s.IsProtected))
+            .ForMember(d => d.notes, o => o.MapFrom(s => s.Notes));
 
         this.CreateMap<BackupDTO, Backup>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
-            .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
-            .ForMember(dest => dest.BackupType, opt => opt.MapFrom(src => (BackupType)src.backup_type))
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.name))
-            .ForMember(dest => dest.Size, opt => opt.MapFrom(src => src.size))
-            .ForMember(dest => dest.IsRestorable, opt => opt.MapFrom(src => src.is_restorable))
-            .ForMember(dest => dest.IsProtected, opt => opt.MapFrom(src => src.is_protected))
-            .ForMember(dest => dest.Notes, opt => opt.MapFrom(src => src.notes));
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.id))
+            .ForMember(d => d.Created, o => o.MapFrom(s => s.created))
+            .ForMember(d => d.Updated, o => o.MapFrom(s => s.updated))
+            .ForMember(d => d.BackupType, o => o.MapFrom(s => (BackupType)s.backup_type))
+            .ForMember(d => d.Name, o => o.MapFrom(s => s.name))
+            .ForMember(d => d.Size, o => o.MapFrom(s => s.size))
+            .ForMember(d => d.IsRestorable, o => o.MapFrom(s => s.is_restorable))
+            .ForMember(d => d.IsProtected, o => o.MapFrom(s => s.is_protected))
+            .ForMember(d => d.Notes, o => o.MapFrom(s => s.notes));
     }
 
     #endregion

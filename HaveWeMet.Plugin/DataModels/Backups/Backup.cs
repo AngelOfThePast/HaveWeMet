@@ -1,10 +1,15 @@
-﻿using System;
-using System.Text;
+﻿using System.IO;
 
 namespace HaveWeMet;
 
 public class Backup
 {
+    #region Fields
+
+    private const int MaxNameLength = 25;
+
+    #endregion
+
     #region Properties
 
     public int Id { get; set; }
@@ -25,32 +30,15 @@ public class Backup
 
     public string Notes { get; set; } = string.Empty;
 
-    public string DisplayName
-    {
-        get
-        {
-            if (string.IsNullOrEmpty(this.Name))
-            {
-                return this.Name;
-            }
-
-            var nameWithoutExtension = this.Name.EndsWith(".zip", StringComparison.Ordinal) ? this.Name[..^4] : this.Name;
-            return TruncateWithEllipsis(nameWithoutExtension, 25);
-        }
-    }
+    public string DisplayName => Shortened(Path.GetFileNameWithoutExtension(this.Name));
 
     #endregion
 
-    #region Methods
+    #region Answers
 
-    private static string TruncateWithEllipsis(string full_text, int length_limit)
+    private static string Shortened(string backup_name)
     {
-        if (string.IsNullOrEmpty(full_text))
-        {
-            return string.Empty;
-        }
-
-        return full_text.Length > length_limit ? new StringBuilder(full_text, 0, length_limit, length_limit + 3).Append("...").ToString() : full_text;
+        return backup_name.Length > MaxNameLength ? $"{backup_name[..MaxNameLength]}..." : backup_name;
     }
 
     #endregion

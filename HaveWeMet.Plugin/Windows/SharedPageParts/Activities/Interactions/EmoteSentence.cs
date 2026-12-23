@@ -15,68 +15,59 @@ public static partial class EmoteSentence
     private const string YouMarker = "You";
     private const int NamesCount = 3;
     private const int ParameterCount = 20;
-    private const string FromYouFormat = "You use {0} on {1}.";
-    private const string ToYouFormat = "{1} uses {0} on you.";
-    private const string BetweenOthersFormat = "{1} uses {0} on {2}.";
-    private const string YouUntargetedFormat = "You use {0}.";
-    private const string OtherUntargetedFormat = "{1} uses {0}.";
-    private static readonly Dictionary<EmoteUse, string> Sentences = [];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static Dictionary<EmoteUse, string> Sentences { get; } = [];
+
+    #endregion
+
+    #region Drawing
+
+    public static void Draw(Interaction interaction, Player player, Player? target)
+    {
+        var parts = PartsOf(interaction, player, target);
+        for (var index = 0; index < parts.Count; index++)
+        {
+            if (index > 0)
+            {
+                ImGui.SameLine(0f, 0f);
+            }
+
+            DefaultTagLabel.Text(parts[index].Text, parts[index].Player?.PlayerListNameColor);
+        }
+    }
+
+    #endregion
+
+    #region Layout
 
     public static float Width(Interaction interaction, Player player, Player? target)
     {
         return PartsOf(interaction, player, target).Sum(p => DefaultTagLabel.TextWidth(p.Text));
     }
 
-    public static void Draw(Interaction interaction, Player player, Player? target)
-    {
-        var isFirst = true;
-        foreach (var part in PartsOf(interaction, player, target))
-        {
-            if (!isFirst)
-            {
-                ImGui.SameLine(0f, 0f);
-            }
+    #endregion
 
-            isFirst = false;
-            if (part.Player is { } named)
-            {
-                DefaultTagLabel.Text(part.Text, named.PlayerListNameColor);
-            }
-            else
-            {
-                DefaultTagLabel.Text(part.Text);
-            }
-        }
-    }
+    #region Helpers
 
     private static List<SentencePart> PartsOf(Interaction interaction, Player player, Player? target)
     {
-        var use = new EmoteUse(interaction.EmoteId, interaction.IsFromYou, interaction.IsUntargeted, player.Name, target?.Name);
         var named = NamedPlayers(interaction, player, target);
-        if (!Sentences.TryGetValue(use, out var sentence))
-        {
-            Sentences[use] = sentence = GameSentence(use, named) ?? string.Format(FallbackFormat(use), EmoteLabel.Name(use.EmoteId), use.PlayerName, use.TargetName);
-        }
-
+        var sentence = SentenceOf(interaction, player, target, named);
         var parts = new List<SentencePart>();
-        var remaining = named.ToList();
         var position = 0;
-        while (remaining.Where(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal) >= 0)
-                        .MinBy(p => sentence.IndexOf(p.Name, position, StringComparison.Ordinal)) is { } next)
+        foreach (var (namedPlayer, nameStart) in NamesInOrder(sentence, named))
         {
-            var nameStart = sentence.IndexOf(next.Name, position, StringComparison.Ordinal);
             if (nameStart > position)
             {
                 parts.Add(new SentencePart(sentence[position..nameStart], null));
             }
 
-            parts.Add(new SentencePart(next.Name, next));
-            position = nameStart + next.Name.Length;
-            remaining.Remove(next);
+            parts.Add(new SentencePart(namedPlayer.Name, namedPlayer));
+            position = nameStart + namedPlayer.Name.Length;
         }
 
         if (position < sentence.Length)
@@ -94,19 +85,39 @@ public static partial class EmoteSentence
             return [player, target];
         }
 
-        return interaction is { IsFromYou: true, IsUntargeted: true } ? [] : [player];
+        return interaction.IsFromYou && interaction.IsUntargeted ? [] : [player];
     }
 
-    private static string FallbackFormat(EmoteUse use)
+    private static List<(Player NamedPlayer, int NameStart)> NamesInOrder(string sentence, List<Player> named)
     {
-        return (use.IsFromYou, use.IsUntargeted) switch
+        var names = new List<(Player NamedPlayer, int NameStart)>();
+        var remaining = named.ToList();
+        var position = 0;
+        while (remaining.Any(p => StartOf(p, sentence, position) >= 0))
         {
-            _ when use.TargetName != null => BetweenOthersFormat,
-            (true, true) => YouUntargetedFormat,
-            (false, true) => OtherUntargetedFormat,
-            (true, false) => FromYouFormat,
-            (false, false) => ToYouFormat,
-        };
+            var next = remaining.Where(p => StartOf(p, sentence, position) >= 0)
+                                .MinBy(p => StartOf(p, sentence, position))!;
+            var nameStart = StartOf(next, sentence, position);
+            names.Add((next, nameStart));
+            position = nameStart + next.Name.Length;
+            remaining.Remove(next);
+        }
+
+        return names;
+    }
+
+    private static int StartOf(Player named_player, string sentence, int position) => sentence.IndexOf(named_player.Name, position, StringComparison.Ordinal);
+
+    private static string SentenceOf(Interaction interaction, Player player, Player? target, List<Player> named)
+    {
+        var use = new EmoteUse(interaction.EmoteId, interaction.IsFromYou, interaction.IsUntargeted, player.Name, target?.Name);
+        if (!Sentences.TryGetValue(use, out var sentence))
+        {
+            sentence = GameSentence(use, named) ?? string.Format(FallbackFormat(use), EmoteLabel.Name(use.EmoteId), use.PlayerName, use.TargetName);
+            Sentences[use] = sentence;
+        }
+
+        return sentence;
     }
 
     private static string? GameSentence(EmoteUse use, List<Player> named)
@@ -123,8 +134,8 @@ public static partial class EmoteSentence
             var (source, target) = use.IsFromYou ? (YouMarker, use.PlayerName) : (use.PlayerName, use.TargetName ?? YouMarker);
             SeStringParameter[] parameters = [YouMarker, source, target, .. Enumerable.Repeat<SeStringParameter>(0u, ParameterCount - NamesCount)];
             var sentenceText = Plugin.SeStringEvaluator.EvaluateMacroString(WithLocalParameters(message.Value.Text.ToMacroString()), parameters).ExtractText();
-            return sentenceText.Length > 0 &&
-                   named.All(p => sentenceText.Contains(p.Name)) ? sentenceText : null;
+            var isComplete = sentenceText.Length > 0 && named.All(p => sentenceText.Contains(p.Name));
+            return isComplete ? sentenceText : null;
         }
         catch (Exception ex)
         {
@@ -135,7 +146,7 @@ public static partial class EmoteSentence
 
     private static string WithLocalParameters(string macro)
     {
-        return GlobalNumber().Replace(GlobalText().Replace(macro, "lstr$1"), match => $"lnum{int.Parse(match.Groups[1].Value) + NamesCount}");
+        return GlobalNumber().Replace(GlobalText().Replace(macro, "lstr$1"), m => $"lnum{int.Parse(m.Groups[1].Value) + NamesCount}");
     }
 
     [GeneratedRegex(@"\bgstr(\d+)")]
@@ -143,6 +154,21 @@ public static partial class EmoteSentence
 
     [GeneratedRegex(@"\bgnum(\d+)")]
     private static partial Regex GlobalNumber();
+
+    private static string FallbackFormat(EmoteUse use)
+    {
+        if (use.TargetName != null)
+        {
+            return Language.EmoteBetweenOthers;
+        }
+
+        if (use.IsUntargeted)
+        {
+            return use.IsFromYou ? Language.EmoteYouUntargeted : Language.EmoteOtherUntargeted;
+        }
+
+        return use.IsFromYou ? Language.EmoteFromYou : Language.EmoteToYou;
+    }
 
     #endregion
 

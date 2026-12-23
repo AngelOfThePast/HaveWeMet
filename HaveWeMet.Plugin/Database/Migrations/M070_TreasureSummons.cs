@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270210120000)]
 public class M070_TreasureSummons : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270112120000)]
 public class M045_LoginSessions : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

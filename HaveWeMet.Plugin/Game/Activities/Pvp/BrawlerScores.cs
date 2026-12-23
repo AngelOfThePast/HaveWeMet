@@ -19,16 +19,7 @@ public static class BrawlerScores
 
     #endregion
 
-    #region Methods
-
-    public static int? YourScore(Encounter match) => DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId) ? match.MiscInt1 : null;
-
-    public static int? Score(uint territory_id, PlayerEncounter player_encounter)
-    {
-        return DutyCategories.IsKeyboundBrawler(territory_id) ? player_encounter.MiscInt3 : null;
-    }
-
-    public static string Text(int? score) => score?.ToString(NumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
+    #region Update
 
     public static void Record(Encounter match, IReadOnlyList<AddonValue> values)
     {
@@ -47,8 +38,8 @@ public static class BrawlerScores
 
         foreach (var playerEncounter in PlayerEncounterService.GetPlayerEncountersByEncounter(match.Id))
         {
-            if (ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId) is { } player &&
-                scores.TryGetValue(player.ContentId, out var score))
+            var player = ServiceContext.PlayerCacheService.GetPlayer(playerEncounter.PlayerId);
+            if (player != null && scores.TryGetValue(player.ContentId, out var score))
             {
                 RepositoryContext.PlayerEncounterRepository.SetBrawlerScore(playerEncounter.Id, score);
             }
@@ -67,15 +58,28 @@ public static class BrawlerScores
         return Enumerable.Range(0, PlayerSlots)
                          .Select(s => FirstSlotIndex + (s * ValuesPerSlot))
                          .Select(s => (ContentId: ContentIdAt(values, s), Score: (int)values[s + ScoreOffset].Number))
-                         .Where(r => r.ContentId != 0)
-                         .DistinctBy(r => r.ContentId)
-                         .ToDictionary(r => r.ContentId, r => r.Score);
+                         .Where(s => s.ContentId != 0)
+                         .DistinctBy(s => s.ContentId)
+                         .ToDictionary(s => s.ContentId, s => s.Score);
     }
 
     private static ulong ContentIdAt(IReadOnlyList<AddonValue> values, int start)
     {
         return ((ulong)values[start].Number << HalfContentIdBits) | values[start + ContentIdLowOffset].Number;
     }
+
+    #endregion
+
+    #region Answers
+
+    public static int? YourScore(Encounter match) => DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId) ? match.MiscInt1 : null;
+
+    public static int? Score(uint territory_id, PlayerEncounter player_encounter)
+    {
+        return DutyCategories.IsKeyboundBrawler(territory_id) ? player_encounter.MiscInt3 : null;
+    }
+
+    public static string Text(int? score) => score?.ToString(NumberFormat, CultureInfo.CurrentCulture) ?? string.Empty;
 
     #endregion
 }

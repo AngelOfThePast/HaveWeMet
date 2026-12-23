@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270120120000)]
 public class M049_LongestPulls : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

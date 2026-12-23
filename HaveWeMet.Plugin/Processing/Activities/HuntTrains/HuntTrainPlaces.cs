@@ -7,7 +7,7 @@ namespace HaveWeMet;
 
 public static class HuntTrainPlaces
 {
-    #region Methods
+    #region Answers
 
     public static string Zone(HuntTrainMark mark)
     {
@@ -16,12 +16,13 @@ public static class HuntTrainPlaces
 
     public static string Coordinates(HuntTrainMark mark)
     {
-        if (Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(mark.TerritoryId)?.Map.ValueNullable is not { } markMap)
+        var markMap = Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(mark.TerritoryId)?.Map.ValueNullable;
+        if (markMap == null)
         {
             return string.Empty;
         }
 
-        var coordinates = MapUtil.WorldToMap(new Vector2(mark.X, mark.Z), markMap);
+        var coordinates = MapUtil.WorldToMap(new Vector2(mark.X, mark.Z), markMap.Value);
         return string.Format(CultureInfo.CurrentCulture, "({0:0.0}, {1:0.0})", coordinates.X, coordinates.Y);
     }
 

@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270110120000)]
 public class M043_HuntTrains : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

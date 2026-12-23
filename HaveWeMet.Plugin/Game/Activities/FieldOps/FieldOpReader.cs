@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 
@@ -16,16 +18,27 @@ public static unsafe class FieldOpReader
     private const uint HoofingItStatusId = 1778;
     private const uint EurekaResurrectionRestrictedStatusId = 1755;
     private const uint HydatosTerritoryId = 827;
-    private static readonly uint[] BozjaJoinedStatusIds = [DutiesAsAssignedStatusId];
-    private static readonly uint[] InsideRaidStatusIds = [HoofingItStatusId];
-    private static readonly uint[] BaldesionArsenalStatusIds = [HoofingItStatusId, EurekaResurrectionRestrictedStatusId];
-    private static uint LastTerritoryId;
-    private static bool IsFieldOpTerritory;
-    private static bool IsBozjaTerritory;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static uint[] BozjaJoinedStatusIds { get; } = [DutiesAsAssignedStatusId];
+    private static uint[] InsideRaidStatusIds { get; } = [HoofingItStatusId];
+    private static uint[] BaldesionArsenalStatusIds { get; } = [HoofingItStatusId, EurekaResurrectionRestrictedStatusId];
+    private static uint LastTerritoryId { get; set; }
+    private static bool IsFieldOpTerritory { get; set; }
+    private static bool IsBozjaTerritory { get; set; }
+
+    #endregion
+
+    #region Get
+
+    public static List<IBattleNpc> ReadBattleNpcs()
+    {
+        return Plugin.ObjectTable.OfType<IBattleNpc>()
+                                 .ToList();
+    }
 
     public static FieldOpFrame? Read(Vector3 your_position, uint[] your_status_ids)
     {
@@ -34,32 +47,27 @@ public static unsafe class FieldOpReader
             return null;
         }
 
-        return new FieldOpFrame(ReadCriticalEngagement(your_position) ?? ReadBaldesionArsenal(your_position, your_status_ids) ?? ReadNotoriousMonster(), PartyRoster.ReadCurrentContentIds());
+        var openEvent = ReadCriticalEngagement(your_position) ?? ReadBaldesionArsenal(your_position, your_status_ids) ?? ReadNotoriousMonster();
+        return new FieldOpFrame(openEvent, PartyRoster.ReadCurrentContentIds());
     }
 
     private static bool IsInFieldOp()
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
-        if (territoryId == LastTerritoryId)
+        if (territoryId != LastTerritoryId)
         {
-            return IsFieldOpTerritory;
+            LastTerritoryId = territoryId;
+            IsFieldOpTerritory = DutyCategories.Of(territoryId) == DutyCategory.FieldOperation;
+            IsBozjaTerritory = DefaultTagCatalog.DutyFinderEntry(territoryId)?.ContentType.RowId == BozjaContentType;
         }
 
-        LastTerritoryId = territoryId;
-        IsFieldOpTerritory = DutyCategories.Of(territoryId) == DutyCategory.FieldOperation;
-        IsBozjaTerritory = DefaultTagCatalog.ContentFinderCondition(territoryId)?.ContentType.RowId == BozjaContentType;
         return IsFieldOpTerritory;
     }
 
     private static FieldOpEvent? ReadCriticalEngagement(Vector3 your_position)
     {
         var container = DynamicEventContainer.GetInstance();
-        if (container == null)
-        {
-            return null;
-        }
-
-        var engagement = container->GetCurrentEvent();
+        var engagement = container == null ? null : container->GetCurrentEvent();
         if (engagement == null)
         {
             return null;

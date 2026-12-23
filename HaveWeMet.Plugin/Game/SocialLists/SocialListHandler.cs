@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using Dalamud.Hooking;
-using Dalamud.Plugin.Services;
 using Dalamud.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Client.UI.Info;
@@ -16,18 +15,32 @@ public unsafe class SocialListHandler
 
     private const int BlackListStringArray = 14;
     private const int BlackListWorldStartIndex = 200;
-    private static string UnableToRetrieveMessage = null!;
-    private Hook<InfoProxyFriendList.Delegates.EndRequest>? InfoProxyFriendListEndRequestHook;
-    private Hook<InfoProxyFreeCompanyMember.Delegates.EndRequest>? InfoProxyFreeCompanyEndRequestHook;
-    private Hook<InfoProxyLinkshellMember.Delegates.EndRequest>? InfoProxyLinkShellEndRequestHook;
-    private Hook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>? InfoProxyCrossWorldLinkShellEndRequestHook;
-    private Hook<InfoProxyBlacklist.Delegates.EndRequest>? InfoProxyBlackListEndRequestHook;
-    private bool IsEnabled;
-    public event FriendListReceivedDelegate? OnFriendListReceived;
-    public event FreeCompanyReceivedDelegate? OnFreeCompanyReceived;
-    public event LinkShellReceivedDelegate? OnLinkShellReceived;
-    public event CrossWorldLinkShellReceivedDelegate? OnCrossWorldLinkShellReceived;
-    public event BlackListReceivedDelegate? OnBlackListReceived;
+    private const uint UnableToRetrieveAddonId = 964;
+    private const int MembersPerPage = 200;
+    private const int MaxFreeCompanyPages = 3;
+    private const int FreeCompanyMembersTab = 1;
+
+    #endregion
+
+    #region Properties
+
+    private string UnableToRetrieveMessage { get; set; }
+    private Hook<InfoProxyFriendList.Delegates.EndRequest>? FriendListHook { get; set; }
+    private Hook<InfoProxyFreeCompanyMember.Delegates.EndRequest>? FreeCompanyHook { get; set; }
+    private Hook<InfoProxyLinkshellMember.Delegates.EndRequest>? LinkShellHook { get; set; }
+    private Hook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>? CrossWorldLinkShellHook { get; set; }
+    private Hook<InfoProxyBlacklist.Delegates.EndRequest>? BlackListHook { get; set; }
+    private bool IsEnabled { get; set; }
+
+    #endregion
+
+    #region Events
+
+    public event Action<List<SocialListMemberData>>? FriendListReceived;
+    public event Action<byte, byte, List<SocialListMemberData>>? FreeCompanyReceived;
+    public event Action<byte, List<SocialListMemberData>>? LinkShellReceived;
+    public event Action<byte, List<SocialListMemberData>>? CrossWorldLinkShellReceived;
+    public event Action<List<SocialListMemberData>>? BlackListReceived;
 
     #endregion
 
@@ -35,57 +48,120 @@ public unsafe class SocialListHandler
 
     public SocialListHandler()
     {
-        Plugin.PluginLog.Verbose("Entering SocialListHandler.Start()");
-
-        var isUnavailable = Sheets.AddonSheet.GetRowOrDefault(964)?.Text.ExtractText();
-        if (string.IsNullOrEmpty(isUnavailable))
+        var unavailableMessage = Sheets.AddonSheet.GetRowOrDefault(UnableToRetrieveAddonId)?.Text.ExtractText();
+        if (string.IsNullOrEmpty(unavailableMessage))
         {
             throw new DataException("Unable to retrieve the message for unavailable players.");
         }
 
-        UnableToRetrieveMessage = isUnavailable;
+        this.UnableToRetrieveMessage = unavailableMessage;
 
-        this.InfoProxyFriendListEndRequestHook = CreateHook<InfoProxyFriendList.Delegates.EndRequest>(&InfoProxyFriendList.Instance()->VirtualTable->EndRequest, this.InfoProxyFriendListEndRequestDetour);
-        this.InfoProxyFreeCompanyEndRequestHook = CreateHook<InfoProxyFreeCompanyMember.Delegates.EndRequest>(&InfoProxyFreeCompanyMember.Instance()->VirtualTable->EndRequest, this.InfoProxyFreeCompanyEndRequestDetour);
-        this.InfoProxyLinkShellEndRequestHook = CreateHook<InfoProxyLinkshellMember.Delegates.EndRequest>(&InfoProxyLinkshellMember.Instance()->VirtualTable->EndRequest, this.InfoProxyLinkShellEndRequestDetour);
-        this.InfoProxyCrossWorldLinkShellEndRequestHook = CreateHook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>(&InfoProxyCrossWorldLinkshellMember.Instance()->VirtualTable->EndRequest, this.InfoProxyCrossWorldLinkShellEndRequestDetour);
-        this.InfoProxyBlackListEndRequestHook = CreateHook<InfoProxyBlacklist.Delegates.EndRequest>(&InfoProxyBlacklist.Instance()->VirtualTable->EndRequest, this.InfoProxyBlackListEndRequestDetour);
+        this.FriendListHook = CreateHook<InfoProxyFriendList.Delegates.EndRequest>(&InfoProxyFriendList.Instance()->VirtualTable->EndRequest, this.OnFriendListLoaded);
+        this.FreeCompanyHook = CreateHook<InfoProxyFreeCompanyMember.Delegates.EndRequest>(&InfoProxyFreeCompanyMember.Instance()->VirtualTable->EndRequest, this.OnFreeCompanyLoaded);
+        this.LinkShellHook = CreateHook<InfoProxyLinkshellMember.Delegates.EndRequest>(&InfoProxyLinkshellMember.Instance()->VirtualTable->EndRequest, this.OnLinkShellLoaded);
+        this.CrossWorldLinkShellHook = CreateHook<InfoProxyCrossWorldLinkshellMember.Delegates.EndRequest>(&InfoProxyCrossWorldLinkshellMember.Instance()->VirtualTable->EndRequest, this.OnCrossWorldLinkShellLoaded);
+        this.BlackListHook = CreateHook<InfoProxyBlacklist.Delegates.EndRequest>(&InfoProxyBlacklist.Instance()->VirtualTable->EndRequest, this.OnBlackListLoaded);
     }
 
     #endregion
 
-    #region Methods
-
-    public void Dispose()
-    {
-        Plugin.PluginLog.Verbose("Entering SocialListHandler.Dispose()");
-        this.InfoProxyFriendListEndRequestHook?.Dispose();
-        this.InfoProxyFreeCompanyEndRequestHook?.Dispose();
-        this.InfoProxyLinkShellEndRequestHook?.Dispose();
-        this.InfoProxyCrossWorldLinkShellEndRequestHook?.Dispose();
-        this.InfoProxyBlackListEndRequestHook?.Dispose();
-    }
+    #region Start and Stop
 
     public void Start() => this.IsEnabled = true;
 
-    private static List<SocialListMemberData> ExtractInfoProxyMembers(InfoProxyCommonList info_proxy_common_list)
+    private static Hook<T> CreateHook<T>(void* table_slot, T detour) where T : Delegate
     {
-        Plugin.PluginLog.Verbose($"Entering ExtractInfoProxyMembers: EntryCount: {info_proxy_common_list.EntryCount}");
+        var hook = Plugin.HookManager.HookFromFunctionPointerVariable((nint)table_slot, detour);
+        hook.Enable();
+        return hook;
+    }
 
+    public void Dispose()
+    {
+        this.FriendListHook?.Dispose();
+        this.FreeCompanyHook?.Dispose();
+        this.LinkShellHook?.Dispose();
+        this.CrossWorldLinkShellHook?.Dispose();
+        this.BlackListHook?.Dispose();
+    }
+
+    #endregion
+
+    #region Game Events
+
+    private void OnFriendListLoaded(InfoProxyFriendList* friend_list)
+    {
+        this.FriendListHook?.Original(friend_list);
+        this.Receive(() => this.FriendListReceived?.Invoke(ReadMembers(friend_list->InfoProxyCommonList)), "friend list");
+    }
+
+    private void OnFreeCompanyLoaded(InfoProxyFreeCompanyMember* free_company_members)
+    {
+        this.FreeCompanyHook?.Original(free_company_members);
+        this.Receive(() => this.ReceiveFreeCompany(free_company_members), "free company");
+    }
+
+    private void ReceiveFreeCompany(InfoProxyFreeCompanyMember* free_company_members)
+    {
+        var freeCompany = InfoProxyFreeCompany.Instance();
+        if (freeCompany == null || freeCompany->TotalMembers == 0 || freeCompany->ActiveListItemNum != FreeCompanyMembersTab)
+        {
+            Plugin.PluginLog.Verbose("No FC members to process.");
+            return;
+        }
+
+        var freeCompanyAgent = AgentFreeCompany.Instance();
+        if (freeCompanyAgent == null)
+        {
+            Plugin.PluginLog.Warning("Failed to get FC agent.");
+            return;
+        }
+
+        var pageCount = (freeCompany->TotalMembers / MembersPerPage) + 1;
+        var currentPage = freeCompanyAgent->CurrentMemberPageIndex + 1;
+        if (pageCount > MaxFreeCompanyPages || currentPage > pageCount)
+        {
+            Plugin.PluginLog.Warning($"Invalid FC page: {currentPage} of {pageCount}");
+            return;
+        }
+
+        this.FreeCompanyReceived?.Invoke((byte)pageCount, (byte)currentPage, ReadMembers(free_company_members->InfoProxyCommonList));
+    }
+
+    private void OnCrossWorldLinkShellLoaded(InfoProxyCrossWorldLinkshellMember* linkshell_members)
+    {
+        this.CrossWorldLinkShellHook?.Original(linkshell_members);
+        this.Receive(() =>
+        {
+            var linkshellAgent = AgentCrossWorldLinkshell.Instance();
+            var index = linkshellAgent == null ? (byte)0 : linkshellAgent->SelectedCWLSIndex;
+            this.CrossWorldLinkShellReceived?.Invoke(index, ReadMembers(linkshell_members->InfoProxyCommonList));
+        }, "cross-world linkshell");
+    }
+
+    private void OnLinkShellLoaded(InfoProxyLinkshellMember* linkshell_members)
+    {
+        this.LinkShellHook?.Original(linkshell_members);
+        this.Receive(() =>
+        {
+            var linkshellAgent = AgentLinkshell.Instance();
+            var index = linkshellAgent == null ? (byte)0 : linkshellAgent->SelectedLSIndex;
+            this.LinkShellReceived?.Invoke(index, ReadMembers(linkshell_members->InfoProxyCommonList));
+        }, "linkshell");
+    }
+
+    private static List<SocialListMemberData> ReadMembers(InfoProxyCommonList member_list)
+    {
         var members = new List<SocialListMemberData>();
-        foreach (var charaData in info_proxy_common_list.CharDataSpan)
+        foreach (var charaData in member_list.CharDataSpan)
         {
             var member = new SocialListMemberData
             {
                 ContentId = charaData.ContentId,
                 Name = charaData.NameString,
                 HomeWorld = charaData.HomeWorld,
+                IsUnableToRetrieve = string.IsNullOrEmpty(charaData.NameString),
             };
-
-            if (string.IsNullOrEmpty(member.Name))
-            {
-                member.IsUnableToRetrieve = true;
-            }
 
             if (!member.IsValid())
             {
@@ -98,185 +174,46 @@ public unsafe class SocialListHandler
         return members;
     }
 
-    private static Hook<T> CreateHook<T>(void* table_slot, T detour) where T : Delegate
+    private void OnBlackListLoaded(InfoProxyBlacklist* black_list)
     {
-        var hook = Plugin.HookManager.HookFromFunctionPointerVariable((nint)table_slot, detour);
-        hook.Enable();
-        return hook;
+        this.BlackListHook?.Original(black_list);
+        this.Receive(() => this.BlackListReceived?.Invoke(this.ReadBlackList(black_list->BlockedCharactersCount)), "blacklist");
     }
 
-    private void InfoProxyFriendListEndRequestDetour(InfoProxyFriendList* info_proxy_friend_list)
+    private List<SocialListMemberData> ReadBlackList(int blocked_count)
     {
-        try
+        var blackListStrings = (nint*)AtkStage.Instance()->AtkArrayDataHolder->StringArrays[BlackListStringArray]->StringArray;
+        var members = new List<SocialListMemberData>();
+        for (var index = 0; index < blocked_count; index++)
         {
-            Plugin.PluginLog.Verbose("Entering InfoProxyFriendListEndRequestDetour");
-            this.InfoProxyFriendListEndRequestHook?.Original(info_proxy_friend_list);
-            if (!this.IsEnabled)
+            var worldName = MemoryHelper.ReadStringNullTerminated(blackListStrings[BlackListWorldStartIndex + index]);
+            var member = new SocialListMemberData
             {
-                return;
-            }
+                Name = MemoryHelper.ReadStringNullTerminated(blackListStrings[index]),
+                HomeWorld = (ushort)Sheets.GetWorldIdByName(worldName),
+                ShouldHaveContentId = false,
+            };
 
-            this.OnFriendListReceived?.Invoke(ExtractInfoProxyMembers(info_proxy_friend_list->InfoProxyCommonList));
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Exception in InfoProxyFriendListEndRequestDetour");
-        }
-    }
-
-    private void InfoProxyFreeCompanyEndRequestDetour(InfoProxyFreeCompanyMember* info_proxy_free_company_member)
-    {
-        try
-        {
-            Plugin.PluginLog.Verbose("Entering InfoProxyFreeCompanyEndRequestDetour");
-            this.InfoProxyFreeCompanyEndRequestHook?.Original(info_proxy_free_company_member);
-            if (!this.IsEnabled)
+            if (member.IsValid())
             {
-                return;
-            }
-
-            var infoProxyFreeCompany = InfoProxyFreeCompany.Instance();
-            if (infoProxyFreeCompany == null ||
-                infoProxyFreeCompany->TotalMembers == 0 ||
-                infoProxyFreeCompany->ActiveListItemNum != 1)
-            {
-                Plugin.PluginLog.Verbose("No FC members to process.");
-                return;
-            }
-
-            var maxPage = (infoProxyFreeCompany->TotalMembers / 200) + 1;
-            if (maxPage is < 1 or > 3)
-            {
-                Plugin.PluginLog.Warning($"Invalid FC page count: {maxPage}");
-                return;
-            }
-
-            var agentFC = AgentFreeCompany.Instance();
-            if (agentFC == null)
-            {
-                Plugin.PluginLog.Warning("Failed to get FC agent.");
-                return;
-            }
-
-            var currentPage = agentFC->CurrentMemberPageIndex + 1;
-            if (currentPage > maxPage)
-            {
-                Plugin.PluginLog.Warning($"Invalid FC page: {currentPage}");
-                return;
-            }
-
-            var members = ExtractInfoProxyMembers(info_proxy_free_company_member->InfoProxyCommonList);
-            this.OnFreeCompanyReceived?.Invoke((byte)maxPage, (byte)currentPage, members);
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Exception in InfoProxyFreeCompanyEndRequestDetour");
-        }
-    }
-
-    private void InfoProxyCrossWorldLinkShellEndRequestDetour(InfoProxyCrossWorldLinkshellMember* info_proxy_linkshell_member)
-    {
-        try
-        {
-            Plugin.PluginLog.Verbose("Entering InfoProxyCrossWorldLinkShellEndRequestDetour");
-            this.InfoProxyCrossWorldLinkShellEndRequestHook?.Original(info_proxy_linkshell_member);
-            if (!this.IsEnabled)
-            {
-                return;
-            }
-
-            var agentCrossWorldLinkShell = AgentCrossWorldLinkshell.Instance();
-            var index = agentCrossWorldLinkShell != null ? agentCrossWorldLinkShell->SelectedCWLSIndex : (byte)0;
-            this.OnCrossWorldLinkShellReceived?.Invoke(index, ExtractInfoProxyMembers(info_proxy_linkshell_member->InfoProxyCommonList));
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Exception in InfoProxyCrossWorldLinkShellEndRequestDetour");
-        }
-    }
-
-    private void InfoProxyLinkShellEndRequestDetour(InfoProxyLinkshellMember* info_proxy_linkshell_member)
-    {
-        try
-        {
-            Plugin.PluginLog.Verbose("Entering InfoProxyLinkShellEndRequestDetour");
-            this.InfoProxyLinkShellEndRequestHook?.Original(info_proxy_linkshell_member);
-            if (!this.IsEnabled)
-            {
-                return;
-            }
-
-            var agentLinkShell = AgentLinkshell.Instance();
-            var index = agentLinkShell != null ? agentLinkShell->SelectedLSIndex : (byte)0;
-            this.OnLinkShellReceived?.Invoke(index, ExtractInfoProxyMembers(info_proxy_linkshell_member->InfoProxyCommonList));
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Exception in InfoProxyLinkShellEndRequestDetour");
-        }
-    }
-
-    private void InfoProxyBlackListEndRequestDetour(InfoProxyBlacklist* info_proxy_blacklist)
-    {
-        try
-        {
-            Plugin.PluginLog.Verbose("Entering InfoProxyBlackListEndRequestDetour");
-            this.InfoProxyBlackListEndRequestHook?.Original(info_proxy_blacklist);
-            if (!this.IsEnabled)
-            {
-                return;
-            }
-
-            Plugin.PluginLog.Verbose($"Entering ExtractInfoProxyBlackListMembers: BlockedCharactersCount: {info_proxy_blacklist->BlockedCharactersCount}");
-
-            var members = new List<SocialListMemberData>();
-            for (var i = 0; i < info_proxy_blacklist->BlockedCharactersCount; i++)
-            {
-                var blackListStrings = (nint*)AtkStage.Instance()->AtkArrayDataHolder->StringArrays[BlackListStringArray]->StringArray;
-                var worldName = MemoryHelper.ReadStringNullTerminated(blackListStrings[BlackListWorldStartIndex + i]);
-                var member = new SocialListMemberData
-                {
-                    Name = MemoryHelper.ReadStringNullTerminated(blackListStrings[i]),
-                    HomeWorld = (ushort)Sheets.GetWorldIdByName(worldName),
-                    ShouldHaveContentId = false,
-                };
-
-                if (member.Name.Equals(UnableToRetrieveMessage, StringComparison.Ordinal))
-                {
-                    Plugin.PluginLog.Verbose($"Skipping Blacklist Member: {i} {worldName}");
-                    continue;
-                }
-
-                if (!member.IsValid())
-                {
-                    Plugin.PluginLog.Warning($"Invalid Blacklist member: {member.Name} {member.HomeWorld}");
-                    continue;
-                }
-
                 members.Add(member);
             }
+            else if (member.Name != this.UnableToRetrieveMessage)
+            {
+                Plugin.PluginLog.Warning($"Invalid Blacklist member: {member.Name} {member.HomeWorld}");
+            }
+        }
 
-            this.OnBlackListReceived?.Invoke(members);
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Exception in InfoProxyBlackListEndRequestDetour");
-        }
+        return members;
     }
 
-    #endregion
-
-    #region Nested Classes
-
-    public delegate void FriendListReceivedDelegate(List<SocialListMemberData> members);
-
-    public delegate void FreeCompanyReceivedDelegate(byte page_count, byte current_page, List<SocialListMemberData> members);
-
-    public delegate void LinkShellReceivedDelegate(byte index, List<SocialListMemberData> members);
-
-    public delegate void CrossWorldLinkShellReceivedDelegate(byte index, List<SocialListMemberData> members);
-
-    public delegate void BlackListReceivedDelegate(List<SocialListMemberData> members);
+    private void Receive(Action receive_list, string list_name)
+    {
+        if (this.IsEnabled)
+        {
+            SafeAction.Run(receive_list, $"Failed to receive the {list_name}.");
+        }
+    }
 
     #endregion
 }

@@ -1,52 +1,47 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
+using Glasswork.Backend;
 
 namespace HaveWeMet;
 
 public class BackupComponent : ConfigComponentBase
 {
-    #region Fields
-
-    private readonly List<float> ColumnWidths = [];
-    private List<Backup> Backups = null!;
-    private Tuple<ConfirmationState, Backup>? BackupToDelete;
-    private bool ShowError;
-
-    #endregion
-
     #region Properties
 
-    private string[] ColumnsHeaderKeys =>
+    private List<Backup> Backups { get; set; } = [];
+    private ConfirmPrompt DeletePrompt { get; } = new("##BackupDeletePrompt");
+    private bool HasDeleteFailed { get; set; }
+
+    private static (string Heading, float Padding)[] Columns =>
     [
-        Language.Type, Language.Name, Language.Created, Language.Size, Language.Delete
+        (Language.Type, 70f), (Language.Name, 175f), (Language.Created, 50f), (Language.Size, 50f), (Language.Delete, 20f),
     ];
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
         this.Backups = BackupService.GetBackups();
-
         using var child = ImRaii.Child("Backup");
         if (!child.Success)
         {
             return;
         }
 
-        if (this.ShowError)
+        if (this.HasDeleteFailed)
         {
-            Helper.TextColored(ImGuiColors.DalamudRed, Language.BackupErrorMessage);
+            PanelText.Colored(ImGuiColors.DalamudRed, Language.BackupErrorMessage);
         }
-        else if (this.Backups.Count == 0)
+
+        if (this.Backups.Count == 0)
         {
-            Helper.TextColored(ImGuiColors.DalamudYellow, Language.NoBackupsMessage);
+            PanelText.Colored(ImGuiColors.DalamudYellow, Language.NoBackupsMessage);
         }
         else
         {
@@ -60,108 +55,67 @@ public class BackupComponent : ConfigComponentBase
         }
 
         ImGui.SameLine();
-
         if (GlassControls.Button(Language.RunBackupCleanup))
         {
             ServiceContext.BackupService.AutoDeleteBackups();
         }
-    }
 
-    public void CalcSize()
-    {
-        var headers = this.ColumnsHeaderKeys;
-
-        this.ColumnWidths.Clear();
-        var columnPaddings = new[]
-        {
-            70f * ImGuiHelpers.GlobalScale, // Type
-            175f * ImGuiHelpers.GlobalScale, // Name
-            50f * ImGuiHelpers.GlobalScale, // Created
-            50f * ImGuiHelpers.GlobalScale, // Size
-            150f * ImGuiHelpers.GlobalScale // Delete
-        };
-
-        for (var i = 0; i < headers.Length; i++)
-        {
-            var computedWidth = ImGui.CalcTextSize(headers[i]).X + columnPaddings[i];
-            this.ColumnWidths.Add(computedWidth);
-        }
+        this.DeletePrompt.Draw();
     }
 
     private void DrawBackupList()
     {
-        var headers = this.ColumnsHeaderKeys;
-        if (this.ColumnWidths.Count == 0)
+        var columns = Columns;
+        using var table = ImRaii.Table("BackupTable", columns.Length, ImGuiTableFlags.None);
+        if (!table.Success)
         {
-            this.CalcSize();
+            return;
         }
 
-        using var table = ImRaii.Table("BackupTable", headers.Length, ImGuiTableFlags.None);
-        if (table.Success)
+        foreach (var (heading, padding) in columns)
         {
-            for (var i = 0; i < headers.Length; i++)
-            {
-                ImGui.TableSetupColumn($"Backup_Table_Col_{i + 1}", ImGuiTableColumnFlags.WidthFixed, this.ColumnWidths[i] * ImGuiHelpers.GlobalScale);
-            }
+            ImGui.TableSetupColumn($"###Backup_{heading}", ImGuiTableColumnFlags.WidthFixed, ImGui.CalcTextSize(heading).X + (padding * ImGuiHelpers.GlobalScale));
+        }
 
-            foreach (var header in headers)
-            {
-                ImGui.TableNextColumn();
-                PanelText.Heading(header);
-            }
-
-            ImGui.TableNextRow();
+        foreach (var (heading, _) in columns)
+        {
             ImGui.TableNextColumn();
+            PanelText.Heading(heading);
+        }
 
-            foreach (var listedBackup in this.Backups)
-            {
-                ImGui.TextUnformatted(LanguageLookup.TextOf(listedBackup.BackupType.ToString()));
-                ImGui.TableNextColumn();
-                ImGui.TextUnformatted(listedBackup.DisplayName);
-                ImGui.TableNextColumn();
-                ImGui.TextUnformatted(listedBackup.Created.ToTimeSpan());
-                ImGui.TableNextColumn();
-                ImGui.TextUnformatted(FormatFileSize(listedBackup.Size));
-                ImGui.TableNextColumn();
-
-                Helper.Confirm(listedBackup, FontAwesomeIcon.Trash, Language.ConfirmDelete, ref this.BackupToDelete);
-                if (this.BackupToDelete?.Item1 == ConfirmationState.Confirmed)
-                {
-                    this.DeleteBackup();
-                }
-                else if (this.BackupToDelete?.Item1 == ConfirmationState.None)
-                {
-                    this.BackupToDelete = null;
-                }
-
-                ImGui.TableNextColumn();
-            }
+        foreach (var listedBackup in this.Backups)
+        {
+            DrawCell(LanguageLookup.TextOf(listedBackup.BackupType.ToString()));
+            DrawCell(listedBackup.DisplayName);
+            DrawCell(listedBackup.Created.ToTimeAgo());
+            DrawCell(FormatFileSize(listedBackup.Size));
+            ImGui.TableNextColumn();
+            this.DrawDeleteButton(listedBackup);
         }
     }
 
-    private void DeleteBackup()
+    private void DrawDeleteButton(Backup listed_backup)
     {
-        var backupToDelete = this.BackupToDelete?.Item2;
-        if (backupToDelete == null || !ServiceContext.BackupService.DeleteBackup(backupToDelete))
+        using var backupId = ImRaii.PushId(listed_backup.Id);
+        if (GlassControls.IconButton(FontAwesomeIcon.Trash, ButtonStyle.Plain, ButtonSize.Small, Language.DeleteBackup))
         {
-            this.ShowError = true;
+            var question = string.Format(Language.DeleteBackupQuestion, EncounterFormat.LocalTime(listed_backup.Created));
+            this.DeletePrompt.AskToDelete(question, () => this.Delete(listed_backup));
         }
+    }
 
-        this.BackupToDelete = null;
+    private static void DrawCell(string text)
+    {
+        ImGui.TableNextColumn();
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextUnformatted(text);
     }
 
     private static string FormatFileSize(long byte_count)
     {
-        string[] sizes =
-        [
-            Language.Byte, Language.Kilobyte,
-            Language.Megabyte, Language.Gigabyte,
-            Language.Terabyte
-        ];
-
+        string[] sizes = [Language.Byte, Language.Kilobyte, Language.Megabyte, Language.Gigabyte, Language.Terabyte];
         var order = 0;
-        while (byte_count >= 1024 &&
-               order < sizes.Length - 1)
+        while (byte_count >= 1024 && order < sizes.Length - 1)
         {
             order++;
             byte_count /= 1024;
@@ -169,6 +123,12 @@ public class BackupComponent : ConfigComponentBase
 
         return $"{byte_count:0.##} {sizes[order]}";
     }
+
+    #endregion
+
+    #region Actions
+
+    private void Delete(Backup chosen_backup) => this.HasDeleteFailed = !ServiceContext.BackupService.DeleteBackup(chosen_backup);
 
     #endregion
 }

@@ -14,42 +14,25 @@ public class SessionListComponent : ComponentBase
 
     private const long ReloadIntervalMs = 30000;
     private const int MaxSearchLength = 200;
-    private const string SearchPlacesHint = "Search places";
-    private const string NoSessionsLabel = "No overworld sessions yet.";
-    private const string NoEntriesLabel = "Nothing here yet.";
-    private static readonly Dictionary<OverworldFilter, string> FilterLabels = new()
-    {
-        [OverworldFilter.All] = "All",
-        [OverworldFilter.Sessions] = "Sessions",
-        [OverworldFilter.SRanks] = "S Ranks",
-        [OverworldFilter.ATrains] = "A Trains",
-        [OverworldFilter.Fates] = FateLabel.AllName,
-        [OverworldFilter.Locations] = "Locations",
-        [OverworldFilter.Interactions] = "Interactions",
-    };
-    private const string OpenSessionLabel = "Open session";
-    private const string DeleteSessionLabel = "Delete session";
-    private const string OpenEntryLabel = "Open";
-    private const string DeleteEntryLabel = "Delete";
-    private const string DeleteEntryQuestion = "Delete this? It is deleted for everyone who was in it.";
-    private const string DeleteSessionQuestion = "Delete this session? Its area visits, hunts and FATEs are deleted for everyone in them. Duties stay in Encounters.";
-    private readonly ConfirmPrompt DeletePrompt = new("##SessionListDeletePrompt");
-    private int LoadedVersion = -1;
-    private readonly IMainPresenter Presenter;
-    private List<LoginSession> AllSessions = [];
-    private long LoadedAt;
     private string SearchText = string.Empty;
-    private List<SessionEntry> Entries = [];
-    private string EntriesKey = string.Empty;
-    private readonly ListPager SessionPager = new("###SessionList");
-    private readonly ListPager EntryPager = new("###OverworldEntryList");
-    private string PagedQuery = string.Empty;
-    private long LastShownSession;
-    private int LastShownEntryId;
 
     #endregion
 
     #region Properties
+
+    private static OverworldFilter[] FilterOrder { get; } = [OverworldFilter.All, OverworldFilter.Sessions, OverworldFilter.SRanks, OverworldFilter.ATrains, OverworldFilter.Fates, OverworldFilter.Locations, OverworldFilter.Interactions];
+    private ConfirmPrompt DeletePrompt { get; } = new("##SessionListDeletePrompt");
+    private int LoadedVersion { get; set; } = -1;
+    private IMainPresenter Presenter { get; }
+    private List<LoginSession> AllSessions { get; set; } = [];
+    private long LoadedAt { get; set; }
+    private List<SessionEntry> Entries { get; set; } = [];
+    private string EntriesKey { get; set; } = string.Empty;
+    private ListPager SessionPager { get; } = new("###SessionList");
+    private ListPager EntryPager { get; } = new("###OverworldEntryList");
+    private string PagedQuery { get; set; } = string.Empty;
+    private long LastShownSession { get; set; }
+    private int LastShownEntryId { get; set; }
 
     private bool ShowsTimeLine => this.Config.EncounterTimeDisplay != EncounterTimeDisplay.Hidden;
 
@@ -66,17 +49,12 @@ public class SessionListComponent : ComponentBase
 
     #endregion
 
-    #region Methods
-
-    public void Invalidate() => this.LoadedAt = 0;
+    #region Drawing
 
     public override void Draw()
     {
         this.DeletePrompt.Draw();
-
-        if (this.LoadedAt == 0 ||
-            this.LoadedVersion != LoginSessions.Version ||
-            Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
+        if (this.LoadedAt == 0 || this.LoadedVersion != LoginSessions.Version || Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
         {
             this.LoadedAt = Environment.TickCount64;
             this.LoadedVersion = LoginSessions.Version;
@@ -84,11 +62,10 @@ public class SessionListComponent : ComponentBase
         }
 
         this.DrawFilterCombo();
-
         if (this.Config.ShowEncounterSearchBox)
         {
             ImGui.SetNextItemWidth(-1);
-            Helper.GlassSearch("###SessionList_Search", SearchPlacesHint, ref this.SearchText, MaxSearchLength);
+            GlassControls.SearchField("###SessionList_Search", Language.SearchPlacesHint, ref this.SearchText, MaxSearchLength);
         }
 
         var query = $"{this.Config.OverworldFilter}|{this.SearchText.Trim()}";
@@ -101,201 +78,44 @@ public class SessionListComponent : ComponentBase
 
         if (this.Config.OverworldFilter == OverworldFilter.Sessions)
         {
-            var search = this.SearchText.Trim();
-            var sessions = search.Length == 0 ? this.AllSessions : this.AllSessions.Where(s => s.Mentions(search))
-                                                                                   .ToList();
-
-            var selected = this.Presenter.SelectedSessionStarted;
-            if (selected != this.LastShownSession)
-            {
-                this.LastShownSession = selected;
-                this.GoToPageOf(this.SessionPager, sessions.FindIndex(session => session.Started == selected));
-            }
-
-            this.SessionPager.DrawList(sessions.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawSessionRows(sessions, pageStart, rowCount));
+            this.DrawSessions();
         }
         else
         {
-            var entries = this.VisibleEntries();
-
-            var selectedId = this.Presenter.SelectedEncounterId;
-            if (selectedId != this.LastShownEntryId)
-            {
-                this.LastShownEntryId = selectedId;
-                this.GoToPageOf(this.EntryPager, entries.FindIndex(entry => entry.Id == selectedId));
-            }
-
-            this.EntryPager.DrawList(entries.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawEntryRows(entries, pageStart, rowCount));
-        }
-    }
-
-    private void GoToPageOf(ListPager pager, int index)
-    {
-        if (index >= 0 && !pager.IsOnPage(index, this.Config.EncounterListPageSize))
-        {
-            pager.GoToItem(index, this.Config.EncounterListPageSize);
+            this.DrawEntries();
         }
     }
 
     private void DrawFilterCombo()
     {
-        var labels = FilterLabels.Values.ToArray();
-        var filters = FilterLabels.Keys.ToList();
-        var selected = Math.Max(filters.IndexOf(this.Config.OverworldFilter), 0);
-        if (!Helper.PlainCombo("###OverworldList_Filter", ref selected, labels))
+        var selected = Math.Max(Array.IndexOf(FilterOrder, this.Config.OverworldFilter), 0);
+        if (Dropdown.Draw("###OverworldList_Filter", ref selected, FilterOrder.Select(FilterName)))
         {
-            return;
+            this.Config.OverworldFilter = FilterOrder[selected];
+            ServiceContext.ConfigService.SaveConfig(this.Config);
         }
-
-        this.Config.OverworldFilter = filters[selected];
-        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
-    private List<SessionEntry> VisibleEntries()
+    private void DrawSessions()
     {
         var search = this.SearchText.Trim();
-        var key = $"{this.Config.OverworldFilter}|{search}|{this.LoadedAt}";
-        if (key == this.EntriesKey)
-        {
-            return this.Entries;
-        }
-
-        this.EntriesKey = key;
-        this.Entries = this.AllSessions.SelectMany(s => s.Entries)
-                                       .Where(e => IsShown(e, this.Config.OverworldFilter))
-                                       .Where(e => search.Length == 0 ||
-                                                   e.Mentions(search))
-                                       .OrderByDescending(e => e.Created)
+        var sessions = this.AllSessions.Where(s => search.Length == 0 || s.Mentions(search))
                                        .ToList();
-        return this.Entries;
-    }
-
-    private static bool IsShown(SessionEntry entry, OverworldFilter filter)
-    {
-        return filter switch
+        var selectedSession = this.Presenter.SelectedSessionStarted;
+        if (selectedSession != this.LastShownSession)
         {
-            OverworldFilter.Locations => entry.IsZoneVisit,
-            OverworldFilter.Interactions => entry.IsInteraction,
-            OverworldFilter.Fates => entry.IsFateFarm,
-            OverworldFilter.ATrains => entry.IsHuntTrain &&
-                                       HuntNames.IsTrain(entry.Name),
-            OverworldFilter.SRanks => entry.IsHuntTrain &&
-                                      !HuntNames.IsTrain(entry.Name),
-            _ => entry.IsOverworld,
-        };
-    }
-
-    private void DrawEntryRows(List<SessionEntry> entries, int page_start, int row_count)
-    {
-        if (entries.Count == 0)
-        {
-            ImGui.TextUnformatted(NoEntriesLabel);
-            return;
+            this.LastShownSession = selectedSession;
+            this.GoToPageOf(this.SessionPager, sessions.FindIndex(s => s.Started == selectedSession));
         }
 
-        using var clipper = new ListClipper(row_count);
-        while (clipper.Step())
-        {
-            this.EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd &&
-                                                                index < entries.Count; index++)
-            {
-                this.DrawEntry(entries[index]);
-            }
-        }
-    }
-
-    private void DrawEntry(SessionEntry entry)
-    {
-        var isSelected = this.Config.PanelType == PanelType.Encounter &&
-                         this.Presenter.SelectedEncounterId == entry.Id;
-        var rowMin = ImGui.GetCursorScreenPos();
-        if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.DateLineHeight + DefaultTagLabel.RowHeight)))
-        {
-            if (isSelected)
-            {
-                this.Presenter.CloseEncounter();
-            }
-            else
-            {
-                this.Presenter.OpenEncounter(entry.Id);
-            }
-        }
-
-        var menuId = $"###OverworldEntryMenu_{entry.Id}";
-        GlassMenu.OpenOnRightClick(menuId);
-
-        var nextRowStart = ImGui.GetCursorScreenPos();
-        if (this.ShowsTimeLine)
-        {
-            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), this.EntryTimeLine(entry));
-        }
-
-        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, this.DateLineHeight));
-        if (entry.IsHuntTrain)
-        {
-            HuntTrainLabel.Pill(entry.Name);
-        }
-        else if (entry.IsFateFarm)
-        {
-            FateLabel.AllPill();
-        }
-        else if (entry.IsInteraction)
-        {
-            InteractionLabel.Pill(entry.Name);
-        }
-        else
-        {
-            DefaultTagLabel.Area(entry.TerritoryId, entry.Name);
-        }
-
-        ImGui.SetCursorScreenPos(nextRowStart);
-
-        using var popup = GlassMenu.Begin(menuId);
-        if (popup.Success)
-        {
-            if (GlassMenu.Item(OpenEntryLabel, FontAwesomeIcon.FolderOpen))
-            {
-                this.Presenter.OpenEncounter(entry.Id);
-            }
-
-            using var disabled = ImRaii.Disabled(ServiceContext.EncounterService.CurrentEncounter?.Id == entry.Id);
-            if (GlassMenu.Item(DeleteEntryLabel, FontAwesomeIcon.Trash))
-            {
-                this.DeletePrompt.AskToDelete(DeleteEntryQuestion, () => this.DeleteEntry(entry));
-            }
-        }
-    }
-
-    private void DeleteEntry(SessionEntry entry_to_delete)
-    {
-        if (LoginSessions.Delete([entry_to_delete.Id]) && this.Presenter.SelectedEncounterId == entry_to_delete.Id)
-        {
-            this.Presenter.CloseEncounter();
-        }
-    }
-
-    private string EntryTimeLine(SessionEntry entry)
-    {
-        var time = this.TimeLine(entry.Created);
-        if (entry.IsFateFarm)
-        {
-            return $"{time}  {FateFarms.Summary(entry.Id)}";
-        }
-
-        return entry.IsInteraction ? $"{time}  {entry.Place}" : time;
-    }
-
-    private string TimeLine(long created)
-    {
-        return this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeSpan() : EncounterFormat.LocalTime(created);
+        this.SessionPager.DrawList(sessions.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawSessionRows(sessions, pageStart, rowCount));
     }
 
     private void DrawSessionRows(List<LoginSession> sessions, int page_start, int row_count)
     {
         if (sessions.Count == 0)
         {
-            ImGui.TextUnformatted(NoSessionsLabel);
+            ImGui.TextUnformatted(Language.NoSessions);
             return;
         }
 
@@ -303,8 +123,8 @@ public class SessionListComponent : ComponentBase
         while (clipper.Step())
         {
             this.SessionPager.ApplyPendingScroll(clipper.ItemsHeight);
-            for (var index = page_start + clipper.DisplayStart; index < page_start + clipper.DisplayEnd &&
-                                                                index < sessions.Count; index++)
+            var lastIndex = Math.Min(page_start + clipper.DisplayEnd, sessions.Count);
+            for (var index = page_start + clipper.DisplayStart; index < lastIndex; index++)
             {
                 this.DrawSession(sessions[index]);
             }
@@ -315,11 +135,9 @@ public class SessionListComponent : ComponentBase
     {
         var lineHeight = ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y;
         var rowMin = ImGui.GetCursorScreenPos();
-        var isSelected = this.Config.PanelType == PanelType.Session &&
-                         this.Presenter.SelectedSessionStarted == session.Started;
+        var isSelected = this.Config.PanelType == PanelType.Session && this.Presenter.SelectedSessionStarted == session.Started;
         var isCurrent = SessionFormat.IsCurrent(session);
-        var lineCount = isCurrent ? 1 : 2;
-        if (ImGui.Selectable($"###SessionListRow_{session.Started}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), lineHeight * lineCount)))
+        if (ImGui.Selectable($"###SessionListRow_{session.Started}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), lineHeight * (isCurrent ? 1 : 2))))
         {
             if (isSelected)
             {
@@ -343,36 +161,202 @@ public class SessionListComponent : ComponentBase
         }
 
         ImGui.SetCursorScreenPos(nextRowStart);
+        this.DrawSessionMenu(menuId, session);
+    }
 
-        using var popup = GlassMenu.Begin(menuId);
+    private void DrawSessionMenu(string menu_id, LoginSession session)
+    {
+        using var popup = GlassMenu.Begin(menu_id);
         if (!popup.Success)
         {
             return;
         }
 
-        if (GlassMenu.Item(OpenSessionLabel, FontAwesomeIcon.FolderOpen))
+        if (GlassMenu.Item(Language.OpenSession, FontAwesomeIcon.FolderOpen))
         {
             this.Presenter.OpenSession(session.Started);
         }
 
         using var disabled = ImRaii.Disabled(SessionFormat.IsCurrent(session));
-        if (GlassMenu.Item(DeleteSessionLabel, FontAwesomeIcon.Trash))
+        if (GlassMenu.Item(Language.DeleteSession, FontAwesomeIcon.Trash))
         {
-            this.DeletePrompt.AskToDelete(DeleteSessionQuestion, () => this.DeleteSession(session));
+            this.DeletePrompt.AskToDelete(Language.DeleteSessionQuestion, () => this.DeleteSession(session));
+        }
+    }
+
+    private void DrawEntries()
+    {
+        var entries = this.VisibleEntries();
+        var selectedId = this.Presenter.SelectedEncounterId;
+        if (selectedId != this.LastShownEntryId)
+        {
+            this.LastShownEntryId = selectedId;
+            this.GoToPageOf(this.EntryPager, entries.FindIndex(e => e.Id == selectedId));
+        }
+
+        this.EntryPager.DrawList(entries.Count, this.Config.EncounterListPageSize, (pageStart, rowCount) => this.DrawEntryRows(entries, pageStart, rowCount));
+    }
+
+    private void DrawEntryRows(List<SessionEntry> entries, int page_start, int row_count)
+    {
+        if (entries.Count == 0)
+        {
+            ImGui.TextUnformatted(Language.NothingHereYet);
+            return;
+        }
+
+        using var clipper = new ListClipper(row_count);
+        while (clipper.Step())
+        {
+            this.EntryPager.ApplyPendingScroll(clipper.ItemsHeight);
+            var lastIndex = Math.Min(page_start + clipper.DisplayEnd, entries.Count);
+            for (var index = page_start + clipper.DisplayStart; index < lastIndex; index++)
+            {
+                this.DrawEntry(entries[index]);
+            }
+        }
+    }
+
+    private void DrawEntry(SessionEntry entry)
+    {
+        var isSelected = this.Config.PanelType == PanelType.Encounter && this.Presenter.SelectedEncounterId == entry.Id;
+        var rowMin = ImGui.GetCursorScreenPos();
+        if (ImGui.Selectable($"###OverworldEntry_{entry.Id}", isSelected, ImGuiSelectableFlags.None, new Vector2(ScrollingRow.Width(), this.DateLineHeight + DefaultTagLabel.RowHeight)))
+        {
+            if (isSelected)
+            {
+                this.Presenter.CloseEncounter();
+            }
+            else
+            {
+                this.Presenter.OpenEncounter(entry.Id);
+            }
+        }
+
+        var menuId = $"###OverworldEntryMenu_{entry.Id}";
+        GlassMenu.OpenOnRightClick(menuId);
+
+        var nextRowStart = ImGui.GetCursorScreenPos();
+        if (this.ShowsTimeLine)
+        {
+            ImGui.GetWindowDrawList().AddText(rowMin, ImGui.GetColorU32(ImGuiCol.Text), this.EntryTimeLine(entry));
+        }
+
+        ImGui.SetCursorScreenPos(rowMin + new Vector2(0, this.DateLineHeight));
+        SessionEntryLabel.Pill(entry);
+        ImGui.SetCursorScreenPos(nextRowStart);
+        this.DrawEntryMenu(menuId, entry);
+    }
+
+    private void DrawEntryMenu(string menu_id, SessionEntry entry)
+    {
+        using var popup = GlassMenu.Begin(menu_id);
+        if (popup.Success)
+        {
+            if (GlassMenu.Item(Language.Open, FontAwesomeIcon.FolderOpen))
+            {
+                this.Presenter.OpenEncounter(entry.Id);
+            }
+
+            using var disabled = ImRaii.Disabled(ServiceContext.EncounterService.CurrentEncounter?.Id == entry.Id);
+            if (GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
+            {
+                this.DeletePrompt.AskToDelete(Language.DeleteEntryQuestion, () => this.DeleteEntry(entry));
+            }
+        }
+    }
+
+    #endregion
+
+    #region Actions
+
+    public void Invalidate() => this.LoadedAt = 0;
+
+    private void GoToPageOf(ListPager pager, int index)
+    {
+        if (index >= 0 && !pager.IsOnPage(index, this.Config.EncounterListPageSize))
+        {
+            pager.GoToItem(index, this.Config.EncounterListPageSize);
         }
     }
 
     private void DeleteSession(LoginSession session)
     {
-        if (!LoginSessions.Delete(LoginSessions.OverworldIds(session)))
-        {
-            return;
-        }
-
-        if (this.Presenter.SelectedSessionStarted == session.Started)
+        if (LoginSessions.Delete(LoginSessions.OverworldIds(session)) && this.Presenter.SelectedSessionStarted == session.Started)
         {
             this.Presenter.CloseSession();
         }
+    }
+
+    private void DeleteEntry(SessionEntry entry_to_delete)
+    {
+        if (LoginSessions.Delete([entry_to_delete.Id]) && this.Presenter.SelectedEncounterId == entry_to_delete.Id)
+        {
+            this.Presenter.CloseEncounter();
+        }
+    }
+
+    #endregion
+
+    #region Loading
+
+    private static string FilterName(OverworldFilter filter)
+    {
+        return filter switch
+        {
+            OverworldFilter.Sessions => Language.Sessions,
+            OverworldFilter.SRanks => Language.SRankHunts,
+            OverworldFilter.ATrains => Language.ATrains,
+            OverworldFilter.Fates => FateLabel.AllName,
+            OverworldFilter.Locations => Language.Locations,
+            OverworldFilter.Interactions => Language.Interactions,
+            _ => Language.All,
+        };
+    }
+
+    private List<SessionEntry> VisibleEntries()
+    {
+        var search = this.SearchText.Trim();
+        var key = $"{this.Config.OverworldFilter}|{search}|{this.LoadedAt}";
+        if (key != this.EntriesKey)
+        {
+            this.EntriesKey = key;
+            this.Entries = this.AllSessions.SelectMany(s => s.Entries)
+                                           .Where(e => IsShown(e, this.Config.OverworldFilter) && (search.Length == 0 || e.Mentions(search)))
+                                           .OrderByDescending(e => e.Created)
+                                           .ToList();
+        }
+
+        return this.Entries;
+    }
+
+    private static bool IsShown(SessionEntry entry, OverworldFilter filter)
+    {
+        return filter switch
+        {
+            OverworldFilter.Locations => entry.IsZoneVisit,
+            OverworldFilter.Interactions => entry.IsInteraction,
+            OverworldFilter.Fates => entry.IsFateFarm,
+            OverworldFilter.ATrains => entry.IsHuntTrain && HuntNames.IsTrain(entry.Name),
+            OverworldFilter.SRanks => entry.IsHuntTrain && !HuntNames.IsTrain(entry.Name),
+            _ => entry.IsOverworld,
+        };
+    }
+
+    private string EntryTimeLine(SessionEntry entry)
+    {
+        var time = this.TimeLine(entry.Created);
+        if (entry.IsFateFarm)
+        {
+            return $"{time}  {FateFarms.Summary(entry.Id)}";
+        }
+
+        return entry.IsInteraction ? $"{time}  {entry.Place}" : time;
+    }
+
+    private string TimeLine(long created)
+    {
+        return this.Config.EncounterTimeDisplay == EncounterTimeDisplay.TimeAgo ? created.ToTimeAgo() : EncounterFormat.LocalTime(created);
     }
 
     #endregion

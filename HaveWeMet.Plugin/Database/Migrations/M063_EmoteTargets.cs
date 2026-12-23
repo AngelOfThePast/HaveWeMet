@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270203120000)]
 public class M063_EmoteTargets : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

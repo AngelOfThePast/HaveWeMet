@@ -1,11 +1,10 @@
-﻿
-namespace HaveWeMet;
+﻿namespace HaveWeMet;
 
 public abstract class ComponentBase
 {
-    #region Fields
+    #region Properties
 
-    protected readonly PluginConfig Config;
+    protected PluginConfig Config { get; }
 
     #endregion
 
@@ -18,7 +17,7 @@ public abstract class ComponentBase
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public abstract void Draw();
 

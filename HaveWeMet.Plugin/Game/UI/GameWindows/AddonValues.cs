@@ -5,7 +5,7 @@ namespace HaveWeMet;
 
 public static unsafe class AddonValues
 {
-    #region Methods
+    #region Get
 
     public static List<AddonValue> Read(AtkUnitBase* addon)
     {

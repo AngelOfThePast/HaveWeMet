@@ -11,7 +11,7 @@ public class M014_CheckIcon : FluentMigrator.Migration
 
     #endregion
 
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

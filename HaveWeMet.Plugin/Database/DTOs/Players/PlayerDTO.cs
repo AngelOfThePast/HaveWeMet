@@ -1,12 +1,10 @@
 ﻿using FluentDapperLite.Repository;
 
-// ReSharper disable InconsistentNaming
 namespace HaveWeMet;
 
 public class PlayerDTO : DTO
 {
     #region Properties
-
 
     public long last_seen { get; set; }
 

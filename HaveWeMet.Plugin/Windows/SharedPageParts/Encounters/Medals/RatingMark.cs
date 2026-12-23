@@ -2,28 +2,20 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
-using Glasswork;
 using Glasswork.Backend;
 
 namespace HaveWeMet;
 
 public static class RatingMark
 {
-    #region Fields
+    #region Properties
 
-    private const string CycleLabel = "Favorite or hate this run";
-    private const string CycleHelp = "Click to cycle between neither, favorite and hated.";
-    private const string NeitherText = "Neither favorited nor hated";
-    private const string FavoriteText = "Favorite";
-    private const string HatedText = "Hated";
-    private const string FavoriteTooltip = "This is one of your favorite runs.";
-    private const string HatedTooltip = "You hated this run.";
-    private static readonly Vector4 FavoriteColor = new(0.95f, 0.45f, 0.65f, 1f);
-    private static readonly Vector4 HatedColor = new(0.85f, 0.25f, 0.25f, 1f);
+    private static Vector4 FavoriteColor { get; } = new(0.95f, 0.45f, 0.65f, 1f);
+    private static Vector4 HatedColor { get; } = new(0.85f, 0.25f, 0.25f, 1f);
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void DrawBefore(EncounterRating rating)
     {
@@ -34,27 +26,26 @@ public static class RatingMark
 
         var top = ImGui.GetCursorPosY();
         ImGui.SetCursorPosY(top + ((DefaultTagLabel.RowHeight - IconHeight()) / 2f));
-
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
             ImGui.TextColored(ColorOf(rating), IconOf(rating).ToIconString());
         }
 
-        Gw.TooltipFor(ImGui.IsItemHovered(), rating == EncounterRating.Favorite ? FavoriteTooltip : HatedTooltip);
+        Gw.TooltipFor(ImGui.IsItemHovered(), rating == EncounterRating.Favorite ? Language.FavoriteTooltip : Language.HatedTooltip);
         ImGui.SameLine();
         ImGui.SetCursorPosY(top);
     }
 
     public static bool DrawCycleRow(ref EncounterRating rating)
     {
-        using var rowScope = Helper.BeginSettingRow(CycleLabel, "###RatingCycleRow", CycleHelp);
+        using var rowScope = SettingRow.Begin(Language.RateRun, "###RatingCycleRow", Language.RateRunHelp);
         var iconPosition = ImGui.GetCursorScreenPos();
         if (rating != EncounterRating.None)
         {
             ImGui.SetCursorScreenPos(iconPosition + new Vector2(IconWidth(rating) + ImGui.GetStyle().ItemSpacing.X, 0f));
         }
 
-        var clicked = GlassControls.Button($"{TextOf(rating)}###RatingCycle");
+        var isClicked = GlassControls.Button($"{TextOf(rating)}###RatingCycle");
         if (rating != EncounterRating.None)
         {
             using (ImRaii.PushFont(UiBuilder.IconFont))
@@ -64,21 +55,22 @@ public static class RatingMark
             }
         }
 
-        if (!clicked)
+        if (isClicked)
         {
-            return false;
+            rating = Next(rating);
         }
 
-        rating = Next(rating);
-        return true;
+        return isClicked;
     }
 
-    private static float IconWidth(EncounterRating rating)
+    private static string TextOf(EncounterRating rating)
     {
-        using (ImRaii.PushFont(UiBuilder.IconFont))
+        return rating switch
         {
-            return ImGui.CalcTextSize(IconOf(rating).ToIconString()).X;
-        }
+            EncounterRating.Favorite => Language.Favorite,
+            EncounterRating.Hated => Language.Hated,
+            _ => Language.NotRated,
+        };
     }
 
     private static FontAwesomeIcon IconOf(EncounterRating rating)
@@ -91,6 +83,18 @@ public static class RatingMark
         return rating == EncounterRating.Favorite ? FavoriteColor : HatedColor;
     }
 
+    #endregion
+
+    #region Layout
+
+    private static float IconWidth(EncounterRating rating)
+    {
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        {
+            return ImGui.CalcTextSize(IconOf(rating).ToIconString()).X;
+        }
+    }
+
     private static float IconHeight()
     {
         using (ImRaii.PushFont(UiBuilder.IconFont))
@@ -99,6 +103,10 @@ public static class RatingMark
         }
     }
 
+    #endregion
+
+    #region Actions
+
     private static EncounterRating Next(EncounterRating rating)
     {
         return rating switch
@@ -106,16 +114,6 @@ public static class RatingMark
             EncounterRating.None => EncounterRating.Favorite,
             EncounterRating.Favorite => EncounterRating.Hated,
             _ => EncounterRating.None,
-        };
-    }
-
-    private static string TextOf(EncounterRating rating)
-    {
-        return rating switch
-        {
-            EncounterRating.Favorite => FavoriteText,
-            EncounterRating.Hated => HatedText,
-            _ => NeitherText,
         };
     }
 

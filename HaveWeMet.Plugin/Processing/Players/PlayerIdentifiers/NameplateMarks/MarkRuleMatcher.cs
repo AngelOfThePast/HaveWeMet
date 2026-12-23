@@ -1,12 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace HaveWeMet;
 
 public static class MarkRuleMatcher
 {
-    #region Methods
+    #region Answers
 
     public static PlayerMark[] MarksHere(Player marked_player) => MarksIn(CurrentPlace(), marked_player);
 
@@ -15,27 +14,13 @@ public static class MarkRuleMatcher
     private static PlayerMark[] MarksIn(MarkPlaces place, Player marked_player)
     {
         var marks = new PlayerMark[MarkRule.SlotCount];
-        var rules = ServiceContext.ConfigService.GetConfig().MarkRules.ToList();
-        if (rules.Count == 0)
-        {
-            return marks;
-        }
-
         var counts = new DutyCounts(marked_player.Id);
-        foreach (var rule in rules.Where(r => (r.ShownIn & place) != MarkPlaces.None))
+        var matchingRules = ServiceContext.ConfigService.GetConfig().MarkRules.ToList()
+                                                                              .Where(r => (r.ShownIn & place) != MarkPlaces.None && Matches(r, counts));
+        foreach (var rule in matchingRules)
         {
-            if (!Matches(rule, counts))
+            foreach (var index in Enumerable.Range(0, MarkRule.SlotCount).Where(i => marks[i].Slot.Shape == NameplateMarkShape.None))
             {
-                continue;
-            }
-
-            for (var index = 0; index < MarkRule.SlotCount; index++)
-            {
-                if (marks[index].Slot.Shape != NameplateMarkShape.None)
-                {
-                    continue;
-                }
-
                 marks[index] = new PlayerMark(rule.Slots.ElementAtOrDefault(index), rule.Name);
             }
         }
@@ -56,172 +41,30 @@ public static class MarkRuleMatcher
             return MarkPlaces.FieldOps;
         }
 
-        switch (currentTerritory.LocationType)
+        return currentTerritory.LocationType switch
         {
-            case LocationType.Overworld:
-            {
-                return MarkPlaces.Overworld;
-            }
-            case LocationType.Content:
-            {
-                return MarkPlaces.Duties;
-            }
-            case LocationType.HighEndContent:
-            {
-                return MarkPlaces.HighEndDuties;
-            }
-            default:
-            {
-                return MarkPlaces.None;
-            }
-        }
+            LocationType.Overworld => MarkPlaces.Overworld,
+            LocationType.Content => MarkPlaces.Duties,
+            LocationType.HighEndContent => MarkPlaces.HighEndDuties,
+            _ => MarkPlaces.None,
+        };
     }
 
     private static bool Matches(MarkRule rule, DutyCounts counts)
     {
-        if (rule.Type == MarkRuleType.Known)
+        if (rule.Type == MarkRuleType.Known || rule.Conditions.Count == 0)
         {
-            return true;
+            return rule.Type == MarkRuleType.Known;
         }
 
-        if (rule.Conditions.Count == 0)
+        var countsClears = rule.Type == MarkRuleType.ClearedWith;
+        var metCount = rule.Conditions.Count(c => counts.CountOf(c, countsClears) >= Math.Max(c.Count, 1));
+        return rule.Resolution switch
         {
-            return false;
-        }
-
-        var cleared = rule.Type == MarkRuleType.ClearedWith;
-        var met = rule.Conditions.Count(c => counts.CountOf(c, cleared) >= Math.Max(c.Count, 1));
-        switch (rule.Resolution)
-        {
-            case MarkResolution.All:
-            {
-                return met == rule.Conditions.Count;
-            }
-            case MarkResolution.AtLeast:
-            {
-                return met >= Math.Clamp(rule.AtLeast, 1, rule.Conditions.Count);
-            }
-            default:
-            {
-                return met > 0;
-            }
-        }
-    }
-
-    #endregion
-
-    #region Nested Classes
-
-    private class DutyCounts
-    {
-        #region Fields
-
-        private readonly int PlayerId;
-        private Dictionary<uint, (int Seen, int Cleared)>? ByDuty;
-        private Dictionary<uint, (int Seen, int Cleared)>? ByRaid;
-        private (int Hunts, int Fates)? OverworldEvents;
-
-        #endregion
-
-        #region Constructors
-
-        public DutyCounts(int player_id)
-        {
-            this.PlayerId = player_id;
-        }
-
-        #endregion
-
-        #region Methods
-
-        public int CountOf(MarkCondition condition, bool counts_clears)
-        {
-            if (condition.Category == DutyCategory.HuntTrain || condition.Category == DutyCategory.Fate)
-            {
-                if (counts_clears)
-                {
-                    return 0;
-                }
-
-                this.OverworldEvents ??= RepositoryContext.PlayerEncounterRepository.GetOverworldEventCounts(this.PlayerId);
-                if (condition.Category == DutyCategory.HuntTrain)
-                {
-                    return this.OverworldEvents.Value.Hunts;
-                }
-
-                return this.OverworldEvents.Value.Fates;
-            }
-
-            if (condition.RaidId != null)
-            {
-                return Pick(this.Raids().GetValueOrDefault(condition.RaidId.Value), counts_clears);
-            }
-
-            var duties = this.Duties();
-            if (condition.TerritoryId != 0)
-            {
-                return Pick(duties.GetValueOrDefault(DeepDungeonSets.DutyTerritory(condition.TerritoryId)), counts_clears);
-            }
-
-            var count = duties.Where(d => DutyCategories.Of(d.Key) == condition.Category)
-                              .Sum(d => Pick(d.Value, counts_clears));
-            if (!counts_clears)
-            {
-                count -= RunGroups.AllRepeats.Where(r => r.PlayerId == this.PlayerId &&
-                                                           r.IsAcrossDuties &&
-                                                           DutyCategories.Of(r.TerritoryId) == condition.Category)
-                                               .Sum(r => r.Count);
-            }
-
-            if (condition.Category == DutyCategory.FieldOperationRaid)
-            {
-                count += this.Raids().Values.Sum(r => Pick(r, counts_clears));
-            }
-
-            return count;
-        }
-
-        private Dictionary<uint, (int Seen, int Cleared)> Raids()
-        {
-            this.ByRaid ??= RepositoryContext.PlayerEncounterRepository.GetFieldOpRaidCounts(this.PlayerId);
-            return this.ByRaid;
-        }
-
-        private Dictionary<uint, (int Seen, int Cleared)> Duties()
-        {
-            if (this.ByDuty != null)
-            {
-                return this.ByDuty;
-            }
-
-            this.ByDuty = RepositoryContext.PlayerEncounterRepository.GetDutyCounts(this.PlayerId)
-                .GroupBy(d => DeepDungeonSets.DutyTerritory((uint)d.territory_type_id))
-                .ToDictionary(g => g.Key, g => (Seen: g.Sum(d => d.seen), Cleared: g.Sum(d => d.cleared)));
-            foreach (var repeat in RunGroups.AllRepeats.Where(r => r.PlayerId == this.PlayerId &&
-                                                                     !r.IsAcrossDuties))
-            {
-                if (!this.ByDuty.TryGetValue(repeat.TerritoryId, out var duty))
-                {
-                    continue;
-                }
-
-                this.ByDuty[repeat.TerritoryId] = (duty.Seen - repeat.Count, duty.Cleared);
-            }
-
-            return this.ByDuty;
-        }
-
-        private static int Pick((int Seen, int Cleared) duty, bool counts_clears)
-        {
-            if (counts_clears)
-            {
-                return duty.Cleared;
-            }
-
-            return duty.Seen;
-        }
-
-        #endregion
+            MarkResolution.All => metCount == rule.Conditions.Count,
+            MarkResolution.AtLeast => metCount >= Math.Clamp(rule.AtLeast, 1, rule.Conditions.Count),
+            _ => metCount > 0,
+        };
     }
 
     #endregion

@@ -18,99 +18,55 @@ public class PlayerDutyComponent : ComponentBase
     private const float CountColumnWidth = 55f;
     private const float ColumnGap = 16f;
     private const float MinNameColumnWidth = 180f;
-    private const string DeleteForThisPlayerQuestion = "Delete this encounter for {0}? Everyone else keeps it.";
-    private const string DeleteForEveryoneQuestion = "Delete this Encounter? This will delete it for everyone who was in it.";
-    private const string DeleteEncounterQuestion = "Delete this encounter?";
-    private const string DeleteAreaForThisPlayerLabel = "Delete these visits (this player only)";
-    private const string DeleteAreaForEveryoneLabel = "Delete these visits for everyone";
-    private const string DeleteAreaLabel = "Delete these visits";
-    private const string DeleteAreaForThisPlayerQuestion = "Delete {0}'s {1} visits to {2}? Everyone else keeps them.";
-    private const string DeleteAreaForEveryoneQuestion = "Delete {0} visits to {1}? They are deleted for everyone who was in them.";
-    private const string MatchesPlayedLabel = "Matches Played";
-    private const string PlacementsLabel = "Placements";
-    private const string AverageKdaLabel = "Average K/D/A";
-    private const string EnemyTeamLabel = "Enemy Team";
-    private const string YourTeamLabel = "Your Team";
-    private const string YourTeamOnlyLabel = "Your Team Only";
-    private const string AllMatchesLabel = "All Matches";
-    private const string YourTeamOnlyTooltip = "Only show matches where they were on your team.";
-    private const string AllMatchesTooltip = "Show every match again, on either team.";
-    private const string KdaHeading = "K/D/A";
-    private const string PlacementHeading = "Placement";
-    private const string MapHeading = "Map";
-    private const string HuntHeading = "Hunt";
-    private const string FateZonesHeading = "Zones";
-    private const string FatesTogetherHeading = "FATEs Together";
-    private const string MedalsHeading = "Medals";
-    private const string MarkersHeading = "Markers";
-    private const string TotalMedalsHeading = "Total Medals";
-    private const string TotalMarkersHeading = "Total Markers";
-    private const string LastPlayedHeading = "Last Played";
-    private const string DrawsLabel = "Draws";
     private const string PlacementSeparator = "   |   ";
-    private static readonly PvpPlacing[] FrontlinePlacings = [PvpPlacing.First, PvpPlacing.Second, PvpPlacing.Third];
-    private static readonly PvpPlacing[] TwoTeamPlacings = [PvpPlacing.First, PvpPlacing.Second, PvpPlacing.Draw];
-    private static readonly Dictionary<PvpPlacing, string> PlacingNames = new()
-    {
-        [PvpPlacing.First] = "1st",
-        [PvpPlacing.Second] = "2nd",
-        [PvpPlacing.Third] = "3rd",
-        [PvpPlacing.Draw] = "Draw",
-    };
-    private const string FloorFormat = "Floor {0}";
-    private static readonly TagType RaidTagType = FieldOpEvents.TagTypeOf(EncounterEventType.FieldOpRaid)!.Value;
-    private readonly IMainPresenter Presenter;
-    private const string GroupHeading = "Group";
-    private readonly LocationType DutyType;
-    private readonly string IdPrefix;
-    private readonly ConfirmPrompt DeletePrompt;
-    private int LastPlayerId = -1;
-    private DutySummary? OpenedDuty;
-    private DutySummary? OpenedMap;
-    private bool IsInteractionsOpen;
-    private bool ShowsOnlyYourTeam;
-    private int SummarizedEncounterCount = -1;
-    private List<DutySummary> Summaries = [];
-    private readonly InteractionTable PlayerInteractions = new(playerId => RepositoryContext.InteractionRepository.GetByPlayer(playerId));
 
     #endregion
 
     #region Properties
 
+    private static PvpPlacing[] FrontlinePlacings { get; } = [PvpPlacing.First, PvpPlacing.Second, PvpPlacing.Third];
+    private static PvpPlacing[] TwoTeamPlacings { get; } = [PvpPlacing.First, PvpPlacing.Second, PvpPlacing.Draw];
+    private static TagType RaidTagType { get; } = FieldOpEvents.TagTypeOf(EncounterEventType.FieldOpRaid)!.Value;
+    private IMainPresenter Presenter { get; }
+    private LocationType DutyType { get; }
+    private string IdPrefix { get; }
+    private ConfirmPrompt DeletePrompt { get; }
+    private int LastPlayerId { get; set; } = -1;
+    private DutySummary? OpenedDuty { get; set; }
+    private DutySummary? OpenedMap { get; set; }
+    private bool IsInteractionsOpen { get; set; }
+    private bool ShowsOnlyYourTeam { get; set; }
+    private int SummarizedEncounterCount { get; set; } = -1;
+    private List<DutySummary> Summaries { get; set; } = [];
+    private InteractionTable PlayerInteractions { get; } = new(playerId => RepositoryContext.InteractionRepository.GetByPlayer(playerId));
+
     private string SeenHeading => this.DutyType == LocationType.Overworld ? Language.TimesMetInOverworld : Language.TimesSeenInDuty;
 
     private bool ListShowsClears => this.Summaries.Any(ShowsClears);
 
-    private bool OpenedDutyShowsClears => this.OpenedDuty is { } duty &&
-                                          ShowsClears(duty);
+    private bool OpenedDutyShowsClears => this.OpenedDuty != null && ShowsClears(this.OpenedDuty);
 
     private uint OpenedTerritoryId => this.OpenedDuty?.TerritoryId ?? 0;
 
-    private PvpTrackingSettings? OpenedPvpSettings => this.OpenedDuty?.Mode is { } mode ? PvpSettings.For(mode) : null;
+    private PvpMode? OpenedMode => this.OpenedDuty?.Mode;
 
-    private bool ShowsMapColumn => this.OpenedDuty is { Mode: not null } &&
-                                   this.OpenedMap == null;
+    private PvpTrackingSettings? OpenedPvpSettings => this.OpenedMode == null ? null : PvpSettings.For(this.OpenedMode.Value);
 
-    private bool ShowsMapList => this.OpenedDuty is { Mode: not null } &&
-                                 this.OpenedMap == null &&
-                                 PvpSettings.SplitsModesByMap;
+    private bool ShowsMapColumn => this.OpenedMode != null && this.OpenedMap == null;
 
-    private bool CanFilterToYourTeam => this.OpenedDuty is { Mode: not null } &&
-                                        this.Presenter.GetSelectedPlayer() is { IsYourCharacter: false };
+    private bool ShowsMapList => this.ShowsMapColumn && PvpSettings.SplitsModesByMap;
 
-    private bool FiltersToYourTeam => this.ShowsOnlyYourTeam &&
-                                      this.CanFilterToYourTeam;
+    private bool CanFilterToYourTeam => this.OpenedMode != null && this.Presenter.SelectedPlayer?.IsYourCharacter == false;
 
-    private bool HasInteractions => this.DutyType == LocationType.Overworld &&
-                                    this.PlayerInteractions.HasRows(this.LastPlayerId);
+    private bool FiltersToYourTeam => this.ShowsOnlyYourTeam && this.CanFilterToYourTeam;
+
+    private bool HasInteractions => this.DutyType == LocationType.Overworld && this.PlayerInteractions.HasRows(this.LastPlayerId);
 
     private static string InteractionsName => DutyCategories.Name(DutyCategory.Interaction);
 
-    public bool HasFooter => this.OpenedDuty != null ||
-                             this.IsInteractionsOpen;
+    public bool HasFooter => this.OpenedDuty != null || this.IsInteractionsOpen;
 
-    private bool ShowsMedals => this.OpenedDuty is { Mode: not null } duty &&
-                                MedalToggle.IsAvailable(duty.TerritoryId);
+    private bool ShowsMedals => this.OpenedMode != null && MedalToggle.IsAvailable(this.OpenedTerritoryId);
 
     #endregion
 
@@ -126,25 +82,12 @@ public class PlayerDutyComponent : ComponentBase
 
     #endregion
 
-    #region Methods
-
-    private static bool ShowsClears(DutySummary summary)
-    {
-        return !summary.IsHuntTrain &&
-               summary.RaidGameId is { } raidId ? DutySettings.ForRaid(raidId).ShowClears : DutySettings.ShowsClears(summary.TerritoryId);
-    }
-
-    public bool HasAnything(PlayerView player)
-    {
-        return DutyRows(player).Any(e => e.LocationType == this.DutyType) ||
-               (this.DutyType == LocationType.Overworld &&
-                this.PlayerInteractions.HasRows(player.Id));
-    }
+    #region Drawing
 
     public override void Draw()
     {
         this.DeletePrompt.Draw();
-        var player = this.Presenter.GetSelectedPlayer();
+        var player = this.Presenter.SelectedPlayer;
         if (player == null)
         {
             return;
@@ -163,21 +106,20 @@ public class PlayerDutyComponent : ComponentBase
             return;
         }
 
-        var rowCount = player.Encounters.Count + player.FieldOpRaids.Count;
-        if (this.SummarizedEncounterCount != rowCount)
+        var encounterCount = player.Encounters.Count + player.FieldOpRaids.Count;
+        if (this.SummarizedEncounterCount != encounterCount)
         {
-            this.SummarizedEncounterCount = rowCount;
-            this.Summaries = DutyRows(player)
-                .Where(e => e.LocationType == this.DutyType)
-                .GroupBy(KeyOf)
-                .Select(Summarize)
-                .OrderBy(s => s.Category == DutyCategory.Other)
-                .ThenBy(s => s.Category)
-                .ThenBy(s => s.Mode)
-                .ThenBy(s => s.IsRanked)
-                .ThenBy(s => DutyCategories.FinderOrder(s.TerritoryId))
-                .ThenBy(s => s.RaidGameId)
-                .ToList();
+            this.SummarizedEncounterCount = encounterCount;
+            this.Summaries = DutyEncounters(player).Where(e => e.LocationType == this.DutyType)
+                                                   .GroupBy(KeyOf)
+                                                   .Select(Summarize)
+                                                   .OrderBy(s => s.Category == DutyCategory.Other)
+                                                   .ThenBy(s => s.Category)
+                                                   .ThenBy(s => s.Mode)
+                                                   .ThenBy(s => s.IsRanked)
+                                                   .ThenBy(s => DutyCategories.FinderOrder(s.TerritoryId))
+                                                   .ThenBy(s => s.RaidGameId)
+                                                   .ToList();
         }
 
         if (this.IsInteractionsOpen && this.HasInteractions)
@@ -186,168 +128,73 @@ public class PlayerDutyComponent : ComponentBase
             PanelText.SectionBreak();
             this.PlayerInteractions.DrawEncounterList(true, this.Presenter.OpenEncounterFromPlayer);
         }
-        else if (this.OpenedDuty == null)
+        else if (this.OpenedDuty != null)
         {
-            if (this.Summaries.Count == 0 && !this.HasInteractions)
-            {
-                ImGui.TextUnformatted(Language.NoEncountersMessage);
-                return;
-            }
-
-            var seenWidth = ColumnWidth(this.SeenHeading);
-            var clearsWidth = ColumnWidth(Language.DutyCompletions);
-            var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
-            var clearsX = rightEdge - clearsWidth;
-            var seenX = this.ListShowsClears ? clearsX - seenWidth : rightEdge - seenWidth;
-
-            seenX = Math.Max(seenX, MinNameColumnWidth * ImGuiHelpers.GlobalScale);
-            clearsX = Math.Max(clearsX, seenX + seenWidth);
-            var columns = new ListColumns(seenX, clearsX);
-
-            PanelText.Heading(Language.Location);
-            ImGui.SameLine(columns.SeenX);
-            PanelText.Heading(this.SeenHeading);
-
-            if (this.ListShowsClears)
-            {
-                ImGui.SameLine(columns.ClearsX);
-                PanelText.Heading(Language.DutyCompletions);
-            }
-
-            var interactionsIndex = this.InteractionsIndex();
-            for (var index = 0; index < this.Summaries.Count; index++)
-            {
-                if (index == interactionsIndex)
-                {
-                    this.DrawInteractionsRow(columns, index > 0);
-                }
-
-                if (this.StartsNewCategory(index))
-                {
-                    var hasRowAbove = index > 0 ||
-                                      index == interactionsIndex;
-                    DrawCategoryLabel(DutyCategories.Name(this.Summaries[index].Category), hasRowAbove);
-                }
-
-                var summary = this.Summaries[index];
-                var areaMenuId = $"###AreaPopup_{this.IdPrefix}_{index}";
-                if (this.DrawSummaryRow(summary, $"###DutyRow_{this.IdPrefix}_{index}", columns, summary.Category == DutyCategory.ZoneVisit ? areaMenuId : null))
-                {
-                    this.OpenedDuty = summary;
-                }
-
-                if (summary.Category == DutyCategory.ZoneVisit)
-                {
-                    this.DrawAreaMenu(player, summary, areaMenuId);
-                }
-            }
-
-            if (interactionsIndex == this.Summaries.Count)
-            {
-                this.DrawInteractionsRow(columns, this.Summaries.Count > 0);
-            }
+            this.DrawDutyDetails(player, this.OpenedDuty);
+        }
+        else if (this.Summaries.Count == 0 && !this.HasInteractions)
+        {
+            ImGui.TextUnformatted(Language.NoEncountersMessage);
         }
         else
         {
-            this.DrawDutyDetails(player);
+            this.DrawDutyList(player);
         }
     }
 
-    private void RebuildSummaries() => this.SummarizedEncounterCount = -1;
-
-    private static DutyKey KeyOf(PlayerEncounterView encounter)
+    private void DrawDutyList(PlayerView player)
     {
-        return encounter.IsFateFarm
-        ? new DutyKey(0, null, null, false, IsFateFarm: true)
-        : encounter.IsHuntTrain
-        ? new DutyKey(0, null, null, false, true, HuntKind(encounter))
-        : PvpModes.Of(encounter.TerritoryTypeId) is { } mode
-        ? new DutyKey(0, null, mode, encounter.IsRanked)
-        : new DutyKey(DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId), encounter.RaidGameId, null, false);
-    }
+        var seenWidth = ColumnWidth(this.SeenHeading);
+        var clearsWidth = ColumnWidth(Language.DutyCompletions);
+        var rightEdge = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
+        var seenX = Math.Max(rightEdge - seenWidth - (this.ListShowsClears ? clearsWidth : 0f), MinNameColumnWidth * ImGuiHelpers.GlobalScale);
+        var columns = new ListColumns(seenX, Math.Max(rightEdge - clearsWidth, seenX + seenWidth));
 
-    private static DutySummary Summarize(IGrouping<DutyKey, PlayerEncounterView> group)
-    {
-        var first = group.First();
-        var summaryName = group.Key.IsFateFarm ? FateLabel.AllName : group.Key.HuntName ?? (group.Key.Mode is { } mode ? PvpModes.WithRanked(PvpModes.Name(mode), group.Key.IsRanked) : first.LocationName);
-        var category = group.Key.IsFateFarm ? DutyCategory.Fate : group.Key.IsHuntTrain ? DutyCategory.HuntTrain : first.LocationType == LocationType.Overworld ? DutyCategory.ZoneVisit : group.Key.Mode.HasValue ? DutyCategory.PvP : CategoryOf(group.Key.TerritoryId, group.Key.RaidGameId);
-        return new DutySummary(first.TerritoryTypeId, group.Key.RaidGameId, summaryName, category, ClassBreakdown.MeetingCount(group), group.Count(e => e.Cleared), group.Key.Mode, group.Key.IsRanked, group.Key.IsHuntTrain, group.Key.IsFateFarm);
-    }
-
-    private void CloseDuty()
-    {
-        this.OpenedDuty = null;
-        this.OpenedMap = null;
-        this.IsInteractionsOpen = false;
-    }
-
-    private void GoBack()
-    {
-        if (this.OpenedMap != null)
-        {
-            this.OpenedMap = null;
-        }
-        else
-        {
-            this.CloseDuty();
-        }
-    }
-
-    private static IEnumerable<PlayerEncounterView> DutyRows(PlayerView player) => player.Encounters.Concat(player.FieldOpRaids);
-
-    private static DutyCategory CategoryOf(uint territory_id, uint? raid_game_id)
-    {
-        return raid_game_id.HasValue ? DutyCategory.FieldOperationRaid : DutyCategories.Of(territory_id);
-    }
-
-    private int InteractionsIndex()
-    {
-        if (!this.HasInteractions)
-        {
-            return -1;
-        }
-
-        var firstPasserbyIndex = this.Summaries.FindIndex(summary => summary.Category == DutyCategory.ZoneVisit);
-        return firstPasserbyIndex < 0 ? this.Summaries.Count : firstPasserbyIndex;
-    }
-
-    private void DrawInteractionsRow(ListColumns columns, bool has_row_above)
-    {
-        DrawCategoryLabel(InteractionsName, has_row_above);
-        if (DefaultTagLabel.ClickableRow($"###DutyRow_{this.IdPrefix}_Interactions"))
-        {
-            this.IsInteractionsOpen = true;
-        }
-
-        InteractionLabel.Pill(InteractionsName);
+        PanelText.Heading(Language.Location);
         ImGui.SameLine(columns.SeenX);
-        DefaultTagLabel.TextCenteredUnder(this.SeenHeading, this.PlayerInteractions.EncounterCount.ToString());
-    }
+        PanelText.Heading(this.SeenHeading);
 
-    private bool StartsNewCategory(int index)
-    {
-        return index == 0 ||
-               this.Summaries[index].Category != this.Summaries[index - 1].Category;
-    }
-
-    private static void DrawCategoryLabel(string category_name, bool has_row_above)
-    {
-        if (has_row_above)
+        if (this.ListShowsClears)
         {
-            ImGuiHelpers.ScaledDummy(CategorySpacing);
+            ImGui.SameLine(columns.ClearsX);
+            PanelText.Heading(Language.DutyCompletions);
         }
 
-        ImGui.TextDisabled(category_name);
-    }
+        var interactionsIndex = this.InteractionsIndex();
+        for (var index = 0; index < this.Summaries.Count; index++)
+        {
+            var summary = this.Summaries[index];
+            if (index == interactionsIndex)
+            {
+                this.DrawInteractionsRow(columns, index > 0);
+            }
 
-    private static float ColumnWidth(string heading)
-    {
-        return Math.Max(CountColumnWidth * ImGuiHelpers.GlobalScale, PanelText.HeadingWidth(heading) + (ColumnGap * ImGuiHelpers.GlobalScale));
+            if (index == 0 || summary.Category != this.Summaries[index - 1].Category)
+            {
+                DrawCategoryLabel(DutyCategories.Name(summary.Category), index > 0 || index == interactionsIndex);
+            }
+
+            var areaMenuId = $"###AreaPopup_{this.IdPrefix}_{index}";
+            if (this.DrawSummaryRow(summary, $"###DutyRow_{this.IdPrefix}_{index}", columns, summary.Category == DutyCategory.ZoneVisit ? areaMenuId : null))
+            {
+                this.OpenedDuty = summary;
+            }
+
+            if (summary.Category == DutyCategory.ZoneVisit)
+            {
+                this.DrawAreaMenu(player, summary, areaMenuId);
+            }
+        }
+
+        if (interactionsIndex == this.Summaries.Count)
+        {
+            this.DrawInteractionsRow(columns, this.Summaries.Count > 0);
+        }
     }
 
     private bool DrawSummaryRow(DutySummary summary, string control_id, ListColumns columns, string? menu_id = null)
     {
-        var clicked = DefaultTagLabel.ClickableRow(control_id);
+        var isClicked = DefaultTagLabel.ClickableRow(control_id);
         if (menu_id != null)
         {
             GlassMenu.OpenOnRightClick(menu_id);
@@ -365,11 +212,11 @@ public class PlayerDutyComponent : ComponentBase
         {
             DefaultTagLabel.Area(summary.TerritoryId, summary.Name);
         }
-        else if (summary.RaidGameId is { } raidGameId)
+        else if (summary.RaidGameId != null)
         {
-            DefaultTagLabel.Default(RaidTagType, raidGameId, summary.Name);
+            DefaultTagLabel.Default(RaidTagType, summary.RaidGameId.Value, summary.Name);
         }
-        else if (summary.Mode.HasValue)
+        else if (summary.Mode != null)
         {
             DefaultTagLabel.PvpMode(summary.TerritoryId, summary.Name);
         }
@@ -387,38 +234,53 @@ public class PlayerDutyComponent : ComponentBase
             DefaultTagLabel.TextCenteredUnder(Language.DutyCompletions, summary.Clears.ToString());
         }
 
-        return clicked;
+        return isClicked;
     }
 
-    public void DrawFooter(bool beside_other_button)
+    private void DrawInteractionsRow(ListColumns columns, bool has_row_above)
     {
-        var goBack = beside_other_button
-            ? Helper.FooterButtonAfter(Language.BackToDuties, Language.BackToDutiesTooltip)
-            : Helper.FooterButtonLeft(Language.BackToDuties, Language.BackToDutiesTooltip);
-        if (goBack)
+        DrawCategoryLabel(InteractionsName, has_row_above);
+        if (DefaultTagLabel.ClickableRow($"###DutyRow_{this.IdPrefix}_Interactions"))
         {
-            this.GoBack();
+            this.IsInteractionsOpen = true;
         }
 
-        if (!this.CanFilterToYourTeam)
+        InteractionLabel.Pill(InteractionsName);
+        ImGui.SameLine(columns.SeenX);
+        DefaultTagLabel.TextCenteredUnder(this.SeenHeading, this.PlayerInteractions.EncounterCount.ToString());
+    }
+
+    private static void DrawCategoryLabel(string category_name, bool has_row_above)
+    {
+        if (has_row_above)
         {
-            return;
+            ImGuiHelpers.ScaledDummy(CategorySpacing);
         }
 
-        ImGui.SameLine();
-        if (Helper.FooterButton(this.ShowsOnlyYourTeam ? AllMatchesLabel : YourTeamOnlyLabel, this.ShowsOnlyYourTeam ? AllMatchesTooltip : YourTeamOnlyTooltip))
+        ImGui.TextDisabled(category_name);
+    }
+
+    private void DrawAreaMenu(PlayerView player, DutySummary area, string menu_id)
+    {
+        using var popup = GlassMenu.Begin(menu_id);
+        if (popup.Success)
         {
-            this.ShowsOnlyYourTeam = !this.ShowsOnlyYourTeam;
+            var visits = player.Encounters.Where(e => e.LocationType == LocationType.Overworld && !e.IsHuntTrain && !e.IsFateFarm && e.TerritoryTypeId == area.TerritoryId)
+                                          .ToList();
+            if (!player.IsYourCharacter && GlassMenu.Item(Language.DeleteAreaForThisPlayer, FontAwesomeIcon.UserMinus))
+            {
+                this.DeletePrompt.AskToDelete(string.Format(Language.DeleteAreaForThisPlayerQuestion, player.Name, visits.Count, area.Name), () => this.DeleteAreaForThisPlayer(player, visits));
+            }
+
+            if (GlassMenu.Item(player.IsYourCharacter ? Language.DeleteArea : Language.DeleteAreaForEveryone, FontAwesomeIcon.Trash))
+            {
+                this.DeletePrompt.AskToDelete(string.Format(Language.DeleteAreaForEveryoneQuestion, visits.Count, area.Name), () => this.DeleteAreaForEveryone(player, visits));
+            }
         }
     }
 
-    private void DrawDutyDetails(PlayerView player)
+    private void DrawDutyDetails(PlayerView player, DutySummary duty)
     {
-        if (this.OpenedDuty is not { } duty)
-        {
-            return;
-        }
-
         var summary = this.OpenedMap ?? duty;
         if (summary.IsHuntTrain)
         {
@@ -432,11 +294,11 @@ public class PlayerDutyComponent : ComponentBase
         {
             DefaultTagLabel.AreaHeading(summary.TerritoryId, summary.Name);
         }
-        else if (summary.RaidGameId is { } raidGameId)
+        else if (summary.RaidGameId != null)
         {
-            DefaultTagLabel.Heading(RaidTagType, raidGameId, summary.Name);
+            DefaultTagLabel.Heading(RaidTagType, summary.RaidGameId.Value, summary.Name);
         }
-        else if (summary.Mode.HasValue)
+        else if (summary.Mode != null)
         {
             DefaultTagLabel.PvpModeHeading(summary.TerritoryId, summary.Name);
         }
@@ -466,13 +328,10 @@ public class PlayerDutyComponent : ComponentBase
         PanelText.SectionBreak();
         if (this.ShowsMapList)
         {
-            var maps = encounters
-                .GroupBy(e => (e.TerritoryTypeId, e.IsRanked))
-                .Select(g => new PvpMapSummary(g.Key.TerritoryTypeId, g.First()
-                                                                       .LocationName, g.Max(e => e.CreatedAt), g.Count(), AverageText(g.Select(e => e.MatchOutcome)
-                                                                                                                                       .OfType<PvpOutcome>()) ?? string.Empty, g.Key.IsRanked))
-                .OrderByDescending(m => m.LastPlayed)
-                .ToList();
+            var maps = encounters.GroupBy(e => (e.TerritoryTypeId, e.IsRanked))
+                                 .Select(g => new PvpMapSummary(g.Key.TerritoryTypeId, g.First().LocationName, g.Max(e => e.CreatedAt), g.Count(), AverageKda(g), g.Key.IsRanked))
+                                 .OrderByDescending(m => m.LastPlayed)
+                                 .ToList();
             var layout = LayOut(this.MapColumns(), maps);
             DrawHeadings(layout);
             for (var index = 0; index < maps.Count; index++)
@@ -492,6 +351,74 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
+    private void DrawCounts(List<PlayerEncounterView> encounters)
+    {
+        if (this.OpenedMode != null)
+        {
+            var settings = PvpSettings.For(this.OpenedMode.Value);
+            var results = encounters.Select(e => e.MatchOutcome)
+                                    .OfType<PvpOutcome>()
+                                    .ToList();
+            PanelText.LabelValue(Language.MatchesPlayed, encounters.Count.ToString());
+            if (settings.ShowMatchResult)
+            {
+                PanelText.LabelValue(Language.Placements, PlacementText(this.OpenedMode.Value, results));
+            }
+
+            if (settings.ShowKda)
+            {
+                DrawAverageKda(results);
+            }
+        }
+        else
+        {
+            PanelText.LabelValue(this.SeenHeading, ClassBreakdown.MeetingCount(encounters).ToString());
+            if (this.OpenedDutyShowsClears)
+            {
+                PanelText.LabelValue(Language.DutyCompletions, encounters.Count(e => e.Cleared).ToString());
+            }
+        }
+    }
+
+    private static void DrawAverageKda(List<PvpOutcome> results)
+    {
+        var averageKda = AverageText(results);
+        if (averageKda == null)
+        {
+            return;
+        }
+
+        PanelText.LabelValue(Language.AverageKda, averageKda);
+        var enemyTeamKda = AverageText(results.Where(r => !r.OnYourTeam));
+        var yourTeamKda = AverageText(results.Where(r => r.OnYourTeam));
+        if (enemyTeamKda != null && yourTeamKda != null)
+        {
+            using var indent = ImRaii.PushIndent();
+            PanelText.LabelValue(Language.EnemyTeam, enemyTeamKda);
+            PanelText.LabelValue(Language.YourTeam, yourTeamKda);
+        }
+    }
+
+    private float DrawMarkerTotals(List<PlayerEncounterView> encounters)
+    {
+        var start = ImGui.GetCursorPos();
+        var bottom = start.Y;
+        var medals = this.ShowsMedals ? MedalTotals(encounters) : [];
+        if (medals.Count > 0)
+        {
+            bottom = MarkerCounts.DrawRightAligned(Language.TotalMedals, medals);
+        }
+
+        var markers = MarkerTotals(encounters);
+        if (markers.Count > 0)
+        {
+            ImGui.SetCursorPos(start with { Y = bottom });
+            bottom = MarkerCounts.DrawRightAligned(Language.TotalMarkers, markers);
+        }
+
+        return bottom;
+    }
+
     private void DrawClasses(List<PlayerEncounterView> encounters)
     {
         if (this.DutyType == LocationType.Overworld)
@@ -499,20 +426,18 @@ public class PlayerDutyComponent : ComponentBase
             return;
         }
 
-        if (this.OpenedPvpSettings is not { ShowKda: true })
+        if (this.OpenedPvpSettings?.ShowKda != true)
         {
             ClassBreakdown.Draw(ClassBreakdown.JobsPerMeeting(encounters));
             return;
         }
 
-        var classes = encounters
-               .Where(StayedOnOneClass)
-               .GroupBy(e => JobRoleLookup.ResolveJob(e.AllJobIds[0]))
-               .Select(g => new PvpClassSummary(g.Key, g.Count(), AverageText(g.Select(e => e.MatchOutcome)
-                                                                               .OfType<PvpOutcome>()) ?? string.Empty))
-               .OrderByDescending(r => r.Matches)
-               .ThenBy(r => r.JobId)
-               .ToList();
+        var classes = encounters.Where(StayedOnOneClass)
+                                .GroupBy(e => JobRoleLookup.ResolveJob(e.AllJobIds[0]))
+                                .Select(g => new PvpClassSummary(g.Key, g.Count(), AverageKda(g)))
+                                .OrderByDescending(c => c.Matches)
+                                .ThenBy(c => c.JobId)
+                                .ToList();
         if (classes.Count == 0)
         {
             return;
@@ -529,20 +454,30 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private static bool StayedOnOneClass(PlayerEncounterView encounter)
-    {
-        return encounter.AllJobIds.Select(JobRoleLookup.ResolveJob)
-                                  .Distinct()
-                                  .Count() == 1;
-    }
-
     private static List<RowColumn<PvpClassSummary>> ClassColumns()
     {
-        return [
-        new(Language.Job, c => DefaultTagLabel.JobWidth(c.JobId), c => DefaultTagLabel.Job(c.JobId), HoldsPills: true),
-        TextColumn<PvpClassSummary>(MatchesPlayedLabel, c => c.Matches.ToString()),
-        TextColumn<PvpClassSummary>(AverageKdaLabel, c => c.AverageKda),
-    ];
+        return
+        [
+            new(Language.Job, c => DefaultTagLabel.JobWidth(c.JobId), c => DefaultTagLabel.Job(c.JobId), HoldsPills: true),
+            TextColumn<PvpClassSummary>(Language.MatchesPlayed, c => c.Matches.ToString()),
+            TextColumn<PvpClassSummary>(Language.AverageKda, c => c.AverageKda),
+        ];
+    }
+
+    private List<RowColumn<PvpMapSummary>> MapColumns()
+    {
+        var columns = new List<RowColumn<PvpMapSummary>>
+        {
+            new(Language.Map, m => DefaultTagLabel.MapWidth(m.TerritoryId, m.Name, m.IsRanked), m => DefaultTagLabel.Map(m.TerritoryId, m.Name, m.IsRanked), HoldsPills: true),
+            TextColumn<PvpMapSummary>(Language.LastPlayed, m => EncounterFormat.LocalTime(m.LastPlayed)),
+            TextColumn<PvpMapSummary>(Language.MatchesPlayed, m => m.Matches.ToString()),
+        };
+        if (this.OpenedPvpSettings?.ShowKda == true)
+        {
+            columns.Add(TextColumn<PvpMapSummary>(Language.AverageKda, m => m.AverageKda));
+        }
+
+        return columns;
     }
 
     private void DrawEncounters(PlayerView player, List<PlayerEncounterView> runs)
@@ -554,9 +489,9 @@ public class PlayerDutyComponent : ComponentBase
             layout = layout with { MarkersX = this.MarkersX(layout, encounters) };
         }
 
-        if (layout.MarkersX is { } markersX)
+        if (layout.MarkersX != null)
         {
-            DrawHeadings(layout, (layout.EndX, Language.Job), (markersX, this.ShowsMedals ? MedalsHeading : MarkersHeading));
+            DrawHeadings(layout, (layout.EndX, Language.Job), (layout.MarkersX.Value, this.ShowsMedals ? Language.Medals : Language.Markers));
         }
         else
         {
@@ -564,7 +499,6 @@ public class PlayerDutyComponent : ComponentBase
         }
 
         var inProgressEncounterId = ServiceContext.EncounterService.CurrentEncounter?.Id ?? 0;
-
         foreach (var encounter in encounters)
         {
             this.DrawEncounterRow(encounter, layout);
@@ -575,226 +509,54 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private static IReadOnlyList<uint> VisibleMarkerIds(PlayerEncounterView encounter) => MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
-
-    private static bool HasVisibleMarkers(PlayerEncounterView encounter) => DefaultTagLabel.HasVisibleMarkers(VisibleMarkerIds(encounter));
-
-    private float MarkersX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters)
+    private List<RowColumn<PlayerEncounterView>> OpenedRowColumns(bool shows_groups)
     {
-        return layout.EndX + encounters.Select(this.JobCellWidth)
-                                       .Append(PanelText.HeadingWidth(Language.Job))
-                                       .Max() + (RowColumnGap * ImGuiHelpers.GlobalScale);
-    }
-
-    private float JobCellWidth(PlayerEncounterView encounter)
-    {
-        var floorWidth = encounter.FloorReached is { } floor ? ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(string.Format(FloorFormat, floor)) : 0f;
-        var clearedWidth = this.OpenedDutyShowsClears &&
-                           encounter.Cleared ? ClearedMark.WidthInPillRow(this.OpenedTerritoryId) : 0f;
-        return DefaultTagLabel.JobsWidth(encounter.AllJobIds) + floorWidth + clearedWidth;
-    }
-
-    private List<RowColumn<PvpMapSummary>> MapColumns()
-    {
-        var columns = new List<RowColumn<PvpMapSummary>>
+        var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(Language.Date, e => EncounterFormat.LocalTime(e.CreatedAt)) };
+        var isHuntTrain = this.OpenedDuty?.IsHuntTrain == true;
+        if (isHuntTrain)
         {
-            new(MapHeading, map => DefaultTagLabel.MapWidth(map.TerritoryId, map.Name, map.IsRanked), map => DefaultTagLabel.Map(map.TerritoryId, map.Name, map.IsRanked), HoldsPills: true),
-            TextColumn<PvpMapSummary>(LastPlayedHeading, map => EncounterFormat.LocalTime(map.LastPlayed)),
-            TextColumn<PvpMapSummary>(MatchesPlayedLabel, map => map.Matches.ToString()),
-        };
-        if (this.OpenedPvpSettings is { ShowKda: true })
+            columns.Add(new(Language.Hunt, e => HuntTrainLabel.Width(e.LocationName), e => HuntTrainLabel.Pill(e.LocationName), HoldsPills: true));
+        }
+        else if (this.OpenedDuty?.IsFateFarm == true)
         {
-            columns.Add(TextColumn<PvpMapSummary>(AverageKdaLabel, map => map.AverageKda));
+            columns.Add(TextColumn<PlayerEncounterView>(Language.Zones, e => FateFarms.ZoneNames(e.EncounterId)));
+            columns.Add(TextColumn<PlayerEncounterView>(Language.FatesTogether, e => FateFarms.BeatenWith(e.EncounterId, this.LastPlayerId).ToString()));
+        }
+
+        if (this.OpenedPvpSettings?.ShowKda == true)
+        {
+            columns.Add(TextColumn<PlayerEncounterView>(Language.Kda, e => e.MatchOutcome?.Score?.ToString() ?? string.Empty));
+        }
+
+        if (this.ShowsMapColumn)
+        {
+            columns.Add(new(Language.Map, e => DefaultTagLabel.MapWidth(e.TerritoryTypeId, e.LocationName, e.IsRanked), e => DefaultTagLabel.Map(e.TerritoryTypeId, e.LocationName, e.IsRanked), HoldsPills: true));
+        }
+
+        if (this.OpenedPvpSettings?.ShowMatchResult == true)
+        {
+            columns.Add(TextColumn<PlayerEncounterView>(Language.Placement, e => PlacingName(e.MatchOutcome?.Placing)));
+        }
+
+        columns.Add(TextColumn<PlayerEncounterView>(Language.TimeAgo, e => e.CreatedAt.ToTimeAgo()));
+        if (!isHuntTrain)
+        {
+            columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, e => e.Duration));
+        }
+
+        if (shows_groups)
+        {
+            columns.Add(new(Language.Group, GroupWidth, DrawGroup, HoldsPills: true));
         }
 
         return columns;
     }
 
-    private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player)
-    {
-        return DutyRows(player)
-        .Where(e => e.LocationType == this.DutyType &&
-                    this.IsInOpenedDuty(e) &&
-                    e.RaidGameId == this.OpenedDuty?.RaidGameId &&
-                    this.IsShownForTeamFilter(e))
-        .OrderByDescending(e => e.CreatedAt)
-        .ToList();
-    }
-
-    private bool IsShownForTeamFilter(PlayerEncounterView encounter)
-    {
-        return !this.FiltersToYourTeam ||
-               encounter.MatchOutcome is { OnYourTeam: true };
-    }
-
-    private bool IsInOpenedDuty(PlayerEncounterView encounter)
-    {
-        return this.OpenedDuty switch
-        {
-            { Mode: { } mode } pvpDuty => PvpModes.Of(encounter.TerritoryTypeId) == mode &&
-                                          encounter.IsRanked == pvpDuty.IsRanked &&
-                                          (this.OpenedMap is not { } map ||
-                                           encounter.TerritoryTypeId == map.TerritoryId),
-            { IsFateFarm: true } => encounter.IsFateFarm,
-            { IsHuntTrain: true } duty => encounter.IsHuntTrain &&
-                                          HuntKind(encounter) == duty.Name,
-            { } duty => !encounter.IsHuntTrain &&
-                        !encounter.IsFateFarm &&
-                        DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(duty.TerritoryId),
-            _ => false,
-        };
-    }
-
-    private float DrawMarkerTotals(List<PlayerEncounterView> encounters)
-    {
-        var start = ImGui.GetCursorPos();
-        var bottom = start.Y;
-        if (this.ShowsMedals &&
-            MedalTotals(encounters) is { Count: > 0 } medals)
-        {
-            bottom = MarkerCounts.DrawRightAligned(TotalMedalsHeading, medals);
-        }
-
-        if (MarkerTotals(encounters) is not { Count: > 0 } markers)
-        {
-            return bottom;
-        }
-
-        ImGui.SetCursorPos(start with { Y = bottom });
-        return MarkerCounts.DrawRightAligned(TotalMarkersHeading, markers);
-    }
-
-    private void DrawCounts(List<PlayerEncounterView> encounters)
-    {
-        if (this.OpenedDuty?.Mode is { } mode)
-        {
-            var settings = PvpSettings.For(mode);
-            var results = encounters.Select(e => e.MatchOutcome)
-                                    .OfType<PvpOutcome>()
-                                    .ToList();
-            PanelText.LabelValue(MatchesPlayedLabel, encounters.Count.ToString());
-            if (settings.ShowMatchResult)
-            {
-                PanelText.LabelValue(PlacementsLabel, PlacementText(mode, results));
-            }
-
-            if (settings.ShowKda)
-            {
-                DrawAverageKda(results);
-            }
-
-            return;
-        }
-
-        PanelText.LabelValue(this.SeenHeading, ClassBreakdown.MeetingCount(encounters).ToString());
-
-        if (this.OpenedDutyShowsClears)
-        {
-            PanelText.LabelValue(Language.DutyCompletions, encounters.Count(e => e.Cleared)
-                                                                     .ToString());
-        }
-    }
-
-    private static List<MarkerCount> MedalTotals(List<PlayerEncounterView> encounters)
-    {
-        return PvpMarkers.Medals
-            .Select(m => new MarkerCount((uint)m, encounters.Count(e => e.MarkerIds.Contains((uint)m))))
-            .Where(t => t.Count > 0 &&
-                        IsShown(t.MarkerId))
-            .ToList();
-    }
-
-    private static List<MarkerCount> MarkerTotals(List<PlayerEncounterView> encounters)
-    {
-        return encounters
-            .SelectMany(e => e.MarkerIds.Distinct()
-                                        .Select(m => (MarkerId: m, JobId: m == (uint)EncounterMarker.StarPlayer ? e.AllJobIds[^1] : 0)))
-            .Where(g => !PvpMarkers.IsMedal(g.MarkerId) &&
-                        IsShown(g.MarkerId))
-            .GroupBy(g => (g.MarkerId, Role: JobRoleLookup.RoleOf(g.JobId)))
-            .OrderByDescending(g => g.Key.MarkerId == GoatMarks.MarkerId)
-            .ThenByDescending(g => g.Count())
-            .ThenBy(g => g.Key.MarkerId)
-            .ThenBy(g => g.Key.Role)
-            .Select(g => new MarkerCount(g.Key.MarkerId, g.Key.MarkerId == GoatMarks.MarkerId ? null : g.Count(), g.First()
-                                                                                                                   .JobId))
-            .ToList();
-    }
-
-    private static bool IsShown(uint marker_id)
-    {
-        return DefaultTagLabel.HasVisibleMarkers([marker_id]);
-    }
-
-    private static string PlacementText(PvpMode mode, List<PvpOutcome> results)
-    {
-        var placings = mode == PvpMode.Frontline ? FrontlinePlacings : TwoTeamPlacings;
-        return string.Join(PlacementSeparator, placings.Select(p => $"{SummaryName(p)} - {results.Count(r => r.Placing == p)}"));
-    }
-
-    private static string SummaryName(PvpPlacing placing)
-    {
-        return placing == PvpPlacing.Draw ? DrawsLabel : PlacingNames[placing];
-    }
-
-    private static void DrawAverageKda(List<PvpOutcome> results)
-    {
-        if (AverageText(results) is not { } total)
-        {
-            return;
-        }
-
-        PanelText.LabelValue(AverageKdaLabel, total);
-        if (AverageText(results.Where(r => !r.OnYourTeam)) is not { } enemy ||
-            AverageText(results.Where(r => r.OnYourTeam)) is not { } yours)
-        {
-            return;
-        }
-
-        using var indent = ImRaii.PushIndent();
-        PanelText.LabelValue(EnemyTeamLabel, enemy);
-        PanelText.LabelValue(YourTeamLabel, yours);
-    }
-
-    private static string? AverageText(IEnumerable<PvpOutcome> results)
-    {
-        return PvpScore.AverageText(results.Select(r => r.Score)
-                                           .OfType<PvpScore>()
-                                           .ToList());
-    }
-
-    private static string HuntKind(PlayerEncounterView encounter) => HuntNames.IsTrain(encounter.LocationName) ? HuntNames.Trains : HuntNames.SRanks;
-
-    private static RowColumn<PlayerEncounterView> HuntColumn()
-    {
-        return new(HuntHeading, encounter => HuntTrainLabel.Width(encounter.LocationName), encounter => HuntTrainLabel.Pill(encounter.LocationName), HoldsPills: true);
-    }
-
-    private static RowColumn<PlayerEncounterView> FateZonesColumn()
-    {
-        return TextColumn<PlayerEncounterView>(FateZonesHeading, encounter => FateFarms.ZoneNames(encounter.EncounterId));
-    }
-
-    private RowColumn<PlayerEncounterView> FatesTogetherColumn()
-    {
-        return TextColumn<PlayerEncounterView>(FatesTogetherHeading, encounter => FateFarms.BeatenWith(encounter.EncounterId, this.LastPlayerId).ToString());
-    }
-
-    private static RowColumn<PlayerEncounterView> MapColumn()
-    {
-        return new(MapHeading, encounter => DefaultTagLabel.MapWidth(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), encounter => DefaultTagLabel.Map(encounter.TerritoryTypeId, encounter.LocationName, encounter.IsRanked), HoldsPills: true);
-    }
-
-    private static float GroupWidth(PlayerEncounterView encounter)
-    {
-        return encounter.GroupedRuns is { } runGroup ? RunGroupLabel.NameWidth(runGroup, encounter.GroupedRunCount) : 0f;
-    }
-
     private static void DrawGroup(PlayerEncounterView encounter)
     {
-        if (encounter.GroupedRuns is { } runGroup)
+        if (encounter.GroupedRuns != null)
         {
-            RunGroupLabel.NamePill(runGroup, encounter.GroupedRunCount);
+            RunGroupLabel.NamePill(encounter.GroupedRuns, encounter.GroupedRunCount);
         }
         else
         {
@@ -802,66 +564,20 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private List<RowColumn<PlayerEncounterView>> OpenedRowColumns(bool shows_groups)
-    {
-        var columns = new List<RowColumn<PlayerEncounterView>> { TextColumn<PlayerEncounterView>(Language.Date, encounter => EncounterFormat.LocalTime(encounter.CreatedAt)) };
-        if (this.OpenedDuty is { IsHuntTrain: true })
-        {
-            columns.Add(HuntColumn());
-        }
-
-        if (this.OpenedDuty is { IsFateFarm: true })
-        {
-            columns.AddRange([FateZonesColumn(), this.FatesTogetherColumn()]);
-        }
-
-        if (this.OpenedPvpSettings is { } settings)
-        {
-            if (settings.ShowKda)
-            {
-                columns.Add(TextColumn<PlayerEncounterView>(KdaHeading, encounter => encounter.MatchOutcome?.Score?.ToString() ?? string.Empty));
-            }
-
-            if (this.ShowsMapColumn)
-            {
-                columns.Add(MapColumn());
-            }
-
-            if (settings.ShowMatchResult)
-            {
-                columns.Add(TextColumn<PlayerEncounterView>(PlacementHeading, encounter => encounter.MatchOutcome?.Placing is { } placing ? PlacingNames[placing] : string.Empty));
-            }
-        }
-
-        columns.Add(TextColumn<PlayerEncounterView>(Language.TimeAgo, encounter => encounter.CreatedAt.ToTimeSpan()));
-        if (this.OpenedDuty is not { IsHuntTrain: true })
-        {
-            columns.Add(TextColumn<PlayerEncounterView>(Language.Duration, encounter => encounter.Duration));
-        }
-
-        if (shows_groups)
-        {
-            columns.Add(new(GroupHeading, GroupWidth, DrawGroup, HoldsPills: true));
-        }
-
-        return columns;
-    }
-
     private void DrawEncounterRow(PlayerEncounterView encounter, RowLayout<PlayerEncounterView> layout)
     {
-        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(this.OpenedTerritoryId), this.OpenedDutyShowsClears &&
-                                                                                                        encounter.Cleared);
+        using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(this.OpenedTerritoryId), this.OpenedDutyShowsClears && encounter.Cleared);
 
         var left = ImGui.GetCursorPosX();
         if (DefaultTagLabel.ClickableRow($"###EncounterRow_{this.IdPrefix}_{encounter.RaidGameId}_{encounter.Id}"))
         {
-            if (encounter.Raid is { } raid)
+            if (encounter.Raid != null)
             {
-                this.Presenter.OpenEventFromPlayer(raid);
+                this.Presenter.OpenEventFromPlayer(encounter.Raid);
             }
-            else if (encounter.GroupedRuns is { } runGroup)
+            else if (encounter.GroupedRuns != null)
             {
-                this.Presenter.OpenRunGroupFromPlayer(runGroup);
+                this.Presenter.OpenRunGroupFromPlayer(encounter.GroupedRuns);
             }
             else
             {
@@ -877,10 +593,10 @@ public class PlayerDutyComponent : ComponentBase
         DrawCells(layout, encounter, left);
         MoveTo(left, layout.EndX, false);
         DefaultTagLabel.Jobs(encounter.AllJobIds);
-        if (encounter.FloorReached is { } floor)
+        if (encounter.FloorReached != null)
         {
             ImGui.SameLine();
-            DefaultTagLabel.Text(string.Format(FloorFormat, floor));
+            DefaultTagLabel.Text(string.Format(Language.FloorNumber, encounter.FloorReached));
         }
 
         if (this.OpenedDutyShowsClears && encounter.Cleared)
@@ -889,26 +605,19 @@ public class PlayerDutyComponent : ComponentBase
         }
 
         var markerIds = VisibleMarkerIds(encounter);
-        if (!DefaultTagLabel.HasVisibleMarkers(markerIds))
+        if (DefaultTagLabel.HasVisibleMarkers(markerIds))
         {
-            return;
-        }
+            if (layout.MarkersX != null)
+            {
+                MoveTo(left, layout.MarkersX.Value, false);
+            }
+            else
+            {
+                ImGui.SameLine();
+            }
 
-        if (layout.MarkersX is { } markersX)
-        {
-            MoveTo(left, markersX, false);
+            DefaultTagLabel.Markers(markerIds, encounter.AllJobIds);
         }
-        else
-        {
-            ImGui.SameLine();
-        }
-
-        DefaultTagLabel.Markers(markerIds, encounter.AllJobIds);
-    }
-
-    private string MenuId(PlayerEncounterView encounter)
-    {
-        return $"###EncounterPopup_{this.IdPrefix}_{encounter.Id}";
     }
 
     private void DrawEncounterMenu(PlayerView player, PlayerEncounterView encounter, bool is_in_progress)
@@ -939,38 +648,101 @@ public class PlayerDutyComponent : ComponentBase
     private void DrawClearedToggle(PlayerView player, PlayerEncounterView encounter, bool is_in_progress)
     {
         using var disabled = ImRaii.Disabled(is_in_progress);
-        var label = encounter.Cleared ? Language.MarkAsNotCleared : Language.MarkAsCleared;
-        if (GlassMenu.Item(label, encounter.Cleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
+        if (GlassMenu.Item(encounter.Cleared ? Language.MarkAsNotCleared : Language.MarkAsCleared, encounter.Cleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
         {
-            var cleared = !encounter.Cleared;
-            if (encounter.Raid is { } raid)
+            var isCleared = !encounter.Cleared;
+            if (PlayerEncounterService.SetEncounterCleared(encounter.EncounterId, isCleared))
             {
-                var raidId = raid.Id;
-                FieldOpEvents.SetCleared(raidId, cleared);
-                SetRowsCleared(player.FieldOpRaids.Where(r => r.Raid?.Id == raidId), cleared);
-            }
-            else if (PlayerEncounterService.SetEncounterCleared(encounter.EncounterId, cleared))
-            {
-                SetRowsCleared(player.Encounters.Where(e => e.EncounterId == encounter.EncounterId), cleared);
+                foreach (var changedEncounter in player.Encounters.Where(e => e.EncounterId == encounter.EncounterId))
+                {
+                    changedEncounter.Cleared = isCleared;
+                }
             }
 
             this.RebuildSummaries();
         }
     }
 
-    private static void SetRowsCleared(IEnumerable<PlayerEncounterView> changed_encounters, bool is_cleared)
+    public void DrawFooter(bool beside_other_button)
     {
-        foreach (var changedEncounter in changed_encounters)
+        var goBack = beside_other_button
+            ? FooterButton.DrawAfterLast(Language.BackToDuties, Language.BackToDutiesTooltip)
+            : FooterButton.DrawLeft(Language.BackToDuties, Language.BackToDutiesTooltip);
+        if (goBack)
         {
-            changedEncounter.Cleared = is_cleared;
+            this.GoBack();
+        }
+
+        if (this.CanFilterToYourTeam)
+        {
+            ImGui.SameLine();
+            if (FooterButton.DrawRight(this.ShowsOnlyYourTeam ? Language.AllMatches : Language.YourTeamOnly, this.ShowsOnlyYourTeam ? Language.AllMatchesTooltip : Language.YourTeamOnlyTooltip))
+            {
+                this.ShowsOnlyYourTeam = !this.ShowsOnlyYourTeam;
+            }
         }
     }
 
-    private void AskToDeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter) =>
-        this.DeletePrompt.AskToDeleteOrBatch(string.Format(DeleteForThisPlayerQuestion, player.Name), ConfirmPrompt.EncountersName, () => this.DeleteForThisPlayer(player, encounter), () => this.Presenter.OpenBatchDelete(DeletionType.DeleteEncounters));
+    #endregion
 
-    private void AskToDeleteForEveryone(PlayerView player, PlayerEncounterView encounter) =>
-        this.DeletePrompt.AskToDeleteOrBatch(player.IsYourCharacter ? DeleteEncounterQuestion : DeleteForEveryoneQuestion, ConfirmPrompt.EncountersName, () => this.DeleteForEveryone(player, encounter), () => this.Presenter.OpenBatchDelete(DeletionType.DeleteEncounters));
+    #region Layout
+
+    private static float ColumnWidth(string heading)
+    {
+        return Math.Max(CountColumnWidth * ImGuiHelpers.GlobalScale, PanelText.HeadingWidth(heading) + (ColumnGap * ImGuiHelpers.GlobalScale));
+    }
+
+    private float MarkersX(RowLayout<PlayerEncounterView> layout, List<PlayerEncounterView> encounters)
+    {
+        return layout.EndX + encounters.Select(this.JobCellWidth)
+                                       .Append(PanelText.HeadingWidth(Language.Job))
+                                       .Max() + (RowColumnGap * ImGuiHelpers.GlobalScale);
+    }
+
+    private float JobCellWidth(PlayerEncounterView encounter)
+    {
+        var floorWidth = encounter.FloorReached != null ? ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(string.Format(Language.FloorNumber, encounter.FloorReached)) : 0f;
+        var clearedWidth = this.OpenedDutyShowsClears && encounter.Cleared ? ClearedMark.WidthInPillRow(this.OpenedTerritoryId) : 0f;
+        return DefaultTagLabel.JobsWidth(encounter.AllJobIds) + floorWidth + clearedWidth;
+    }
+
+    private static float GroupWidth(PlayerEncounterView encounter)
+    {
+        return encounter.GroupedRuns != null ? RunGroupLabel.NameWidth(encounter.GroupedRuns, encounter.GroupedRunCount) : 0f;
+    }
+
+    private string MenuId(PlayerEncounterView encounter)
+    {
+        return $"###EncounterPopup_{this.IdPrefix}_{encounter.Id}";
+    }
+
+    #endregion
+
+    #region Actions
+
+    private void CloseDuty()
+    {
+        this.OpenedDuty = null;
+        this.OpenedMap = null;
+        this.IsInteractionsOpen = false;
+    }
+
+    private void GoBack()
+    {
+        if (this.OpenedMap != null)
+        {
+            this.OpenedMap = null;
+        }
+        else
+        {
+            this.CloseDuty();
+        }
+    }
+
+    private void AskToDeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter)
+    {
+        this.DeletePrompt.AskToDeleteOrBatch(string.Format(Language.DeleteForThisPlayerQuestion, player.Name), Language.BatchDeleteEncountersNote, () => this.DeleteForThisPlayer(player, encounter), () => this.Presenter.OpenBatchDelete(DeletionType.DeleteEncounters));
+    }
 
     private void DeleteForThisPlayer(PlayerView player, PlayerEncounterView encounter)
     {
@@ -980,57 +752,35 @@ public class PlayerDutyComponent : ComponentBase
         }
     }
 
-    private void DeleteForEveryone(PlayerView player, PlayerEncounterView encounter)
+    private void AskToDeleteForEveryone(PlayerView player, PlayerEncounterView encounter)
     {
-        if (!PlayerEncounterService.DeleteEncounterForEveryone(encounter.EncounterId))
-        {
-            return;
-        }
-
-        player.FieldOpRaids.RemoveAll(raid => raid.EncounterId == encounter.EncounterId);
-        this.RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
+        this.DeletePrompt.AskToDeleteOrBatch(player.IsYourCharacter ? Language.DeleteEncounterQuestion : Language.DeleteForEveryoneQuestion, Language.BatchDeleteEncountersNote, () => this.DeleteForEveryone(player, encounter), () => this.Presenter.OpenBatchDelete(DeletionType.DeleteEncounters));
     }
 
-    private void DrawAreaMenu(PlayerView player, DutySummary area, string menu_id)
+    private void DeleteForEveryone(PlayerView player, PlayerEncounterView encounter)
     {
-        using var popup = GlassMenu.Begin(menu_id);
-        if (popup.Success)
+        if (PlayerEncounterService.DeleteEncounterForEveryone(encounter.EncounterId))
         {
-            var visits = player.Encounters
-                .Where(e => e.LocationType == LocationType.Overworld)
-                .Where(e => !e.IsHuntTrain)
-                .Where(e => !e.IsFateFarm)
-                .Where(e => e.TerritoryTypeId == area.TerritoryId)
-                .ToList();
-            if (!player.IsYourCharacter && GlassMenu.Item(DeleteAreaForThisPlayerLabel, FontAwesomeIcon.UserMinus))
-            {
-                this.DeletePrompt.AskToDelete(string.Format(DeleteAreaForThisPlayerQuestion, player.Name, visits.Count, area.Name), () => this.DeleteAreaForThisPlayer(player, visits));
-            }
-
-            if (GlassMenu.Item(player.IsYourCharacter ? DeleteAreaLabel : DeleteAreaForEveryoneLabel, FontAwesomeIcon.Trash))
-            {
-                this.DeletePrompt.AskToDelete(string.Format(DeleteAreaForEveryoneQuestion, visits.Count, area.Name), () => this.DeleteAreaForEveryone(player, visits));
-            }
+            player.FieldOpRaids.RemoveAll(r => r.EncounterId == encounter.EncounterId);
+            this.RemoveFromView(player, e => e.EncounterId == encounter.EncounterId);
         }
     }
 
     private void DeleteAreaForThisPlayer(PlayerView player, List<PlayerEncounterView> visits)
     {
-        var deletedIds = visits
-            .Where(v => PlayerEncounterService.DeletePlayerEncounter(v.Id))
-            .Select(v => v.Id)
-            .ToHashSet();
+        var deletedIds = visits.Select(v => v.Id)
+                               .Where(PlayerEncounterService.DeletePlayerEncounter)
+                               .ToHashSet();
         this.RemoveFromView(player, e => deletedIds.Contains(e.Id));
         this.RebuildSummaries();
     }
 
     private void DeleteAreaForEveryone(PlayerView player, List<PlayerEncounterView> visits)
     {
-        var deletedIds = visits
-            .Select(v => v.EncounterId)
-            .Distinct()
-            .Where(PlayerEncounterService.DeleteEncounterForEveryone)
-            .ToHashSet();
+        var deletedIds = visits.Select(v => v.EncounterId)
+                               .Distinct()
+                               .Where(PlayerEncounterService.DeleteEncounterForEveryone)
+                               .ToHashSet();
         this.RemoveFromView(player, e => deletedIds.Contains(e.EncounterId));
         this.RebuildSummaries();
     }
@@ -1040,8 +790,7 @@ public class PlayerDutyComponent : ComponentBase
         ServiceContext.PlayerCacheService.InvalidatePlayerGroups();
         player.Encounters.RemoveAll(is_deleted);
 
-        while (this.OpenedDuty != null &&
-               this.EncountersInOpenedDuty(player).Count == 0)
+        while (this.OpenedDuty != null && this.EncountersInOpenedDuty(player).Count == 0)
         {
             this.GoBack();
         }
@@ -1049,9 +798,211 @@ public class PlayerDutyComponent : ComponentBase
 
     #endregion
 
+    #region Loading
+
+    public bool HasAnything(PlayerView player)
+    {
+        return DutyEncounters(player).Any(e => e.LocationType == this.DutyType) ||
+               (this.DutyType == LocationType.Overworld &&
+                this.PlayerInteractions.HasRows(player.Id));
+    }
+
+    private static IEnumerable<PlayerEncounterView> DutyEncounters(PlayerView player) => player.Encounters.Concat(player.FieldOpRaids);
+
+    private static DutyKey KeyOf(PlayerEncounterView encounter)
+    {
+        if (encounter.IsFateFarm)
+        {
+            return new DutyKey(0, null, null, false, IsFateFarm: true);
+        }
+
+        if (encounter.IsHuntTrain)
+        {
+            return new DutyKey(0, null, null, false, IsHuntTrain: true, HuntName: HuntKind(encounter));
+        }
+
+        var mode = PvpModes.Of(encounter.TerritoryTypeId);
+        return mode != null
+            ? new DutyKey(0, null, mode, encounter.IsRanked)
+            : new DutyKey(DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId), encounter.RaidGameId, null, false);
+    }
+
+    private static string HuntKind(PlayerEncounterView encounter) => HuntNames.IsTrain(encounter.LocationName) ? HuntNames.Trains : HuntNames.SRanks;
+
+    private static DutySummary Summarize(IGrouping<DutyKey, PlayerEncounterView> duty_encounters)
+    {
+        var duty = duty_encounters.Key;
+        var firstEncounter = duty_encounters.First();
+        return new DutySummary(firstEncounter.TerritoryTypeId, duty.RaidGameId, NameOf(duty, firstEncounter), CategoryOf(duty, firstEncounter), ClassBreakdown.MeetingCount(duty_encounters), duty_encounters.Count(e => e.Cleared), duty.Mode, duty.IsRanked, duty.IsHuntTrain, duty.IsFateFarm);
+    }
+
+    private static string NameOf(DutyKey duty, PlayerEncounterView first_encounter)
+    {
+        if (duty.IsFateFarm)
+        {
+            return FateLabel.AllName;
+        }
+
+        if (duty.Mode != null)
+        {
+            return PvpModes.WithRanked(PvpModes.Name(duty.Mode.Value), duty.IsRanked);
+        }
+
+        return duty.HuntName ?? first_encounter.LocationName;
+    }
+
+    private static DutyCategory CategoryOf(DutyKey duty, PlayerEncounterView first_encounter)
+    {
+        if (duty.IsFateFarm)
+        {
+            return DutyCategory.Fate;
+        }
+
+        if (duty.IsHuntTrain)
+        {
+            return DutyCategory.HuntTrain;
+        }
+
+        if (first_encounter.LocationType == LocationType.Overworld)
+        {
+            return DutyCategory.ZoneVisit;
+        }
+
+        if (duty.Mode != null)
+        {
+            return DutyCategory.PvP;
+        }
+
+        return duty.RaidGameId != null ? DutyCategory.FieldOperationRaid : DutyCategories.Of(duty.TerritoryId);
+    }
+
+    private void RebuildSummaries() => this.SummarizedEncounterCount = -1;
+
+    private int InteractionsIndex()
+    {
+        if (!this.HasInteractions)
+        {
+            return -1;
+        }
+
+        var firstPasserbyIndex = this.Summaries.FindIndex(s => s.Category == DutyCategory.ZoneVisit);
+        return firstPasserbyIndex < 0 ? this.Summaries.Count : firstPasserbyIndex;
+    }
+
+    private List<PlayerEncounterView> EncountersInOpenedDuty(PlayerView player)
+    {
+        return DutyEncounters(player).Where(e => e.LocationType == this.DutyType &&
+                                                 this.IsInOpenedDuty(e) &&
+                                                 e.RaidGameId == this.OpenedDuty?.RaidGameId &&
+                                                 (!this.FiltersToYourTeam ||
+                                                  e.MatchOutcome?.OnYourTeam == true))
+                                     .OrderByDescending(e => e.CreatedAt)
+                                     .ToList();
+    }
+
+    private bool IsInOpenedDuty(PlayerEncounterView encounter)
+    {
+        if (this.OpenedDuty == null)
+        {
+            return false;
+        }
+
+        if (this.OpenedMode != null)
+        {
+            return PvpModes.Of(encounter.TerritoryTypeId) == this.OpenedMode &&
+                   encounter.IsRanked == this.OpenedDuty.IsRanked &&
+                   (this.OpenedMap == null ||
+                    encounter.TerritoryTypeId == this.OpenedMap.TerritoryId);
+        }
+
+        if (this.OpenedDuty.IsFateFarm)
+        {
+            return encounter.IsFateFarm;
+        }
+
+        if (this.OpenedDuty.IsHuntTrain)
+        {
+            return encounter.IsHuntTrain && HuntKind(encounter) == this.OpenedDuty.Name;
+        }
+
+        return !encounter.IsHuntTrain &&
+               !encounter.IsFateFarm &&
+               DeepDungeonSets.DutyTerritory(encounter.TerritoryTypeId) == DeepDungeonSets.DutyTerritory(this.OpenedDuty.TerritoryId);
+    }
+
+    private static bool ShowsClears(DutySummary summary)
+    {
+        return !summary.IsHuntTrain && summary.RaidGameId != null ? DutySettings.ForRaid(summary.RaidGameId.Value).ShowClears : DutySettings.ShowsClears(summary.TerritoryId);
+    }
+
+    private static bool StayedOnOneClass(PlayerEncounterView encounter)
+    {
+        return encounter.AllJobIds.Select(JobRoleLookup.ResolveJob)
+                                  .Distinct()
+                                  .Count() == 1;
+    }
+
+    private static IReadOnlyList<uint> VisibleMarkerIds(PlayerEncounterView encounter) => MedalToggle.Visible(encounter.MarkerIds, encounter.TerritoryTypeId);
+
+    private static bool HasVisibleMarkers(PlayerEncounterView encounter) => DefaultTagLabel.HasVisibleMarkers(VisibleMarkerIds(encounter));
+
+    private static List<MarkerCount> MedalTotals(List<PlayerEncounterView> encounters)
+    {
+        return PvpMarkers.Medals.Select(m => new MarkerCount((uint)m, encounters.Count(e => e.MarkerIds.Contains((uint)m))))
+                                .Where(m => m.Count > 0 && DefaultTagLabel.HasVisibleMarkers([m.MarkerId]))
+                                .ToList();
+    }
+
+    private static List<MarkerCount> MarkerTotals(List<PlayerEncounterView> encounters)
+    {
+        return encounters.SelectMany(e => e.MarkerIds.Distinct()
+                                                     .Select(m => (MarkerId: m, JobId: m == (uint)EncounterMarker.StarPlayer ? e.AllJobIds[^1] : 0)))
+                         .Where(m => !PvpMarkers.IsMedal(m.MarkerId) && DefaultTagLabel.HasVisibleMarkers([m.MarkerId]))
+                         .GroupBy(m => (m.MarkerId, Role: JobRoleLookup.RoleOf(m.JobId)))
+                         .OrderByDescending(g => g.Key.MarkerId == GoatMarks.MarkerId)
+                         .ThenByDescending(g => g.Count())
+                         .ThenBy(g => g.Key.MarkerId)
+                         .ThenBy(g => g.Key.Role)
+                         .Select(g => new MarkerCount(g.Key.MarkerId, g.Key.MarkerId == GoatMarks.MarkerId ? null : g.Count(), g.First().JobId))
+                         .ToList();
+    }
+
+    private static string PlacementText(PvpMode mode, List<PvpOutcome> results)
+    {
+        var placings = mode == PvpMode.Frontline ? FrontlinePlacings : TwoTeamPlacings;
+        return string.Join(PlacementSeparator, placings.Select(p => $"{(p == PvpPlacing.Draw ? Language.Draws : PlacingName(p))} - {results.Count(r => r.Placing == p)}"));
+    }
+
+    private static string PlacingName(PvpPlacing? placing)
+    {
+        return placing switch
+        {
+            PvpPlacing.First => Language.FirstPlace,
+            PvpPlacing.Second => Language.SecondPlace,
+            PvpPlacing.Third => Language.ThirdPlace,
+            PvpPlacing.Draw => Language.Draw,
+            _ => string.Empty,
+        };
+    }
+
+    private static string AverageKda(IEnumerable<PlayerEncounterView> encounters)
+    {
+        return AverageText(encounters.Select(e => e.MatchOutcome)
+                                     .OfType<PvpOutcome>()) ?? string.Empty;
+    }
+
+    private static string? AverageText(IEnumerable<PvpOutcome> results)
+    {
+        return PvpScore.AverageText(results.Select(r => r.Score)
+                                           .OfType<PvpScore>()
+                                           .ToList());
+    }
+
+    #endregion
+
     #region Nested Classes
 
-    private readonly record struct DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false, bool IsHuntTrain = false, bool IsFateFarm = false);
+    private sealed record DutySummary(uint TerritoryId, uint? RaidGameId, string Name, DutyCategory Category, int Seen, int Clears, PvpMode? Mode = null, bool IsRanked = false, bool IsHuntTrain = false, bool IsFateFarm = false);
 
     private readonly record struct DutyKey(uint TerritoryId, uint? RaidGameId, PvpMode? Mode, bool IsRanked, bool IsHuntTrain = false, string? HuntName = null, bool IsFateFarm = false);
 

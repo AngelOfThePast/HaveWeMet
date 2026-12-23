@@ -12,7 +12,7 @@ public class M028_EncounterMiscValues : FluentMigrator.Migration
 
     #endregion
 
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

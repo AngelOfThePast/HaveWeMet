@@ -9,57 +9,69 @@ public static class EmoteLabel
 {
     #region Fields
 
-    private const string UnknownFormat = "Emote {0}";
-    private const string HiddenMessageTooltip = "Emote message hidden";
     private const uint HiddenMessageIconId = 1042;
 
     #endregion
 
-    #region Methods
-
-    public static float Width(uint emote_id, bool is_message_hidden)
-    {
-        return (IconId(emote_id) == 0 ? DefaultTagLabel.TextWidth(Name(emote_id)) : DefaultTagLabel.RowHeight) + (is_message_hidden ? DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.X : 0f);
-    }
+    #region Drawing
 
     public static void Draw(uint emote_id, bool is_from_you, bool is_message_hidden)
     {
-        if (IconId(emote_id) is var iconId and not 0)
-        {
-            DrawIcon(iconId, Command(emote_id), !is_from_you);
-        }
-        else
+        var iconId = IconId(emote_id);
+        if (iconId == 0)
         {
             DefaultTagLabel.Text(Name(emote_id));
         }
-
-        if (!is_message_hidden)
+        else
         {
-            return;
+            DrawIcon(iconId, Command(emote_id), !is_from_you);
         }
 
-        ImGui.SameLine();
-        DrawIcon(HiddenMessageIconId, HiddenMessageTooltip);
-    }
-
-    public static string Name(uint emote_id)
-    {
-        return SheetEmote(emote_id)?.Name.ExtractText() is { Length: > 0 } emoteName ? emoteName : string.Format(UnknownFormat, emote_id);
-    }
-
-    private static string Command(uint emote_id)
-    {
-        return SheetEmote(emote_id)?.TextCommand.ValueNullable?.Command.ExtractText() is { Length: > 0 } command ? command : Name(emote_id);
+        if (is_message_hidden)
+        {
+            ImGui.SameLine();
+            DrawIcon(HiddenMessageIconId, Language.EmoteMessageHidden);
+        }
     }
 
     private static void DrawIcon(uint icon_id, string tooltip, bool is_mirrored = false)
     {
         var iconSize = DefaultTagLabel.RowHeight;
-        Helper.DrawGameIcon(icon_id, ImGui.GetCursorScreenPos(), iconSize, is_mirrored: is_mirrored);
+        GameIcon.Draw(icon_id, ImGui.GetCursorScreenPos(), iconSize, is_mirrored: is_mirrored);
         ImGui.Dummy(new Vector2(iconSize, iconSize));
-        Gw.TooltipFor(ImGui.IsWindowHovered() &&
-                      ImGui.IsMouseHoveringRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
+        Gw.TooltipFor(ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax()), tooltip);
     }
+
+    private static string Command(uint emote_id)
+    {
+        var command = SheetEmote(emote_id)?.TextCommand.ValueNullable?.Command.ExtractText();
+        return string.IsNullOrEmpty(command) ? Name(emote_id) : command;
+    }
+
+    #endregion
+
+    #region Layout
+
+    public static float Width(uint emote_id, bool is_message_hidden)
+    {
+        var emoteWidth = IconId(emote_id) == 0 ? DefaultTagLabel.TextWidth(Name(emote_id)) : DefaultTagLabel.RowHeight;
+        var hiddenIconWidth = is_message_hidden ? DefaultTagLabel.RowHeight + ImGui.GetStyle().ItemSpacing.X : 0f;
+        return emoteWidth + hiddenIconWidth;
+    }
+
+    #endregion
+
+    #region Answers
+
+    public static string Name(uint emote_id)
+    {
+        var emoteName = SheetEmote(emote_id)?.Name.ExtractText();
+        return string.IsNullOrEmpty(emoteName) ? string.Format(Language.UnknownEmote, emote_id) : emoteName;
+    }
+
+    #endregion
+
+    #region Helpers
 
     private static uint IconId(uint emote_id) => SheetEmote(emote_id)?.Icon ?? 0;
 

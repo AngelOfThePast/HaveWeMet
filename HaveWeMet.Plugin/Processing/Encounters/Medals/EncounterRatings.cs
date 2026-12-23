@@ -4,19 +4,15 @@ namespace HaveWeMet;
 
 public static class EncounterRatings
 {
-    #region Fields
-
-    private static Dictionary<int, EncounterRating>? ByEncounterId;
-
-    #endregion
-
     #region Properties
+
+    private static Dictionary<int, EncounterRating>? ByEncounterId { get; set; }
 
     public static int Version { get; private set; }
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public static EncounterRating Of(int encounter_id)
     {

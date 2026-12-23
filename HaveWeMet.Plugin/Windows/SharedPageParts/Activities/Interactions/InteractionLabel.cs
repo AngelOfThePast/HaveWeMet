@@ -8,32 +8,51 @@ public static class InteractionLabel
     #region Fields
 
     private const uint IconId = 9;
-    private const string GroupName = "Group";
-    private const string HeadingFormat = "{0} · {1} Interaction";
-    private const string Description = "Emotes you shared.";
-    private static readonly Vector4 Color = new(0.85f, 0.45f, 0.65f, 1f);
-    private static readonly Dictionary<string, Tag> Tags = [];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static Vector4 Color { get; } = new(0.85f, 0.45f, 0.65f, 1f);
+    private static Dictionary<string, Tag> Tags { get; } = [];
+
+    #endregion
+
+    #region Drawing
 
     public static void Heading(string time, IReadOnlyList<string> names)
     {
-        DefaultTagLabel.TagHeading(TagFor(string.Format(HeadingFormat, time, names.Count == 1 ? names[0] : GroupName)));
+        DefaultTagLabel.TagHeading(TagFor(string.Format(Language.InteractionTitle, time, names.Count == 1 ? names[0] : Language.SeveralPlayers)));
     }
 
     public static void Heading(string label) => DefaultTagLabel.TagHeading(TagFor(label));
 
     public static void Pill(string names) => TagPill.DrawStatic(TagFor(names));
 
+    #endregion
+
+    #region Layout
+
     public static float Width(string names) => TagPill.Width(TagFor(names));
+
+    #endregion
+
+    #region Helpers
 
     private static Tag TagFor(string label)
     {
         if (!Tags.TryGetValue(label, out var interactionTag))
         {
-            Tags[label] = interactionTag = new Tag { Type = TagType.Marker, Name = label, Description = Description, IconType = TagIconType.Game, IconId = IconId, Color = Sheets.FindClosestTextColor(Color).Id };
+            interactionTag = new Tag
+            {
+                Type = TagType.Marker,
+                Name = label,
+                Description = Language.InteractionDescription,
+                IconType = TagIconType.Game,
+                IconId = IconId,
+                Color = Sheets.FindClosestTextColor(Color).Id,
+            };
+            Tags[label] = interactionTag;
         }
 
         return interactionTag;

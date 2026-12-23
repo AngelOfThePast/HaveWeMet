@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270104120000)]
 public class M041_EncounterPartyFinderTags : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up() => this.Alter.Table("encounters").AddColumn("party_finder_tags").AsInt32().Nullable();
 

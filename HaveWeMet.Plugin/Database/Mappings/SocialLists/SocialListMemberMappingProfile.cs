@@ -9,26 +9,26 @@ public class SocialListMemberMappingProfile : Profile
     public SocialListMemberMappingProfile()
     {
         this.CreateMap<SocialListMember, SocialListMemberDTO>()
-            .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
-            .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
-            .ForMember(dest => dest.content_id, opt => opt.MapFrom(src => src.ContentId))
-            .ForMember(dest => dest.key, opt => opt.MapFrom(src => src.Key))
-            .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.Name))
-            .ForMember(dest => dest.world_id, opt => opt.MapFrom(src => src.WorldId))
-            .ForMember(dest => dest.page_number, opt => opt.MapFrom(src => src.PageNumber))
-            .ForMember(dest => dest.social_list_id, opt => opt.MapFrom(src => src.SocialListId));
+            .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.created, o => o.MapFrom(s => s.Created))
+            .ForMember(d => d.updated, o => o.MapFrom(s => s.Updated))
+            .ForMember(d => d.content_id, o => o.MapFrom(s => s.ContentId))
+            .ForMember(d => d.key, o => o.MapFrom(s => s.Key))
+            .ForMember(d => d.name, o => o.MapFrom(s => s.Name))
+            .ForMember(d => d.world_id, o => o.MapFrom(s => s.WorldId))
+            .ForMember(d => d.page_number, o => o.MapFrom(s => s.PageNumber))
+            .ForMember(d => d.social_list_id, o => o.MapFrom(s => s.SocialListId));
 
         this.CreateMap<SocialListMemberDTO, SocialListMember>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
-            .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
-            .ForMember(dest => dest.ContentId, opt => opt.MapFrom(src => src.content_id))
-            .ForMember(dest => dest.Key, opt => opt.MapFrom(src => src.key))
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.name))
-            .ForMember(dest => dest.WorldId, opt => opt.MapFrom(src => src.world_id))
-            .ForMember(dest => dest.PageNumber, opt => opt.MapFrom(src => src.page_number))
-            .ForMember(dest => dest.SocialListId, opt => opt.MapFrom(src => src.social_list_id));
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.id))
+            .ForMember(d => d.Created, o => o.MapFrom(s => s.created))
+            .ForMember(d => d.Updated, o => o.MapFrom(s => s.updated))
+            .ForMember(d => d.ContentId, o => o.MapFrom(s => s.content_id))
+            .ForMember(d => d.Key, o => o.MapFrom(s => s.key))
+            .ForMember(d => d.Name, o => o.MapFrom(s => s.name))
+            .ForMember(d => d.WorldId, o => o.MapFrom(s => s.world_id))
+            .ForMember(d => d.PageNumber, o => o.MapFrom(s => s.page_number))
+            .ForMember(d => d.SocialListId, o => o.MapFrom(s => s.social_list_id));
     }
 
     #endregion

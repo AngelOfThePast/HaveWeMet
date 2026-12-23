@@ -12,7 +12,7 @@ public static class IdListFormat
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static string Join(IEnumerable<uint> ids) => string.Join(Separator, ids);
 

@@ -1,4 +1,3 @@
-using System.Linq;
 using Dalamud.Game.Chat;
 using Lumina.Excel.Sheets;
 
@@ -15,11 +14,15 @@ public static class FirstClearWatcher
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public static void Start() => Plugin.ChatGuiHandler.LogMessage += OnLogMessage;
 
     public static void Dispose() => Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
+
+    #endregion
+
+    #region Game Events
 
     private static void OnLogMessage(ILogMessage message)
     {
@@ -31,29 +34,33 @@ public static class FirstClearWatcher
 
     private static void CheckForFirstClear(ILogMessage message)
     {
-        if (!message.TryGetIntParameter(0, out var achievementId) ||
-            message.SourceEntity is not { IsPlayer: true } earner)
+        var earner = message.SourceEntity;
+        if (earner?.IsPlayer != true || !message.TryGetIntParameter(0, out var achievementId))
         {
             return;
         }
 
         var earnerName = earner.Name.ExtractText();
-        var isFirstClear = Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(((uint)achievementId)) is { } achievement &&
-                           (achievement.Type == DutyAchievementType ||
-                            (achievement.Type == CountAchievementType &&
-                             achievement.Data[0].RowId == FirstCount));
+        var isFirstClear = IsFirstClear((uint)achievementId);
         Plugin.PluginLog.Information($"[FirstClear] {earnerName} earned achievement {achievementId} (first clear: {isFirstClear}).");
-        if (!isFirstClear ||
-            ServiceContext.EncounterService.CurrentEncounter is not { IsZoneVisit: false } currentEncounter ||
-            currentEncounter.IsPvpMatch())
+        var currentEncounter = ServiceContext.EncounterService.CurrentEncounter;
+        if (!isFirstClear || currentEncounter == null || currentEncounter.IsZoneVisit || currentEncounter.IsPvpMatch())
         {
             return;
         }
 
-        if (ServiceContext.PlayerDataService.GetPlayer(earnerName, earner.HomeWorldId) is { } achiever)
+        var achiever = ServiceContext.PlayerDataService.GetPlayer(earnerName, earner.HomeWorldId);
+        if (achiever != null)
         {
             PlayerEncounterService.AddMarker(currentEncounter.Id, achiever.Id, EncounterMarker.FirstTimeClear);
         }
+    }
+
+    private static bool IsFirstClear(uint achievement_id)
+    {
+        var achievement = Plugin.DataManager.GetExcelSheet<Achievement>().GetRowOrDefault(achievement_id);
+        var isFirstCount = achievement?.Type == CountAchievementType && achievement.Value.Data[0].RowId == FirstCount;
+        return isFirstCount || achievement?.Type == DutyAchievementType;
     }
 
     #endregion

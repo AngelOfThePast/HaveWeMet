@@ -4,18 +4,9 @@ using System.Numerics;
 
 namespace HaveWeMet;
 
-public readonly record struct RouteLeg(uint TerritoryId, Vector2 From, Vector2 To, uint? LeavesFor = null, Vector2? Via = null)
-{
-    #region Properties
-
-    public List<Vector2> Points => this.Via is { } via ? [this.From, via, this.To] : [this.From, this.To];
-
-    #endregion
-}
-
 public static class HuntRoute
 {
-    #region Methods
+    #region Answers
 
     public static List<RouteLeg> Legs(IEnumerable<HuntTrainMark> marks, IEnumerable<HuntTeleport> arrivals)
     {
@@ -32,14 +23,12 @@ public static class HuntRoute
         foreach (var (mark, index) in marks.Select((m, i) => (m, i)))
         {
             var nextMarkAt = index + 1 < marks.Count ? marks[index + 1].Started : long.MaxValue;
-            var nextArrivals = arrivals.Where(a => a.Landed >= mark.Started &&
-                                           a.Landed < nextMarkAt)
+            var nextArrivals = arrivals.Where(a => a.Landed >= mark.Started && a.Landed < nextMarkAt)
                                        .OrderBy(a => a.Landed)
-                                       .Take(1)
                                        .ToList();
-            if (nextArrivals is [{ ByGate: false } teleport])
+            if (nextArrivals.Count > 0 && !nextArrivals[0].ByGate)
             {
-                teleports[mark] = teleport;
+                teleports[mark] = nextArrivals[0];
             }
         }
 
@@ -67,7 +56,8 @@ public static class HuntRoute
 
     private static Vector2? EntranceOf(HuntTeleport arrival)
     {
-        return arrival is { ByGate: true, FromX: { } x, FromZ: { } z } ? new Vector2(x, z) : null;
+        var hasEntrance = arrival.ByGate && arrival.FromX != null && arrival.FromZ != null;
+        return hasEntrance ? new Vector2(arrival.FromX!.Value, arrival.FromZ!.Value) : null;
     }
 
     private static RouteLeg? LegBetween(Stop from, Stop to)
@@ -83,10 +73,8 @@ public static class HuntRoute
             return new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? to.Position, to.Entrance == null ? null : to.TerritoryId, wayOut);
         }
 
-        return to.Kind == StopKind.Gate &&
-               Aetherytes.GateTo(from.TerritoryId, to.TerritoryId, from.Position) is { } gate
-            ? new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? gate, to.TerritoryId, wayOut)
-            : null;
+        var gate = to.Kind == StopKind.Gate ? Aetherytes.GateTo(from.TerritoryId, to.TerritoryId, from.Position) : null;
+        return gate == null ? null : new RouteLeg(from.TerritoryId, from.Position, to.Entrance ?? gate.Value, to.TerritoryId, wayOut);
     }
 
     #endregion
@@ -101,6 +89,15 @@ public static class HuntRoute
     }
 
     private readonly record struct Stop(uint TerritoryId, Vector2 Position, long At, StopKind Kind, Vector2? Entrance = null);
+
+    #endregion
+}
+
+public readonly record struct RouteLeg(uint TerritoryId, Vector2 From, Vector2 To, uint? LeavesFor = null, Vector2? Via = null)
+{
+    #region Properties
+
+    public List<Vector2> Points => this.Via == null ? [this.From, this.To] : [this.From, this.Via.Value, this.To];
 
     #endregion
 }

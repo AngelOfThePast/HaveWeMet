@@ -9,22 +9,22 @@ public class GroupMappingProfile : Profile
     public GroupMappingProfile()
     {
         this.CreateMap<Group, GroupDTO>()
-            .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
-            .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
-            .ForMember(dest => dest.name, opt => opt.MapFrom(src => src.Name))
-            .ForMember(dest => dest.rank, opt => opt.MapFrom(src => src.Rank))
-            .ForMember(dest => dest.social_list_id, opt => opt.MapFrom(src => src.SocialListId))
-            .ForMember(dest => dest.has_settings, opt => opt.MapFrom(src => src.HasSettings));
+            .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.created, o => o.MapFrom(s => s.Created))
+            .ForMember(d => d.updated, o => o.MapFrom(s => s.Updated))
+            .ForMember(d => d.name, o => o.MapFrom(s => s.Name))
+            .ForMember(d => d.rank, o => o.MapFrom(s => s.Rank))
+            .ForMember(d => d.social_list_id, o => o.MapFrom(s => s.SocialListId))
+            .ForMember(d => d.has_settings, o => o.MapFrom(s => s.HasSettings));
 
         this.CreateMap<GroupDTO, Group>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
-            .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.name))
-            .ForMember(dest => dest.Rank, opt => opt.MapFrom(src => src.rank))
-            .ForMember(dest => dest.SocialListId, opt => opt.MapFrom(src => src.social_list_id))
-            .ForMember(dest => dest.HasSettings, opt => opt.MapFrom(src => src.has_settings));
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.id))
+            .ForMember(d => d.Created, o => o.MapFrom(s => s.created))
+            .ForMember(d => d.Updated, o => o.MapFrom(s => s.updated))
+            .ForMember(d => d.Name, o => o.MapFrom(s => s.name))
+            .ForMember(d => d.Rank, o => o.MapFrom(s => s.rank))
+            .ForMember(d => d.SocialListId, o => o.MapFrom(s => s.social_list_id))
+            .ForMember(d => d.HasSettings, o => o.MapFrom(s => s.has_settings));
     }
 
     #endregion

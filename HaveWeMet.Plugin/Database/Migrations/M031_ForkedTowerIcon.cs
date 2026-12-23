@@ -14,7 +14,7 @@ public class M031_ForkedTowerIcon : FluentMigrator.Migration
 
     #endregion
 
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

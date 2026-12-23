@@ -8,14 +8,9 @@ namespace HaveWeMet;
 
 public class GroupService : CacheServiceBase<Group>
 {
-    #region Fields
+    #region Properties
 
-    private const string AllGroupsLabel = "All groups";
-    private PlayerFilterChoices GroupChoices = new();
-    private List<string> GroupNames = [];
-    private List<string> GroupNamesWithBlank = [string.Empty];
-    private List<string> GroupNamesExclDynamic = [string.Empty];
-    private List<string> GroupNamesExclDynamicWithBlank  = [string.Empty];
+    private PlayerFilterChoices GroupChoices { get; set; } = new();
 
     #endregion
 
@@ -23,74 +18,94 @@ public class GroupService : CacheServiceBase<Group>
 
     public GroupService()
     {
-        this.ReloadGroupCache();
+        this.RefreshGroups();
     }
 
     #endregion
 
-    #region Methods
-
-    public Group? GetGroup(int group_id)
-    {
-        return this.Cache.Values.FirstOrDefault(c => c.Id == group_id);
-    }
+    #region Get
 
     public Group? GetSyncedGroup(int social_list_id)
     {
-        return this.Cache.Values.FirstOrDefault(c => c.SocialListId == social_list_id);
+        return this.Cache.Values.FirstOrDefault(g => g.SocialListId == social_list_id);
     }
 
     public List<Group> GetGroups(bool include_dynamic = true)
     {
-        return include_dynamic
-                   ? this.Cache.Values.OrderBy(c => c.Rank)
-                                      .ToList()
-                   : this.Cache.Values.Where(c => c.SocialListId == 0)
-                                      .OrderBy(c => c.Rank)
-                                      .ToList();
+        return this.Cache.Values.Where(g => include_dynamic || g.SocialListId == 0)
+                                .OrderBy(g => g.Rank)
+                                .ToList();
     }
 
     public Dictionary<int, int> GetGroupRanks()
     {
-        return this.GetSettingsGroups().ToDictionary(c => c.Id, c => c.Rank);
+        return this.GetSettingsGroups().ToDictionary(g => g.Id, g => g.Rank);
     }
 
     public List<Group> GetSettingsGroups()
     {
-        return this.Cache.Values.Where(c => c.HasSettings)
-                                .OrderBy(c => c.Rank)
+        return this.Cache.Values.Where(g => g.HasSettings)
+                                .OrderBy(g => g.Rank)
                                 .ToList();
     }
 
     public List<Group> GetPlainGroups()
     {
-        return this.Cache.Values.Where(c => !c.HasSettings)
-                                .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+        return this.Cache.Values.Where(g => !g.HasSettings)
+                                .OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase)
                                 .ToList();
     }
 
     public List<PlayerConfig> GetSettingsConfigs(IEnumerable<int> group_ids)
     {
-        return group_ids.Select(this.GetGroupById)
+        return group_ids.Select(this.GetGroup)
                         .OfType<Group>()
-                        .Where(c => c.HasSettings)
-                        .OrderBy(c => c.Rank)
-                        .Select(c => c.PlayerConfig)
+                        .Where(g => g.HasSettings)
+                        .OrderBy(g => g.Rank)
+                        .Select(g => g.PlayerConfig)
                         .ToList();
     }
 
+    public Group? GetGroup(int group_id) => this.Cache.GetValueOrDefault(group_id);
+
+    public PlayerFilterChoices GetGroupFilters() => this.GroupChoices;
+
+    #endregion
+
+    #region Add
+
+    public void CreateGroup(string group_name, int social_list_id = 0)
+    {
+        var newGroup = new Group
+        {
+            Rank = this.Cache.Values.Select(g => g.Rank).DefaultIfEmpty().Max() + 1,
+            Name = group_name,
+            SocialListId = social_list_id,
+        };
+
+        newGroup.Id = RepositoryContext.GroupRepository.CreateGroup(newGroup);
+        newGroup.PlayerConfig = new PlayerConfig(PlayerConfigType.Group);
+        this.Cache.TryAdd(newGroup.Id, newGroup);
+        this.BuildGroupFilters();
+        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
+    }
+
+    #endregion
+
+    #region Update
+
     public void ReorderSettingsGroups(IReadOnlyList<int> ordered_ids)
     {
-        var settings = ordered_ids.Select(this.GetGroupById)
+        var settings = ordered_ids.Select(this.GetGroup)
                                   .OfType<Group>()
-                                  .Where(c => c.HasSettings);
+                                  .Where(g => g.HasSettings);
         this.ApplyRanks(settings.Concat(this.PlainGroupsByRank()));
     }
 
     public void MoveGroupToSettings(int group_id)
     {
-        var movedGroup = this.GetGroupById(group_id);
-        if (movedGroup is not { HasSettings: false })
+        var movedGroup = this.GetGroup(group_id);
+        if (movedGroup == null || movedGroup.HasSettings)
         {
             return;
         }
@@ -101,10 +116,42 @@ public class GroupService : CacheServiceBase<Group>
                                 .Concat(this.PlainGroupsByRank()));
     }
 
+    private void RefreshGroups()
+    {
+        var groups = RepositoryContext.GroupRepository.GetAllGroups();
+        groups.ForEach(LoadGroupConfig);
+        this.Cache = new ConcurrentDictionary<int, Group>(groups.ToDictionary(g => g.Id));
+        this.BuildGroupFilters();
+    }
+
+    private static void LoadGroupConfig(Group loaded_group)
+    {
+        loaded_group.PlayerConfig = RepositoryContext.PlayerConfigRepository.GetPlayerConfigByGroupId(loaded_group.Id) ?? new PlayerConfig(PlayerConfigType.Group);
+    }
+
+    public void UpdateGroup(Group changed_group)
+    {
+        if (this.Cache.ContainsKey(changed_group.Id))
+        {
+            this.Cache[changed_group.Id] = changed_group;
+        }
+
+        RepositoryContext.GroupRepository.UpdateGroup(changed_group);
+        this.BuildGroupFilters();
+        foreach (var affectedPlayer in ServiceContext.PlayerCacheService.GetGroupPlayers(changed_group.Id))
+        {
+            ServiceContext.PlayerCacheService.PopulateDerivedFields(affectedPlayer);
+        }
+    }
+
+    #endregion
+
+    #region Delete
+
     public void RemoveGroupSettings(int group_id)
     {
-        var plainGroup = this.GetGroupById(group_id);
-        if (plainGroup is not { HasSettings: true })
+        var plainGroup = this.GetGroup(group_id);
+        if (plainGroup?.HasSettings != true)
         {
             return;
         }
@@ -113,77 +160,20 @@ public class GroupService : CacheServiceBase<Group>
         plainGroup.PlayerConfig = new PlayerConfig(PlayerConfigType.Group);
         plainGroup.HasSettings = false;
         this.ApplyRanks(this.GetSettingsGroups().Append(plainGroup)
-                                                .Concat(this.PlainGroupsByRank().Where(c => c.Id != group_id)));
-    }
-
-    private IEnumerable<Group> PlainGroupsByRank()
-    {
-        return this.Cache.Values.Where(c => !c.HasSettings)
-                                .OrderBy(c => c.Rank)
-                                .ToList();
-    }
-
-    private void ApplyRanks(IEnumerable<Group> ordered_groups)
-    {
-        var rank = 1;
-        foreach (var rankedGroup in ordered_groups.ToList())
-        {
-            rankedGroup.Rank = rank++;
-            this.UpdateGroupInCacheAndRepository(rankedGroup);
-        }
-
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
-    }
-
-    public PlayerFilterChoices GetGroupFilters() => this.GroupChoices;
-
-    public void CreateGroup(string group_name, int social_list_id = 0)
-    {
-        Plugin.PluginLog.Verbose($"Entering GroupService.CreateGroup(): {group_name}");
-
-        var rank = 1;
-        var groups = this.GetGroups();
-        if (groups.Count > 0)
-        {
-            var maxGroup = groups.Aggregate((m, c) => c.Id > m.Id ||
-                                                      c.Rank > m.Rank ? c : m);
-            rank += maxGroup.Rank;
-        }
-
-        var newGroup = new Group
-        {
-            Rank = rank,
-            Name = group_name,
-            SocialListId = social_list_id,
-        };
-
-        newGroup.Id = RepositoryContext.GroupRepository.CreateGroup(newGroup);
-        newGroup.PlayerConfig = new PlayerConfig(PlayerConfigType.Group);
-        PopulateDerivedFields(newGroup);
-        this.Cache.TryAdd(newGroup.Id, newGroup);
-        this.BuildGroupFilters();
-        this.BuildGroupNames();
-        ServiceContext.PlayerCacheService.AddGroup(newGroup.Id);
-        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
-    }
-
-    public void UpdateGroup(Group changed_group)
-    {
-        Plugin.PluginLog.Verbose($"Entering GroupService.UpdateGroup(): {changed_group.Name}");
-        this.UpdateGroupInCacheAndRepository(changed_group);
+                                                .Concat(this.PlainGroupsByRank().Where(g => g.Id != group_id)));
     }
 
     public void DeleteGroup(Group group_to_delete)
     {
-        Task.Run(() =>
+        Task.Run(() => this.DeleteGroupNow(group_to_delete));
+    }
+
+    private void DeleteGroupNow(Group group_to_delete)
     {
-        Plugin.PluginLog.Verbose($"Entering GroupService.DeleteGroup(): {group_to_delete.Name}");
-        var filteredGroups = this.GetGroups().Where(c => c.Rank > group_to_delete.Rank)
-                                             .ToList();
-        foreach (var filteredGroup in filteredGroups)
+        foreach (var lowerGroup in this.GetGroups().Where(g => g.Rank > group_to_delete.Rank))
         {
-            filteredGroup.Rank -= 1;
-            this.UpdateGroup(filteredGroup);
+            lowerGroup.Rank -= 1;
+            this.UpdateGroup(lowerGroup);
         }
 
         PlayerGroupService.DeletePlayerGroupsByGroupId(group_to_delete.Id);
@@ -194,122 +184,48 @@ public class GroupService : CacheServiceBase<Group>
         config.ClearGroupIds(group_to_delete.Id);
         DutySettings.Prune();
         ServiceContext.ConfigService.SaveConfig(config);
-        this.Cache.TryRemove(group_to_delete.Id, out _);
-        ServiceContext.GroupService.RefreshGroups();
+        this.RefreshGroups();
         ServiceContext.PlayerDataService.ClearGroupFromPlayers(group_to_delete.Id);
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
-    });
     }
 
-    public List<string> GetGroupNames(bool include_blank = true, bool include_dynamic = true)
+    #endregion
+
+    #region Helpers
+
+    private IEnumerable<Group> PlainGroupsByRank()
     {
-        if (include_dynamic)
-        {
-            return include_blank ? this.GroupNamesWithBlank : this.GroupNames;
-        }
-
-        return include_blank ? this.GroupNamesExclDynamicWithBlank : this.GroupNamesExclDynamic;
-    }
-
-    public void RefreshGroups()
-    {
-        Plugin.PluginLog.Verbose("GroupService.RefreshGroups()");
-        this.ReloadGroupCache();
-    }
-
-    public Group? GetGroupByName(string group_name)
-    {
-        return this.Cache.Values.FirstOrDefault(c => c.Name.Equals(group_name, StringComparison.OrdinalIgnoreCase)) ?? null;
-    }
-
-    public Group? GetGroupById(int group_id)
-    {
-        this.Cache.TryGetValue(group_id, out var cachedGroup);
-        return cachedGroup;
-    }
-
-    private static void PopulateDerivedFields(Group loaded_group)
-    {
-        if (loaded_group.Id == 0)
-        {
-            loaded_group.PlayerConfig = new PlayerConfig(PlayerConfigType.Group);
-            return;
-        }
-
-        loaded_group.PlayerConfig = RepositoryContext.PlayerConfigRepository.GetPlayerConfigByGroupId(loaded_group.Id) ?? new PlayerConfig(PlayerConfigType.Group);
-    }
-
-    private void BuildGroupNames()
-    {
-        Plugin.PluginLog.Verbose("Entering GroupService.BuildGroupNames()");
-        var groups = this.GetGroups();
-        this.GroupNames = groups.Select(c => c.Name)
+        return this.Cache.Values.Where(g => !g.HasSettings)
+                                .OrderBy(g => g.Rank)
                                 .ToList();
-        this.GroupNamesWithBlank = new List<string> { string.Empty }.Concat(this.GroupNames)
-                                                                    .ToList();
-        this.GroupNamesExclDynamic = groups.Where(c => c.SocialListId == 0)
-                                           .Select(c => c.Name)
-                                           .ToList();
-        this.GroupNamesExclDynamicWithBlank = new List<string> { string.Empty }.Concat(this.GroupNamesExclDynamic)
-                                                                               .ToList();
+    }
+
+    private void ApplyRanks(IEnumerable<Group> ordered_groups)
+    {
+        var rank = 1;
+        foreach (var rankedGroup in ordered_groups.ToList())
+        {
+            rankedGroup.Rank = rank++;
+            this.UpdateGroup(rankedGroup);
+        }
+
+        ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     }
 
     private void BuildGroupFilters()
     {
-        Plugin.PluginLog.Verbose("Entering GroupService.BuildGroupFilters()");
         var groupsByRank = this.GetGroups();
 
         this.GroupChoices = new PlayerFilterChoices
         {
-            FilterIds = groupsByRank.Select(c => c.Id)
+            FilterIds = groupsByRank.Select(g => g.Id)
                                     .Prepend(0)
                                     .ToList(),
-            FilterNames = groupsByRank.Select(c => c.Name)
-                                      .Prepend(AllGroupsLabel)
+            FilterNames = groupsByRank.Select(g => g.Name)
+                                      .Prepend(Language.AllGroups)
                                       .ToList(),
             TotalFilters = groupsByRank.Count,
         };
-    }
-
-    private void ReloadGroupCache()
-    {
-        this.ExecuteReloadCache(() =>
-    {
-        var groups = RepositoryContext.GroupRepository.GetAllGroups();
-        if (groups == null)
-        {
-            this.Cache = new ConcurrentDictionary<int, Group>();
-        }
-
-        var loadedGroups = new ConcurrentDictionary<int, Group>(groups!.ToDictionary(c => c.Id));
-
-        foreach (var loadedGroup in loadedGroups.Values)
-        {
-            PopulateDerivedFields(loadedGroup);
-        }
-
-        this.Cache = loadedGroups;
-        this.BuildGroupFilters();
-        this.BuildGroupNames();
-    });
-    }
-
-    private void UpdateGroupInCacheAndRepository(Group changed_group)
-    {
-        Plugin.PluginLog.Verbose($"Entering GroupService.UpdateGroupInCacheAndRepository(): {changed_group.Name}");
-
-        if (this.Cache.TryGetValue(changed_group.Id, out var existingValue))
-        {
-            this.Cache.TryUpdate(changed_group.Id, changed_group, existingValue);
-        }
-
-        RepositoryContext.GroupRepository.UpdateGroup(changed_group);
-        this.BuildGroupFilters();
-        this.BuildGroupNames();
-        foreach (var affectedPlayer in ServiceContext.PlayerCacheService.GetGroupPlayers(changed_group.Id))
-        {
-            ServiceContext.PlayerCacheService.PopulateDerivedFields(affectedPlayer);
-        }
     }
 
     #endregion

@@ -14,7 +14,7 @@ public class M056_TimesSeenSwitches : FluentMigrator.Migration
 
     #endregion
 
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

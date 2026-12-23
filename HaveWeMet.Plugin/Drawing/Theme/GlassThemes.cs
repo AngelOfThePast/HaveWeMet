@@ -10,16 +10,21 @@ public static class GlassThemes
 
     private const string LightSuffix = "-light";
     private const char NameSeparator = '-';
-    public static readonly string[] Families = Look.BuiltInNames
-        .ToArray()
-        .Where(n => !n.EndsWith(LightSuffix, StringComparison.Ordinal))
-        .ToArray();
-    public static readonly string[] FamilyLabels = Families.Select(ToLabel)
+
+    #endregion
+
+    #region Properties
+
+    public static string[] Families { get; } = Look.BuiltInNames.ToArray()
+                                                                .Where(n => !n.EndsWith(LightSuffix, StringComparison.Ordinal))
+                                                                .ToArray();
+
+    public static string[] FamilyLabels { get; } = Families.Select(ToLabel)
                                                            .ToArray();
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static string NameOf(string family, bool is_light)
     {

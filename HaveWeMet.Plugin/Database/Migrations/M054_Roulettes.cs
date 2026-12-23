@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270125120000)]
 public class M054_Roulettes : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up() => this.Alter.Table("encounters").AddColumn("roulette_id").AsInt32().Nullable();
 

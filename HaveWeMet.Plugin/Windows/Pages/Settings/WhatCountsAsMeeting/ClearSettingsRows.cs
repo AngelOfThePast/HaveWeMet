@@ -9,10 +9,10 @@ namespace HaveWeMet;
 
 internal class ClearSettingsRows
 {
-    #region Fields
+    #region Properties
 
-    private readonly TagIconPicker DutyIconPicker;
-    private readonly TagIconPicker[] PlayerIconPickers;
+    private TagIconPicker DutyIconPicker { get; }
+    private TagIconPicker[] PlayerIconPickers { get; }
 
     #endregion
 
@@ -28,9 +28,9 @@ internal class ClearSettingsRows
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
-    public void Draw(DutyLayerTarget target, IReadOnlyList<Helper.CheckOption> group_options, Action save)
+    public void Draw(DutyLayerTarget target, IReadOnlyList<DropdownOption> group_options, Action save)
     {
         if (!target.CanUseClears)
         {
@@ -38,84 +38,82 @@ internal class ClearSettingsRows
         }
 
         using var idScope = ImRaii.PushId(target.Key);
-        target.DrawToggle(Language.UseClearSettings, layer => layer.UseClearSettings, (layer, value) => layer.UseClearSettings = value, target.InheritedClears.Use, save);
+        target.DrawToggle(Language.UseClearSettings, l => l.UseClearSettings, (l, v) => l.UseClearSettings = v, target.InheritedClears.Use, save);
         var clears = target.InheritedClears.With(target.Layer);
         if (!clears.Use)
         {
             return;
         }
 
-        Helper.PairedRow("ClearedAssignments",
-            IdListCell(target, Language.ClearedGroups, group_options, layer => layer.ClearedCategoryIds, (layer, ids) => layer.ClearedCategoryIds = ids, target.InheritedClears.GroupIds, save),
-            IdListCell(target, Language.ClearedTags, TagOptions(), layer => layer.ClearedTagIds, (layer, ids) => layer.ClearedTagIds = ids, target.InheritedClears.TagIds, save));
-        Helper.PairedRow("ClearedDuty",
-            ColorCell(target, Language.ClearedDutyColor, ClearedMark.ColorOf(clears.DutyColorId), layer => layer.ClearedDutyColorId, (layer, colorId) => layer.ClearedDutyColorId = colorId, save),
+        SettingControls.PairedRow("ClearedAssignments",
+            IdListCell(target, Language.ClearedGroups, group_options, l => l.ClearedCategoryIds, (l, i) => l.ClearedCategoryIds = i, target.InheritedClears.GroupIds, save),
+            IdListCell(target, Language.ClearedTags, TagOptions(), l => l.ClearedTagIds, (l, i) => l.ClearedTagIds = i, target.InheritedClears.TagIds, save));
+        SettingControls.PairedRow("ClearedDuty",
+            ColorCell(target, Language.ClearedDutyColor, ClearedMark.ColorOf(clears.DutyColorId), l => l.ClearedDutyColorId, (l, c) => l.ClearedDutyColorId = c, save),
             this.DutyIconCell(target, clears, save));
-        Helper.PairedRow("ClearedPlayer",
-            ColorCell(target, Language.ClearedPlayerColor, Sheets.GetUiColorAsVector4(clears.PlayerColorId), layer => layer.ClearedPlayerColorId, (layer, colorId) => layer.ClearedPlayerColorId = colorId, save),
+        SettingControls.PairedRow("ClearedPlayer",
+            ColorCell(target, Language.ClearedPlayerColor, Sheets.GetUiColorAsVector4(clears.PlayerColorId), l => l.ClearedPlayerColorId, (l, c) => l.ClearedPlayerColorId = c, save),
             this.PlayerIconsCell(target, clears, save));
     }
 
-    private static List<Helper.CheckOption> TagOptions()
+    private static List<DropdownOption> TagOptions()
     {
         return PlayerAssignMenus.CustomTags()
-            .Select(t => new Helper.CheckOption(t.Id, t.Name, new TagIconChoice(t.IconType, t.IconId)))
-            .ToList();
+                                .Select(t => new DropdownOption(t.Id, t.Name, new TagIconChoice(t.IconType, t.IconId)))
+                                .ToList();
     }
 
-    private static Helper.PairCell IdListCell(DutyLayerTarget target, string label, IReadOnlyList<Helper.CheckOption> options, Func<DutySettingsLayer, List<int>?> field, Action<DutySettingsLayer, List<int>?> set_field, IReadOnlyList<int> inherited, Action save)
+    private static SettingPairHalf IdListCell(DutyLayerTarget target, string label, IReadOnlyList<DropdownOption> options, Func<DutySettingsLayer, List<int>?> field, Action<DutySettingsLayer, List<int>?> set_field, IReadOnlyList<int> inherited, Action save)
     {
         return new(label, () =>
         {
             var own = target.Layer == null ? null : field(target.Layer);
             var ids = (own ?? inherited).ToList();
-            using var choice = target.BeginChoice(label, own == null, layer => field(layer), layer => set_field(layer, null), save);
-            if (Helper.CheckComboField(label, options, ids))
+            using var choice = target.BeginChoice(label, own == null, l => field(l), l => set_field(l, null), save);
+            if (Dropdown.DrawChecks(label, options, ids))
             {
-                target.Change(layer => set_field(layer, ids), save);
+                target.Change(l => set_field(l, ids), save);
             }
         });
     }
 
-    private static Helper.PairCell ColorCell(DutyLayerTarget target, string label, Vector4 color, Func<DutySettingsLayer, uint?> field, Action<DutySettingsLayer, uint?> set_field, Action save)
+    private static SettingPairHalf ColorCell(DutyLayerTarget target, string label, Vector4 color, Func<DutySettingsLayer, uint?> field, Action<DutySettingsLayer, uint?> set_field, Action save)
     {
         return new(label, () =>
         {
-            using var choice = target.BeginChoice(label, target.Layer == null ||
-                                                         field(target.Layer) == null, layer => field(layer), layer => set_field(layer, null), save);
+            using var choice = target.BeginChoice(label, target.Layer == null || field(target.Layer) == null, l => field(l), l => set_field(l, null), save);
             var chosen = color;
-            if (!Helper.SimpleUiColorPicker(label, ref chosen, false))
+            if (ColorPicker.DrawButton(label, ref chosen))
             {
-                return;
+                var chosenId = Sheets.FindClosestTextColor(chosen).Id;
+                target.Change(l => set_field(l, chosenId), save);
             }
-
-            var chosenId = Sheets.FindClosestTextColor(chosen).Id;
-            target.Change(layer => set_field(layer, chosenId), save);
         });
     }
 
-    private Helper.PairCell DutyIconCell(DutyLayerTarget target, ClearSettings clears, Action save)
+    private SettingPairHalf DutyIconCell(DutyLayerTarget target, ClearSettings clears, Action save)
     {
         return new(Language.ClearedDutyIcon, () =>
         {
-            using var choice = target.BeginChoice(Language.ClearedDutyIcon, target.Layer?.ClearedDutyIcon == null, layer => layer.ClearedDutyIcon, layer => layer.ClearedDutyIcon = null, save);
+            using var choice = target.BeginChoice(Language.ClearedDutyIcon, target.Layer?.ClearedDutyIcon == null, l => l.ClearedDutyIcon, l => l.ClearedDutyIcon = null, save);
             if (TagIconPicker.DrawButton("##ClearedDutyIcon", clears.DutyIcon, ImGui.GetColorU32(ClearedMark.ColorOf(clears.DutyColorId))))
             {
                 this.DutyIconPicker.Open();
             }
 
-            if (this.DutyIconPicker.Draw() is { } icon)
+            var pickedIcon = this.DutyIconPicker.Draw();
+            if (pickedIcon != null)
             {
-                target.Change(layer => layer.ClearedDutyIcon = icon, save);
+                target.Change(l => l.ClearedDutyIcon = pickedIcon, save);
             }
         });
     }
 
-    private Helper.PairCell PlayerIconsCell(DutyLayerTarget target, ClearSettings clears, Action save)
+    private SettingPairHalf PlayerIconsCell(DutyLayerTarget target, ClearSettings clears, Action save)
     {
         return new(Language.ClearedPlayerIcons, () =>
         {
-            using var choice = target.BeginChoice(Language.ClearedPlayerIcons, target.Layer?.ClearedPlayerIcons == null, layer => layer.ClearedPlayerIcons, layer => layer.ClearedPlayerIcons = null, save);
+            using var choice = target.BeginChoice(Language.ClearedPlayerIcons, target.Layer?.ClearedPlayerIcons == null, l => l.ClearedPlayerIcons, l => l.ClearedPlayerIcons = null, save);
             for (var slot = 0; slot < PlayerConfig.ListIconSlotCount; slot++)
             {
                 if (slot > 0)
@@ -135,11 +133,16 @@ internal class ClearSettingsRows
             this.PlayerIconPickers[slot].Open();
         }
 
-        if (this.PlayerIconPickers[slot].Draw() is { } icon)
+        var pickedIcon = this.PlayerIconPickers[slot].Draw();
+        if (pickedIcon != null)
         {
-            target.Change(layer => SetIcon(layer, slot, icon), save);
+            target.Change(l => SetIcon(l, slot, pickedIcon.Value), save);
         }
     }
+
+    #endregion
+
+    #region Actions
 
     private static void SetIcon(DutySettingsLayer layer, int slot, TagIconChoice icon)
     {

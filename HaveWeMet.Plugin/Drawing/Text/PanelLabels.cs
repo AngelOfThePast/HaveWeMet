@@ -2,13 +2,11 @@
 
 public static class PanelLabels
 {
-    #region Methods
+    #region Answers
 
     public static string DeleteFloorSetQuestion(bool is_only_floor_set)
     {
-        return is_only_floor_set
-        ? Language.DeleteOnlyFloorSetQuestion
-        : Language.DeleteFloorSetQuestion;
+        return is_only_floor_set ? Language.DeleteOnlyFloorSetQuestion : Language.DeleteFloorSetQuestion;
     }
 
     public static string YourMarkers(int count)

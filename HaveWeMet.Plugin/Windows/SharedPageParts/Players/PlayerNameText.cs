@@ -12,7 +12,7 @@ public static class PlayerNameText
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void Draw(Player shown_player, float offset = ListOffset, string? display_name = null)
     {
@@ -23,13 +23,7 @@ public static class PlayerNameText
             ImGui.SameLine();
         }
 
-        Helper.TextColored(shown_player.PlayerListNameColor, display_name ?? shown_player.Name);
-    }
-
-    public static void DrawUnknown(string player_name, float offset = ListOffset)
-    {
-        MoveOverSelectable(offset);
-        ImGui.TextUnformatted(player_name);
+        PanelText.Colored(shown_player.PlayerListNameColor, display_name ?? shown_player.Name);
     }
 
     public static void DrawInPillRow(Player shown_player, float offset, float center_shift = 0f)
@@ -51,17 +45,21 @@ public static class PlayerNameText
         DefaultTagLabel.Text(player_name);
     }
 
-    public static float WidthInPillRow(Player shown_player)
-    {
-        var iconsWidth = ListIconStrip.Width(shown_player.ListIcons.Count, DefaultTagLabel.RowHeight * PillRowIconShare);
-        var iconsGap = iconsWidth > 0f ? ImGui.GetStyle().ItemSpacing.X : 0f;
-        return iconsWidth + iconsGap + DefaultTagLabel.TextWidth(shown_player.Name);
-    }
+    #endregion
+
+    #region Layout
 
     private static void MoveOverSelectable(float offset, float center_shift = 0f)
     {
         LineLayout.SameLineAt(offset / ImGuiHelpers.GlobalScale);
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + center_shift);
+    }
+
+    public static float WidthInPillRow(Player shown_player)
+    {
+        var iconsWidth = ListIconStrip.Width(shown_player.ListIcons.Count, DefaultTagLabel.RowHeight * PillRowIconShare);
+        var iconsGap = iconsWidth > 0f ? ImGui.GetStyle().ItemSpacing.X : 0f;
+        return iconsWidth + iconsGap + DefaultTagLabel.TextWidth(shown_player.Name);
     }
 
     #endregion

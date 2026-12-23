@@ -13,52 +13,29 @@ public static class ClassBreakdown
 
     #endregion
 
-    #region Methods
-
-    public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters)
-    {
-        return encounters.Select(e => e.MeetingId)
-                         .Distinct()
-                         .Count();
-    }
-
-    public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters)
-    {
-        return encounters.GroupBy(m => m.MeetingId)
-                         .SelectMany(r => r.SelectMany(e => e.AllJobIds)
-                                           .Distinct());
-    }
+    #region Drawing
 
     public static void Draw(IEnumerable<uint> class_job_ids)
     {
-        var jobIdsByRole = class_job_ids
-            .Select(JobRoleLookup.ResolveJob)
-            .Where(j => JobRoleLookup.RoleOf(j) != null)
-            .GroupBy(j => JobRoleLookup.RoleOf(j)!.Value)
-            .ToDictionary(g => g.Key, g => g.ToList());
-
-        var columns = JobRoleLookup.DisplayOrder
-            .Where(jobIdsByRole.ContainsKey)
-            .Select(r => new RoleColumn(r, CountJobs(jobIdsByRole[r])))
-            .ToList();
-
+        var jobIdsByRole = class_job_ids.Select(JobRoleLookup.ResolveJob)
+                                        .Where(j => JobRoleLookup.RoleOf(j) != null)
+                                        .ToLookup(j => JobRoleLookup.RoleOf(j)!.Value);
+        var columns = JobRoleLookup.DisplayOrder.Where(jobIdsByRole.Contains)
+                                                .Select(r => new RoleColumn(r, CountJobs(jobIdsByRole[r])))
+                                                .ToList();
         if (columns.Count == 0)
         {
             return;
         }
 
         PanelText.SectionBreak();
-
-        var lineStart = ImGui.GetCursorPosX();
-        var starts = new List<float>();
-        var next = lineStart;
+        var columnStarts = new List<float>();
+        var nextStart = ImGui.GetCursorPosX();
         foreach (var column in columns)
         {
-            starts.Add(next);
-            next += ColumnWidth(column) + (ColumnGap * ImGuiHelpers.GlobalScale);
+            columnStarts.Add(nextStart);
+            nextStart += ColumnWidth(column) + (ColumnGap * ImGuiHelpers.GlobalScale);
         }
-
-        var columnStarts = starts;
 
         for (var index = 0; index < columns.Count; index++)
         {
@@ -66,24 +43,38 @@ public static class ClassBreakdown
             PanelText.Heading(JobRoleLookup.NameOf(columns[index].Role));
         }
 
-        DrawEntries(columns, columnStarts);
+        for (var entryIndex = 0; entryIndex < columns.Max(c => c.Entries.Count); entryIndex++)
+        {
+            for (var index = 0; index < columns.Count; index++)
+            {
+                MoveToColumn(index, columnStarts);
+                DrawEntryOrPlaceholder(columns[index].Entries, entryIndex);
+            }
+        }
     }
 
-    private static List<JobCount> CountJobs(List<uint> job_ids)
+    private static void DrawEntryOrPlaceholder(List<JobCount> entries, int entry_index)
     {
-        return job_ids
-        .GroupBy(j => j)
-        .OrderByDescending(g => g.Count())
-        .ThenBy(g => g.Key)
-        .Select(g => new JobCount(g.Key, g.Count()))
-        .ToList();
+        if (entry_index < entries.Count)
+        {
+            DefaultTagLabel.Job(entries[entry_index].JobId);
+            ImGui.SameLine();
+            DefaultTagLabel.Text(entries[entry_index].Count.ToString());
+        }
+        else
+        {
+            DefaultTagLabel.Text(string.Empty);
+        }
     }
+
+    #endregion
+
+    #region Layout
 
     private static float ColumnWidth(RoleColumn column)
     {
-        var headingWidth = ImGui.CalcTextSize(JobRoleLookup.NameOf(column.Role)).X;
         return column.Entries.Select(EntryWidth)
-                             .Prepend(headingWidth)
+                             .Prepend(ImGui.CalcTextSize(JobRoleLookup.NameOf(column.Role)).X)
                              .Max();
     }
 
@@ -92,38 +83,39 @@ public static class ClassBreakdown
         return DefaultTagLabel.JobWidth(job_count.JobId) + ImGui.GetStyle().ItemSpacing.X + DefaultTagLabel.TextWidth(job_count.Count.ToString());
     }
 
-    private static void DrawEntries(List<RoleColumn> columns, List<float> column_starts)
-    {
-        var rowCount = columns.Max(c => c.Entries.Count);
-        for (var rowIndex = 0; rowIndex < rowCount; rowIndex++)
-        {
-            for (var index = 0; index < columns.Count; index++)
-            {
-                MoveToColumn(index, column_starts);
-                DrawEntryOrPlaceholder(columns[index].Entries, rowIndex);
-            }
-        }
-    }
-
-    private static void DrawEntryOrPlaceholder(List<JobCount> entries, int row_index)
-    {
-        if (row_index >= entries.Count)
-        {
-            DefaultTagLabel.Text(string.Empty);
-            return;
-        }
-
-        DefaultTagLabel.Job(entries[row_index].JobId);
-        ImGui.SameLine();
-        DefaultTagLabel.Text(entries[row_index].Count.ToString());
-    }
-
     private static void MoveToColumn(int index, List<float> column_starts)
     {
         if (index > 0)
         {
             ImGui.SameLine(column_starts[index]);
         }
+    }
+
+    #endregion
+
+    #region Loading
+
+    private static List<JobCount> CountJobs(IEnumerable<uint> job_ids)
+    {
+        return job_ids.GroupBy(j => j)
+                      .Select(g => new JobCount(g.Key, g.Count()))
+                      .OrderByDescending(c => c.Count)
+                      .ThenBy(c => c.JobId)
+                      .ToList();
+    }
+
+    public static IEnumerable<uint> JobsPerMeeting(IEnumerable<PlayerEncounterView> encounters)
+    {
+        return encounters.GroupBy(e => e.MeetingId)
+                         .SelectMany(g => g.SelectMany(e => e.AllJobIds)
+                                           .Distinct());
+    }
+
+    public static int MeetingCount(IEnumerable<PlayerEncounterView> encounters)
+    {
+        return encounters.Select(e => e.MeetingId)
+                         .Distinct()
+                         .Count();
     }
 
     #endregion

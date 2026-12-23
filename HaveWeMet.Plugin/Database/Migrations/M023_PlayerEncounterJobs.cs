@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261217120000)]
 public class M023_PlayerEncounterJobs : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

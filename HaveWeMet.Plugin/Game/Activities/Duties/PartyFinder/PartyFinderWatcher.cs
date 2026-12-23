@@ -13,7 +13,6 @@ public class PartyFinderWatcher
 
     private const string ListingWindowName = "LookingForGroupDetail";
     private const ulong UnknownContentId = 0;
-    public event Action? ListingClosed;
 
     #endregion
 
@@ -23,7 +22,13 @@ public class PartyFinderWatcher
 
     #endregion
 
-    #region Methods
+    #region Events
+
+    public event Action? ListingClosed;
+
+    #endregion
+
+    #region Start and Stop
 
     public void Start()
     {
@@ -37,6 +42,22 @@ public class PartyFinderWatcher
         this.ListingClosed = null;
     }
 
+    #endregion
+
+    #region Game Events
+
+    private void OnListingWindowOpened(AddonEvent event_type, AddonArgs args) => this.IsViewingListing = true;
+
+    private void OnListingWindowClosed(AddonEvent event_type, AddonArgs args)
+    {
+        this.IsViewingListing = false;
+        this.ListingClosed?.Invoke();
+    }
+
+    #endregion
+
+    #region Responses
+
     public unsafe HashSet<ulong> ReadViewedListingContentIds()
     {
         if (!this.IsViewingListing)
@@ -49,14 +70,6 @@ public class PartyFinderWatcher
         contentIds.Add(listing.LeaderContentId);
         contentIds.Remove(UnknownContentId);
         return contentIds;
-    }
-
-    private void OnListingWindowOpened(AddonEvent event_type, AddonArgs args) => this.IsViewingListing = true;
-
-    private void OnListingWindowClosed(AddonEvent event_type, AddonArgs args)
-    {
-        this.IsViewingListing = false;
-        this.ListingClosed?.Invoke();
     }
 
     #endregion

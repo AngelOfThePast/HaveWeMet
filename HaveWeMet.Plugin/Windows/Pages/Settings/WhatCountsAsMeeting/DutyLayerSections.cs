@@ -8,64 +8,66 @@ public class DutyLayerSections
 {
     #region Fields
 
-    private const string DutyTypeLabel = "Duty Type";
-    private const string DutyLabel = "Specific Duty";
-    private const string ChooseDutyType = "Choose a duty type";
-    private const string ChooseDuty = "Choose a duty";
-    private const string DutyTypeHeading = "Duty Type Settings";
-    private const string DutyHeading = "Specific Duty Settings";
-    private const string DutyTypeHelp = "Pick a duty type to give it its own settings.";
-    private const string DutyHelp = "Pick a duty to give it its own settings.";
-    private const string DefaultGroupsHelp = "The groups new players met in these duties are placed in.";
     private const int PickerWidth = 250;
-    private const string RestoreAllLabel = "Restore All Duty Settings to Default";
-    private const string RestoreAllQuestion = "Restore every duty setting on this page to its default? This includes Default Duty Settings, every duty type and every individual duty.";
-    private const string RestoreLabel = "Restore";
-    private const string RestoreAllTooltip = "Restore Default Duty Settings, every duty type and every individual duty to their defaults.";
-    private readonly DefaultGroupsRow TypeGroups = new("DutyType");
-    private readonly DefaultGroupsRow DutyGroups = new("Duty");
-    private readonly ClearSettingsRows DefaultClears = new("Default");
-    private readonly ClearSettingsRows TypeClears = new("DutyType");
-    private readonly ClearSettingsRows DutyClears = new("Duty");
-    private readonly ConfirmPrompt RestoreAllPrompt = new("##RestoreAllDutySettings");
-    private readonly DutyCategory[] DutyTypes = DutyCategories.All
-        .Where(t => t is not (DutyCategory.FieldOperation or DutyCategory.PvP) &&
-                    DutySettings.DutiesOf(t).Any())
-        .ToArray();
     private int SelectedTypeIndex;
     private int SelectedDutyIndex;
-    private List<DutyChoice> SelectedTypeDuties = [];
-    private bool SelectedTypeIsHighEndOnly;
 
     #endregion
 
-    #region Methods
+    #region Properties
 
-    public void Draw(IReadOnlyList<Helper.CheckOption> group_options, Action save)
+    private DefaultGroupsRow TypeGroups { get; } = new("DutyType");
+    private DefaultGroupsRow DutyGroups { get; } = new("Duty");
+    private ClearSettingsRows DefaultClears { get; } = new("Default");
+    private ClearSettingsRows TypeClears { get; } = new("DutyType");
+    private ClearSettingsRows DutyClears { get; } = new("Duty");
+    private ConfirmPrompt RestoreAllPrompt { get; } = new("##RestoreAllDutySettings");
+
+    private DutyCategory[] DutyTypes { get; } = DutyCategories.All.Where(t => t != DutyCategory.FieldOperation && t != DutyCategory.PvP && DutySettings.DutiesOf(t).Any())
+                                                                  .ToArray();
+
+    private List<DutyChoice> SelectedTypeDuties { get; set; } = [];
+    private bool SelectedTypeIsHighEndOnly { get; set; }
+
+    private DutyCategory? SelectedType => this.SelectedTypeIndex > 0 ? this.DutyTypes[this.SelectedTypeIndex - 1] : null;
+
+    private DutyChoice? SelectedDuty => this.SelectedDutyIndex > 0 ? this.SelectedTypeDuties[this.SelectedDutyIndex - 1] : null;
+
+    #endregion
+
+    #region Drawing
+
+    public void Draw(IReadOnlyList<DropdownOption> group_options, Action save)
     {
-        if (!this.DrawTypePicker(out var type))
+        this.DrawTypePicker();
+        if (this.SelectedType == null)
         {
             return;
         }
 
-        using (SettingsSection.Begin(DutyTypeHeading))
+        var type = this.SelectedType.Value;
+        using (SettingsSection.Begin(Language.DutyTypeSettings))
         {
             DrawLayer(this.TypeTarget(type), this.TypeGroups, this.TypeClears, group_options, save);
         }
 
-        if (!DutyCategories.HasSpecificDuties(type) ||
-            this.DrawDutyPicker() is not { } choice)
+        if (!DutyCategories.HasSpecificDuties(type))
         {
             return;
         }
 
-        using (SettingsSection.Begin(DutyHeading))
+        this.DrawDutyPicker();
+        if (this.SelectedDuty != null)
         {
-            DrawLayer(choice.Duty is { } duty ? DutyTarget(type, duty) : RaidTarget(choice.RaidId ?? 0), this.DutyGroups, this.DutyClears, group_options, save);
+            var choice = this.SelectedDuty.Value;
+            using (SettingsSection.Begin(Language.SpecificDutySettings))
+            {
+                DrawLayer(choice.Duty == null ? RaidTarget(choice.RaidId ?? 0) : DutyTarget(type, choice.Duty), this.DutyGroups, this.DutyClears, group_options, save);
+            }
         }
     }
 
-    public void DrawDefaultClearsAndRestore(IReadOnlyList<Helper.CheckOption> group_options, Action save)
+    public void DrawDefaultClearsAndRestore(IReadOnlyList<DropdownOption> group_options, Action save)
     {
         var defaults = ServiceContext.ConfigService.GetConfig().DutyClearDefaults;
         var target = new DutyLayerTarget("Default", defaults, () => defaults, DutySettings.Defaults(), ClearSettings.BuiltIn, null, null,
@@ -77,12 +79,72 @@ public class DutyLayerSections
 
     public void DrawRestoreAll(Action save)
     {
-        if (Helper.FooterButtonLeft(RestoreAllLabel, RestoreAllTooltip))
+        if (FooterButton.DrawLeft(Language.RestoreAllDutySettings, Language.RestoreAllDutySettingsTooltip))
         {
-            this.RestoreAllPrompt.AskToConfirm(RestoreAllQuestion, RestoreLabel, () => this.RestoreAll(save));
+            this.RestoreAllPrompt.AskToConfirm(Language.RestoreAllDutySettingsQuestion, Language.Restore, () => this.RestoreAll(save));
         }
 
         this.RestoreAllPrompt.Draw();
+    }
+
+    private void DrawTypePicker()
+    {
+        var names = this.DutyTypes.Select(DutyCategories.Name)
+                                  .Prepend(Language.ChooseDutyType);
+        if (Dropdown.DrawRow(Language.DutyType, ref this.SelectedTypeIndex, names, PickerWidth, Language.DutyTypeHelp))
+        {
+            this.SelectType();
+        }
+    }
+
+    private void DrawDutyPicker()
+    {
+        var names = this.SelectedTypeDuties.Select(c => c.Name)
+                                           .Prepend(Language.ChooseDuty);
+        Dropdown.DrawRow(Language.SpecificDuty, ref this.SelectedDutyIndex, names, PickerWidth, Language.SpecificDutyHelp);
+    }
+
+    private static void DrawLayer(DutyLayerTarget target, DefaultGroupsRow groups, ClearSettingsRows clears, IReadOnlyList<DropdownOption> group_options, Action save)
+    {
+        target.DrawToggle(Language.AddPlayers, l => l.AddPlayers, (l, v) => l.AddPlayers = v, target.Inherited.AddPlayers, save);
+        target.DrawToggle(Language.AddEncounters, l => l.AddEncounters, (l, v) => l.AddEncounters = v, target.Inherited.AddEncounters, save);
+        if (target.CanShowClears)
+        {
+            target.DrawToggle(Language.ShowClears, l => l.ShowClears, (l, v) => l.ShowClears = v, target.Inherited.ShowClears, save);
+        }
+
+        if (target.CanShowDeaths)
+        {
+            target.DrawToggle(Language.ShowDeaths, l => l.ShowDeaths, (l, v) => l.ShowDeaths = v, target.Inherited.ShowDeaths, save);
+        }
+
+        DrawGroups(target, groups, group_options, save);
+        clears.Draw(target, group_options, save);
+        target.DrawRestore(save);
+    }
+
+    private static void DrawGroups(DutyLayerTarget target, DefaultGroupsRow groups, IReadOnlyList<DropdownOption> group_options, Action save)
+    {
+        var own = target.Layer?.DefaultCategoryIds;
+        var groupIds = (own ?? target.Inherited.DefaultGroupIds).ToList();
+        groups.Draw(group_options, groupIds, target.GroupSource, Language.DutyDefaultGroupsHelp,
+            () => target.Change(l => l.DefaultCategoryIds = groupIds, save),
+            () => target.BeginChoice($"{target.Key}_Groups", own == null, l => l.DefaultCategoryIds, l => l.DefaultCategoryIds = null, save));
+    }
+
+    #endregion
+
+    #region Actions
+
+    private void SelectType()
+    {
+        this.SelectedDutyIndex = 0;
+        if (this.SelectedType != null)
+        {
+            var type = this.SelectedType.Value;
+            this.SelectedTypeIsHighEndOnly = DutySettings.DutiesOf(type).All(d => d.LocationType == LocationType.HighEndContent);
+            this.SelectedTypeDuties = DutySettings.ChoicesOf(type);
+        }
     }
 
     private void RestoreAll(Action save)
@@ -93,134 +155,70 @@ public class DutyLayerSections
         save();
     }
 
-    private bool DrawTypePicker(out DutyCategory type)
-    {
-        var names = this.DutyTypes.Select(DutyCategories.Name)
-                                  .Prepend(ChooseDutyType);
-        if (Helper.Combo(DutyTypeLabel, nameof(DutyTypeLabel), ref this.SelectedTypeIndex, names, PickerWidth, DutyTypeHelp))
-        {
-            this.SelectType();
-        }
-
-        type = this.SelectedTypeIndex > 0 ? this.DutyTypes[this.SelectedTypeIndex - 1] : default;
-        return this.SelectedTypeIndex > 0;
-    }
-
-    private void SelectType()
-    {
-        this.SelectedDutyIndex = 0;
-        if (this.SelectedTypeIndex == 0)
-        {
-            return;
-        }
-
-        var type = this.DutyTypes[this.SelectedTypeIndex - 1];
-        this.SelectedTypeIsHighEndOnly = DutySettings.DutiesOf(type).All(d => d.LocationType == LocationType.HighEndContent);
-        this.SelectedTypeDuties = DutySettings.ChoicesOf(type);
-    }
-
-    private DutyChoice? DrawDutyPicker()
-    {
-        var names = this.SelectedTypeDuties.Select(c => c.Name)
-                                           .Prepend(ChooseDuty);
-        Helper.Combo(DutyLabel, nameof(DutyLabel), ref this.SelectedDutyIndex, names, PickerWidth, DutyHelp);
-
-        return this.SelectedDutyIndex > 0 ? this.SelectedTypeDuties[this.SelectedDutyIndex - 1] : null;
-    }
-
-    private DutyLayerTarget TypeTarget(DutyCategory type)
-    {
-        return new(
-        $"Type{type}",
-        DutySettings.TypeLayer(type),
-        () => EditLayer(ServiceContext.ConfigService.GetConfig().DutyTypeSettings, type),
-        DutySettings.Defaults(),
-        DutySettings.ClearDefaults(),
-        null,
-        null,
-        GroupSource.DutyTypeDefault(type),
-        DutyCategories.HasClears(type) &&
-        !this.SelectedTypeIsHighEndOnly,
-        DutyCategories.HasDeaths(type),
-        DutyCategories.HasClears(type),
-        () => ServiceContext.ConfigService.GetConfig().DutyTypeSettings.Remove(type));
-    }
-
-    private static DutyLayerTarget RaidTarget(uint raid_id)
-    {
-        return new(
-        $"Raid{raid_id}",
-        DutySettings.RaidLayer(raid_id),
-        () => EditLayer(ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings, raid_id),
-        DutySettings.ForType(DutyCategory.FieldOperationRaid),
-        DutySettings.ClearsForType(DutyCategory.FieldOperationRaid),
-        DutySettings.TypeLayer(DutyCategory.FieldOperationRaid),
-        DutyCategories.Name(DutyCategory.FieldOperationRaid),
-        GroupSource.FieldOpRaidDefault(raid_id),
-        false,
-        true,
-        false,
-        () => ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings.Remove(raid_id));
-    }
-
-    private static DutyLayerTarget DutyTarget(DutyCategory type, Territory duty)
-    {
-        return new(
-        $"Duty{duty.TerritoryId}",
-        DutySettings.DutyLayer(duty.TerritoryId),
-        () => EditLayer(ServiceContext.ConfigService.GetConfig().DutySettings, duty.TerritoryId),
-        DutySettings.ForType(type),
-        DutySettings.ClearsForType(type),
-        DutySettings.TypeLayer(type),
-        DutyCategories.Name(type),
-        GroupSource.DutyDefault(duty.TerritoryId),
-        DutyCategories.HasClears(duty.TerritoryId) &&
-        duty.LocationType != LocationType.HighEndContent,
-        DutyCategories.HasDeaths(type),
-        DutyCategories.HasClears(duty.TerritoryId),
-        () => ServiceContext.ConfigService.GetConfig().DutySettings.Remove(duty.TerritoryId));
-    }
-
     private static DutySettingsLayer EditLayer<TKey>(Dictionary<TKey, DutySettingsLayer> layers, TKey key) where TKey : notnull
     {
         if (!layers.TryGetValue(key, out var layer))
         {
-            layers[key] = layer = new DutySettingsLayer();
+            layer = new DutySettingsLayer();
+            layers[key] = layer;
         }
 
         return layer;
     }
 
-    private static void DrawLayer(DutyLayerTarget target, DefaultGroupsRow groups, ClearSettingsRows clears, IReadOnlyList<Helper.CheckOption> group_options, Action save)
+    #endregion
+
+    #region Loading
+
+    private DutyLayerTarget TypeTarget(DutyCategory type)
     {
-        target.DrawToggle(Language.AddPlayers, layer => layer.AddPlayers, (layer, value) => layer.AddPlayers = value, target.Inherited.AddPlayers, save);
-        target.DrawToggle(Language.AddEncounters, layer => layer.AddEncounters, (layer, value) => layer.AddEncounters = value, target.Inherited.AddEncounters, save);
-        if (target.CanShowClears)
-        {
-            target.DrawToggle(Language.ShowClears, layer => layer.ShowClears, (layer, value) => layer.ShowClears = value, target.Inherited.ShowClears, save);
-        }
-
-        if (target.CanShowDeaths)
-        {
-            target.DrawToggle(Language.ShowDeaths, layer => layer.ShowDeaths, (layer, value) => layer.ShowDeaths = value, target.Inherited.ShowDeaths, save);
-        }
-
-        DrawGroups(target, groups, group_options, save);
-        clears.Draw(target, group_options, save);
-        target.DrawRestore(save);
+        return new(
+            $"Type{type}",
+            DutySettings.TypeLayer(type),
+            () => EditLayer(ServiceContext.ConfigService.GetConfig().DutyTypeSettings, type),
+            DutySettings.Defaults(),
+            DutySettings.ClearDefaults(),
+            null,
+            null,
+            GroupSource.DutyTypeDefault(type),
+            DutyCategories.HasClears(type) && !this.SelectedTypeIsHighEndOnly,
+            DutyCategories.HasDeaths(type),
+            DutyCategories.HasClears(type),
+            () => ServiceContext.ConfigService.GetConfig().DutyTypeSettings.Remove(type));
     }
 
-    private static void DrawGroups(DutyLayerTarget target, DefaultGroupsRow groups, IReadOnlyList<Helper.CheckOption> group_options, Action save)
+    private static DutyLayerTarget RaidTarget(uint raid_id)
     {
-        var own = target.Layer?.DefaultCategoryIds;
-        var groupIds = (own ?? target.Inherited.DefaultGroupIds).ToList();
-        groups.Draw(
-            group_options,
-            groupIds,
-            target.GroupSource,
-            DefaultGroupsHelp,
-            () => target.Change(layer => layer.DefaultCategoryIds = groupIds, save),
-            () => target.BeginChoice($"{target.Key}_Groups", own == null, layer => layer.DefaultCategoryIds, layer => layer.DefaultCategoryIds = null, save));
+        return new(
+            $"Raid{raid_id}",
+            DutySettings.RaidLayer(raid_id),
+            () => EditLayer(ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings, raid_id),
+            DutySettings.ForType(DutyCategory.FieldOperationRaid),
+            DutySettings.ClearsForType(DutyCategory.FieldOperationRaid),
+            DutySettings.TypeLayer(DutyCategory.FieldOperationRaid),
+            DutyCategories.Name(DutyCategory.FieldOperationRaid),
+            GroupSource.FieldOpRaidDefault(raid_id),
+            false,
+            true,
+            false,
+            () => ServiceContext.ConfigService.GetConfig().FieldOpRaidSettings.Remove(raid_id));
+    }
+
+    private static DutyLayerTarget DutyTarget(DutyCategory type, Territory duty)
+    {
+        return new(
+            $"Duty{duty.TerritoryId}",
+            DutySettings.DutyLayer(duty.TerritoryId),
+            () => EditLayer(ServiceContext.ConfigService.GetConfig().DutySettings, duty.TerritoryId),
+            DutySettings.ForType(type),
+            DutySettings.ClearsForType(type),
+            DutySettings.TypeLayer(type),
+            DutyCategories.Name(type),
+            GroupSource.DutyDefault(duty.TerritoryId),
+            DutyCategories.HasClears(duty.TerritoryId) && duty.LocationType != LocationType.HighEndContent,
+            DutyCategories.HasDeaths(type),
+            DutyCategories.HasClears(duty.TerritoryId),
+            () => ServiceContext.ConfigService.GetConfig().DutySettings.Remove(duty.TerritoryId));
     }
 
     #endregion

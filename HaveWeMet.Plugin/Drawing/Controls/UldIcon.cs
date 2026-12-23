@@ -13,7 +13,12 @@ public static class UldIcon
     private const float HighResolutionScale = 2f;
     private const string TeleportTexture = "ui/uld/Teleport_hr1.tex";
     private const string MainCommandTexture = "ui/uld/MainCommand_Icon_hr1.tex";
-    private static readonly Dictionary<uint, Part> Parts = new()
+
+    #endregion
+
+    #region Properties
+
+    private static Dictionary<uint, Part> Parts { get; } = new()
     {
         [Footsteps] = new Part(TeleportTexture, 205, 41, 32),
         [Travel] = new Part(MainCommandTexture, 128, 0, 32),
@@ -21,7 +26,7 @@ public static class UldIcon
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void Draw(uint icon_id, Vector2 min, float icon_size)
     {
@@ -31,19 +36,15 @@ public static class UldIcon
         }
     }
 
-    public static void DrawRegion(uint region_id, Vector2 min, float icon_size)
-    {
-        if (RegionEmblems.Of(region_id) is { } emblem)
-        {
-            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, icon_size);
-        }
-    }
+    public static void DrawRegion(uint region_id, Vector2 min, float icon_size) => DrawEmblem(RegionEmblems.Of(region_id), min, icon_size);
 
-    public static void DrawArea(uint territory_id, Vector2 min, float icon_size)
+    public static void DrawArea(uint territory_id, Vector2 min, float icon_size) => DrawEmblem(RegionEmblems.OfArea(territory_id), min, icon_size);
+
+    private static void DrawEmblem(RegionEmblem? emblem, Vector2 min, float icon_size)
     {
-        if (RegionEmblems.OfArea(territory_id) is { } emblem)
+        if (emblem != null)
         {
-            DrawPart(RegionEmblems.TexturePath, emblem.U, emblem.V, emblem.Size, min, icon_size);
+            DrawPart(RegionEmblems.TexturePath, emblem.Value.U, emblem.Value.V, emblem.Value.Size, min, icon_size);
         }
     }
 

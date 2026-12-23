@@ -9,19 +9,13 @@ namespace HaveWeMet;
 
 public class EncounterEventsComponent
 {
-    #region Fields
+    #region Properties
 
-    private const string FloorWipeName = "Floor wipe";
-    private const string TypeHeading = "Type";
-    private const string TimeHeading = "Time";
-    private const string PlayersHeading = "Players";
-    private const string NoEventsText = "No events were recorded on this visit.";
-    private const string NoFloorSetsText = "No floor sets were recorded on this run.";
-    private readonly Action<EncounterEvent> OpenEvent;
-    private readonly Action<bool> OnEventDeleted;
-    private readonly ConfirmPrompt DeletePrompt = new("##EventDeletePrompt");
-    private List<ListedEvent> ListedEvents = [];
-    private bool IsRun;
+    private Action<EncounterEvent> OpenEvent { get; }
+    private Action<bool> OnEventDeleted { get; }
+    private ConfirmPrompt DeletePrompt { get; } = new("##EventDeletePrompt");
+    private List<ListedEvent> ListedEvents { get; set; } = [];
+    private bool IsRun { get; set; }
 
     #endregion
 
@@ -35,24 +29,14 @@ public class EncounterEventsComponent
 
     #endregion
 
-    #region Methods
-
-    private string Heading(int count) => this.IsRun ? $"Floor Sets ({count})" : $"Events ({count})";
-
-    public void Load(int encounter_id, bool is_run)
-    {
-        this.IsRun = is_run;
-        this.ListedEvents = FieldOpEvents.ForEncounter(encounter_id)
-            .Select(e => new ListedEvent(e, FieldOpEvents.Name(e), FieldOpEvents.TypeName(e.Type)))
-            .ToList();
-    }
+    #region Drawing
 
     public void Draw()
     {
         this.DeletePrompt.Draw();
         if (this.ListedEvents.Count == 0)
         {
-            ImGui.TextDisabled(this.IsRun ? NoFloorSetsText : NoEventsText);
+            ImGui.TextDisabled(this.IsRun ? Language.NoFloorSetsRecorded : Language.NoEventsRecorded);
             return;
         }
 
@@ -79,11 +63,11 @@ public class EncounterEventsComponent
             if (shownEvent.Event.Wiped)
             {
                 MoveTo(left, layout.EndX, false);
-                DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, FloorWipeName);
+                DefaultTagLabel.Default(TagType.Marker, (uint)EncounterMarker.FloorWipe, Language.FloorWipe);
                 ScrollCanvas.RequireLastItem();
             }
 
-            this.DrawEventMenu(index, this.ListedEvents[index].Event);
+            this.DrawEventMenu(index, shownEvent.Event);
         }
     }
 
@@ -91,22 +75,16 @@ public class EncounterEventsComponent
     {
         var columns = new List<RowColumn<ListedEvent>>
         {
-            TextColumn<ListedEvent>(TimeHeading, e => EncounterFormat.LocalTime(e.Event.Started)),
-            new(this.Heading(this.ListedEvents.Count), e => DefaultTagLabel.EventWidth(e.Event, e.Name), e => DefaultTagLabel.Event(e.Event, e.Name)),
+            TextColumn<ListedEvent>(Language.Time, e => EncounterFormat.LocalTime(e.Event.Started)),
+            new(string.Format(this.IsRun ? Language.FloorSetsCount : Language.EventsCount, this.ListedEvents.Count), e => DefaultTagLabel.EventWidth(e.Event, e.Name), e => DefaultTagLabel.Event(e.Event, e.Name)),
         };
-        if (this.IsRun)
+        if (!this.IsRun)
         {
-            return columns;
+            columns.Add(TextColumn<ListedEvent>(Language.Type, e => e.Type));
+            columns.Add(TextColumn<ListedEvent>(Language.Players, e => e.Event.PlayerCount.ToString()));
         }
 
-        columns.Add(TextColumn<ListedEvent>(TypeHeading, e => e.Type));
-        columns.Add(TextColumn<ListedEvent>(PlayersHeading, e => e.Event.PlayerCount.ToString()));
         return columns;
-    }
-
-    private static string MenuId(int index)
-    {
-        return $"###EventMenu_{index}";
     }
 
     private void DrawEventMenu(int index, EncounterEvent encounter_event)
@@ -127,12 +105,37 @@ public class EncounterEventsComponent
         }
     }
 
-    private void DeleteFloorSet(EncounterEvent floor_set) => this.OnEventDeleted(DeepDungeonRun.DeleteFloorSet(floor_set.EncounterId, floor_set.Id));
+    private static string MenuId(int index)
+    {
+        return $"###EventMenu_{index}";
+    }
+
+    #endregion
+
+    #region Actions
+
+    private void DeleteFloorSet(EncounterEvent floor_set)
+    {
+        var hasFloorSetsLeft = DeepDungeonRun.DeleteFloorSet(floor_set.EncounterId, floor_set.Id);
+        this.OnEventDeleted(hasFloorSetsLeft);
+    }
 
     private void DeleteEvent(EncounterEvent encounter_event)
     {
         FieldOpEvents.Delete(encounter_event.Id);
         this.OnEventDeleted(true);
+    }
+
+    #endregion
+
+    #region Loading
+
+    public void Load(int encounter_id, bool is_run)
+    {
+        this.IsRun = is_run;
+        this.ListedEvents = FieldOpEvents.ForEncounter(encounter_id)
+                                         .Select(e => new ListedEvent(e, FieldOpEvents.Name(e), FieldOpEvents.TypeName(e.Type)))
+                                         .ToList();
     }
 
     #endregion

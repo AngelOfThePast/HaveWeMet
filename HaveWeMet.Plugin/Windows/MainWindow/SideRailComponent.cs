@@ -12,19 +12,15 @@ public class SideRailComponent : ComponentBase
 {
     #region Fields
 
-    private readonly Action<MainListMode> OnModeSelected;
-    private readonly Action OnSettingsSelected;
-    private const string PlayersTooltip = "Players";
-    private const string EncountersTooltip = "Encounters";
-    private const string OverworldTooltip = "Overworld";
-    private const string CharactersTooltip = "My Characters";
-    private const string SettingsTooltip = "Settings";
     private const float DefaultButtonWidth = 34f;
-    private float ButtonWidth;
 
     #endregion
 
     #region Properties
+
+    private Action<MainListMode> OnModeSelected { get; }
+    private Action OnSettingsSelected { get; }
+    private float ButtonWidth { get; set; }
 
     private bool IsSettingsOpen => this.Config.PanelType == PanelType.Settings;
 
@@ -40,7 +36,7 @@ public class SideRailComponent : ComponentBase
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public override void Draw()
     {
@@ -50,13 +46,13 @@ public class SideRailComponent : ComponentBase
             return;
         }
 
-        this.DrawModeButton(MainListMode.Players, FontAwesomeIcon.Users, PlayersTooltip);
-        this.DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, EncountersTooltip);
-        this.DrawModeButton(MainListMode.Overworld, FontAwesomeIcon.Map, OverworldTooltip);
-        this.DrawModeButton(MainListMode.Characters, FontAwesomeIcon.IdBadge, CharactersTooltip);
+        this.DrawModeButton(MainListMode.Players, FontAwesomeIcon.Users, Language.Players);
+        this.DrawModeButton(MainListMode.Encounters, FontAwesomeIcon.Trophy, Language.Encounters);
+        this.DrawModeButton(MainListMode.Overworld, FontAwesomeIcon.Map, Language.Overworld);
+        this.DrawModeButton(MainListMode.Characters, FontAwesomeIcon.IdBadge, Language.MyCharacters);
 
         this.CenterInRail();
-        if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(this.IsSettingsOpen), ButtonSize.Regular, SettingsTooltip))
+        if (GlassControls.IconButton(FontAwesomeIcon.Cog, StyleFor(this.IsSettingsOpen), ButtonSize.Regular, Language.Settings))
         {
             this.OnSettingsSelected();
         }
@@ -77,15 +73,18 @@ public class SideRailComponent : ComponentBase
         this.ButtonWidth = ImGui.GetItemRectSize().X;
     }
 
+    private static ButtonStyle StyleFor(bool is_active) => is_active ? ButtonStyle.Prominent : ButtonStyle.Default;
+
+    #endregion
+
+    #region Layout
+
     private void CenterInRail()
     {
         var scale = ImGuiHelpers.GlobalScale;
         var buttonWidth = this.ButtonWidth > 0f ? this.ButtonWidth : DefaultButtonWidth * scale;
-        var offset = Math.Max((PlayerListLayout.RailWidth * scale - buttonWidth) / 2f, 0f);
-        ImGui.SetCursorPosX(offset);
+        ImGui.SetCursorPosX(Math.Max(((PlayerListLayout.RailWidth * scale) - buttonWidth) / 2f, 0f));
     }
-
-    private static ButtonStyle StyleFor(bool is_active) => is_active ? ButtonStyle.Prominent : ButtonStyle.Default;
 
     #endregion
 }

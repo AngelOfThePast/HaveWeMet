@@ -1,17 +1,13 @@
-﻿using Dalamud.Interface.Windowing;
+﻿using System.Linq;
+using Dalamud.Interface.Windowing;
 
 namespace HaveWeMet;
 
 public class WindowManager
 {
-    #region Fields
-
-    private readonly WindowSystem WindowSystem;
-
-    #endregion
-
     #region Properties
 
+    private WindowSystem OpenWindows { get; }
     private bool IsEnabled { get; set; }
 
     #endregion
@@ -20,61 +16,50 @@ public class WindowManager
 
     public WindowManager()
     {
-        this.WindowSystem = new WindowSystem(Plugin.PluginInterface.InternalName);
+        this.OpenWindows = new WindowSystem(Plugin.PluginInterface.InternalName);
         Plugin.PluginInterface.UiBuilder.Draw += this.Draw;
     }
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public void Enable()
     {
-        foreach (var window in this.WindowSystem.Windows)
+        foreach (var addedWindow in this.OpenWindows.Windows.Cast<WindowBase>())
         {
-            var enabledWindow = (WindowBase)window;
-            enabledWindow.Initialize();
+            addedWindow.Initialize();
         }
 
         this.IsEnabled = true;
     }
 
-    public void Disable() => this.IsEnabled = false;
-
-    public void AddWindows(params Window[] new_windows)
-    {
-        foreach (var newWindow in new_windows)
-        {
-            this.WindowSystem.AddWindow(newWindow);
-        }
-    }
-
-    public void RemoveWindows(params Window[] windows)
-    {
-        foreach (var removedWindow in windows)
-        {
-            this.WindowSystem.RemoveWindow(removedWindow);
-        }
-    }
-
     public void Dispose()
     {
-        this.Disable();
+        this.IsEnabled = false;
         Plugin.PluginInterface.UiBuilder.Draw -= this.Draw;
-        this.WindowSystem.RemoveAllWindows();
+        this.OpenWindows.RemoveAllWindows();
     }
+
+    #endregion
+
+    #region Drawing
 
     private void Draw()
     {
-        if (!this.IsEnabled)
+        if (this.IsEnabled)
         {
-            return;
+            Plugin.Glass.BeginFrame();
+            this.OpenWindows.Draw();
+            Plugin.Glass.EndFrame();
         }
-
-        Plugin.Glass.BeginFrame();
-        this.WindowSystem.Draw();
-        Plugin.Glass.EndFrame();
     }
+
+    #endregion
+
+    #region Actions
+
+    public void AddWindow(Window new_window) => this.OpenWindows.AddWindow(new_window);
 
     #endregion
 }

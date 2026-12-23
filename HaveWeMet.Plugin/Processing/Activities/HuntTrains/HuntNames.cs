@@ -16,22 +16,25 @@ public static class HuntNames
     private const string TrainSuffix = "Train";
     private const string MarkJoiner = " and ";
     private const string TrainFormat = "{0} Train";
-    private static readonly string[] Expansions = ["ARR", "HW", "SB", "ShB", "EW", "DT"];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static string[] Expansions { get; } = ["ARR", "HW", "SB", "ShB", "EW", "DT"];
+
+    #endregion
+
+    #region Answers
 
     public static bool IsTrain(string? label)
     {
-        return string.IsNullOrEmpty(label) ||
-               label.EndsWith(TrainSuffix) ||
-               label == Trains;
+        return string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix) || label == Trains;
     }
 
     public static string SRankOf(IEnumerable<(uint MarkId, HuntRank Rank)> marks)
     {
-        var names = marks.Where(m => m.Rank is HuntRank.S or HuntRank.SS)
+        var names = marks.Where(m => m.Rank == HuntRank.S || m.Rank == HuntRank.SS)
                          .Select(m => HuntMarks.Name(m.MarkId))
                          .Distinct()
                          .ToList();

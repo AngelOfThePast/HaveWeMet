@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface.Utility;
-using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
 
@@ -12,63 +11,40 @@ public class WindowComponent : ConfigComponentBase
 {
     #region Fields
 
-    private const string PlayerSortLabel = "Sort Players";
-    private const string PlayerSortHelp = "How the player list is ordered. Marked Players goes group by group when it shows all groups. The Recently Seen and Most Seen lists keep their own order.";
-    private static readonly string[] PlayerSortChoices = ["A to Z", "Recently seen", "Most seen"];
-    private const string OverrideSeenIconsLabel = "Match Icons to Seen Lists";
-    private const string OverrideSeenIconsHelp = "In Recently Seen, job and duty type icons show what each player did last. In Most Seen, they show what each player does most. Other lists keep your icon settings.";
-    private const string TimesSeenHeading = "Filter by Times Seen in Content";
-    private const string FilterByTimesSeenLabel = "Adjust how often you need to have seen a player for them to show up on your player list";
-    private const string FilterByTimesSeenHelp = "Hides players you have not seen often enough. Players by Content Type and Marked Players still show everyone, and so does the filter button beside the search box.";
-    private const string TimesSeenNeededLabel = "Default Times Seen Needed to Show Up";
-    private const string TimesSeenNeededHelp = "How many times you need to have seen someone before they show up in the player list. 1 shows everyone.";
-    private const string FilterByContentLabel = "Set Individual Thresholds by Content Type";
-    private const string FilterByContentHelp = "Gives each content type its own number. 0 uses the default above. 1 shows everyone you have seen there. Anything higher is how many times you need to have seen someone in that content.";
-    private const string ThresholdsNote = "If a player doesn't meet any of these thresholds, they will not show up on the player list.";
-    private const string HuntsName = "Hunts";
-    private const string PassersbyName = "Passersby";
-    private static readonly DutyCategory[] OverworldHideCategories = [DutyCategory.HuntTrain, DutyCategory.Fate, DutyCategory.Interaction, DutyCategory.ZoneVisit];
-    private static readonly DutyCategory[] NotHideableCategories = [DutyCategory.Other];
-    private readonly SeenMinimumRow SeenMinimum = new();
-    private const string PageSizeLabel = "Players per Page";
-    private const string PageSizeHelp = "Splits the player list into pages of this many players, with page buttons under the list. All shows one long list.";
-    private const string EncounterPageSizeLabel = "Encounters per Page";
-    private const string EncounterPageSizeHelp = "Splits the encounter and Overworld lists into pages of this many rows, with page buttons under the list. All shows one long list.";
-    private static readonly int[] PageSizes = [100, 200, 300, 500, 1000, 0];
-    private static readonly string[] PageSizeChoices = ["100", "200", "300", "500", "1000", "All"];
-    private static readonly int[] EncounterPageSizes = [50, 100, 150, 250, 0];
-    private static readonly string[] EncounterPageSizeChoices = ["50", "100", "150", "250", "All"];
     private const string ThemeRowId = "##theme";
     private const float ThemeControlWidth = 200f;
     private const int DarkIndex = 0;
     private const int LightIndex = 1;
-    private const string EncounterListTabLabel = "Encounter/Overworld List";
-    private const string FilterHeading = "Filter";
-    private const string SearchHeading = "Search";
-    private const string ListHeading = "List";
-    private const string RowsHeading = "Rows";
-    private const string EncounterPageHeading = "Encounter page";
-    private const string WindowHeading = "Window";
-    private const string StyleHeading = "Style";
-    private const string DatesHeading = "Dates and times";
-    private const string HoverHeading = "Hover text";
     private const int DateChoiceWidth = 200;
-    private readonly PillTabs Tabs = new("WindowTabs");
-    private static readonly string[] AppearanceChoices = ["Dark", "Light"];
-    private static readonly string[] EncounterSortLabels = ["Newest first", "Oldest first", "Alphabetical", "Favorites first", "Hated first"];
-    private static readonly string[] EncounterTimeLabels = ["Hidden", "Date and time", "Time ago"];
-    public event WindowConfigComponent_WindowConfigChangedDelegate? WindowConfigComponentWindowConfigChanged;
 
     #endregion
 
     #region Properties
 
-    private static IEnumerable<SeenMinimumRow.ContentMinimum> ContentRows => FilterableCategories()
-        .Select(c => new SeenMinimumRow.ContentMinimum(c, HideCategoryName(c), DutyCategories.Icon(c)));
+    private static string[] PlayerSortChoices => [Language.SortAToZ, Language.SortRecentlySeen, Language.SortMostSeen];
+
+    private static DutyCategory[] OverworldHideCategories { get; } = [DutyCategory.HuntTrain, DutyCategory.Fate, DutyCategory.Interaction, DutyCategory.ZoneVisit];
+    private static DutyCategory[] NotHideableCategories { get; } = [DutyCategory.Other];
+    private SeenMinimumRow MinimumRows { get; } = new();
+    private static int[] PageSizes { get; } = [100, 200, 300, 500, 1000, 0];
+    private static int[] EncounterPageSizes { get; } = [50, 100, 150, 250, 0];
+    private PillTabs Tabs { get; } = new("WindowTabs");
+
+    private static string[] AppearanceChoices => [Language.Dark, Language.Light];
+
+    private static string[] EncounterSortLabels => [Language.NewestFirst, Language.OldestFirst, Language.Alphabetical, Language.FavoritesFirst, Language.HatedFirst];
+
+    private static string[] EncounterTimeLabels => [Language.HiddenTime, Language.DateAndTime, Language.TimeAgoChoice];
 
     #endregion
 
-    #region Methods
+    #region Events
+
+    public event Action? OnWindowConfigChanged;
+
+    #endregion
+
+    #region Drawing
 
     public override void Draw()
     {
@@ -76,8 +52,73 @@ public class WindowComponent : ConfigComponentBase
         [
             new PillTab(Language.General, this.DrawGeneralTab),
             new PillTab(Language.PlayerList, this.DrawPlayerListTab),
-            new PillTab(EncounterListTabLabel, this.DrawEncounterListTab),
+            new PillTab(Language.EncounterListSettings, this.DrawEncounterListTab),
         ]);
+    }
+
+    private void DrawGeneralTab()
+    {
+        using (SettingsSection.Begin(Language.WindowSettings))
+        {
+            var isWindowPositionLocked = this.Config.IsWindowPositionLocked;
+            if (SettingControls.ToggleRow(Language.LockWindowPosition, ref isWindowPositionLocked))
+            {
+                this.Config.IsWindowPositionLocked = isWindowPositionLocked;
+                this.SaveConfig();
+                this.OnWindowConfigChanged?.Invoke();
+            }
+
+            var isWindowSizeLocked = this.Config.IsWindowSizeLocked;
+            if (SettingControls.ToggleRow(Language.LockWindowSize, ref isWindowSizeLocked))
+            {
+                this.Config.IsWindowSizeLocked = isWindowSizeLocked;
+                this.SaveConfig();
+                this.OnWindowConfigChanged?.Invoke();
+            }
+
+            this.DrawSettingToggle(Language.PreserveWindowState, this.Config.PreserveMainWindowState, v => this.Config.PreserveMainWindowState = v);
+        }
+
+        using (SettingsSection.Begin(Language.HoverText))
+        {
+            this.DrawSettingToggle(Language.ShowTimesMet, this.Config.ShowTimesMetOnHover, v => this.Config.ShowTimesMetOnHover = v);
+        }
+
+        using (SettingsSection.Begin(Language.Style))
+        {
+            this.DrawThemeRow();
+
+            var selected = this.Config.GlassLight ? LightIndex : DarkIndex;
+            if (SettingControls.PillRow(Language.Appearance, ref selected, AppearanceChoices))
+            {
+                this.Config.GlassLight = selected == LightIndex;
+                this.SaveConfig();
+            }
+        }
+
+        using (SettingsSection.Begin(Language.DatesAndTimes))
+        {
+            var yearDisplay = (int)this.Config.DateYearDisplay;
+            if (DrawChoiceRow(Language.YearDisplay, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
+            {
+                this.Config.DateYearDisplay = (DateYearDisplay)yearDisplay;
+                this.SaveConfig();
+            }
+
+            var dateOrder = (int)this.Config.DateOrder;
+            if (DrawChoiceRow(Language.DateOrder, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
+            {
+                this.Config.DateOrder = (DateOrder)dateOrder;
+                this.SaveConfig();
+            }
+
+            var timeDisplay = (int)this.Config.TimeDisplay;
+            if (DrawChoiceRow(Language.TimeDisplay, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
+            {
+                this.Config.TimeDisplay = (TimeDisplay)timeDisplay;
+                this.SaveConfig();
+            }
+        }
     }
 
     private void DrawThemeRow()
@@ -88,165 +129,80 @@ public class WindowComponent : ConfigComponentBase
         Gw.BeginRow(Language.Theme, default, ThemeRowId);
         ImGui.SetNextItemWidth(ThemeControlWidth * ImGuiHelpers.GlobalScale);
         ImGui.PushID(ThemeRowId);
-        var changed = GlassControls.ComboBox(ref selected, GlassThemes.FamilyLabels);
+        var isChanged = GlassControls.ComboBox(ref selected, GlassThemes.FamilyLabels);
         ImGui.PopID();
         Gw.EndRow();
-        Helper.ShowRowHelp(Language.Theme, rowMin, rowWidth);
+        SettingRow.ShowHelp(Language.Theme, rowMin, rowWidth);
 
-        if (!changed)
+        if (isChanged)
         {
-            return;
+            this.Config.GlassFamily = GlassThemes.Families[selected];
+            this.SaveConfig();
         }
-
-        this.Config.GlassFamily = GlassThemes.Families[selected];
-        ServiceContext.ConfigService.SaveConfig(this.Config);
-    }
-
-    private static bool DrawEnumPillRow<T>(string label, ref T chosen_value) where T : struct, Enum
-    {
-        return Helper.DrawEnumPillRow(label, ref chosen_value, Enum.GetNames<T>().Select(LanguageLookup.TextOf)
-                                                                                 .ToArray());
-    }
-
-    private void DrawGeneralTab()
-    {
-        using (SettingsSection.Begin(WindowHeading))
-        {
-            var isWindowPositionLocked = this.Config.IsWindowPositionLocked;
-            if (Helper.Checkbox(Language.LockWindowPosition, ref isWindowPositionLocked))
-            {
-                this.Config.IsWindowPositionLocked = isWindowPositionLocked;
-                ServiceContext.ConfigService.SaveConfig(this.Config);
-                this.WindowConfigComponentWindowConfigChanged?.Invoke();
-            }
-
-            var isWindowSizeLocked = this.Config.IsWindowSizeLocked;
-            if (Helper.Checkbox(Language.LockWindowSize, ref isWindowSizeLocked))
-            {
-                this.Config.IsWindowSizeLocked = isWindowSizeLocked;
-                ServiceContext.ConfigService.SaveConfig(this.Config);
-                this.WindowConfigComponentWindowConfigChanged?.Invoke();
-            }
-
-            this.DrawSettingToggle(Language.PreserveWindowState, this.Config.PreserveMainWindowState, value => this.Config.PreserveMainWindowState = value);
-        }
-
-        using (SettingsSection.Begin(HoverHeading))
-        {
-            this.DrawSettingToggle(Language.ShowTimesMet, this.Config.ShowTimesMetOnHover, value => this.Config.ShowTimesMetOnHover = value);
-        }
-
-        using (SettingsSection.Begin(StyleHeading))
-        {
-            this.DrawThemeRow();
-
-            var selected = this.Config.GlassLight ? LightIndex : DarkIndex;
-            if (Helper.DrawPillRow(Language.Appearance, ref selected, AppearanceChoices))
-            {
-                this.SaveSetting(() => this.Config.GlassLight = selected == LightIndex);
-            }
-        }
-
-        using (SettingsSection.Begin(DatesHeading))
-        {
-            var yearDisplay = (int)this.Config.DateYearDisplay;
-            if (DrawChoiceRow(Language.YearDisplay, "###DateYearDisplay", ref yearDisplay, EncounterFormat.YearDisplayLabels))
-            {
-                this.SaveSetting(() => this.Config.DateYearDisplay = (DateYearDisplay)yearDisplay);
-            }
-
-            var dateOrder = (int)this.Config.DateOrder;
-            if (DrawChoiceRow(Language.DateOrder, "###DateOrder", ref dateOrder, EncounterFormat.DateOrderLabels))
-            {
-                this.SaveSetting(() => this.Config.DateOrder = (DateOrder)dateOrder);
-            }
-
-            var timeDisplay = (int)this.Config.TimeDisplay;
-            if (DrawChoiceRow(Language.TimeDisplay, "###TimeDisplay", ref timeDisplay, EncounterFormat.TimeDisplayLabels))
-            {
-                this.SaveSetting(() => this.Config.TimeDisplay = (TimeDisplay)timeDisplay);
-            }
-        }
-    }
-
-    private void DrawSettingToggle(string label, bool is_on, Action<bool> apply)
-    {
-        if (!Helper.Checkbox(label, ref is_on))
-        {
-            return;
-        }
-
-        apply(is_on);
-        ServiceContext.ConfigService.SaveConfig(this.Config);
-    }
-
-    private static bool DrawChoiceRow(string label, string control_id, ref int selected, string[] choices)
-    {
-        using var rowScope = Helper.BeginSettingRow(label, $"{control_id}_Row");
-        return Helper.Combo(control_id, ref selected, choices, DateChoiceWidth, false, false);
-    }
-
-    private void SaveSetting(Action apply)
-    {
-        apply();
-        ServiceContext.ConfigService.SaveConfig(this.Config);
     }
 
     private void DrawPlayerListTab()
     {
-        using (SettingsSection.Begin(ListHeading))
+        using (SettingsSection.Begin(Language.List))
         {
-            this.DrawSettingToggle(Language.GroupSeparator, this.Config.ShowCategorySeparator, value => this.Config.ShowCategorySeparator = value);
+            this.DrawSettingToggle(Language.GroupSeparator, this.Config.ShowCategorySeparator, v => this.Config.ShowCategorySeparator = v);
 
             var sortOrder = this.Config.PlayerSortOrder;
-            if (Helper.DrawEnumPillRow(PlayerSortLabel, ref sortOrder, PlayerSortChoices, PlayerSortHelp))
+            if (SettingControls.EnumPillRow(Language.SortPlayers, ref sortOrder, PlayerSortChoices, Language.SortPlayersHelp))
             {
-                this.SaveSetting(() => this.Config.PlayerSortOrder = sortOrder);
-                ServiceContext.PlayerCacheService.Resort();
+                this.Config.PlayerSortOrder = sortOrder;
+                this.SaveAndResort();
             }
 
-            this.DrawOverrideSeenIcons();
+            this.DrawMatchIconsToSeenLists();
 
             var selected = Math.Max(Array.IndexOf(PageSizes, this.Config.PlayerListPageSize), 0);
-            if (Helper.DrawPillRow(PageSizeLabel, ref selected, PageSizeChoices, PageSizeHelp))
+            if (SettingControls.PillRow(Language.PlayersPerPage, ref selected, PageSizeNames(PageSizes), Language.PlayersPerPageHelp))
             {
-                this.SaveSetting(() => this.Config.PlayerListPageSize = PageSizes[selected]);
+                this.Config.PlayerListPageSize = PageSizes[selected];
+                this.SaveConfig();
             }
         }
 
-        using (SettingsSection.Begin(SearchHeading))
+        using (SettingsSection.Begin(Language.Search))
         {
-            this.DrawSettingToggle(Language.ShowSearchBox, this.Config.ShowSearchBox, value => this.Config.ShowSearchBox = value);
+            this.DrawSettingToggle(Language.ShowSearchBox, this.Config.ShowSearchBox, v => this.Config.ShowSearchBox = v);
 
             var playerSearchType = this.Config.SearchType;
             if (DrawEnumPillRow(Language.SearchType, ref playerSearchType))
             {
-                this.SaveSetting(() => this.Config.SearchType = playerSearchType);
+                this.Config.SearchType = playerSearchType;
+                this.SaveConfig();
             }
         }
 
-        using (SettingsSection.Begin(FilterHeading))
+        using (SettingsSection.Begin(Language.Filter))
         {
-            this.DrawSettingToggle(Language.ShowPlayerFilter, this.Config.ShowPlayerFilter, value => this.Config.ShowPlayerFilter = value);
-            this.DrawSettingToggle(Language.ShowPlayerCountInFilter, this.Config.ShowPlayerCountInFilter, value => this.Config.ShowPlayerCountInFilter = value);
+            this.DrawSettingToggle(Language.ShowPlayerFilter, this.Config.ShowPlayerFilter, v => this.Config.ShowPlayerFilter = v);
+            this.DrawSettingToggle(Language.ShowPlayerCountInFilter, this.Config.ShowPlayerCountInFilter, v => this.Config.ShowPlayerCountInFilter = v);
         }
 
-        using (SettingsSection.Begin(TimesSeenHeading))
+        using (SettingsSection.Begin(Language.TimesSeenFilter))
         {
-            this.DrawTimesSeenSwitch(FilterByTimesSeenLabel, nameof(Config.FilterByTimesSeen), this.Config.FilterByTimesSeen, value => this.Config.FilterByTimesSeen = value, FilterByTimesSeenHelp);
+            this.DrawTimesSeenSwitch(Language.FilterByTimesSeen, nameof(Config.FilterByTimesSeen), this.Config.FilterByTimesSeen, v => this.Config.FilterByTimesSeen = v, Language.FilterByTimesSeenHelp);
             if (this.Config.FilterByTimesSeen)
             {
                 var minimum = this.Config.HideSeenFewerThan;
-                if (this.SeenMinimum.Draw(TimesSeenNeededLabel, nameof(Config.HideSeenFewerThan), ref minimum, TimesSeenNeededHelp))
+                if (this.MinimumRows.Draw(Language.TimesSeenNeeded, nameof(Config.HideSeenFewerThan), ref minimum, Language.TimesSeenNeededHelp))
                 {
-                    this.SaveContentFilter(() => this.Config.HideSeenFewerThan = minimum);
+                    this.Config.HideSeenFewerThan = minimum;
+                    this.SaveAndResort();
                 }
 
-                this.DrawTimesSeenSwitch(FilterByContentLabel, nameof(Config.FilterTimesSeenByContent), this.Config.FilterTimesSeenByContent, value => this.Config.FilterTimesSeenByContent = value, FilterByContentHelp);
+                this.DrawTimesSeenSwitch(Language.TimesSeenByContent, nameof(Config.FilterTimesSeenByContent), this.Config.FilterTimesSeenByContent, v => this.Config.FilterTimesSeenByContent = v, Language.TimesSeenByContentHelp);
                 if (this.Config.FilterTimesSeenByContent)
                 {
-                    Helper.TextWrapped(ThresholdsNote);
-                    this.SeenMinimum.DrawContentRows(ContentRows, this.SavedMinimum, this.SaveMinimum);
+                    PanelText.Wrapped(Language.TimesSeenByContentNote);
+                    var changedMinimum = this.MinimumRows.DrawContentRows(this.ContentMinimums());
+                    if (changedMinimum != null)
+                    {
+                        this.SaveMinimum(changedMinimum.Value);
+                    }
                 }
             }
         }
@@ -254,124 +210,159 @@ public class WindowComponent : ConfigComponentBase
 
     private void DrawEncounterListTab()
     {
-        using (SettingsSection.Begin(FilterHeading))
+        using (SettingsSection.Begin(Language.Filter))
         {
-            this.DrawSettingToggle(Language.ShowEncounterFilter, this.Config.ShowEncounterFilter, value => this.Config.ShowEncounterFilter = value);
-            this.DrawSettingToggle(Language.ShowEncounterCount, this.Config.ShowEncounterCountInFilter, value => this.Config.ShowEncounterCountInFilter = value);
+            this.DrawSettingToggle(Language.ShowEncounterFilter, this.Config.ShowEncounterFilter, v => this.Config.ShowEncounterFilter = v);
+            this.DrawSettingToggle(Language.ShowEncounterCount, this.Config.ShowEncounterCountInFilter, v => this.Config.ShowEncounterCountInFilter = v);
 
             var options = DutyCategories.All.Where(c => c != DutyCategory.Interaction)
-                                            .Select(c => new Helper.CheckOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
+                                            .Select(c => new DropdownOption((int)c, DutyCategories.Name(c), DutyCategories.Icon(c)))
                                             .ToList();
             var excludedIds = this.Config.ExcludedDutyCategories.Select(c => (int)c)
                                                                 .ToList();
-            if (Helper.CheckCombo(Language.ExcludedDutyTypes, options, excludedIds))
+            if (Dropdown.DrawCheckRow(Language.ExcludedDutyTypes, options, excludedIds))
             {
-                this.SaveSetting(() => this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i)
-                                                                                       .ToList());
+                this.Config.ExcludedDutyCategories = excludedIds.Select(i => (DutyCategory)i)
+                                                                .ToList();
+                this.SaveConfig();
             }
         }
 
-        using (SettingsSection.Begin(SearchHeading))
+        using (SettingsSection.Begin(Language.Search))
         {
-            this.DrawSettingToggle(Language.ShowEncounterSearch, this.Config.ShowEncounterSearchBox, value => this.Config.ShowEncounterSearchBox = value);
+            this.DrawSettingToggle(Language.ShowEncounterSearch, this.Config.ShowEncounterSearchBox, v => this.Config.ShowEncounterSearchBox = v);
 
             var encounterSearchType = this.Config.EncounterSearchType;
             if (DrawEnumPillRow(Language.EncounterSearchType, ref encounterSearchType))
             {
-                this.SaveSetting(() => this.Config.EncounterSearchType = encounterSearchType);
+                this.Config.EncounterSearchType = encounterSearchType;
+                this.SaveConfig();
             }
         }
 
-        using (SettingsSection.Begin(RowsHeading))
+        using (SettingsSection.Begin(Language.ListRows))
         {
             var timeDisplay = (int)this.Config.EncounterTimeDisplay;
-            if (Helper.DrawPillRow(Language.EncounterTime, ref timeDisplay, EncounterTimeLabels))
+            if (SettingControls.PillRow(Language.EncounterTime, ref timeDisplay, EncounterTimeLabels))
             {
-                this.SaveSetting(() => this.Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay);
+                this.Config.EncounterTimeDisplay = (EncounterTimeDisplay)timeDisplay;
+                this.SaveConfig();
             }
 
             var sortOrder = (int)this.Config.EncounterSortOrder;
-            if (Helper.DrawPillRow(Language.EncounterSort, ref sortOrder, EncounterSortLabels))
+            if (SettingControls.PillRow(Language.EncounterSort, ref sortOrder, EncounterSortLabels))
             {
-                this.SaveSetting(() => this.Config.EncounterSortOrder = (EncounterSortOrder)sortOrder);
+                this.Config.EncounterSortOrder = (EncounterSortOrder)sortOrder;
+                this.SaveConfig();
             }
 
             var selected = Math.Max(Array.IndexOf(EncounterPageSizes, this.Config.EncounterListPageSize), 0);
-            if (Helper.DrawPillRow(EncounterPageSizeLabel, ref selected, EncounterPageSizeChoices, EncounterPageSizeHelp))
+            if (SettingControls.PillRow(Language.EncountersPerPage, ref selected, PageSizeNames(EncounterPageSizes), Language.EncountersPerPageHelp))
             {
-                this.SaveSetting(() => this.Config.EncounterListPageSize = EncounterPageSizes[selected]);
+                this.Config.EncounterListPageSize = EncounterPageSizes[selected];
+                this.SaveConfig();
             }
         }
 
-        using (SettingsSection.Begin(EncounterPageHeading))
+        using (SettingsSection.Begin(Language.EncounterPage))
         {
-            this.DrawSettingToggle(Language.ShowYourCharacter, this.Config.ShowYourCharacterOnEncounters, value => this.Config.ShowYourCharacterOnEncounters = value);
+            this.DrawSettingToggle(Language.ShowYourCharacter, this.Config.ShowYourCharacterOnEncounters, v => this.Config.ShowYourCharacterOnEncounters = v);
         }
     }
 
-    private void DrawOverrideSeenIcons()
+    private void DrawMatchIconsToSeenLists()
     {
         var matchesIcons = this.Config.MatchIconsToSeenLists;
-        if (!Helper.Checkbox(OverrideSeenIconsLabel, "OverrideSeenIcons", ref matchesIcons, true, OverrideSeenIconsHelp))
+        if (SettingControls.ToggleRow(Language.MatchIconsToSeenLists, ref matchesIcons, "OverrideSeenIcons", Language.MatchIconsToSeenListsHelp))
         {
-            return;
+            this.Config.MatchIconsToSeenLists = matchesIcons;
+            this.SaveAndResort();
         }
-
-        this.SaveSetting(() => this.Config.MatchIconsToSeenLists = matchesIcons);
-        ServiceContext.PlayerCacheService.Resort();
     }
 
     private void DrawTimesSeenSwitch(string label, string control_id, bool is_on, Action<bool> apply, string help)
     {
-        if (Helper.Checkbox(label, control_id, ref is_on, true, help))
+        if (SettingControls.ToggleRow(label, ref is_on, control_id, help))
         {
-            this.SaveContentFilter(() => apply(is_on));
+            apply(is_on);
+            this.SaveAndResort();
         }
     }
 
-    private int SavedMinimum(DutyCategory category) => this.Config.ContentSeenMinimums.GetValueOrDefault(category, HaveWeMet.SeenMinimum.UsesDefault);
-
-    private void SaveMinimum(DutyCategory category, int minimum)
+    private void DrawSettingToggle(string label, bool is_on, Action<bool> apply)
     {
-        if (minimum == HaveWeMet.SeenMinimum.UsesDefault)
+        if (SettingControls.ToggleRow(label, ref is_on))
         {
-            this.SaveContentFilter(() => this.Config.ContentSeenMinimums.Remove(category));
-        }
-        else
-        {
-            this.SaveContentFilter(() => this.Config.ContentSeenMinimums[category] = minimum);
+            apply(is_on);
+            this.SaveConfig();
         }
     }
 
-    private void SaveContentFilter(Action apply)
+    private static bool DrawChoiceRow(string label, string control_id, ref int selected, string[] choices)
     {
-        this.SaveSetting(apply);
-        ServiceContext.PlayerCacheService.Resort();
+        using var rowScope = SettingRow.Begin(label, $"{control_id}_Row");
+        return Dropdown.Draw(control_id, ref selected, choices, DateChoiceWidth);
     }
 
-    private static IEnumerable<DutyCategory> FilterableCategories()
+    private static bool DrawEnumPillRow<T>(string label, ref T chosen_value) where T : struct, Enum
     {
-        return DutyCategories.All
-        .Where(c => !NotHideableCategories.Contains(c) &&
-                    !OverworldHideCategories.Contains(c))
-        .Concat(OverworldHideCategories);
+        var choices = Enum.GetNames<T>().Select(LanguageLookup.TextOf)
+                                        .ToArray();
+        return SettingControls.EnumPillRow(label, ref chosen_value, choices);
     }
+
+    private static string[] PageSizeNames(int[] page_sizes)
+    {
+        return page_sizes.Select(s => s == 0 ? Language.All : s.ToString())
+                         .ToArray();
+    }
+
+    #endregion
+
+    #region Actions
 
     private static string HideCategoryName(DutyCategory category)
     {
         return category switch
         {
-            DutyCategory.HuntTrain => HuntsName,
-            DutyCategory.ZoneVisit => PassersbyName,
+            DutyCategory.HuntTrain => Language.Hunts,
+            DutyCategory.ZoneVisit => Language.Passersby,
             _ => DutyCategories.Name(category),
         };
     }
 
+    private void SaveMinimum(SeenMinimumRow.ContentMinimum changed_minimum)
+    {
+        if (changed_minimum.Minimum == SeenMinimum.UsesDefault)
+        {
+            this.Config.ContentSeenMinimums.Remove(changed_minimum.Category);
+        }
+        else
+        {
+            this.Config.ContentSeenMinimums[changed_minimum.Category] = changed_minimum.Minimum;
+        }
+
+        this.SaveAndResort();
+    }
+
+    private void SaveAndResort()
+    {
+        this.SaveConfig();
+        ServiceContext.PlayerCacheService.Resort();
+    }
+
+    private void SaveConfig() => ServiceContext.ConfigService.SaveConfig(this.Config);
+
     #endregion
 
-    #region Nested Classes
+    #region Helpers
 
-    public delegate void WindowConfigComponent_WindowConfigChangedDelegate();
+    private IEnumerable<SeenMinimumRow.ContentMinimum> ContentMinimums()
+    {
+        return DutyCategories.All.Where(c => !NotHideableCategories.Contains(c) && !OverworldHideCategories.Contains(c))
+                                 .Concat(OverworldHideCategories)
+                                 .Select(c => new SeenMinimumRow.ContentMinimum(c, HideCategoryName(c), DutyCategories.Icon(c), this.Config.ContentSeenMinimums.GetValueOrDefault(c, SeenMinimum.UsesDefault)));
+    }
 
     #endregion
 }

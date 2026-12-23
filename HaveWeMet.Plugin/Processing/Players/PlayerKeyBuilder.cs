@@ -2,7 +2,7 @@
 
 public static class PlayerKeyBuilder
 {
-    #region Methods
+    #region Answers
 
     public static string Build(string player_name, uint world_id) => string.Concat(player_name.Replace(' ', '_').ToUpperInvariant(), "_", world_id);
 

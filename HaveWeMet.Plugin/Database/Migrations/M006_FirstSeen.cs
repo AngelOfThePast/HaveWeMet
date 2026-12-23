@@ -1,18 +1,11 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using FluentDapperLite.Extension;
-using FluentMigrator;
-using Newtonsoft.Json;
+﻿using FluentMigrator;
 
 namespace HaveWeMet;
 
 [Migration(20240723120000)]
 public class M006_FirstSeen: FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

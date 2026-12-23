@@ -1,16 +1,17 @@
-
 namespace HaveWeMet;
 
 public static class LocationTypeExtensions
 {
-    #region Methods
+    #region Answers
 
-    public static bool IsDuty(this LocationType type) => type is LocationType.Content or LocationType.HighEndContent;
+    public static bool IsDuty(this LocationType type)
+    {
+        return type == LocationType.Content || type == LocationType.HighEndContent;
+    }
 
     public static bool IsDutyTerritory(uint territory_id)
     {
-        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
-               foundTerritory.LocationType.IsDuty();
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) && foundTerritory.LocationType.IsDuty();
     }
 
     #endregion

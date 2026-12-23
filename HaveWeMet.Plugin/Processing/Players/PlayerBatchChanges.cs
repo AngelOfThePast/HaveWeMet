@@ -6,7 +6,7 @@ namespace HaveWeMet;
 
 public static class PlayerBatchChanges
 {
-    #region Methods
+    #region Update
 
     public static void Assign(IEnumerable<int> player_ids, IReadOnlyCollection<int> group_ids, IReadOnlyCollection<int> tag_ids, GroupSource group_source)
     {
@@ -40,17 +40,12 @@ public static class PlayerBatchChanges
 
     public static void ChangeConfigs(IEnumerable<int> player_ids, Action<PlayerConfig> change)
     {
-        foreach (var playerId in player_ids)
+        var changedPlayers = player_ids.Select(ServiceContext.PlayerDataService.GetPlayer)
+                                       .OfType<Player>();
+        foreach (var changedPlayer in changedPlayers)
         {
-            var changedPlayer = ServiceContext.PlayerDataService.GetPlayer(playerId);
-            if (changedPlayer == null)
-            {
-                continue;
-            }
-
-            var config = changedPlayer.PlayerConfig;
-            change(config);
-            PlayerConfigService.UpdateConfig(playerId, config);
+            change(changedPlayer.PlayerConfig);
+            PlayerConfigService.UpdateConfig(changedPlayer.Id, changedPlayer.PlayerConfig);
         }
     }
 

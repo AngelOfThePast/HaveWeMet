@@ -13,35 +13,28 @@ public static class NameplateHandler
 {
     #region Fields
 
-    private static readonly TimeSpan RedrawDelay = TimeSpan.FromMilliseconds(250);
-    private static readonly ConcurrentDictionary<ulong, ShownNameplate> Names = new();
     private static int QueuedRedraws;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static TimeSpan RedrawDelay { get; } = TimeSpan.FromMilliseconds(250);
+    private static ConcurrentDictionary<ulong, ShownNameplate> Names { get; } = new();
+
+    #endregion
+
+    #region Start and Stop
 
     public static void Start()
     {
         Plugin.NamePlateGuiHandler.OnNamePlateUpdate += UpdateNameplates;
-        Plugin.TerritoryWatcher.OnTerritoryEntered += ForgetNames;
-        ServiceContext.PlayerTrackingService.OnCurrentPlayerAdded += UpdateMarks;
+        Plugin.TerritoryWatcher.TerritoryEntered += ForgetNames;
+        ServiceContext.PlayerTrackingService.CurrentPlayerAdded += UpdateMarks;
         ServiceContext.PlayerDataService.PlayerUpdated += UpdateMarks;
     }
 
-    public static void Dispose()
-    {
-        Plugin.NamePlateGuiHandler.OnNamePlateUpdate -= UpdateNameplates;
-        Plugin.TerritoryWatcher.OnTerritoryEntered -= ForgetNames;
-        ServiceContext.PlayerTrackingService.OnCurrentPlayerAdded -= UpdateMarks;
-        ServiceContext.PlayerDataService.PlayerUpdated -= UpdateMarks;
-    }
-
-    public static void RefreshNameplates() => FindMarks(Names.Keys.ToList());
-
-    public static void RedrawNameplates() => Plugin.NamePlateGuiHandler.RequestRedraw();
-
-    private static void ForgetNames(Territory exited_territory)
+    private static void ForgetNames(Territory entered_territory)
     {
         Names.Clear();
         QueueRedraw();
@@ -54,6 +47,59 @@ public static class NameplateHandler
             FindMarks([changed_player.ContentId]);
         }
     }
+
+    public static void Dispose()
+    {
+        Plugin.NamePlateGuiHandler.OnNamePlateUpdate -= UpdateNameplates;
+        Plugin.TerritoryWatcher.TerritoryEntered -= ForgetNames;
+        ServiceContext.PlayerTrackingService.CurrentPlayerAdded -= UpdateMarks;
+        ServiceContext.PlayerDataService.PlayerUpdated -= UpdateMarks;
+    }
+
+    #endregion
+
+    #region Game Events
+
+    private static void UpdateNameplates(INamePlateUpdateContext update_context, IReadOnlyList<INamePlateUpdateHandler> handlers)
+    {
+        if (Plugin.ClientStateHandler.IsPvP || !ServiceContext.ConfigService.GetConfig().ShowNameplateMarks)
+        {
+            return;
+        }
+
+        var newNames = new List<ulong>();
+        foreach (var handler in handlers.Where(h => h.NamePlateKind == NamePlateKind.PlayerCharacter && h.PlayerCharacter != null))
+        {
+            var seenPlayer = handler.PlayerCharacter!;
+            var contentId = seenPlayer.GetContentId();
+            if (contentId != 0 && !Names.ContainsKey(contentId))
+            {
+                Names[contentId] = new ShownNameplate(seenPlayer.Name.TextValue, seenPlayer.HomeWorld.RowId, new PlayerNameplate());
+                newNames.Add(contentId);
+            }
+            else if (Names.TryGetValue(contentId, out var drawnNameplate) && drawnNameplate.Nameplate.NameTextWrap != null)
+            {
+                handler.NameParts.TextWrap = drawnNameplate.Nameplate.NameTextWrap;
+            }
+        }
+
+        if (newNames.Count > 0)
+        {
+            FindMarks(newNames);
+        }
+    }
+
+    #endregion
+
+    #region Responses
+
+    public static void RefreshNameplates() => FindMarks(Names.Keys.ToList());
+
+    public static void RedrawNameplates() => Plugin.NamePlateGuiHandler.RequestRedraw();
+
+    #endregion
+
+    #region Helpers
 
     private static void FindMarks(List<ulong> content_ids)
     {
@@ -73,13 +119,9 @@ public static class NameplateHandler
             return;
         }
 
-        var nameplate = new PlayerNameplate();
         var knownPlayer = ServiceContext.PlayerDataService.GetPlayer(content_id, drawnNameplate.Name, drawnNameplate.WorldId);
-        if (knownPlayer != null && !knownPlayer.IsYourCharacter)
-        {
-            nameplate = PlayerNameplateService.GetPlayerNameplate(knownPlayer);
-        }
-
+        var isMarkable = knownPlayer != null && !knownPlayer.IsYourCharacter;
+        var nameplate = isMarkable ? PlayerNameplateService.GetPlayerNameplate(knownPlayer!) : new PlayerNameplate();
         if (!Names.ContainsKey(content_id))
         {
             return;
@@ -98,12 +140,10 @@ public static class NameplateHandler
         var currentWrap = current.NameTextWrap;
         if (previousWrap == null || currentWrap == null)
         {
-            return previousWrap == null &&
-                   currentWrap == null;
+            return previousWrap == null && currentWrap == null;
         }
 
-        return IsSameText(previousWrap.Value.Start, currentWrap.Value.Start) &&
-               IsSameText(previousWrap.Value.End, currentWrap.Value.End);
+        return IsSameText(previousWrap.Value.Start, currentWrap.Value.Start) && IsSameText(previousWrap.Value.End, currentWrap.Value.End);
     }
 
     private static bool IsSameText(SeString first, SeString second)
@@ -114,58 +154,17 @@ public static class NameplateHandler
 
     private static void QueueRedraw()
     {
-        if (Interlocked.Exchange(ref QueuedRedraws, 1) != 0)
+        var isAlreadyQueued = Interlocked.Exchange(ref QueuedRedraws, 1) != 0;
+        if (!isAlreadyQueued)
         {
-            return;
+            Plugin.GameFramework.RunOnTick(RedrawQueued, RedrawDelay);
         }
-
-        Plugin.GameFramework.RunOnTick(() =>
-        {
-            Interlocked.Exchange(ref QueuedRedraws, 0);
-            RedrawNameplates();
-        }, RedrawDelay);
     }
 
-    private static void UpdateNameplates(INamePlateUpdateContext name_plate_update_context, IReadOnlyList<INamePlateUpdateHandler> handlers)
+    private static void RedrawQueued()
     {
-        if (Plugin.ClientStateHandler.IsPvP || !ServiceContext.ConfigService.GetConfig().ShowNameplateMarks)
-        {
-            return;
-        }
-
-        var newNames = new List<ulong>();
-        foreach (var handler in handlers)
-        {
-            if (handler.NamePlateKind != NamePlateKind.PlayerCharacter || handler.PlayerCharacter == null)
-            {
-                continue;
-            }
-
-            var contentId = handler.PlayerCharacter.GetContentId();
-            if (contentId == 0)
-            {
-                continue;
-            }
-
-            if (!Names.TryGetValue(contentId, out var drawnNameplate))
-            {
-                Names[contentId] = new ShownNameplate(handler.PlayerCharacter.Name.TextValue, handler.PlayerCharacter.HomeWorld.RowId, new PlayerNameplate());
-                newNames.Add(contentId);
-                continue;
-            }
-
-            if (drawnNameplate.Nameplate.NameTextWrap == null)
-            {
-                continue;
-            }
-
-            handler.NameParts.TextWrap = drawnNameplate.Nameplate.NameTextWrap.Value;
-        }
-
-        if (newNames.Count > 0)
-        {
-            FindMarks(newNames);
-        }
+        Interlocked.Exchange(ref QueuedRedraws, 0);
+        RedrawNameplates();
     }
 
     #endregion

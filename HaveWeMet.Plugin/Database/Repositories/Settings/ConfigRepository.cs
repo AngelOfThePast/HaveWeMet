@@ -2,13 +2,11 @@
 using System.Data;
 using System.Linq;
 using AutoMapper;
-
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class ConfigRepository : BaseRepository
+public class ConfigRepository : RepositoryBase
 {
     #region Constructors
 
@@ -16,11 +14,10 @@ public class ConfigRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public PluginConfig? GetPluginConfig()
     {
-        Plugin.PluginLog.Verbose("Entering ConfigRepository.GetPluginConfig()");
         try
         {
             const string sql = "SELECT * FROM configs";
@@ -34,19 +31,18 @@ public class ConfigRepository : BaseRepository
         }
     }
 
+    #endregion
+
+    #region Update
+
     public bool UpdatePluginConfig(PluginConfig plugin_config)
     {
-        Plugin.PluginLog.Verbose("Entering ConfigRepository.UpdatePluginConfig()");
         var configEntryDTOs = ConfigMapper.ToDTOs(plugin_config);
 
         using var transaction = this.Connection.BeginTransaction();
         try
         {
-            foreach (var changedSettingDTO in configEntryDTOs)
-            {
-                const string sql = "INSERT OR REPLACE INTO configs (key, value) VALUES (@key, @value)";
-                this.Connection.Execute(sql, new { changedSettingDTO.key, changedSettingDTO.value }, transaction: transaction);
-            }
+            this.Connection.Execute("INSERT OR REPLACE INTO configs (key, value) VALUES (@key, @value)", configEntryDTOs, transaction);
 
             transaction.Commit();
             return true;

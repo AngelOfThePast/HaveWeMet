@@ -6,7 +6,7 @@ namespace HaveWeMet;
 
 public unsafe class PvpResultsWatcher
 {
-    #region Methods
+    #region Start and Stop
 
     public void Start()
     {
@@ -20,6 +20,10 @@ public unsafe class PvpResultsWatcher
         Plugin.AddonLifecycle.UnregisterListener(OnIntroduction);
     }
 
+    #endregion
+
+    #region Game Events
+
     private static void OnIntroduction(AddonEvent event_type, AddonArgs args)
     {
         SafeAction.Run(() => RememberTiers((AtkUnitBase*)args.Addon.Address), "read PvP tiers");
@@ -27,32 +31,29 @@ public unsafe class PvpResultsWatcher
 
     private static void RememberTiers(AtkUnitBase* addon)
     {
-        if (addon == null ||
-            ServiceContext.EncounterService.CurrentEncounter is not { } match ||
-            !match.IsPvpMatch())
+        var match = ServiceContext.EncounterService.CurrentEncounter;
+        if (addon != null && match != null && match.IsPvpMatch())
         {
-            return;
+            PvpTiers.Remember(match.Id, AddonValues.Read(addon));
+            PvpStats.SaveRanks(match);
         }
-
-        PvpTiers.Remember(match.Id, AddonValues.Read(addon));
-        PvpStats.SaveRanks(match);
     }
 
     private static void OnResults(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => Record(args.AddonName, (AtkUnitBase*)args.Addon.Address), "record PvP results");
+        SafeAction.Run(() => RecordResults(args.AddonName, (AtkUnitBase*)args.Addon.Address), "record PvP results");
     }
 
-    private static void Record(string addon_name, AtkUnitBase* addon)
+    private static void RecordResults(string addon_name, AtkUnitBase* addon)
     {
-        if (addon == null ||
-            ServiceContext.EncounterService.CurrentEncounter is not { SaveEncounter: true } match ||
-            !match.IsPvpMatch())
+        var match = ServiceContext.EncounterService.CurrentEncounter;
+        if (addon == null || match?.SaveEncounter != true || !match.IsPvpMatch())
         {
             return;
         }
 
-        if (PvpResultsParser.Parse(addon_name, AddonValues.Read(addon)) is not { } finishedMatch)
+        var finishedMatch = PvpResultsParser.Parse(addon_name, AddonValues.Read(addon));
+        if (finishedMatch == null)
         {
             Plugin.PluginLog.Information($"[PvP] Couldn't read the {addon_name} results screen, so nothing was saved.");
             return;

@@ -21,8 +21,48 @@
     <data name="Actions" xml:space="preserve">
         <value>Actions</value>
     </data>
+    <data name="AddBlacklistHelp" xml:space="preserve">
+        <value>Adds players from your blacklist to Have We Met? every time you log in, and whenever you open your blacklist.</value>
+        <comment>Hover help for Track players in this list.</comment>
+    </data>
+    <data name="AddCondition" xml:space="preserve">
+        <value>Add Condition</value>
+        <comment>The button that adds a condition to a mark rule.</comment>
+    </data>
+    <data name="AddCrossWorldLinkshellHelp" xml:space="preserve">
+        <value>Adds the members of this cross-world linkshell to Have We Met? whenever you open the cross-world linkshell window.</value>
+        <comment>Hover help for Track players in this list.</comment>
+    </data>
+    <data name="AddedByYou" xml:space="preserve">
+        <value>Added by you</value>
+        <comment>The heading above the groups or tags you gave a player yourself.</comment>
+    </data>
     <data name="AddEncounters" xml:space="preserve">
         <value>Add Encounters</value>
+    </data>
+    <data name="AddFreeCompanyHelp" xml:space="preserve">
+        <value>Adds your free company members to Have We Met? whenever you open the Free Company window. For a large company, open all three pages in the bottom right so everyone loads.</value>
+        <comment>Hover help for Track players in this list.</comment>
+    </data>
+    <data name="AddFriendsHelp" xml:space="preserve">
+        <value>Adds players from your friend list to Have We Met? every time you log in, and whenever you open your friend list.</value>
+        <comment>Hover help for Track players in this list.</comment>
+    </data>
+    <data name="AddGroup" xml:space="preserve">
+        <value>Add group</value>
+        <comment>Hover text of the + button beside the box for a new group.</comment>
+    </data>
+    <data name="AddLinkshellHelp" xml:space="preserve">
+        <value>Adds the members of this linkshell to Have We Met? whenever you open the linkshell window.</value>
+        <comment>Hover help for Track players in this list.</comment>
+    </data>
+    <data name="AddMarkConditionTooltip" xml:space="preserve">
+        <value>Add another duty for this rule to look for.</value>
+        <comment>Hover text of Add Condition.</comment>
+    </data>
+    <data name="AddMarkRuleTooltip" xml:space="preserve">
+        <value>Add a new rule at the bottom of the list.</value>
+        <comment>Hover text of Add Rule.</comment>
     </data>
     <data name="AddPlayer" xml:space="preserve">
         <value>Add Player</value>
@@ -33,23 +73,311 @@
     <data name="AddPlayers" xml:space="preserve">
         <value>Add Players</value>
     </data>
+    <data name="AddRule" xml:space="preserve">
+        <value>Add Rule</value>
+        <comment>The button that adds a mark rule.</comment>
+    </data>
+    <data name="AddSettings" xml:space="preserve">
+        <value>Add Settings</value>
+        <comment>Menu choice that gives a group its own settings.</comment>
+    </data>
+    <data name="AddTag" xml:space="preserve">
+        <value>Add tag</value>
+        <comment>Hover text of the + button beside the box for a new tag.</comment>
+    </data>
+    <data name="AddTags" xml:space="preserve">
+        <value>Add Tags</value>
+        <comment>The dropdown for giving a player tags.</comment>
+    </data>
+    <data name="AddTagsHelp" xml:space="preserve">
+        <value>The tags you added to this player yourself.</value>
+        <comment>Hover help for the Add Tags dropdown.</comment>
+    </data>
+    <data name="AddToGroupYourself" xml:space="preserve">
+        <value>Add to this group yourself</value>
+        <comment>Hover text of the plus icon on a group a player is only in because of your settings.</comment>
+    </data>
     <data name="Ago" xml:space="preserve">
-        <value>ago</value>
+        <value>{0} ago</value>
+    </data>
+    <data name="All" xml:space="preserve">
+        <value>All</value>
+        <comment>A choice in the dropdown above the overworld list that shows everything.</comment>
+    </data>
+    <data name="AllConditions" xml:space="preserve">
+        <value>All</value>
+        <comment>A choice of Matches When: every condition has to be met.</comment>
+    </data>
+    <data name="AllConditionsTooltip" xml:space="preserve">
+        <value>The player has to meet every condition.</value>
+        <comment>Hover text of All under Matches When.</comment>
+    </data>
+    <data name="AllDuties" xml:space="preserve">
+        <value>All duties</value>
+        <comment>The first choice in the dropdown of duties to filter players by.</comment>
+    </data>
+    <data name="AllGroups" xml:space="preserve">
+        <value>All groups</value>
+        <comment>The first choice in the group filter of the player list, showing players in any group.</comment>
+    </data>
+    <data name="AllianceRaidDutyType" xml:space="preserve">
+        <value>Alliance Raid</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="AllMarkers" xml:space="preserve">
+        <value>All markers</value>
+        <comment>The first choice in the dropdown of markers to filter players by.</comment>
+    </data>
+    <data name="AllMarks" xml:space="preserve">
+        <value>All marks</value>
+        <comment>A choice under Marked Players that shows everyone marked in any way.</comment>
+    </data>
+    <data name="AllMatches" xml:space="preserve">
+        <value>All Matches</value>
+        <comment>The button that shows PvP matches on either team again.</comment>
+    </data>
+    <data name="AllMatchesTooltip" xml:space="preserve">
+        <value>Show every match again, on either team.</value>
+        <comment>Hover text of All Matches.</comment>
+    </data>
+    <data name="AllPlayers" xml:space="preserve">
+        <value>All Players</value>
+        <comment>A choice in the dropdown above the player list.</comment>
+    </data>
+    <data name="AllSocialLists" xml:space="preserve">
+        <value>All social lists</value>
+        <comment>The first choice in the dropdown of social lists to filter players by.</comment>
+    </data>
+    <data name="AllTags" xml:space="preserve">
+        <value>All tags</value>
+        <comment>The first choice in the tag filter of the player list, showing players with any tag.</comment>
+    </data>
+    <data name="AllTypes" xml:space="preserve">
+        <value>All Types</value>
+        <comment>First choice in the dropdown that filters tags by type.</comment>
+    </data>
+    <data name="Alphabetical" xml:space="preserve">
+        <value>Alphabetical</value>
+        <comment>A choice for the order of the encounter list.</comment>
+    </data>
+    <data name="AnyAllianceRaid" xml:space="preserve">
+        <value>any alliance raid</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyChaoticAllianceRaid" xml:space="preserve">
+        <value>any Chaotic alliance raid</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyCondition" xml:space="preserve">
+        <value>Any</value>
+        <comment>A choice of Matches When: one met condition is enough.</comment>
+    </data>
+    <data name="AnyConditionTooltip" xml:space="preserve">
+        <value>Meeting one condition is enough.</value>
+        <comment>Hover text of Any under Matches When.</comment>
+    </data>
+    <data name="AnyDeepDungeon" xml:space="preserve">
+        <value>any deep dungeon</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyDungeon" xml:space="preserve">
+        <value>any dungeon</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyDuty" xml:space="preserve">
+        <value>Any</value>
+        <comment>First choice in a dropdown of duties: every duty of that type.</comment>
+    </data>
+    <data name="AnyExtremeTrial" xml:space="preserve">
+        <value>any Extreme trial</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyFate" xml:space="preserve">
+        <value>a FATE</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyFieldOperation" xml:space="preserve">
+        <value>any field operation</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyFieldOperationRaid" xml:space="preserve">
+        <value>any field operation raid</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyGoldSaucerDuty" xml:space="preserve">
+        <value>any Gold Saucer duty</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyGuildhest" xml:space="preserve">
+        <value>any guildhest</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyHunt" xml:space="preserve">
+        <value>a hunt</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyNormalRaid" xml:space="preserve">
+        <value>any normal raid</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyOceanFishingTrip" xml:space="preserve">
+        <value>any ocean fishing trip</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyPlayer" xml:space="preserve">
+        <value>Any player</value>
+        <comment>Shown in Only players in groups while no group is picked.</comment>
+    </data>
+    <data name="AnyPvpMatch" xml:space="preserve">
+        <value>any PvP match</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnySavageRaid" xml:space="preserve">
+        <value>any Savage raid</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyTreasureDungeon" xml:space="preserve">
+        <value>any treasure dungeon</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyTrial" xml:space="preserve">
+        <value>any trial</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyUltimateRaid" xml:space="preserve">
+        <value>any Ultimate raid</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyUnrealTrial" xml:space="preserve">
+        <value>any Unreal trial</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="AnyVariantCriterion" xml:space="preserve">
+        <value>any Variant or Criterion dungeon</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
     </data>
     <data name="Appearance" xml:space="preserve">
         <value>Appearance</value>
     </data>
+    <data name="ARankMarkDescription" xml:space="preserve">
+        <value>A Dangerous Mark known by {0} to be located in {1}.</value>
+        <comment>Description of an A rank mark on its bill. {0} is who posts the bills, {1} the zone.</comment>
+    </data>
+    <data name="Area" xml:space="preserve">
+        <value>Area</value>
+        <comment>The column heading above the places in a session.</comment>
+    </data>
+    <data name="Areas" xml:space="preserve">
+        <value>Areas</value>
+        <comment>The tab with the places in a session.</comment>
+    </data>
+    <data name="AreaTagCaption" xml:space="preserve">
+        <value>A default tag. It is shown on your visits to this area, not added to players.</value>
+        <comment>Gray text above the settings of an area tag.</comment>
+    </data>
+    <data name="AreaTagsCaption" xml:space="preserve">
+        <value>Shown on the overworld areas you visit, with the emblem of their region.</value>
+        <comment>Gray text under the Areas heading in the tag settings.</comment>
+    </data>
+    <data name="AssignMarker" xml:space="preserve">
+        <value>Assign Marker</value>
+        <comment>The menu for giving a player a marker in an encounter.</comment>
+    </data>
     <data name="AssignPlayerGroup" xml:space="preserve">
         <value>Assign Group</value>
+    </data>
+    <data name="AssignTag" xml:space="preserve">
+        <value>Assign Tag</value>
+        <comment>The menu for giving a player a tag.</comment>
+    </data>
+    <data name="AssistantMarker" xml:space="preserve">
+        <value>Assistant</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="AssistantMarkerDescription" xml:space="preserve">
+        <value>Most assists on their team.</value>
+        <comment>Hover text of the medal "Assistant", saying what a player did to get it.</comment>
+    </data>
+    <data name="Assists" xml:space="preserve">
+        <value>Assists</value>
+        <comment>A choice in the Sort By dropdown of a PvP match.</comment>
+    </data>
+    <data name="Astra" xml:space="preserve">
+        <value>Astra</value>
+        <comment>Name of a PvP team.</comment>
+    </data>
+    <data name="AtLeast" xml:space="preserve">
+        <value>At Least</value>
+        <comment>A choice of Matches When. A number follows it.</comment>
+    </data>
+    <data name="AtLeastConditionsTooltip" xml:space="preserve">
+        <value>The player has to meet at least this many of the conditions.</value>
+        <comment>Hover text of At Least under Matches When.</comment>
+    </data>
+    <data name="ATrains" xml:space="preserve">
+        <value>A Trains</value>
+        <comment>A choice in the dropdown above the overworld list: trains of A rank hunts.</comment>
     </data>
     <data name="Automatic" xml:space="preserve">
         <value>Automatic</value>
     </data>
+    <data name="AverageKda" xml:space="preserve">
+        <value>Average K/D/A</value>
+        <comment>A player's average kills, deaths and assists in PvP.</comment>
+    </data>
+    <data name="BackToSession" xml:space="preserve">
+        <value>Back to session</value>
+        <comment>The button that goes back to the login session an encounter was opened from.</comment>
+    </data>
+    <data name="BackToSessionTooltip" xml:space="preserve">
+        <value>Go back to the session this came from.</value>
+        <comment>Hover text of Back to session.</comment>
+    </data>
+    <data name="BackupBeforeDeleting" xml:space="preserve">
+        <value>You may want to create a backup before deleting. You can do that in the Backups tab.</value>
+        <comment>Yellow note at the top of the Delete Records tab. Backups is the name of a tab beside it.</comment>
+    </data>
     <data name="BackupErrorMessage" xml:space="preserve">
-        <value>Something went wrong. Restart your computer and try again.</value>
+        <value>That backup couldn't be deleted. Another program might be using the file.</value>
     </data>
     <data name="Backups" xml:space="preserve">
         <value>Backups</value>
+    </data>
+    <data name="BaldesionArsenal" xml:space="preserve">
+        <value>The Baldesion Arsenal</value>
+        <comment>Name of the raid in Eureka Hydatos.</comment>
+    </data>
+    <data name="BatchDelete" xml:space="preserve">
+        <value>Batch Delete</value>
+        <comment>Button in the delete question that opens the page where many things can be deleted at once.</comment>
+    </data>
+    <data name="BatchDeleteEncountersNote" xml:space="preserve">
+        <value>You can delete multiple encounters at once in Batch Delete. Click the button to go there.</value>
+        <comment>Note under the question asking whether to delete an encounter.</comment>
+    </data>
+    <data name="BatchDeletePlayersNote" xml:space="preserve">
+        <value>You can delete multiple players at once in Batch Delete. Click the button to go there.</value>
+        <comment>Note under the question asking whether to delete a player.</comment>
+    </data>
+    <data name="BattleMedicMarker" xml:space="preserve">
+        <value>Battle Medic</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="BattleMedicMarkerDescription" xml:space="preserve">
+        <value>Most HP restored on their team.</value>
+        <comment>Hover text of the medal "Battle Medic", saying what a player did to get it.</comment>
+    </data>
+    <data name="Beaten" xml:space="preserve">
+        <value>Beaten</value>
+        <comment>The column heading above how often a FATE was beaten.</comment>
+    </data>
+    <data name="BeatenCount" xml:space="preserve">
+        <value>Beaten {0}</value>
+        <comment>Hover text on a FATE map. {0} is how often it was beaten.</comment>
+    </data>
+    <data name="BestScore" xml:space="preserve">
+        <value>Best Score</value>
+        <comment>The column heading above a player's best score in a group of runs.</comment>
     </data>
     <data name="BlackList" xml:space="preserve">
         <value>Blacklist</value>
@@ -57,14 +385,842 @@
     <data name="BlackListAbbreviation" xml:space="preserve">
         <value>BL</value>
     </data>
+    <data name="BlacklistedMeTag" xml:space="preserve">
+        <value>Has me blacklisted</value>
+        <comment>Name of a tag HWM makes for you, for players who have you on their blacklist.</comment>
+    </data>
+    <data name="BlacklistedMeTagDescription" xml:space="preserve">
+        <value>This player has you on their blacklist.</value>
+        <comment>Hover text of the tag "Has me blacklisted".</comment>
+    </data>
+    <data name="Both" xml:space="preserve">
+        <value>Both</value>
+        <comment>A choice for which hunts to save: A trains and S ranks.</comment>
+    </data>
+    <data name="BronzeTier" xml:space="preserve">
+        <value>Bronze</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
     <data name="Byte" xml:space="preserve">
         <value>B</value>
+    </data>
+    <data name="ByZone" xml:space="preserve">
+        <value>By zone</value>
+        <comment>A choice for how a session's places are listed: one line for each area.</comment>
+    </data>
+    <data name="CalloutKingMarker" xml:space="preserve">
+        <value>Callout King</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="CalloutMarkerDescription" xml:space="preserve">
+        <value>This person calls people out on mechanics, whether justified or not.</value>
+        <comment>Hover text of the medals "Callout King" and "Callout Queen".</comment>
+    </data>
+    <data name="CalloutQueenMarker" xml:space="preserve">
+        <value>Callout Queen</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="CameThrough" xml:space="preserve">
+        <value>Came through {0}</value>
+        <comment>Hover text on a hunt map. {0} is a gate.</comment>
+    </data>
+    <data name="CasterRole" xml:space="preserve">
+        <value>Caster</value>
+        <comment>Job role, shown as a heading above its classes on the player page</comment>
+    </data>
+    <data name="Ceruleum" xml:space="preserve">
+        <value>Ceruleum</value>
+        <comment>Heading of a result in Rival Wings: how much ceruleum someone gathered.</comment>
+    </data>
+    <data name="ChaoticAllianceRaidDutyType" xml:space="preserve">
+        <value>Chaotic Alliance Raid</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="ChooseDuty" xml:space="preserve">
+        <value>Choose a duty</value>
+        <comment>First choice in the Specific Duty dropdown.</comment>
+    </data>
+    <data name="ChooseDutyType" xml:space="preserve">
+        <value>Choose a duty type</value>
+        <comment>First choice in the Duty Type dropdown.</comment>
+    </data>
+    <data name="ChoosePvpMode" xml:space="preserve">
+        <value>Choose a mode</value>
+        <comment>First choice in the PvP Mode dropdown.</comment>
+    </data>
+    <data name="Cities" xml:space="preserve">
+        <value>Cities</value>
+        <comment>A choice for which overworld areas to save visits to.</comment>
+    </data>
+    <data name="ClaimTime" xml:space="preserve">
+        <value>Claim Time</value>
+        <comment>Heading of a result in PvP: how long someone spent claiming.</comment>
+    </data>
+    <data name="ClanCenturio" xml:space="preserve">
+        <value>Clan Centurio</value>
+        <comment>Who posts the hunt bills of Heavensward and Stormblood. Used inside a sentence about a mark.</comment>
+    </data>
+    <data name="ClanNutsy" xml:space="preserve">
+        <value>Clan Nutsy</value>
+        <comment>Who posts the hunt bills of Shadowbringers. Used inside a sentence about a mark.</comment>
+    </data>
+    <data name="ClearedWith" xml:space="preserve">
+        <value>Cleared With</value>
+        <comment>A kind of mark rule: players you cleared duties with.</comment>
+    </data>
+    <data name="ClearedWithTooltip" xml:space="preserve">
+        <value>Matches players you have cleared the duties below with.</value>
+        <comment>Hover text of the rule type Cleared With.</comment>
+    </data>
+    <data name="ClickGroupHint" xml:space="preserve">
+        <value>Click on a group to rename or delete it.</value>
+        <comment>Note beside the box for a new group.</comment>
+    </data>
+    <data name="Close" xml:space="preserve">
+        <value>Close</value>
+        <comment>Hover text of the X that closes the window.</comment>
+    </data>
+    <data name="CloseMarkRuleTooltip" xml:space="preserve">
+        <value>Close this rule.</value>
+        <comment>Hover text of the arrow on an open rule.</comment>
+    </data>
+    <data name="CoConductorMarker" xml:space="preserve">
+        <value>Co-conductor</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="CoConductorMarkerDescription" xml:space="preserve">
+        <value>Shared shouting mark locations with other conductors on this hunt train.</value>
+        <comment>Hover text of the medal "Co-conductor", saying what a player did to get it.</comment>
+    </data>
+    <data name="Color" xml:space="preserve">
+        <value>Color</value>
+        <comment>The setting for a name's color.</comment>
+    </data>
+    <data name="Completed" xml:space="preserve">
+        <value>Completed</value>
+        <comment>When a deep dungeon run was finished.</comment>
+    </data>
+    <data name="Conditions" xml:space="preserve">
+        <value>Conditions</value>
+        <comment>Heading above the conditions of a mark rule.</comment>
+    </data>
+    <data name="ConductorMarker" xml:space="preserve">
+        <value>Conductor</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="ConductorMarkerDescription" xml:space="preserve">
+        <value>Shouted mark locations on this hunt train.</value>
+        <comment>Hover text of the medal "Conductor", saying what a player did to get it.</comment>
+    </data>
+    <data name="ContentSeenMinimumHelp" xml:space="preserve">
+        <value>0 uses the default above. 1 shows everyone you have seen in this content. Anything higher is how many times you need to have seen someone in this content.</value>
+        <comment>Hover help for the number beside each type of content in the player list settings.</comment>
+    </data>
+    <data name="ContextMenuMetOnce" xml:space="preserve">
+        <value>{0} (once)</value>
+        <comment>The entry in the game's right-click menu for a player you met one time. {0} is Open Have We Met?</comment>
+    </data>
+    <data name="ContextMenuMetTimes" xml:space="preserve">
+        <value>{0} ({1} times)</value>
+        <comment>The entry in the game's right-click menu. {0} is Open Have We Met?, {1} is how many times you met</comment>
+    </data>
+    <data name="ContextMenuNotMet" xml:space="preserve">
+        <value>{0} (Not Yet)</value>
+        <comment>The entry in the game's right-click menu for a player you have not met. {0} is Open Have We Met?</comment>
+    </data>
+    <data name="Coordinates" xml:space="preserve">
+        <value>Coordinates</value>
+        <comment>The column heading above map coordinates.</comment>
+    </data>
+    <data name="CountOfTotal" xml:space="preserve">
+        <value>{0} of {1}</value>
+        <comment>How many runs of a group a player was in, such as 3 of 5.</comment>
+    </data>
+    <data name="Crafters" xml:space="preserve">
+        <value>Crafters</value>
+        <comment>A type of job tag.</comment>
+    </data>
+    <data name="CreateGroupFromList" xml:space="preserve">
+        <value>Create a group from this list</value>
+        <comment>A switch on each social list.</comment>
+    </data>
+    <data name="CreateGroupFromListHelp" xml:space="preserve">
+        <value>Creates a group that always holds exactly the players in this list. You can't add or remove its players by hand. Turning this off deletes the group.</value>
+        <comment>Hover help for Create a group from this list.</comment>
+    </data>
+    <data name="CriticalEngagementEvent" xml:space="preserve">
+        <value>Critical Engagement</value>
+        <comment>The kind of event: a critical engagement in Bozja or Occult Crescent. Used in tag descriptions and for one without a name.</comment>
+    </data>
+    <data name="CriticalEngagements" xml:space="preserve">
+        <value>Critical Engagements</value>
+        <comment>A type of tag, from Bozja and Occult Crescent.</comment>
+    </data>
+    <data name="Crystal" xml:space="preserve">
+        <value>Crystal</value>
+        <comment>A shape for a nameplate mark.</comment>
+    </data>
+    <data name="CrystallineConflict" xml:space="preserve">
+        <value>Crystalline Conflict</value>
+        <comment>Name of the PvP mode.</comment>
+    </data>
+    <data name="CrystalTier" xml:space="preserve">
+        <value>Crystal</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
+    <data name="CurrentParty" xml:space="preserve">
+        <value>Current Party</value>
+        <comment>A choice in the dropdown above the player list.</comment>
+    </data>
+    <data name="CurrentSession" xml:space="preserve">
+        <value>Current Session</value>
+        <comment>The name of the login session you are playing right now.</comment>
+    </data>
+    <data name="CurrentSessionDescription" xml:space="preserve">
+        <value>The session you are playing right now.</value>
+        <comment>Hover text of the current session's name.</comment>
+    </data>
+    <data name="CustomIcon" xml:space="preserve">
+        <value>Custom icon</value>
+        <comment>A choice for the icon beside a player's name: one you pick.</comment>
+    </data>
+    <data name="CustomIconReason" xml:space="preserve">
+        <value>Custom icon</value>
+        <comment>Hover text of an icon in the player list, saying it was picked by hand.</comment>
+    </data>
+    <data name="CustomTagCaption" xml:space="preserve">
+        <value>A tag you made. Add it to players from their Tags tab.</value>
+        <comment>Gray text above the settings of a tag you made. Tags is a tab on a player's page.</comment>
+    </data>
+    <data name="CustomTags" xml:space="preserve">
+        <value>Custom</value>
+        <comment>The tab with the tags you made yourself.</comment>
+    </data>
+    <data name="CustomTagsTab" xml:space="preserve">
+        <value>Custom</value>
+        <comment>The tab with the tags you made.</comment>
     </data>
     <data name="CWLS" xml:space="preserve">
         <value>CWLS</value>
     </data>
     <data name="Cancel" xml:space="preserve">
         <value>Cancel</value>
+    </data>
+    <data name="DamageDealt" xml:space="preserve">
+        <value>Damage Dealt</value>
+        <comment>A PvP statistic, in a column heading and the Sort By dropdown.</comment>
+    </data>
+    <data name="DamageTaken" xml:space="preserve">
+        <value>Damage Taken</value>
+        <comment>A PvP statistic.</comment>
+    </data>
+    <data name="DamageToOther" xml:space="preserve">
+        <value>Damage to Other</value>
+        <comment>A PvP statistic: damage dealt to anything but players.</comment>
+    </data>
+    <data name="DamageToPlayers" xml:space="preserve">
+        <value>Damage to PCs</value>
+        <comment>A PvP statistic: damage dealt to other players.</comment>
+    </data>
+    <data name="Dark" xml:space="preserve">
+        <value>Dark</value>
+        <comment>A choice for how the plugin looks.</comment>
+    </data>
+    <data name="DateAndTime" xml:space="preserve">
+        <value>Date and time</value>
+        <comment>A choice for the time on the encounter list.</comment>
+    </data>
+    <data name="DatesAndTimes" xml:space="preserve">
+        <value>Dates and times</value>
+        <comment>Heading above settings for how dates and times are written.</comment>
+    </data>
+    <data name="DawnHunt" xml:space="preserve">
+        <value>the Dawn Hunt</value>
+        <comment>Who posts the hunt bills of Dawntrail. Used inside a sentence about a mark.</comment>
+    </data>
+    <data name="DayMonthYear" xml:space="preserve">
+        <value>DD/MM/YYYY</value>
+        <comment>Choice for the date order setting: day, month, year.</comment>
+    </data>
+    <data name="DeepDungeonDutyType" xml:space="preserve">
+        <value>Deep Dungeon</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="Default" xml:space="preserve">
+        <value>Default</value>
+        <comment>Gray text beside a setting that follows the default.</comment>
+    </data>
+    <data name="DefaultDutySettings" xml:space="preserve">
+        <value>Default Duty Settings</value>
+        <comment>Heading above the settings for every duty.</comment>
+    </data>
+    <data name="DefaultFrom" xml:space="preserve">
+        <value>Default ({0})</value>
+        <comment>Gray text beside a setting that follows a group or duty type. {0} is its name.</comment>
+    </data>
+    <data name="DefaultGroups" xml:space="preserve">
+        <value>Default Groups</value>
+        <comment>The dropdown that picks which groups new players are placed in.</comment>
+    </data>
+    <data name="DefaultGroupsHelp" xml:space="preserve">
+        <value>The groups new players from this source are placed in.</value>
+        <comment>Hover help for Default Groups in the Overworld and Field Ops settings.</comment>
+    </data>
+    <data name="DefaultPvpSettings" xml:space="preserve">
+        <value>Default PvP Settings</value>
+        <comment>Heading above the settings for every PvP mode.</comment>
+    </data>
+    <data name="DefaultTags" xml:space="preserve">
+        <value>Default</value>
+        <comment>The tab with the tags Have We Met? makes for you.</comment>
+    </data>
+    <data name="DefaultTagsTab" xml:space="preserve">
+        <value>Default</value>
+        <comment>The tab with the tags that come with the plugin.</comment>
+    </data>
+    <data name="DeleteArea" xml:space="preserve">
+        <value>Delete these visits</value>
+        <comment>Menu choice that deletes your character's visits to an area.</comment>
+    </data>
+    <data name="DeleteAreaForEveryone" xml:space="preserve">
+        <value>Delete these visits for everyone</value>
+        <comment>Menu choice that deletes every visit to an area where you met this player.</comment>
+    </data>
+    <data name="DeleteAreaForEveryoneQuestion" xml:space="preserve">
+        <value>Delete {0} visits to {1}? They are deleted for everyone who was in them.</value>
+        <comment>Asked before deleting visits to an area. {0} is the number of visits and {1} the area.</comment>
+    </data>
+    <data name="DeleteAreaForThisPlayer" xml:space="preserve">
+        <value>Delete these visits (this player only)</value>
+        <comment>Menu choice that removes one player from every visit to an area.</comment>
+    </data>
+    <data name="DeleteAreaForThisPlayerQuestion" xml:space="preserve">
+        <value>Delete {0}'s {1} visits to {2}? Everyone else keeps them.</value>
+        <comment>Asked before removing one player from every visit to an area. {0} is their name, {1} the number of visits and {2} the area.</comment>
+    </data>
+    <data name="DeleteCharacterQuestion" xml:space="preserve">
+        <value>Delete {0}? This deletes the character and every encounter played on them, for everyone who was in them.</value>
+        <comment>Asked before deleting one of your own characters. {0} is the character's name.</comment>
+    </data>
+    <data name="DeleteDutyTypes" xml:space="preserve">
+        <value>Delete encounters of content type</value>
+        <comment>The dropdown that picks which types of encounters to delete.</comment>
+    </data>
+    <data name="DeleteDutyTypesHelp" xml:space="preserve">
+        <value>Pick the kinds of encounters to delete. Nothing is deleted until you pick at least one.</value>
+        <comment>Hover help for Delete encounters of content type.</comment>
+    </data>
+    <data name="DeleteEncounterQuestion" xml:space="preserve">
+        <value>Delete this encounter?</value>
+        <comment>Asked before deleting an encounter from your own character's page.</comment>
+    </data>
+    <data name="DeleteEncountersAndPlayersCount" xml:space="preserve">
+        <value>You will delete {0:N0}/{1:N0} encounter records and {2:N0} players</value>
+        <comment>What a delete will remove. {0} is how many go, {1} how many there are and {2} the players left without encounters.</comment>
+    </data>
+    <data name="DeleteEncountersCount" xml:space="preserve">
+        <value>You will delete {0:N0}/{1:N0} encounter records</value>
+        <comment>What a delete will remove. {0} is how many go and {1} how many there are.</comment>
+    </data>
+    <data name="DeleteEntryQuestion" xml:space="preserve">
+        <value>Delete this? It is deleted for everyone who was in it.</value>
+        <comment>Asked before deleting an area visit, hunt or FATEs from the overworld list.</comment>
+    </data>
+    <data name="DeleteForEveryoneQuestion" xml:space="preserve">
+        <value>Delete this Encounter? This will delete it for everyone who was in it.</value>
+        <comment>Asked before deleting an encounter with other players in it.</comment>
+    </data>
+    <data name="DeleteForThisPlayerQuestion" xml:space="preserve">
+        <value>Delete this encounter for {0}? Everyone else keeps it.</value>
+        <comment>Asked before removing one player from an encounter. {0} is their name.</comment>
+    </data>
+    <data name="DeleteFromSessionQuestion" xml:space="preserve">
+        <value>Delete this from the session? It is deleted for everyone who was in it.</value>
+        <comment>Asked before deleting one line of a session.</comment>
+    </data>
+    <data name="DeleteGroup" xml:space="preserve">
+        <value>Delete group</value>
+        <comment>The button that agrees to delete a social list's group.</comment>
+    </data>
+    <data name="DeleteHistoryQuestion" xml:space="preserve">
+        <value>Delete {0}'s name, world and appearance history?</value>
+        <comment>Asked before deleting what a player used to be called and look like. {0} is their name.</comment>
+    </data>
+    <data name="DeleteMarkRuleQuestion" xml:space="preserve">
+        <value>Delete the mark rule {0}?</value>
+        <comment>Asked before deleting a mark rule. {0} is the rule.</comment>
+    </data>
+    <data name="DeleteMarkRuleTooltip" xml:space="preserve">
+        <value>Delete this rule. It asks first.</value>
+        <comment>Hover text of Delete Rule.</comment>
+    </data>
+    <data name="DeletePlayerQuestion" xml:space="preserve">
+        <value>Delete player {0}?</value>
+        <comment>Asked before deleting a player. {0} is their name.</comment>
+    </data>
+    <data name="DeletePlayersCount" xml:space="preserve">
+        <value>You will delete {0:N0}/{1:N0} player records</value>
+        <comment>What a delete will remove. {0} is how many go and {1} how many there are.</comment>
+    </data>
+    <data name="DeletePlayerSettingsCount" xml:space="preserve">
+        <value>You will delete {0:N0}/{1:N0} player setting records</value>
+        <comment>What a delete will remove. {0} is how many go and {1} how many there are.</comment>
+    </data>
+    <data name="DeletePlayersInGroupsHelp" xml:space="preserve">
+        <value>Pick groups to delete only players in them. While groups are picked, "keep players with groups" is ignored.</value>
+        <comment>Hover help for Only players in groups, when deleting players.</comment>
+    </data>
+    <data name="DeletePlayersLeftWithoutEncounters" xml:space="preserve">
+        <value>Delete players who no longer have any other encounters</value>
+        <comment>A switch for deleting encounters.</comment>
+    </data>
+    <data name="DeletePlayersLeftWithoutEncountersHelp" xml:space="preserve">
+        <value>After the encounters go, also deletes the players who were in them and have no encounters left. Players with notes, custom tags, groups or settings are kept.</value>
+        <comment>Hover help for Delete players who no longer have any other encounters.</comment>
+    </data>
+    <data name="DeleteRecords" xml:space="preserve">
+        <value>Delete Records</value>
+        <comment>The settings tab for deleting many players, encounters or settings at once.</comment>
+    </data>
+    <data name="DeleteRule" xml:space="preserve">
+        <value>Delete Rule</value>
+        <comment>The button that deletes a mark rule.</comment>
+    </data>
+    <data name="DeleteSession" xml:space="preserve">
+        <value>Delete session</value>
+        <comment>Menu choice that deletes a login session.</comment>
+    </data>
+    <data name="DeleteSessionQuestion" xml:space="preserve">
+        <value>Delete this session? Its area visits, hunts and FATEs are deleted for everyone in them. Duties stay in Encounters.</value>
+        <comment>Asked before deleting a login session.</comment>
+    </data>
+    <data name="DeleteSettings" xml:space="preserve">
+        <value>Delete Settings</value>
+        <comment>The button that agrees to remove a group's own settings.</comment>
+    </data>
+    <data name="DeleteSettingsInGroupsHelp" xml:space="preserve">
+        <value>Pick groups to delete only the settings of players in them. While groups are picked, "keep settings for players with groups" is ignored.</value>
+        <comment>Hover help for Only players in groups, when deleting player settings.</comment>
+    </data>
+    <data name="DeleteSyncedGroupQuestion" xml:space="preserve">
+        <value>This will delete the group. Continue?</value>
+        <comment>Asked when turning off Create a group from this list.</comment>
+    </data>
+    <data name="DeleteTagQuestion" xml:space="preserve">
+        <value>Delete the tag {0}? It will be removed from {1}.</value>
+        <comment>Asked before deleting a tag. {0} is the tag and {1} how many have it, such as 3 players.</comment>
+    </data>
+    <data name="DeleteTagTooltip" xml:space="preserve">
+        <value>Delete this tag and remove it from every player.</value>
+        <comment>Hover text of the Delete button for a tag.</comment>
+    </data>
+    <data name="DeleteVisit" xml:space="preserve">
+        <value>Delete this visit</value>
+        <comment>Menu choice that deletes one visit to an area.</comment>
+    </data>
+    <data name="DeleteZoneVisitsQuestion" xml:space="preserve">
+        <value>Delete every visit to this area in this session? They are deleted for everyone who was in them.</value>
+        <comment>Asked before deleting all visits to one area in a session.</comment>
+    </data>
+    <data name="Description" xml:space="preserve">
+        <value>Description</value>
+        <comment>The setting for what a tag means.</comment>
+    </data>
+    <data name="DiademDutyType" xml:space="preserve">
+        <value>Diadem</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="DiamondTier" xml:space="preserve">
+        <value>Diamond</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
+    <data name="DragToChangePriority" xml:space="preserve">
+        <value>Drag to change priority</value>
+        <comment>Hover text of the handle that moves a group or mark rule up or down.</comment>
+    </data>
+    <data name="Draw" xml:space="preserve">
+        <value>Draw</value>
+        <comment>A PvP match nobody won.</comment>
+    </data>
+    <data name="Draws" xml:space="preserve">
+        <value>Draws</value>
+        <comment>How many PvP matches nobody won.</comment>
+    </data>
+    <data name="DungeonDutyType" xml:space="preserve">
+        <value>Dungeon</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="Duties" xml:space="preserve">
+        <value>Duties</value>
+        <comment>The settings tab for dungeons, trials, raids and other duties.</comment>
+    </data>
+    <data name="Duty" xml:space="preserve">
+        <value>Duty</value>
+        <comment>The column heading above duty names.</comment>
+    </data>
+    <data name="DutyCompletionObjective" xml:space="preserve">
+        <value>Duty Completion</value>
+        <comment>Party Finder objective, as the game words it. Shown among a listing's tags</comment>
+    </data>
+    <data name="DutyDefaultGroupsHelp" xml:space="preserve">
+        <value>The groups new players met in these duties are placed in.</value>
+        <comment>Hover help for Default Groups in duty settings.</comment>
+    </data>
+    <data name="DutySettingsExplanation" xml:space="preserve">
+        <value>Duties use the default duty settings. A duty type can have its own settings, and a single duty can have its own on top of that. The most specific one wins: a duty's own setting, then its duty type's, then the defaults. A setting that ends up matching what it would inherit goes back to the default.</value>
+        <comment>Gray text at the top of the Duties settings.</comment>
+    </data>
+    <data name="DutyTagCaption" xml:space="preserve">
+        <value>A default tag. It is added when you are in this duty with a player.</value>
+        <comment>Gray text above the settings of a duty tag.</comment>
+    </data>
+    <data name="DutyTagsCaption" xml:space="preserve">
+        <value>Added when you are in a duty with a player.</value>
+        <comment>Gray text under the Duties heading in the tag settings.</comment>
+    </data>
+    <data name="DutyType" xml:space="preserve">
+        <value>Duty Type</value>
+        <comment>The dropdown that picks a type of duty.</comment>
+    </data>
+    <data name="DutyTypeHelp" xml:space="preserve">
+        <value>Pick a duty type to give it its own settings.</value>
+        <comment>Hover help for the Duty Type dropdown.</comment>
+    </data>
+    <data name="DutyTypeSettings" xml:space="preserve">
+        <value>Duty Type Settings</value>
+        <comment>Heading above the settings of one type of duty.</comment>
+    </data>
+    <data name="Emote" xml:space="preserve">
+        <value>Emote</value>
+        <comment>The column heading above emotes.</comment>
+    </data>
+    <data name="EmoteBetweenOthers" xml:space="preserve">
+        <value>{1} uses {0} on {2}.</value>
+        <comment>Stands in when the game has no message for an emote. {0} is the emote, {1} who used it and {2} on whom.</comment>
+    </data>
+    <data name="EmoteFromYou" xml:space="preserve">
+        <value>You use {0} on {1}.</value>
+        <comment>Stands in when the game has no message for an emote. {0} is the emote and {1} the player.</comment>
+    </data>
+    <data name="EmoteMessageHidden" xml:space="preserve">
+        <value>Emote message hidden</value>
+        <comment>Hover text of the icon on an emote used with its message turned off.</comment>
+    </data>
+    <data name="EmoteOtherUntargeted" xml:space="preserve">
+        <value>{1} uses {0}.</value>
+        <comment>Stands in when the game has no message for an emote used on nobody. {0} is the emote and {1} the player.</comment>
+    </data>
+    <data name="Emotes" xml:space="preserve">
+        <value>Emotes</value>
+        <comment>The column heading above how many emotes an interaction had.</comment>
+    </data>
+    <data name="EmoteToYou" xml:space="preserve">
+        <value>{1} uses {0} on you.</value>
+        <comment>Stands in when the game has no message for an emote. {0} is the emote and {1} the player.</comment>
+    </data>
+    <data name="EmoteYouUntargeted" xml:space="preserve">
+        <value>You use {0}.</value>
+        <comment>Stands in when the game has no message for an emote used on nobody. {0} is the emote.</comment>
+    </data>
+    <data name="EmptyIcon" xml:space="preserve">
+        <value>Empty</value>
+        <comment>A choice for the icon beside a player's name: no icon.</comment>
+    </data>
+    <data name="EmptySlot" xml:space="preserve">
+        <value>Empty</value>
+        <comment>Hover text of a slot without a mark.</comment>
+    </data>
+    <data name="EnabledIcons" xml:space="preserve">
+        <value>Icons (enable more on the Icons page)</value>
+        <comment>Heading above the icons to pick from. Icons is a settings page.</comment>
+    </data>
+    <data name="Encounter" xml:space="preserve">
+        <value>Encounter</value>
+        <comment>The first tab of an encounter's page.</comment>
+    </data>
+    <data name="EncounterListSettings" xml:space="preserve">
+        <value>Encounter/Overworld List</value>
+        <comment>The settings tab for the encounter and Overworld lists.</comment>
+    </data>
+    <data name="EncounterNotesHint" xml:space="preserve">
+        <value>What made this run memorable</value>
+        <comment>Shown in an encounter's notes box while it is empty.</comment>
+    </data>
+    <data name="EncounterPage" xml:space="preserve">
+        <value>Encounter page</value>
+        <comment>Heading above settings for an encounter's page.</comment>
+    </data>
+    <data name="EncountersPerPage" xml:space="preserve">
+        <value>Encounters per Page</value>
+        <comment>The setting for how many encounters a page of the list holds.</comment>
+    </data>
+    <data name="EncountersPerPageHelp" xml:space="preserve">
+        <value>Splits the encounter and Overworld lists into pages of this many rows, with page buttons under the list. All shows one long list.</value>
+        <comment>Hover help for Encounters per Page. All is one of its choices.</comment>
+    </data>
+    <data name="EnemyTeam" xml:space="preserve">
+        <value>Enemy Team</value>
+        <comment>A player's average while on the other PvP team.</comment>
+    </data>
+    <data name="EnteredGate" xml:space="preserve">
+        <value>Went into a gate</value>
+        <comment>Hover text on a hunt map where you used a gate in the same zone.</comment>
+    </data>
+    <data name="Events" xml:space="preserve">
+        <value>Events</value>
+        <comment>The tab with what happened during a field op visit.</comment>
+    </data>
+    <data name="EventsCount" xml:space="preserve">
+        <value>Events ({0})</value>
+        <comment>The column heading above the events of a field op visit. {0} is how many.</comment>
+    </data>
+    <data name="EventWithoutName" xml:space="preserve">
+        <value>{0} {1}</value>
+        <comment>An event the game gives no name for, such as "FATE 1234". {0} is the kind of event, {1} its number.</comment>
+    </data>
+    <data name="Expand" xml:space="preserve">
+        <value>Expand</value>
+        <comment>Hover text of the arrow at the top of the window that rolls it back open.</comment>
+    </data>
+    <data name="ExtremeTrialDutyType" xml:space="preserve">
+        <value>Extreme Trial</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="Failed" xml:space="preserve">
+        <value>Failed</value>
+        <comment>The column heading above how often a FATE failed.</comment>
+    </data>
+    <data name="FailedCount" xml:space="preserve">
+        <value>Failed {0}</value>
+        <comment>Hover text on a FATE map. {0} is how often it failed.</comment>
+    </data>
+    <data name="Falcons" xml:space="preserve">
+        <value>Falcons</value>
+        <comment>Name of a PvP team.</comment>
+    </data>
+    <data name="Farm" xml:space="preserve">
+        <value>Farm</value>
+        <comment>The first tab of a Farm Party's page.</comment>
+    </data>
+    <data name="FarmPartyRunGroup" xml:space="preserve">
+        <value>Farm Party</value>
+        <comment>Name of a group of runs: one Party Finder party clearing the same duty again and again. Shown as a pill on an encounter.</comment>
+    </data>
+    <data name="Fate" xml:space="preserve">
+        <value>FATE</value>
+        <comment>The column heading above FATE names.</comment>
+    </data>
+    <data name="FateEvent" xml:space="preserve">
+        <value>FATE</value>
+        <comment>The kind of event, used for a FATE without a name.</comment>
+    </data>
+    <data name="Fates" xml:space="preserve">
+        <value>FATEs</value>
+        <comment>The settings tab for FATEs.</comment>
+    </data>
+    <data name="FatesBeaten" xml:space="preserve">
+        <value>FATEs Beaten</value>
+        <comment>How many FATEs were beaten.</comment>
+    </data>
+    <data name="FatesBeatenCount" xml:space="preserve">
+        <value>{0} beaten</value>
+        <comment>How many FATEs were beaten on a trip. {0} is the number.</comment>
+    </data>
+    <data name="FatesDescription" xml:space="preserve">
+        <value>FATEs you did in the overworld. They stay together until 2 hours pass without one.</value>
+        <comment>Hover text of FATEs in the encounter list.</comment>
+    </data>
+    <data name="FatesFailed" xml:space="preserve">
+        <value>FATEs Failed</value>
+        <comment>How many FATEs failed.</comment>
+    </data>
+    <data name="FatesFailedCount" xml:space="preserve">
+        <value>{0} failed</value>
+        <comment>How many FATEs failed on a trip. {0} is the number.</comment>
+    </data>
+    <data name="FatesTogether" xml:space="preserve">
+        <value>FATEs Together</value>
+        <comment>The column heading above how many FATEs you beat with a player.</comment>
+    </data>
+    <data name="FateZonesCount" xml:space="preserve">
+        <value>{0} zones</value>
+        <comment>Where a FATE trip took place when it spans several zones. {0} is the number of zones.</comment>
+    </data>
+    <data name="Favorite" xml:space="preserve">
+        <value>Favorite</value>
+        <comment>The rating button on an encounter you liked.</comment>
+    </data>
+    <data name="FavoriteRuns" xml:space="preserve">
+        <value>Favorite runs</value>
+        <comment>A choice under Marked Players for players who were in a run you marked as a favorite.</comment>
+    </data>
+    <data name="FavoritesFirst" xml:space="preserve">
+        <value>Favorites first</value>
+        <comment>A choice for the order of the encounter list.</comment>
+    </data>
+    <data name="FavoriteTooltip" xml:space="preserve">
+        <value>This is one of your favorite runs.</value>
+        <comment>Hover text of the heart beside an encounter.</comment>
+    </data>
+    <data name="FieldOperationDutyType" xml:space="preserve">
+        <value>Field Operation</value>
+        <comment>A duty type: Eureka, Bozja and Occult Crescent. Shown as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="FieldOperationRaidDutyType" xml:space="preserve">
+        <value>Field Operation Raid</value>
+        <comment>A duty type: the raids inside field operations. Shown as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="FieldOpEventTagCaption" xml:space="preserve">
+        <value>A default tag. It is shown on field op events you were in, not added to players.</value>
+        <comment>Gray text above the settings of a critical engagement or notorious monster tag.</comment>
+    </data>
+    <data name="FieldOpRaid" xml:space="preserve">
+        <value>Field op raid</value>
+        <comment>The kind of event: a raid inside a field operation. Used in tag descriptions.</comment>
+    </data>
+    <data name="FieldOpRaids" xml:space="preserve">
+        <value>Raids</value>
+        <comment>A type of tag: the large raids inside field ops.</comment>
+    </data>
+    <data name="FieldOps" xml:space="preserve">
+        <value>Field Ops</value>
+        <comment>The settings tab for Eureka, Bozja and Occult Crescent.</comment>
+    </data>
+    <data name="FieldOpTagsCaption" xml:space="preserve">
+        <value>Field op zones, field op raids, critical engagements and notorious monsters you have been in.</value>
+        <comment>Gray text under the Field Ops heading in the tag settings.</comment>
+    </data>
+    <data name="Filter" xml:space="preserve">
+        <value>Filter</value>
+        <comment>Heading above settings for a list's filter.</comment>
+    </data>
+    <data name="FilterByTimesSeen" xml:space="preserve">
+        <value>Adjust how often you need to have seen a player for them to show up on your player list</value>
+        <comment>The switch that turns on the times seen filter.</comment>
+    </data>
+    <data name="FilterByTimesSeenHelp" xml:space="preserve">
+        <value>Hides players you have not seen often enough. Players by Content Type and Marked Players still show everyone, and so does the filter button beside the search box.</value>
+        <comment>Hover help for the times seen filter.</comment>
+    </data>
+    <data name="Finish" xml:space="preserve">
+        <value>Finish</value>
+        <comment>Marks the last kill of a train on its map.</comment>
+    </data>
+    <data name="FirstPage" xml:space="preserve">
+        <value>First page</value>
+        <comment>Tooltip of the button under a long list that goes to its first page.</comment>
+    </data>
+    <data name="FirstPlace" xml:space="preserve">
+        <value>1st</value>
+        <comment>A PvP result.</comment>
+    </data>
+    <data name="FirstTimeClearMarker" xml:space="preserve">
+        <value>First Time Clear</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="FirstTimeClearMarkerDescription" xml:space="preserve">
+        <value>Cleared this duty for the first time in this run.</value>
+        <comment>Hover text of the medal "First Time Clear", saying what a player did to get it.</comment>
+    </data>
+    <data name="FirstToLeaveMarker" xml:space="preserve">
+        <value>First to leave</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="FirstToLeaveMarkerDescription" xml:space="preserve">
+        <value>First to leave a duty that was never completed.</value>
+        <comment>Hover text of the medal "First to leave", saying what a player did to get it.</comment>
+    </data>
+    <data name="FloorNumber" xml:space="preserve">
+        <value>Floor {0}</value>
+        <comment>The deepest floor reached in a deep dungeon. {0} is the number.</comment>
+    </data>
+    <data name="FloorReached" xml:space="preserve">
+        <value>Floor Reached</value>
+        <comment>The deepest floor of a deep dungeon run.</comment>
+    </data>
+    <data name="FloorSet" xml:space="preserve">
+        <value>Floor Set</value>
+        <comment>The first tab of one floor set's page.</comment>
+    </data>
+    <data name="FloorSetEvent" xml:space="preserve">
+        <value>Floor Set</value>
+        <comment>The kind of event: a set of ten floors in a deep dungeon. Used for one without a name.</comment>
+    </data>
+    <data name="FloorSets" xml:space="preserve">
+        <value>Floor Sets</value>
+        <comment>The tab with the floor sets of a deep dungeon run.</comment>
+    </data>
+    <data name="FloorSetsCount" xml:space="preserve">
+        <value>Floor Sets ({0})</value>
+        <comment>The column heading above the floor sets of a deep dungeon run. {0} is how many.</comment>
+    </data>
+    <data name="FloorWipe" xml:space="preserve">
+        <value>Floor wipe</value>
+        <comment>Marks a floor set of a deep dungeon that ended with the whole party down.</comment>
+    </data>
+    <data name="FloorWipeMarker" xml:space="preserve">
+        <value>Floor wipe</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="FloorWipeMarkerDescription" xml:space="preserve">
+        <value>The party wiped on this floor set.</value>
+        <comment>Hover text of the medal "Floor wipe", saying what a player did to get it.</comment>
+    </data>
+    <data name="FocusedRunGroup" xml:space="preserve">
+        <value>Focused</value>
+        <comment>Name of a group of runs: the same party doing one duty back to back without Party Finder. Shown as a pill on an encounter.</comment>
+    </data>
+    <data name="Forget" xml:space="preserve">
+        <value>Forget</value>
+        <comment>The button that agrees to forget one of your characters.</comment>
+    </data>
+    <data name="ForgetCharacterQuestion" xml:space="preserve">
+        <value>Forget this character and its lists?</value>
+        <comment>Asked before forgetting one of your characters.</comment>
+    </data>
+    <data name="ForgetCharacterTooltip" xml:space="preserve">
+        <value>Forget this character and remove all the players from its lists</value>
+        <comment>Hover text of the bin beside one of your characters.</comment>
+    </data>
+    <data name="Frontlines" xml:space="preserve">
+        <value>Frontlines</value>
+        <comment>Name of the PvP mode.</comment>
+    </data>
+    <data name="GameColorNumber" xml:space="preserve">
+        <value>UIColor #{0}</value>
+        <comment>Tooltip of a color in the color picker. {0} is the number the game gives that color.</comment>
+    </data>
+    <data name="Gatherers" xml:space="preserve">
+        <value>Gatherers</value>
+        <comment>A type of job tag.</comment>
+    </data>
+    <data name="GiveGroupSettings" xml:space="preserve">
+        <value>Give this group settings</value>
+        <comment>Hover text of the arrow beside a group without settings.</comment>
+    </data>
+    <data name="GoatMarker" xml:space="preserve">
+        <value>The G.O.A.T.</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="GoatMarkerDescription" xml:space="preserve">
+        <value>Awarded to a person who you think is one of The Greatest of All Time in this duty.</value>
+        <comment>Hover text of the medal "The G.O.A.T.", saying what a player did to get it.</comment>
+    </data>
+    <data name="GoldSaucerDutyType" xml:space="preserve">
+        <value>Gold Saucer</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="GoldTier" xml:space="preserve">
+        <value>Gold</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
+    <data name="GrandCompanies" xml:space="preserve">
+        <value>the Grand Companies</value>
+        <comment>Who posts the hunt bills of A Realm Reborn. Used inside a sentence about a mark.</comment>
+    </data>
+    <data name="Group" xml:space="preserve">
+        <value>Group</value>
+        <comment>The column heading above run groups, such as Farm Party.</comment>
     </data>
     <data name="Groups" xml:space="preserve">
         <value>Groups</value>
@@ -75,9 +1231,6 @@
     <data name="CombineWindows" xml:space="preserve">
         <value>Combine Windows</value>
     </data>
-    <data name="ConfirmDelete" xml:space="preserve">
-        <value>Delete?</value>
-    </data>
     <data name="Confirmation" xml:space="preserve">
         <value>Confirmation</value>
     </data>
@@ -86,6 +1239,998 @@
     </data>
     <data name="Contains" xml:space="preserve">
         <value>Contains</value>
+    </data>
+    <data name="GroupSettingsExplanation" xml:space="preserve">
+        <value>Players in a group use the group's settings instead of the defaults. A player in more than one group uses the settings of the highest priority group, the one nearest the top of Groups with settings on the Manage tab. A setting you change on the player themselves still wins.</value>
+        <comment>Gray text above a group's settings. Groups with settings is a list on the Manage tab.</comment>
+    </data>
+    <data name="GroupSourceCompleted" xml:space="preserve">
+        <value>Completed {0}</value>
+        <comment>What put a player in a group: completing a duty together. {0} is the duty.</comment>
+    </data>
+    <data name="GroupSourceDefault" xml:space="preserve">
+        <value>{0} default</value>
+        <comment>What put a player in a group: the default group of a settings page. {0} is that page, such as Hunts or a duty's name.</comment>
+    </data>
+    <data name="GroupSourceSync" xml:space="preserve">
+        <value>{0} sync</value>
+        <comment>What put a player in a group: a social list kept in sync. {0} is the list, such as Friend List.</comment>
+    </data>
+    <data name="GroupsWithSettings" xml:space="preserve">
+        <value>Groups with settings</value>
+        <comment>Heading above the groups that have their own settings.</comment>
+    </data>
+    <data name="GroupsWithSettingsCaption" xml:space="preserve">
+        <value>The top of the list is the highest priority. You can click and drag the = to change the priority of the groups.</value>
+        <comment>Gray text under Groups with settings. The = is the handle beside each group.</comment>
+    </data>
+    <data name="GuardianAngelMarker" xml:space="preserve">
+        <value>Guardian Angel</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="GuardianAngelMarkerDescription" xml:space="preserve">
+        <value>Most HP restored in the match without dying.</value>
+        <comment>Hover text of the medal "Guardian Angel", saying what a player did to get it.</comment>
+    </data>
+    <data name="GuildhestDutyType" xml:space="preserve">
+        <value>Guildhest</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="Guildship" xml:space="preserve">
+        <value>the Guildship</value>
+        <comment>Who posts the hunt bills of Endwalker. Used inside a sentence about a mark.</comment>
+    </data>
+    <data name="Hated" xml:space="preserve">
+        <value>Hated</value>
+        <comment>The rating button on an encounter you hated.</comment>
+    </data>
+    <data name="HatedFirst" xml:space="preserve">
+        <value>Hated first</value>
+        <comment>A choice for the order of the encounter list.</comment>
+    </data>
+    <data name="HatedRuns" xml:space="preserve">
+        <value>Hated runs</value>
+        <comment>A choice under Marked Players for players who were in a run you marked as hated.</comment>
+    </data>
+    <data name="HatedTooltip" xml:space="preserve">
+        <value>You hated this run.</value>
+        <comment>Hover text of the angry face beside an encounter.</comment>
+    </data>
+    <data name="HealerRole" xml:space="preserve">
+        <value>Healer</value>
+        <comment>Job role, shown as a heading above its classes on the player page</comment>
+    </data>
+    <data name="Hexagon" xml:space="preserve">
+        <value>Hexagon</value>
+        <comment>A shape for a nameplate mark.</comment>
+    </data>
+    <data name="HiddenTags" xml:space="preserve">
+        <value>Hidden</value>
+        <comment>The tab with the tags you hid on this player.</comment>
+    </data>
+    <data name="HiddenTagsCaption" xml:space="preserve">
+        <value>Hidden tags stay on players but are not shown. Select one and turn off Hide Everywhere to show it again.</value>
+        <comment>Gray text on the Hidden tab. Hide Everywhere is the switch on a tag.</comment>
+    </data>
+    <data name="HiddenTagsTab" xml:space="preserve">
+        <value>Hidden</value>
+        <comment>The tab with the tags you hid.</comment>
+    </data>
+    <data name="HiddenTime" xml:space="preserve">
+        <value>Hidden</value>
+        <comment>A choice for the time on the encounter list: show none.</comment>
+    </data>
+    <data name="Hide" xml:space="preserve">
+        <value>Hide</value>
+        <comment>Menu choice that hides a tag on one player.</comment>
+    </data>
+    <data name="HideEverywhere" xml:space="preserve">
+        <value>Hide Everywhere</value>
+        <comment>The switch that hides a tag.</comment>
+    </data>
+    <data name="HideEverywhereHelp" xml:space="preserve">
+        <value>Hidden tags stay on players but are not shown, unless a player is set to show it.</value>
+        <comment>Hover help for Hide Everywhere.</comment>
+    </data>
+    <data name="HideMedals" xml:space="preserve">
+        <value>Hide Medals</value>
+        <comment>The button that hides medals on a PvP match.</comment>
+    </data>
+    <data name="HideMedalsTooltip" xml:space="preserve">
+        <value>Hide medals on this match to see the scores on their own.</value>
+        <comment>Hover text of Hide Medals.</comment>
+    </data>
+    <data name="HideYear" xml:space="preserve">
+        <value>Hide year</value>
+        <comment>Choice for the Year setting: dates never show the year.</comment>
+    </data>
+    <data name="HidingPlayersTooltip" xml:space="preserve">
+        <value>Hiding players by your list filters in Settings. Click to show everyone.</value>
+        <comment>Hover text of the filter button while it hides players.</comment>
+    </data>
+    <data name="HighEndDuties" xml:space="preserve">
+        <value>High End Duties</value>
+        <comment>The tab on a player's page with the hard duties you did together, such as Savage raids and Ultimates.</comment>
+    </data>
+    <data name="HighEndDutyType" xml:space="preserve">
+        <value>High-end {0}</value>
+        <comment>A duty type that is high-end, such as "High-end Raid". {0} is the duty type.</comment>
+    </data>
+    <data name="HourOnlyTime" xml:space="preserve">
+        <value>HH</value>
+        <comment>Choice for the time setting: only the hour.</comment>
+    </data>
+    <data name="HoverText" xml:space="preserve">
+        <value>Hover text</value>
+        <comment>Heading above settings for what shows when you hover a player.</comment>
+    </data>
+    <data name="HpRestored" xml:space="preserve">
+        <value>HP Restored</value>
+        <comment>A PvP statistic.</comment>
+    </data>
+    <data name="Hunt" xml:space="preserve">
+        <value>Hunt</value>
+        <comment>The column heading above hunt names.</comment>
+    </data>
+    <data name="Hunters" xml:space="preserve">
+        <value>Hunters</value>
+        <comment>The tab with the players in a hunt train.</comment>
+    </data>
+    <data name="Hunts" xml:space="preserve">
+        <value>Hunts</value>
+        <comment>The settings tab for hunt marks and hunt trains.</comment>
+    </data>
+    <data name="HuntTrainDescription" xml:space="preserve">
+        <value>A hunt train you rode, from the first mark to the last.</value>
+        <comment>Hover text of a hunt train in the encounter list.</comment>
+    </data>
+    <data name="HuntTrains" xml:space="preserve">
+        <value>Hunt trains</value>
+        <comment>How many hunt trains were in a session.</comment>
+    </data>
+    <data name="Icon" xml:space="preserve">
+        <value>Icon</value>
+        <comment>The setting for a player's icon.</comment>
+    </data>
+    <data name="IconSlot" xml:space="preserve">
+        <value>Slot {0}</value>
+        <comment>A choice of which icon beside a player's name to use. {0} is 1 and up.</comment>
+    </data>
+    <data name="ImmortalMarker" xml:space="preserve">
+        <value>Immortal</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="ImmortalMarkerDescription" xml:space="preserve">
+        <value>Most damage taken on their team without dying.</value>
+        <comment>Hover text of the medal "Immortal", saying what a player did to get it.</comment>
+    </data>
+    <data name="Inherited" xml:space="preserve">
+        <value>Inherited</value>
+        <comment>The heading above the groups a player is in because of your settings.</comment>
+    </data>
+    <data name="InheritedFrom" xml:space="preserve">
+        <value>From: {0}</value>
+        <comment>Hover text on a group, saying what put the player in it. {0} is a list such as Hunts default, Friend List sync.</comment>
+    </data>
+    <data name="InPassing" xml:space="preserve">
+        <value>In Passing</value>
+        <comment>The type that visits to a zone are listed under: people passed in the overworld. Shown beside the duty types.</comment>
+    </data>
+    <data name="Instance" xml:space="preserve">
+        <value>Instance</value>
+        <comment>A choice for whom to add to the player list: everyone in the field op.</comment>
+    </data>
+    <data name="Interaction" xml:space="preserve">
+        <value>Interaction</value>
+        <comment>The column heading above who you shared emotes with.</comment>
+    </data>
+    <data name="InteractionDescription" xml:space="preserve">
+        <value>Emotes you shared.</value>
+        <comment>Hover text of an interaction in the encounter list.</comment>
+    </data>
+    <data name="Interactions" xml:space="preserve">
+        <value>Interactions</value>
+        <comment>A choice in the dropdown above the overworld list: emotes used between you and others.</comment>
+    </data>
+    <data name="InteractionTitle" xml:space="preserve">
+        <value>{0} · {1} Interaction</value>
+        <comment>Title of an interaction's page. {0} is the time and {1} a player's name, or Group.</comment>
+    </data>
+    <data name="InvincibleMarker" xml:space="preserve">
+        <value>Invincible</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="InvincibleMarkerDescription" xml:space="preserve">
+        <value>Most damage taken per death in the match.</value>
+        <comment>Hover text of the medal "Invincible", saying what a player did to get it.</comment>
+    </data>
+    <data name="InYourPartyTooltip" xml:space="preserve">
+        <value>This player was a part of your party.</value>
+        <comment>Hover text of the party icon beside a player.</comment>
+    </data>
+    <data name="Jobs" xml:space="preserve">
+        <value>Jobs</value>
+        <comment>The heading above the tags for the jobs a player has been seen on.</comment>
+    </data>
+    <data name="JobTagCaption" xml:space="preserve">
+        <value>A default tag. It is added when you see a player on this job.</value>
+        <comment>Gray text above the settings of a job tag.</comment>
+    </data>
+    <data name="JobTagsCaption" xml:space="preserve">
+        <value>Added when you see a player on a job or phantom job.</value>
+        <comment>Gray text under the Jobs heading in the tag settings.</comment>
+    </data>
+    <data name="Kda" xml:space="preserve">
+        <value>K/D/A</value>
+        <comment>The column heading above kills, deaths and assists.</comment>
+    </data>
+    <data name="KeepGrouping" xml:space="preserve">
+        <value>Keep Grouping</value>
+        <comment>Answer that leaves those players in the group.</comment>
+    </data>
+    <data name="KillerMarker" xml:space="preserve">
+        <value>Killer</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="KillerMarkerDescription" xml:space="preserve">
+        <value>Most kills on their team.</value>
+        <comment>Hover text of the medal "Killer", saying what a player did to get it.</comment>
+    </data>
+    <data name="Kills" xml:space="preserve">
+        <value>Kills</value>
+        <comment>A choice in the Sort By dropdown of a PvP match.</comment>
+    </data>
+    <data name="KillsDeathsAssists" xml:space="preserve">
+        <value>K / D / A</value>
+        <comment>The column heading above each player's kills, deaths and assists.</comment>
+    </data>
+    <data name="Known" xml:space="preserve">
+        <value>Known</value>
+        <comment>A kind of mark rule: anyone on the player list.</comment>
+    </data>
+    <data name="KnownPlayers" xml:space="preserve">
+        <value>Known Players</value>
+        <comment>A choice for whom to save: anyone already on the player list.</comment>
+    </data>
+    <data name="KnownTooltip" xml:space="preserve">
+        <value>Matches everyone on your player list.</value>
+        <comment>Hover text of the rule type Known.</comment>
+    </data>
+    <data name="LastPage" xml:space="preserve">
+        <value>Last page</value>
+        <comment>Tooltip of the button under a long list that goes to its last page.</comment>
+    </data>
+    <data name="LastPlayed" xml:space="preserve">
+        <value>Last Played</value>
+        <comment>The column heading above when a PvP map was last played.</comment>
+    </data>
+    <data name="LastSeenDutyTypeReason" xml:space="preserve">
+        <value>Last seen duty type</value>
+        <comment>Why an icon shows in the player list. Comes before a colon and the duty type.</comment>
+    </data>
+    <data name="LastSeenJobReason" xml:space="preserve">
+        <value>Last seen job</value>
+        <comment>Why an icon shows in the player list. Comes before a colon and the job.</comment>
+    </data>
+    <data name="LeftBefore" xml:space="preserve">
+        <value>Left Before</value>
+        <comment>First of two lines shown in place of a PvP result when you left early: Left Before / Results Screen.</comment>
+    </data>
+    <data name="LeftEarlyMarker" xml:space="preserve">
+        <value>Left early</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="LeftEarlyMarkerDescription" xml:space="preserve">
+        <value>Left before the duty was completed.</value>
+        <comment>Hover text of the medal "Left early", saying what a player did to get it.</comment>
+    </data>
+    <data name="LeftFor" xml:space="preserve">
+        <value>Left for {0}</value>
+        <comment>Hover text on a hunt map where you walked to another zone. {0} is that zone.</comment>
+    </data>
+    <data name="LessThanMinute" xml:space="preserve">
+        <value>&lt; 1m</value>
+        <comment>How long something lasted when it was under a minute. Shown wherever a duration is shown.</comment>
+    </data>
+    <data name="LevelledDuty" xml:space="preserve">
+        <value>Lvl.{0} - {1}</value>
+        <comment>Name of a duty's tag with its level, such as "Lvl.50 - Sastasha". {0} is the level, {1} the duty.</comment>
+    </data>
+    <data name="Light" xml:space="preserve">
+        <value>Light</value>
+        <comment>A choice for how the plugin looks.</comment>
+    </data>
+    <data name="Link" xml:space="preserve">
+        <value>Link</value>
+        <comment>A shape for a nameplate mark.</comment>
+    </data>
+    <data name="List" xml:space="preserve">
+        <value>List</value>
+        <comment>Heading above settings for the player list itself.</comment>
+    </data>
+    <data name="ListIcon" xml:space="preserve">
+        <value>Icon {0}</value>
+        <comment>The setting for an icon beside a player's name. {0} is 1 and up.</comment>
+    </data>
+    <data name="ListIconHelp" xml:space="preserve">
+        <value>Shown before the player's name in the list.</value>
+        <comment>Hover help for a player's icon setting.</comment>
+    </data>
+    <data name="ListIconReason" xml:space="preserve">
+        <value>{0}: {1}</value>
+        <comment>Hover text of an icon in the player list, such as "Most seen job: Dancer". {0} is why it shows, {1} what it is.</comment>
+    </data>
+    <data name="ListRows" xml:space="preserve">
+        <value>Rows</value>
+        <comment>Heading above settings for what each line of the encounter list shows.</comment>
+    </data>
+    <data name="ListSeparator" xml:space="preserve">
+        <value>, </value>
+        <comment>Goes between the items of a list inside a sentence. Keep the space.</comment>
+    </data>
+    <data name="ListWithAnd" xml:space="preserve">
+        <value>{0} and {1}</value>
+        <comment>The end of a list inside a sentence. {0} is every item but the last, {1} the last.</comment>
+    </data>
+    <data name="Locations" xml:space="preserve">
+        <value>Locations</value>
+        <comment>A choice in the dropdown above the overworld list: the areas you visited.</comment>
+    </data>
+    <data name="LongestPull" xml:space="preserve">
+        <value>Longest Pull</value>
+        <comment>The longest try at a boss in a duty that wasn't cleared.</comment>
+    </data>
+    <data name="LootObjective" xml:space="preserve">
+        <value>Loot</value>
+        <comment>Party Finder objective, as the game words it. Shown among a listing's tags</comment>
+    </data>
+    <data name="Manage" xml:space="preserve">
+        <value>Manage</value>
+        <comment>The settings tab for adding, renaming and ordering groups.</comment>
+    </data>
+    <data name="Map" xml:space="preserve">
+        <value>Map</value>
+        <comment>The column heading above PvP map names.</comment>
+    </data>
+    <data name="MapInfo" xml:space="preserve">
+        <value>Map Info</value>
+        <comment>The tab with the map of a hunt train or FATEs.</comment>
+    </data>
+    <data name="MarkAtLeastTooltip" xml:space="preserve">
+        <value>How many of the conditions the player needs to meet. It can't be more than the rule has.</value>
+        <comment>Hover text of the number beside At Least.</comment>
+    </data>
+    <data name="MarkClearCountTooltip" xml:space="preserve">
+        <value>How many times you need to have cleared it with the player.</value>
+        <comment>Hover text of a condition's number, for rules about clears.</comment>
+    </data>
+    <data name="MarkCondition" xml:space="preserve">
+        <value>{0} with them</value>
+        <comment>One condition of a mark rule. {0} is a duty or a kind of duty.</comment>
+    </data>
+    <data name="MarkConditionsAnd" xml:space="preserve">
+        <value>, and </value>
+        <comment>Goes between the conditions of a mark rule when all must hold. Keep the spaces.</comment>
+    </data>
+    <data name="MarkConditionsOr" xml:space="preserve">
+        <value>, or </value>
+        <comment>Goes between the conditions of a mark rule when one is enough. Keep the spaces.</comment>
+    </data>
+    <data name="MarkConditionsTooltip" xml:space="preserve">
+        <value>The duties this rule looks for, and how many times.</value>
+        <comment>Hover text of the Conditions heading on a mark rule.</comment>
+    </data>
+    <data name="MarkConditionWithCount" xml:space="preserve">
+        <value>{0} with them at least {1} times</value>
+        <comment>One condition of a mark rule with a count. {0} is a duty or a kind of duty, {1} the number.</comment>
+    </data>
+    <data name="MarkDutyTooltip" xml:space="preserve">
+        <value>Pick one duty, or leave it on Any to count every duty of this type.</value>
+        <comment>Hover text of the second dropdown of a condition. Any is its first choice.</comment>
+    </data>
+    <data name="MarkDutyTypeTooltip" xml:space="preserve">
+        <value>The type of duty to count.</value>
+        <comment>Hover text of the first dropdown of a condition.</comment>
+    </data>
+    <data name="MarkedPlayers" xml:space="preserve">
+        <value>Marked Players</value>
+        <comment>A choice in the dropdown above the player list for players with a tag, group, note and so on.</comment>
+    </data>
+    <data name="Markers" xml:space="preserve">
+        <value>Markers</value>
+        <comment>The column heading above the markers a player had, such as party leader.</comment>
+    </data>
+    <data name="MarkerTagCaption" xml:space="preserve">
+        <value>A default tag. It is shown on a player's encounter when this happens, not added to the player.</value>
+        <comment>Gray text above the settings of a marker tag, such as First to Leave.</comment>
+    </data>
+    <data name="MarkerTagsCaption" xml:space="preserve">
+        <value>Shown on a player's encounter when something happens, like leaving early.</value>
+        <comment>Gray text under the Markers heading in the tag settings.</comment>
+    </data>
+    <data name="MarkPlaceAll" xml:space="preserve">
+        <value>all locations</value>
+        <comment>Every place where a mark can be shown. Used inside a sentence describing a mark rule.</comment>
+    </data>
+    <data name="MarkPlaceDuties" xml:space="preserve">
+        <value>duties</value>
+        <comment>A place where a mark is shown. Used inside a sentence describing a mark rule.</comment>
+    </data>
+    <data name="MarkPlaceFieldOps" xml:space="preserve">
+        <value>field ops</value>
+        <comment>A place where a mark is shown. Used inside a sentence describing a mark rule.</comment>
+    </data>
+    <data name="MarkPlaceHighEndDuties" xml:space="preserve">
+        <value>high end duties</value>
+        <comment>A place where a mark is shown. Used inside a sentence describing a mark rule.</comment>
+    </data>
+    <data name="MarkPlaceOverworld" xml:space="preserve">
+        <value>the overworld</value>
+        <comment>A place where a mark is shown. Used inside a sentence describing a mark rule.</comment>
+    </data>
+    <data name="MarkReasonCleared" xml:space="preserve">
+        <value>you've cleared {0}</value>
+        <comment>Why a mark shows, inside the sentence describing a mark rule. {0} is one or more conditions.</comment>
+    </data>
+    <data name="MarkReasonClearedAtLeast" xml:space="preserve">
+        <value>you've cleared at least {0} of these: {1}</value>
+        <comment>Why a mark shows, inside the sentence describing a mark rule. {0} is how many conditions must hold, {1} the conditions.</comment>
+    </data>
+    <data name="MarkReasonKnown" xml:space="preserve">
+        <value>they're on your player list</value>
+        <comment>Why a mark shows, inside the sentence describing a mark rule.</comment>
+    </data>
+    <data name="MarkReasonSeen" xml:space="preserve">
+        <value>you've been in {0}</value>
+        <comment>Why a mark shows, inside the sentence describing a mark rule. {0} is one or more conditions.</comment>
+    </data>
+    <data name="MarkReasonSeenAtLeast" xml:space="preserve">
+        <value>you've been in at least {0} of these: {1}</value>
+        <comment>Why a mark shows, inside the sentence describing a mark rule. {0} is how many conditions must hold, {1} the conditions.</comment>
+    </data>
+    <data name="MarkRuleMatchesNobody" xml:space="preserve">
+        <value>This rule doesn't match anyone yet. Add a condition.</value>
+        <comment>Shown under a mark rule without conditions.</comment>
+    </data>
+    <data name="MarkRuleNameHint" xml:space="preserve">
+        <value>Rule name</value>
+        <comment>Shown in the name box of a mark rule while it is empty.</comment>
+    </data>
+    <data name="MarkRuleNameTooltip" xml:space="preserve">
+        <value>What to call this rule. Only you see it.</value>
+        <comment>Hover text of the box with a rule's name.</comment>
+    </data>
+    <data name="MarkRuleSentence" xml:space="preserve">
+        <value>A player's name will have this rule's marks shown in {0}, as long as {1}.</value>
+        <comment>What a mark rule does. {0} is the places it shows in, {1} the reason, such as "you've cleared any dungeon with them".</comment>
+    </data>
+    <data name="MarkRulesExplanation" xml:space="preserve">
+        <value>Marks go before and after the names of players you know, on their nameplates. Each of the 10 slots shows the mark of the highest rule that matches the player. Drag the = to change priority, and click a rule to open it.</value>
+        <comment>Gray text at the top of the nameplate mark rules. The = is the handle beside each rule.</comment>
+    </data>
+    <data name="MarkRuleShownNowhere" xml:space="preserve">
+        <value>This rule doesn't show anywhere yet. Check at least one place next to Shown In.</value>
+        <comment>Shown under a mark rule that is turned off everywhere.</comment>
+    </data>
+    <data name="MarkRuleShowsNothing" xml:space="preserve">
+        <value>This rule doesn't show anything yet. Click a slot beside the name and pick a mark.</value>
+        <comment>Shown under a mark rule that has no marks picked.</comment>
+    </data>
+    <data name="Marks" xml:space="preserve">
+        <value>Marks</value>
+        <comment>How many hunt marks a train killed.</comment>
+    </data>
+    <data name="MarkSeenCountTooltip" xml:space="preserve">
+        <value>How many times you need to have seen the player in it.</value>
+        <comment>Hover text of a condition's number, for rules about being seen.</comment>
+    </data>
+    <data name="MarkShownInTooltip" xml:space="preserve">
+        <value>Where this rule's marks show. Where it's off, its slots go to the next rule that matches. Marks never show in PvP.</value>
+        <comment>Hover text of Shown In on a mark rule.</comment>
+    </data>
+    <data name="MarksInDutiesTooltip" xml:space="preserve">
+        <value>Show in duties that aren't high end.</value>
+        <comment>Hover text of Duties under Shown In on a mark rule.</comment>
+    </data>
+    <data name="MarksInFieldOpsTooltip" xml:space="preserve">
+        <value>Show in field operations, such as Eureka, Bozja and Occult Crescent.</value>
+        <comment>Hover text of Field Ops under Shown In on a mark rule.</comment>
+    </data>
+    <data name="MarksInHighEndDutiesTooltip" xml:space="preserve">
+        <value>Show in high end duties, such as Savage and Ultimate raids.</value>
+        <comment>Hover text of High End Duties under Shown In on a mark rule.</comment>
+    </data>
+    <data name="MarksInOverworldTooltip" xml:space="preserve">
+        <value>Show in cities and the open world.</value>
+        <comment>Hover text of Overworld under Shown In on a mark rule.</comment>
+    </data>
+    <data name="MarksSwitchedOff" xml:space="preserve">
+        <value>Marks are off for nameplates. Turn them on in Integrations.</value>
+        <comment>Note above the mark rules. Integrations is a settings page.</comment>
+    </data>
+    <data name="Match" xml:space="preserve">
+        <value>Match</value>
+        <comment>A choice for whom to add to the player list: everyone in the PvP match.</comment>
+    </data>
+    <data name="MatchesPlayed" xml:space="preserve">
+        <value>Matches Played</value>
+        <comment>How many PvP matches you played with a player.</comment>
+    </data>
+    <data name="MatchesWhen" xml:space="preserve">
+        <value>Matches When</value>
+        <comment>The dropdown for how many conditions have to be met: Any, All or At Least.</comment>
+    </data>
+    <data name="MatchIconsToSeenLists" xml:space="preserve">
+        <value>Match Icons to Seen Lists</value>
+        <comment>A switch in the player list settings.</comment>
+    </data>
+    <data name="MatchIconsToSeenListsHelp" xml:space="preserve">
+        <value>In Recently Seen, job and duty type icons show what each player did last. In Most Seen, they show what each player does most. Other lists keep your icon settings.</value>
+        <comment>Hover help for Match Icons to Seen Lists.</comment>
+    </data>
+    <data name="MatchMvpMarker" xml:space="preserve">
+        <value>Match MVP</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="MatchMvpMarkerDescription" xml:space="preserve">
+        <value>Best (kills + assists) / deaths in the match.</value>
+        <comment>Hover text of the medal "Match MVP", saying what a player did to get it.</comment>
+    </data>
+    <data name="Medals" xml:space="preserve">
+        <value>Medals</value>
+        <comment>The column heading above the medals a player earned in PvP matches.</comment>
+    </data>
+    <data name="MedalTagsCaption" xml:space="preserve">
+        <value>Given to players in PvP matches for their results, like most kills on their team.</value>
+        <comment>Gray text under the Medals heading in the tag settings.</comment>
+    </data>
+    <data name="MeleeRole" xml:space="preserve">
+        <value>Melee</value>
+        <comment>Job role, shown as a heading above its classes on the player page</comment>
+    </data>
+    <data name="Merge" xml:space="preserve">
+        <value>Merge</value>
+        <comment>The button that agrees to merge two visits.</comment>
+    </data>
+    <data name="MergeVisit" xml:space="preserve">
+        <value>Merge with Previous Visit</value>
+        <comment>The button that joins two visits to a field op.</comment>
+    </data>
+    <data name="MergeVisitQuestion" xml:space="preserve">
+        <value>Merge this visit to {0} with the one before it? This can't be undone.</value>
+        <comment>Asked before joining two visits to a field op. {0} is the field op.</comment>
+    </data>
+    <data name="MergeVisitTooltip" xml:space="preserve">
+        <value>Join this visit and the one before it into a single visit.</value>
+        <comment>Hover text of Merge with Previous Visit.</comment>
+    </data>
+    <data name="Message" xml:space="preserve">
+        <value>Message</value>
+        <comment>The column heading above what an emote said in chat.</comment>
+    </data>
+    <data name="MetOnce" xml:space="preserve">
+        <value>You've met this player once</value>
+        <comment>Hover text of a player's name.</comment>
+    </data>
+    <data name="MetTimes" xml:space="preserve">
+        <value>You've met this player {0} times</value>
+        <comment>Hover text of a player's name. {0} is 2 and up.</comment>
+    </data>
+    <data name="Minimize" xml:space="preserve">
+        <value>Minimize</value>
+        <comment>Hover text of the arrow at the top of the window that rolls it up to its title.</comment>
+    </data>
+    <data name="MinionMarkDescription" xml:space="preserve">
+        <value>{0} reports that these are the harbingers of a mythological mark.</value>
+        <comment>Description of the minions that appear before an SS rank mark. {0} is who posts the bills.</comment>
+    </data>
+    <data name="MissingMatchData" xml:space="preserve">
+        <value>Could not collect match data</value>
+        <comment>Shown in place of a PvP result when you left early.</comment>
+    </data>
+    <data name="MonthDayYear" xml:space="preserve">
+        <value>MM/DD/YYYY</value>
+        <comment>Choice for the date order setting: month, day, year.</comment>
+    </data>
+    <data name="MostSeen" xml:space="preserve">
+        <value>Most Seen</value>
+        <comment>A choice in the dropdown above the player list that puts whoever you met most first.</comment>
+    </data>
+    <data name="MostSeenDutyType" xml:space="preserve">
+        <value>Most seen duty type</value>
+        <comment>A choice for the icon beside a player's name.</comment>
+    </data>
+    <data name="MostSeenDutyTypeReason" xml:space="preserve">
+        <value>Most seen duty type</value>
+        <comment>Why an icon shows in the player list. Comes before a colon and the duty type.</comment>
+    </data>
+    <data name="MostSeenJob" xml:space="preserve">
+        <value>Most seen job</value>
+        <comment>A choice for the icon beside a player's name.</comment>
+    </data>
+    <data name="MostSeenJobReason" xml:space="preserve">
+        <value>Most seen job</value>
+        <comment>Why an icon shows in the player list. Comes before a colon and the job.</comment>
+    </data>
+    <data name="MvpMarker" xml:space="preserve">
+        <value>Team MVP</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="MvpMarkerDescription" xml:space="preserve">
+        <value>Best (kills + assists) / deaths on their team.</value>
+        <comment>Hover text of the medal "Team MVP", saying what a player did to get it.</comment>
+    </data>
+    <data name="MyCharacters" xml:space="preserve">
+        <value>My Characters</value>
+        <comment>The list of your own characters, on the buttons down the side of the window.</comment>
+    </data>
+    <data name="MyClass" xml:space="preserve">
+        <value>My Class</value>
+        <comment>The column heading above the class you played.</comment>
+    </data>
+    <data name="NameplateMarksTab" xml:space="preserve">
+        <value>Marks</value>
+        <comment>The settings tab for marks around names on nameplates.</comment>
+    </data>
+    <data name="NamesAndMore" xml:space="preserve">
+        <value>{0} +{1}</value>
+        <comment>A few names and how many more there are, such as "Ann, Bob +3". {0} is the names, {1} the number left out.</comment>
+    </data>
+    <data name="Never" xml:space="preserve">
+        <value>Never</value>
+        <comment>A choice for whom to add to the player list: nobody.</comment>
+    </data>
+    <data name="NewestFirst" xml:space="preserve">
+        <value>Newest first</value>
+        <comment>A choice for the order of the encounter list.</comment>
+    </data>
+    <data name="NewMark" xml:space="preserve">
+        <value>New Mark</value>
+        <comment>Name a new nameplate mark rule starts with, until you rename it.</comment>
+    </data>
+    <data name="NewPeople" xml:space="preserve">
+        <value>New people</value>
+        <comment>How many players were met for the first time.</comment>
+    </data>
+    <data name="NextHunt" xml:space="preserve">
+        <value>Next hunt</value>
+        <comment>The button that shows the hunt map after this one.</comment>
+    </data>
+    <data name="NextMap" xml:space="preserve">
+        <value>Next map</value>
+        <comment>The button that shows the FATE map after this one.</comment>
+    </data>
+    <data name="NextPage" xml:space="preserve">
+        <value>Next page</value>
+        <comment>Tooltip of the button under a long list that goes forward one page.</comment>
+    </data>
+    <data name="NoEventsRecorded" xml:space="preserve">
+        <value>No events were recorded on this visit.</value>
+        <comment>Shown on the Events tab of a field op visit with nothing in it.</comment>
+    </data>
+    <data name="NoFloorSetsRecorded" xml:space="preserve">
+        <value>No floor sets were recorded on this run.</value>
+        <comment>Shown on the Floor Sets tab of a deep dungeon run with nothing in it.</comment>
+    </data>
+    <data name="NoIcon" xml:space="preserve">
+        <value>No Icon</value>
+        <comment>The button that picks no icon.</comment>
+    </data>
+    <data name="NoLocationNote" xml:space="preserve">
+        <value>No location was saved the last time you saw this player.</value>
+        <comment>Hover text on the last location of a player when it is unknown.</comment>
+    </data>
+    <data name="NoMatchingTags" xml:space="preserve">
+        <value>No tags match your search.</value>
+        <comment>Shown when the tag search finds nothing.</comment>
+    </data>
+    <data name="NormalRaidDutyType" xml:space="preserve">
+        <value>Normal Raid</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="NoSessions" xml:space="preserve">
+        <value>No overworld sessions yet.</value>
+        <comment>Shown when the overworld list has no login sessions.</comment>
+    </data>
+    <data name="NoTagsHere" xml:space="preserve">
+        <value>No tags here.</value>
+        <comment>Shown when a tab on the Tags page has nothing in it.</comment>
+    </data>
+    <data name="NotesHint" xml:space="preserve">
+        <value>Personal notes about this player</value>
+        <comment>Shown in the notes box while it is empty.</comment>
+    </data>
+    <data name="NothingHereYet" xml:space="preserve">
+        <value>Nothing here yet.</value>
+        <comment>Shown when the overworld list has nothing for the chosen filter.</comment>
+    </data>
+    <data name="NothingHidden" xml:space="preserve">
+        <value>Nothing is hidden.</value>
+        <comment>Shown on the Hidden tab when no tag is hidden.</comment>
+    </data>
+    <data name="NotMetFieldOpEvents" xml:space="preserve">
+        <value>They're nearby, but your Field Ops setting only adds players who join a CE, FATE or NM with you. Join one together, or set Add Players to Instance in Settings &gt; What Counts as Meeting People &gt; Field Ops to meet everyone in the zone.</value>
+        <comment>Why a nearby player in Eureka, Bozja or Occult Crescent doesn't count as met yet. CE is a critical engagement and NM a notorious monster.</comment>
+    </data>
+    <data name="NotMetFieldOpParty" xml:space="preserve">
+        <value>They're nearby, but your Field Ops setting only adds party members. Party up, or change Add Players in Settings &gt; What Counts as Meeting People &gt; Field Ops to meet people like this.</value>
+        <comment>Why a nearby player in Eureka, Bozja or Occult Crescent doesn't count as met yet.</comment>
+    </data>
+    <data name="NotMetNearby" xml:space="preserve">
+        <value>They're nearby, so they'll count as met as soon as Have We Met? sees them here.</value>
+        <comment>Shown on the page of a nearby player who will count as met any moment.</comment>
+    </data>
+    <data name="NotMetNotNearby" xml:space="preserve">
+        <value>You added them to Have We Met? in a situation where your settings don't add players. If you think you should have met them, check Settings &gt; What Counts as Meeting People and make sure Add Players is set correctly!</value>
+        <comment>Why a player who isn't nearby was never counted as met.</comment>
+    </data>
+    <data name="NotMetSettingsOff" xml:space="preserve">
+        <value>They're nearby, but your settings don't add players here. Turn on Add Players in Settings &gt; What Counts as Meeting People &gt; {0} to start meeting people like this.</value>
+        <comment>Why a nearby player doesn't count as met yet. {0} is a settings tab, such as Duties or PvP.</comment>
+    </data>
+    <data name="NotMetTitle" xml:space="preserve">
+        <value>You haven't officially met this person yet!</value>
+        <comment>The title at the top of the page of a player who is on your list but was never counted as met.</comment>
+    </data>
+    <data name="NotMetYetNote" xml:space="preserve">
+        <value>You haven't met this player yet. Their location is saved the first time you see them in a duty, field op or PvP match.</value>
+        <comment>Hover text on the last location of a player you haven't met.</comment>
+    </data>
+    <data name="NotoriousMonsterEvent" xml:space="preserve">
+        <value>Notorious Monster</value>
+        <comment>The kind of event: a notorious monster in Eureka. Used in tag descriptions and for one without a name.</comment>
+    </data>
+    <data name="NotoriousMonsters" xml:space="preserve">
+        <value>Notorious Monsters</value>
+        <comment>A type of tag, from Eureka.</comment>
+    </data>
+    <data name="NotRated" xml:space="preserve">
+        <value>Neither favorited nor hated</value>
+        <comment>The rating button while an encounter has no rating.</comment>
+    </data>
+    <data name="NumberedTeam" xml:space="preserve">
+        <value>Team {0}</value>
+        <comment>A PvP team without a known name. {0} is its number.</comment>
+    </data>
+    <data name="ObjectiveLeaderMarker" xml:space="preserve">
+        <value>Objective Leader</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="ObjectiveLeaderMarkerDescription" xml:space="preserve">
+        <value>Best at the map's objective on their team, such as time on the crystal or occupations.</value>
+        <comment>Hover text of the medal "Objective Leader", saying what a player did to get it.</comment>
+    </data>
+    <data name="Occupations" xml:space="preserve">
+        <value>Occupations</value>
+        <comment>Heading of a result in Frontlines: how often someone took a point.</comment>
+    </data>
+    <data name="OceanFishingDutyType" xml:space="preserve">
+        <value>Ocean Fishing</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="OldestFirst" xml:space="preserve">
+        <value>Oldest first</value>
+        <comment>A choice for the order of the encounter list.</comment>
+    </data>
+    <data name="OmegaTier" xml:space="preserve">
+        <value>Omega</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
+    <data name="OnlyPlayersInGroups" xml:space="preserve">
+        <value>Only players in groups</value>
+        <comment>The dropdown that limits a delete to players in chosen groups.</comment>
+    </data>
+    <data name="Open" xml:space="preserve">
+        <value>Open</value>
+        <comment>Menu choice that opens an area visit, hunt or FATEs.</comment>
+    </data>
+    <data name="OpenEncounter" xml:space="preserve">
+        <value>Open encounter</value>
+        <comment>Menu choice that opens an encounter from the encounter list.</comment>
+    </data>
+    <data name="OpenMarkRuleTooltip" xml:space="preserve">
+        <value>Open this rule to edit it.</value>
+        <comment>Hover text of the arrow on a closed rule.</comment>
+    </data>
+    <data name="OpenSession" xml:space="preserve">
+        <value>Open session</value>
+        <comment>Menu choice that opens a login session.</comment>
+    </data>
+    <data name="OpenSessionTooltip" xml:space="preserve">
+        <value>Open the session this happened in.</value>
+        <comment>Hover text of the time on an interaction's page.</comment>
+    </data>
+    <data name="OpenVisitTooltip" xml:space="preserve">
+        <value>Open the zone visit this happened in.</value>
+        <comment>Hover text of the area on an interaction's page.</comment>
+    </data>
+    <data name="OtherDuties" xml:space="preserve">
+        <value>Other Duties</value>
+        <comment>Heading for tags of duties that belong to no duty type.</comment>
+    </data>
+    <data name="OtherDutyType" xml:space="preserve">
+        <value>Other</value>
+        <comment>A duty type for everything that fits none of the others, shown as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="Party" xml:space="preserve">
+        <value>Party</value>
+        <comment>A choice for whom to add to the player list: your party.</comment>
+    </data>
+    <data name="PartyFinder" xml:space="preserve">
+        <value>Party Finder</value>
+        <comment>The tab with the Party Finder listing a party came from.</comment>
+    </data>
+    <data name="PartyFinderBeginnersWelcome" xml:space="preserve">
+        <value>Beginners Welcome</value>
+        <comment>A Party Finder setting, as the game words it. Shown on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderButtonLabel" xml:space="preserve">
+        <value>Have we met?</value>
+        <comment>The button HWM adds to the game's Party Finder listing window</comment>
+    </data>
+    <data name="PartyFinderButtonTooltip" xml:space="preserve">
+        <value>Show the players in this listing that you've met.</value>
+        <comment>Hover text of the button HWM adds to a Party Finder listing</comment>
+    </data>
+    <data name="PartyFinderDutyComplete" xml:space="preserve">
+        <value>Duty Complete</value>
+        <comment>A Party Finder requirement, as the game words it. Shown on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderDutyIncomplete" xml:space="preserve">
+        <value>Duty Incomplete</value>
+        <comment>A Party Finder requirement, as the game words it. Shown on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderGreedOnly" xml:space="preserve">
+        <value>Loot Rule: Greed Only</value>
+        <comment>Hover text of a condition on a Party Finder listing, as the game writes it.</comment>
+    </data>
+    <data name="PartyFinderGreedOnlyTag" xml:space="preserve">
+        <value>Greed Only</value>
+        <comment>A Party Finder loot rule, as the game words it. Shown in brackets on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderLeaderTooltip" xml:space="preserve">
+        <value>This player put up the Party Finder listing.</value>
+        <comment>Hover text of the recruiting icon beside a player.</comment>
+    </data>
+    <data name="PartyFinderListing" xml:space="preserve">
+        <value>Party Finder listing</value>
+        <comment>The button above the player list while it shows the players in a Party Finder listing.</comment>
+    </data>
+    <data name="PartyFinderListingHelp" xml:space="preserve">
+        <value>Showing the players in the Party Finder listing you opened. Click to go back to your list.</value>
+        <comment>Hover text of Party Finder listing.</comment>
+    </data>
+    <data name="PartyFinderLootmaster" xml:space="preserve">
+        <value>Loot Rule: Lootmaster</value>
+        <comment>Hover text of a condition on a Party Finder listing, as the game writes it.</comment>
+    </data>
+    <data name="PartyFinderLootmasterTag" xml:space="preserve">
+        <value>Lootmaster</value>
+        <comment>A Party Finder loot rule, as the game words it. Shown in brackets on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderMinimumItemLevel" xml:space="preserve">
+        <value>Duty Finder Settings: Minimum IL</value>
+        <comment>Hover text of a condition on a Party Finder listing, as the game writes it.</comment>
+    </data>
+    <data name="PartyFinderMinimumItemLevelTag" xml:space="preserve">
+        <value>Minimum IL</value>
+        <comment>A Party Finder duty setting, as the game words it. Shown in brackets on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderOnePlayerPerJob" xml:space="preserve">
+        <value>One Player per Job</value>
+        <comment>A Party Finder setting, as the game words it. Shown on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderSilenceEcho" xml:space="preserve">
+        <value>Duty Finder Settings: Silence Echo</value>
+        <comment>Hover text of a condition on a Party Finder listing, as the game writes it.</comment>
+    </data>
+    <data name="PartyFinderSilenceEchoTag" xml:space="preserve">
+        <value>Silence Echo</value>
+        <comment>A Party Finder duty setting, as the game words it. Shown in brackets on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderUnrestricted" xml:space="preserve">
+        <value>Duty Finder Settings: Unrestricted Party</value>
+        <comment>Hover text of a condition on a Party Finder listing, as the game writes it.</comment>
+    </data>
+    <data name="PartyFinderUnrestrictedParty" xml:space="preserve">
+        <value>Unrestricted Party</value>
+        <comment>A Party Finder duty setting, as the game words it. Shown on a saved listing.</comment>
+    </data>
+    <data name="PartyFinderWeeklyUnclaimed" xml:space="preserve">
+        <value>Duty Complete (Weekly Reward Unclaimed)</value>
+        <comment>A Party Finder requirement, as the game words it. Shown on a saved listing.</comment>
+    </data>
+    <data name="PartyGroupsHelp" xml:space="preserve">
+        <value>Groups to add everyone in this party to when you press Save.</value>
+        <comment>Hover help for the Groups dropdown on an encounter's page.</comment>
+    </data>
+    <data name="PartyTagsHelp" xml:space="preserve">
+        <value>Tags to give everyone in this party when you press Save.</value>
+        <comment>Hover help for the Tags dropdown on an encounter's page.</comment>
+    </data>
+    <data name="Passersby" xml:space="preserve">
+        <value>Passersby</value>
+        <comment>Heading above the settings for players you pass by, and a name in the times seen settings.</comment>
+    </data>
+    <data name="PastSessionDescription" xml:space="preserve">
+        <value>A past login session.</value>
+        <comment>Hover text of an older session's name.</comment>
+    </data>
+    <data name="People" xml:space="preserve">
+        <value>People</value>
+        <comment>The column heading above how many players were met in a place.</comment>
+    </data>
+    <data name="PeopleMet" xml:space="preserve">
+        <value>People met</value>
+        <comment>How many players were met in a session.</comment>
+    </data>
+    <data name="PhantomJobs" xml:space="preserve">
+        <value>Phantom Jobs</value>
+        <comment>A type of tag: the jobs of Occult Crescent.</comment>
+    </data>
+    <data name="PhantomJobTagCaption" xml:space="preserve">
+        <value>A default tag. It is added when you see a player on this phantom job in Occult Crescent, and shows paired with their job.</value>
+        <comment>Gray text above the settings of a phantom job tag.</comment>
+    </data>
+    <data name="PhysicalRangedRole" xml:space="preserve">
+        <value>Phys Ranged</value>
+        <comment>Job role, short for physical ranged, shown as a heading above its classes on the player page</comment>
+    </data>
+    <data name="PickColor" xml:space="preserve">
+        <value>Pick Color</value>
+        <comment>The button that opens the colors for a mark.</comment>
+    </data>
+    <data name="PickIcon" xml:space="preserve">
+        <value>Pick Icon</value>
+        <comment>Text before the shapes for a mark.</comment>
+    </data>
+    <data name="PickIconTooltip" xml:space="preserve">
+        <value>Choose the mark for the slot selected above.</value>
+        <comment>Hover text of Pick Icon.</comment>
+    </data>
+    <data name="PickMarkColorTooltip" xml:space="preserve">
+        <value>Choose this mark's color.</value>
+        <comment>Hover text of Pick Color.</comment>
+    </data>
+    <data name="PinnedRun" xml:space="preserve">
+        <value>Pinned Run</value>
+        <comment>The run you pinned to a player's page.</comment>
+    </data>
+    <data name="PinnedRuns" xml:space="preserve">
+        <value>Pinned runs</value>
+        <comment>A choice under Marked Players for players you pinned a run to.</comment>
+    </data>
+    <data name="PinRun" xml:space="preserve">
+        <value>Pin this run</value>
+        <comment>Menu choice that pins this encounter to a player's page.</comment>
+    </data>
+    <data name="Placement" xml:space="preserve">
+        <value>Placement</value>
+        <comment>The column heading above how a PvP match ended for a player's team.</comment>
+    </data>
+    <data name="Placements" xml:space="preserve">
+        <value>Placements</value>
+        <comment>How often a player's team came first, second and so on in PvP.</comment>
+    </data>
+    <data name="PlainGroupsCaption" xml:space="preserve">
+        <value>Click the -&gt; to give a group settings, and click the &lt;- to remove a group's settings.</value>
+        <comment>Gray text under the Groups heading. The arrows are buttons beside each group.</comment>
+    </data>
+    <data name="PlatinumTier" xml:space="preserve">
+        <value>Platinum</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
+    <data name="PlayerGroups" xml:space="preserve">
+        <value>Player Groups</value>
+        <comment>The dropdown for adding a player to groups.</comment>
+    </data>
+    <data name="PlayerGroupsHelp" xml:space="preserve">
+        <value>The groups you added this player to yourself.</value>
+        <comment>Hover help for the Player Groups dropdown.</comment>
+    </data>
+    <data name="PlayerGroupsTabHelp" xml:space="preserve">
+        <value>Groups are sets of players. Inherited groups come from defaults and list syncs and can't be removed here.</value>
+        <comment>Explains groups at the top of the Groups tab on a player's page.</comment>
     </data>
     <data name="PlayerIdentifiers" xml:space="preserve">
     <value>Player Identifiers</value>
@@ -108,8 +2253,8 @@
     <data name="Data" xml:space="preserve">
         <value>Data</value>
     </data>
-    <data name="Day" xml:space="preserve">
-        <value>d</value>
+    <data name="Days" xml:space="preserve">
+        <value>{0}d</value>
     </data>
     <data name="DefaultGroup" xml:space="preserve">
         <value>Default Group</value>
@@ -178,7 +2323,7 @@
         <value>FL</value>
     </data>
     <data name="FromNow" xml:space="preserve">
-        <value>from now</value>
+        <value>{0} from now</value>
     </data>
     <data name="General" xml:space="preserve">
         <value>General</value>
@@ -189,8 +2334,8 @@
     <data name="Homeworld" xml:space="preserve">
         <value>Homeworld</value>
     </data>
-    <data name="Hour" xml:space="preserve">
-        <value>h</value>
+    <data name="Hours" xml:space="preserve">
+        <value>{0}h</value>
     </data>
     <data name="Icons" xml:space="preserve">
         <value>Icons</value>
@@ -258,6 +2403,870 @@
     <data name="Location" xml:space="preserve">
         <value>Location</value>
     </data>
+    <data name="Players" xml:space="preserve">
+        <value>Players</value>
+        <comment>The list of players, on the buttons down the side of the window.</comment>
+    </data>
+    <data name="PlayersByContentType" xml:space="preserve">
+        <value>Players by Content Type</value>
+        <comment>A choice in the dropdown above the player list for players you met in one kind of duty.</comment>
+    </data>
+    <data name="PlayersBySocialList" xml:space="preserve">
+        <value>Players by Social List</value>
+        <comment>A choice in the dropdown above the player list for friends, free company members and so on.</comment>
+    </data>
+    <data name="PlayerSettings" xml:space="preserve">
+        <value>Player Settings</value>
+        <comment>The tab that changes everyone in an encounter at once.</comment>
+    </data>
+    <data name="PlayersPerPage" xml:space="preserve">
+        <value>Players per Page</value>
+        <comment>The setting for how many players a page of the list holds.</comment>
+    </data>
+    <data name="PlayersPerPageHelp" xml:space="preserve">
+        <value>Splits the player list into pages of this many players, with page buttons under the list. All shows one long list.</value>
+        <comment>Hover help for Players per Page. All is one of its choices.</comment>
+    </data>
+    <data name="PlayerTagsTabHelp" xml:space="preserve">
+        <value>Tags are quick ways to recognize a player. Job and duty tags are added for you as you meet them; your own tags are added here.</value>
+        <comment>Explains tags at the top of the Tags tab on a player's page.</comment>
+    </data>
+    <data name="PracticeObjective" xml:space="preserve">
+        <value>Practice</value>
+        <comment>Party Finder objective, as the game words it. Shown among a listing's tags</comment>
+    </data>
+    <data name="PreviewPlayerName" xml:space="preserve">
+        <value>Player Name</value>
+        <comment>Stands in for a player's name in the preview of a mark rule.</comment>
+    </data>
+    <data name="PreviousHunt" xml:space="preserve">
+        <value>Previous hunt</value>
+        <comment>The button that shows the hunt map before this one.</comment>
+    </data>
+    <data name="PreviousMap" xml:space="preserve">
+        <value>Previous map</value>
+        <comment>The button that shows the FATE map before this one.</comment>
+    </data>
+    <data name="PreviousPage" xml:space="preserve">
+        <value>Previous page</value>
+        <comment>Tooltip of the button under a long list that goes back one page.</comment>
+    </data>
+    <data name="PreviousRaidLeadMarker" xml:space="preserve">
+        <value>Previous Raid Lead</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="PreviousRaidLeadMarkerDescription" xml:space="preserve">
+        <value>Has been a Raid Lead for you in this content before.</value>
+        <comment>Hover text of the medal "Previous Raid Lead", saying what a player did to get it.</comment>
+    </data>
+    <data name="PreviousShotCallerMarker" xml:space="preserve">
+        <value>Previous Shot Caller</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="PreviousShotCallerMarkerDescription" xml:space="preserve">
+        <value>Has been a Shot Caller for you in this content before.</value>
+        <comment>Hover text of the medal "Previous Shot Caller", saying what a player did to get it.</comment>
+    </data>
+    <data name="PreviousTerribleShotCallerMarker" xml:space="preserve">
+        <value>Previous Terrible Shot Caller</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="PreviousTerribleShotCallerMarkerDescription" xml:space="preserve">
+        <value>Has been a Terrible Shot Caller for you in this content before.</value>
+        <comment>Hover text of the medal "Previous Terrible Shot Caller", saying what a player did to get it.</comment>
+    </data>
+    <data name="PullNumber" xml:space="preserve">
+        <value>Pull {0} ({1})</value>
+        <comment>The longest try at a boss. {0} is which pull it was and {1} its length and the boss's HP.</comment>
+    </data>
+    <data name="Pvp" xml:space="preserve">
+        <value>PvP</value>
+        <comment>The settings tab for PvP matches.</comment>
+    </data>
+    <data name="PvpDefaultGroupsHelp" xml:space="preserve">
+        <value>The groups new players met in PvP are placed in.</value>
+        <comment>Hover help for Default Groups in PvP settings.</comment>
+    </data>
+    <data name="PvpDutyType" xml:space="preserve">
+        <value>PvP</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="PvpGodMarker" xml:space="preserve">
+        <value>PvP God</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="PvpGodMarkerDescription" xml:space="preserve">
+        <value>Most kills + assists in the match without dying.</value>
+        <comment>Hover text of the medal "PvP God", saying what a player did to get it.</comment>
+    </data>
+    <data name="PvpLegendMarker" xml:space="preserve">
+        <value>PvP Legend</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="PvpLegendMarkerDescription" xml:space="preserve">
+        <value>Match MVP without dying.</value>
+        <comment>Hover text of the medal "PvP Legend", saying what a player did to get it.</comment>
+    </data>
+    <data name="PvpMode" xml:space="preserve">
+        <value>PvP Mode</value>
+        <comment>The dropdown that picks a PvP mode.</comment>
+    </data>
+    <data name="PvpModeHelp" xml:space="preserve">
+        <value>Pick a mode to give it its own settings.</value>
+        <comment>Hover help for the PvP Mode dropdown.</comment>
+    </data>
+    <data name="PvpModeSettings" xml:space="preserve">
+        <value>Mode Settings</value>
+        <comment>Heading above the settings of one PvP mode.</comment>
+    </data>
+    <data name="PvpSettingsExplanation" xml:space="preserve">
+        <value>PvP matches use the default PvP settings. A mode can have its own settings on top of that, and its own setting wins. A setting that ends up matching the default goes back to it.</value>
+        <comment>Gray text at the top of the PvP settings.</comment>
+    </data>
+    <data name="QueuedTogether" xml:space="preserve">
+        <value>You queued for this roulette together.</value>
+        <comment>Hover text of the roulette icon beside a player who queued with you.</comment>
+    </data>
+    <data name="RaidEvent" xml:space="preserve">
+        <value>Raid</value>
+        <comment>The kind of event: a raid inside a field operation. Used for one without a name.</comment>
+    </data>
+    <data name="RaidLeadMarker" xml:space="preserve">
+        <value>Raid Lead</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="RaidLeadMarkerDescription" xml:space="preserve">
+        <value>Led the raid, calling the strategies and keeping everyone together.</value>
+        <comment>Hover text of the medal "Raid Lead", saying what a player did to get it.</comment>
+    </data>
+    <data name="RankedMode" xml:space="preserve">
+        <value>{0} (Ranked)</value>
+        <comment>A PvP mode played ranked. {0} is the mode's name.</comment>
+    </data>
+    <data name="RankName" xml:space="preserve">
+        <value>{0} Rank</value>
+        <comment>A hunt mark's rank, printed on its bill. {0} is B, A, S or SS.</comment>
+    </data>
+    <data name="RateRun" xml:space="preserve">
+        <value>Favorite or hate this run</value>
+        <comment>The setting for whether you liked an encounter, on its Notes tab.</comment>
+    </data>
+    <data name="RateRunHelp" xml:space="preserve">
+        <value>Click to cycle between neither, favorite and hated.</value>
+        <comment>Hover help for Favorite or hate this run.</comment>
+    </data>
+    <data name="Ravens" xml:space="preserve">
+        <value>Ravens</value>
+        <comment>Name of a PvP team.</comment>
+    </data>
+    <data name="ReallyDeleteCharacterQuestion" xml:space="preserve">
+        <value>Are you sure? Most of what Have We Met? knows comes through your characters, so deleting {0} loses everything you saw and recorded on them. This can't be undone.</value>
+        <comment>Asked a second time before deleting one of your own characters. {0} is the character's name.</comment>
+    </data>
+    <data name="RecentDutyType" xml:space="preserve">
+        <value>Recent duty type</value>
+        <comment>A choice for the icon beside a player's name.</comment>
+    </data>
+    <data name="RecentHistory" xml:space="preserve">
+        <value>Recent History</value>
+        <comment>The heading above the last few times you met a player.</comment>
+    </data>
+    <data name="RecentJob" xml:space="preserve">
+        <value>Recent job</value>
+        <comment>A choice for the icon beside a player's name.</comment>
+    </data>
+    <data name="RecentlySeen" xml:space="preserve">
+        <value>Recently Seen</value>
+        <comment>A choice in the dropdown above the player list that puts whoever you saw last first.</comment>
+    </data>
+    <data name="RegularDuties" xml:space="preserve">
+        <value>Regular Duties</value>
+        <comment>The tab on a player's page with every other duty you did together.</comment>
+    </data>
+    <data name="RemoveAddedPlayersQuestion" xml:space="preserve">
+        <value>Would you like to remove all players added to these groups through this setting?</value>
+        <comment>Asked when a group is unchecked in Default Groups.</comment>
+    </data>
+    <data name="RemoveAll" xml:space="preserve">
+        <value>Remove All</value>
+        <comment>Answer that takes those players out of the group.</comment>
+    </data>
+    <data name="RemoveFromGroup" xml:space="preserve">
+        <value>Remove from this group</value>
+        <comment>Hover text of the trash icon on a group you added a player to.</comment>
+    </data>
+    <data name="RemoveGroupSettings" xml:space="preserve">
+        <value>Remove this group's settings</value>
+        <comment>Hover text of the arrow beside a group with settings.</comment>
+    </data>
+    <data name="RemoveGroupSettingsQuestion" xml:space="preserve">
+        <value>Delete the settings for {0}? The group and its players stay.</value>
+        <comment>Asked before removing a group's own settings. {0} is the group.</comment>
+    </data>
+    <data name="RemoveMarkCondition" xml:space="preserve">
+        <value>Remove this condition</value>
+        <comment>Hover text of the X beside a condition.</comment>
+    </data>
+    <data name="RemoveSettings" xml:space="preserve">
+        <value>Remove Settings</value>
+        <comment>Menu choice that removes a group's own settings.</comment>
+    </data>
+    <data name="Rename" xml:space="preserve">
+        <value>Rename</value>
+        <comment>Menu choice that renames a group.</comment>
+    </data>
+    <data name="RenameGroup" xml:space="preserve">
+        <value>Rename group</value>
+        <comment>Heading of the popup that renames a group.</comment>
+    </data>
+    <data name="ResetName" xml:space="preserve">
+        <value>Reset Name</value>
+        <comment>Menu choice that gives a group made from a social list its first name back.</comment>
+    </data>
+    <data name="ResetTagTooltip" xml:space="preserve">
+        <value>Put the name, description, color and visibility back to the defaults.</value>
+        <comment>Hover text of Reset to Default for a tag.</comment>
+    </data>
+    <data name="ResetToDefault" xml:space="preserve">
+        <value>Reset to Default</value>
+        <comment>The button that puts a tag back to how it came.</comment>
+    </data>
+    <data name="Residences" xml:space="preserve">
+        <value>Residences</value>
+        <comment>A choice for which overworld areas to save visits to: housing.</comment>
+    </data>
+    <data name="Restore" xml:space="preserve">
+        <value>Restore</value>
+        <comment>The button that agrees to restore the defaults.</comment>
+    </data>
+    <data name="RestoreAllDutySettings" xml:space="preserve">
+        <value>Restore All Duty Settings to Default</value>
+        <comment>The button at the bottom of the Duties settings.</comment>
+    </data>
+    <data name="RestoreAllDutySettingsQuestion" xml:space="preserve">
+        <value>Restore every duty setting on this page to its default? This includes Default Duty Settings, every duty type and every individual duty.</value>
+        <comment>Asked before Restore All Duty Settings to Default.</comment>
+    </data>
+    <data name="RestoreAllDutySettingsTooltip" xml:space="preserve">
+        <value>Restore Default Duty Settings, every duty type and every individual duty to their defaults.</value>
+        <comment>Hover text of Restore All Duty Settings to Default.</comment>
+    </data>
+    <data name="RestoreDefaultSettings" xml:space="preserve">
+        <value>Restore Default Settings</value>
+        <comment>The button that puts a group of settings back to their defaults.</comment>
+    </data>
+    <data name="RestorePlayerDefaults" xml:space="preserve">
+        <value>Restore Player Defaults</value>
+        <comment>The button on a player's settings that removes the settings chosen just for them.</comment>
+    </data>
+    <data name="RestorePlayerDefaultsTooltip" xml:space="preserve">
+        <value>Removes this player's custom settings so they use their group and default settings again.</value>
+        <comment>Hover text of Restore Player Defaults.</comment>
+    </data>
+    <data name="ResultsScreen" xml:space="preserve">
+        <value>Results Screen</value>
+        <comment>Second of two lines shown in place of a PvP result when you left early: Left Before / Results Screen.</comment>
+    </data>
+    <data name="ReturnTo" xml:space="preserve">
+        <value>Return to</value>
+        <comment>The button that goes from one event back to its duty. The duty's name follows it.</comment>
+    </data>
+    <data name="ReturnToAllRuns" xml:space="preserve">
+        <value>Return to all runs</value>
+        <comment>The button that goes from one run back to the group of runs it belongs to.</comment>
+    </data>
+    <data name="ReturnToFarm" xml:space="preserve">
+        <value>Return to farm</value>
+        <comment>The button that goes from one run back to its Farm Party.</comment>
+    </data>
+    <data name="ReturnToFarmTooltip" xml:space="preserve">
+        <value>Go back to all the runs with this group.</value>
+        <comment>Hover text of the button that goes back to a group of runs.</comment>
+    </data>
+    <data name="ReturnToRunTooltip" xml:space="preserve">
+        <value>Go back to the whole run.</value>
+        <comment>Hover text of the button that goes from one floor set back to the deep dungeon run.</comment>
+    </data>
+    <data name="ReturnToVisitTooltip" xml:space="preserve">
+        <value>Go back to the whole visit.</value>
+        <comment>Hover text of the button that goes from one event back to the field op visit.</comment>
+    </data>
+    <data name="RivalWings" xml:space="preserve">
+        <value>Rival Wings</value>
+        <comment>Name of the PvP mode.</comment>
+    </data>
+    <data name="RouletteDescription" xml:space="preserve">
+        <value>You got this duty from Duty Roulette: {0}.</value>
+        <comment>Hover text of a roulette on a duty's page. {0} is its name, such as Expert.</comment>
+    </data>
+    <data name="RouletteName" xml:space="preserve">
+        <value>{0} Roulette</value>
+        <comment>A duty roulette. {0} is its name, such as Expert.</comment>
+    </data>
+    <data name="RuleType" xml:space="preserve">
+        <value>Rule Type</value>
+        <comment>The dropdown for what kind of mark rule it is.</comment>
+    </data>
+    <data name="Run" xml:space="preserve">
+        <value>Run</value>
+        <comment>The first tab of a deep dungeon run's page.</comment>
+    </data>
+    <data name="RunAbandonedMarker" xml:space="preserve">
+        <value>Abandoned</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="RunAbandonedMarkerDescription" xml:space="preserve">
+        <value>This deep dungeon run's save was deleted.</value>
+        <comment>Hover text of the medal "Abandoned", saying what a player did to get it.</comment>
+    </data>
+    <data name="RunClearedMarker" xml:space="preserve">
+        <value>Completed</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="RunClearedMarkerDescription" xml:space="preserve">
+        <value>This deep dungeon run reached the top.</value>
+        <comment>Hover text of the medal "Completed", saying what a player did to get it.</comment>
+    </data>
+    <data name="RunGroupDescription" xml:space="preserve">
+        <value>Back to back runs with the same group.</value>
+        <comment>Hover text of a run group, below the duty's own description.</comment>
+    </data>
+    <data name="RunGroupWithCount" xml:space="preserve">
+        <value>{0} x{1}</value>
+        <comment>A group of runs with how many there were, such as "Farm Party x5". {0} is the group's name, {1} the number of runs.</comment>
+    </data>
+    <data name="RunOngoingMarker" xml:space="preserve">
+        <value>Ongoing</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="RunOngoingMarkerDescription" xml:space="preserve">
+        <value>This deep dungeon run can still be continued.</value>
+        <comment>Hover text of the medal "Ongoing", saying what a player did to get it.</comment>
+    </data>
+    <data name="Runs" xml:space="preserve">
+        <value>Runs</value>
+        <comment>The column heading above how many of a group's runs a player was in.</comment>
+    </data>
+    <data name="SavageRaidDutyType" xml:space="preserve">
+        <value>Savage Raid</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="Save" xml:space="preserve">
+        <value>Save</value>
+        <comment>The button that saves.</comment>
+    </data>
+    <data name="SaveGroupSettingsTooltip" xml:space="preserve">
+        <value>Saving group settings updates every player in this group who uses them. Players with a custom setting that now matches the group go back to using it.</value>
+        <comment>Hover text of the Save button for a group's settings.</comment>
+    </data>
+    <data name="SavePlayerDefaultsTooltip" xml:space="preserve">
+        <value>Saving player settings defaults updates every player who uses the default. Players with a custom setting that now matches the default go back to using it.</value>
+        <comment>Hover text of the Save button on the Player Defaults settings page.</comment>
+    </data>
+    <data name="SaveTagTooltip" xml:space="preserve">
+        <value>Save the changes to this tag.</value>
+        <comment>Hover text of the Save button for a tag.</comment>
+    </data>
+    <data name="Score" xml:space="preserve">
+        <value>Score</value>
+        <comment>The column heading above each player's score.</comment>
+    </data>
+    <data name="Search" xml:space="preserve">
+        <value>Search</value>
+        <comment>Heading above settings for a list's search box.</comment>
+    </data>
+    <data name="SearchPlacesHint" xml:space="preserve">
+        <value>Search places</value>
+        <comment>Shown in the search box of the overworld list while it is empty.</comment>
+    </data>
+    <data name="SearchTagsHint" xml:space="preserve">
+        <value>search tags</value>
+        <comment>Shown in the tag search box while it is empty.</comment>
+    </data>
+    <data name="SecondPlace" xml:space="preserve">
+        <value>2nd</value>
+        <comment>A PvP result.</comment>
+    </data>
+    <data name="SeenInOverworld" xml:space="preserve">
+        <value>Seen in the overworld</value>
+        <comment>A line on a player's page with how often you passed them outside duties.</comment>
+    </data>
+    <data name="SeenWith" xml:space="preserve">
+        <value>Seen With</value>
+        <comment>A kind of mark rule: players you were in duties with.</comment>
+    </data>
+    <data name="SeenWithTooltip" xml:space="preserve">
+        <value>Matches players you have been in the duties below with, cleared or not.</value>
+        <comment>Hover text of the rule type Seen With.</comment>
+    </data>
+    <data name="SelectDelete" xml:space="preserve">
+        <value>Select what you want to delete</value>
+        <comment>The dropdown that picks what to delete.</comment>
+    </data>
+    <data name="SelectTagToEdit" xml:space="preserve">
+        <value>Select a tag to edit it.</value>
+        <comment>Shown beside the list of tags while none is selected.</comment>
+    </data>
+    <data name="Server" xml:space="preserve">
+        <value>Server</value>
+        <comment>The label for the world something happened on.</comment>
+    </data>
+    <data name="ServerDescription" xml:space="preserve">
+        <value>The server you were on.</value>
+        <comment>Hover text of the server divider in a session.</comment>
+    </data>
+    <data name="ServerName" xml:space="preserve">
+        <value>Server: {0}</value>
+        <comment>Divides a session where you changed servers. {0} is the server's name.</comment>
+    </data>
+    <data name="SessionNotFound" xml:space="preserve">
+        <value>This session no longer exists.</value>
+        <comment>Shown on a session's page when it was deleted.</comment>
+    </data>
+    <data name="Sessions" xml:space="preserve">
+        <value>Sessions</value>
+        <comment>A choice in the dropdown above the overworld list: one line for each login.</comment>
+    </data>
+    <data name="SeveralPlayers" xml:space="preserve">
+        <value>Group</value>
+        <comment>Stands in for the name in an interaction's title when several players were there.</comment>
+    </data>
+    <data name="ShotCallerMarker" xml:space="preserve">
+        <value>Shot Caller</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="ShotCallerMarkerDescription" xml:space="preserve">
+        <value>Called the shots for the team in this match.</value>
+        <comment>Hover text of the medal "Shot Caller", saying what a player did to get it.</comment>
+    </data>
+    <data name="ShowingEveryoneTooltip" xml:space="preserve">
+        <value>Showing everyone. Click to hide players by your list filters again.</value>
+        <comment>Hover text of the filter button while it hides nobody.</comment>
+    </data>
+    <data name="ShowMedalsTooltip" xml:space="preserve">
+        <value>Show medals on this match again.</value>
+        <comment>Hover text of Show Medals.</comment>
+    </data>
+    <data name="ShownIn" xml:space="preserve">
+        <value>Shown In</value>
+        <comment>The switches for where a mark rule shows.</comment>
+    </data>
+    <data name="ShowOtherYears" xml:space="preserve">
+        <value>Show year if not this year</value>
+        <comment>Choice for the Year setting: dates show the year only when it is not the current one.</comment>
+    </data>
+    <data name="ShowYear" xml:space="preserve">
+        <value>Show year</value>
+        <comment>Choice for the Year setting: dates always show the year.</comment>
+    </data>
+    <data name="SilverTier" xml:space="preserve">
+        <value>Silver</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
+    <data name="SlotAfterName" xml:space="preserve">
+        <value>Slot {0} after the name: {1}. Click to edit.</value>
+        <comment>Hover text of a mark's slot. {0} is its number and {1} its shape, such as Star or Empty.</comment>
+    </data>
+    <data name="SlotBeforeName" xml:space="preserve">
+        <value>Slot {0} before the name: {1}. Click to edit.</value>
+        <comment>Hover text of a mark's slot. {0} is its number and {1} its shape, such as Star or Empty.</comment>
+    </data>
+    <data name="SocialListCharacter" xml:space="preserve">
+        <value>Showing social list settings for</value>
+        <comment>The dropdown with your characters. The chosen character follows it.</comment>
+    </data>
+    <data name="SocialListCharacterHelp" xml:space="preserve">
+        <value>The character whose friend list, free company and linkshells you are looking at. Each of your characters has its own lists.</value>
+        <comment>Hover help for the dropdown with your characters.</comment>
+    </data>
+    <data name="SortAToZ" xml:space="preserve">
+        <value>A to Z</value>
+        <comment>A choice for the order of the player list.</comment>
+    </data>
+    <data name="SortBy" xml:space="preserve">
+        <value>Sort By</value>
+        <comment>The dropdown for the order of players in a PvP match.</comment>
+    </data>
+    <data name="SortMostSeen" xml:space="preserve">
+        <value>Most seen</value>
+        <comment>A choice for the order of the player list.</comment>
+    </data>
+    <data name="SortPlayers" xml:space="preserve">
+        <value>Sort Players</value>
+        <comment>The setting for the order of the player list.</comment>
+    </data>
+    <data name="SortPlayersHelp" xml:space="preserve">
+        <value>How the player list is ordered. Marked Players goes group by group when it shows all groups. The Recently Seen and Most Seen lists keep their own order.</value>
+        <comment>Hover help for Sort Players. Marked Players, Recently Seen and Most Seen are lists.</comment>
+    </data>
+    <data name="SortRecentlySeen" xml:space="preserve">
+        <value>Recently seen</value>
+        <comment>A choice for the order of the player list.</comment>
+    </data>
+    <data name="SoupMarker" xml:space="preserve">
+        <value>Soup</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="SoupMarkerDescription" xml:space="preserve">
+        <value>Joined the Baldesion Arsenal by felling Tristitia, weakening Absolute Virtue.</value>
+        <comment>Hover text of the medal "Soup", saying what a player did to get it.</comment>
+    </data>
+    <data name="SpecificDuty" xml:space="preserve">
+        <value>Specific Duty</value>
+        <comment>The dropdown that picks one duty.</comment>
+    </data>
+    <data name="SpecificDutyHelp" xml:space="preserve">
+        <value>Pick a duty to give it its own settings.</value>
+        <comment>Hover help for the Specific Duty dropdown.</comment>
+    </data>
+    <data name="SpecificDutySettings" xml:space="preserve">
+        <value>Specific Duty Settings</value>
+        <comment>Heading above the settings of one duty.</comment>
+    </data>
+    <data name="SRank" xml:space="preserve">
+        <value>S Rank</value>
+        <comment>The first tab of an S rank hunt's page.</comment>
+    </data>
+    <data name="SRankDescription" xml:space="preserve">
+        <value>An S rank you fought, with everyone around it.</value>
+        <comment>Hover text of an S rank hunt in the encounter list.</comment>
+    </data>
+    <data name="SRankHunts" xml:space="preserve">
+        <value>S Ranks</value>
+        <comment>A choice in the dropdown above the overworld list.</comment>
+    </data>
+    <data name="SRankMarkDescription" xml:space="preserve">
+        <value>An Extremely Dangerous Mark known by {0} to be located in {1}.</value>
+        <comment>Description of an S rank mark on its bill. {0} is who posts the bills, {1} the zone.</comment>
+    </data>
+    <data name="SRanks" xml:space="preserve">
+        <value>S ranks</value>
+        <comment>How many S rank hunts were in a session.</comment>
+    </data>
+    <data name="SRanksChoice" xml:space="preserve">
+        <value>S Ranks</value>
+        <comment>A choice for which hunts to save.</comment>
+    </data>
+    <data name="SsRankMarkDescription" xml:space="preserve">
+        <value>A Mark {0} believed to be a myth. It must have been drawn out by the death of an Extremely Dangerous Mark.</value>
+        <comment>Description of an SS rank mark on its bill. {0} is who posts the bills, such as Clan Centurio.</comment>
+    </data>
+    <data name="SsRanks" xml:space="preserve">
+        <value>SS ranks</value>
+        <comment>How many SS rank hunts were in a session.</comment>
+    </data>
+    <data name="Star" xml:space="preserve">
+        <value>Star</value>
+        <comment>A shape for a nameplate mark.</comment>
+    </data>
+    <data name="StarPlayerMarker" xml:space="preserve">
+        <value>Star Player</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="StarPlayerMarkerDescription" xml:space="preserve">
+        <value>Stood out in this run.</value>
+        <comment>Hover text of the medal "Star Player", saying what a player did to get it.</comment>
+    </data>
+    <data name="StarPlayerRole" xml:space="preserve">
+        <value>{0} Given to them while they were a {1}.</value>
+        <comment>Added to a Star Player medal's hover text. {0} is the medal's description and {1} a role, such as Healer.</comment>
+    </data>
+    <data name="Start" xml:space="preserve">
+        <value>Start</value>
+        <comment>Marks the first kill of a train on its map.</comment>
+    </data>
+    <data name="Started" xml:space="preserve">
+        <value>Started</value>
+        <comment>When a run or group of runs began.</comment>
+    </data>
+    <data name="Status" xml:space="preserve">
+        <value>Status</value>
+        <comment>How a deep dungeon run stands, such as Cleared.</comment>
+    </data>
+    <data name="SturdyMarker" xml:space="preserve">
+        <value>Sturdy</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="SturdyMarkerDescription" xml:space="preserve">
+        <value>Most damage taken per death on their team.</value>
+        <comment>Hover text of the medal "Sturdy", saying what a player did to get it.</comment>
+    </data>
+    <data name="Style" xml:space="preserve">
+        <value>Style</value>
+        <comment>Heading above settings for how the plugin looks.</comment>
+    </data>
+    <data name="SyncedGroup" xml:space="preserve">
+        <value>Group: {0}</value>
+        <comment>Shown under a social list that has its own group. {0} is the group.</comment>
+    </data>
+    <data name="TagColorHelp" xml:space="preserve">
+        <value>The tag's background color.</value>
+        <comment>Hover help for a tag's color.</comment>
+    </data>
+    <data name="TagDescription" xml:space="preserve">
+        <value>{0}: {1}</value>
+        <comment>What a tag stands for, shown when hovering it, such as "Dungeon: Sastasha". {0} is the kind, {1} the full name.</comment>
+    </data>
+    <data name="TagDescriptionHelp" xml:space="preserve">
+        <value>What the tag means. It shows when you hover the tag.</value>
+        <comment>Hover help for a tag's description.</comment>
+    </data>
+    <data name="TagDescriptionHint" xml:space="preserve">
+        <value>What does this tag mean?</value>
+        <comment>Shown in a tag's description box while it is empty.</comment>
+    </data>
+    <data name="TagIconHelp" xml:space="preserve">
+        <value>A game icon or symbol shown before the tag.</value>
+        <comment>Hover help for a tag's icon.</comment>
+    </data>
+    <data name="TagNameHelp" xml:space="preserve">
+        <value>The text shown on the tag.</value>
+        <comment>Hover help for a tag's name.</comment>
+    </data>
+    <data name="TagOnePlayer" xml:space="preserve">
+        <value>1 player</value>
+        <comment>Shown when one player has a tag.</comment>
+    </data>
+    <data name="TagPlayersCount" xml:space="preserve">
+        <value>{0} players</value>
+        <comment>How many players have a tag. {0} is 0 or 2 and up.</comment>
+    </data>
+    <data name="TankRole" xml:space="preserve">
+        <value>Tank</value>
+        <comment>Job role, shown as a heading above its classes on the player page</comment>
+    </data>
+    <data name="Team" xml:space="preserve">
+        <value>Team</value>
+        <comment>A choice in the Sort By dropdown of a PvP match.</comment>
+    </data>
+    <data name="TeleportedTo" xml:space="preserve">
+        <value>Teleported to {0}</value>
+        <comment>Hover text on a hunt map. {0} is an aetheryte.</comment>
+    </data>
+    <data name="Teleports" xml:space="preserve">
+        <value>Teleports</value>
+        <comment>How many times you teleported during a hunt train.</comment>
+    </data>
+    <data name="TellRetellRunGroup" xml:space="preserve">
+        <value>Tell/Retell</value>
+        <comment>Name of a group of exactly two Unreal clears, after the two halves of the weekly Faux Hollows. Shown as a pill on an encounter.</comment>
+    </data>
+    <data name="TerribleShotCallerMarker" xml:space="preserve">
+        <value>Terrible Shot Caller</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="TerribleShotCallerMarkerDescription" xml:space="preserve">
+        <value>Called the shots for the team in this match, and called them badly.</value>
+        <comment>Hover text of the medal "Terrible Shot Caller", saying what a player did to get it.</comment>
+    </data>
+    <data name="TheDiadem" xml:space="preserve">
+        <value>the Diadem</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
+    <data name="TheHunt" xml:space="preserve">
+        <value>The Hunt</value>
+        <comment>The type that hunt trains and S ranks are listed under, shown beside the duty types.</comment>
+    </data>
+    <data name="ThirdPlace" xml:space="preserve">
+        <value>3rd</value>
+        <comment>A PvP result.</comment>
+    </data>
+    <data name="Tier" xml:space="preserve">
+        <value>Tier</value>
+        <comment>The column heading above each player's Crystalline Conflict tier.</comment>
+    </data>
+    <data name="TierWithRank" xml:space="preserve">
+        <value>{0} {1}</value>
+        <comment>A Crystalline Conflict tier with its rank, such as "Gold 3".</comment>
+    </data>
+    <data name="TimeAgoChoice" xml:space="preserve">
+        <value>Time ago</value>
+        <comment>A choice for the time on the encounter list, such as 2h ago.</comment>
+    </data>
+    <data name="TimelineNewestFirst" xml:space="preserve">
+        <value>Timeline newest first</value>
+        <comment>A choice for how a session's places are listed.</comment>
+    </data>
+    <data name="TimelineOldestFirst" xml:space="preserve">
+        <value>Timeline oldest first</value>
+        <comment>A choice for how a session's places are listed.</comment>
+    </data>
+    <data name="TimeOnCrystal" xml:space="preserve">
+        <value>Time on Crystal</value>
+        <comment>Heading of a result in Crystalline Conflict: how long someone rode the crystal.</comment>
+    </data>
+    <data name="TimesCleared" xml:space="preserve">
+        <value>Times Cleared</value>
+        <comment>How many of a group's runs were completed.</comment>
+    </data>
+    <data name="TimesSeenByContent" xml:space="preserve">
+        <value>Set Individual Thresholds by Content Type</value>
+        <comment>The switch that gives each type of content its own number.</comment>
+    </data>
+    <data name="TimesSeenByContentHelp" xml:space="preserve">
+        <value>Gives each content type its own number. 0 uses the default above. 1 shows everyone you have seen there. Anything higher is how many times you need to have seen someone in that content.</value>
+        <comment>Hover help for Set Individual Thresholds by Content Type.</comment>
+    </data>
+    <data name="TimesSeenByContentNote" xml:space="preserve">
+        <value>If a player doesn't meet any of these thresholds, they will not show up on the player list.</value>
+        <comment>Note above the numbers for each type of content.</comment>
+    </data>
+    <data name="TimesSeenFilter" xml:space="preserve">
+        <value>Filter by Times Seen in Content</value>
+        <comment>Heading above the settings that hide players you have seen too few times.</comment>
+    </data>
+    <data name="TimesSeenNeeded" xml:space="preserve">
+        <value>Default Times Seen Needed to Show Up</value>
+        <comment>The number of times seen a player needs to be listed.</comment>
+    </data>
+    <data name="TimesSeenNeededHelp" xml:space="preserve">
+        <value>How many times you need to have seen someone before they show up in the player list. 1 shows everyone.</value>
+        <comment>Hover help for Default Times Seen Needed to Show Up.</comment>
+    </data>
+    <data name="TopAssistantMarker" xml:space="preserve">
+        <value>Top Assistant</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="TopAssistantMarkerDescription" xml:space="preserve">
+        <value>Most assists in the match.</value>
+        <comment>Hover text of the medal "Top Assistant", saying what a player did to get it.</comment>
+    </data>
+    <data name="TopBattleMedicMarker" xml:space="preserve">
+        <value>Top Battle Medic</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="TopBattleMedicMarkerDescription" xml:space="preserve">
+        <value>Most HP restored in the match.</value>
+        <comment>Hover text of the medal "Top Battle Medic", saying what a player did to get it.</comment>
+    </data>
+    <data name="TopKillerMarker" xml:space="preserve">
+        <value>Top Killer</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="TopKillerMarkerDescription" xml:space="preserve">
+        <value>Most kills in the match.</value>
+        <comment>Hover text of the medal "Top Killer", saying what a player did to get it.</comment>
+    </data>
+    <data name="TotalMarkers" xml:space="preserve">
+        <value>Total Markers</value>
+        <comment>The heading above how often a player had each marker.</comment>
+    </data>
+    <data name="TotalMedals" xml:space="preserve">
+        <value>Total Medals</value>
+        <comment>The heading above how many of each medal a player earned.</comment>
+    </data>
+    <data name="ToxicMarker" xml:space="preserve">
+        <value>Toxic</value>
+        <comment>Name of a medal, shown as a pill on a player in an encounter and in the list of tags.</comment>
+    </data>
+    <data name="ToxicMarkerDescription" xml:space="preserve">
+        <value>Was toxic in this run.</value>
+        <comment>Hover text of the medal "Toxic", saying what a player did to get it.</comment>
+    </data>
+    <data name="TrackListPlayers" xml:space="preserve">
+        <value>Track players in this list</value>
+        <comment>A switch on each social list.</comment>
+    </data>
+    <data name="Train" xml:space="preserve">
+        <value>Train</value>
+        <comment>The first tab of a hunt train's page.</comment>
+    </data>
+    <data name="TreasureDungeonDutyType" xml:space="preserve">
+        <value>Treasure Dungeon</value>
+        <comment>A duty type: the dungeons opened with treasure maps. Shown as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="TrialDutyType" xml:space="preserve">
+        <value>Trial</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="TwelveHourTime" xml:space="preserve">
+        <value>h:mm AM/PM</value>
+        <comment>Choice for the time setting: twelve hour clock.</comment>
+    </data>
+    <data name="TwentyFourHourTime" xml:space="preserve">
+        <value>HH:mm</value>
+        <comment>Choice for the time setting: twenty four hour clock.</comment>
+    </data>
+    <data name="UltimateRaidDutyType" xml:space="preserve">
+        <value>Ultimate Raid</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="UltimaTier" xml:space="preserve">
+        <value>Ultima</value>
+        <comment>A Crystalline Conflict tier.</comment>
+    </data>
+    <data name="Umbra" xml:space="preserve">
+        <value>Umbra</value>
+        <comment>Name of a PvP team.</comment>
+    </data>
+    <data name="Unhide" xml:space="preserve">
+        <value>Unhide</value>
+        <comment>Menu choice that shows a hidden tag on one player again.</comment>
+    </data>
+    <data name="UnknownDeepDungeon" xml:space="preserve">
+        <value>Deep Dungeon {0}</value>
+        <comment>Name of a deep dungeon the game gives no name for. {0} is its number.</comment>
+    </data>
+    <data name="UnknownEmote" xml:space="preserve">
+        <value>Emote {0}</value>
+        <comment>Shown for an emote whose name the game no longer has. {0} is its number.</comment>
+    </data>
+    <data name="UnknownHuntMark" xml:space="preserve">
+        <value>Hunt Mark {0}</value>
+        <comment>Name of a mark the game gives no name for. {0} is its number.</comment>
+    </data>
+    <data name="UnknownPlayer" xml:space="preserve">
+        <value>Player {0}</value>
+        <comment>Stands in for the name of a player who is no longer saved. {0} is their number.</comment>
+    </data>
+    <data name="UnknownSocialList" xml:space="preserve">
+        <value>A social list</value>
+        <comment>Used in place of a social list's name when the list is gone.</comment>
+    </data>
+    <data name="UnknownTier" xml:space="preserve">
+        <value>Tier {0}</value>
+        <comment>A Crystalline Conflict tier HWM has no name for. {0} is its number.</comment>
+    </data>
+    <data name="UnknownWorld" xml:space="preserve">
+        <value>Etheirys</value>
+        <comment>Shown where a home world or data center name goes when HWM doesn't know it. Etheirys is the name of the game's planet</comment>
+    </data>
+    <data name="UnnamedGate" xml:space="preserve">
+        <value>a gate</value>
+        <comment>Stands in for the name of a gate in a treasure dungeon when the game gives none.</comment>
+    </data>
+    <data name="Unranked" xml:space="preserve">
+        <value>Unranked</value>
+        <comment>A Crystalline Conflict tier: not placed yet.</comment>
+    </data>
+    <data name="UnrealTrialDutyType" xml:space="preserve">
+        <value>Unreal Trial</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="UpdatePartyDisplay" xml:space="preserve">
+        <value>Update party's display</value>
+        <comment>The heading above settings that change everyone in an encounter at once.</comment>
+    </data>
+    <data name="UseDefault" xml:space="preserve">
+        <value>Use default</value>
+        <comment>The button that puts a setting back to the default.</comment>
+    </data>
+    <data name="UseDefaultTooltip" xml:space="preserve">
+        <value>Go back to {0}.</value>
+        <comment>Hover text of Use default. {0} is Default, or Default with a group's or duty type's name.</comment>
+    </data>
+    <data name="UseNameColor" xml:space="preserve">
+        <value>Use the name's color</value>
+        <comment>Hover text of the button that gives a mark the color of the name.</comment>
+    </data>
+    <data name="VariantCriterionDutyType" xml:space="preserve">
+        <value>Variant &amp; Criterion</value>
+        <comment>A duty type covering variant and criterion dungeons, shown as a pill, a heading and a choice in lists.</comment>
+    </data>
+    <data name="Visits" xml:space="preserve">
+        <value>Visits</value>
+        <comment>The column heading above how often you were in an area during a session.</comment>
+    </data>
     <data name="WhatCountsAsMeeting" xml:space="preserve">
         <value>What Counts as Meeting People</value>
     </data>
@@ -276,8 +3285,8 @@
     <data name="Megabyte" xml:space="preserve">
         <value>MB</value>
     </data>
-    <data name="Minute" xml:space="preserve">
-        <value>m</value>
+    <data name="Minutes" xml:space="preserve">
+        <value>{0}m</value>
     </data>
     <data name="Name" xml:space="preserve">
         <value>Name</value>
@@ -483,8 +3492,36 @@
     <data name="WarningZone" xml:space="preserve">
         <value>Warning: This is the danger zone. These actions cannot be undone!</value>
     </data>
+    <data name="WhatThisRuleDoes" xml:space="preserve">
+        <value>What this rule does</value>
+        <comment>Text beside the ? that explains a mark rule.</comment>
+    </data>
     <data name="Window" xml:space="preserve">
         <value>Window</value>
+    </data>
+    <data name="WindowSettings" xml:space="preserve">
+        <value>Window</value>
+        <comment>Heading above settings for the plugin's window.</comment>
+    </data>
+    <data name="Winner" xml:space="preserve">
+        <value>Winner</value>
+        <comment>The title above the winning team's banner.</comment>
+    </data>
+    <data name="Winners" xml:space="preserve">
+        <value>Winners</value>
+        <comment>The title above the banners when teams tied for first.</comment>
+    </data>
+    <data name="WithNotes" xml:space="preserve">
+        <value>With notes</value>
+        <comment>A choice under Marked Players for players you wrote notes about.</comment>
+    </data>
+    <data name="YalmsShort" xml:space="preserve">
+        <value>{0}y</value>
+        <comment>A distance in yalms, kept short for a choice in a list. {0} is the number.</comment>
+    </data>
+    <data name="YearMonthDay" xml:space="preserve">
+        <value>YYYY/MM/DD</value>
+        <comment>Choice for the date order setting: year, month, day.</comment>
     </data>
     <data name="Yes" xml:space="preserve">
         <value>Yes</value>
@@ -604,6 +3641,10 @@
         <value>Deaths</value>
         <comment>Column heading above how many times each player died.</comment>
     </data>
+    <data name="YourBestScore" xml:space="preserve">
+        <value>Your Best Score</value>
+        <comment>Your best score in a group of runs.</comment>
+    </data>
     <data name="YourDeaths" xml:space="preserve">
         <value>Your Deaths</value>
         <comment>Label on an encounter&apos;s page, followed by how many times you died.</comment>
@@ -648,6 +3689,22 @@
         <value>Delete event</value>
         <comment>Right-click menu option that deletes one event, such as a field operation raid, from a visit.</comment>
     </data>
+    <data name="AnyCrucibleBoard" xml:space="preserve">
+        <value>any Crucible of the Unbroken board</value>
+        <comment>Part of a nameplate mark rule's description, such as "cleared any Crucible of the Unbroken board".</comment>
+    </data>
+    <data name="CrucibleOfTheUnbroken" xml:space="preserve">
+        <value>Crucible of the Unbroken</value>
+        <comment>The Beastmaster duty type, in duty type lists and tags. Use the game's own name for it.</comment>
+    </data>
+    <data name="DeleteBackup" xml:space="preserve">
+        <value>Delete Backup</value>
+        <comment>Hover text on the trash button beside each backup.</comment>
+    </data>
+    <data name="DeleteBackupQuestion" xml:space="preserve">
+        <value>Delete the backup from {0}? This can't be undone.</value>
+        <comment>Asked before deleting one backup. {0} is the date and time it was made.</comment>
+    </data>
     <data name="DeleteEventQuestion" xml:space="preserve">
         <value>Delete this event? The visit and its players stay.</value>
         <comment>Asked before deleting one event from a visit.</comment>
@@ -675,6 +3732,10 @@
     <data name="DeleteFloorSetQuestion" xml:space="preserve">
         <value>Delete this floor set? The run stays.</value>
         <comment>Asked before deleting one of several floor sets in a deep dungeon run.</comment>
+    </data>
+    <data name="YourKda" xml:space="preserve">
+        <value>Your K / D / A</value>
+        <comment>Your kills, deaths and assists in a PvP match.</comment>
     </data>
     <data name="YourMarker" xml:space="preserve">
         <value>Your Marker</value>
@@ -1163,5 +4224,37 @@
     <data name="NameColorHelp" xml:space="preserve">
         <value>The color of this player&apos;s name in the player list and on encounter pages.</value>
         <comment>Help shown when hovering the "Name Color" setting.</comment>
+    </data>
+    <data name="YourScore" xml:space="preserve">
+        <value>Your Score</value>
+        <comment>The column heading above your score in each run.</comment>
+    </data>
+    <data name="YourTags" xml:space="preserve">
+        <value>Your Tags</value>
+        <comment>Heading above the tags you made.</comment>
+    </data>
+    <data name="YourTagsCaption" xml:space="preserve">
+        <value>Tags you made and add to players yourself.</value>
+        <comment>Gray text under Your Tags.</comment>
+    </data>
+    <data name="YourTeam" xml:space="preserve">
+        <value>Your Team</value>
+        <comment>A player's average while on your PvP team.</comment>
+    </data>
+    <data name="YourTeamOnly" xml:space="preserve">
+        <value>Your Team Only</value>
+        <comment>The button that only shows PvP matches where a player was on your team.</comment>
+    </data>
+    <data name="YourTeamOnlyTooltip" xml:space="preserve">
+        <value>Only show matches where they were on your team.</value>
+        <comment>Hover text of Your Team Only.</comment>
+    </data>
+    <data name="Zones" xml:space="preserve">
+        <value>Zones</value>
+        <comment>The column heading above the zones FATEs were done in.</comment>
+    </data>
+    <data name="ZoneWithWard" xml:space="preserve">
+        <value>{0} Ward {1}</value>
+        <comment>A housing district and its ward. {0} is the district, {1} the ward's number.</comment>
     </data>
 </root>

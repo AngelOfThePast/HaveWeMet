@@ -3,8 +3,6 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public readonly record struct RepeatMeetings(int PlayerId, uint TerritoryId, int Count, bool IsAcrossDuties = false);
-
 public static class RunGroups
 {
     #region Fields
@@ -14,17 +12,18 @@ public static class RunGroups
     private const int FewestRuns = 2;
     private const long AnyTreasureDungeon = 0;
     private const char PlayerSeparator = ',';
-    private static readonly ExpiringValue<RunGroupIndex> Index = new(ReadIndex, CacheMs);
 
     #endregion
 
     #region Properties
 
+    private static ExpiringValue<RunGroupIndex> Index { get; } = new(ReadIndex, CacheMs);
+
     public static IReadOnlyList<RepeatMeetings> AllRepeats => Index.Get().Repeats;
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public static RunGroup? Find(int encounter_id) => Index.Get().ByRun.GetValueOrDefault(encounter_id);
 
@@ -34,18 +33,16 @@ public static class RunGroups
 
     private static RunGroupIndex ReadIndex()
     {
-        var groupsByRun = RepositoryContext.EncounterRepository.GetDutyRuns()
-                      .Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
-                      .GroupBy(r => r.your_content_id)
-                      .SelectMany(GroupsIn)
-                      .SelectMany(g => g.Runs.Select(r => (r.EncounterId, GroupedRuns: g)))
-                      .ToDictionary(e => e.EncounterId, e => e.GroupedRuns);
-        var repeats = RepositoryContext.PlayerEncounterRepository.GetPlayersInRuns(groupsByRun.Keys.ToList())
-            .GroupBy(e => (e.PlayerId, GroupedRuns: groupsByRun[e.EncounterId]))
-            .SelectMany(r => RepeatsIn(r.Key.PlayerId, r.Key.GroupedRuns, r.Select(e => e.EncounterId)
-                                                                           .ToHashSet()))
-            .Where(r => r.Count > 0)
-            .ToList();
+        var groupsByRun = RepositoryContext.EncounterRepository.GetDutyRuns().Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
+                                                                             .GroupBy(r => r.your_content_id)
+                                                                             .SelectMany(GroupsIn)
+                                                                             .SelectMany(g => g.Runs.Select(r => (r.EncounterId, GroupedRuns: g)))
+                                                                             .ToDictionary(e => e.EncounterId, e => e.GroupedRuns);
+        var playersInRuns = RepositoryContext.PlayerEncounterRepository.GetPlayersInRuns(groupsByRun.Keys.ToList());
+        var repeats = playersInRuns.GroupBy(e => (e.PlayerId, GroupedRuns: groupsByRun[e.EncounterId]), e => e.EncounterId)
+                                   .SelectMany(g => RepeatsIn(g.Key.PlayerId, g.Key.GroupedRuns, g.ToHashSet()))
+                                   .Where(r => r.Count > 0)
+                                   .ToList();
         var repeatsByPlayer = repeats.GroupBy(r => r.PlayerId)
                                      .ToDictionary(g => g.Key, g => g.Sum(r => r.Count));
         return new RunGroupIndex(groupsByRun, repeats, repeatsByPlayer);
@@ -82,8 +79,7 @@ public static class RunGroups
         }
 
         return streaks.Where(s => s.Count >= FewestRuns)
-                      .Select(s => new RunGroup(s.Select(ToRun)
-                                                .ToList(), s[0].from_party_finder != 0))
+                      .Select(s => new RunGroup(s.Select(ToRun).ToList(), s[0].from_party_finder != 0))
                       .ToList();
     }
 
@@ -99,10 +95,7 @@ public static class RunGroups
 
     private static RunGroupKey? PartyFinderKey(DutyRunDTO duty)
     {
-        var isFarmRun = (duty.cleared != 0 ||
-                         IsTreasureDungeon(duty)) &&
-                        duty.leader_id != 0 &&
-                        duty.ended - duty.created < LongestClearMs;
+        var isFarmRun = (duty.cleared != 0 || IsTreasureDungeon(duty)) && duty.leader_id != 0 && duty.ended - duty.created < LongestClearMs;
         return isFarmRun ? new RunGroupKey(DutyKeyOf(duty), duty.leader_id, string.Empty) : null;
     }
 
@@ -118,9 +111,7 @@ public static class RunGroups
 
     private static bool IsNeverGrouped(uint territory_id)
     {
-        return PvpModes.Of(territory_id) != null ||
-               DeepDungeonSets.IsSet(territory_id) ||
-               DutyCategories.IsFieldOp(territory_id);
+        return PvpModes.Of(territory_id) != null || DeepDungeonSets.IsSet(territory_id) || DutyCategories.IsFieldOp(territory_id);
     }
 
     private static GroupedRun ToRun(DutyRunDTO duty) => new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);
@@ -135,3 +126,5 @@ public static class RunGroups
 
     #endregion
 }
+
+public readonly record struct RepeatMeetings(int PlayerId, uint TerritoryId, int Count, bool IsAcrossDuties = false);

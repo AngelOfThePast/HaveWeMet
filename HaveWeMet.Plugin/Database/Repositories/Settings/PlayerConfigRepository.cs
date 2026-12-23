@@ -1,15 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Linq;
 using AutoMapper;
-using Newtonsoft.Json;
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class PlayerConfigRepository : BaseRepository
+public class PlayerConfigRepository : RepositoryBase
 {
     #region Constructors
 
@@ -17,91 +14,16 @@ public class PlayerConfigRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public int? GetIdByPlayerId(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetIdByPlayerId(): {player_id}");
-        try
-        {
-            const string sql = "SELECT id FROM player_config WHERE player_id = @player_id";
-            return this.Connection.QueryFirstOrDefault<int?>(sql, new { player_id = player_id });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to get player config id by player id {player_id}.");
-            return null;
-        }
-    }
-
-    public int CreatePlayerConfig(PlayerConfig config)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.CreatePlayerConfig(): {config.PlayerConfigType}");
-        try
-        {
-            var configDTO = this.Mapper.Map<PlayerConfigDTO>(config);
-            SetCreateTimestamp(configDTO);
-
-            const string insertSql = @"
-                INSERT INTO player_config
-                (
-                    player_config_type,
-                    player_list_name_color,
-                    player_list_icons,
-                    updated,
-                    created,
-                    player_id,
-                    category_id
-                )
-                VALUES
-                (
-                    @player_config_type,
-                    @player_list_name_color,
-                    @player_list_icons,
-                    @updated,
-                    @created,
-                    @player_id,
-                    @category_id
-                )
-                RETURNING id";
-
-            return this.Connection.ExecuteScalar<int>(insertSql, configDTO);
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to create player config.", config);
-            return 0;
-        }
-    }
-
-    public void UpdatePlayerConfig(PlayerConfig config)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.UpdatePlayerConfig(): {config.PlayerConfigType}");
-        try
-        {
-            var configDTO = this.Mapper.Map<PlayerConfigDTO>(config);
-            SetUpdateTimestamp(configDTO);
-            const string sql = @"
-            UPDATE player_config
-            SET
-                player_config_type = @player_config_type,
-                player_list_name_color = @player_list_name_color,
-                player_list_icons = @player_list_icons,
-                updated = @updated,
-                player_id = @player_id,
-                category_id = @category_id
-            WHERE id = @id";
-            this.Connection.Execute(sql, configDTO);
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to update player config.", config);
-        }
+        const string sql = "SELECT id FROM player_config WHERE player_id = @player_id";
+        return this.ReadFirst<int?>(sql, new { player_id }, $"get player config id by player id {player_id}");
     }
 
     public PlayerConfig? GetPlayerConfigByGroupId(int group_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetPlayerConfigByGroupId(): {group_id}");
         try
         {
             const string sql = "SELECT * FROM player_config WHERE category_id = @category_id";
@@ -116,23 +38,8 @@ public class PlayerConfigRepository : BaseRepository
         }
     }
 
-    public void DeletePlayerConfigByGroupId(int group_id)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByGroupId(): {group_id}");
-        try
-        {
-            const string sql = "DELETE FROM player_config WHERE category_id = @category_id";
-            this.Connection.Execute(sql, new { category_id = group_id });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player config by group id {group_id}.");
-        }
-    }
-
     public PlayerConfig? GetDefaultPlayerConfig()
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.GetDefaultPlayerConfig()");
         try
         {
             const string sql = "SELECT * FROM player_config WHERE player_id IS NULL AND category_id IS NULL;";
@@ -147,23 +54,80 @@ public class PlayerConfigRepository : BaseRepository
         }
     }
 
+    #endregion
+
+    #region Add
+
+    public int CreatePlayerConfig(PlayerConfig config)
+    {
+        var configDTO = this.Mapper.Map<PlayerConfigDTO>(config);
+        SetCreateTimestamp(configDTO);
+
+        const string insertSql = @"
+            INSERT INTO player_config
+            (
+                player_config_type,
+                player_list_name_color,
+                player_list_icons,
+                updated,
+                created,
+                player_id,
+                category_id
+            )
+            VALUES
+            (
+                @player_config_type,
+                @player_list_name_color,
+                @player_list_icons,
+                @updated,
+                @created,
+                @player_id,
+                @category_id
+            )
+            RETURNING id";
+
+        return this.Insert(insertSql, configDTO, "create player config");
+    }
+
+    #endregion
+
+    #region Update
+
+    public void UpdatePlayerConfig(PlayerConfig config)
+    {
+        var configDTO = this.Mapper.Map<PlayerConfigDTO>(config);
+        SetUpdateTimestamp(configDTO);
+        const string sql = @"
+        UPDATE player_config
+        SET
+            player_config_type = @player_config_type,
+            player_list_name_color = @player_list_name_color,
+            player_list_icons = @player_list_icons,
+            updated = @updated,
+            player_id = @player_id,
+            category_id = @category_id
+        WHERE id = @id";
+        this.Run(sql, configDTO, "update player config");
+    }
+
+    #endregion
+
+    #region Delete
+
+    public void DeletePlayerConfigByGroupId(int group_id)
+    {
+        const string sql = "DELETE FROM player_config WHERE category_id = @category_id";
+        this.Run(sql, new { category_id = group_id }, $"delete player config by group id {group_id}");
+    }
+
     public void DeletePlayerConfigByPlayerId(int player_id)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigByPlayerId(): {player_id}");
-        try
-        {
-            const string sql = "DELETE FROM player_config WHERE player_id = @playerId";
-            this.Connection.Execute(sql, new { playerId = player_id });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player config by player id {player_id}.");
-        }
+        const string sql = "DELETE FROM player_config WHERE player_id = @playerId";
+        this.Run(sql, new { playerId = player_id }, $"delete player config by player id {player_id}");
     }
 
     public void DeletePlayerConfigs(List<int> config_ids)
     {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.DeletePlayerConfigs(): {string.Join(", ", config_ids)}");
         try
         {
             const string sql = "DELETE FROM player_config WHERE id IN @configIds";
@@ -172,65 +136,6 @@ public class PlayerConfigRepository : BaseRepository
         catch (Exception ex)
         {
             Plugin.PluginLog.Error(ex, $"Failed to delete player configs for player config ids {string.Join(", ", config_ids)}.");
-        }
-    }
-
-    public bool CreatePlayerConfigs(List<PlayerConfig> player_configs)
-    {
-        Plugin.PluginLog.Verbose($"Entering PlayerConfigRepository.CreatePlayerConfigs(): {player_configs.Count}");
-        var uniqueGroupIds = new HashSet<int?>();
-        foreach (var config in player_configs)
-        {
-            if (config.GroupId.HasValue && !uniqueGroupIds.Add(config.GroupId.Value))
-            {
-                Plugin.PluginLog.Error($"Duplicate GroupId: {config.GroupId.Value}");
-                return false;
-            }
-        }
-
-        using var transaction = this.Connection.BeginTransaction();
-        try
-        {
-            const string insertSql = @"
-                INSERT INTO player_config
-                (
-                    player_config_type,
-                    player_list_name_color,
-                    player_list_icons,
-                    updated,
-                    created,
-                    player_id,
-                    category_id
-                )
-                VALUES
-                (
-                    @player_config_type,
-                    @player_list_name_color,
-                    @player_list_icons,
-                    @updated,
-                    @created,
-                    @player_id,
-                    @category_id
-                )";
-
-            var playerConfigDTOs = player_configs.Select(c => this.Mapper.Map<PlayerConfigDTO>(c))
-                                                 .ToList();
-            foreach (var configDTO in playerConfigDTOs)
-            {
-                SetCreateTimestamp(configDTO);
-            }
-
-            this.Connection.Execute(insertSql, playerConfigDTOs, transaction);
-            transaction.Commit();
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to create player configs.");
-            transaction.Rollback();
-
-            return false;
         }
     }
 

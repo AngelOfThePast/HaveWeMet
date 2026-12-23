@@ -4,9 +4,9 @@ using FluentMigrator;
 namespace HaveWeMet;
 
 [Migration(20231120015050)]
-public class M002_LocalPlayer : FluentMigrator.Migration
+public class M002_SocialLists : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

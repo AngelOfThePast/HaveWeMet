@@ -7,287 +7,14 @@ namespace HaveWeMet;
 
 public class SocialListService
 {
-    #region Methods
-
-    public static void HandleMembersList(SocialListType list_type, List<SocialListMemberData> toad_members, ushort list_number = 0, ushort page = 0, ushort page_count = 0)
-    {
-        Plugin.PluginLog.Verbose($"Entering SocialListService.HandleMembersList: {list_type}");
-
-        // get content id
-        var localPlayerContentId = Plugin.PlayerState.ContentId;
-        if (localPlayerContentId == 0)
-        {
-            Plugin.PluginLog.Warning("HandleMembersList: LocalContentId is 0");
-            return;
-        }
-
-        // get local player
-        var localPlayer = Plugin.ClientStateHandler.GetLocalPlayer();
-        if (localPlayer == null)
-        {
-            Plugin.PluginLog.Warning("HandleMembersList: LocalPlayer is null");
-            return;
-        }
-
-        // kick off rest of processing async
-        Task.Run(() => HandleMembersListInternal(list_type, toad_members, list_number, page, page_count, localPlayer, localPlayerContentId));
-    }
-
-    private static SocialList? GetCrossWorldLinkShell(ulong content_id, ushort list_number, uint logical_data_center, uint physical_data_center)
-    {
-        var linkShell = RepositoryContext.SocialListRepository.GetSocialList(content_id, SocialListType.CrossWorldLinkShell, list_number, physical_data_center);
-        if (linkShell != null)
-        {
-            return linkShell;
-        }
-
-        // lists saved before cwls moved to physical data centers are keyed by the logical data center
-        var legacy = RepositoryContext.SocialListRepository.GetSocialList(content_id, SocialListType.CrossWorldLinkShell, list_number, logical_data_center);
-        if (legacy == null)
-        {
-            return null;
-        }
-
-        legacy.DataCenterId = physical_data_center;
-        RepositoryContext.SocialListRepository.UpdateSocialList(legacy);
-        return legacy;
-    }
-
-    private static void HandleMembersListInternal(SocialListType list_type, List<SocialListMemberData> toad_members, ushort list_number, ushort page, ushort page_count, LocalPlayerData local_player, ulong local_player_content_id)
-    {
-         // get data center
-        var dataCenter = Sheets.WorldLookup.Values.FirstOrDefault(x => x.Id == local_player.HomeWorld)?.DataCenterId ?? 0;
-        if (dataCenter == 0)
-        {
-            Plugin.PluginLog.Warning("HandleMembersList: DataCenter is 0");
-            return;
-        }
-
-        // retrieve or create social list
-        // use dc for cwls since you have a different set per dc
-        Plugin.PluginLog.Verbose($"HandleMembersList: Retrieving social list for {local_player_content_id} {list_type} {list_number}");
-        var physicalDataCenter = Sheets.GetPhysicalDataCenterKey(dataCenter);
-        var socialList = list_type != SocialListType.CrossWorldLinkShell ?
-            RepositoryContext.SocialListRepository.GetSocialList(local_player_content_id, list_type, list_number) :
-            GetCrossWorldLinkShell(local_player_content_id, list_number, dataCenter, physicalDataCenter);
-
-        // check if list already exists
-        if (socialList == null)
-        {
-            // create new list
-            socialList = new SocialList { ContentId = local_player_content_id, ListType = list_type, };
-
-            // set list number for ls / cwls
-            if (list_type is SocialListType.LinkShell or SocialListType.CrossWorldLinkShell)
-            {
-                socialList.ListNumber = list_number;
-            }
-
-            // set data center for cwls
-            if (list_type == SocialListType.CrossWorldLinkShell)
-            {
-                socialList.DataCenterId = physicalDataCenter;
-            }
-
-            // set and verify id
-            socialList.Id = RepositoryContext.SocialListRepository.CreateSocialList(socialList);
-            if (socialList.Id == 0)
-            {
-                Plugin.PluginLog.Warning("HandleMembersList: Failed to create social list");
-                return;
-            }
-        }
-
-        // update page fields for FC
-        else if (list_type == SocialListType.FreeCompany)
-        {
-            var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            if (socialList.PageLastUpdated.TryGetValue(page, out _))
-            {
-                socialList.PageLastUpdated[page] = currentTime;
-            }
-            else
-            {
-                socialList.PageLastUpdated.TryAdd(page, currentTime);
-            }
-
-            socialList.PageCount = page_count;
-            RepositoryContext.SocialListRepository.UpdateSocialList(socialList);
-        }
-
-        // get synced group
-        var syncedGroup = ServiceContext.GroupService.GetSyncedGroup(socialList.Id);
-
-        // retrieve existing members
-        Plugin.PluginLog.Verbose($"HandleMembersList: Retrieving existing members for {socialList.Id}");
-        var existingMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(socialList.Id);
-
-        // remove self
-        toad_members.RemoveAll(x => x.ContentId == local_player_content_id);
-
-        // loop through incoming list
-        Plugin.PluginLog.Verbose($"HandleMembersList: Looping through {toad_members.Count} members");
-        foreach (var toadMember in toad_members)
-        {
-            // check if new or existing
-            var existingMember = existingMembers.FirstOrDefault(x => x.ContentId == toadMember.ContentId);
-            var memberKey = PlayerKeyBuilder.Build(toadMember.Name, toadMember.HomeWorld);
-            if (existingMember != null)
-            {
-                // update existing if name/world changed
-                if (!existingMember.Key.Equals(memberKey))
-                {
-                    existingMember.Key = memberKey;
-                    existingMember.Name = toadMember.Name;
-                    existingMember.WorldId = toadMember.HomeWorld;
-                    existingMember.PageNumber = page;
-                }
-            }
-            else
-            {
-                // create new member
-                var newMember = new SocialListMember
-                {
-                    SocialListId = socialList.Id,
-                    ContentId = toadMember.ContentId,
-                    Key = memberKey,
-                    Name = toadMember.Name,
-                    WorldId = toadMember.HomeWorld,
-                    PageNumber = page,
-                };
-
-                RepositoryContext.SocialListMemberRepository.CreateSocialListMember(newMember);
-            }
-        }
-
-        // get all current members for list
-        Plugin.PluginLog.Verbose($"HandleMembersList: Retrieving all members for {socialList.Id}");
-        var socialListMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(socialList.Id, page);
-
-        // remove members that are no longer in list
-        Plugin.PluginLog.Verbose($"HandleMembersList: Looping through {socialListMembers.Count} members");
-        foreach (var socialListMember in socialListMembers)
-        {
-            if (toad_members.FirstOrDefault(x => x.ContentId == socialListMember.ContentId) == null)
-            {
-                Plugin.PluginLog.Verbose($"HandleMembersList: Removing member {socialListMember.Name} from page {socialListMember.PageNumber}");
-                RepositoryContext.SocialListMemberRepository.DeleteSocialListMember(socialListMember.Id);
-            }
-        }
-
-        // remove members from deleted pages for FC
-        Plugin.PluginLog.Verbose($"HandleMembersList: Removing members from deleted pages");
-        if (list_type == SocialListType.FreeCompany)
-        {
-            var fcList = RepositoryContext.SocialListRepository.GetSocialList(local_player_content_id, SocialListType.FreeCompany);
-            if (fcList != null)
-            {
-                foreach (var fcMember in RepositoryContext.SocialListMemberRepository.GetSocialListMembers(fcList.Id))
-                {
-                    if (fcMember.PageNumber > socialList.PageCount)
-                    {
-                        Plugin.PluginLog.Verbose($"HandleMembersList: Removing FC member {fcMember.Name} from page {fcMember.PageNumber}");
-                        RepositoryContext.SocialListMemberRepository.DeleteSocialListMember(fcMember.Id);
-                    }
-                }
-            }
-        }
-
-        // get fresh copy
-        Plugin.PluginLog.Verbose($"HandleMembersList: Retrieving fresh copy of social list");
-        socialList = list_type != SocialListType.CrossWorldLinkShell ?
-            RepositoryContext.SocialListRepository.GetSocialList(local_player_content_id, list_type, list_number) :
-            RepositoryContext.SocialListRepository.GetSocialList(local_player_content_id, list_type, list_number, dataCenter);
-
-        if (socialList == null)
-        {
-            Plugin.PluginLog.Warning("HandleMembersList: Failed to retrieve social list");
-            return;
-        }
-        socialListMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(socialList.Id);
-
-        // add / update players
-        Plugin.PluginLog.Verbose($"HandleMembersList: Adding / updating players");
-        var players = new List<Player>();
-        foreach (var socialListMember in socialListMembers)
-        {
-            var player = ServiceContext.PlayerDataService.GetPlayer(socialListMember.ContentId, socialListMember.Name, socialListMember.WorldId);
-            if (player == null)
-            {
-                if (socialList.AddPlayers)
-                {
-                    if (string.IsNullOrEmpty(socialListMember.Name))
-                    {
-                        continue;
-                    }
-
-                    PlayerTrackingService.CreateNewPlayer(socialListMember.Name, socialListMember.WorldId, socialListMember.ContentId, false);
-                    player = ServiceContext.PlayerDataService.GetPlayer(socialListMember.ContentId, socialListMember.Name, socialListMember.WorldId);
-                }
-            }
-            else if (player.ContentId == 0)
-            {
-                player.ContentId = socialListMember.ContentId;
-                ServiceContext.PlayerDataService.UpdatePlayer(player);
-            }
-
-            if (player != null)
-            {
-                players.Add(player);
-            }
-        }
-
-        var assignments = new List<GroupAssignment>();
-
-        // sync with dynamic group
-        Plugin.PluginLog.Verbose($"HandleMembersList: Syncing with dynamic group");
-        if (socialList.SyncWithGroup)
-        {
-            if (syncedGroup == null)
-            {
-                ServiceContext.GroupService.CreateGroup(GetGroupName(local_player_content_id, list_type, list_number), socialList.Id);
-                syncedGroup = ServiceContext.GroupService.GetSyncedGroup(socialList.Id);
-
-                if (syncedGroup == null)
-                {
-                    Plugin.PluginLog.Warning("HandleMembersList: Failed to create synced group");
-                    return;
-                }
-            }
-
-            // Remove stale players
-            foreach (var player in ServiceContext.PlayerCacheService.GetGroupPlayers(syncedGroup.Id))
-            {
-                if (!players.Contains(player))
-                {
-                    Plugin.PluginLog.Verbose($"HandleMembersList: Removing player {player.Name} from dynamic group {syncedGroup.Id}");
-                    PlayerGroupService.RemoveSourceFromPlayer(player.Id, syncedGroup.Id, GroupSource.SocialListSync(socialList.Id));
-                }
-            }
-
-            assignments.Add(new GroupAssignment(syncedGroup.Id, GroupSource.SocialListSync(socialList.Id)));
-        }
-        else if (syncedGroup != null)
-        {
-            ServiceContext.GroupService.DeleteGroup(syncedGroup);
-        }
-
-        Plugin.PluginLog.Verbose($"HandleMembersList: Adding to default groups");
-        assignments.AddRange(socialList.DefaultGroupIds.Select(c => new GroupAssignment(c, GroupSource.SocialListDefault(socialList.Id))));
-
-        if (assignments.Count > 0)
-        {
-            PlayerGroupService.AssignGroupsToPlayers(players, assignments);
-        }
-    }
+    #region Get
 
     public static Dictionary<SocialListType, HashSet<ulong>> ReadSocialListContentIds()
     {
-        return GetSocialLists(Plugin.PlayerState.ContentId)
-            .GroupBy(l => l.ListType)
-            .Select(l => (l.Key, ContentIds: MemberContentIds(l)))
-            .Where(e => e.ContentIds.Count > 0)
-            .ToDictionary(e => e.Key, e => e.ContentIds);
+        return GetSocialLists(LocalPlayerReader.ContentId).GroupBy(l => l.ListType)
+                                                          .Select(g => (g.Key, ContentIds: MemberContentIds(g)))
+                                                          .Where(e => e.ContentIds.Count > 0)
+                                                          .ToDictionary(e => e.Key, e => e.ContentIds);
     }
 
     private static HashSet<ulong> MemberContentIds(IEnumerable<SocialList> lists)
@@ -299,32 +26,10 @@ public class SocialListService
 
     public static List<SocialList> GetSocialLists(ulong content_id) => RepositoryContext.SocialListRepository.GetSocialLists(content_id);
 
-    public static int AddOrUpdateSocialList(SocialList social_list)
-    {
-        if (social_list.Id == 0)
-        {
-            social_list.Id = RepositoryContext.SocialListRepository.CreateSocialList(social_list);
-        }
-        else
-        {
-            RepositoryContext.SocialListRepository.UpdateSocialList(social_list);
-        }
-
-        return social_list.Id;
-
-    }
-
     public static string GetSocialListName(SocialListType social_list_type, int list_number = 0)
     {
-        var socialListName = social_list_type.ToLocalizedString();
+        var socialListName = social_list_type.ToName();
         return list_number == 0 ? socialListName : $"{socialListName} [{list_number}]";
-    }
-
-    public static Group ResetGroupName(Group synced_group)
-    {
-        synced_group.Name = GetGroupName(synced_group);
-        ServiceContext.GroupService.UpdateGroup(synced_group);
-        return synced_group;
     }
 
     public static string GetGroupName(Group synced_group)
@@ -340,34 +45,236 @@ public class SocialListService
             return string.Empty;
         }
 
-        var playerName = LocalPlayerService.GetLocalPlayerFullName(content_id);
-        var socialListTypeAbbreviation = social_list_type.ToAbrLocalizedString();
+        var abbreviation = social_list_type.ToAbbreviation();
+        var hasNumber = social_list_type == SocialListType.LinkShell || social_list_type == SocialListType.CrossWorldLinkShell;
+        return $"{(hasNumber ? $"{abbreviation}#{list_number}" : abbreviation)} [{LocalPlayerService.GetLocalPlayerFullName(content_id)}]";
+    }
 
-        switch (social_list_type)
+    #endregion
+
+    #region Update
+
+    public static int AddOrUpdateSocialList(SocialList social_list)
+    {
+        if (social_list.Id == 0)
         {
-            case SocialListType.None:
-            case SocialListType.FriendList:
-            case SocialListType.BlackList:
-            case SocialListType.FreeCompany:
-                return $"{socialListTypeAbbreviation} [{playerName}]";
-            case SocialListType.LinkShell:
-            case SocialListType.CrossWorldLinkShell:
-                return $"{socialListTypeAbbreviation}#{list_number} [{playerName}]";
-            default:
-                throw new ArgumentOutOfRangeException(nameof(social_list_type), social_list_type, null);
+            social_list.Id = RepositoryContext.SocialListRepository.CreateSocialList(social_list);
+        }
+        else
+        {
+            RepositoryContext.SocialListRepository.UpdateSocialList(social_list);
+        }
+
+        return social_list.Id;
+    }
+
+    public static Group ResetGroupName(Group synced_group)
+    {
+        synced_group.Name = GetGroupName(synced_group);
+        ServiceContext.GroupService.UpdateGroup(synced_group);
+        return synced_group;
+    }
+
+    public static void HandleMembersList(SocialListType list_type, List<SocialListMemberData> toad_members, ushort list_number = 0, ushort page = 0, ushort page_count = 0)
+    {
+        var yourContentId = LocalPlayerReader.ContentId;
+        var homeWorldId = LocalPlayerReader.Read()?.HomeWorld ?? 0;
+        var dataCenterId = Sheets.WorldLookup.GetValueOrDefault(homeWorldId)?.DataCenterId ?? 0;
+        if (yourContentId == 0 || dataCenterId == 0)
+        {
+            Plugin.PluginLog.Warning($"[Social Lists] Your character isn't loaded, so the {list_type} list was not saved.");
+            return;
+        }
+
+        var members = toad_members.Where(m => m.ContentId != yourContentId)
+                                  .ToList();
+        var receivedList = new ReceivedList(yourContentId, dataCenterId, list_type, list_number, page, page_count, members);
+        Task.Run(() => SafeAction.Run(() => SaveReceivedList(receivedList), $"Failed to save the {list_type} list."));
+    }
+
+    private static void SaveReceivedList(ReceivedList received_list)
+    {
+        var socialList = FindList(received_list) ?? CreateList(received_list);
+        if (socialList.Id == 0)
+        {
+            Plugin.PluginLog.Warning($"[Social Lists] Failed to create the {received_list.Type} list.");
+            return;
+        }
+
+        if (received_list.Type == SocialListType.FreeCompany)
+        {
+            socialList.PageLastUpdated[received_list.Page] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            socialList.PageCount = received_list.PageCount;
+            RepositoryContext.SocialListRepository.UpdateSocialList(socialList);
+        }
+
+        SaveMembers(socialList, received_list);
+        DeleteMissingMembers(socialList, received_list);
+        AssignGroups(socialList, SavePlayers(socialList));
+    }
+
+    private static SocialList? FindList(ReceivedList received_list)
+    {
+        if (received_list.Type != SocialListType.CrossWorldLinkShell)
+        {
+            return RepositoryContext.SocialListRepository.GetSocialList(received_list.YourContentId, received_list.Type, received_list.Number);
+        }
+
+        var physicalDataCenter = Sheets.GetPhysicalDataCenterKey(received_list.DataCenterId);
+        var linkShell = RepositoryContext.SocialListRepository.GetSocialList(received_list.YourContentId, received_list.Type, received_list.Number, physicalDataCenter);
+        if (linkShell != null)
+        {
+            return linkShell;
+        }
+
+        var savedByLogicalDataCenter = RepositoryContext.SocialListRepository.GetSocialList(received_list.YourContentId, received_list.Type, received_list.Number, received_list.DataCenterId);
+        if (savedByLogicalDataCenter != null)
+        {
+            savedByLogicalDataCenter.DataCenterId = physicalDataCenter;
+            RepositoryContext.SocialListRepository.UpdateSocialList(savedByLogicalDataCenter);
+        }
+
+        return savedByLogicalDataCenter;
+    }
+
+    private static SocialList CreateList(ReceivedList received_list)
+    {
+        var isCrossWorld = received_list.Type == SocialListType.CrossWorldLinkShell;
+        var newList = new SocialList
+        {
+            ContentId = received_list.YourContentId,
+            ListType = received_list.Type,
+            ListNumber = isCrossWorld || received_list.Type == SocialListType.LinkShell ? received_list.Number : (ushort)0,
+            DataCenterId = isCrossWorld ? Sheets.GetPhysicalDataCenterKey(received_list.DataCenterId) : 0,
+        };
+        newList.Id = RepositoryContext.SocialListRepository.CreateSocialList(newList);
+        return newList;
+    }
+
+    private static void SaveMembers(SocialList social_list, ReceivedList received_list)
+    {
+        var savedMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(social_list.Id);
+        foreach (var toadMember in received_list.Members)
+        {
+            var savedMember = savedMembers.FirstOrDefault(m => m.ContentId == toadMember.ContentId);
+            var receivedMember = new SocialListMember
+            {
+                Id = savedMember?.Id ?? 0,
+                SocialListId = social_list.Id,
+                ContentId = toadMember.ContentId,
+                Key = PlayerKeyBuilder.Build(toadMember.Name, toadMember.HomeWorld),
+                Name = toadMember.Name,
+                WorldId = toadMember.HomeWorld,
+                PageNumber = received_list.Page,
+            };
+            if (savedMember == null)
+            {
+                RepositoryContext.SocialListMemberRepository.CreateSocialListMember(receivedMember);
+            }
+            else if (savedMember.Key != receivedMember.Key || savedMember.PageNumber != receivedMember.PageNumber)
+            {
+                RepositoryContext.SocialListMemberRepository.UpdateSocialListMember(receivedMember);
+            }
         }
     }
+
+    private static void DeleteMissingMembers(SocialList social_list, ReceivedList received_list)
+    {
+        var receivedIds = received_list.Members.Select(m => m.ContentId)
+                                               .ToHashSet();
+        var isPaged = received_list.Type == SocialListType.FreeCompany;
+        var missingMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(social_list.Id)
+                                                                         .Where(m => (m.PageNumber == received_list.Page && !receivedIds.Contains(m.ContentId)) || (isPaged && m.PageNumber > received_list.PageCount));
+        foreach (var missingMember in missingMembers)
+        {
+            Plugin.PluginLog.Verbose($"[Social Lists] Removing member {missingMember.Name} from page {missingMember.PageNumber}");
+            RepositoryContext.SocialListMemberRepository.DeleteSocialListMember(missingMember.Id);
+        }
+    }
+
+    private static List<Player> SavePlayers(SocialList social_list)
+    {
+        var players = new List<Player>();
+        foreach (var member in RepositoryContext.SocialListMemberRepository.GetSocialListMembers(social_list.Id))
+        {
+            var memberPlayer = ServiceContext.PlayerDataService.GetPlayer(member.ContentId, member.Name, member.WorldId);
+            if (memberPlayer == null && social_list.AddPlayers && !string.IsNullOrEmpty(member.Name))
+            {
+                PlayerTrackingService.CreateNewPlayer(member.Name, member.WorldId, member.ContentId, false);
+                memberPlayer = ServiceContext.PlayerDataService.GetPlayer(member.ContentId, member.Name, member.WorldId);
+            }
+            else if (memberPlayer?.ContentId == 0)
+            {
+                memberPlayer.ContentId = member.ContentId;
+                ServiceContext.PlayerDataService.UpdatePlayer(memberPlayer);
+            }
+
+            if (memberPlayer != null)
+            {
+                players.Add(memberPlayer);
+            }
+        }
+
+        return players;
+    }
+
+    private static void AssignGroups(SocialList social_list, List<Player> players)
+    {
+        var assignments = social_list.DefaultGroupIds.Select(g => new GroupAssignment(g, GroupSource.SocialListDefault(social_list.Id)))
+                                                     .ToList();
+        if (social_list.SyncWithGroup)
+        {
+            var syncedGroup = GetOrCreateSyncedGroup(social_list);
+            if (syncedGroup == null)
+            {
+                Plugin.PluginLog.Warning("[Social Lists] Failed to create the synced group.");
+                return;
+            }
+
+            RemoveFormerMembers(social_list, syncedGroup, players);
+            assignments.Add(new GroupAssignment(syncedGroup.Id, GroupSource.SocialListSync(social_list.Id)));
+        }
+        else
+        {
+            DeleteSyncedGroup(social_list.Id);
+        }
+
+        if (assignments.Count > 0)
+        {
+            PlayerGroupService.AssignGroupsToPlayers(players, assignments);
+        }
+    }
+
+    private static Group? GetOrCreateSyncedGroup(SocialList social_list)
+    {
+        if (ServiceContext.GroupService.GetSyncedGroup(social_list.Id) == null)
+        {
+            ServiceContext.GroupService.CreateGroup(GetGroupName(social_list.ContentId, social_list.ListType, social_list.ListNumber), social_list.Id);
+        }
+
+        return ServiceContext.GroupService.GetSyncedGroup(social_list.Id);
+    }
+
+    private static void RemoveFormerMembers(SocialList social_list, Group synced_group, List<Player> players)
+    {
+        var memberIds = players.Select(p => p.Id)
+                               .ToHashSet();
+        foreach (var formerMember in ServiceContext.PlayerCacheService.GetGroupPlayers(synced_group.Id).Where(p => !memberIds.Contains(p.Id)))
+        {
+            Plugin.PluginLog.Verbose($"[Social Lists] Removing player {formerMember.Name} from synced group {synced_group.Id}");
+            PlayerGroupService.RemoveSourceFromPlayer(formerMember.Id, synced_group.Id, GroupSource.SocialListSync(social_list.Id));
+        }
+    }
+
+    #endregion
+
+    #region Delete
 
     public static void DeleteSocialLists(ulong local_player_content_id)
     {
         foreach (var listToDelete in RepositoryContext.SocialListRepository.GetSocialLists(local_player_content_id))
         {
-            var syncedGroup = ServiceContext.GroupService.GetSyncedGroup(listToDelete.Id);
-            if (syncedGroup != null)
-            {
-                ServiceContext.GroupService.DeleteGroup(syncedGroup);
-            }
-
+            DeleteSyncedGroup(listToDelete.Id);
             foreach (var defaultGroupId in listToDelete.DefaultGroupIds)
             {
                 PlayerGroupService.ConvertSourceToManual(defaultGroupId, GroupSource.SocialListDefault(listToDelete.Id));
@@ -386,6 +293,12 @@ public class SocialListService
             ServiceContext.GroupService.DeleteGroup(syncedGroup);
         }
     }
+
+    #endregion
+
+    #region Nested Classes
+
+    private record ReceivedList(ulong YourContentId, uint DataCenterId, SocialListType Type, ushort Number, ushort Page, ushort PageCount, List<SocialListMemberData> Members);
 
     #endregion
 }

@@ -4,62 +4,42 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 namespace HaveWeMet;
 
-[Flags]
-public enum PartyFinderTag
-{
-    None = 0,
-    DutyComplete = 1,
-    DutyIncomplete = 2,
-    WeeklyRewardUnclaimed = 4,
-    GreedOnly = 8,
-    Lootmaster = 16,
-    BeginnersWelcome = 32,
-    OnePlayerPerJob = 64,
-    UnrestrictedParty = 128,
-    MinimumItemLevel = 256,
-    SilenceEcho = 512,
-    Japanese = 1 << 10,
-    English = 1 << 11,
-    German = 1 << 12,
-    French = 1 << 13,
-    LeaderJapanese = 1 << 14,
-    LeaderEnglish = 1 << 15,
-    LeaderGerman = 1 << 16,
-    LeaderFrench = 1 << 17,
-}
-
-public readonly record struct PartyFinderLanguage(string Letter, bool IsAllowed, bool IsLeaders);
-
 public static class PartyFinderTags
 {
     #region Fields
 
     private const int LanguageShift = 10;
     private const int LeaderLanguageShift = 14;
-    private static readonly (string Letter, PartyFinderTag Allowed, PartyFinderTag Leaders)[] LanguageLetters =
+
+    #endregion
+
+    #region Properties
+
+    private static (string Letter, PartyFinderTag Allowed, PartyFinderTag Leaders)[] LanguageLetters { get; } =
     [
         ("J", PartyFinderTag.Japanese, PartyFinderTag.LeaderJapanese),
         ("E", PartyFinderTag.English, PartyFinderTag.LeaderEnglish),
         ("D", PartyFinderTag.German, PartyFinderTag.LeaderGerman),
         ("F", PartyFinderTag.French, PartyFinderTag.LeaderFrench),
     ];
-    private static readonly (PartyFinderTag Tag, string Name)[] Names =
+
+    private static (PartyFinderTag Tag, string Name)[] Names =>
     [
-        (PartyFinderTag.DutyComplete, "Duty Complete"),
-        (PartyFinderTag.DutyIncomplete, "Duty Incomplete"),
-        (PartyFinderTag.WeeklyRewardUnclaimed, "Duty Complete (Weekly Reward Unclaimed)"),
-        (PartyFinderTag.GreedOnly, "Greed Only"),
-        (PartyFinderTag.Lootmaster, "Lootmaster"),
-        (PartyFinderTag.BeginnersWelcome, "Beginners Welcome"),
-        (PartyFinderTag.OnePlayerPerJob, "One Player per Job"),
-        (PartyFinderTag.UnrestrictedParty, "Unrestricted Party"),
-        (PartyFinderTag.MinimumItemLevel, "Minimum IL"),
-        (PartyFinderTag.SilenceEcho, "Silence Echo"),
+        (PartyFinderTag.DutyComplete, Language.PartyFinderDutyComplete),
+        (PartyFinderTag.DutyIncomplete, Language.PartyFinderDutyIncomplete),
+        (PartyFinderTag.WeeklyRewardUnclaimed, Language.PartyFinderWeeklyUnclaimed),
+        (PartyFinderTag.GreedOnly, Language.PartyFinderGreedOnlyTag),
+        (PartyFinderTag.Lootmaster, Language.PartyFinderLootmasterTag),
+        (PartyFinderTag.BeginnersWelcome, Language.PartyFinderBeginnersWelcome),
+        (PartyFinderTag.OnePlayerPerJob, Language.PartyFinderOnePlayerPerJob),
+        (PartyFinderTag.UnrestrictedParty, Language.PartyFinderUnrestrictedParty),
+        (PartyFinderTag.MinimumItemLevel, Language.PartyFinderMinimumItemLevelTag),
+        (PartyFinderTag.SilenceEcho, Language.PartyFinderSilenceEchoTag),
     ];
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static PartyFinderTag From(AgentLookingForGroup.CompletionStatus completion, AgentLookingForGroup.LootRule loot_rule, AgentLookingForGroup.DutyFinderSetting settings, bool beginners_welcome, bool one_player_per_job, AgentLookingForGroup.Language languages, AgentLookingForGroup.Language leader_language)
     {
@@ -118,3 +98,29 @@ public static class PartyFinderTags
 
     #endregion
 }
+
+[Flags]
+public enum PartyFinderTag
+{
+    None = 0,
+    DutyComplete = 1,
+    DutyIncomplete = 2,
+    WeeklyRewardUnclaimed = 4,
+    GreedOnly = 8,
+    Lootmaster = 16,
+    BeginnersWelcome = 32,
+    OnePlayerPerJob = 64,
+    UnrestrictedParty = 128,
+    MinimumItemLevel = 256,
+    SilenceEcho = 512,
+    Japanese = 1 << 10,
+    English = 1 << 11,
+    German = 1 << 12,
+    French = 1 << 13,
+    LeaderJapanese = 1 << 14,
+    LeaderEnglish = 1 << 15,
+    LeaderGerman = 1 << 16,
+    LeaderFrench = 1 << 17,
+}
+
+public readonly record struct PartyFinderLanguage(string Letter, bool IsAllowed, bool IsLeaders);

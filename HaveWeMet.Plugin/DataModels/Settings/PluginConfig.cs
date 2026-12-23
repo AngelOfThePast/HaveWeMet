@@ -30,13 +30,7 @@ public class PluginConfig : IPluginConfig
 
     public OverworldFilter OverworldFilter { get; set; }
 
-    public bool IsConfigOpen { get; set; } = true;
-
-    public bool PreserveConfigState { get; set; }
-
     public bool PreserveMainWindowState { get; set; }
-
-    public bool IsWindowCombined { get; set; } = true;
 
     public int PluginVersion { get; set; }
 
@@ -146,8 +140,6 @@ public class PluginConfig : IPluginConfig
 
     public int HideSeenFewerThan { get; set; } = 1;
 
-    public bool UseCtrlNewLine { get; set; } = false;
-
     public List<FontAwesomeIcon> Icons { get; set; } =
     [
         FontAwesomeIcon.Check,
@@ -159,7 +151,7 @@ public class PluginConfig : IPluginConfig
         FontAwesomeIcon.Angry,
         FontAwesomeIcon.Flushed,
         FontAwesomeIcon.Surprise,
-        FontAwesomeIcon.Tired
+        FontAwesomeIcon.Tired,
     ];
 
     public LocationTrackingConfig Overworld { get; set; } = new()
@@ -228,7 +220,26 @@ public class PluginConfig : IPluginConfig
 
     #endregion
 
-    #region Methods
+    #region Update
+
+    public void RestoreAllDutySettings()
+    {
+        this.RestoreDefaultDutySettings();
+        this.DutyTypeSettings = [];
+        this.DutySettings = [];
+        this.FieldOpRaidSettings = [];
+    }
+
+    public void RestoreDefaultDutySettings()
+    {
+        var defaults = new PluginConfig();
+        this.Content = defaults.Content;
+        this.DutyClearDefaults = defaults.DutyClearDefaults;
+    }
+
+    #endregion
+
+    #region Delete
 
     public void ClearGroupIds(int group_id)
     {
@@ -247,21 +258,6 @@ public class PluginConfig : IPluginConfig
         {
             layer.ClearedTagIds?.Remove(tag_id);
         }
-    }
-
-    public void RestoreDefaultDutySettings()
-    {
-        var defaults = new PluginConfig();
-        this.Content = defaults.Content;
-        this.DutyClearDefaults = defaults.DutyClearDefaults;
-    }
-
-    public void RestoreAllDutySettings()
-    {
-        this.RestoreDefaultDutySettings();
-        this.DutyTypeSettings = [];
-        this.DutySettings = [];
-        this.FieldOpRaidSettings = [];
     }
 
     private IEnumerable<DutySettingsLayer> AllDutyLayers()

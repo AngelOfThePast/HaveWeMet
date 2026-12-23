@@ -1,9 +1,10 @@
+using System;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface;
-using Dalamud.Interface.Utility;
-using Glasswork;
+using Dalamud.Interface.Utility.Raii;
 using Glasswork.Backend;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface;
 
 namespace HaveWeMet;
 
@@ -16,40 +17,41 @@ public static class GlassControls
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    public static float Height => Plugin.Glass.Look.ControlHeight * Plugin.Glass.Scale;
+
+    #endregion
+
+    #region Drawing
 
     public static bool Button(string label, float button_width = 0f)
     {
-        var visibleLabel = Helper.VisibleText(label);
-        var widthPixels = button_width > 0f ? button_width * ImGuiHelpers.GlobalScale : ImGui.CalcTextSize(visibleLabel).X + (ButtonTextPadding * ImGuiHelpers.GlobalScale);
+        var visibleLabel = VisibleText(label);
+        var logicalWidth = button_width > 0f ? button_width : (ImGui.CalcTextSize(visibleLabel).X / ImGuiHelpers.GlobalScale) + ButtonTextPadding;
         ImGui.PushID(label);
-        bool clicked;
-        using (HoverGrow.Begin(GrowId, widthPixels))
+        bool isClicked;
+        using (HoverGrow.BeginForLogicalWidth(GrowId, logicalWidth))
         {
-            clicked = Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, button_width, null);
+            isClicked = Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, button_width, null);
         }
 
         ImGui.PopID();
-        return clicked;
-    }
-
-    public static bool Button(string label, Vector2 button_size)
-    {
-        return Button(label, button_size.X / ImGuiHelpers.GlobalScale);
+        return isClicked;
     }
 
     public static bool IconButton(FontAwesomeIcon icon, ButtonStyle style, ButtonSize button_size, string tooltip)
     {
         var iconText = icon.ToIconString();
         ImGui.PushID(iconText);
-        bool clicked;
+        bool isClicked;
         using (HoverGrow.Begin(GrowId, ImGui.GetFrameHeight()))
         {
-            clicked = Gw.IconButton(iconText, style, button_size, tooltip);
+            isClicked = Gw.IconButton(iconText, style, button_size, tooltip);
         }
 
         ImGui.PopID();
-        return clicked;
+        return isClicked;
     }
 
     public static bool SquareButton(string control_id, float side_length)
@@ -86,6 +88,27 @@ public static class GlassControls
     {
         using var grow = HoverGrow.BeginForItemWidth(GrowId);
         return Gw.TextField(ref typed_text, placeholder, default, max_length);
+    }
+
+    public static bool SearchField(string control_id, string placeholder, ref string search_text, int max_length)
+    {
+        using var idScope = ImRaii.PushId(control_id);
+        return TextField(ref search_text, placeholder, max_length);
+    }
+
+    #endregion
+
+    #region Answers
+
+    public static bool IsEnterPressedOnLastItem()
+    {
+        return ImGui.IsItemDeactivated() && (ImGui.IsKeyPressed(ImGuiKey.Enter) || ImGui.IsKeyPressed(ImGuiKey.KeypadEnter));
+    }
+
+    private static string VisibleText(string label)
+    {
+        var hiddenPartStart = label.IndexOf("##", StringComparison.Ordinal);
+        return hiddenPartStart < 0 ? label : label[..hiddenPartStart];
     }
 
     #endregion

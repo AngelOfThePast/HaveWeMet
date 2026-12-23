@@ -5,15 +5,6 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
-public readonly record struct RightPiece(float LeftReach, float RightReach, float AnchorShare, Action<float> DrawAt, bool PushesRowsBelow = false)
-{
-    #region Properties
-
-    public float Width => this.LeftReach + this.RightReach;
-
-    #endregion
-}
-
 public static class CollisionRow
 {
     #region Fields
@@ -22,15 +13,11 @@ public static class CollisionRow
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void Draw(Action draw_left, RightPiece right, float gap = DefaultGap)
     {
-        ScrollCanvas.Block(() => DrawInBlock(draw_left, right, gap));
-    }
-
-    private static void DrawInBlock(Action draw_left, RightPiece right, float gap)
-    {
+        using var block = ScrollCanvas.BeginBlock();
         using (ImRaii.Group())
         {
             draw_left();
@@ -53,6 +40,15 @@ public static class CollisionRow
     {
         return Math.Min((visible_width * right.AnchorShare) - right.LeftReach, visible_width - right.Width);
     }
+
+    #endregion
+}
+
+public readonly record struct RightPiece(float LeftReach, float RightReach, float AnchorShare, Action<float> DrawAt, bool PushesRowsBelow = false)
+{
+    #region Properties
+
+    public float Width => this.LeftReach + this.RightReach;
 
     #endregion
 }

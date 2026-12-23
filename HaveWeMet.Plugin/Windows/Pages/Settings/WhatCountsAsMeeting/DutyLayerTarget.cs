@@ -4,13 +4,20 @@ namespace HaveWeMet;
 
 internal readonly record struct DutyLayerTarget(string Key, DutySettingsLayer? Layer, Func<DutySettingsLayer> Edit, TrackingSettings Inherited, ClearSettings InheritedClears, DutySettingsLayer? ParentLayer, string? ParentName, GroupSource GroupSource, bool CanShowClears, bool CanShowDeaths, bool CanUseClears, Action Restore, bool IsRoot = false)
 {
-    #region Fields
+    #region Drawing
 
-    private const string RestoreLabel = "Restore Default Settings";
-
-    #endregion
-
-    #region Methods
+    public void DrawToggle(string label, Func<DutySettingsLayer, bool?> field, Action<DutySettingsLayer, bool?> set_field, bool inherited, Action save)
+    {
+        var own = this.Layer == null ? null : field(this.Layer);
+        var shownValue = own ?? inherited;
+        var key = $"{this.Key}_{label}";
+        using var rowScope = SettingRow.Begin(label, $"###{key}_Row");
+        using var choice = this.BeginChoice(key, own == null, l => field(l), l => set_field(l, null), save);
+        if (GlassControls.Toggle(ref shownValue, $"##{key}_Toggle"))
+        {
+            this.Change(l => set_field(l, shownValue), save);
+        }
+    }
 
     public IDisposable? BeginChoice(string key, bool is_inheriting, Func<DutySettingsLayer, object?> field, Action<DutySettingsLayer> reset, Action save)
     {
@@ -28,40 +35,28 @@ internal readonly record struct DutyLayerTarget(string Key, DutySettingsLayer? L
         return choice;
     }
 
-    public void DrawToggle(string label, Func<DutySettingsLayer, bool?> field, Action<DutySettingsLayer, bool?> set_field, bool inherited, Action save)
-    {
-        var own = this.Layer == null ? null : field(this.Layer);
-        var shownValue = own ?? inherited;
-        var key = $"{this.Key}_{label}";
-        using var rowScope = Helper.BeginSettingRow(label, $"###{key}_Row");
-        using var choice = this.BeginChoice(key, own == null, layer => field(layer), layer => set_field(layer, null), save);
-        if (Helper.Toggle($"##{key}_Toggle", ref shownValue))
-        {
-            this.Change(layer => set_field(layer, shownValue), save);
-        }
-    }
-
     public void DrawRestore(Action save)
     {
-        if (!GlassControls.Button($"{RestoreLabel}###{this.Key}_Restore"))
+        if (GlassControls.Button($"{Language.RestoreDefaultSettings}###{this.Key}_Restore"))
         {
-            return;
+            this.Restore();
+            save();
         }
-
-        this.Restore();
-        save();
     }
+
+    private string SourceLabel(Func<DutySettingsLayer, object?> field)
+    {
+        return InheritChoice.SourceLabel(this.ParentLayer != null && field(this.ParentLayer) != null ? this.ParentName : null);
+    }
+
+    #endregion
+
+    #region Actions
 
     public void Change(Action<DutySettingsLayer> change, Action save)
     {
         change(this.Edit());
         save();
-    }
-
-    private string SourceLabel(Func<DutySettingsLayer, object?> field)
-    {
-        return InheritChoice.SourceLabel(this.ParentLayer != null &&
-                                         field(this.ParentLayer) != null ? this.ParentName : null);
     }
 
     #endregion

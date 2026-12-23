@@ -13,15 +13,15 @@ public sealed record PartyFinderFonts(IFontHandle Name, IFontHandle Text, IFontH
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public static PartyFinderFonts Create(IUiBuilder ui_builder, float multiplier)
     {
         return new(
-        GameFont(ui_builder, GameFontFamilyAndSize.Jupiter23, multiplier),
-        GameFont(ui_builder, GameFontFamilyAndSize.Axis18, multiplier),
-        GameFont(ui_builder, GameFontFamilyAndSize.Axis14, multiplier * TagsSizeMultiplier),
-        GameFont(ui_builder, GameFontFamilyAndSize.MiedingerMid14, multiplier));
+            GameFont(ui_builder, GameFontFamilyAndSize.Jupiter23, multiplier),
+            GameFont(ui_builder, GameFontFamilyAndSize.Axis18, multiplier),
+            GameFont(ui_builder, GameFontFamilyAndSize.Axis14, multiplier * TagsSizeMultiplier),
+            GameFont(ui_builder, GameFontFamilyAndSize.MiedingerMid14, multiplier));
     }
 
     private static IFontHandle GameFont(IUiBuilder ui_builder, GameFontFamilyAndSize font, float multiplier)

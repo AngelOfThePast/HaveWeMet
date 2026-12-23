@@ -26,4 +26,5 @@ public enum DutyCategory
     Fate,
     ZoneVisit,
     Interaction,
+    Crucible,
 }

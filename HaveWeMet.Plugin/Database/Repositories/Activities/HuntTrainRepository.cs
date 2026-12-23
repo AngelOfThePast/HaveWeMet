@@ -4,11 +4,10 @@ using System.Data;
 using System.Linq;
 using AutoMapper;
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class HuntTrainRepository : BaseRepository
+public class HuntTrainRepository : RepositoryBase
 {
     #region Fields
 
@@ -22,7 +21,38 @@ public class HuntTrainRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
+
+    public List<HuntTrainMark> GetMarks(int encounter_id)
+    {
+        const string sql = @"SELECT mark_id AS MarkId, territory_type_id AS TerritoryId, x AS X, z AS Z, started AS Started, ended AS Ended
+                             FROM hunt_train_marks WHERE encounter_id = @encounter_id ORDER BY started";
+        return this.Read<HuntTrainMarkDTO>(sql, new { encounter_id }, $"get the marks of hunt train {encounter_id}").Select(ToMark)
+                                                                                                                    .ToList();
+    }
+
+    public List<HuntTeleport> GetTeleports(int encounter_id)
+    {
+        const string sql = "SELECT territory_type_id AS TerritoryId, x AS X, z AS Z, landed AS Landed, by_gate AS ByGate, from_x AS FromX, from_z AS FromZ FROM hunt_train_teleports WHERE encounter_id = @encounter_id ORDER BY landed";
+        return this.Read<HuntTeleportDTO>(sql, new { encounter_id }, $"get the teleports of hunt train {encounter_id}").Select(ToTeleport)
+                                                                                                                       .ToList();
+    }
+
+    public List<(int Id, int PlayerId)> GetVisitMeetingsDuring(IReadOnlyCollection<uint> territory_ids, IReadOnlyCollection<int> player_ids, long started, long ended)
+    {
+        const string sql = @"SELECT pe.id AS Id, pe.player_id AS PlayerId FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id
+                             WHERE e.zone_visit = 1 AND e.territory_type_id IN @territory_ids AND pe.player_id IN @player_ids
+                               AND pe.created >= @started AND pe.created <= @ended AND pe.ended != 0
+                               AND NOT EXISTS (SELECT 1 FROM player_encounters shared JOIN encounters met ON met.id = shared.encounter_id
+                                               WHERE shared.player_id = pe.player_id AND met.interaction = 1 AND met.territory_type_id = e.territory_type_id AND met.created >= e.created AND (e.ended = 0 OR met.created <= e.ended))";
+        return player_ids.Chunk(MaxIdsPerQuery)
+                         .SelectMany(c => this.Read<(int Id, int PlayerId)>(sql, new { territory_ids = territory_ids.Select(i => (int)i), player_ids = c, started, ended }, "find zone visit meetings during a hunt train"))
+                         .ToList();
+    }
+
+    #endregion
+
+    #region Add
 
     public int CreateTrain(HuntTrainRecord train)
     {
@@ -54,72 +84,6 @@ public class HuntTrainRepository : BaseRepository
             transaction.Rollback();
             Plugin.PluginLog.Error(ex, "Failed to save a hunt train.");
             return 0;
-        }
-    }
-
-    public List<HuntTrainMark> GetMarks(int encounter_id)
-    {
-        try
-        {
-            const string sql = @"SELECT mark_id AS MarkId, territory_type_id AS TerritoryId, x AS X, z AS Z, started AS Started, ended AS Ended
-                                 FROM hunt_train_marks WHERE encounter_id = @encounter_id ORDER BY started";
-            return this.Connection.Query<HuntTrainMarkDTO>(sql, new { encounter_id = encounter_id }).Select(r => r.ToMark())
-                                                                                                    .ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to get the marks of hunt train {encounter_id}.");
-            return [];
-        }
-    }
-
-    public List<HuntTeleport> GetTeleports(int encounter_id)
-    {
-        try
-        {
-            const string sql = "SELECT territory_type_id AS TerritoryId, x AS X, z AS Z, landed AS Landed, by_gate AS ByGate, from_x AS FromX, from_z AS FromZ FROM hunt_train_teleports WHERE encounter_id = @encounter_id ORDER BY landed";
-            return this.Connection.Query<HuntTeleportDTO>(sql, new { encounter_id = encounter_id }).Select(r => r.ToTeleport())
-                                                                                                   .ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to get the teleports of hunt train {encounter_id}.");
-            return [];
-        }
-    }
-
-    public List<(int Id, int PlayerId)> GetVisitMeetingsDuring(IReadOnlyCollection<uint> territory_ids, IReadOnlyCollection<int> player_ids, long started, long ended)
-    {
-        try
-        {
-            const string sql = @"SELECT pe.id AS Id, pe.player_id AS PlayerId FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id
-                                 WHERE e.zone_visit = 1 AND e.territory_type_id IN @territory_ids AND pe.player_id IN @player_ids
-                                   AND pe.created >= @started AND pe.created <= @ended AND pe.ended != 0
-                                   AND NOT EXISTS (SELECT 1 FROM player_encounters shared JOIN encounters met ON met.id = shared.encounter_id
-                                                   WHERE shared.player_id = pe.player_id AND met.interaction = 1 AND met.territory_type_id = e.territory_type_id AND met.created >= e.created AND (e.ended = 0 OR met.created <= e.ended))";
-            return player_ids.Chunk(MaxIdsPerQuery)
-                             .SelectMany(c => this.Connection.Query<(int Id, int PlayerId)>(sql, new { territory_ids = territory_ids.Select(i => (int)i), player_ids = c, started, ended }))
-                             .ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to find zone visit meetings during a hunt train.");
-            return [];
-        }
-    }
-
-    public void DeletePlayerEncounters(IReadOnlyCollection<int> ids)
-    {
-        try
-        {
-            foreach (var chunk in ids.Chunk(MaxIdsPerQuery))
-            {
-                this.Connection.Execute("DELETE FROM player_encounters WHERE id IN @ids", new { ids = chunk });
-            }
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to delete zone visit meetings replaced by a hunt train.");
         }
     }
 
@@ -176,6 +140,28 @@ public class HuntTrainRepository : BaseRepository
 
     #endregion
 
+    #region Delete
+
+    public void DeletePlayerEncounters(IReadOnlyCollection<int> ids)
+    {
+        foreach (var chunk in ids.Chunk(MaxIdsPerQuery))
+        {
+            this.Run("DELETE FROM player_encounters WHERE id IN @ids", new { ids = chunk }, "delete zone visit meetings replaced by a hunt train");
+        }
+    }
+
+    private static HuntTrainMark ToMark(HuntTrainMarkDTO saved_hunt_train_mark)
+    {
+        return new((uint)saved_hunt_train_mark.MarkId, (uint)saved_hunt_train_mark.TerritoryId, (float)saved_hunt_train_mark.X, (float)saved_hunt_train_mark.Z, saved_hunt_train_mark.Started, saved_hunt_train_mark.Ended);
+    }
+
+    private static HuntTeleport ToTeleport(HuntTeleportDTO saved_hunt_teleport)
+    {
+        return new((uint)saved_hunt_teleport.TerritoryId, (float)saved_hunt_teleport.X, (float)saved_hunt_teleport.Z, saved_hunt_teleport.Landed, saved_hunt_teleport.ByGate != 0, (float?)saved_hunt_teleport.FromX, (float?)saved_hunt_teleport.FromZ);
+    }
+
+    #endregion
+
     #region Nested Classes
 
     private sealed class HuntTrainMarkDTO
@@ -193,12 +179,6 @@ public class HuntTrainRepository : BaseRepository
         public long Started { get; init; }
 
         public long Ended { get; init; }
-
-        #endregion
-
-        #region Methods
-
-        public HuntTrainMark ToMark() => new((uint)this.MarkId, (uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Started, this.Ended);
 
         #endregion
     }
@@ -220,15 +200,6 @@ public class HuntTrainRepository : BaseRepository
         public double? FromX { get; init; }
 
         public double? FromZ { get; init; }
-
-        #endregion
-
-        #region Methods
-
-        public HuntTeleport ToTeleport()
-        {
-            return new((uint)this.TerritoryId, (float)this.X, (float)this.Z, this.Landed, this.ByGate != 0, (float?)this.FromX, (float?)this.FromZ);
-        }
 
         #endregion
     }

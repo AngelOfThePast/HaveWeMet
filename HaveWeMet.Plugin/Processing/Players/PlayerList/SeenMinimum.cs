@@ -19,19 +19,13 @@ public static class SeenMinimum
 
     private static PluginConfig Config => ServiceContext.ConfigService.GetConfig();
 
-    public static bool IsConfigured => Config.FilterByTimesSeen &&
-                                       (Config.HideSeenFewerThan > NoMinimum ||
-                                        HasContentMinimum);
+    public static bool IsConfigured => Config.FilterByTimesSeen && (Config.HideSeenFewerThan > NoMinimum || HasContentMinimum);
 
-    private static bool HasContentMinimum => Config.FilterTimesSeenByContent &&
-                                             Config.ContentSeenMinimums.Values.Any(m => m > NoMinimum);
+    private static bool HasContentMinimum => Config.FilterTimesSeenByContent && Config.ContentSeenMinimums.Values.Any(m => m > NoMinimum);
 
-    public static bool AppliesToList =>
-        Config.PlayerListFilter != PlayerListFilter.PlayersByContentType &&
-        !MarkedPlayerLists.IsMarkList(Config.PlayerListFilter);
+    public static bool AppliesToList => Config.PlayerListFilter != PlayerListFilter.PlayersByContentType && !MarkedPlayerLists.IsMarkList(Config.PlayerListFilter);
 
-    public static bool IsActive => IsConfigured &&
-                                   !IsSuspended;
+    public static bool IsActive => IsConfigured && !IsSuspended;
 
     public static string Key => IsActive
         ? $"{Config.HideSeenFewerThan}_{Config.FilterTimesSeenByContent}_{string.Join(',', Config.ContentSeenMinimums.Select(p => $"{p.Key}:{p.Value}"))}"
@@ -39,7 +33,7 @@ public static class SeenMinimum
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static Func<Player, bool> Keeps()
     {
@@ -54,40 +48,29 @@ public static class SeenMinimum
         return player => IsKept(player, SeenCounts(player, contentCounts), contentMinimums, defaultMinimum);
     }
 
-    private static IEnumerable<(DutyCategory Category, int Count)> SeenCounts(Player listed_player, Dictionary<int, Dictionary<DutyCategory, int>> content_counts)
+    private static List<(DutyCategory Category, int Count)> SeenCounts(Player listed_player, Dictionary<int, Dictionary<DutyCategory, int>> content_counts)
     {
         var counts = content_counts.GetValueOrDefault(listed_player.Id) ?? [];
-        foreach (var (category, count) in counts)
-        {
-            yield return (category, count);
-        }
-
+        var seenCounts = counts.Select(c => (c.Key, c.Value))
+                               .ToList();
         var onlyPassed = listed_player.OverworldSeenCount - counts.GetValueOrDefault(DutyCategory.Interaction);
         if (onlyPassed > 0)
         {
-            yield return (DutyCategory.ZoneVisit, onlyPassed);
+            seenCounts.Add((DutyCategory.ZoneVisit, onlyPassed));
         }
+
+        return seenCounts;
     }
 
-    private static bool IsKept(Player listed_player, IEnumerable<(DutyCategory Category, int Count)> seen_counts, Dictionary<DutyCategory, int> content_minimums, int default_minimum)
+    private static bool IsKept(Player listed_player, List<(DutyCategory Category, int Count)> seen_counts, Dictionary<DutyCategory, int> content_minimums, int default_minimum)
     {
-        var wasSeen = false;
-        var countTowardDefault = 0;
-        foreach (var (category, count) in seen_counts)
+        if (seen_counts.Count == 0)
         {
-            wasSeen = true;
-            if (!content_minimums.TryGetValue(category, out var minimum))
-            {
-                countTowardDefault += count;
-            }
-            else if (count >= minimum)
-            {
-                return true;
-            }
+            return default_minimum <= NoMinimum || TimesSeen.Meetings(listed_player) >= default_minimum;
         }
 
-        return wasSeen ? countTowardDefault >= default_minimum : default_minimum <= NoMinimum ||
-                                                                 TimesSeen.Meetings(listed_player) >= default_minimum;
+        var meetsContentMinimum = seen_counts.Any(c => content_minimums.TryGetValue(c.Category, out var minimum) && c.Count >= minimum);
+        return meetsContentMinimum || seen_counts.Where(c => !content_minimums.ContainsKey(c.Category)).Sum(c => c.Count) >= default_minimum;
     }
 
     #endregion

@@ -1,184 +1,78 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 namespace HaveWeMet;
 
-public class PlayerCache : IBasicPlayerCache
+public class PlayerCache
 {
-    #region Fields
+    #region Properties
 
-    private readonly ReaderWriterLockSlim CacheLock = new();
-    private Dictionary<int, Player> PlayersDict = null!;
-    private SortedSet<Player> PlayersSortedSet = null!;
+    private Dictionary<int, Player> PlayersById { get; } = [];
+    private SortedSet<Player> SortedPlayers { get; set; }
 
     #endregion
 
-    #region Methods
+    #region Constructors
 
-    public void Initialize(IComparer<Player> comparer)
+    public PlayerCache(IComparer<Player> comparer)
     {
-        this.CacheLock.EnterWriteLock();
-        try
-        {
-            this.PlayersDict = new Dictionary<int, Player>();
-            this.PlayersSortedSet = new SortedSet<Player>(comparer);
-        }
-        finally
-        {
-            this.CacheLock.ExitWriteLock();
-        }
+        this.SortedPlayers = new SortedSet<Player>(comparer);
     }
 
-    public void Add(Player player_to_add)
-    {
-        this.CacheLock.EnterWriteLock();
-        try
-        {
-            this.PlayersDict.TryAdd(player_to_add.Id, player_to_add);
-            this.PlayersSortedSet.Add(player_to_add);
-        }
-        finally
-        {
-            this.CacheLock.ExitWriteLock();
-        }
-    }
+    #endregion
 
-    public void Remove(Player player_to_remove)
-    {
-        this.CacheLock.EnterWriteLock();
-        try
-        {
-            this.PlayersDict.Remove(player_to_remove.Id, out _);
-            this.PlayersSortedSet.RemovePlayer(player_to_remove);
-        }
-        finally
-        {
-            this.CacheLock.ExitWriteLock();
-        }
-    }
+    #region Get
 
-    public void Resort(IComparer<Player> comparer)
-    {
-        this.CacheLock.EnterWriteLock();
-        try
-        {
-            this.PlayersSortedSet = new SortedSet<Player>(this.PlayersSortedSet, comparer);
-        }
-        finally
-        {
-            this.CacheLock.ExitWriteLock();
-        }
-    }
+    public Player? Get(int player_id) => this.PlayersById.GetValueOrDefault(player_id);
 
-    public Player? Get(int player_id)
-    {
-        this.CacheLock.EnterReadLock();
-        try
-        {
-            return this.PlayersDict.TryGetValue(player_id, out var cachedPlayer) ? cachedPlayer : null;
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
-        }
-    }
+    public Player? FindFirst(Func<Player, bool> filter) => this.SortedPlayers.FirstOrDefault(filter);
 
-    public Player? FindFirst(Func<Player, bool> filter)
-    {
-        this.CacheLock.EnterReadLock();
-        try
-        {
-            return this.PlayersSortedSet.FirstOrDefault(filter);
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
-        }
-    }
+    public List<Player> GetAll() => this.SortedPlayers.ToList();
 
     public List<Player> Get(Func<Player, bool> filter)
     {
-        this.CacheLock.EnterReadLock();
-        try
-        {
-            return this.PlayersSortedSet.Where(filter)
-                                        .ToList();
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
-        }
-    }
-
-    public List<Player> GetAll()
-    {
-        this.CacheLock.EnterReadLock();
-        try
-        {
-            return this.PlayersSortedSet.ToList();
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
-        }
-    }
-
-    public int Count()
-    {
-        this.CacheLock.EnterReadLock();
-        try
-        {
-            return this.PlayersSortedSet.Count;
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
-        }
-    }
-
-    public int Count(Func<Player, bool> filter)
-    {
-        this.CacheLock.EnterReadLock();
-        try
-        {
-            return this.PlayersSortedSet.Count(filter);
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
-        }
-    }
-
-    public List<Player> Get(int start, int count)
-    {
-        this.CacheLock.EnterReadLock();
-        try
-        {
-            return this.PlayersSortedSet.Skip(start)
-                                        .Take(count)
-                                        .ToList();
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
-        }
+        return this.SortedPlayers.Where(filter)
+                                 .ToList();
     }
 
     public List<Player> Get(Func<Player, bool> filter, int start, int count)
     {
-        this.CacheLock.EnterReadLock();
-        try
+        return this.SortedPlayers.Where(filter)
+                                 .Skip(start)
+                                 .Take(count)
+                                 .ToList();
+    }
+
+    public int Count() => this.SortedPlayers.Count;
+
+    public int Count(Func<Player, bool> filter) => this.SortedPlayers.Count(filter);
+
+    #endregion
+
+    #region Add
+
+    public void Add(Player player_to_add)
+    {
+        this.PlayersById.TryAdd(player_to_add.Id, player_to_add);
+        this.SortedPlayers.Add(player_to_add);
+    }
+
+    #endregion
+
+    #region Update
+
+    public void Resort(IComparer<Player> comparer) => this.SortedPlayers = new SortedSet<Player>(this.SortedPlayers, comparer);
+
+    #endregion
+
+    #region Delete
+
+    public void Remove(Player player_to_remove)
+    {
+        if (this.PlayersById.Remove(player_to_remove.Id) && !this.SortedPlayers.Remove(player_to_remove))
         {
-            return this.PlayersSortedSet.Where(filter)
-                                        .Skip(start)
-                                        .Take(count)
-                                        .ToList();
-        }
-        finally
-        {
-            this.CacheLock.ExitReadLock();
+            this.SortedPlayers.RemoveWhere(p => p.Id == player_to_remove.Id);
         }
     }
 

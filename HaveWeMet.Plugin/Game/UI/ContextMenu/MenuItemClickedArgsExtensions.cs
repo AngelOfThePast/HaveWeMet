@@ -5,16 +5,11 @@ namespace HaveWeMet;
 
 public static class MenuItemClickedArgsExtensions
 {
-    #region Methods
+    #region Get
 
-    public static PlayerData? GetPlayer(this IMenuItemClickedArgs menu_opened_args)
+    public static PlayerData? GetPlayer(this IMenuItemClickedArgs clicked_item)
     {
-        if (menu_opened_args.Target is not MenuTargetDefault clickedTarget)
-        {
-            Plugin.PluginLog.Warning("ContextMenu: Invalid target");
-            return null;
-        }
-
+        var clickedTarget = (MenuTargetDefault)clicked_item.Target;
         var playerName = clickedTarget.TargetName;
         var worldId = clickedTarget.TargetHomeWorld.RowId;
         var contentId = clickedTarget.TargetContentId;

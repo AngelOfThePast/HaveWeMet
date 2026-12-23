@@ -28,6 +28,7 @@ public static class DutyCategories
     private const uint OceanFishingType = 31;
     private const uint ChaoticAllianceRaidType = 37;
     private const uint OccultCrescentType = 38;
+    private const uint CrucibleType = 40;
     private const uint OceanFishingUse = 46;
     private const uint DiademUse = 47;
     private const uint EmoteIconId = 9;
@@ -37,48 +38,26 @@ public static class DutyCategories
     private const string UnrealTag = "(Unreal)";
     private const string SavageTag = "(Savage)";
     private const string ChaoticTag = "(Chaotic)";
-    private static readonly HashSet<string> FieldOperationRaidNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Delubrum Reginae",
-        "Delubrum Reginae (Savage)",
-    };
-    private static readonly Dictionary<DutyCategory, string> Names = new()
-    {
-        [DutyCategory.Dungeon] = "Dungeon",
-        [DutyCategory.Guildhest] = "Guildhest",
-        [DutyCategory.Trial] = "Trial",
-        [DutyCategory.ExtremeTrial] = "Extreme Trial",
-        [DutyCategory.UnrealTrial] = "Unreal Trial",
-        [DutyCategory.NormalRaid] = "Normal Raid",
-        [DutyCategory.SavageRaid] = "Savage Raid",
-        [DutyCategory.AllianceRaid] = "Alliance Raid",
-        [DutyCategory.ChaoticAllianceRaid] = "Chaotic Alliance Raid",
-        [DutyCategory.UltimateRaid] = "Ultimate Raid",
-        [DutyCategory.DeepDungeon] = "Deep Dungeon",
-        [DutyCategory.VariantCriterion] = "Variant & Criterion",
-        [DutyCategory.TreasureDungeon] = "Treasure Dungeon",
-        [DutyCategory.FieldOperation] = "Field Operation",
-        [DutyCategory.FieldOperationRaid] = "Field Operation Raid",
-        [DutyCategory.PvP] = "PvP",
-        [DutyCategory.GoldSaucer] = "Gold Saucer",
-        [DutyCategory.OceanFishing] = "Ocean Fishing",
-        [DutyCategory.Diadem] = "Diadem",
-        [DutyCategory.Other] = "Other",
-        [DutyCategory.HuntTrain] = "The Hunt",
-        [DutyCategory.Fate] = "Fates",
-        [DutyCategory.ZoneVisit] = "In Passing",
-        [DutyCategory.Interaction] = "Interactions",
-    };
 
     #endregion
 
     #region Properties
 
-    public static IReadOnlyList<DutyCategory> All { get; } = OtherLast(Enum.GetValues<DutyCategory>(), category => category).ToList();
+    private static HashSet<string> FieldOperationRaidNames { get; } = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Delubrum Reginae",
+        "Delubrum Reginae (Savage)",
+    };
+
+    private static HashSet<DutyCategory> TypesWithoutMarkers { get; } = [DutyCategory.FieldOperation, DutyCategory.FieldOperationRaid, DutyCategory.Diadem, DutyCategory.DeepDungeon, DutyCategory.PvP, DutyCategory.GoldSaucer];
+    private static HashSet<DutyCategory> TypesWithoutClears { get; } = [DutyCategory.GoldSaucer, DutyCategory.OceanFishing, DutyCategory.Diadem, DutyCategory.FieldOperation, DutyCategory.TreasureDungeon, DutyCategory.PvP, DutyCategory.Other];
+    private static HashSet<DutyCategory> TypesWithoutDuties { get; } = [DutyCategory.Diadem, DutyCategory.OceanFishing, DutyCategory.Other];
+
+    public static IReadOnlyList<DutyCategory> All { get; } = OtherLast(Enum.GetValues<DutyCategory>(), c => c).ToList();
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> category_of)
     {
@@ -86,7 +65,37 @@ public static class DutyCategories
                     .ThenBy(category_of);
     }
 
-    public static string Name(DutyCategory category) => Names[category];
+    public static string Name(DutyCategory category)
+    {
+        return category switch
+        {
+            DutyCategory.Dungeon => Language.DungeonDutyType,
+            DutyCategory.Guildhest => Language.GuildhestDutyType,
+            DutyCategory.Trial => Language.TrialDutyType,
+            DutyCategory.ExtremeTrial => Language.ExtremeTrialDutyType,
+            DutyCategory.UnrealTrial => Language.UnrealTrialDutyType,
+            DutyCategory.NormalRaid => Language.NormalRaidDutyType,
+            DutyCategory.SavageRaid => Language.SavageRaidDutyType,
+            DutyCategory.AllianceRaid => Language.AllianceRaidDutyType,
+            DutyCategory.ChaoticAllianceRaid => Language.ChaoticAllianceRaidDutyType,
+            DutyCategory.UltimateRaid => Language.UltimateRaidDutyType,
+            DutyCategory.DeepDungeon => Language.DeepDungeonDutyType,
+            DutyCategory.VariantCriterion => Language.VariantCriterionDutyType,
+            DutyCategory.TreasureDungeon => Language.TreasureDungeonDutyType,
+            DutyCategory.FieldOperation => Language.FieldOperationDutyType,
+            DutyCategory.FieldOperationRaid => Language.FieldOperationRaidDutyType,
+            DutyCategory.PvP => Language.PvpDutyType,
+            DutyCategory.GoldSaucer => Language.GoldSaucerDutyType,
+            DutyCategory.OceanFishing => Language.OceanFishingDutyType,
+            DutyCategory.Diadem => Language.DiademDutyType,
+            DutyCategory.HuntTrain => Language.TheHunt,
+            DutyCategory.Fate => Language.Fates,
+            DutyCategory.ZoneVisit => Language.InPassing,
+            DutyCategory.Interaction => Language.Interactions,
+            DutyCategory.Crucible => Language.CrucibleOfTheUnbroken,
+            _ => Language.OtherDutyType,
+        };
+    }
 
     public static DutyCategory OfEncounter(Encounter encounter)
     {
@@ -105,8 +114,7 @@ public static class DutyCategories
             return DutyCategory.Interaction;
         }
 
-        if (encounter.IsZoneVisit ||
-            Sheets.TerritoryLookup.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld)
+        if (encounter.IsZoneVisit || Sheets.TerritoryLookup.GetValueOrDefault(encounter.TerritoryTypeId)?.LocationType == LocationType.Overworld)
         {
             return DutyCategory.ZoneVisit;
         }
@@ -129,7 +137,8 @@ public static class DutyCategories
 
     private static TagIconChoice DutyTypeIcon(DutyCategory category)
     {
-        var iconId = IconContentType(category) is { } contentType ? DefaultTagCatalog.DutyTypeIcon(contentType) : 0;
+        var contentType = IconContentType(category);
+        var iconId = contentType == null ? 0 : DefaultTagCatalog.DutyTypeIcon(contentType.Value);
         return iconId == 0 ? default : new TagIconChoice(TagIconType.Game, iconId);
     }
 
@@ -150,6 +159,7 @@ public static class DutyCategories
             DutyCategory.GoldSaucer => GoldSaucerType,
             DutyCategory.OceanFishing => OceanFishingType,
             DutyCategory.Diadem => DisciplesOfTheLandType,
+            DutyCategory.Crucible => CrucibleType,
             _ => null,
         };
     }
@@ -157,70 +167,69 @@ public static class DutyCategories
     public static bool AllowsFirstToLeave(uint territory_id)
     {
         // Everyone is thrown out of a treasure dungeon together, so nobody leaves first.
-        return AllowsMarkers(territory_id) &&
-               Of(territory_id) != DutyCategory.TreasureDungeon;
+        return AllowsMarkers(territory_id) && Of(territory_id) != DutyCategory.TreasureDungeon;
     }
 
-    public static bool AllowsMarkers(uint territory_id)
-    {
-        return Of(territory_id) is not (DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid or DutyCategory.Diadem or DutyCategory.DeepDungeon or DutyCategory.PvP or DutyCategory.GoldSaucer);
-    }
+    public static bool AllowsMarkers(uint territory_id) => !TypesWithoutMarkers.Contains(Of(territory_id));
 
     public static bool IsFieldOpVisit(uint territory_id) => Of(territory_id) == DutyCategory.FieldOperation;
 
-    public static bool IsFieldOp(uint territory_id) => Of(territory_id) is DutyCategory.FieldOperation or DutyCategory.FieldOperationRaid;
+    public static bool IsFieldOp(uint territory_id)
+    {
+        var category = Of(territory_id);
+        return category == DutyCategory.FieldOperation || category == DutyCategory.FieldOperationRaid;
+    }
 
-    public static bool HasSpecificDuties(DutyCategory category) => category is not (DutyCategory.Diadem or DutyCategory.OceanFishing or DutyCategory.Other);
+    public static bool HasSpecificDuties(DutyCategory category) => !TypesWithoutDuties.Contains(category);
 
     public static (ushort SortKey, uint RowId) FinderOrder(uint territory_id)
     {
-        return DefaultTagCatalog.ContentFinderCondition(territory_id) is { } condition ? (condition.SortKey, condition.RowId) : (ushort.MaxValue, uint.MaxValue);
+        var condition = DefaultTagCatalog.DutyFinderEntry(territory_id);
+        return (condition?.SortKey ?? ushort.MaxValue, condition?.RowId ?? uint.MaxValue);
     }
 
-    public static bool HasDeaths(DutyCategory category) => category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing);
+    public static bool HasDeaths(DutyCategory category)
+    {
+        return category != DutyCategory.GoldSaucer && category != DutyCategory.OceanFishing;
+    }
 
     public static bool IsKeyboundBrawler(uint territory_id) => territory_id == KeyboundBrawlerId;
 
-    public static bool HasClears(uint territory_id)
-    {
-        return IsKeyboundBrawler(territory_id) ||
-               HasClears(Of(territory_id));
-    }
+    public static bool HasClears(uint territory_id) => IsKeyboundBrawler(territory_id) || HasClears(Of(territory_id));
 
-    public static bool HasClears(DutyCategory category)
-    {
-        return category is not (DutyCategory.GoldSaucer or DutyCategory.OceanFishing or DutyCategory.Diadem or DutyCategory.FieldOperation
-            or DutyCategory.TreasureDungeon or DutyCategory.PvP or DutyCategory.Other);
-    }
+    public static bool HasClears(DutyCategory category) => !TypesWithoutClears.Contains(category);
 
     public static DutyCategory Of(uint territory_id)
     {
-        if (DefaultTagCatalog.ContentFinderCondition(territory_id) is not { } condition)
+        var condition = DefaultTagCatalog.DutyFinderEntry(territory_id);
+        if (condition == null)
         {
             return DutyCategory.Other;
         }
 
-        var dutyName = condition.Name.ExtractText();
+        var duty = condition.Value;
+        var dutyName = duty.Name.ExtractText();
         if (FieldOperationRaidNames.Contains(dutyName))
         {
             return DutyCategory.FieldOperationRaid;
         }
 
-        return condition.ContentType.RowId switch
+        return duty.ContentType.RowId switch
         {
             DungeonsType => DutyCategory.Dungeon,
             GuildhestsType => DutyCategory.Guildhest,
-            TrialsType => TrialCategory(dutyName, condition.HighEndDuty),
-            RaidsType => RaidCategory(dutyName, condition),
+            TrialsType => TrialCategory(dutyName, duty.HighEndDuty),
+            RaidsType => RaidCategory(dutyName, duty),
             PvPType => DutyCategory.PvP,
             GoldSaucerType => DutyCategory.GoldSaucer,
-            DisciplesOfTheLandType => GatheringCategory(condition),
+            DisciplesOfTheLandType => GatheringCategory(duty),
             LegacyDiademType => DutyCategory.Diadem,
             ChaoticAllianceRaidType => DutyCategory.ChaoticAllianceRaid,
             TreasureHuntType => DutyCategory.TreasureDungeon,
             DeepDungeonsType => DutyCategory.DeepDungeon,
             UltimateRaidsType => DutyCategory.UltimateRaid,
             VariantCriterionType => DutyCategory.VariantCriterion,
+            CrucibleType => DutyCategory.Crucible,
             EurekaType or BozjaType or OccultCrescentType => DutyCategory.FieldOperation,
             _ => DutyCategory.Other,
         };
@@ -233,20 +242,17 @@ public static class DutyCategories
             return DutyCategory.UnrealTrial;
         }
 
-        return is_high_end ||
-               HasTag(duty_name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
+        return is_high_end || HasTag(duty_name, ExtremeTag) ? DutyCategory.ExtremeTrial : DutyCategory.Trial;
     }
 
     private static DutyCategory RaidCategory(string duty_name, ContentFinderCondition condition)
     {
         if (condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount)
         {
-            return condition.HighEndDuty ||
-                   HasTag(duty_name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
+            return condition.HighEndDuty || HasTag(duty_name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
         }
 
-        return condition.HighEndDuty ||
-               HasTag(duty_name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
+        return condition.HighEndDuty || HasTag(duty_name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
     }
 
     private static DutyCategory GatheringCategory(ContentFinderCondition condition)

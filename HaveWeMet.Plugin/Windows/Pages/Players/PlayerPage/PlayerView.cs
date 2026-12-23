@@ -60,46 +60,42 @@ public class PlayerView
 
     public List<IReadOnlyList<uint>> FieldOpVisitJobs { get; set; } = [];
 
-    public List<PlayerNameWorldHistoryView> PlayerNameWorldHistories { get; set; } = [];
-
-    public List<PlayerCustomizeHistoryView> PlayerCustomizeHistories { get; set; } = [];
-
     #endregion
 
-    #region Methods
+    #region Update
 
     public void MarkGroupPlayerAdded(Group added_group)
     {
-        var pillIndex = this.GroupPills.FindIndex(pill => pill.ShownGroup.Id == added_group.Id);
+        var pillIndex = this.GroupPills.FindIndex(p => p.ShownGroup.Id == added_group.Id);
         if (pillIndex >= 0)
         {
             this.GroupPills[pillIndex] = this.GroupPills[pillIndex] with { IsPlayerAdded = true };
-            return;
         }
-
-        this.GroupPills.Add(new GroupPillView(added_group, true, string.Empty, true));
-        this.AssignedGroups.Add(added_group);
-        this.UnassignedGroups.RemoveAll(unassigned => unassigned.Id == added_group.Id);
+        else
+        {
+            this.GroupPills.Add(new GroupPillView(added_group, true, string.Empty, true));
+            this.AssignedGroups.Add(added_group);
+            this.UnassignedGroups.RemoveAll(g => g.Id == added_group.Id);
+        }
     }
 
     public void UnmarkGroupPlayerAdded(int group_id)
     {
-        var pillIndex = this.GroupPills.FindIndex(pill => pill.ShownGroup.Id == group_id);
-        if (pillIndex < 0)
+        var pillIndex = this.GroupPills.FindIndex(p => p.ShownGroup.Id == group_id);
+        if (pillIndex >= 0)
         {
-            return;
+            var groupPill = this.GroupPills[pillIndex];
+            if (groupPill.IsInherited)
+            {
+                this.GroupPills[pillIndex] = groupPill with { IsPlayerAdded = false };
+            }
+            else
+            {
+                this.GroupPills.RemoveAt(pillIndex);
+                this.AssignedGroups.RemoveAll(g => g.Id == group_id);
+                this.UnassignedGroups.Add(groupPill.ShownGroup);
+            }
         }
-
-        var pill = this.GroupPills[pillIndex];
-        if (pill.IsInherited)
-        {
-            this.GroupPills[pillIndex] = pill with { IsPlayerAdded = false };
-            return;
-        }
-
-        this.GroupPills.RemoveAt(pillIndex);
-        this.AssignedGroups.RemoveAll(assigned => assigned.Id == group_id);
-        this.UnassignedGroups.Add(pill.ShownGroup);
     }
 
     #endregion

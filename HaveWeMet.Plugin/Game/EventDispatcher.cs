@@ -10,48 +10,61 @@ public static class EventDispatcher
 {
     #region Fields
 
-    private static readonly Channel<Action> EventChannel = Channel.CreateBounded<Action>(new BoundedChannelOptions(100)
-    {
-        FullMode = BoundedChannelFullMode.Wait,
-    });
-    private static readonly CancellationTokenSource Cts = new();
+    private const int MaxWaitingEvents = 100;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static Channel<Action> EventChannel { get; } = Channel.CreateBounded<Action>(new BoundedChannelOptions(MaxWaitingEvents)
+    {
+        FullMode = BoundedChannelFullMode.Wait,
+    });
+
+    private static CancellationTokenSource Cancellation { get; } = new();
+
+    #endregion
+
+    #region Start and Stop
 
     public static void Start()
     {
-        Plugin.PluginLog.Verbose("Entering EventDispatcher.Start()");
-        Task.Run(() => ProcessChannelAsync(EventChannel.Reader, Cts.Token));
-        Plugin.TerritoryWatcher.OnTerritoryEntered += OnTerritoryEntered;
-        Plugin.TerritoryWatcher.OnTerritoryExited += OnTerritoryExited;
-        Plugin.TerritoryWatcher.OnLoggedOut += OnLoggedOut;
-        ContextMenuHandler.OnSelectPlayer += OnSelectPlayer;
+        Task.Run(() => ProcessChannelAsync(EventChannel.Reader, Cancellation.Token));
+        Plugin.TerritoryWatcher.TerritoryEntered += OnTerritoryEntered;
+        Plugin.TerritoryWatcher.TerritoryExited += OnTerritoryExited;
+        Plugin.TerritoryWatcher.LoggedOut += OnLoggedOut;
+        ContextMenuHandler.PlayerSelected += OnPlayerSelected;
         Plugin.ClientStateHandler.Login += OnLogin;
-        Plugin.SocialListHandler.OnFriendListReceived += OnFriendListReceived;
-        Plugin.SocialListHandler.OnFreeCompanyReceived += OnFreeCompanyReceived;
-        Plugin.SocialListHandler.OnBlackListReceived += OnBlackListReceived;
-        Plugin.SocialListHandler.OnLinkShellReceived += OnLinkShellReceived;
-        Plugin.SocialListHandler.OnCrossWorldLinkShellReceived += OnCrossWorldLinkShellReceived;
+        Plugin.SocialListHandler.FriendListReceived += OnFriendListReceived;
+        Plugin.SocialListHandler.FreeCompanyReceived += OnFreeCompanyReceived;
+        Plugin.SocialListHandler.BlackListReceived += OnBlackListReceived;
+        Plugin.SocialListHandler.LinkShellReceived += OnLinkShellReceived;
+        Plugin.SocialListHandler.CrossWorldLinkShellReceived += OnCrossWorldLinkShellReceived;
+    }
+
+    private static async Task ProcessChannelAsync(ChannelReader<Action> reader, CancellationToken token)
+    {
+        await foreach (var action in reader.ReadAllAsync(token))
+        {
+            action();
+        }
     }
 
     public static void Dispose()
     {
-        Plugin.PluginLog.Verbose("Entering EventDispatcher.Dispose()");
         try
         {
-            Plugin.SocialListHandler.OnFriendListReceived -= OnFriendListReceived;
-            Plugin.SocialListHandler.OnFreeCompanyReceived -= OnFreeCompanyReceived;
-            Plugin.SocialListHandler.OnBlackListReceived -= OnBlackListReceived;
-            Plugin.SocialListHandler.OnLinkShellReceived -= OnLinkShellReceived;
-            Plugin.SocialListHandler.OnCrossWorldLinkShellReceived -= OnCrossWorldLinkShellReceived;
+            Plugin.SocialListHandler.FriendListReceived -= OnFriendListReceived;
+            Plugin.SocialListHandler.FreeCompanyReceived -= OnFreeCompanyReceived;
+            Plugin.SocialListHandler.BlackListReceived -= OnBlackListReceived;
+            Plugin.SocialListHandler.LinkShellReceived -= OnLinkShellReceived;
+            Plugin.SocialListHandler.CrossWorldLinkShellReceived -= OnCrossWorldLinkShellReceived;
             Plugin.ClientStateHandler.Login -= OnLogin;
-            Plugin.TerritoryWatcher.OnTerritoryEntered -= OnTerritoryEntered;
-            Plugin.TerritoryWatcher.OnTerritoryExited -= OnTerritoryExited;
-            Plugin.TerritoryWatcher.OnLoggedOut -= OnLoggedOut;
-            ContextMenuHandler.OnSelectPlayer -= OnSelectPlayer;
-            Cts.Cancel();
+            Plugin.TerritoryWatcher.TerritoryEntered -= OnTerritoryEntered;
+            Plugin.TerritoryWatcher.TerritoryExited -= OnTerritoryExited;
+            Plugin.TerritoryWatcher.LoggedOut -= OnLoggedOut;
+            ContextMenuHandler.PlayerSelected -= OnPlayerSelected;
+            Cancellation.Cancel();
             EventChannel.Writer.Complete();
         }
         catch (Exception ex)
@@ -60,36 +73,29 @@ public static class EventDispatcher
         }
     }
 
-    private static async Task ProcessChannelAsync(ChannelReader<Action> reader, CancellationToken token)
-    {
-        Plugin.PluginLog.Verbose("Entering EventDispatcher.ProcessChannelAsync()");
-        await foreach (var action in reader.ReadAllAsync(token))
-        {
-            action();
-        }
-    }
+    #endregion
+
+    #region Game Events
 
     private static void OnTerritoryEntered(Territory entered_territory)
     {
-        EventChannel.Writer.TryWrite(() =>
+        Queue(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnTerritoryEntered(): {entered_territory.GetName()}");
             ServiceContext.EncounterService.StartCurrentEncounter(entered_territory);
         });
     }
 
     private static void OnTerritoryExited(Territory exited_territory)
     {
-        EventChannel.Writer.TryWrite(() =>
+        Queue(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnTerritoryExited(): {exited_territory.GetName()}");
             ServiceContext.EncounterService.LeaveCurrentEncounter();
         });
     }
 
     private static void OnLoggedOut()
     {
-        EventChannel.Writer.TryWrite(() =>
+        Queue(() =>
         {
             ServiceContext.EncounterService.EndCurrentEncounter();
             Interactions.Close();
@@ -98,69 +104,50 @@ public static class EventDispatcher
         });
     }
 
-    private static void OnSelectPlayer(PlayerData toad_player, bool is_current, PlayerListFilter list_filter)
+    private static void OnPlayerSelected(PlayerData selected_player, bool is_current, PlayerListFilter list_filter)
     {
-        EventChannel.Writer.TryWrite(() =>
+        Queue(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnSelectPlayer(): {toad_player.Name}");
-            ServiceContext.PlayerTrackingService.AddOrUpdatePlayer(toad_player, is_current, true, list_filter);
+            ServiceContext.PlayerTrackingService.AddOrUpdatePlayer(selected_player, is_current, true, list_filter);
         });
     }
 
     private static void OnLogin()
     {
-        EventChannel.Writer.TryWrite(() =>
-    {
-        Plugin.PluginLog.Verbose("Entering EventDispatcher.OnLogin()");
-        Plugin.GameFramework.RunOnFrameworkThread(Plugin.ClientStateHandler.GetLocalPlayer);
-        Plugin.GameFramework.RunOnTick(() => LocalPlayerService.AddOrUpdateLocalPlayer(Plugin.ClientStateHandler.GetLocalPlayer()));
-    });
+        Queue(() =>
+        {
+            Plugin.GameFramework.RunOnTick(() => LocalPlayerService.AddOrUpdateLocalPlayer(LocalPlayerReader.Read()));
+        });
     }
 
-    private static void OnFriendListReceived(List<SocialListMemberData> members)
+    private static void OnFriendListReceived(List<SocialListMemberData> members) => QueueMembers(SocialListType.FriendList, members);
+
+    private static void OnBlackListReceived(List<SocialListMemberData> members) => QueueMembers(SocialListType.BlackList, members);
+
+    private static void OnLinkShellReceived(byte index, List<SocialListMemberData> members)
     {
-        EventChannel.Writer.TryWrite(() =>
-        {
-            Plugin.PluginLog.Verbose("Entering EventDispatcher.OnFriendListReceived()");
-            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.FriendList, members));
-        });
+        QueueMembers(SocialListType.LinkShell, members, (ushort)(index + 1));
     }
 
     private static void OnCrossWorldLinkShellReceived(byte index, List<SocialListMemberData> members)
     {
-        EventChannel.Writer.TryWrite(() =>
-        {
-            Plugin.PluginLog.Verbose("Entering EventDispatcher.OnCrossWorldLinkShellReceived()");
-            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.CrossWorldLinkShell, members, (ushort)(index + 1)));
-        });
-    }
-
-    private static void OnLinkShellReceived(byte index, List<SocialListMemberData> members)
-    {
-        EventChannel.Writer.TryWrite(() =>
-        {
-            Plugin.PluginLog.Verbose("Entering EventDispatcher.OnLinkShellReceived()");
-            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.LinkShell, members, (ushort)(index + 1)));
-        });
-    }
-
-    private static void OnBlackListReceived(List<SocialListMemberData> members)
-    {
-        EventChannel.Writer.TryWrite(() =>
-        {
-            Plugin.PluginLog.Verbose("Entering EventDispatcher.OnBlackListReceived()");
-            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.BlackList, members));
-        });
+        QueueMembers(SocialListType.CrossWorldLinkShell, members, (ushort)(index + 1));
     }
 
     private static void OnFreeCompanyReceived(byte page_count, byte current_page, List<SocialListMemberData> members)
     {
-        EventChannel.Writer.TryWrite(() =>
+        QueueMembers(SocialListType.FreeCompany, members, 0, current_page, page_count);
+    }
+
+    private static void QueueMembers(SocialListType list_type, List<SocialListMemberData> members, ushort list_number = 0, ushort page = 0, ushort page_count = 0)
+    {
+        Queue(() =>
         {
-            Plugin.PluginLog.Verbose($"Entering EventDispatcher.OnFreeCompanyReceived(): {current_page}/{page_count}: {members.Count}");
-            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(SocialListType.FreeCompany, members, 0, current_page, page_count));
+            Plugin.GameFramework.RunOnTick(() => SocialListService.HandleMembersList(list_type, members, list_number, page, page_count));
         });
     }
+
+    private static void Queue(Action queued_event) => EventChannel.Writer.TryWrite(queued_event);
 
     #endregion
 }

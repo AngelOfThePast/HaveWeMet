@@ -30,14 +30,19 @@ public static unsafe class FishingProbe
     private const long EorzeaHourSeconds = 175;
     private const string AnimationKey = "fishing";
     private const string LogFileName = "fishing-probe.log";
-    private static long LastChecked;
-    private static long LastWritten;
-    private static long LastFished;
-    private static string LastSummary = string.Empty;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static long LastChecked { get; set; }
+    private static long LastWritten { get; set; }
+    private static long LastFished { get; set; }
+    private static string LastSummary { get; set; } = string.Empty;
+
+    #endregion
+
+    #region Start and Stop
 
     public static void Start()
     {
@@ -51,16 +56,18 @@ public static unsafe class FishingProbe
         Plugin.ChatGuiHandler.LogMessage -= OnLogMessage;
     }
 
+    #endregion
+
+    #region Game Events
+
     private static void OnUpdate(IFramework framework)
     {
         var now = Environment.TickCount64;
-        if (now - LastChecked < CheckMilliseconds)
+        if (now - LastChecked >= CheckMilliseconds)
         {
-            return;
+            LastChecked = now;
+            SafeAction.Run(() => Check(now), "run the fishing probe");
         }
-
-        LastChecked = now;
-        SafeAction.Run(() => Check(now), "run the fishing probe");
     }
 
     private static void Check(long now)
@@ -83,8 +90,7 @@ public static unsafe class FishingProbe
         }
 
         var fishers = Plugin.ObjectTable.OfType<IPlayerCharacter>()
-                                        .Where(p => p.EntityId != you.EntityId &&
-                                                    p.ClassJob.RowId == FisherJobId)
+                                        .Where(p => p.EntityId != you.EntityId && p.ClassJob.RowId == FisherJobId)
                                         .OrderBy(p => Vector3.Distance(p.Position, you.Position))
                                         .ToList();
         var summary = $"{state} bait {YourBait()} {string.Join(";", fishers.Select(f => $"{f.EntityId:X}{Animations(f)}"))}";
@@ -105,12 +111,8 @@ public static unsafe class FishingProbe
     private static FishingState YourState()
     {
         var framework = EventFramework.Instance();
-        if (framework == null || framework->EventHandlerModule.FishingEventHandler == null)
-        {
-            return FishingState.None;
-        }
-
-        return framework->EventHandlerModule.FishingEventHandler->State;
+        var handler = framework == null ? null : framework->EventHandlerModule.FishingEventHandler;
+        return handler == null ? FishingState.None : handler->State;
     }
 
     private static string YourBait()
@@ -160,12 +162,12 @@ public static unsafe class FishingProbe
         }
 
         var map = territory.Value.Map.Value;
-        var holes = Plugin.DataManager.GetExcelSheet<FishingSpot>()
-            .Where(s => s.TerritoryType.RowId == territory_id)
-            .Select(s => (Spot: s, Distance: Vector2.Distance(WorldPosition(s, map), new Vector2(position.X, position.Z))))
-            .OrderBy(s => s.Distance)
-            .Take(HolesShown)
-            .Select(s => $"{s.Spot.RowId} {s.Spot.PlaceName.Value.Name.ExtractText()} {s.Distance:F0}y from middle, radius {s.Spot.Radius}");
+        var yourPlace = new Vector2(position.X, position.Z);
+        var holes = Plugin.DataManager.GetExcelSheet<FishingSpot>().Where(s => s.TerritoryType.RowId == territory_id)
+                                                                   .Select(s => (Spot: s, Distance: Vector2.Distance(WorldPosition(s, map), yourPlace)))
+                                                                   .OrderBy(s => s.Distance)
+                                                                   .Take(HolesShown)
+                                                                   .Select(s => $"{s.Spot.RowId} {s.Spot.PlaceName.Value.Name.ExtractText()} {s.Distance:F0}y from middle, radius {s.Spot.Radius}");
         return string.Join("; ", holes);
     }
 

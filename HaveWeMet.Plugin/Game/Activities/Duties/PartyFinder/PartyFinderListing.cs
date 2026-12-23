@@ -19,7 +19,7 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public bool IsFor(uint territory_id)
     {
@@ -33,8 +33,8 @@ public sealed record PartyFinderListing(ulong ListingId, ulong LeaderContentId, 
             return DeepDungeonSets.Of(territory_id) != null;
         }
 
-        return (this.Category & SingleDutyCategories) != 0 &&
-               (Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(this.DutyId)?.TerritoryType.RowId ?? 0) == territory_id;
+        var dutyTerritoryId = Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().GetRowOrDefault(this.DutyId)?.TerritoryType.RowId ?? 0;
+        return (this.Category & SingleDutyCategories) != 0 && dutyTerritoryId == territory_id;
     }
 
     #endregion

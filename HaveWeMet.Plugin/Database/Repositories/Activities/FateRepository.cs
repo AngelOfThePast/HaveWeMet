@@ -4,11 +4,10 @@ using System.Data;
 using System.Linq;
 using AutoMapper;
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class FateRepository : BaseRepository
+public class FateRepository : RepositoryBase
 {
     #region Fields
 
@@ -23,18 +22,27 @@ public class FateRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public int? FindFarm(ulong your_content_id, long ended_since)
     {
         const string sql = "SELECT id FROM encounters WHERE fate_farm = 1 AND your_content_id = @your_content_id AND ended >= @ended_since ORDER BY ended DESC LIMIT 1";
-        return this.Connection.QueryFirstOrDefault<int?>(sql, new { your_content_id = (long)your_content_id, ended_since = ended_since });
+        return this.Connection.QueryFirstOrDefault<int?>(sql, new { your_content_id = (long)your_content_id, ended_since });
     }
 
     public HashSet<int> GetPlayerIds(int encounter_id)
     {
         return this.Connection.Query<int>("SELECT player_id FROM player_encounters WHERE encounter_id = @id", new { id = encounter_id }).ToHashSet();
     }
+
+    public ILookup<int, FateMark> GetAllMarks()
+    {
+        return this.Read<FateMarkDTO>($"{SelectMarks} ORDER BY started", null, "get FATEs").ToLookup(r => (int)r.EncounterId, ToMark);
+    }
+
+    #endregion
+
+    #region Add
 
     public int Save(FateRecord fate, int? farm_id)
     {
@@ -64,24 +72,6 @@ public class FateRepository : BaseRepository
             transaction.Rollback();
             Plugin.PluginLog.Error(ex, $"Failed to save FATE {fate.Mark.FateId}.");
             return 0;
-        }
-    }
-
-    public ILookup<int, FateMark> GetAllMarks()
-    {
-        return this.Query($"{SelectMarks} ORDER BY started", null).ToLookup(r => (int)r.EncounterId, r => r.ToMark());
-    }
-
-    private List<FateMarkDTO> Query(string sql, object? parameters)
-    {
-        try
-        {
-            return this.Connection.Query<FateMarkDTO>(sql, parameters).ToList();
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to get FATEs.");
-            return [];
         }
     }
 
@@ -120,12 +110,13 @@ public class FateRepository : BaseRepository
             if (this.Connection.Execute(updateSql, savedParticipant, transaction) > 0)
             {
                 this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE encounter_id = @encounter_id AND player_id = @player_id AND {JobListSql.IsNew}", savedParticipant, transaction);
-                continue;
             }
-
-            const string insertSql = @"INSERT INTO player_encounters (job_id, job_lvl, player_id, encounter_id, created, updated, ended, marker_ids, in_party)
-                                       VALUES (@job, @job_lvl, @player_id, @encounter_id, @started, @ended, @ended, '', @in_party)";
-            this.Connection.Execute(insertSql, savedParticipant, transaction);
+            else
+            {
+                const string insertSql = @"INSERT INTO player_encounters (job_id, job_lvl, player_id, encounter_id, created, updated, ended, marker_ids, in_party)
+                                           VALUES (@job, @job_lvl, @player_id, @encounter_id, @started, @ended, @ended, '', @in_party)";
+                this.Connection.Execute(insertSql, savedParticipant, transaction);
+            }
         }
     }
 
@@ -146,6 +137,11 @@ public class FateRepository : BaseRepository
             beaten = mark.IsBeaten ? 1 : 0,
             player_ids = IdListFormat.Join(mark.PlayerIds),
         }, transaction);
+    }
+
+    private static FateMark ToMark(FateMarkDTO saved_fate_mark)
+    {
+        return new((uint)saved_fate_mark.FateId, (uint)saved_fate_mark.TerritoryId, (uint)saved_fate_mark.WorldId, (float)saved_fate_mark.X, (float)saved_fate_mark.Z, saved_fate_mark.Started, saved_fate_mark.Ended, saved_fate_mark.Beaten != 0, IdListFormat.Parse(saved_fate_mark.PlayerIds));
     }
 
     #endregion
@@ -175,15 +171,6 @@ public class FateRepository : BaseRepository
         public long Beaten { get; init; }
 
         public string PlayerIds { get; init; } = string.Empty;
-
-        #endregion
-
-        #region Methods
-
-        public FateMark ToMark()
-        {
-            return new((uint)this.FateId, (uint)this.TerritoryId, (uint)this.WorldId, (float)this.X, (float)this.Z, this.Started, this.Ended, this.Beaten != 0, IdListFormat.Parse(this.PlayerIds));
-        }
 
         #endregion
     }

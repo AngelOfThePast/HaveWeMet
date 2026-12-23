@@ -9,8 +9,6 @@ public abstract class WindowBase : Window
 {
     #region Fields
 
-    protected readonly IPluginConfig Config;
-    protected readonly ImGuiWindowFlags DefaultFlags;
     private const float IndentSpacing = 21f;
     private const float ChildBorderSize = 1;
     private const int GlassStyleVarCount = 2;
@@ -18,12 +16,21 @@ public abstract class WindowBase : Window
     private const float RowSelectedAlpha = 0.28f;
     private const float RowHoveredAlpha = 0.18f;
     private const float RowActiveAlpha = 0.38f;
-    private readonly Vector2 CellPadding = new(4, 2);
-    private readonly Vector2 FramePadding = new(4, 3);
-    private readonly Vector2 ItemInnerSpacing = new(4, 4);
-    private readonly Vector2 ItemSpacing = new(8, 4);
-    private readonly Vector2 WindowPadding = new(8, 8);
-    private ImRaii.StyleDisposable Style = null!;
+
+    #endregion
+
+    #region Properties
+
+    protected IPluginConfig Config { get; }
+
+    protected ImGuiWindowFlags DefaultFlags { get; }
+
+    private Vector2 CellPadding { get; } = new(4, 2);
+    private Vector2 FramePadding { get; } = new(4, 3);
+    private Vector2 ItemInnerSpacing { get; } = new(4, 4);
+    private Vector2 ItemSpacing { get; } = new(8, 4);
+    private Vector2 WindowPadding { get; } = new(8, 8);
+    private ImRaii.StyleDisposable Style { get; set; } = null!;
 
     #endregion
 
@@ -39,9 +46,13 @@ public abstract class WindowBase : Window
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public abstract void Initialize();
+
+    #endregion
+
+    #region Drawing
 
     public override bool DrawConditions() => true;
 
@@ -69,6 +80,8 @@ public abstract class WindowBase : Window
         ImGui.PushStyleColor(ImGuiCol.HeaderActive, accent.WithAlpha(RowActiveAlpha).ToAbgr());
     }
 
+    protected static void DrawGlassBackground() => Plugin.Glass.DrawWindowBackground();
+
     public override void PostDraw()
     {
         ImGui.PopStyleColor(GlassStyleColorCount);
@@ -76,7 +89,9 @@ public abstract class WindowBase : Window
         this.Style.Dispose();
     }
 
-    protected static void DrawGlassBackground() => Plugin.Glass.DrawWindowBackground();
+    #endregion
+
+    #region Layout
 
     protected void SetWindowFlags()
     {

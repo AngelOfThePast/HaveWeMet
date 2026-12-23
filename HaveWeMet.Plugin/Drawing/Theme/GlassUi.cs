@@ -14,12 +14,13 @@ public class GlassUi : IDisposable
     public const float WindowRadius = 16f;
     private const float FamilyTintStrength = 0.35f;
     private const float MinimumTextSize = 15f;
-    private readonly GlassworkHost Host;
-    private string AppliedTheme = string.Empty;
 
     #endregion
 
     #region Properties
+
+    private GlassworkHost Host { get; }
+    private string AppliedTheme { get; set; } = string.Empty;
 
     public float Scale => this.Host.Scale;
 
@@ -36,7 +37,7 @@ public class GlassUi : IDisposable
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
 
     public void BeginFrame()
     {
@@ -51,21 +52,6 @@ public class GlassUi : IDisposable
         this.Host.BeginFrame();
     }
 
-    public void EndFrame() => this.Host.EndFrame();
-
-    public void DrawWindowBackground()
-    {
-        var look = this.Host.Look;
-        this.Host.DrawWindowBackground(WindowRadius, look.GlassAmount, look.IsLight);
-
-        var tint = look.Background.WithAlpha(FamilyTintStrength).ToAbgr();
-        var position = ImGui.GetWindowPos();
-        var bottomRight = position + ImGui.GetWindowSize();
-        ImGui.GetWindowDrawList().AddRectFilled(position, bottomRight, tint, WindowRadius * this.Scale);
-    }
-
-    public void Dispose() => this.Host.Dispose();
-
     private static Look WithReadableText(Look look)
     {
         var type = look.Type.Clone();
@@ -76,6 +62,25 @@ public class GlassUi : IDisposable
 
         look.Type = type;
         return look;
+    }
+
+    public void EndFrame() => this.Host.EndFrame();
+
+    public void Dispose() => this.Host.Dispose();
+
+    #endregion
+
+    #region Drawing
+
+    public void DrawWindowBackground()
+    {
+        var look = this.Host.Look;
+        this.Host.DrawWindowBackground(WindowRadius, look.GlassAmount, look.IsLight);
+
+        var tint = look.Background.WithAlpha(FamilyTintStrength).ToAbgr();
+        var position = ImGui.GetWindowPos();
+        var bottomRight = position + ImGui.GetWindowSize();
+        ImGui.GetWindowDrawList().AddRectFilled(position, bottomRight, tint, WindowRadius * this.Scale);
     }
 
     #endregion

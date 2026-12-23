@@ -4,11 +4,10 @@ using System.Data;
 using System.Linq;
 using AutoMapper;
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class PlayerGroupRepository : BaseRepository
+public class PlayerGroupRepository : RepositoryBase
 {
     #region Fields
 
@@ -22,7 +21,17 @@ public class PlayerGroupRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
+
+    public List<int> GetPlayerIdsAddedBy(int group_id, GroupSource source)
+    {
+        var sql = $"SELECT player_id FROM player_group_sources WHERE {SourceMatch}";
+        return this.Connection.Query<int>(sql, SourceParameters(0, group_id, source)).ToList();
+    }
+
+    #endregion
+
+    #region Add
 
     public void AddSource(int player_id, int group_id, GroupSource source)
     {
@@ -32,12 +41,9 @@ public class PlayerGroupRepository : BaseRepository
         this.Connection.Execute(sql, SourceParameters(player_id, group_id, source));
     }
 
-    public bool RemoveSourceAndCheckMembership(int player_id, int group_id, GroupSource source)
-    {
-        this.Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(player_id, group_id, source));
-        const string membershipSql = "SELECT EXISTS (SELECT 1 FROM player_group_sources WHERE player_id = @playerId AND category_id = @categoryId)";
-        return this.Connection.ExecuteScalar<bool>(membershipSql, new { playerId = player_id, categoryId = group_id });
-    }
+    #endregion
+
+    #region Update
 
     public void ConvertSourceToManual(int group_id, GroupSource source)
     {
@@ -46,35 +52,30 @@ public class PlayerGroupRepository : BaseRepository
         this.Connection.Execute($"DELETE FROM player_group_sources WHERE {SourceMatch}", parameters);
     }
 
-    public List<int> GetPlayerIdsAddedBy(int group_id, GroupSource source)
+    #endregion
+
+    #region Delete
+
+    public bool RemoveSourceAndCheckMembership(int player_id, int group_id, GroupSource source)
     {
-        var sql = $"SELECT player_id FROM player_group_sources WHERE {SourceMatch}";
-        return this.Connection.Query<int>(sql, SourceParameters(0, group_id, source)).ToList();
+        this.Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(player_id, group_id, source));
+        const string membershipSql = "SELECT EXISTS (SELECT 1 FROM player_group_sources WHERE player_id = @playerId AND category_id = @categoryId)";
+        return this.Connection.ExecuteScalar<bool>(membershipSql, new { playerId = player_id, categoryId = group_id });
     }
 
     public bool DeletePlayerGroupsByGroupId(int group_id)
     {
-        return this.TryDelete("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId = group_id });
+        return this.Run("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId = group_id }, $"delete the group links of group {group_id}");
     }
 
     public bool DeletePlayerGroupsByPlayerId(int player_id)
     {
-        return this.TryDelete("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId = player_id });
+        return this.Run("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId = player_id }, $"delete the group links of player {player_id}");
     }
 
-    private bool TryDelete(string sql, object parameters)
-    {
-        try
-        {
-            this.Connection.Execute(sql, parameters);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player group sources: {sql}");
-            return false;
-        }
-    }
+    #endregion
+
+    #region Helpers
 
     private static object SourceParameters(int player_id, int group_id, GroupSource source)
     {

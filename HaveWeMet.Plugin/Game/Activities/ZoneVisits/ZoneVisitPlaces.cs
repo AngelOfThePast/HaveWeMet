@@ -7,17 +7,6 @@ using Lumina.Excel.Sheets;
 
 namespace HaveWeMet;
 
-public readonly record struct VisitPlace(uint TerritoryId, int? Ward, uint WorldId);
-
-public sealed record VisitFrame(uint TerritoryId, VisitPlace Place, Vector3 YourPosition)
-{
-    #region Properties
-
-    public bool IsInside => this.TerritoryId != this.Place.TerritoryId;
-
-    #endregion
-}
-
 public static unsafe class ZoneVisitPlaces
 {
     #region Fields
@@ -28,54 +17,65 @@ public static unsafe class ZoneVisitPlaces
     private const uint HousingInteriorUse = 14;
     private const uint FirmamentUse = 21;
     private const int FirstWardNumber = 1;
-    private static readonly Dictionary<uint, uint?> OutdoorByZone = [];
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static Dictionary<(uint ZoneId, uint OutdoorUse), uint?> OutdoorByZone { get; } = [];
+
+    #endregion
+
+    #region Get
 
     public static VisitFrame? Read(Vector3 your_position, VisitPlace? last_place)
     {
         var territoryId = (uint)Plugin.ClientStateHandler.TerritoryType;
         var worldId = Plugin.PlayerState.CurrentWorld.RowId;
-        if (worldId == 0 ||
-            Plugin.ConditionHandler[ConditionFlag.BetweenAreas] ||
-            Plugin.ConditionHandler[ConditionFlag.BetweenAreas51] ||
-            Sheets.TerritoryLookup.GetValueOrDefault(territoryId)?.LocationType != LocationType.Overworld)
+        var isLoading = Plugin.ConditionHandler.Any(ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
+        var isOverworld = Sheets.TerritoryLookup.GetValueOrDefault(territoryId)?.LocationType == LocationType.Overworld;
+        if (worldId == 0 || isLoading || !isOverworld)
         {
             return null;
         }
 
         var intendedUse = IntendedUse(territoryId);
         var ward = IsHousingUse(intendedUse) ? CurrentWard() : null;
-        if (IsHousingUse(intendedUse) && ward == null)
+        var outdoorId = OutdoorTerritory(territoryId, intendedUse, worldId, last_place);
+        if (outdoorId == null || (IsHousingUse(intendedUse) && ward == null))
         {
             return null;
         }
 
-        return OutdoorTerritory(territoryId, intendedUse, worldId, last_place) is { } outdoorId
-            ? new VisitFrame(territoryId, new VisitPlace(outdoorId, ward, worldId), your_position)
-            : null;
+        return new VisitFrame(territoryId, new VisitPlace(outdoorId.Value, ward, worldId), your_position);
     }
 
-    public static bool IsHousing(uint territory_id) => IsHousingUse(IntendedUse(territory_id));
-
-    public static bool IsCity(uint territory_id) => IntendedUse(territory_id) is TownUse or FirmamentUse;
+    public static bool IsCity(uint territory_id)
+    {
+        var intendedUse = IntendedUse(territory_id);
+        return intendedUse == TownUse || intendedUse == FirmamentUse;
+    }
 
     private static uint? OutdoorTerritory(uint territory_id, uint intended_use, uint world_id, VisitPlace? last_place)
     {
         return intended_use switch
         {
             HousingInteriorUse => HouseOutdoorTerritory() ?? OutdoorInZone(territory_id, HousingWardUse),
-            InnUse when last_place is { } last &&
-                        last.WorldId == world_id &&
-                        TerritoryTypeOf(last.TerritoryId)?.PlaceNameZone.RowId is { } zone &&
-                        zone != 0 &&
-                        zone == TerritoryTypeOf(territory_id)?.PlaceNameZone.RowId &&
-                        IntendedUse(last.TerritoryId) == TownUse => last.TerritoryId,
+            InnUse when IsCityOfInn(last_place, territory_id, world_id) => last_place!.Value.TerritoryId,
             InnUse => OutdoorInZone(territory_id, TownUse),
             _ => territory_id,
         };
+    }
+
+    private static bool IsCityOfInn(VisitPlace? last_place, uint inn_territory_id, uint world_id)
+    {
+        if (last_place?.WorldId != world_id || IntendedUse(last_place.Value.TerritoryId) != TownUse)
+        {
+            return false;
+        }
+
+        var cityZoneId = TerritoryTypeOf(last_place.Value.TerritoryId)?.PlaceNameZone.RowId ?? 0;
+        return cityZoneId != 0 && cityZoneId == TerritoryTypeOf(inn_territory_id)?.PlaceNameZone.RowId;
     }
 
     private static uint? HouseOutdoorTerritory()
@@ -94,27 +94,36 @@ public static unsafe class ZoneVisitPlaces
     private static uint? OutdoorInZone(uint territory_id, uint outdoor_use)
     {
         var zoneId = TerritoryTypeOf(territory_id)?.PlaceNameZone.RowId ?? 0;
-        var key = zoneId * 100 + outdoor_use;
-        if (OutdoorByZone.TryGetValue(key, out var cached))
+        if (!OutdoorByZone.TryGetValue((zoneId, outdoor_use), out var outdoorId))
         {
-            return cached;
+            outdoorId = Plugin.DataManager.GetExcelSheet<TerritoryType>().Where(t => t.PlaceNameZone.RowId == zoneId && t.TerritoryIntendedUse.RowId == outdoor_use && t.PlaceName.RowId != 0)
+                                                                         .Select(t => (uint?)t.RowId)
+                                                                         .FirstOrDefault();
+            OutdoorByZone[(zoneId, outdoor_use)] = outdoorId;
         }
 
-        var outdoor = Plugin.DataManager.GetExcelSheet<TerritoryType>()
-            .Where(r => r.PlaceNameZone.RowId == zoneId &&
-                        r.TerritoryIntendedUse.RowId == outdoor_use &&
-                        r.PlaceName.RowId != 0)
-            .Select(r => (uint?)r.RowId)
-            .FirstOrDefault();
-        OutdoorByZone[key] = outdoor;
-        return outdoor;
+        return outdoorId;
     }
 
     private static uint IntendedUse(uint territory_id) => TerritoryTypeOf(territory_id)?.TerritoryIntendedUse.RowId ?? uint.MaxValue;
 
     private static TerritoryType? TerritoryTypeOf(uint territory_id) => Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory_id);
 
-    private static bool IsHousingUse(uint intended_use) => intended_use is HousingWardUse or HousingInteriorUse;
+    private static bool IsHousingUse(uint intended_use)
+    {
+        return intended_use == HousingWardUse || intended_use == HousingInteriorUse;
+    }
+
+    #endregion
+}
+
+public readonly record struct VisitPlace(uint TerritoryId, int? Ward, uint WorldId);
+
+public sealed record VisitFrame(uint TerritoryId, VisitPlace Place, Vector3 YourPosition)
+{
+    #region Properties
+
+    public bool IsInside => this.TerritoryId != this.Place.TerritoryId;
 
     #endregion
 }

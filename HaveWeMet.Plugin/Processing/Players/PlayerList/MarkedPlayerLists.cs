@@ -10,7 +10,12 @@ public static class MarkedPlayerLists
 
     public const uint AllMarkersId = 0;
     private const long LifetimeMs = 30000;
-    private static readonly uint[] MarkersSetByHand =
+
+    #endregion
+
+    #region Properties
+
+    private static uint[] MarkersSetByHand { get; } =
     [
         (uint)EncounterMarker.Goat,
         (uint)EncounterMarker.StarPlayer,
@@ -22,7 +27,8 @@ public static class MarkedPlayerLists
         (uint)EncounterMarker.ShotCaller,
         (uint)EncounterMarker.TerribleShotCaller,
     ];
-    public static readonly PlayerListFilter[] Lists =
+
+    public static PlayerListFilter[] Lists { get; } =
     [
         PlayerListFilter.MarkedPlayers,
         PlayerListFilter.PlayersByGroup,
@@ -33,13 +39,14 @@ public static class MarkedPlayerLists
         PlayerListFilter.FavoriteRunPlayers,
         PlayerListFilter.PlayersWithNotes,
     ];
-    private static readonly ExpiringValue<Dictionary<uint, HashSet<int>>> PlayerIdsByMarker = new(ReadPlayerIdsByMarker, LifetimeMs);
-    private static readonly ExpiringValue<HashSet<int>> FavoriteRunPlayerIds = new(() => ReadRatedPlayerIds(EncounterRating.Favorite), LifetimeMs);
-    private static readonly ExpiringValue<HashSet<int>> HatedRunPlayerIds = new(() => ReadRatedPlayerIds(EncounterRating.Hated), LifetimeMs);
+
+    private static ExpiringValue<Dictionary<uint, HashSet<int>>> PlayerIdsByMarker { get; } = new(ReadPlayerIdsByMarker, LifetimeMs);
+    private static ExpiringValue<HashSet<int>> FavoriteRunPlayerIds { get; } = new(() => ReadRatedPlayerIds(EncounterRating.Favorite), LifetimeMs);
+    private static ExpiringValue<HashSet<int>> HatedRunPlayerIds { get; } = new(() => ReadRatedPlayerIds(EncounterRating.Hated), LifetimeMs);
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static bool IsMarkList(PlayerListFilter filter) => Lists.Contains(filter);
 
@@ -86,20 +93,14 @@ public static class MarkedPlayerLists
     private static Func<Player, bool> HasAnyMark()
     {
         var hasMarker = HasMarker(AllMarkersId);
-        return player => HasYourTag(player) ||
-                         HasAnyGroup(player) ||
-                         HasNotes(player) ||
-                         HasPinnedRun(player) ||
-                         hasMarker(player);
+        return player => HasYourTag(player) || HasAnyGroup(player) || HasNotes(player) || HasPinnedRun(player) || hasMarker(player);
     }
 
     private static Func<Player, bool> HasMarker(uint marker_id)
     {
         var playerIdsByMarker = PlayerIdsByMarker.Get();
-        return IsIn(marker_id == AllMarkersId
-            ? playerIdsByMarker.Values.SelectMany(p => p)
-                                      .ToHashSet()
-            : playerIdsByMarker.GetValueOrDefault(marker_id) ?? []);
+        var allPlayerIds = playerIdsByMarker.Values.SelectMany(p => p);
+        return IsIn(marker_id == AllMarkersId ? allPlayerIds.ToHashSet() : playerIdsByMarker.GetValueOrDefault(marker_id) ?? []);
     }
 
     private static Func<Player, bool> IsIn(HashSet<int> player_ids)
@@ -114,11 +115,10 @@ public static class MarkedPlayerLists
 
     private static Dictionary<uint, HashSet<int>> ReadPlayerIdsByMarker()
     {
-        return RepositoryContext.PlayerEncounterRepository.GetAllMarkers()
-            .SelectMany(r => r.MarkerIds.Select(m => (MarkerId: m, r.PlayerId)))
-            .Where(r => MarkersSetByHand.Contains(r.MarkerId))
-            .GroupBy(r => r.MarkerId, r => r.PlayerId)
-            .ToDictionary(g => g.Key, g => g.ToHashSet());
+        return RepositoryContext.PlayerEncounterRepository.GetAllMarkers().SelectMany(r => r.MarkerIds.Select(m => (MarkerId: m, r.PlayerId)))
+                                                                          .Where(r => MarkersSetByHand.Contains(r.MarkerId))
+                                                                          .GroupBy(r => r.MarkerId, r => r.PlayerId)
+                                                                          .ToDictionary(g => g.Key, g => g.ToHashSet());
     }
 
     #endregion

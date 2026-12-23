@@ -11,25 +11,25 @@ public static class PvpTeams
     public const int Falcons = 1;
     private const uint FirstGrandCompanyIcon = 60567;
     private const int FirstTeam = 1;
+    private const int SecondTeam = 2;
     private const string ProgressFormat = "0.0'%'";
-    private const int CrystallineConflictTeams = 2;
-    private const int RivalWingsTeams = 2;
-    private static readonly string[] CrystallineConflictNames = ["Astra", "Umbra"];
-    private static readonly string[] RivalWingsNames = ["Falcons", "Ravens"];
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static string Name(PvpMode mode, int team)
     {
-        return mode switch
+        var teamName = (mode, team) switch
         {
-            PvpMode.Frontline => GrandCompanyName(team),
-            PvpMode.CrystallineConflict when team is >= FirstTeam and <= CrystallineConflictTeams => CrystallineConflictNames[team - FirstTeam],
-            PvpMode.RivalWings when team is >= FirstTeam and <= RivalWingsTeams => RivalWingsNames[team - FirstTeam],
-            _ => $"Team {team}",
+            (PvpMode.Frontline, _) => GrandCompanyName(team),
+            (PvpMode.CrystallineConflict, FirstTeam) => Language.Astra,
+            (PvpMode.CrystallineConflict, SecondTeam) => Language.Umbra,
+            (PvpMode.RivalWings, FirstTeam) => Language.Falcons,
+            (PvpMode.RivalWings, SecondTeam) => Language.Ravens,
+            _ => string.Empty,
         };
+        return string.IsNullOrEmpty(teamName) ? string.Format(Language.NumberedTeam, team) : teamName;
     }
 
     public static uint? Icon(PvpMode mode, int team)
@@ -44,9 +44,9 @@ public static class PvpTeams
             : score.ToString(CultureInfo.CurrentCulture);
     }
 
-    private static string GrandCompanyName(int grand_company_id)
+    private static string? GrandCompanyName(int grand_company_id)
     {
-        return Plugin.DataManager.GetExcelSheet<GrandCompany>().GetRowOrDefault((uint)grand_company_id)?.Name.ExtractText() is { Length: > 0 } name ? name : $"Team {grand_company_id}";
+        return Plugin.DataManager.GetExcelSheet<GrandCompany>().GetRowOrDefault((uint)grand_company_id)?.Name.ExtractText();
     }
 
     #endregion

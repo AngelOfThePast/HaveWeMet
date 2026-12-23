@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20261229120000)]
 public class M035_PlayerEncounterObjective : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up() => this.Alter.Table("player_encounters").AddColumn("misc_int_7").AsInt32().Nullable();
 

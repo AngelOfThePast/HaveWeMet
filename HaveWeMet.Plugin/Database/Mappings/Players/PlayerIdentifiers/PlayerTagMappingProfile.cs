@@ -9,18 +9,18 @@ public class PlayerTagMappingProfile : Profile
     public PlayerTagMappingProfile()
     {
         this.CreateMap<PlayerTag, PlayerTagDTO>()
-            .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
-            .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
-            .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId))
-            .ForMember(dest => dest.tag_id, opt => opt.MapFrom(src => src.TagId));
+            .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.created, o => o.MapFrom(s => s.Created))
+            .ForMember(d => d.updated, o => o.MapFrom(s => s.Updated))
+            .ForMember(d => d.player_id, o => o.MapFrom(s => s.PlayerId))
+            .ForMember(d => d.tag_id, o => o.MapFrom(s => s.TagId));
 
         this.CreateMap<PlayerTagDTO, PlayerTag>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
-            .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
-            .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
-            .ForMember(dest => dest.TagId, opt => opt.MapFrom(src => src.tag_id));
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.id))
+            .ForMember(d => d.Created, o => o.MapFrom(s => s.created))
+            .ForMember(d => d.Updated, o => o.MapFrom(s => s.updated))
+            .ForMember(d => d.PlayerId, o => o.MapFrom(s => s.player_id))
+            .ForMember(d => d.TagId, o => o.MapFrom(s => s.tag_id));
     }
 
     #endregion

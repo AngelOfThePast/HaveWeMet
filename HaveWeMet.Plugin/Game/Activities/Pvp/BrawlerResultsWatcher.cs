@@ -6,7 +6,7 @@ namespace HaveWeMet;
 
 public static unsafe class BrawlerResultsWatcher
 {
-    #region Methods
+    #region Start and Stop
 
     public static void Start()
     {
@@ -16,20 +16,19 @@ public static unsafe class BrawlerResultsWatcher
 
     public static void Dispose() => Plugin.AddonLifecycle.UnregisterListener(OnResults);
 
+    #endregion
+
+    #region Game Events
+
     private static void OnResults(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => Record((AtkUnitBase*)args.Addon.Address), "record Keybound Brawler scores");
+        SafeAction.Run(() => RecordScores((AtkUnitBase*)args.Addon.Address), "record Keybound Brawler scores");
     }
 
-    private static void Record(AtkUnitBase* addon)
+    private static void RecordScores(AtkUnitBase* addon)
     {
-        if (addon == null || addon->AtkValuesCount == 0)
-        {
-            return;
-        }
-
-        if (ServiceContext.EncounterService.CurrentEncounter is { SaveEncounter: true } match &&
-            DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId))
+        var match = ServiceContext.EncounterService.CurrentEncounter;
+        if (addon != null && addon->AtkValuesCount > 0 && match?.SaveEncounter == true && DutyCategories.IsKeyboundBrawler(match.TerritoryTypeId))
         {
             BrawlerScores.Record(match, AddonValues.Read(addon));
         }

@@ -9,14 +9,15 @@ public sealed class FateRun
     #region Fields
 
     private const byte FullProgress = 100;
-    private readonly Dictionary<ulong, PlayerData> People = [];
-    private readonly HashSet<ulong> PartyContentIds = [];
-    private readonly List<uint> YourJobs = [];
-    private FateStatus LastStatus;
 
     #endregion
 
     #region Properties
+
+    private Dictionary<ulong, PlayerData> People { get; } = [];
+    private HashSet<ulong> PartyContentIds { get; } = [];
+    private List<uint> YourJobs { get; } = [];
+    private FateStatus LastStatus { get; set; }
 
     public uint FateId { get; }
 
@@ -34,9 +35,7 @@ public sealed class FateRun
 
     public ulong YourContentId { get; private set; }
 
-    public bool IsBeaten => !this.LastStatus.HasFailed &&
-                            (this.LastStatus.HasEnded ||
-                             this.LastStatus.Progress >= FullProgress);
+    public bool IsBeaten => !this.LastStatus.HasFailed && (this.LastStatus.HasEnded || this.LastStatus.Progress >= FullProgress);
 
     public string Ending => $"state {this.LastStatus.State}, {this.LastStatus.Progress}%";
 
@@ -60,16 +59,13 @@ public sealed class FateRun
 
     #endregion
 
-    #region Methods
+    #region Update
 
     public bool WasInParty(ulong content_id) => this.PartyContentIds.Contains(content_id);
 
     public bool IsOver(FateFrame? frame)
     {
-        if (frame == null ||
-            frame.TerritoryId != this.TerritoryId ||
-            frame.WorldId != this.WorldId ||
-            !frame.Statuses.TryGetValue(this.FateId, out var status))
+        if (frame == null || frame.TerritoryId != this.TerritoryId || frame.WorldId != this.WorldId || !frame.Statuses.TryGetValue(this.FateId, out var status))
         {
             return true;
         }
@@ -92,8 +88,7 @@ public sealed class FateRun
             this.YourJobs.Add(your_job_id);
         }
 
-        foreach (var player in object_players.Where(p => !p.IsOutOfSight &&
-                                                         nearby_fate.Contains(p.Position)))
+        foreach (var player in object_players.Where(p => !p.IsOutOfSight && nearby_fate.Contains(p.Position)))
         {
             this.People[player.ContentId] = player;
         }

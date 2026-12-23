@@ -9,13 +9,13 @@ public class TagService : CacheServiceBase<Tag>
 {
     #region Fields
 
-    private const string AllTagsLabel = "All tags";
-    private const string BlacklistedMeName = "Has me blacklisted";
-    private const string BlacklistedMeDescription = "This player has you on their blacklist.";
     private const uint BlackUiColor = 505;
-    private PlayerFilterChoices TagChoices = new();
-    private List<string> TagNames = [];
-    private List<string> TagNamesWithBlank = [string.Empty];
+
+    #endregion
+
+    #region Properties
+
+    private PlayerFilterChoices TagChoices { get; set; } = new();
 
     #endregion
 
@@ -24,44 +24,12 @@ public class TagService : CacheServiceBase<Tag>
     public TagService()
     {
         this.ReloadTagCache();
-
-        try
-        {
-            var repository = RepositoryContext.TagRepository;
-            var territoryIds = repository.GetEncounterTerritoryIds().ToList();
-            var dutyTags = territoryIds.Select(DefaultTagCatalog.Duty)
-                                       .OfType<Tag>();
-            var areaTags = territoryIds.Select(DefaultTagCatalog.Area)
-                                       .OfType<Tag>();
-            var missingTags = DefaultTagCatalog.Jobs()
-                .Concat(dutyTags)
-                .Concat(areaTags)
-                .Concat(DefaultTagCatalog.Markers())
-                .Concat(FieldOpEvents.TagsForRecordedEvents())
-                .Where(t => this.GetDefaultTag(t.Type, t.GameId) == null);
-            foreach (var missingTag in missingTags)
-            {
-                repository.CreateTag(missingTag);
-            }
-
-            repository.LinkPlayersToJobTags();
-            repository.LinkPlayersToDutyTags();
-        }
-        catch (System.Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, "Failed to sync default tags.");
-        }
-
+        SafeAction.Run(this.CreateMissingDefaultTags, "Failed to sync default tags.");
         this.ReloadTagCache();
-
         var config = ServiceContext.ConfigService.GetConfig();
         if (!config.StarterTagsSeeded)
         {
-            if (this.GetTagByName(BlacklistedMeName) == null)
-            {
-                this.AddTagToCacheAndRepository(BlacklistedMeTag());
-            }
-
+            this.AddStarterTags();
             config.StarterTagsSeeded = true;
             ServiceContext.ConfigService.SaveConfig(config);
         }
@@ -69,13 +37,7 @@ public class TagService : CacheServiceBase<Tag>
 
     #endregion
 
-    #region Methods
-
-    public Tag? GetDefaultTag(TagType type, uint game_id)
-    {
-        return this.Cache.Values.FirstOrDefault(t => t.Type == type &&
-                                                     t.GameId == game_id);
-    }
+    #region Get
 
     public Tag? GetOrCreateDefaultTag(TagType type, uint game_id)
     {
@@ -88,65 +50,18 @@ public class TagService : CacheServiceBase<Tag>
         defaultTag = DefaultTagCatalog.Create(type, game_id);
         if (defaultTag != null)
         {
-            this.AddTagToCacheAndRepository(defaultTag);
+            this.AddTag(defaultTag);
         }
 
         return defaultTag;
     }
 
-    public void ResetDefaultTag(Tag tag_to_reset)
+    public Tag? GetDefaultTag(TagType type, uint game_id)
     {
-        var original = DefaultTagCatalog.Create(tag_to_reset.Type, tag_to_reset.GameId);
-        if (original == null)
-        {
-            return;
-        }
-
-        tag_to_reset.Name = original.Name;
-        tag_to_reset.Description = original.Description;
-        tag_to_reset.Color = original.Color;
-        tag_to_reset.IconType = original.IconType;
-        tag_to_reset.IconId = original.IconId;
-        tag_to_reset.IsHidden = false;
-        this.UpdateTag(tag_to_reset);
-    }
-
-    private static Tag BlacklistedMeTag()
-    {
-        return new()
-        {
-            Name = BlacklistedMeName,
-            Description = BlacklistedMeDescription,
-            IconType = TagIconType.FontAwesome,
-            IconId = (uint)FontAwesomeIcon.Ban,
-            Color = BlackUiColor,
-        };
-    }
-
-    public void CreateTag(string tag_name)
-    {
-        Plugin.PluginLog.Verbose($"Entering TagService.CreateTag(): {tag_name}");
-        this.AddTagToCacheAndRepository(new Tag
-        {
-            Name = tag_name,
-            Color = Sheets.GetRandomTextColor().Id,
-        });
+        return this.Cache.Values.FirstOrDefault(t => t.Type == type && t.GameId == game_id);
     }
 
     public PlayerFilterChoices GetTagFilters() => this.TagChoices;
-
-    public void UpdateTag(Tag changed_tag)
-    {
-        if (this.Cache.TryGetValue(changed_tag.Id, out var existingValue))
-        {
-            this.Cache.TryUpdate(changed_tag.Id, changed_tag, existingValue);
-        }
-
-        RepositoryContext.TagRepository.UpdateTag(changed_tag);
-        ServiceContext.PlayerDataService.RefreshAllPlayers();
-
-        PlayerTagService.ClearRedundantVisibility(changed_tag);
-    }
 
     public List<Tag> GetAllTags() => this.Cache.Values.ToList();
 
@@ -155,14 +70,121 @@ public class TagService : CacheServiceBase<Tag>
         return this.Cache.Values.FirstOrDefault(t => t.Name == tag_name);
     }
 
-    public Tag? GetTagById(int tag_id)
+    public Tag? GetTagById(int tag_id) => this.Cache.GetValueOrDefault(tag_id);
+
+    #endregion
+
+    #region Add
+
+    private void CreateMissingDefaultTags()
     {
-        return this.Cache.Values.FirstOrDefault(t => t.Id == tag_id);
+        var territoryIds = RepositoryContext.TagRepository.GetEncounterTerritoryIds().ToList();
+        var defaultTags = territoryIds.Select(DefaultTagCatalog.Duty)
+                                      .Concat(territoryIds.Select(DefaultTagCatalog.Area))
+                                      .OfType<Tag>()
+                                      .Concat(DefaultTagCatalog.Jobs())
+                                      .Concat(DefaultTagCatalog.Markers())
+                                      .Concat(FieldOpEvents.TagsForRecordedEvents());
+        foreach (var missingTag in defaultTags.Where(t => this.GetDefaultTag(t.Type, t.GameId) == null))
+        {
+            RepositoryContext.TagRepository.CreateTag(missingTag);
+        }
+
+        RepositoryContext.TagRepository.LinkPlayersToJobTags();
+        RepositoryContext.TagRepository.LinkPlayersToDutyTags();
     }
+
+    public void CreateTag(string tag_name)
+    {
+        this.AddTag(new Tag
+        {
+            Name = tag_name,
+            Color = Sheets.GetRandomTextColor().Id,
+        });
+    }
+
+    private void AddStarterTags()
+    {
+        if (this.GetTagByName(Language.BlacklistedMeTag) == null)
+        {
+            this.AddTag(BlacklistedMeTag());
+        }
+    }
+
+    private static Tag BlacklistedMeTag()
+    {
+        return new()
+        {
+            Name = Language.BlacklistedMeTag,
+            Description = Language.BlacklistedMeTagDescription,
+            IconType = TagIconType.FontAwesome,
+            IconId = (uint)FontAwesomeIcon.Ban,
+            Color = BlackUiColor,
+        };
+    }
+
+    #endregion
+
+    #region Update
+
+    public void ResetDefaultTag(Tag tag_to_reset)
+    {
+        var original = DefaultTagCatalog.Create(tag_to_reset.Type, tag_to_reset.GameId);
+        if (original != null)
+        {
+            tag_to_reset.Name = original.Name;
+            tag_to_reset.Description = original.Description;
+            tag_to_reset.Color = original.Color;
+            tag_to_reset.IconType = original.IconType;
+            tag_to_reset.IconId = original.IconId;
+            tag_to_reset.IsHidden = false;
+            this.UpdateTag(tag_to_reset);
+        }
+    }
+
+    public void UpdateTag(Tag changed_tag)
+    {
+        if (this.Cache.ContainsKey(changed_tag.Id))
+        {
+            this.Cache[changed_tag.Id] = changed_tag;
+        }
+
+        RepositoryContext.TagRepository.UpdateTag(changed_tag);
+        ServiceContext.PlayerDataService.RefreshAllPlayers();
+
+        PlayerTagService.ClearRedundantVisibility(changed_tag);
+    }
+
+    private void ReloadTagCache()
+    {
+        var tags = RepositoryContext.TagRepository.GetAllTags();
+        this.Cache = new ConcurrentDictionary<int, Tag>(tags.ToDictionary(t => t.Id));
+        this.BuildTagFilters();
+    }
+
+    private void BuildTagFilters()
+    {
+        var customTags = this.GetAllTags().Where(t => !t.IsDefault)
+                                          .ToList();
+
+        this.TagChoices = new PlayerFilterChoices
+        {
+            FilterIds = customTags.Select(t => t.Id)
+                                  .Prepend(0)
+                                  .ToList(),
+            FilterNames = customTags.Select(t => t.Name)
+                                    .Prepend(Language.AllTags)
+                                    .ToList(),
+            TotalFilters = customTags.Count,
+        };
+    }
+
+    #endregion
+
+    #region Delete
 
     public void DeleteTag(Tag tag_to_delete)
     {
-        Plugin.PluginLog.Verbose($"Entering TagService.DeleteTag(): {tag_to_delete.Name}");
         if (tag_to_delete.IsDefault)
         {
             return;
@@ -179,55 +201,14 @@ public class TagService : CacheServiceBase<Tag>
         RepositoryContext.TagRepository.DeleteTag(tag_to_delete.Id);
     }
 
-    private void AddTagToCacheAndRepository(Tag new_tag)
+    #endregion
+
+    #region Helpers
+
+    private void AddTag(Tag new_tag)
     {
         new_tag.Id = RepositoryContext.TagRepository.CreateTag(new_tag);
         this.Cache.TryAdd(new_tag.Id, new_tag);
-        ServiceContext.PlayerCacheService.AddTag(new_tag.Id);
-    }
-
-    private void ReloadTagCache()
-    {
-        this.ExecuteReloadCache(() =>
-        {
-            var tags = RepositoryContext.TagRepository.GetAllTags();
-            if (tags == null)
-            {
-                this.Cache = new ConcurrentDictionary<int, Tag>();
-                return;
-            }
-
-            this.Cache = new ConcurrentDictionary<int, Tag>(tags.ToDictionary(t => t.Id));
-            this.BuildTagFilters();
-            this.BuildTagNames();
-        });
-    }
-
-    private void BuildTagNames()
-    {
-        Plugin.PluginLog.Verbose("Entering TagService.BuildTagNames()");
-        this.TagNames = this.GetAllTags().Select(c => c.Name)
-                                         .ToList();
-        this.TagNamesWithBlank = new List<string> { string.Empty }.Concat(this.TagNames)
-                                                                  .ToList();
-    }
-
-    private void BuildTagFilters()
-    {
-        Plugin.PluginLog.Verbose("Entering TagService.BuildTagFilters()");
-        var tagsByRank = this.GetAllTags().Where(t => !t.IsDefault)
-                                          .ToList();
-
-        this.TagChoices = new PlayerFilterChoices
-        {
-            FilterIds = tagsByRank.Select(t => t.Id)
-                                  .Prepend(0)
-                                  .ToList(),
-            FilterNames = tagsByRank.Select(t => t.Name)
-                                    .Prepend(AllTagsLabel)
-                                    .ToList(),
-            TotalFilters = tagsByRank.Count,
-        };
     }
 
     #endregion

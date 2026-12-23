@@ -14,11 +14,16 @@ public static class WrappingTextBox
     private const char Space = ' ';
     private const byte NewLine = (byte)'\n';
     private const float WrapMarginLines = 1.5f;
-    private static float WrapWidth;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static float WrapWidth { get; set; }
+
+    #endregion
+
+    #region Drawing
 
     public static bool Draw(ref string typed_text, string hint, int min_lines)
     {
@@ -30,10 +35,10 @@ public static class WrappingTextBox
         var min = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
         drawList.AddRectFilled(min, min + boxSize, look.Fill.ToAbgr(), look.RadiusMedium);
-        bool changed;
+        bool isChanged;
         using (ImRaii.PushColor(ImGuiCol.FrameBg, 0u).Push(ImGuiCol.FrameBgHovered, 0u).Push(ImGuiCol.FrameBgActive, 0u))
         {
-            changed = ImGui.InputTextMultiline("###WrappingText", ref typed_text, MaxLength, boxSize, ImGuiInputTextFlags.CallbackEdit, Wrap);
+            isChanged = ImGui.InputTextMultiline("###WrappingText", ref typed_text, MaxLength, boxSize, ImGuiInputTextFlags.CallbackEdit, Wrap);
         }
 
         var border = ImGui.IsItemActive() ? look.Accent : look.Separator;
@@ -43,7 +48,7 @@ public static class WrappingTextBox
             drawList.AddText(min + style.FramePadding, ImGui.GetColorU32(ImGuiCol.TextDisabled), hint);
         }
 
-        return changed;
+        return isChanged;
     }
 
     private static unsafe int Wrap(scoped ref ImGuiInputTextCallbackData callback_data)

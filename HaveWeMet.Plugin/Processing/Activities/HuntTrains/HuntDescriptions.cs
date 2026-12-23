@@ -1,28 +1,29 @@
+using System;
 using Lumina.Excel.Sheets;
 
 namespace HaveWeMet;
 
 public static class HuntDescriptions
 {
-    #region Fields
+    #region Properties
 
-    private static readonly string[] Associations = ["the Grand Companies", "Clan Centurio", "Clan Centurio", "Clan Nutsy", "the Guildship", "the Dawn Hunt"];
+    private static string[] Associations => [Language.GrandCompanies, Language.ClanCenturio, Language.ClanCenturio, Language.ClanNutsy, Language.Guildship, Language.DawnHunt];
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static string Of(HuntTrainMark mark)
     {
         var expansion = (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(mark.TerritoryId)?.ExVersion.RowId ?? 0);
-        var association = Associations[System.Math.Min(expansion, Associations.Length - 1)];
+        var association = Associations[Math.Min(expansion, Associations.Length - 1)];
         var place = HuntTrainPlaces.Zone(mark);
         return HuntMarks.RankOf(mark.MarkId) switch
         {
-            HuntRank.SS => $"A Mark {association} believed to be a myth. It must have been drawn out by the death of an Extremely Dangerous Mark.",
-            HuntRank.Minion => $"{char.ToUpperInvariant(association[0])}{association[1..]} reports that these are the harbingers of a mythological mark.",
-            HuntRank.S => $"An Extremely Dangerous Mark known by {association} to be located in {place}.",
-            _ => $"A Dangerous Mark known by {association} to be located in {place}.",
+            HuntRank.SS => string.Format(Language.SsRankMarkDescription, association),
+            HuntRank.Minion => string.Format(Language.MinionMarkDescription, DefaultTagCatalog.CapitalizeFirst(association)),
+            HuntRank.S => string.Format(Language.SRankMarkDescription, association, place),
+            _ => string.Format(Language.ARankMarkDescription, association, place),
         };
     }
 

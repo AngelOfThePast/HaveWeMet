@@ -8,18 +8,10 @@ namespace HaveWeMet;
 
 public sealed class GroupedRunList
 {
-    #region Fields
-
-    private const string PlayersHeading = "Players";
-    private const string RunsHeading = "Runs";
-    private const string BestScoreHeading = "Best Score";
-    private const string YourScoreHeading = "Your Score";
-    private readonly List<GroupedRunSummary> ListedRuns;
-    private readonly Dictionary<int, int> RunsByPlayer;
-
-    #endregion
-
     #region Properties
+
+    private List<GroupedRunSummary> ListedRuns { get; }
+    private Dictionary<int, int> RunsByPlayer { get; }
 
     public RunGroup GroupedRuns { get; }
 
@@ -52,12 +44,12 @@ public sealed class GroupedRunList
             var columns = new List<StatColumn>();
             if (this.RunsByPlayer.Values.Any(c => c < this.Encounters.Count))
             {
-                columns.Add(new StatColumn(RunsHeading, this.RunsJoined));
+                columns.Add(new StatColumn(Language.Runs, this.RunsJoined));
             }
 
             if (this.Players.Any(p => p.BrawlerScore != null))
             {
-                columns.Add(new StatColumn(BestScoreHeading, player => BrawlerScores.Text(player.BrawlerScore)));
+                columns.Add(new StatColumn(Language.BestScore, p => BrawlerScores.Text(p.BrawlerScore)));
             }
 
             return columns;
@@ -75,31 +67,27 @@ public sealed class GroupedRunList
                                         .OfType<Encounter>()
                                         .ToList();
         var players = this.Encounters.ToDictionary(r => r.Id, r => PlayerEncounterService.GetPlayerEncountersByEncounter(r.Id).ToList());
-        this.ListedRuns = this.Encounters.Select(r => new GroupedRunSummary(
-                                       r,
-                                       players[r.Id].Count,
-                                       RepositoryContext.TreasureDungeonRepository.GetSummons(r.Id),
-                                       RepositoryContext.TreasureDungeonRepository.GetChamberReached(r.Id)))
+        this.ListedRuns = this.Encounters.Select(r => new GroupedRunSummary(r, players[r.Id].Count, RepositoryContext.TreasureDungeonRepository.GetSummons(r.Id), RepositoryContext.TreasureDungeonRepository.GetChamberReached(r.Id)))
                                          .Reverse()
                                          .ToList();
-        var byPlayer = this.Encounters.SelectMany(r => players[r.Id])
-                                      .GroupBy(p => p.PlayerId)
-                                      .ToList();
-        this.RunsByPlayer = byPlayer.ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId)
-                                                                    .Distinct()
-                                                                    .Count());
-        this.Players = byPlayer.Select(this.Combine)
-                               .ToList();
+        var playerRuns = this.Encounters.SelectMany(r => players[r.Id])
+                                        .GroupBy(p => p.PlayerId)
+                                        .ToList();
+        this.RunsByPlayer = playerRuns.ToDictionary(g => g.Key, g => g.Select(p => p.EncounterId)
+                                                                      .Distinct()
+                                                                      .Count());
+        this.Players = playerRuns.Select(this.Combine)
+                                 .ToList();
         this.FurthestPull = run_group.Clears == 0 ? LongestPullIn(this.Encounters) : null;
     }
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public void DrawList(Action<int> open_run)
     {
-        var layout = LayOut(this.YourBestScore == null ? this.Columns() : [.. this.Columns(), YourScoreColumn()], this.ListedRuns);
+        var layout = LayOut(this.Columns(), this.ListedRuns);
         DrawHeadings(layout);
         ScrollCanvas.RequireLastItem();
         foreach (var groupedRun in this.ListedRuns)
@@ -120,64 +108,66 @@ public sealed class GroupedRunList
         List<RowColumn<GroupedRunSummary>> columns =
         [
             TextColumn<GroupedRunSummary>(Language.Date, r => EncounterFormat.LocalTime(r.Run.Created)),
-            TextColumn<GroupedRunSummary>(Language.TimeAgo, r => r.Run.Created.ToTimeSpan()),
+            TextColumn<GroupedRunSummary>(Language.TimeAgo, r => r.Run.Created.ToTimeAgo()),
             TextColumn<GroupedRunSummary>(Language.Duration, r => EncounterFormat.Duration(r.Run.Created, r.Run.Ended)),
         ];
         if (DutyCategories.Of(this.GroupedRuns.TerritoryId) == DutyCategory.TreasureDungeon)
         {
             if (this.GroupedRuns.SpansDuties)
             {
-                columns.Add(new(
-                    Language.TreasureDungeon,
-                    r => DefaultTagLabel.DutyWidth(r.Run.TerritoryTypeId, PlayerViewMapper.DutyName(r.Run.TerritoryTypeId)),
-                    r => DefaultTagLabel.Duty(r.Run.TerritoryTypeId, PlayerViewMapper.DutyName(r.Run.TerritoryTypeId)),
-                    HoldsPills: true));
+                columns.Add(new(Language.TreasureDungeon, r => DefaultTagLabel.DutyWidth(r.Run.TerritoryTypeId, PlayerViewMapper.DutyName(r.Run.TerritoryTypeId)), r => DefaultTagLabel.Duty(r.Run.TerritoryTypeId, PlayerViewMapper.DutyName(r.Run.TerritoryTypeId)), HoldsPills: true));
             }
 
-            var heading = this.ListedRuns.Any(r => r.Rooms.Count > 0) ? Language.TreasureInvocations : Language.TreasureRooms;
-            columns.Add(new(heading, r => TreasureTiles.RoomsWidth(r.Rooms, r.ChamberReached), r => TreasureTiles.DrawRooms(r.Run.TerritoryTypeId, r.Rooms, r.ChamberReached)));
-            return columns;
+            var roomsHeading = this.ListedRuns.Any(r => r.Rooms.Count > 0) ? Language.TreasureInvocations : Language.TreasureRooms;
+            columns.Add(new(roomsHeading, r => TreasureTiles.RoomsWidth(r.Rooms, r.ChamberReached), r => TreasureTiles.DrawRooms(r.Run.TerritoryTypeId, r.Rooms, r.ChamberReached)));
+        }
+        else
+        {
+            columns.Add(TextColumn<GroupedRunSummary>(Language.Pulls, r => (r.Run.Wipes + (r.Run.Cleared ? 1 : 0))?.ToString() ?? string.Empty));
+            columns.Add(TextColumn<GroupedRunSummary>(Language.Result, r => r.Run.Cleared ? Language.Cleared : Language.NotCleared));
+            columns.Add(TextColumn<GroupedRunSummary>(Language.Players, r => r.PlayerCount.ToString()));
         }
 
-        columns.Add(TextColumn<GroupedRunSummary>(Language.Pulls, r => r.Run.Wipes is { } wipes ? (wipes + (r.Run.Cleared ? 1 : 0)).ToString() : string.Empty));
-        columns.Add(TextColumn<GroupedRunSummary>(Language.Result, r => r.Run.Cleared ? Language.Cleared : Language.NotCleared));
-        columns.Add(TextColumn<GroupedRunSummary>(PlayersHeading, r => r.PlayerCount.ToString()));
+        if (this.YourBestScore != null)
+        {
+            columns.Add(TextColumn<GroupedRunSummary>(Language.YourScore, r => BrawlerScores.Text(BrawlerScores.YourScore(r.Run))));
+        }
+
         return columns;
     }
 
-    private static RowColumn<GroupedRunSummary> YourScoreColumn()
-    {
-        return TextColumn<GroupedRunSummary>(YourScoreHeading, r => BrawlerScores.Text(BrawlerScores.YourScore(r.Run)));
-    }
+    #endregion
+
+    #region Loading
 
     private string RunsJoined(Participant participant)
     {
-        return $"{this.RunsByPlayer.GetValueOrDefault(participant.PlayerId)} of {this.Encounters.Count}";
+        return string.Format(Language.CountOfTotal, this.RunsByPlayer.GetValueOrDefault(participant.PlayerId), this.Encounters.Count);
     }
 
-    private Participant Combine(IGrouping<int, PlayerEncounter> runs)
+    private Participant Combine(IGrouping<int, PlayerEncounter> player_runs)
     {
-        return Participant.Create(
-        runs.Key,
-        runs.SelectMany(r => r.AllJobIds)
-            .Distinct()
-            .ToList(),
-        runs.SelectMany(r => r.JobPairs)
-            .Distinct()
-            .ToList(),
-        Total(runs.Select(r => r.Deaths)),
-        PlayerEncounterService.VisitMarkers(runs.SelectMany(r => r.MarkerIds)
-                                                .Distinct())) with
-        { InParty = runs.Any(r => r.InParty), BrawlerScore = runs.Max(r => BrawlerScores.Score(this.GroupedRuns.TerritoryId, r)) };
+        var jobIds = player_runs.SelectMany(r => r.AllJobIds)
+                                .Distinct()
+                                .ToList();
+        var jobPairs = player_runs.SelectMany(r => r.JobPairs)
+                                  .Distinct()
+                                  .ToList();
+        var markerIds = PlayerEncounterService.VisitMarkers(player_runs.SelectMany(r => r.MarkerIds)
+                                                                       .Distinct());
+        return Participant.Create(player_runs.Key, jobIds, jobPairs, Total(player_runs.Select(r => r.Deaths)), markerIds) with
+        {
+            InParty = player_runs.Any(r => r.InParty),
+            BrawlerScore = player_runs.Max(r => BrawlerScores.Score(this.GroupedRuns.TerritoryId, r)),
+        };
     }
 
     private static LongestPull? LongestPullIn(IEnumerable<Encounter> runs)
     {
-        return runs.Select(r => RepositoryContext.EncounterRepository.GetLongestPull(r.Id))
-                   .OfType<LongestPull>()
-                   .MaxBy(p => p.Milliseconds) is { } longest
-            ? longest with { Number = null }
-            : null;
+        var longestPull = runs.Select(r => RepositoryContext.EncounterRepository.GetLongestPull(r.Id))
+                              .OfType<LongestPull>()
+                              .MaxBy(p => p.Milliseconds);
+        return longestPull == null ? null : longestPull with { Number = null };
     }
 
     private static int? Total(IEnumerable<int?> counts)

@@ -9,20 +9,20 @@ public class PlayerCustomizeHistoryMappingProfile : Profile
     public PlayerCustomizeHistoryMappingProfile()
     {
         this.CreateMap<PlayerCustomizeHistory, PlayerCustomizeHistoryDTO>()
-            .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
-            .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
-            .ForMember(dest => dest.is_migrated, opt => opt.MapFrom(src => src.IsMigrated))
-            .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId))
-            .ForMember(dest => dest.customize, opt => opt.MapFrom(src => src.Customize));
+            .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.created, o => o.MapFrom(s => s.Created))
+            .ForMember(d => d.updated, o => o.MapFrom(s => s.Updated))
+            .ForMember(d => d.is_migrated, o => o.MapFrom(s => s.IsMigrated))
+            .ForMember(d => d.player_id, o => o.MapFrom(s => s.PlayerId))
+            .ForMember(d => d.customize, o => o.MapFrom(s => s.Customize));
 
         this.CreateMap<PlayerCustomizeHistoryDTO, PlayerCustomizeHistory>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
-            .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
-            .ForMember(dest => dest.IsMigrated, opt => opt.MapFrom(src => src.is_migrated))
-            .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
-            .ForMember(dest => dest.Customize, opt => opt.MapFrom(src => src.customize));
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.id))
+            .ForMember(d => d.Created, o => o.MapFrom(s => s.created))
+            .ForMember(d => d.Updated, o => o.MapFrom(s => s.updated))
+            .ForMember(d => d.IsMigrated, o => o.MapFrom(s => s.is_migrated))
+            .ForMember(d => d.PlayerId, o => o.MapFrom(s => s.player_id))
+            .ForMember(d => d.Customize, o => o.MapFrom(s => s.customize));
     }
 
     #endregion

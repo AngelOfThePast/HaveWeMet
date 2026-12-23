@@ -40,67 +40,56 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
     private const int LanguageGlowLayers = 2;
     private const float LanguageGlowStep = 1.5f;
     private const float LanguageGlowAlpha = 0.1f;
-    private static readonly (PartyFinderTag Tag, uint IconId, string Text)[][] ConditionSlots =
-    [
-        [(PartyFinderTag.UnrestrictedParty, 60641, "Duty Finder Settings: Unrestricted Party")],
-        [(PartyFinderTag.MinimumItemLevel, 60642, "Duty Finder Settings: Minimum IL")],
-        [(PartyFinderTag.SilenceEcho, 60647, "Duty Finder Settings: Silence Echo")],
-        [(PartyFinderTag.GreedOnly, 60645, "Loot Rule: Greed Only"), (PartyFinderTag.Lootmaster, 60646, "Loot Rule: Lootmaster")],
-    ];
-    private static readonly Vector4 PanelFill = new(0.16f, 0.16f, 0.16f, 0.96f);
-    private static readonly Vector4 PanelBorder = new(0.66f, 0.53f, 0.3f, 1f);
-    private static readonly Vector4 PanelTopShade = new(0.3f, 0.3f, 0.3f, 0.96f);
-    private static readonly Vector4 LeaderColor = new(0.9f, 0.88f, 0.82f, 1f);
-    private static readonly Vector4 DutyColor = new(0.55f, 0.8f, 1f, 1f);
-    private static readonly Vector4 TagsColor = new(1f, 0.72f, 0.25f, 1f);
-    private static readonly Vector4 MessageFill = new(0.2f, 0.2f, 0.2f, 1f);
-    private static readonly Vector4 MessageBorder = new(0.42f, 0.42f, 0.42f, 1f);
-    private static readonly Vector4 MessageColor = new(0.72f, 0.7f, 0.65f, 1f);
-    private static readonly Vector4 ConditionSlotFill = new(0.12f, 0.12f, 0.12f, 1f);
-    private static readonly Vector4 ConditionSlotBorder = new(0.3f, 0.3f, 0.3f, 1f);
-    private static readonly Vector4 AllowedLanguageColor = new(0.95f, 0.9f, 0.76f, 1f);
-    private static readonly Vector4 OtherLanguageColor = new(0.42f, 0.4f, 0.35f, 1f);
-    private static readonly Vector4 LanguageShadowColor = new(0.04f, 0.03f, 0.02f, 0.9f);
-    private static readonly Vector4 LeaderMarkColor = new(0.9f, 0.76f, 0.45f, 1f);
-    private static readonly Vector2 DefaultShadowDirection = Vector2.Normalize(new Vector2(1f, 1f));
-    private static readonly Vector4 LeaderMarkGlowColor = new(1f, 0.62f, 0.15f, 1f);
 
     #endregion
 
     #region Properties
 
-    private static Layout Box => new(Plugin.Fonts.PartyFinderBox, 1f, false);
+    private static Vector4 PanelFill { get; } = new(0.16f, 0.16f, 0.16f, 0.96f);
+    private static Vector4 PanelBorder { get; } = new(0.66f, 0.53f, 0.3f, 1f);
+    private static Vector4 PanelTopShade { get; } = new(0.3f, 0.3f, 0.3f, 0.96f);
+    private static Vector4 LeaderColor { get; } = new(0.9f, 0.88f, 0.82f, 1f);
+    private static Vector4 DutyColor { get; } = new(0.55f, 0.8f, 1f, 1f);
+    private static Vector4 TagsColor { get; } = new(1f, 0.72f, 0.25f, 1f);
+    private static Vector4 MessageFill { get; } = new(0.2f, 0.2f, 0.2f, 1f);
+    private static Vector4 MessageBorder { get; } = new(0.42f, 0.42f, 0.42f, 1f);
+    private static Vector4 MessageColor { get; } = new(0.72f, 0.7f, 0.65f, 1f);
+    private static Vector4 ConditionSlotFill { get; } = new(0.12f, 0.12f, 0.12f, 1f);
+    private static Vector4 ConditionSlotBorder { get; } = new(0.3f, 0.3f, 0.3f, 1f);
+    private static Vector4 AllowedLanguageColor { get; } = new(0.95f, 0.9f, 0.76f, 1f);
+    private static Vector4 OtherLanguageColor { get; } = new(0.42f, 0.4f, 0.35f, 1f);
+    private static Vector4 LanguageShadowColor { get; } = new(0.04f, 0.03f, 0.02f, 0.9f);
+    private static Vector4 LeaderMarkColor { get; } = new(0.9f, 0.76f, 0.45f, 1f);
+    private static Vector2 DefaultShadowDirection { get; } = Vector2.Normalize(new Vector2(1f, 1f));
+    private static Vector4 LeaderMarkGlowColor { get; } = new(1f, 0.62f, 0.15f, 1f);
 
-    private static Layout Page => new(Plugin.Fonts.PartyFinderPage, PluginFonts.PartyFinderPageSizeMultiplier, true);
+    private static (PartyFinderTag Tag, uint IconId, string Text)[][] ConditionSlots =>
+    [
+        [(PartyFinderTag.UnrestrictedParty, 60641, Language.PartyFinderUnrestricted)],
+        [(PartyFinderTag.MinimumItemLevel, 60642, Language.PartyFinderMinimumItemLevel)],
+        [(PartyFinderTag.SilenceEcho, 60647, Language.PartyFinderSilenceEcho)],
+        [(PartyFinderTag.GreedOnly, 60645, Language.PartyFinderGreedOnly), (PartyFinderTag.Lootmaster, 60646, Language.PartyFinderLootmaster)],
+    ];
+
+    private static ListingLayout Box => new(Plugin.Fonts.PartyFinderBox, 1f, false);
+
+    private static ListingLayout Page => new(Plugin.Fonts.PartyFinderPage, PluginFonts.PartyFinderPageSizeMultiplier, true);
 
     #endregion
 
-    #region Methods
-
-    public static PartyFinderListingView? For(Encounter encounter, Player? leader, string duty_name, bool is_high_end)
-    {
-        var tags = PartyFinderTags.BracketText(encounter.PartyFinderObjective, encounter.PartyFinderTags);
-        var message = string.IsNullOrEmpty(encounter.PartyFinderMessage) ? null : encounter.PartyFinderMessage;
-        if (tags == null && message == null)
-        {
-            return null;
-        }
-
-        var iconId = is_high_end ? HighEndDutyIconId : DefaultTagCatalog.ContentFinderCondition(encounter.TerritoryTypeId)?.ContentType.ValueNullable?.Icon ?? 0;
-        return new PartyFinderListingView(leader?.Name, duty_name, iconId, tags, message, (PartyFinderTag)(encounter.PartyFinderTags ?? 0));
-    }
+    #region Drawing
 
     public RightPiece Piece()
     {
-        return new(0f, Box.Scaled(BoxWidth), 1f, left => this.Draw(left, Box), PushesRowsBelow: true);
+        return new(0f, Scaled(Box, BoxWidth), 1f, left => this.Draw(left, Box), PushesRowsBelow: true);
     }
 
     public void DrawPage() => this.Draw(ImGui.GetCursorPosX(), Page);
 
-    private void Draw(float left, Layout layout)
+    private void Draw(float left, ListingLayout layout)
     {
-        var padding = layout.Scaled(Padding);
-        var boxWidth = layout.Scaled(BoxWidth);
+        var padding = Scaled(layout, Padding);
+        var boxWidth = Scaled(layout, BoxWidth);
         ImGui.SetCursorPosX(left);
         var start = ImGui.GetCursorScreenPos();
         var drawList = ImGui.GetWindowDrawList();
@@ -114,63 +103,36 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
 
         var end = new Vector2(start.X + boxWidth, ImGui.GetItemRectMax().Y + padding);
         drawList.ChannelsSetCurrent(PanelChannel);
-        drawList.AddRectFilled(start, end, ImGui.GetColorU32(PanelFill), layout.Scaled(OuterRounding));
-
-        var inset = layout.Scaled(OuterBorder);
-        var rounding = layout.Scaled(OuterRounding);
-        var top = new Vector2(start.X + inset, start.Y + rounding);
-        var bottom = new Vector2(end.X - inset, start.Y + ((end.Y - start.Y) * TopShadeShare));
-        var shade = ImGui.GetColorU32(PanelTopShade);
-        var fill = ImGui.GetColorU32(PanelFill);
-        drawList.AddRectFilled(new Vector2(start.X + inset, start.Y + inset), new Vector2(end.X - inset, top.Y), shade, rounding, ImDrawFlags.RoundCornersTop);
-        drawList.AddRectFilledMultiColor(top, bottom, shade, shade, fill, fill);
-
-        drawList.AddRect(start, end, ImGui.GetColorU32(PanelBorder), layout.Scaled(OuterRounding), ImDrawFlags.None, layout.Scaled(OuterBorder));
+        DrawPanel(drawList, start, end, layout);
         drawList.ChannelsMerge();
         ImGui.SetCursorScreenPos(new Vector2(start.X, end.Y));
         ImGui.Dummy(new Vector2(boxWidth, 0f));
     }
 
-    private void DrawContent(float inner_width, Layout layout)
+    private static void DrawPanel(ImDrawListPtr draw_list, Vector2 start, Vector2 end, ListingLayout layout)
     {
-        var gap = layout.Scaled(LineGap);
+        var inset = Scaled(layout, OuterBorder);
+        var rounding = Scaled(layout, OuterRounding);
+        var top = new Vector2(start.X + inset, start.Y + rounding);
+        var bottom = new Vector2(end.X - inset, start.Y + ((end.Y - start.Y) * TopShadeShare));
+        var shade = ImGui.GetColorU32(PanelTopShade);
+        var fill = ImGui.GetColorU32(PanelFill);
+        draw_list.AddRectFilled(start, end, fill, rounding);
+        draw_list.AddRectFilled(new Vector2(start.X + inset, start.Y + inset), new Vector2(end.X - inset, top.Y), shade, rounding, ImDrawFlags.RoundCornersTop);
+        draw_list.AddRectFilledMultiColor(top, bottom, shade, shade, fill, fill);
+        draw_list.AddRect(start, end, ImGui.GetColorU32(PanelBorder), rounding, ImDrawFlags.None, inset);
+    }
+
+    private void DrawContent(float inner_width, ListingLayout layout)
+    {
+        var gap = Scaled(layout, LineGap);
         if (this.LeaderName != null)
         {
-            var rowLeft = ImGui.GetCursorPosX();
-            var top = ImGui.GetCursorPosY();
-            float iconSize;
-            using (layout.Fonts.Name.Push())
-            {
-                iconSize = ImGui.GetTextLineHeight();
-                Helper.DrawGameIcon(RecruitingIconId, ImGui.GetCursorScreenPos(), iconSize, RecruitingIconCrop);
-                ImGui.Dummy(new Vector2(iconSize, iconSize));
-                ImGui.SameLine(0f, layout.Scaled(IconGap));
-                ImGui.SetCursorPosY(top + TextCentering.TopForCentredCapitals(iconSize));
-                ColoredText(this.LeaderName, LeaderColor);
-            }
-
-            ImGui.SetCursorPos(new Vector2(rowLeft, Math.Max(ImGui.GetCursorPosY(), top + iconSize)));
-
+            DrawLeader(this.LeaderName, layout);
             ImGui.Dummy(new Vector2(0f, gap));
         }
 
-        using (layout.Fonts.Text.Push())
-        {
-            var iconSize = ImGui.GetTextLineHeight() * DutyIconShare;
-            var top = ImGui.GetCursorPosY();
-            if (this.DutyIconId != 0)
-            {
-                Helper.DrawGameIcon(this.DutyIconId, ImGui.GetCursorScreenPos(), iconSize);
-                ImGui.Dummy(new Vector2(iconSize, iconSize));
-                ImGui.SameLine(0f, layout.Scaled(IconGap));
-            }
-
-            ImGui.SetCursorPosY(top + TextCentering.TopForCentredCapitals(iconSize));
-            ColoredText(this.DutyName, DutyColor);
-            ImGui.SetCursorPosY(Math.Max(ImGui.GetCursorPosY(), top + iconSize));
-            ImGui.Dummy(Vector2.Zero);
-        }
-
+        this.DrawDuty(layout);
         if (layout.ShowsDetails)
         {
             this.DrawConditionSlots(layout);
@@ -187,25 +149,7 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         if (this.Message != null)
         {
             ImGui.Dummy(new Vector2(0f, gap));
-            using (layout.Fonts.Tags.Push())
-            {
-                var padding = layout.Scaled(MessagePadding);
-                var drawList = ImGui.GetWindowDrawList();
-                var start = ImGui.GetCursorScreenPos();
-                var textLeft = ImGui.GetCursorPosX() + padding;
-                var top = ImGui.GetCursorPosY();
-                ImGui.SetCursorPos(new Vector2(textLeft, top + padding));
-                WrappedText(this.Message!, MessageColor, inner_width - (padding * 2f));
-
-                var minBottom = start.Y + (padding * 2f) + (ImGui.GetTextLineHeightWithSpacing() * MessageMinLines);
-                var end = new Vector2(start.X + inner_width, Math.Max(ImGui.GetItemRectMax().Y + padding, minBottom));
-                drawList.ChannelsSetCurrent(MessageChannel);
-                drawList.AddRectFilled(start, end, ImGui.GetColorU32(MessageFill), layout.Scaled(MessageRounding));
-                drawList.AddRect(start, end, ImGui.GetColorU32(MessageBorder), layout.Scaled(MessageRounding));
-                drawList.ChannelsSetCurrent(ContentChannel);
-                ImGui.SetCursorScreenPos(new Vector2(start.X, end.Y));
-                ImGui.Dummy(new Vector2(inner_width, 0f));
-            }
+            DrawMessage(this.Message, inner_width, layout);
         }
 
         if (layout.ShowsDetails && PartyFinderTags.HasLanguages(this.Flags))
@@ -215,29 +159,119 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         }
     }
 
-    private void DrawLanguages(float right, Layout layout)
+    private static void DrawLeader(string leader_name, ListingLayout layout)
+    {
+        using var font = layout.Fonts.Name.Push();
+        var start = ImGui.GetCursorPos();
+        var iconSize = ImGui.GetTextLineHeight();
+        GameIcon.Draw(RecruitingIconId, ImGui.GetCursorScreenPos(), iconSize, RecruitingIconCrop);
+        ImGui.Dummy(new Vector2(iconSize, iconSize));
+        ImGui.SameLine(0f, Scaled(layout, IconGap));
+        ImGui.SetCursorPosY(start.Y + TextCentering.TopForCentredCapitals(iconSize));
+        ColoredText(leader_name, LeaderColor);
+        ImGui.SetCursorPos(new Vector2(start.X, Math.Max(ImGui.GetCursorPosY(), start.Y + iconSize)));
+    }
+
+    private void DrawDuty(ListingLayout layout)
+    {
+        using var font = layout.Fonts.Text.Push();
+        var iconSize = ImGui.GetTextLineHeight() * DutyIconShare;
+        var top = ImGui.GetCursorPosY();
+        if (this.DutyIconId != 0)
+        {
+            GameIcon.Draw(this.DutyIconId, ImGui.GetCursorScreenPos(), iconSize);
+            ImGui.Dummy(new Vector2(iconSize, iconSize));
+            ImGui.SameLine(0f, Scaled(layout, IconGap));
+        }
+
+        ImGui.SetCursorPosY(top + TextCentering.TopForCentredCapitals(iconSize));
+        ColoredText(this.DutyName, DutyColor);
+        ImGui.SetCursorPosY(Math.Max(ImGui.GetCursorPosY(), top + iconSize));
+        ImGui.Dummy(Vector2.Zero);
+    }
+
+    private void DrawConditionSlots(ListingLayout layout)
+    {
+        var conditionSlots = ConditionSlots;
+        float slotSize;
+        using (layout.Fonts.Text.Push())
+        {
+            slotSize = ImGui.GetTextLineHeight() * ConditionSlotShare;
+        }
+
+        var gap = Scaled(layout, ConditionSlotGap);
+        var drawList = ImGui.GetWindowDrawList();
+        var start = ImGui.GetCursorScreenPos();
+        for (var slot = 0; slot < conditionSlots.Length; slot++)
+        {
+            var min = start + new Vector2(slot * (slotSize + gap), 0f);
+            var max = min + new Vector2(slotSize, slotSize);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(ConditionSlotFill), Scaled(layout, ConditionSlotRounding));
+            drawList.AddRect(min, max, ImGui.GetColorU32(ConditionSlotBorder), Scaled(layout, ConditionSlotRounding));
+            var condition = conditionSlots[slot].FirstOrDefault(c => this.Flags.HasFlag(c.Tag));
+            if (condition.IconId != 0)
+            {
+                GameIcon.Draw(condition.IconId, min, slotSize);
+                if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max))
+                {
+                    ImGui.SetTooltip(condition.Text);
+                }
+            }
+        }
+
+        ImGui.Dummy(new Vector2((conditionSlots.Length * (slotSize + gap)) - gap, slotSize));
+    }
+
+    private static void DrawMessage(string message, float inner_width, ListingLayout layout)
+    {
+        using var font = layout.Fonts.Tags.Push();
+        var padding = Scaled(layout, MessagePadding);
+        var drawList = ImGui.GetWindowDrawList();
+        var start = ImGui.GetCursorScreenPos();
+        ImGui.SetCursorPos(ImGui.GetCursorPos() + new Vector2(padding, padding));
+        WrappedText(message, MessageColor, inner_width - (padding * 2f));
+
+        var minBottom = start.Y + (padding * 2f) + (ImGui.GetTextLineHeightWithSpacing() * MessageMinLines);
+        var end = new Vector2(start.X + inner_width, Math.Max(ImGui.GetItemRectMax().Y + padding, minBottom));
+        drawList.ChannelsSetCurrent(MessageChannel);
+        drawList.AddRectFilled(start, end, ImGui.GetColorU32(MessageFill), Scaled(layout, MessageRounding));
+        drawList.AddRect(start, end, ImGui.GetColorU32(MessageBorder), Scaled(layout, MessageRounding));
+        drawList.ChannelsSetCurrent(ContentChannel);
+        ImGui.SetCursorScreenPos(new Vector2(start.X, end.Y));
+        ImGui.Dummy(new Vector2(inner_width, 0f));
+    }
+
+    private static void WrappedText(string text, Vector4 color, float wrap_width)
+    {
+        using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + wrap_width);
+        ColoredText(text, color);
+    }
+
+    private static void ColoredText(string text, Vector4 color)
+    {
+        using var textColor = ImRaii.PushColor(ImGuiCol.Text, color);
+        ImGui.TextUnformatted(text);
+    }
+
+    private void DrawLanguages(float right, ListingLayout layout)
     {
         using var font = layout.Fonts.Languages.Push();
         var languages = PartyFinderTags.Languages(this.Flags);
-        var gap = layout.Scaled(LanguageGap);
+        var gap = Scaled(layout, LanguageGap);
         var languagesWidth = languages.Sum(l => ImGui.CalcTextSize(l.Letter).X) + (gap * (languages.Length - 1));
         var lineHeight = ImGui.GetTextLineHeight();
         var origin = ImGui.GetCursorScreenPos();
         var position = new Vector2(origin.X + (right - ImGui.GetCursorPosX()) - languagesWidth, origin.Y);
+        var drawList = ImGui.GetWindowDrawList();
         var light = LightSource(languages, position, gap);
         foreach (var language in languages)
         {
             var letterSize = ImGui.CalcTextSize(language.Letter);
-
-            var letter = language.Letter;
-            var color = language.IsAllowed ? AllowedLanguageColor : OtherLanguageColor;
-            var drawList = ImGui.GetWindowDrawList();
             var center = position + (letterSize / 2f);
-            var away = light is { } source &&
-                       center != source ? Vector2.Normalize(center - source) : DefaultShadowDirection;
-            drawList.AddText(position + (away * layout.Scaled(LanguageShadowOffset)), ImGui.GetColorU32(LanguageShadowColor), letter);
-            drawList.AddText(position, ImGui.GetColorU32(color), letter);
-
+            var isLit = light != null && center != light.Value;
+            var shadowDirection = isLit ? Vector2.Normalize(center - light!.Value) : DefaultShadowDirection;
+            drawList.AddText(position + (shadowDirection * Scaled(layout, LanguageShadowOffset)), ImGui.GetColorU32(LanguageShadowColor), language.Letter);
+            drawList.AddText(position, ImGui.GetColorU32(language.IsAllowed ? AllowedLanguageColor : OtherLanguageColor), language.Letter);
             if (language.IsLeaders)
             {
                 MarkLeaderLanguage(position, letterSize, layout);
@@ -246,8 +280,28 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
             position.X += letterSize.X + gap;
         }
 
-        ImGui.Dummy(new Vector2(0f, lineHeight + layout.Scaled(LanguageMarkGap + LanguageMarkHeight + (LanguageGlowLayers * LanguageGlowStep))));
+        ImGui.Dummy(new Vector2(0f, lineHeight + Scaled(layout, LanguageMarkGap + LanguageMarkHeight + (LanguageGlowLayers * LanguageGlowStep))));
     }
+
+    private static void MarkLeaderLanguage(Vector2 letter_position, Vector2 letter_size, ListingLayout layout)
+    {
+        var drawList = ImGui.GetWindowDrawList();
+        var markWidth = letter_size.X * LanguageMarkWidthShare;
+        var min = new Vector2(letter_position.X + ((letter_size.X - markWidth) / 2f), letter_position.Y + letter_size.Y + Scaled(layout, LanguageMarkGap));
+        var max = min + new Vector2(markWidth, Scaled(layout, LanguageMarkHeight));
+        for (var layer = LanguageGlowLayers; layer >= 1; layer--)
+        {
+            var spread = new Vector2(Scaled(layout, LanguageGlowStep * layer));
+            var glow = LeaderMarkGlowColor with { W = LanguageGlowAlpha };
+            drawList.AddRectFilled(min - spread, max + spread, ImGui.GetColorU32(glow), spread.X);
+        }
+
+        drawList.AddRectFilled(min, max, ImGui.GetColorU32(LeaderMarkColor));
+    }
+
+    #endregion
+
+    #region Layout
 
     private static Vector2? LightSource(PartyFinderLanguage[] languages, Vector2 start, float gap)
     {
@@ -266,89 +320,33 @@ public sealed record PartyFinderListingView(string? LeaderName, string DutyName,
         return null;
     }
 
-    private static void MarkLeaderLanguage(Vector2 letter_position, Vector2 letter_size, Layout layout)
+    private static float Scaled(ListingLayout layout, float unscaled_length)
     {
-        var drawList = ImGui.GetWindowDrawList();
-        var markWidth = letter_size.X * LanguageMarkWidthShare;
-        var min = new Vector2(letter_position.X + ((letter_size.X - markWidth) / 2f), letter_position.Y + letter_size.Y + layout.Scaled(LanguageMarkGap));
-        var max = min + new Vector2(markWidth, layout.Scaled(LanguageMarkHeight));
-        for (var layer = LanguageGlowLayers; layer >= 1; layer--)
+        return unscaled_length * layout.Size * ImGuiHelpers.GlobalScale;
+    }
+
+    #endregion
+
+    #region Loading
+
+    public static PartyFinderListingView? For(Encounter encounter, Player? leader, string duty_name, bool is_high_end)
+    {
+        var tags = PartyFinderTags.BracketText(encounter.PartyFinderObjective, encounter.PartyFinderTags);
+        var message = string.IsNullOrEmpty(encounter.PartyFinderMessage) ? null : encounter.PartyFinderMessage;
+        if (tags == null && message == null)
         {
-            var spread = new Vector2(layout.Scaled(LanguageGlowStep * layer));
-            var glow = LeaderMarkGlowColor with { W = LanguageGlowAlpha };
-            drawList.AddRectFilled(min - spread, max + spread, ImGui.GetColorU32(glow), spread.X);
+            return null;
         }
 
-        drawList.AddRectFilled(min, max, ImGui.GetColorU32(LeaderMarkColor));
-    }
-
-    private void DrawConditionSlots(Layout layout)
-    {
-        float slotSize;
-        using (layout.Fonts.Text.Push())
-        {
-            slotSize = ImGui.GetTextLineHeight() * ConditionSlotShare;
-        }
-
-        var gap = layout.Scaled(ConditionSlotGap);
-        var drawList = ImGui.GetWindowDrawList();
-        var start = ImGui.GetCursorScreenPos();
-        for (var slot = 0; slot < ConditionSlots.Length; slot++)
-        {
-            var min = start + new Vector2(slot * (slotSize + gap), 0f);
-            var max = min + new Vector2(slotSize, slotSize);
-            drawList.AddRectFilled(min, max, ImGui.GetColorU32(ConditionSlotFill), layout.Scaled(ConditionSlotRounding));
-            drawList.AddRect(min, max, ImGui.GetColorU32(ConditionSlotBorder), layout.Scaled(ConditionSlotRounding));
-            if (this.ShownCondition(slot) is not { } condition)
-            {
-                continue;
-            }
-
-            Helper.DrawGameIcon(condition.IconId, min, slotSize);
-            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max))
-            {
-                ImGui.SetTooltip(condition.Text);
-            }
-        }
-
-        ImGui.Dummy(new Vector2((ConditionSlots.Length * (slotSize + gap)) - gap, slotSize));
-    }
-
-    private (uint IconId, string Text)? ShownCondition(int slot)
-    {
-        var flags = this.Flags;
-        return ConditionSlots[slot].Where(c => flags.HasFlag(c.Tag))
-                                   .Select(c => ((uint IconId, string Text)?)(c.IconId, c.Text))
-                                   .FirstOrDefault();
-    }
-
-    private static void ColoredText(string text, Vector4 color)
-    {
-        using var textColor = ImRaii.PushColor(ImGuiCol.Text, color);
-        ImGui.TextUnformatted(text);
-    }
-
-    private static void WrappedText(string text, Vector4 color, float wrap_width)
-    {
-        using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + wrap_width);
-        ColoredText(text, color);
+        var iconId = is_high_end ? HighEndDutyIconId : DefaultTagCatalog.DutyFinderEntry(encounter.TerritoryTypeId)?.ContentType.ValueNullable?.Icon ?? 0;
+        return new PartyFinderListingView(leader?.Name, duty_name, iconId, tags, message, (PartyFinderTag)(encounter.PartyFinderTags ?? 0));
     }
 
     #endregion
 
     #region Nested Classes
 
-    private sealed record Layout(PartyFinderFonts Fonts, float Size, bool ShowsDetails)
-    {
-        #region Methods
-
-        public float Scaled(float unscaled_length)
-        {
-            return unscaled_length * this.Size * ImGuiHelpers.GlobalScale;
-        }
-
-        #endregion
-    }
+    private sealed record ListingLayout(PartyFinderFonts Fonts, float Size, bool ShowsDetails);
 
     #endregion
 }

@@ -1,25 +1,33 @@
-﻿
-namespace HaveWeMet;
-
-using System;
+﻿using System;
 using Dalamud.Game.Command;
+
+namespace HaveWeMet;
 
 public static class CommandHandler
 {
     #region Fields
 
-    private static readonly string[] PlayerWindowCommands = ["/havewemet", "/hwm"];
     private const string CurrentPartyArgument = "pty";
-    public static event PlayerWindowToggledDelegate? OnPlayerWindowToggled;
-    public static event CurrentPartyRequestedDelegate? OnCurrentPartyRequested;
 
     #endregion
 
-    #region Methods
+    #region Properties
+
+    private static string[] PlayerWindowCommands { get; } = ["/havewemet", "/hwm"];
+
+    #endregion
+
+    #region Events
+
+    public static event Action? PlayerWindowToggled;
+    public static event Action? CurrentPartyRequested;
+
+    #endregion
+
+    #region Start and Stop
 
     public static void Start()
     {
-        Plugin.PluginLog.Verbose("Entering CommandHandler.Start()");
         foreach (var command in PlayerWindowCommands)
         {
             Plugin.CommandManager.AddHandler(command, new CommandInfo((_, arguments) => OnCommand(arguments))
@@ -27,18 +35,6 @@ public static class CommandHandler
                 HelpMessage = Language.ShowHideHaveWeMet,
                 ShowInHelp = command == PlayerWindowCommands[0],
             });
-        }
-    }
-
-    private static void OnCommand(string arguments)
-    {
-        if (arguments.Trim().Equals(CurrentPartyArgument, StringComparison.OrdinalIgnoreCase))
-        {
-            OnCurrentPartyRequested?.Invoke();
-        }
-        else
-        {
-            OnPlayerWindowToggled?.Invoke();
         }
     }
 
@@ -52,11 +48,19 @@ public static class CommandHandler
 
     #endregion
 
-    #region Nested Classes
+    #region Game Events
 
-    public delegate void PlayerWindowToggledDelegate();
-
-    public delegate void CurrentPartyRequestedDelegate();
+    private static void OnCommand(string arguments)
+    {
+        if (arguments.Trim().Equals(CurrentPartyArgument, StringComparison.OrdinalIgnoreCase))
+        {
+            CurrentPartyRequested?.Invoke();
+        }
+        else
+        {
+            PlayerWindowToggled?.Invoke();
+        }
+    }
 
     #endregion
 }

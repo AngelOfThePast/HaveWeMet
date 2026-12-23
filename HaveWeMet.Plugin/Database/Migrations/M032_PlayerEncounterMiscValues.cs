@@ -13,7 +13,7 @@ public class M032_PlayerEncounterMiscValues : FluentMigrator.Migration
 
     #endregion
 
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

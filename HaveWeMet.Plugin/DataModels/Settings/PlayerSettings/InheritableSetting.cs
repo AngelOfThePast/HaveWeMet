@@ -2,10 +2,10 @@
 
 public struct InheritableSetting<T>
 {
-    #region Fields
+    #region Properties
 
-    public InheritOverride InheritOverride;
-    public T Value;
+    public InheritOverride InheritOverride { get; set; }
+    public T Value { get; set; }
 
     #endregion
 

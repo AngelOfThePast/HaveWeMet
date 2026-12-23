@@ -30,7 +30,7 @@ public class Tag
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public Tag Clone() => (Tag)this.MemberwiseClone();
 

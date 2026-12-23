@@ -8,25 +8,27 @@ namespace HaveWeMet;
 
 public static class InteractionList
 {
-    #region Fields
+    #region Properties
 
-    private static readonly RowColumn<ListedInteraction> TimeColumn = TextColumn<ListedInteraction>("Time", Interaction => Interaction.Time);
-    private static readonly RowColumn<ListedInteraction> AreaColumn = new("Area", Interaction => DefaultTagLabel.AreaWidth(Interaction.TerritoryId, Interaction.Area), Interaction => DefaultTagLabel.Area(Interaction.TerritoryId, Interaction.Area), HoldsPills: true);
-    private static readonly RowColumn<ListedInteraction> InteractionColumn = new("Interaction", Interaction => InteractionLabel.Width(Interaction.Names), Interaction => InteractionLabel.Pill(Interaction.Names), HoldsPills: true);
-    private static readonly RowColumn<ListedInteraction> EmotesColumn = TextColumn<ListedInteraction>("Emotes", Interaction => Interaction.EmoteCount.ToString());
-    private static readonly List<RowColumn<ListedInteraction>> Columns = [TimeColumn, InteractionColumn, EmotesColumn];
-    private static readonly List<RowColumn<ListedInteraction>> ColumnsWithArea = [TimeColumn, InteractionColumn, AreaColumn, EmotesColumn];
+    private static RowColumn<ListedInteraction> TimeColumn => TextColumn<ListedInteraction>(Language.Time, i => i.Time);
+
+    private static RowColumn<ListedInteraction> InteractionColumn => new(Language.Interaction, i => InteractionLabel.Width(i.Names), i => InteractionLabel.Pill(i.Names), HoldsPills: true);
+
+    private static RowColumn<ListedInteraction> AreaColumn => new(Language.Area, i => DefaultTagLabel.AreaWidth(i.TerritoryId, i.Area), i => DefaultTagLabel.Area(i.TerritoryId, i.Area), HoldsPills: true);
+
+    private static RowColumn<ListedInteraction> EmotesColumn => TextColumn<ListedInteraction>(Language.Emotes, i => i.EmoteCount.ToString());
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
-    public static void Draw(IEnumerable<Interaction> sorted_rows, bool shows_area, Action<int> open_encounter)
+    public static void Draw(IEnumerable<Interaction> sorted_interactions, bool shows_area, Action<int> open_encounter)
     {
-        var entries = sorted_rows.GroupBy(r => r.EncounterId)
-                                 .Select(ToEntry)
-                                 .ToList();
-        var layout = LayOut(shows_area ? ColumnsWithArea : Columns, entries);
+        var entries = sorted_interactions.GroupBy(i => i.EncounterId)
+                                         .Select(ToEntry)
+                                         .ToList();
+        List<RowColumn<ListedInteraction>> columns = shows_area ? [TimeColumn, InteractionColumn, AreaColumn, EmotesColumn] : [TimeColumn, InteractionColumn, EmotesColumn];
+        var layout = LayOut(columns, entries);
         DrawHeadings(layout);
         ListedInteraction? clicked = null;
         foreach (var interaction in entries)
@@ -46,15 +48,19 @@ public static class InteractionList
         }
     }
 
+    #endregion
+
+    #region Loading
+
     private static ListedInteraction ToEntry(IGrouping<int, Interaction> interactions)
     {
         var firstInteraction = interactions.First();
         return new ListedInteraction(
             interactions.Key,
-            EncounterFormat.LocalTimeRange(interactions.Min(r => r.Created), interactions.Max(r => r.Created)),
+            EncounterFormat.LocalTimeRange(interactions.Min(i => i.Created), interactions.Max(i => i.Created)),
             firstInteraction.TerritoryId,
             ZoneVisitNames.Name(firstInteraction.TerritoryId, firstInteraction.Ward),
-            Interactions.JoinNames(interactions.Select(r => r.PlayerId)
+            Interactions.JoinNames(interactions.Select(i => i.PlayerId)
                                                .Distinct()),
             interactions.Count());
     }

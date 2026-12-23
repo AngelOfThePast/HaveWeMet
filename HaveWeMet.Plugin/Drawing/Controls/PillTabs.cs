@@ -1,29 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
+using System.Collections.Generic;
+using System;
 using Dalamud.Interface.Utility;
-using Glasswork.Backend;
+using System.Linq;
 
 namespace HaveWeMet;
-
-public readonly record struct PillTab(string Label, Action Content, bool IsHidden = false);
 
 public class PillTabs
 {
     #region Fields
 
-    private readonly string Id;
     private const float SpacingBelow = 4f;
     private const float SegmentPadding = 32f;
-    private int SelectedIndex;
-    private int ShownIndex;
 
     #endregion
 
     #region Properties
 
-    public int CurrentIndex => this.ShownIndex;
+    private string ControlId { get; }
+    private int SelectedIndex { get; set; }
+    public int CurrentIndex { get; private set; }
 
     #endregion
 
@@ -31,18 +28,12 @@ public class PillTabs
 
     public PillTabs(string control_id)
     {
-        this.Id = control_id;
+        this.ControlId = control_id;
     }
 
     #endregion
 
-    #region Methods
-
-    public void Select(int index)
-    {
-        this.SelectedIndex = index;
-        this.ShownIndex = index;
-    }
+    #region Drawing
 
     public void Draw(IReadOnlyList<PillTab> tabs, bool show_single_tab = false)
     {
@@ -52,10 +43,10 @@ public class PillTabs
         }
 
         this.SelectedIndex = Math.Clamp(this.SelectedIndex, 0, tabs.Count - 1);
-        this.ShownIndex = this.SelectedIndex;
-        if (tabs[this.ShownIndex].IsHidden)
+        this.CurrentIndex = this.SelectedIndex;
+        if (tabs[this.CurrentIndex].IsHidden)
         {
-            this.ShownIndex = 0;
+            this.CurrentIndex = 0;
         }
 
         var visibleTabs = Enumerable.Range(0, tabs.Count)
@@ -67,30 +58,39 @@ public class PillTabs
             ImGuiHelpers.ScaledDummy(SpacingBelow);
         }
 
-        tabs[this.ShownIndex].Content();
+        tabs[this.CurrentIndex].Content();
     }
 
     private void DrawPills(IReadOnlyList<PillTab> tabs, List<int> visible_tabs)
     {
         var labels = visible_tabs.Select(i => tabs[i].Label)
                                  .ToArray();
-        ImGui.PushID(this.Id);
+        using var idScope = ImRaii.PushId(this.ControlId);
         var minWidth = labels.Sum(l => ImGui.CalcTextSize(l).X + (SegmentPadding * ImGuiHelpers.GlobalScale));
         var start = ImGui.GetCursorPosX();
         var rowWidth = Math.Max(minWidth, ScrollCanvas.VisibleWidth() - start);
         ScrollCanvas.RequireFrom(start, minWidth);
         ImGui.SetCursorPosX(ScrollCanvas.StickyLeft(start, rowWidth));
         ImGui.SetNextItemWidth(rowWidth);
-        var position = visible_tabs.IndexOf(this.ShownIndex);
+        var position = visible_tabs.IndexOf(this.CurrentIndex);
         GlassControls.Segmented(ref position, labels);
-        if (visible_tabs[position] != this.ShownIndex)
+        if (visible_tabs[position] != this.CurrentIndex)
         {
             this.Select(visible_tabs[position]);
         }
+    }
 
+    #endregion
 
-        ImGui.PopID();
+    #region Actions
+
+    public void Select(int index)
+    {
+        this.SelectedIndex = index;
+        this.CurrentIndex = index;
     }
 
     #endregion
 }
+
+public readonly record struct PillTab(string Label, Action Content, bool IsHidden = false);

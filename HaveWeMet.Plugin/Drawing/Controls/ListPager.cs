@@ -6,7 +6,6 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using Glasswork;
 using Glasswork.Backend;
 
 namespace HaveWeMet;
@@ -15,27 +14,24 @@ public class ListPager
 {
     #region Fields
 
-    private readonly string ListId;
-    private const string FirstPageTooltip = "First page";
-    private const string PreviousPageTooltip = "Previous page";
-    private const string NextPageTooltip = "Next page";
-    private const string LastPageTooltip = "Last page";
     private const float MaxPageListHeight = 300f;
     private const float PagerHeightGuess = 1.5f;
     private const long DescriptionLifetimeMs = 1000;
-    private readonly string PageListId;
-    private int PageIndex;
-    private int? PendingScrollIndex;
-    private float MeasuredPagerHeight;
-    private float MeasuredPageRowHeight;
-    private bool IsPageListOpening;
-    private readonly Dictionary<int, string?> PageDescriptions = [];
-    private long DescribedAt;
-    private Func<int, string?>? DescribePage;
 
     #endregion
 
     #region Properties
+
+    private string ListId { get; }
+    private string PageListId { get; }
+    private int PageIndex { get; set; }
+    private int? PendingScrollIndex { get; set; }
+    private float MeasuredPagerHeight { get; set; }
+    private float MeasuredPageRowHeight { get; set; }
+    private bool IsPageListOpening { get; set; }
+    private Dictionary<int, string?> PageDescriptions { get; } = [];
+    private long DescribedAt { get; set; }
+    private Func<int, string?>? DescribePage { get; set; }
 
     public bool HasPendingScroll => this.PendingScrollIndex != null;
 
@@ -51,25 +47,7 @@ public class ListPager
 
     #endregion
 
-    #region Methods
-
-    public void GoToFirstPage()
-    {
-        this.PageIndex = 0;
-        this.PageDescriptions.Clear();
-    }
-
-    public bool IsOnPage(int item_index, int page_size)
-    {
-        return page_size <= 0 ||
-               item_index / page_size == this.PageIndex;
-    }
-
-    public void GoToItem(int item_index, int page_size)
-    {
-        this.PageIndex = page_size <= 0 ? 0 : item_index / page_size;
-        this.PendingScrollIndex = page_size <= 0 ? item_index : item_index % page_size;
-    }
+    #region Drawing
 
     public void DrawList(int item_count, int page_size, Action<int, int> draw_rows, Func<int, int, string?>? describe_rows = null)
     {
@@ -79,7 +57,8 @@ public class ListPager
         var isPaged = pageCount > 1;
         var pageStart = isPaged ? this.PageIndex * page_size : 0;
         var pageRows = isPaged ? Math.Min(page_size, item_count - pageStart) : item_count;
-        var pagerHeight = isPaged ? (this.MeasuredPagerHeight > 0f ? this.MeasuredPagerHeight : ImGui.GetFrameHeightWithSpacing() * PagerHeightGuess) : 0f;
+        var knownPagerHeight = this.MeasuredPagerHeight > 0f ? this.MeasuredPagerHeight : ImGui.GetFrameHeightWithSpacing() * PagerHeightGuess;
+        var pagerHeight = isPaged ? knownPagerHeight : 0f;
 
         using (var listChild = ImRaii.Child(this.ListId, new Vector2(PlayerListLayout.PanelWidth, -pagerHeight), true, ImGuiWindowFlags.HorizontalScrollbar))
         {
@@ -97,80 +76,69 @@ public class ListPager
         }
     }
 
-    public void ApplyPendingScroll(float row_height)
-    {
-        if (this.PendingScrollIndex is not { } rowIndex ||
-            row_height <= 0)
-        {
-            return;
-        }
-
-        ImGui.SetScrollY(rowIndex * row_height);
-        this.PendingScrollIndex = null;
-    }
-
-    private void GoToPage(int page_index)
-    {
-        this.PageIndex = page_index;
-        this.PendingScrollIndex = 0;
-    }
-
     private void DrawPager(int page_count)
     {
         var isFirst = this.PageIndex == 0;
         var isLast = this.PageIndex == page_count - 1;
-        if (DrawPagerButton(FontAwesomeIcon.AngleDoubleLeft, FirstPageTooltip, isFirst))
+        if (IsPagerButtonClicked(FontAwesomeIcon.AngleDoubleLeft, Language.FirstPage, isFirst))
         {
             this.GoToPage(0);
         }
 
         var barMin = ImGui.GetItemRectMin();
-
         var buttonWidth = ImGui.GetItemRectSize().X;
         ImGui.SameLine();
-        if (DrawPagerButton(FontAwesomeIcon.AngleLeft, PreviousPageTooltip, isFirst))
+        if (IsPagerButtonClicked(FontAwesomeIcon.AngleLeft, Language.PreviousPage, isFirst))
         {
             this.GoToPage(this.PageIndex - 1);
         }
 
         ImGui.SameLine();
-        var spacing = ImGui.GetStyle().ItemSpacing.X;
-        var pickerWidth = ImGui.GetContentRegionAvail().X - (2 * (buttonWidth + spacing));
-
-        bool clicked;
-        using (ImRaii.PushId(this.PageListId))
-        {
-            clicked = GlassControls.Button(this.PageLabel(this.PageIndex), pickerWidth / ImGuiHelpers.GlobalScale);
-        }
-
-        if (clicked)
-        {
-            ImGui.OpenPopup(this.PageListId);
-            this.IsPageListOpening = true;
-        }
+        this.DrawPagePicker(ImGui.GetContentRegionAvail().X - (2 * (buttonWidth + ImGui.GetStyle().ItemSpacing.X)));
 
         ImGui.SameLine();
-        if (DrawPagerButton(FontAwesomeIcon.AngleRight, NextPageTooltip, isLast))
+        if (IsPagerButtonClicked(FontAwesomeIcon.AngleRight, Language.NextPage, isLast))
         {
             this.GoToPage(this.PageIndex + 1);
         }
 
         ImGui.SameLine();
-        if (DrawPagerButton(FontAwesomeIcon.AngleDoubleRight, LastPageTooltip, isLast))
+        if (IsPagerButtonClicked(FontAwesomeIcon.AngleDoubleRight, Language.LastPage, isLast))
         {
             this.GoToPage(page_count - 1);
         }
 
-        var barMax = ImGui.GetItemRectMax();
-        var barWidth = barMax.X - barMin.X;
-        ImGui.SetNextWindowPos(new Vector2(barMin.X, barMax.Y), ImGuiCond.Always, new Vector2(0f, 1f));
-        ImGui.SetNextWindowSize(new Vector2(barWidth, 0f));
-        using var popup = Helper.BeginCardPopup(this.PageListId);
-        if (!popup.Success)
+        this.DrawPageList(page_count, barMin.X, ImGui.GetItemRectMax());
+    }
+
+    private void DrawPagePicker(float picker_width)
+    {
+        bool isClicked;
+        using (ImRaii.PushId(this.PageListId))
         {
-            return;
+            isClicked = GlassControls.Button(this.PageLabel(this.PageIndex), picker_width / ImGuiHelpers.GlobalScale);
         }
 
+        if (isClicked)
+        {
+            ImGui.OpenPopup(this.PageListId);
+            this.IsPageListOpening = true;
+        }
+    }
+
+    private void DrawPageList(int page_count, float bar_left, Vector2 bar_max)
+    {
+        ImGui.SetNextWindowPos(new Vector2(bar_left, bar_max.Y), ImGuiCond.Always, new Vector2(0f, 1f));
+        ImGui.SetNextWindowSize(new Vector2(bar_max.X - bar_left, 0f));
+        using var popup = CardPopup.Begin(this.PageListId);
+        if (popup.Success)
+        {
+            this.DrawPageRows(page_count);
+        }
+    }
+
+    private void DrawPageRows(int page_count)
+    {
         var rowHeight = this.MeasuredPageRowHeight > 0f ? this.MeasuredPageRowHeight : ImGui.GetFrameHeightWithSpacing();
         var listHeight = Math.Min(page_count * rowHeight, MaxPageListHeight * ImGuiHelpers.GlobalScale);
         using var list = ImRaii.Child($"{this.ListId}PageRows", new Vector2(-1f, listHeight), false);
@@ -201,7 +169,8 @@ public class ListPager
     private string PageLabel(int page_index)
     {
         var pageNumber = (page_index + 1).ToString(CultureInfo.CurrentCulture);
-        return this.Description(page_index) is { } description ? $"{pageNumber}  ({description})" : pageNumber;
+        var description = this.Description(page_index);
+        return description == null ? pageNumber : $"{pageNumber}  ({description})";
     }
 
     private string? Description(int page_index)
@@ -225,11 +194,50 @@ public class ListPager
         return description;
     }
 
-    private static bool DrawPagerButton(FontAwesomeIcon icon, string tooltip, bool is_disabled)
+    private void GoToPage(int page_index)
+    {
+        this.PageIndex = page_index;
+        this.PendingScrollIndex = 0;
+    }
+
+    private static bool IsPagerButtonClicked(FontAwesomeIcon icon, string tooltip, bool is_disabled)
     {
         using var disabled = ImRaii.Disabled(is_disabled);
-        return GlassControls.IconButton(icon, ButtonStyle.Default, ButtonSize.Regular, tooltip) &&
-               !is_disabled;
+        return GlassControls.IconButton(icon, ButtonStyle.Default, ButtonSize.Regular, tooltip) && !is_disabled;
+    }
+
+    #endregion
+
+    #region Layout
+
+    public bool IsOnPage(int item_index, int page_size)
+    {
+        return page_size <= 0 || item_index / page_size == this.PageIndex;
+    }
+
+    #endregion
+
+    #region Actions
+
+    public void GoToFirstPage()
+    {
+        this.PageIndex = 0;
+        this.PageDescriptions.Clear();
+    }
+
+    public void GoToItem(int item_index, int page_size)
+    {
+        this.PageIndex = page_size <= 0 ? 0 : item_index / page_size;
+        this.PendingScrollIndex = page_size <= 0 ? item_index : item_index % page_size;
+    }
+
+    public void ApplyPendingScroll(float row_height)
+    {
+        if (this.PendingScrollIndex != null && row_height > 0)
+        {
+            ImGui.SetScrollY(this.PendingScrollIndex.Value * row_height);
+            this.PendingScrollIndex = null;
+        }
     }
 
     #endregion

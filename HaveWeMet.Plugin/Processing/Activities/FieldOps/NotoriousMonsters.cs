@@ -9,7 +9,12 @@ public static class NotoriousMonsters
     #region Fields
 
     private const string NameSeparator = " & ";
-    private static readonly Dictionary<uint, uint[]> NameIdsByFate = new()
+
+    #endregion
+
+    #region Properties
+
+    private static Dictionary<uint, uint[]> NameIdsByFate { get; } = new()
     {
         [1328] = [7166], [1329] = [7143], [1331] = [7150], [1332] = [7169], [1333] = [7170],
         [1334] = [7171], [1335] = [7167], [1336] = [7168], [1337] = [7172], [1338] = [7147],
@@ -29,7 +34,7 @@ public static class NotoriousMonsters
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static uint[]? NameIds(uint fate_id) => NameIdsByFate.GetValueOrDefault(fate_id);
 

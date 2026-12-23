@@ -3,11 +3,10 @@ using System.Data;
 using System.Linq;
 using AutoMapper;
 using Dapper;
-using FluentDapperLite.Repository;
 
 namespace HaveWeMet;
 
-public class SocialListMemberRepository : BaseRepository
+public class SocialListMemberRepository : RepositoryBase
 {
     #region Constructors
 
@@ -15,21 +14,18 @@ public class SocialListMemberRepository : BaseRepository
 
     #endregion
 
-    #region Methods
+    #region Get
 
     public List<SocialListMember> GetSocialListMembers(int social_list_id)
     {
         const string sql = "SELECT * FROM social_list_members WHERE social_list_id = @social_list_id";
-        return this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = social_list_id }).Select(d => this.Mapper.Map<SocialListMember>(d))
-                                                                                                       .ToList();
+        return this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id }).Select(d => this.Mapper.Map<SocialListMember>(d))
+                                                                                      .ToList();
     }
 
-    public List<SocialListMember> GetSocialListMembers(int social_list_id, int page_number)
-    {
-        const string sql = "SELECT * FROM social_list_members WHERE social_list_id = @social_list_id AND page_number = @page_number";
-        return this.Connection.Query<SocialListMemberDTO>(sql, new { social_list_id = social_list_id, page_number = page_number }).Select(d => this.Mapper.Map<SocialListMember>(d))
-                                                                                                                                  .ToList();
-    }
+    #endregion
+
+    #region Add
 
     public int CreateSocialListMember(SocialListMember member)
     {
@@ -41,6 +37,22 @@ public class SocialListMemberRepository : BaseRepository
             RETURNING id;";
         return this.Connection.ExecuteScalar<int>(sql, newMemberDTO);
     }
+
+    #endregion
+
+    #region Update
+
+    public void UpdateSocialListMember(SocialListMember member)
+    {
+        var changedMemberDTO = this.Mapper.Map<SocialListMemberDTO>(member);
+        SetUpdateTimestamp(changedMemberDTO);
+        const string sql = "UPDATE social_list_members SET key = @key, name = @name, world_id = @world_id, page_number = @page_number, updated = @updated WHERE id = @id";
+        this.Connection.Execute(sql, changedMemberDTO);
+    }
+
+    #endregion
+
+    #region Delete
 
     public void DeleteSocialListMember(int member_id)
     {

@@ -4,13 +4,17 @@ namespace HaveWeMet;
 
 public class LocationTrackingConfig
 {
-    #region Fields
+    #region Properties
 
-    public bool AddPlayers = true;
-    public bool AddEncounters = true;
-    public bool ShowClears;
-    public bool ShowDeaths;
-    public List<int> DefaultCategoryIds = [];
+    public bool AddPlayers { get; set; } = true;
+
+    public bool AddEncounters { get; set; } = true;
+
+    public bool ShowClears { get; set; }
+
+    public bool ShowDeaths { get; set; }
+
+    public List<int> DefaultCategoryIds { get; set; } = [];
 
     #endregion
 }

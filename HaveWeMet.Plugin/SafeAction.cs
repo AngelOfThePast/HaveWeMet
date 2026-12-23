@@ -4,7 +4,7 @@ namespace HaveWeMet;
 
 public static class SafeAction
 {
-    #region Methods
+    #region Actions
 
     public static void Run(Action action, string failure_message)
     {

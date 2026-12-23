@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
 using static HaveWeMet.RowTable;
 
 namespace HaveWeMet;
@@ -11,24 +12,20 @@ public static class RecentHistory
     #region Fields
 
     private const int MaxRows = 5;
-    private const string Heading = "Recent History";
-    private const string DutyHeading = "Duty";
-    private const string YourClassHeading = "My Class";
 
     #endregion
 
-    #region Methods
+    #region Drawing
 
     public static void Draw(PlayerView player, Action<PlayerEncounterView> open)
     {
         var visitsWithRaids = player.FieldOpRaids.Select(r => r.EncounterId)
                                                  .ToHashSet();
-        var meetings = Meetings.Of(player.Encounters.Where(e => e.LocationType != LocationType.Overworld &&
-                                                                !visitsWithRaids.Contains(e.EncounterId)))
-            .Concat(player.FieldOpRaids)
-            .OrderByDescending(e => e.CreatedAt)
-            .Take(MaxRows)
-            .ToList();
+        var meetings = Meetings.Of(player.Encounters.Where(e => e.LocationType != LocationType.Overworld && !visitsWithRaids.Contains(e.EncounterId)))
+                               .Concat(player.FieldOpRaids)
+                               .OrderByDescending(e => e.CreatedAt)
+                               .Take(MaxRows)
+                               .ToList();
 
         if (meetings.Count == 0)
         {
@@ -36,11 +33,12 @@ public static class RecentHistory
         }
 
         PanelText.SectionBreak();
-        PanelText.Heading(Heading);
+        PanelText.Heading(Language.RecentHistory);
         var layout = LayOut(MeetingColumns(), meetings);
         DrawHeadings(layout);
         foreach (var meeting in meetings)
         {
+            using var rowColor = ImRaii.PushColor(ImGuiCol.Text, ClearedMark.Color(meeting.TerritoryTypeId), IsShownCleared(meeting));
             var left = ImGui.GetCursorPosX();
             if (DefaultTagLabel.ClickableRow($"###RecentHistory_{meeting.RaidGameId}_{meeting.Id}"))
             {
@@ -53,13 +51,34 @@ public static class RecentHistory
 
     private static List<RowColumn<PlayerEncounterView>> MeetingColumns()
     {
-        return [
-        TextColumn<PlayerEncounterView>(Language.Date, meeting => EncounterFormat.LocalTime(meeting.CreatedAt)),
-        TextColumn<PlayerEncounterView>(Language.TimeAgo, meeting => meeting.CreatedAt.ToTimeSpan()),
-        new(DutyHeading, DutyWidth, DrawDuty, HoldsPills: true),
-        new(Language.Class, meeting => DefaultTagLabel.JobsWidth(meeting.AllJobIds), meeting => DefaultTagLabel.Jobs(meeting.AllJobIds), HoldsPills: true),
-        new(YourClassHeading, meeting => DefaultTagLabel.JobsWidth(meeting.YourJobIds), DrawYourClass, HoldsPills: true),
-    ];
+        return
+        [
+            TextColumn<PlayerEncounterView>(Language.Date, m => EncounterFormat.LocalTime(m.CreatedAt)),
+            TextColumn<PlayerEncounterView>(Language.TimeAgo, m => m.CreatedAt.ToTimeAgo()),
+            new(Language.Duty, DutyWidth, DrawDuty, HoldsPills: true),
+            new(Language.Class, m => DefaultTagLabel.JobsWidth(m.AllJobIds), m => DefaultTagLabel.Jobs(m.AllJobIds), HoldsPills: true),
+            new(Language.MyClass, m => DefaultTagLabel.JobsWidth(m.YourJobIds), DrawYourClass, HoldsPills: true),
+        ];
+    }
+
+    private static void DrawDuty(PlayerEncounterView meeting)
+    {
+        if (meeting.Raid != null)
+        {
+            DefaultTagLabel.Event(meeting.Raid, meeting.LocationName);
+        }
+        else if (meeting.GroupedRuns != null)
+        {
+            RunGroupLabel.PillWithCount(meeting.GroupedRuns, meeting.LocationName, meeting.GroupedRunCount);
+        }
+        else if (PvpModes.Of(meeting.TerritoryTypeId) != null)
+        {
+            DefaultTagLabel.Map(meeting.TerritoryTypeId, meeting.LocationName, meeting.IsRanked);
+        }
+        else
+        {
+            DefaultTagLabel.Duty(meeting.TerritoryTypeId, meeting.LocationName);
+        }
     }
 
     private static void DrawYourClass(PlayerEncounterView meeting)
@@ -74,16 +93,20 @@ public static class RecentHistory
         }
     }
 
+    #endregion
+
+    #region Layout
+
     private static float DutyWidth(PlayerEncounterView meeting)
     {
-        if (meeting.Raid is { } raid)
+        if (meeting.Raid != null)
         {
-            return DefaultTagLabel.EventWidth(raid, meeting.LocationName);
+            return DefaultTagLabel.EventWidth(meeting.Raid, meeting.LocationName);
         }
 
-        if (meeting.GroupedRuns is { } runGroup)
+        if (meeting.GroupedRuns != null)
         {
-            return RunGroupLabel.WidthWithCount(runGroup, meeting.LocationName, meeting.GroupedRunCount);
+            return RunGroupLabel.WidthWithCount(meeting.GroupedRuns, meeting.LocationName, meeting.GroupedRunCount);
         }
 
         return PvpModes.Of(meeting.TerritoryTypeId) != null
@@ -91,24 +114,14 @@ public static class RecentHistory
             : DefaultTagLabel.DutyWidth(meeting.TerritoryTypeId, meeting.LocationName);
     }
 
-    private static void DrawDuty(PlayerEncounterView meeting)
+    #endregion
+
+    #region Loading
+
+    private static bool IsShownCleared(PlayerEncounterView meeting)
     {
-        if (meeting.Raid is { } raid)
-        {
-            DefaultTagLabel.Event(raid, meeting.LocationName);
-        }
-        else if (meeting.GroupedRuns is { } runGroup)
-        {
-            RunGroupLabel.PillWithCount(runGroup, meeting.LocationName, meeting.GroupedRunCount);
-        }
-        else if (PvpModes.Of(meeting.TerritoryTypeId) != null)
-        {
-            DefaultTagLabel.Map(meeting.TerritoryTypeId, meeting.LocationName, meeting.IsRanked);
-        }
-        else
-        {
-            DefaultTagLabel.Duty(meeting.TerritoryTypeId, meeting.LocationName);
-        }
+        return meeting.Cleared &&
+               (meeting.Raid != null ? DutySettings.ForRaid(meeting.Raid.GameId).ShowClears : DutySettings.ShowsClears(meeting.TerritoryTypeId));
     }
 
     #endregion

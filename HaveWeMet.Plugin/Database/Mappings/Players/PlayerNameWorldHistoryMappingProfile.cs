@@ -8,25 +8,25 @@ public class PlayerNameWorldHistoryMappingProfile : Profile
 
     public PlayerNameWorldHistoryMappingProfile()
     {
-        this.CreateMap<HaveWeMet.PlayerNameWorldHistory, PlayerNameWorldHistoryDTO>()
-            .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
-            .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
-            .ForMember(dest => dest.is_migrated, opt => opt.MapFrom(src => src.IsMigrated))
-            .ForMember(dest => dest.source, opt => opt.MapFrom(src => src.Source))
-            .ForMember(dest => dest.player_name, opt => opt.MapFrom(src => src.PlayerName))
-            .ForMember(dest => dest.world_id, opt => opt.MapFrom(src => src.WorldId))
-            .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId));
+        this.CreateMap<PlayerNameWorldHistory, PlayerNameWorldHistoryDTO>()
+            .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.created, o => o.MapFrom(s => s.Created))
+            .ForMember(d => d.updated, o => o.MapFrom(s => s.Updated))
+            .ForMember(d => d.is_migrated, o => o.MapFrom(s => s.IsMigrated))
+            .ForMember(d => d.source, o => o.MapFrom(s => s.Source))
+            .ForMember(d => d.player_name, o => o.MapFrom(s => s.PlayerName))
+            .ForMember(d => d.world_id, o => o.MapFrom(s => s.WorldId))
+            .ForMember(d => d.player_id, o => o.MapFrom(s => s.PlayerId));
 
-        this.CreateMap<PlayerNameWorldHistoryDTO, HaveWeMet.PlayerNameWorldHistory>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
-            .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
-            .ForMember(dest => dest.IsMigrated, opt => opt.MapFrom(src => src.is_migrated))
-            .ForMember(dest => dest.Source, opt => opt.MapFrom(src => src.source))
-            .ForMember(dest => dest.PlayerName, opt => opt.MapFrom(src => src.player_name))
-            .ForMember(dest => dest.WorldId, opt => opt.MapFrom(src => src.world_id))
-            .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id));
+        this.CreateMap<PlayerNameWorldHistoryDTO, PlayerNameWorldHistory>()
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.id))
+            .ForMember(d => d.Created, o => o.MapFrom(s => s.created))
+            .ForMember(d => d.Updated, o => o.MapFrom(s => s.updated))
+            .ForMember(d => d.IsMigrated, o => o.MapFrom(s => s.is_migrated))
+            .ForMember(d => d.Source, o => o.MapFrom(s => s.source))
+            .ForMember(d => d.PlayerName, o => o.MapFrom(s => s.player_name))
+            .ForMember(d => d.WorldId, o => o.MapFrom(s => s.world_id))
+            .ForMember(d => d.PlayerId, o => o.MapFrom(s => s.player_id));
     }
 
     #endregion

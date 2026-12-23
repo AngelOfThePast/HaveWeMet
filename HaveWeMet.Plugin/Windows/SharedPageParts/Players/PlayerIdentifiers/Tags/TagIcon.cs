@@ -12,16 +12,14 @@ public static class TagIcon
 
     #endregion
 
-    #region Methods
-
-    public static bool Has(TagIconType icon_type) => icon_type != TagIconType.None;
+    #region Drawing
 
     public static void Draw(TagIconType icon_type, uint icon_id, Vector2 min, float icon_size, uint? symbol_color = null)
     {
         switch (icon_type)
         {
             case TagIconType.Game:
-                Helper.DrawGameIcon(icon_id, min, icon_size);
+                GameIcon.Draw(icon_id, min, icon_size);
                 break;
             case TagIconType.Region:
                 UldIcon.DrawRegion(icon_id, min, icon_size);
@@ -46,10 +44,15 @@ public static class TagIcon
         ImGui.PushFont(font);
         var textSize = ImGui.CalcTextSize(symbolText) * (fontSize / font.FontSize);
         ImGui.PopFont();
-
         var position = min + ((new Vector2(icon_size, icon_size) - textSize) / 2f);
         ImGui.GetWindowDrawList().AddText(font, fontSize, position, color, symbolText);
     }
+
+    #endregion
+
+    #region Answers
+
+    public static bool Has(TagIconType icon_type) => icon_type != TagIconType.None;
 
     #endregion
 }

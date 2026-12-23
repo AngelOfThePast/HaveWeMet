@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using AutoMapper;
+﻿using AutoMapper;
 using Newtonsoft.Json;
 
 namespace HaveWeMet;
@@ -11,30 +10,29 @@ public class PlayerConfigMappingProfile : Profile
     public PlayerConfigMappingProfile()
     {
         this.CreateMap<PlayerConfig, PlayerConfigDTO>()
-            .ForMember(dest => dest.id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.created, opt => opt.MapFrom(src => src.Created))
-            .ForMember(dest => dest.updated, opt => opt.MapFrom(src => src.Updated))
-            .ForMember(dest => dest.player_config_type, opt => opt.MapFrom(src => src.PlayerConfigType))
-            .ForMember(dest => dest.player_id, opt => opt.MapFrom(src => src.PlayerId))
-            .ForMember(dest => dest.category_id, opt => opt.MapFrom(src => src.GroupId))
-            .ForMember(dest => dest.player_list_name_color, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.PlayerListNameColor)))
-            .ForMember(dest => dest.player_list_icons, opt => opt.MapFrom(src => JsonConvert.SerializeObject(src.ListIcons)));
+            .ForMember(d => d.id, o => o.MapFrom(s => s.Id))
+            .ForMember(d => d.created, o => o.MapFrom(s => s.Created))
+            .ForMember(d => d.updated, o => o.MapFrom(s => s.Updated))
+            .ForMember(d => d.player_config_type, o => o.MapFrom(s => s.PlayerConfigType))
+            .ForMember(d => d.player_id, o => o.MapFrom(s => s.PlayerId))
+            .ForMember(d => d.category_id, o => o.MapFrom(s => s.GroupId))
+            .ForMember(d => d.player_list_name_color, o => o.MapFrom(s => JsonConvert.SerializeObject(s.PlayerListNameColor)))
+            .ForMember(d => d.player_list_icons, o => o.MapFrom(s => JsonConvert.SerializeObject(s.ListIcons)));
 
         this.CreateMap<PlayerConfigDTO, PlayerConfig>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.Created, opt => opt.MapFrom(src => src.created))
-            .ForMember(dest => dest.Updated, opt => opt.MapFrom(src => src.updated))
-            .ForMember(dest => dest.PlayerConfigType, opt => opt.MapFrom(src => src.player_config_type))
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.id))
-            .ForMember(dest => dest.PlayerId, opt => opt.MapFrom(src => src.player_id))
-            .ForMember(dest => dest.GroupId, opt => opt.MapFrom(src => src.category_id))
-            .ForMember(dest => dest.PlayerListNameColor, opt => opt.MapFrom(src => JsonConvert.DeserializeObject<InheritableSetting<uint>>(src.player_list_name_color)))
-            .ForMember(dest => dest.ListIcons, opt => opt.MapFrom(src => ReadListIcons(src.player_list_icons, src.player_config_type)));
+            .ForMember(d => d.Id, o => o.MapFrom(s => s.id))
+            .ForMember(d => d.Created, o => o.MapFrom(s => s.created))
+            .ForMember(d => d.Updated, o => o.MapFrom(s => s.updated))
+            .ForMember(d => d.PlayerConfigType, o => o.MapFrom(s => s.player_config_type))
+            .ForMember(d => d.PlayerId, o => o.MapFrom(s => s.player_id))
+            .ForMember(d => d.GroupId, o => o.MapFrom(s => s.category_id))
+            .ForMember(d => d.PlayerListNameColor, o => o.MapFrom(s => JsonConvert.DeserializeObject<InheritableSetting<uint>>(s.player_list_name_color)))
+            .ForMember(d => d.ListIcons, o => o.MapFrom(s => ReadListIcons(s.player_list_icons, s.player_config_type)));
     }
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     private static InheritableSetting<ListIconSlot>[] ReadListIcons(string? json, PlayerConfigType config_type)
     {

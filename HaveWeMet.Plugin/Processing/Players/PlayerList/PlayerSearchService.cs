@@ -6,44 +6,22 @@ namespace HaveWeMet;
 
 public static class PlayerSearchService
 {
-    #region Fields
+    #region Properties
 
-    private static readonly Dictionary<string, (Func<Player, string, bool> match, Func<Player, bool> hasValue)> Handlers =
-        new()
-        {
-            ["fc"] = (
-                (p, v) => MatchPrefix(p.FreeCompany.Value, v),
-                p => !string.IsNullOrEmpty(p.FreeCompany.Value)
-            ),
-            ["tags"] = (
-                (p, v) => p.AssignedTags.Any(t => MatchPrefix(t.Name, v)),
-                p => p.AssignedTags.Count > 0
-            ),
-            ["notes"] = (
-                (p, v) => MatchPrefix(p.Notes, v),
-                p => !string.IsNullOrEmpty(p.Notes)
-            ),
-            ["race"] = (
-                (p, v) => MatchPrefix(p.RaceName(), v),
-                p => !string.IsNullOrEmpty(p.RaceName().ToString())
-            ),
-            ["gender"] = (
-                (p, v) => MatchPrefix(p.GenderName(), v),
-                p => !string.IsNullOrEmpty(p.GenderName().ToString())
-            ),
-            ["world"] = (
-                (p, v) => MatchPrefix(p.WorldName(), v),
-                p => !string.IsNullOrEmpty(p.WorldName().ToString())
-            ),
-            ["dc"] = (
-                (p, v) => MatchPrefix(p.DataCenterName(), v),
-                p => !string.IsNullOrEmpty(p.DataCenterName().ToString())
-            ),
-        };
+    private static Dictionary<string, Func<Player, IEnumerable<string>>> SearchedTexts { get; } = new()
+    {
+        ["fc"] = p => [p.FreeCompany.Value],
+        ["tags"] = p => p.AssignedTags.Select(t => t.Name),
+        ["notes"] = p => [p.Notes],
+        ["race"] = p => [p.RaceName()],
+        ["gender"] = p => [p.GenderName()],
+        ["world"] = p => [p.WorldName()],
+        ["dc"] = p => [p.DataCenterName()],
+    };
 
     #endregion
 
-    #region Methods
+    #region Answers
 
     public static Func<Player, bool> GetSearchFilter(string search_string, SearchType search_type)
     {
@@ -52,7 +30,7 @@ public static class PlayerSearchService
             return _ => true;
         }
 
-        var tokens = search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var tokens = search_string.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var filters = tokens.Select(t => CreateSingleFilter(t, search_type))
                             .ToList();
         return player => filters.All(f => f(player));
@@ -61,45 +39,29 @@ public static class PlayerSearchService
     private static Func<Player, bool> CreateSingleFilter(string token, SearchType search_type)
     {
         var (isNegated, key, searchedValue) = ParseSearchString(token);
-        if (Handlers.TryGetValue(key, out var handler))
+        if (!SearchedTexts.TryGetValue(key, out var textsOf))
         {
-            return player =>
-            {
-                var isMatch = searchedValue == "!" ? !handler.hasValue(player) : handler.match(player, searchedValue);
-                return isNegated ? !isMatch : isMatch;
-            };
+            return player => Match(player.Name, searchedValue, search_type) != isNegated;
         }
 
-        return player =>
-        {
-            var isMatch = Match(player.Name, searchedValue, search_type);
-            return isNegated ? !isMatch : isMatch;
-        };
+        return player => textsOf(player).Any(t => searchedValue.Length == 0 ? !string.IsNullOrEmpty(t) : MatchesPattern(t, searchedValue)) != isNegated;
     }
 
-    private static (bool isNegated, string key, string value) ParseSearchString(string search_string)
+    private static (bool IsNegated, string Key, string Value) ParseSearchString(string search_string)
     {
         var isGloballyNegated = search_string.StartsWith('!');
         var normalized = isGloballyNegated ? search_string[1..] : search_string;
-        var parts = normalized.Split([':'], 2, StringSplitOptions.RemoveEmptyEntries);
+        var parts = normalized.Split(':', 2, StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length != 2)
         {
             return (isGloballyNegated, "default", normalized);
         }
 
-        var key = parts[0].ToLowerInvariant();
-        var searchedValue = parts[1];
-        var isValueNegated = searchedValue.StartsWith('!');
-        if (isValueNegated)
-        {
-            searchedValue = searchedValue[1..];
-        }
-
-        return (isGloballyNegated ||
-                isValueNegated, key, searchedValue);
+        var isValueNegated = parts[1].StartsWith('!');
+        return (isGloballyNegated || isValueNegated, parts[0].ToLowerInvariant(), isValueNegated ? parts[1][1..] : parts[1]);
     }
 
-    private static bool MatchPrefix(string field, string pattern)
+    private static bool MatchesPattern(string field, string pattern)
     {
         if (string.IsNullOrEmpty(field))
         {
@@ -109,10 +71,9 @@ public static class PlayerSearchService
         return pattern switch
         {
             "*" => true,
-            not null when pattern.StartsWith('*') &&
-                          pattern.EndsWith('*') => field.Contains(pattern.Trim('*'), StringComparison.OrdinalIgnoreCase),
-            not null when pattern.StartsWith('*') => field.EndsWith(pattern.TrimStart('*'), StringComparison.OrdinalIgnoreCase),
-            not null when pattern.EndsWith('*') => field.StartsWith(pattern.TrimEnd('*'), StringComparison.OrdinalIgnoreCase),
+            _ when pattern.StartsWith('*') && pattern.EndsWith('*') => field.Contains(pattern.Trim('*'), StringComparison.OrdinalIgnoreCase),
+            _ when pattern.StartsWith('*') => field.EndsWith(pattern.TrimStart('*'), StringComparison.OrdinalIgnoreCase),
+            _ when pattern.EndsWith('*') => field.StartsWith(pattern.TrimEnd('*'), StringComparison.OrdinalIgnoreCase),
             _ => field.Equals(pattern, StringComparison.OrdinalIgnoreCase),
         };
     }
@@ -133,39 +94,17 @@ public static class PlayerSearchService
         };
     }
 
-    public static bool IsValidSearch(string search_string)
-    {
-        if (string.IsNullOrWhiteSpace(search_string))
-        {
-            return true;
-        }
-
-        return search_string.Split([' '], StringSplitOptions.RemoveEmptyEntries).All(IsValidToken);
-    }
+    public static bool IsValidSearch(string search_string) => search_string.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(IsValidToken);
 
     private static bool IsValidToken(string token)
     {
         var colonIndex = token.IndexOf(':');
         if (colonIndex == -1)
         {
-            return !token.Contains('!') &&
-                   !token.Contains('*');
+            return !token.Contains('!') && !token.Contains('*');
         }
 
-        if (colonIndex == token.Length - 1)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < colonIndex; i++)
-        {
-            if (token[i] == '!' || token[i] == '*')
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return colonIndex != token.Length - 1 && token[..colonIndex].IndexOfAny(['!', '*']) == -1;
     }
 
     #endregion

@@ -4,7 +4,7 @@ namespace HaveWeMet;
 
 public static class LetterRange
 {
-    #region Methods
+    #region Answers
 
     public static string? Of(IReadOnlyList<string> sorted_names)
     {

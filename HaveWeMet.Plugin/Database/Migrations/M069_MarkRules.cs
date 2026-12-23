@@ -5,7 +5,7 @@ namespace HaveWeMet;
 [Migration(20270209120000)]
 public class M069_MarkRules : FluentMigrator.Migration
 {
-    #region Methods
+    #region Up and Down
 
     public override void Up()
     {

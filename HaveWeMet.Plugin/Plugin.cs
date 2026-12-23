@@ -3,7 +3,6 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
-using Dalamud.Game.ClientState.Objects;
 using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
@@ -19,8 +18,6 @@ public class Plugin : IDalamudPlugin
     [PluginService] public static ICommandManager CommandManager { get; private set; } = null!;
 
     [PluginService] public static ICondition ConditionHandler { get; private set; } = null!;
-
-    [PluginService] public static IObjectTable ObjectCollection { get; private set; } = null!;
 
     [PluginService] public static IClientState ClientStateHandler { get; private set; } = null!;
 
@@ -109,57 +106,56 @@ public class Plugin : IDalamudPlugin
         RepositoryContext.Initialize(PluginInterface.GetPluginConfigDirectory());
         ServiceContext.Initialize();
 
-        Task.Run(async () =>
-        {
-            PluginLog.Verbose("Entering Plugin.RunPostStartup()");
-            EncounterService.EnsureNoOpenEncounters();
-            ServiceContext.PlayerCacheService.LoadPlayers();
-            LocalPlayerService.EnsureYourCharacterPlayers();
-
-            PluginLog.Verbose("Entering Plugin.SetPluginVersion()");
-            var config = ServiceContext.ConfigService.GetConfig();
-            config.PluginVersion = PluginInterface.GetPluginVersion();
-            ServiceContext.ConfigService.SaveConfig(config);
-
-            ServiceContext.BackupService.Startup();
-            GuiController.Start();
-            ContextMenuHandler.Start();
-            EventDispatcher.Start();
-            NameplateHandler.Start();
-            CommandHandler.Start();
-            TerritoryWatcher.Start();
-            PartyFinderWatcher.Start();
-            DeepDungeonSaveMenuWatcher.Start();
-            PvpResultsWatcher.Start();
-            BrawlerResultsWatcher.Start();
-            FieldOpRaidClearWatcher.Start();
-            HuntShoutWatcher.Start();
-#if DEBUG
-            FishingProbe.Start();
-            TreasureDungeonProbe.Start();
-#endif
-            TreasureDungeonTracker.Start();
-            FateInteractionWatcher.Start();
-            EmoteMessageWatcher.Start();
-            FirstClearWatcher.Start();
-            SocialListHandler.Start();
-            ServiceContext.PlayerTrackingService.Start();
-            this.IpcProvider = new HaveWeMetIpcProvider(PluginInterface, new HaveWeMetAPI());
-            await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Have We Met?");
-            this.PartyFinderButton = new PartyFinderButton();
-            await this.PartyFinderButton.EnableAsync();
-        });
+        Task.Run(this.StartAsync);
 
         PluginInterface.LanguageChanged += this.LanguageChanged;
     }
 
     #endregion
 
-    #region Methods
+    #region Start and Stop
+
+    private async Task StartAsync()
+    {
+        EncounterService.EnsureNoOpenEncounters();
+        ServiceContext.PlayerCacheService.LoadPlayers();
+        LocalPlayerService.EnsureYourCharacterPlayers();
+
+        var config = ServiceContext.ConfigService.GetConfig();
+        config.PluginVersion = PluginInterface.GetPluginVersion();
+        ServiceContext.ConfigService.SaveConfig(config);
+
+        ServiceContext.BackupService.Startup();
+        GuiController.Start();
+        ContextMenuHandler.Start();
+        EventDispatcher.Start();
+        NameplateHandler.Start();
+        CommandHandler.Start();
+        TerritoryWatcher.Start();
+        PartyFinderWatcher.Start();
+        DeepDungeonSaveMenuWatcher.Start();
+        PvpResultsWatcher.Start();
+        BrawlerResultsWatcher.Start();
+        FieldOpRaidClearWatcher.Start();
+        HuntShoutWatcher.Start();
+#if DEBUG
+        FishingProbe.Start();
+        TreasureDungeonProbe.Start();
+#endif
+        TreasureDungeonTracker.Start();
+        FateInteractionWatcher.Start();
+        EmoteMessageWatcher.Start();
+        FirstClearWatcher.Start();
+        SocialListHandler.Start();
+        ServiceContext.PlayerTrackingService.Start();
+        this.IpcProvider = new HaveWeMetIpcProvider(PluginInterface, new HaveWeMetAPI());
+        await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Have We Met?");
+        this.PartyFinderButton = new PartyFinderButton();
+        await this.PartyFinderButton.EnableAsync();
+    }
 
     public void Dispose()
     {
-        PluginLog.Verbose("Entering Plugin.Dispose()");
         GC.SuppressFinalize(this);
         DisposePart(() => SocialListHandler.Dispose(), nameof(SocialListHandler));
         DisposePart(() => this.IpcProvider?.Dispose(), nameof(IpcProvider));
@@ -208,16 +204,12 @@ public class Plugin : IDalamudPlugin
     {
         try
         {
-            PluginLog.Verbose("Entering Plugin.LoadDatabase()");
             var dataSource = Path.Combine(PluginInterface.GetPluginConfigDirectory(), "data.db");
             SQLiteFluentMigratorRunner.Run(dataSource, Assembly.GetExecutingAssembly());
             return true;
         }
         catch (Exception exception)
         {
-            // Log the error to the console and then return false,
-            // originally, this method would not return anything if an exception thrown.
-            // This method still has the same result if an uncaught error was thrown.
             PluginLog.Error(exception, "Failed to load database.");
             return false;
         }
