@@ -23,12 +23,6 @@
   <data name="AddEncounters" xml:space="preserve">
         <value>Ajouter les rencontres</value>
     </data>
-  <data name="AddPlayer" xml:space="preserve">
-        <value>Ajouter un·e joueur·se</value>
-    </data>
-  <data name="AddPlayerInstructions" xml:space="preserve">
-        <value>Ajouter manuellement un joueur à votre liste.</value>
-    </data>
   <data name="AddPlayers" xml:space="preserve">
         <value>Ajouter des joueur·se·s</value>
     </data>
@@ -131,9 +125,6 @@
   <data name="Display" xml:space="preserve">
         <value>Affichage</value>
     </data>
-  <data name="DuplicatePlayerError" xml:space="preserve">
-        <value>Ce·tte joueur·se existe déjà.</value>
-    </data>
   <data name="Duration" xml:space="preserve">
         <value>Durée</value>
     </data>
@@ -187,9 +178,6 @@
     </data>
   <data name="Icons" xml:space="preserve">
         <value>Icônes</value>
-    </data>
-  <data name="InvalidNameError" xml:space="preserve">
-        <value>Veuillez saisir un nom valide.</value>
     </data>
   <data name="Job" xml:space="preserve">
         <value>Job</value>
@@ -305,9 +293,6 @@
   <data name="NoRecordsToDelete" xml:space="preserve">
         <value>Aucun enregistrement à supprimer.</value>
     </data>
-  <data name="NoWorldError" xml:space="preserve">
-        <value>Veuillez saisir un Monde.</value>
-    </data>
   <data name="None" xml:space="preserve">
         <value>Aucun</value>
     </data>
@@ -338,14 +323,8 @@
   <data name="OpenHaveWeMet" xml:space="preserve">
         <value>Have we met?</value>
     </data>
-  <data name="OpenSettings" xml:space="preserve">
-        <value>Ouvrir les Paramètres</value>
-    </data>
   <data name="Overworld" xml:space="preserve">
         <value>Overworld</value>
-    </data>
-  <data name="PlayerAddedSuccessfully" xml:space="preserve">
-        <value>Joueur ajouté avec succès.</value>
     </data>
   <data name="PlayerDefaults" xml:space="preserve">
         <value>Paramètres par défaut du joueur</value>
@@ -356,14 +335,8 @@
   <data name="PlayerList" xml:space="preserve">
         <value>Liste des joueurs</value>
     </data>
-  <data name="PlayerName" xml:space="preserve">
-        <value>Nom de joueur</value>
-    </data>
   <data name="PlayerStats" xml:space="preserve">
         <value>Statistiques du personnage</value>
-    </data>
-  <data name="PlayerWorld" xml:space="preserve">
-        <value>Monde du Joueur</value>
     </data>
   <data name="PreviouslyKnownAs" xml:space="preserve">
         <value>Précédemment connu en tant que {0}</value>

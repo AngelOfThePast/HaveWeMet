@@ -178,24 +178,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Add Player.
-        /// </summary>
-        internal static string AddPlayer {
-            get {
-                return ResourceManager.GetString("AddPlayer", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Add player manually to your list..
-        /// </summary>
-        internal static string AddPlayerInstructions {
-            get {
-                return ResourceManager.GetString("AddPlayerInstructions", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Add Players.
         /// </summary>
         internal static string AddPlayers {
@@ -2563,15 +2545,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Player already exists..
-        /// </summary>
-        internal static string DuplicatePlayerError {
-            get {
-                return ResourceManager.GetString("DuplicatePlayerError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Duration.
         /// </summary>
         internal static string Duration {
@@ -4197,15 +4170,6 @@ namespace HaveWeMet {
         internal static string InteractionTitle {
             get {
                 return ResourceManager.GetString("InteractionTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Please enter a valid name..
-        /// </summary>
-        internal static string InvalidNameError {
-            get {
-                return ResourceManager.GetString("InvalidNameError", resourceCulture);
             }
         }
         
@@ -5902,15 +5866,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Please enter a world..
-        /// </summary>
-        internal static string NoWorldError {
-            get {
-                return ResourceManager.GetString("NoWorldError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Team {0}.
         /// </summary>
         internal static string NumberedTeam {
@@ -6096,15 +6051,6 @@ namespace HaveWeMet {
         internal static string OpenSessionTooltip {
             get {
                 return ResourceManager.GetString("OpenSessionTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open Settings.
-        /// </summary>
-        internal static string OpenSettings {
-            get {
-                return ResourceManager.GetString("OpenSettings", resourceCulture);
             }
         }
         
@@ -6613,15 +6559,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Player added successfully..
-        /// </summary>
-        internal static string PlayerAddedSuccessfully {
-            get {
-                return ResourceManager.GetString("PlayerAddedSuccessfully", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Player Settings Defaults.
         /// </summary>
         internal static string PlayerDefaults {
@@ -6703,15 +6640,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Player Name.
-        /// </summary>
-        internal static string PlayerName {
-            get {
-                return ResourceManager.GetString("PlayerName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Players.
         /// </summary>
         internal static string Players {
@@ -6789,15 +6717,6 @@ namespace HaveWeMet {
         internal static string PlayerTagsTabHelp {
             get {
                 return ResourceManager.GetString("PlayerTagsTabHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Player World.
-        /// </summary>
-        internal static string PlayerWorld {
-            get {
-                return ResourceManager.GetString("PlayerWorld", resourceCulture);
             }
         }
         

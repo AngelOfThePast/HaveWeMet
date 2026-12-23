@@ -189,74 +189,44 @@ public class PlayerListComponent : ComponentBase
 
     private void DrawControls(int players_count)
     {
-        using (ImRaii.Group())
+        if (this.Config.ShowPlayerFilter)
         {
-            if (this.Config.ShowPlayerFilter)
-            {
-                this.DrawPlayerFilter(players_count);
-            }
-
-            if (MarkedPlayerLists.IsMarkList(this.Config.PlayerListFilter))
-            {
-                this.DrawMarkListFilter();
-            }
-
-            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByMarker)
-            {
-                this.DrawMarkerFilter();
-            }
-
-            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByGroup)
-            {
-                this.DrawGroupFilter();
-            }
-
-            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByTag)
-            {
-                this.DrawTagFilter();
-            }
-
-            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByContentType)
-            {
-                this.DrawContentFilters();
-            }
-
-            if (this.Config.PlayerListFilter == PlayerListFilter.PlayersBySocialList)
-            {
-                this.DrawSocialListFilter();
-            }
-
-            if (this.Config.ShowSearchBox)
-            {
-                this.DrawSearchBox();
-            }
-
-            // Something to right-click when nothing else is shown.
-            if (!this.Config.ShowSearchBox && !this.Config.ShowPlayerFilter)
-            {
-                ImGuiHelpers.ScaledDummy(new Vector2(this.Config.MainWindowWidth, 5f));
-            }
+            this.DrawPlayerFilter(players_count);
         }
 
-        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
+        if (MarkedPlayerLists.IsMarkList(this.Config.PlayerListFilter))
         {
-            ImGui.OpenPopup("###HaveWeMet_Menu_Popup");
+            this.DrawMarkListFilter();
         }
 
-        using var popup = ImRaii.Popup("###HaveWeMet_Menu_Popup", ImGuiWindowFlags.Popup);
-        if (!popup.Success)
+        if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByMarker)
         {
-            return;
+            this.DrawMarkerFilter();
         }
 
-        if (ImGui.MenuItem(Language.AddPlayer))
+        if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByGroup)
         {
-            this.Presenter.TogglePanel(PanelType.AddPlayer);
+            this.DrawGroupFilter();
         }
 
-        if (ImGui.MenuItem(Language.OpenSettings))
+        if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByTag)
         {
-            this.OpenSettings();
+            this.DrawTagFilter();
+        }
+
+        if (this.Config.PlayerListFilter == PlayerListFilter.PlayersByContentType)
+        {
+            this.DrawContentFilters();
+        }
+
+        if (this.Config.PlayerListFilter == PlayerListFilter.PlayersBySocialList)
+        {
+            this.DrawSocialListFilter();
+        }
+
+        if (this.Config.ShowSearchBox)
+        {
+            this.DrawSearchBox();
         }
     }
 

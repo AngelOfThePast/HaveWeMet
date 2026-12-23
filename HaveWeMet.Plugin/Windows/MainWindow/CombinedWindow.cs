@@ -184,18 +184,6 @@ public class CombinedWindow : MainWindowBase
         this.IsPendingSizeUpdate = true;
     }
 
-    public void TogglePanel(PanelType panel_type)
-    {
-        if (this.Config.PanelType == panel_type)
-        {
-            this.HidePanel();
-        }
-        else
-        {
-            this.ShowPanel(panel_type);
-        }
-    }
-
     public void RefreshWindowConfig()
     {
         this.Config.PanelType = PanelType.None;

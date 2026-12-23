@@ -23,12 +23,6 @@
   <data name="AddEncounters" xml:space="preserve">
         <value>Begegnungen hinzufügen</value>
     </data>
-  <data name="AddPlayer" xml:space="preserve">
-        <value>Spieler hinzufügen</value>
-    </data>
-  <data name="AddPlayerInstructions" xml:space="preserve">
-        <value>Spieler manuell zu deiner Liste hinzufügen.</value>
-    </data>
   <data name="AddPlayers" xml:space="preserve">
         <value>Spieler hinzufügen</value>
     </data>
@@ -131,9 +125,6 @@
   <data name="Display" xml:space="preserve">
         <value>Anzeige</value>
     </data>
-  <data name="DuplicatePlayerError" xml:space="preserve">
-        <value>Spieler existiert bereits.</value>
-    </data>
   <data name="Duration" xml:space="preserve">
         <value>Dauer</value>
     </data>
@@ -187,9 +178,6 @@
     </data>
   <data name="Icons" xml:space="preserve">
         <value>Symbole</value>
-    </data>
-  <data name="InvalidNameError" xml:space="preserve">
-        <value>Bitte geben einen gültigen Namen ein.</value>
     </data>
   <data name="Job" xml:space="preserve">
         <value>Job</value>
@@ -305,9 +293,6 @@
   <data name="NoRecordsToDelete" xml:space="preserve">
         <value>Keine Einträge zu löschen.</value>
     </data>
-  <data name="NoWorldError" xml:space="preserve">
-        <value>Bitte geben eine Welt ein.</value>
-    </data>
   <data name="None" xml:space="preserve">
         <value>Nichts</value>
     </data>
@@ -338,14 +323,8 @@
   <data name="OpenHaveWeMet" xml:space="preserve">
         <value>Have we met?</value>
     </data>
-  <data name="OpenSettings" xml:space="preserve">
-        <value>Einstellungen öffnen</value>
-    </data>
   <data name="Overworld" xml:space="preserve">
         <value>Welt</value>
-    </data>
-  <data name="PlayerAddedSuccessfully" xml:space="preserve">
-        <value>Spieler erfolgreich hinzugefügt.</value>
     </data>
   <data name="PlayerDefaults" xml:space="preserve">
         <value>Spieler-Standardeinstellungen</value>
@@ -356,14 +335,8 @@
   <data name="PlayerList" xml:space="preserve">
         <value>Spieler Liste</value>
     </data>
-  <data name="PlayerName" xml:space="preserve">
-        <value>Spielername</value>
-    </data>
   <data name="PlayerStats" xml:space="preserve">
         <value>Spielerstatistiken</value>
-    </data>
-  <data name="PlayerWorld" xml:space="preserve">
-        <value>Spieler-Welt</value>
     </data>
   <data name="PreviouslyKnownAs" xml:space="preserve">
         <value>Zuvor bekannt als {0}</value>

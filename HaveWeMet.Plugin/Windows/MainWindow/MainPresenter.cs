@@ -72,7 +72,7 @@ public class MainPresenter : IMainPresenter
         this.EncounterPage = new EncounterPageComponent(this);
         this.SessionPage = new SessionPageComponent(this);
         this.Settings = new SettingsComponent();
-        var rightPanel = new PanelComponent(this.PlayerPage, this.EncounterPage, this.SessionPage, new AddPlayerComponent(), this.Settings);
+        var rightPanel = new PanelComponent(this.PlayerPage, this.EncounterPage, this.SessionPage, this.Settings);
 
         this.MainWindow = new CombinedWindow("Have We Met##Combined", this.Config, rightPanel, this)
         {
@@ -348,8 +348,6 @@ public class MainPresenter : IMainPresenter
     public void ShowPanel(PanelType panel_type) => this.MainWindow.ShowPanel(panel_type);
 
     public void HidePanel() => this.MainWindow.HidePanel();
-
-    public void TogglePanel(PanelType panel_type) => this.MainWindow.TogglePanel(panel_type);
 
     public void OpenConfig(ConfigMenuOption config_menu_option)
     {

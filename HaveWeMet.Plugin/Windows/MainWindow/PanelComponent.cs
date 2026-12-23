@@ -7,19 +7,17 @@ public class PanelComponent : ComponentBase
     private PlayerComponent PlayerPage { get; }
     private EncounterPageComponent EncounterPage { get; }
     private SessionPageComponent SessionPage { get; }
-    private AddPlayerComponent AddPlayerPage { get; }
     private SettingsComponent Settings { get; }
 
     #endregion
 
     #region Constructors
 
-    public PanelComponent(PlayerComponent player_page, EncounterPageComponent encounter_page, SessionPageComponent session_page, AddPlayerComponent add_player_page, SettingsComponent settings)
+    public PanelComponent(PlayerComponent player_page, EncounterPageComponent encounter_page, SessionPageComponent session_page, SettingsComponent settings)
     {
         this.PlayerPage = player_page;
         this.EncounterPage = encounter_page;
         this.SessionPage = session_page;
-        this.AddPlayerPage = add_player_page;
         this.Settings = settings;
     }
 
@@ -33,9 +31,6 @@ public class PanelComponent : ComponentBase
         {
             case PanelType.Player:
                 this.PlayerPage.Draw();
-                break;
-            case PanelType.AddPlayer:
-                this.AddPlayerPage.Draw();
                 break;
             case PanelType.Encounter:
                 this.EncounterPage.Draw();

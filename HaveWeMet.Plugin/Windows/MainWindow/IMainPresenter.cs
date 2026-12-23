@@ -72,8 +72,6 @@ public interface IMainPresenter
 
     void HidePanel();
 
-    void TogglePanel(PanelType panel_type);
-
     void OpenConfig(ConfigMenuOption config_menu_option);
 
     void OpenBatchDelete(DeletionType wanted_deletion);

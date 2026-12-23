@@ -227,14 +227,6 @@ The nameplate and alert settings are planned to be removed before release, so le
 | Friends List | Filter: people on your friend list. | Yes | フレンドリスト | Liste d'amis | Freunde |
 | Selected PF | Filter: people in the Party Finder listing you have open. PF is player slang for Party Finder. | Close: "Party Finder" | パーティ募集 | Recherche d'équipe | Gruppensuche |
 | search players | Grey hint in the search box. | No |  |  |  |
-| Add Player | Adds someone by hand. | No |  |  |  |
-| Add player manually to your list. | Explains Add Player. | No |  |  |  |
-| Player Name | Box for the name. | Yes | プレイヤー名 | Nom du joueur | Spieler |
-| Player World | Box for the home world. | Close: "Home World" | ホームワールド | Monde d'origine | Stammwelt |
-| Please enter a valid name. | Error when the name is wrong. | No |  |  |  |
-| Please enter a world. | Error when no world is picked. | No |  |  |  |
-| Player already exists. | Error when they're already saved. | No |  |  |  |
-| Player added successfully. | It worked. | No |  |  |  |
 | Open Player | Opens the player's page in HWM. | No |  |  |  |
 | Close Player | Closes the player's page. | No |  |  |  |
 | Examine Player | Opens the game's Examine window. | Close: "Examine" | 調べる | Examiner | Untersuchen |
@@ -490,7 +482,6 @@ The nameplate and alert settings are planned to be removed before release, so le
 | What Counts as Meeting People | Settings page: what gets saved, and where. | No |  |  |  |
 | Social List Settings | Settings page for friend list, free company and so on. | No |  |  |  |
 | Data | Settings page for backups and deleting records. | No |  |  |  |
-| Open Settings | Opens the settings. | No |  |  |  |
 | Player List | Heading and tab for the list of players. | No |  |  |  |
 | Encounter/Overworld List | Tab for settings of the encounter and Overworld lists. | No |  |  |  |
 | Encounter page | Heading: settings for the page of one encounter. | No |  |  |  |
