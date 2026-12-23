@@ -14,7 +14,7 @@ Release comes once overworld tracking is finished: tracking has to be in place b
    - Remove the full reloads from tag, group and player-default saves once nothing depends on them.
    - `player_tags` has no cascading foreign keys, so every delete path must clear its links explicitly.
 3. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back.
-4. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks and their minions go with their S ranks); see HUNT_PORTRAITS.md. Mention AI-made art in the AI disclosure. Left:
+4. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks and their minions go with their S ranks); see tools/HUNT_PORTRAITS.md. Mention AI-made art in the AI disclosure. Left:
    - ARR A ranks, ARR S ranks
    - HW A ranks, HW S ranks
    - SB A ranks, SB S ranks

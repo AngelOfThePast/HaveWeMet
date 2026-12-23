@@ -17,7 +17,7 @@ for ($y = 0; $y -lt $image.Height; $y++) {
 }
 $bounds = New-Object System.Drawing.Rectangle $minX, $minY, ($maxX - $minX + 1), ($maxY - $minY + 1)
 $trimmed = $image.Clone($bounds, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-foreach ($line in Get-Content (Join-Path $PSScriptRoot "..\HUNT_PORTRAITS.md")) {
+foreach ($line in Get-Content (Join-Path $PSScriptRoot "HUNT_PORTRAITS.md")) {
     if ($line -match "^### (.+)$") { $expansion = $Matches[1] }
     elseif ($line -match "^#### (.+)$") { $rank = $Matches[1] }
     elseif ($line -match "^- (.+ $Number)$") { $picture = "$expansion\$rank\$($Matches[1]).png" }
