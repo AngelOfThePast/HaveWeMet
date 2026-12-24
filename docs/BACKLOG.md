@@ -14,7 +14,7 @@ Release comes once overworld tracking is finished: tracking has to be in place b
    - Remove the full reloads from tag, group and player-default saves once nothing depends on them.
    - `player_tags` has no cascading foreign keys, so every delete path must clear its links explicitly.
 3. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back.
-4. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks and their minions go with their S ranks); see tools/HuntPortraits/HUNT_PORTRAITS.md. Mention AI-made art in the AI disclosure. Left:
+4. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks and their minions go with their S ranks); see tools/HuntPortraits/HUNT_PORTRAITS.md. Left:
    - ARR A ranks, ARR S ranks
    - HW A ranks, HW S ranks
    - SB A ranks, SB S ranks
@@ -28,6 +28,14 @@ Release comes once overworld tracking is finished: tracking has to be in place b
 - **Remove the raid status probe, the fishing probe** (`FishingProbe.cs`), **the treasure dungeon probe** (`TreasureDungeonProbe.cs`) and the dead "Entering X()" log lines.
 - **Work on non-English clients.** Duty types are recognized by English words in duty names ("(Extreme)", "(Savage)", "Delubrum Reginae"), so 97 or 98 duties get the wrong type in Japanese, French and German. Deep dungeon floor sets are read from names like "(Floors 1-10)", which fails for all 50 in Japanese, 30 in French and 15 in German. Not being worked on now, since other languages can't be tested here. Plain game IDs cover only part of it: Delubrum Reginae (territory use 52 and 53) and deep dungeon floor sets (place name plus content ID order) work, Savage raids need a list of `ContentUICategory` IDs that grows every expansion, and nothing marks older Extreme trials. Handle with care.
 - **Translations.** On hold for the same reason. The text moves into `Language.resx` during the restyle. After that, generate `TRANSLATION.md` from the entries and their comments instead of updating it by hand (it was last updated 2026-12-16 and is missing a few hundred pieces; keep its official FF14 matches), then translate Japanese, French and German first and have a native player check each. Also make the FATE, hunt, roulette and interaction pills change language right away; now they wait until HWM reloads.
+- **Get ready for Dalamud's review.** From reading the reviews of the last 100 merged new plugins on 2026-12-23. The English duty names above are likely to come up too.
+   - Glass look: HWM replaces the player's Dalamud window style, which reviewers push back on. A "use my Dalamud style" setting is the likely answer (not decided).
+   - Switch the last 28 plain `ImGui.Begin` and `ImGui.Push` calls to `ImRaii`, during the restyle. `WindowBase.cs` has 11 of them.
+   - Move routine log lines from Information to Debug or Verbose; 43 are at Information.
+   - Trim the old build settings from the project file, down to what Dalamud's SamplePlugin has.
+   - Write a first changelog that introduces HWM, since it gets posted to Discord. "First release" gets sent back.
+   - Keep the download small: complaints came at about 50 MB, and HWM's last release build was about 20 MB.
+   - Plugin icons should be hand-made: reviewers ask for AI-made ones to be replaced.
 - **Remove PlayerTrack's leftover XML docs.**
 - **Rename category to group in the saved names:** the `categories` table, the `category_id` and `sync_with_category` columns, and the settings that still say category. Needs a migration, so do it before the squash.
 - **Squash every migration into one,** as the last step after all other schema changes. Put out one more alpha release with the final schema first, so every tester's database is caught up. Give the squashed migration the same number as the last old one: a database that already ran that number skips it. A database that missed that release has to be stopped with a clear message, not run through it.
