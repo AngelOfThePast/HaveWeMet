@@ -6,6 +6,7 @@ using ProcessingTests;
 // dotnet run            every test
 // dotnet run -- fate    only the tests with that word in them
 // dotnet run -- find "Worqor"    the game's numbers for anything with that in its name
+// dotnet run -- picture "ui/uld/MobHunt6_hr1.tex"    saves one of the game's pictures, to measure in Paint
 // dotnet run -- patch            plays through a made-up expansion (PretendPatch.cs)
 // dotnet run -- patch DutyTests  the ordinary tests, with that expansion installed
 var pluginFolder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "Plugin"));

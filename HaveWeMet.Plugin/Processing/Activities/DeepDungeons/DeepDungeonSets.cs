@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Lumina.Excel.Sheets;
@@ -11,7 +12,6 @@ public static partial class DeepDungeonSets
     #region Fields
 
     private const uint DeepDungeonContentType = 21;
-    private const int FloorsPerSet = 10;
 
     #endregion
 
@@ -25,6 +25,13 @@ public static partial class DeepDungeonSets
     #region Get
 
     public static DeepDungeonSet? Of(uint territory_id) => ByTerritory.Value.TryGetValue(territory_id, out var set) ? set : null;
+
+    public static DeepDungeonSet? WithFloor(uint deep_dungeon_id, int floor)
+    {
+        return ByTerritory.Value.Values.Where(s => s.DeepDungeonId == deep_dungeon_id && s.FirstFloor <= floor && floor <= s.LastFloor)
+                                       .Select(s => (DeepDungeonSet?)s)
+                                       .FirstOrDefault();
+    }
 
     public static bool IsSet(uint territory_id) => ByTerritory.Value.ContainsKey(territory_id);
 
@@ -53,7 +60,9 @@ public static partial class DeepDungeonSets
         return Names.Value.TryGetValue(deep_dungeon_id, out var deepDungeonName) ? deepDungeonName : string.Format(Language.UnknownDeepDungeon, deep_dungeon_id);
     }
 
-    [GeneratedRegex(@"\((?<word>\w+) (?<first>\d+)-(?<last>\d+)\)")]
+    public static int FloorNumber(string floor) => int.Parse(floor, NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
+
+    [GeneratedRegex(@"\((?<word>\w+) (?<first>\d[\d,]*)-(?<last>\d[\d,]*)\)")]
     private static partial Regex FloorPattern();
 
     private static Dictionary<uint, string> BuildNames()
@@ -69,7 +78,10 @@ public static partial class DeepDungeonSets
                                                                          .Select(d => (TerritoryId: d.TerritoryType.RowId, Set: ToSet(d.Name.ExtractText())))
                                                                          .Where(d => d.Set != null)
                                                                          .DistinctBy(d => d.TerritoryId)
-                                                                         .ToDictionary(d => d.TerritoryId, d => d.Set!.Value);
+                                                                         .GroupBy(d => d.Set!.Value.DeepDungeonId)
+                                                                         .SelectMany(g => g.OrderBy(d => d.Set!.Value.FirstFloor)
+                                                                                           .Select((d, i) => (d.TerritoryId, Set: d.Set!.Value with { Index = i })))
+                                                                         .ToDictionary(d => d.TerritoryId, d => d.Set);
     }
 
     private static DeepDungeonSet? ToSet(string duty_name)
@@ -81,9 +93,7 @@ public static partial class DeepDungeonSets
             return null;
         }
 
-        var firstFloor = int.Parse(floors.Groups["first"].Value);
-        var lastFloor = int.Parse(floors.Groups["last"].Value);
-        return new DeepDungeonSet(deepDungeonId, (firstFloor - 1) / FloorsPerSet, firstFloor, lastFloor, floors.Groups["word"].Value);
+        return new DeepDungeonSet(deepDungeonId, 0, FloorNumber(floors.Groups["first"].Value), FloorNumber(floors.Groups["last"].Value), floors.Groups["word"].Value);
     }
 
     #endregion

@@ -120,7 +120,7 @@ public static class Interactions
 
         var encounterId = RepositoryContext.InteractionRepository.SaveEmote(visit, your_content_id, OpenSince(visit), interactingPlayer.Id, emote);
         LoginSessions.Changed();
-        Plugin.PluginLog.Information($"[Interactions] Saved {(emote.IsUntargeted ? "untargeted " : string.Empty)}emote {emote.EmoteId} {(emote.IsFromYou ? "to" : "from")} player {interactingPlayer.Id} in interaction {encounterId}.");
+        Plugin.PluginLog.Debug($"[Interactions] Saved {(emote.IsUntargeted ? "untargeted " : string.Empty)}emote {emote.EmoteId} {(emote.IsFromYou ? "to" : "from")} player {interactingPlayer.Id} in interaction {encounterId}.");
     }
 
     private static void Group(EmoteFrame emotes, Encounter visit)
@@ -276,7 +276,7 @@ public static class Interactions
             var merged = Math.Max(first.Value, second.Value);
             RepositoryContext.InteractionRepository.Merge(kept, merged);
             LoginSessions.Changed();
-            Plugin.PluginLog.Information($"[Interactions] Merged interaction {merged} into {kept}.");
+            Plugin.PluginLog.Debug($"[Interactions] Merged interaction {merged} into {kept}.");
         }
     }
 

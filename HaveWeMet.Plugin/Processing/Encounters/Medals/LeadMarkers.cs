@@ -7,7 +7,7 @@ public static class LeadMarkers
 {
     #region Properties
 
-    private static HashSet<DutyCategory> RaidTypes { get; } = [DutyCategory.FieldOperationRaid, DutyCategory.NormalRaid, DutyCategory.SavageRaid, DutyCategory.AllianceRaid, DutyCategory.ChaoticAllianceRaid, DutyCategory.UltimateRaid];
+    private static HashSet<DutyCategory> RaidTypes { get; } = [DutyCategory.FieldOperationRaid, DutyCategory.NormalRaid, DutyCategory.FierceRaid, DutyCategory.SavageRaid, DutyCategory.AllianceRaid, DutyCategory.ChaoticAllianceRaid, DutyCategory.UltimateRaid];
 
     public static EncounterMarker[] RaidMarkers { get; } = [EncounterMarker.RaidLead];
 

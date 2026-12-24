@@ -102,6 +102,7 @@ public static class MarkRuleDescription
             DutyCategory.ExtremeTrial => Language.AnyExtremeTrial,
             DutyCategory.UnrealTrial => Language.AnyUnrealTrial,
             DutyCategory.NormalRaid => Language.AnyNormalRaid,
+            DutyCategory.FierceRaid => Language.AnyFierceRaid,
             DutyCategory.SavageRaid => Language.AnySavageRaid,
             DutyCategory.AllianceRaid => Language.AnyAllianceRaid,
             DutyCategory.ChaoticAllianceRaid => Language.AnyChaoticAllianceRaid,

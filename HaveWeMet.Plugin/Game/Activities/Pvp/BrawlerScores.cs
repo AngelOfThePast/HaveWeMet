@@ -26,7 +26,7 @@ public static class BrawlerScores
         var scores = Parse(values);
         if (scores.Count == 0)
         {
-            Plugin.PluginLog.Information("[Brawler] Couldn't read the results screen, so no scores were saved.");
+            Plugin.PluginLog.Warning("[Brawler] Couldn't read the results screen, so no scores were saved.");
             return;
         }
 
@@ -45,7 +45,7 @@ public static class BrawlerScores
             }
         }
 
-        Plugin.PluginLog.Information($"[Brawler] Saved {scores.Count} scores for encounter {match.Id}.");
+        Plugin.PluginLog.Debug($"[Brawler] Saved {scores.Count} scores for encounter {match.Id}.");
     }
 
     private static Dictionary<ulong, int> Parse(IReadOnlyList<AddonValue> values)

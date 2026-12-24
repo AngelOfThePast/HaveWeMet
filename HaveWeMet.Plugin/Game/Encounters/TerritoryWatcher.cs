@@ -56,11 +56,11 @@ public class TerritoryWatcher
 
     private static void CompleteUnlessReplay()
     {
-        Plugin.PluginLog.Information("[Clears] DutyCompleted event received from Dalamud.");
+        Plugin.PluginLog.Debug("[Clears] DutyCompleted event received from Dalamud.");
 
         if (IsReplayPlaying())
         {
-            Plugin.PluginLog.Information("[Clears] Ignored because a Duty Recorder replay is playing.");
+            Plugin.PluginLog.Debug("[Clears] Ignored because a Duty Recorder replay is playing.");
             return;
         }
 
@@ -130,7 +130,7 @@ public class TerritoryWatcher
     {
         if (Sheets.TerritoryLookup.TryGetValue(territory_id, out var enteredTerritory) && territory_id != 0)
         {
-            Plugin.PluginLog.Information($"[Tracking] Location started: territory {territory_id} ({enteredTerritory.LocationType}).");
+            Plugin.PluginLog.Debug($"[Tracking] Location started: territory {territory_id} ({enteredTerritory.LocationType}).");
             SafeAction.Run(() => this.TerritoryEntered?.Invoke(enteredTerritory), $"Failed to start location {territory_id}.");
         }
         else if (territory_id != 0)

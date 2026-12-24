@@ -19,7 +19,7 @@ public static class PretendPatchTests
         (uint TerritoryId, DutyCategory Type)[] duties =
         [
             (PretendPatch.Dungeon, DutyCategory.Dungeon), (PretendPatch.Guildhest, DutyCategory.Guildhest), (PretendPatch.Trial, DutyCategory.Trial), (PretendPatch.Extreme, DutyCategory.ExtremeTrial),
-            (PretendPatch.Unreal, DutyCategory.UnrealTrial), (PretendPatch.Raid, DutyCategory.NormalRaid), (PretendPatch.Savage, DutyCategory.SavageRaid), (PretendPatch.Alliance, DutyCategory.AllianceRaid),
+            (PretendPatch.Unreal, DutyCategory.UnrealTrial), (PretendPatch.Raid, DutyCategory.NormalRaid), (PretendPatch.Fierce, DutyCategory.FierceRaid), (PretendPatch.Savage, DutyCategory.SavageRaid), (PretendPatch.Alliance, DutyCategory.AllianceRaid),
             (PretendPatch.Chaotic, DutyCategory.ChaoticAllianceRaid), (PretendPatch.Ultimate, DutyCategory.UltimateRaid), (PretendPatch.Variant, DutyCategory.VariantCriterion), (PretendPatch.Criterion, DutyCategory.VariantCriterion),
             (PretendPatch.TreasureDungeon, DutyCategory.TreasureDungeon), (PretendPatch.Gate, DutyCategory.GoldSaucer), (PretendPatch.OceanFishing, DutyCategory.OceanFishing), (PretendPatch.SoloDuty, DutyCategory.Other),
         ];
@@ -36,6 +36,14 @@ public static class PretendPatchTests
             play.Expect($"{name} has an icon", true, tag?.IconId > 0);
             play.ExpectTimesSeen(friend, 1);
         }
+    }
+
+    [Rule("Fierce raids are listed between Normal and Savage, and never count as either")]
+    public static void FierceRaids(PretendPlay play)
+    {
+        play.Expect("raids in lists", "NormalRaid, FierceRaid, SavageRaid", string.Join(", ", DutyCategories.All.SkipWhile(c => c != DutyCategory.NormalRaid).Take(3)));
+        play.Expect("Fierce raids with a setting", true, DutySettings.DutiesOf(DutyCategory.FierceRaid).Any(d => d.TerritoryId == PretendPatch.Fierce));
+        play.Expect("Fierce raids under Savage", false, DutySettings.DutiesOf(DutyCategory.SavageRaid).Any(d => d.TerritoryId == PretendPatch.Fierce));
     }
 
     [Rule("A new kind of duty is saved under Other with its clears, and has the game's name and icon")]
@@ -212,6 +220,34 @@ public static class PretendPatchTests
         play.ExpectTimesSeen("Floor Friend", 1);
     }
 
+    [Rule("A deep dungeon of 1000 floors, in sets of 100, is still one run, and its save menu can be read")]
+    public static void EndlessDungeon(PretendPlay play)
+    {
+        play.Party.Add("Floor Friend");
+        var territoryIds = Enumerable.Range((int)PretendPatch.EndlessDungeonFirstFloors, 10).Select(i => (uint)i).ToList();
+        foreach (var territoryId in territoryIds)
+        {
+            play.Enter(territoryId);
+            play.See("Floor Friend");
+            play.Wait(20);
+            play.Floor = DeepDungeonSets.Of(territoryId)!.Value.LastFloor;
+            play.See("Floor Friend");
+            play.Clear();
+            play.Enter(PretendPlay.LimsaLowerDecks);
+            play.See();
+        }
+
+        play.Expect("last floors", (901, 1000), (DeepDungeonSets.Of(territoryIds[^1])!.Value.FirstFloor, DeepDungeonSets.Of(territoryIds[^1])!.Value.LastFloor));
+        play.Expect("cleared floor sets", 10, play.Count("encounter_events WHERE cleared = 1"));
+        play.Expect("runs", 1, play.Count("encounters WHERE misc_int_2 IS NOT NULL"));
+        play.Expect("cleared runs that reached floor 1000", 1, play.Count("encounters WHERE cleared = 1 AND misc_int_1 = 1000"));
+        play.ExpectTimesSeen("Floor Friend", 1);
+
+        List<AddonValue> menu = [new("Save Slot 1", 0), new(string.Empty, 0), new("Floor 901", 0), new("Save Slot 2", 0), new(string.Empty, 1), new("Floor 1,000", 0)];
+        var slots = DeepDungeonSaveSlots.Parse(menu, PretendPatch.EndlessDungeon);
+        play.Expect("last sets in the save menu", "8, 9", string.Join(", ", slots?.Select(s => s.LastSet) ?? []));
+    }
+
     [Rule("New maps for the PvP modes HWM knows save their results")]
     public static void PvpMaps(PretendPlay play)
     {
@@ -307,6 +343,7 @@ public static class PretendPatchTests
         ExpectNoticed(play, nameof(NewContentTests.Expansions), PretendPatch.ExpansionName);
         ExpectNoticed(play, nameof(NewContentTests.Regions), "Pretend Region");
         ExpectNoticed(play, nameof(NewContentTests.DutyTypes), "Pretend Expeditions", "Pretend Frontier");
+        ExpectNoticed(play, nameof(NewContentTests.Difficulties), "(Pretending)");
         ExpectNoticed(play, nameof(NewContentTests.PvpModeOfEveryMap), "Pretend Capture the Flag");
         ExpectNoticed(play, nameof(NewContentTests.AreaUses), "Pretend Settlement");
         ExpectNoticed(play, nameof(NewContentTests.DeepDungeons), "the Pretend Depths");

@@ -63,7 +63,7 @@ public static class HuntShoutWatcher
         if (message.LogMessageId == SsMinionsMessage)
         {
             Interlocked.Exchange(ref LastSsSpawnAt, Clock.Now);
-            Plugin.PluginLog.Information("[HuntTrain] SS rank minions appeared.");
+            Plugin.PluginLog.Debug("[HuntTrain] SS rank minions appeared.");
         }
     }
 
@@ -88,7 +88,7 @@ public static class HuntShoutWatcher
 
         if (saysTyft)
         {
-            Plugin.PluginLog.Information($"[HuntTrain] Heard a tyft in {message.LogKind}.");
+            Plugin.PluginLog.Debug($"[HuntTrain] Heard a tyft in {message.LogKind}.");
         }
 
         var now = Clock.Now;

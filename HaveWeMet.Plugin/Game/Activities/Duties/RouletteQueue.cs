@@ -52,7 +52,7 @@ public static class RouletteQueue
         if (lastQueued?.RouletteId != roulette_id || !lastQueued.PartyContentIds.SetEquals(partyIds))
         {
             Queued = new QueuedRoulette(roulette_id, partyIds);
-            Plugin.PluginLog.Information($"[Roulette] {queue_state} for roulette {roulette_id} with a party of {Math.Max(partyIds.Count, 1)}.");
+            Plugin.PluginLog.Debug($"[Roulette] {queue_state} for roulette {roulette_id} with a party of {Math.Max(partyIds.Count, 1)}.");
         }
     }
 

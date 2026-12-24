@@ -291,7 +291,7 @@ public class FieldOpService
         this.YourJobIds.AddRange(lastEvent.YourJobIds);
         this.YourJobPairs.AddRange(lastEvent.YourJobPairs);
         this.RecordedPlayerIds.UnionWith(FieldOpEvents.Players(lastEvent.Id).Select(p => p.PlayerId));
-        Plugin.PluginLog.Information($"[Tracking] Reopened event {lastEvent.Id} in encounter {current_encounter.Id}.");
+        Plugin.PluginLog.Debug($"[Tracking] Reopened event {lastEvent.Id} in encounter {current_encounter.Id}.");
         return lastEvent.Id;
     }
 
@@ -366,7 +366,7 @@ public class FieldOpService
     {
         this.OpenEventCleared = true;
         FieldOpEvents.SetCleared(this.OpenEventId, true);
-        Plugin.PluginLog.Information($"[Tracking] Marked event {this.OpenEventId} cleared.");
+        Plugin.PluginLog.Debug($"[Tracking] Marked event {this.OpenEventId} cleared.");
     }
 
     #endregion

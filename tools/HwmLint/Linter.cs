@@ -43,6 +43,11 @@ public class Linter : IDisposable
     public static async Task<int> Run(string[] args)
     {
         var command = args.FirstOrDefault() ?? "";
+        if (command == "guide")
+        {
+            return CheckGuide();
+        }
+
         if (command != "check" &&
             command != "list" &&
             command != "fix" &&
@@ -52,7 +57,7 @@ public class Linter : IDisposable
             command != "classes" &&
             command != "layout")
         {
-            Console.WriteLine("usage: check [path] | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep] | variables <type, or = for names that repeat their type> [path] | rename <list file> | classes <list file> | layout <list file>");
+            Console.WriteLine("usage: check [path] | guide | list <rule> [path] | fix <rule> [path] | inline <path,path> <longest caller> [names to keep] | variables <type, or = for names that repeat their type> [path] | rename <list file> | classes <list file> | layout <list file>");
             Console.WriteLine("rules (* can fix): " + string.Join(", ", AllRules.Select(r => r.Name + (r.CanFix ? "*" : ""))));
             return 1;
         }
@@ -87,9 +92,16 @@ public class Linter : IDisposable
 
         using var linter = new Linter(FindProjectFolder());
         await linter.Load(pathPrefix.Replace('\\', '/'));
+        if (linter.Files.Count == 0)
+        {
+            Console.WriteLine($"No files start with '{pathPrefix}'. Paths start inside HaveWeMet.Plugin.");
+            return 1;
+        }
+
         if (command == "check")
         {
             linter.Check(pathPrefix != "");
+            return CheckGuide();
         }
         else if (command == "inline")
         {
@@ -116,6 +128,14 @@ public class Linter : IDisposable
             await linter.Fix(rule!);
         }
         return 0;
+    }
+
+    private static int CheckGuide()
+    {
+        var problems = GuideChecker.Check(FindProjectFolder());
+        problems.ForEach(Console.WriteLine);
+        Console.WriteLine(problems.Count == 0 ? "The new content guide matches the code." : $"The new content guide is out of date in {problems.Count} places.");
+        return problems.Count == 0 ? 0 : 1;
     }
 
     public static string FindProjectFolder()

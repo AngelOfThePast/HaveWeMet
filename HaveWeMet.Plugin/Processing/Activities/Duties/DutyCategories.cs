@@ -39,6 +39,7 @@ public static class DutyCategories
     private const string ExtremeTag = "(Extreme)";
     private const string UnrealTag = "(Unreal)";
     private const string SavageTag = "(Savage)";
+    private const string FierceTag = "(Fierce)";
     private const string ChaoticTag = "(Chaotic)";
 
     #endregion
@@ -58,7 +59,9 @@ public static class DutyCategories
     private static HashSet<DutyCategory> TypesWithoutClears { get; } = [DutyCategory.GoldSaucer, DutyCategory.OceanFishing, DutyCategory.Diadem, DutyCategory.FieldOperation, DutyCategory.TreasureDungeon, DutyCategory.PvP, DutyCategory.Other];
     private static HashSet<DutyCategory> TypesWithoutDuties { get; } = [DutyCategory.Diadem, DutyCategory.OceanFishing, DutyCategory.Other];
 
-    public static IReadOnlyList<DutyCategory> All { get; } = OtherLast(Enum.GetValues<DutyCategory>(), c => c).ToList();
+    // Fierce raids come with Evercold, so they aren't a choice anywhere until the game has one.
+    public static IReadOnlyList<DutyCategory> All { get; } = OtherLast(Enum.GetValues<DutyCategory>(), c => c).Where(c => c != DutyCategory.FierceRaid || HasFierceRaids())
+                                                                                                              .ToList();
 
     #endregion
 
@@ -67,8 +70,16 @@ public static class DutyCategories
     public static IOrderedEnumerable<T> OtherLast<T>(IEnumerable<T> items, Func<T, DutyCategory> category_of)
     {
         return items.OrderBy(i => category_of(i) == DutyCategory.Other)
-                    .ThenBy(category_of);
+                    .ThenBy(i => ListOrder(category_of(i)));
     }
+
+    // Duty types are listed in the order they were added, except Fierce raids, which go between Normal and Savage.
+    public static (DutyCategory Place, DutyCategory Category) ListOrder(DutyCategory category)
+    {
+        return (category == DutyCategory.FierceRaid ? DutyCategory.NormalRaid : category, category);
+    }
+
+    private static bool HasFierceRaids() => Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().Any(d => HasTag(d.Name.ExtractText(), FierceTag));
 
     public static string Name(DutyCategory category)
     {
@@ -80,6 +91,7 @@ public static class DutyCategories
             DutyCategory.ExtremeTrial => Language.ExtremeTrialDutyType,
             DutyCategory.UnrealTrial => Language.UnrealTrialDutyType,
             DutyCategory.NormalRaid => Language.NormalRaidDutyType,
+            DutyCategory.FierceRaid => Language.FierceRaidDutyType,
             DutyCategory.SavageRaid => Language.SavageRaidDutyType,
             DutyCategory.AllianceRaid => Language.AllianceRaidDutyType,
             DutyCategory.ChaoticAllianceRaid => Language.ChaoticAllianceRaidDutyType,
@@ -154,7 +166,7 @@ public static class DutyCategories
             DutyCategory.Dungeon => DungeonsType,
             DutyCategory.Guildhest => GuildhestsType,
             DutyCategory.Trial or DutyCategory.ExtremeTrial or DutyCategory.UnrealTrial => TrialsType,
-            DutyCategory.NormalRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid => RaidsType,
+            DutyCategory.NormalRaid or DutyCategory.FierceRaid or DutyCategory.SavageRaid or DutyCategory.AllianceRaid or DutyCategory.ChaoticAllianceRaid => RaidsType,
             DutyCategory.UltimateRaid => UltimateRaidsType,
             DutyCategory.DeepDungeon => DeepDungeonsType,
             DutyCategory.VariantCriterion => VariantCriterionType,
@@ -273,6 +285,11 @@ public static class DutyCategories
         if (condition.ContentMemberType.ValueNullable?.PartyCount >= AlliancePartyCount)
         {
             return condition.HighEndDuty || HasTag(duty_name, ChaoticTag) ? DutyCategory.ChaoticAllianceRaid : DutyCategory.AllianceRaid;
+        }
+
+        if (HasTag(duty_name, FierceTag))
+        {
+            return DutyCategory.FierceRaid;
         }
 
         return condition.HighEndDuty || HasTag(duty_name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;

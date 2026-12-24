@@ -279,7 +279,7 @@ public class DeepDungeonService
         Log($"Save {save.Id} was deleted from the save menu, so its run in encounter {save.EncounterId} was abandoned.");
     }
 
-    private static void Log(string message) => Plugin.PluginLog.Information($"[Deep Dungeon] {message}");
+    private static void Log(string message) => Plugin.PluginLog.Debug($"[Deep Dungeon] {message}");
 
     #endregion
 }

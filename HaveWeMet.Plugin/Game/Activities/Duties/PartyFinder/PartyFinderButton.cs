@@ -112,7 +112,7 @@ public sealed unsafe class PartyFinderButton : IDisposable
         if (rowsShift != this.PlacedRowsShift)
         {
             this.PlacedRowsShift = rowsShift;
-            Plugin.PluginLog.Information($"[PartyFinder] Placed the Have we met? button {rowsShift} higher for the listing's extra party rows.");
+            Plugin.PluginLog.Debug($"[PartyFinder] Placed the Have we met? button {rowsShift} higher for the listing's extra party rows.");
         }
     }
 

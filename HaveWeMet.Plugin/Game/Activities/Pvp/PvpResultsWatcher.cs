@@ -55,12 +55,12 @@ public unsafe class PvpResultsWatcher
         var finishedMatch = PvpResultsParser.Parse(addon_name, AddonValues.Read(addon));
         if (finishedMatch == null)
         {
-            Plugin.PluginLog.Information($"[PvP] Couldn't read the {addon_name} results screen, so nothing was saved.");
+            Plugin.PluginLog.Warning($"[PvP] Couldn't read the {addon_name} results screen, so nothing was saved.");
             return;
         }
 
         PvpStats.Record(match, finishedMatch);
-        Plugin.PluginLog.Information($"[PvP] Saved {PvpModes.Name(finishedMatch.Mode)} results for encounter {match.Id}: {finishedMatch.Players.Count} players, your team {match.MiscInt1}, winner {finishedMatch.WinningTeam}.");
+        Plugin.PluginLog.Debug($"[PvP] Saved {PvpModes.Name(finishedMatch.Mode)} results for encounter {match.Id}: {finishedMatch.Players.Count} players, your team {match.MiscInt1}, winner {finishedMatch.WinningTeam}.");
     }
 
     #endregion

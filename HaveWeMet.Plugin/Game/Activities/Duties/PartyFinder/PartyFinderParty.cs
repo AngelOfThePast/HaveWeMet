@@ -82,7 +82,7 @@ public static class PartyFinderParty
     {
         if (listing != null && listing != JoinedListing)
         {
-            Plugin.PluginLog.Information($"[PartyFinder] In the party for listing {listing.ListingId}: {listing.Category} duty {listing.DutyId}, objective {listing.Objective}, tags {listing.Tags}, message of {listing.Message.Length} characters.");
+            Plugin.PluginLog.Debug($"[PartyFinder] In the party for listing {listing.ListingId}: {listing.Category} duty {listing.DutyId}, objective {listing.Objective}, tags {listing.Tags}, message of {listing.Message.Length} characters.");
         }
 
         JoinedListing = listing;
@@ -119,7 +119,7 @@ public static class PartyFinderParty
     {
         DroppedListingId = listing.ListingId;
         JoinedListing = null;
-        Plugin.PluginLog.Information($"[PartyFinder] Forgot listing {listing.ListingId} after {reason}.");
+        Plugin.PluginLog.Debug($"[PartyFinder] Forgot listing {listing.ListingId} after {reason}.");
         return null;
     }
 

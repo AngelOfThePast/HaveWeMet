@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using HaveWeMet;
 using Lumina.Excel.Sheets;
@@ -25,6 +26,12 @@ public static class NewContentTests
 
     // Every kind of area outside duties that HWM has been checked in, by the number the game gives it (TerritoryIntendedUse).
     private static uint[] CheckedAreaUses { get; } = [0, 1, 2, 3, 5, 6, 7, 12, 13, 14, 15, 18, 21, 22, 23, 28, 30, 32, 40, 49, 54, 56, 60, 63];
+
+    // What the game puts in brackets after a duty's name, for every one that HWM gives the right duty type.
+    private static string[] CheckedDifficulties { get; } = ["(Hard)", "(Extreme)", "(Savage)", "(Ultimate)", "(Chaotic)", "(Quantum)", "(Advanced)", "(Unreal)", "(Fierce)"];
+
+    // Dungeons, guildhests, trials, raids, Ultimates, Variant and Criterion, Chaotic, and the Final Verse. Other duties have maps and match rules in brackets.
+    private static uint[] TypesWithDifficulties { get; } = [2, 3, 4, 5, 28, 30, 37, 39];
 
     // Party Finder categories whose listings aren't for one duty, so HWM doesn't tie them to one.
     private static AgentLookingForGroup.DutyCategory[] PartyFinderWithoutOneDuty { get; } =
@@ -85,6 +92,16 @@ public static class NewContentTests
         var unknown = Sheet<ContentFinderCondition>().Where(d => d.TerritoryType.RowId != 0 && d.Name.ExtractText().Length > 0 && DutyCategories.IsNewType(d.TerritoryType.RowId))
                                                      .GroupBy(d => d.ContentType.RowId);
         ExpectNothingNew("Processing/Activities/Duties/DutyCategories.cs (KnownCategory)", unknown.Select(t => $"content type {t.Key} {t.First().ContentType.Value.Name}, such as {t.First().Name}"));
+    }
+
+    [Rule("Every difficulty in a duty's name is one HWM knows")]
+    public static void Difficulties(PretendPlay play)
+    {
+        var unknown = Sheet<ContentFinderCondition>().Where(d => d.TerritoryType.RowId != 0 && TypesWithDifficulties.Contains(d.ContentType.RowId))
+                                                     .Select(d => (Name: d.Name.ExtractText(), Difficulty: Regex.Match(d.Name.ExtractText(), @"\([^()]+\)$").Value))
+                                                     .Where(d => d.Difficulty.Length > 0 && !CheckedDifficulties.Contains(d.Difficulty))
+                                                     .GroupBy(d => d.Difficulty);
+        ExpectNothingNew("Processing/Activities/Duties/DutyCategories.cs (RaidCategory or TrialCategory), then to CheckedDifficulties in this test", unknown.Select(d => $"{d.Key}, such as {d.First().Name}"));
     }
 
     [Rule("Every duty type has a name, an icon and a text for mark rules")]

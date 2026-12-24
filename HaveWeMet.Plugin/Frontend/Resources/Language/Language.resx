@@ -190,6 +190,10 @@
         <value>a FATE</value>
         <comment>A condition of a mark rule, used inside a sentence.</comment>
     </data>
+    <data name="AnyFierceRaid" xml:space="preserve">
+        <value>any Fierce raid</value>
+        <comment>A condition of a mark rule, used inside a sentence.</comment>
+    </data>
     <data name="AnyFieldOperation" xml:space="preserve">
         <value>any field operation</value>
         <comment>A condition of a mark rule, used inside a sentence.</comment>
@@ -1059,6 +1063,10 @@
     <data name="FavoriteTooltip" xml:space="preserve">
         <value>This is one of your favorite runs.</value>
         <comment>Hover text of the heart beside an encounter.</comment>
+    </data>
+    <data name="FierceRaidDutyType" xml:space="preserve">
+        <value>Fierce Raid</value>
+        <comment>A duty type, shown on its own as a pill, a heading and a choice in lists. Fierce is the raid difficulty between Normal and Savage.</comment>
     </data>
     <data name="FieldOperationDutyType" xml:space="preserve">
         <value>Field Operation</value>

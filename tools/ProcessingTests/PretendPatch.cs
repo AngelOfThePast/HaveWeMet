@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 
@@ -12,6 +13,7 @@ public static class PretendPatch
     public const uint WardenOfIce = 44;
     public const uint IceArcher = 45;
     public const string DeepDungeonName = "the Pretend Depths";
+    public const string EndlessDungeonName = "the Pretend Abyss";
     private const uint Dawntrail = 5;
     private const uint Tuliyollal = 1185;
     private const uint Urqopacha = 1187;
@@ -36,7 +38,9 @@ public static class PretendPatch
     public static uint Extreme { get; private set; }
     public static uint Unreal { get; private set; }
     public static uint Raid { get; private set; }
+    public static uint Fierce { get; private set; }
     public static uint Savage { get; private set; }
+    public static uint NewDifficulty { get; private set; }
     public static uint Alliance { get; private set; }
     public static uint Chaotic { get; private set; }
     public static uint Ultimate { get; private set; }
@@ -51,6 +55,8 @@ public static class PretendPatch
     public static uint DeepDungeon { get; private set; }
     public static uint DeepDungeonFirstFloors { get; private set; }
     public static uint DeepDungeonLastFloors { get; private set; }
+    public static uint EndlessDungeon { get; private set; }
+    public static uint EndlessDungeonFirstFloors { get; private set; }
     public static uint Frontline { get; private set; }
     public static uint CrystallineConflict { get; private set; }
     public static uint NewPvpMode { get; private set; }
@@ -85,6 +91,7 @@ public static class PretendPatch
         AddOverworld();
         AddDuties();
         AddDeepDungeon();
+        AddEndlessDungeon();
         AddPvp();
         AddFieldOps();
         AddHunts();
@@ -125,7 +132,9 @@ public static class PretendPatch
         Extreme = AddDuty(1362, "the Pretend Primal (Extreme)");
         Unreal = AddDuty(1372, "the Pretend Primal (Unreal)");
         Raid = AddDuty(1326, "Pretend Raid M1");
+        Fierce = AddDuty(1327, "Pretend Raid M1 (Fierce)");
         Savage = AddDuty(1327, "Pretend Raid M1 (Savage)");
+        NewDifficulty = AddDuty(1327, "Pretend Raid M1 (Pretending)");
         Alliance = AddDuty(1368, "Pretend City: The First Walk");
         Chaotic = AddDuty(1241, "the Pretend Cloud (Chaotic)");
         Ultimate = AddDuty(1363, "Pretending Forever (Ultimate)");
@@ -158,6 +167,17 @@ public static class PretendPatch
         }
 
         DeepDungeonLastFloors = AddDuty(1290, $"{DeepDungeonName} (Caverns 91-100)");
+    }
+
+    // 1000 floors in sets of 100, with a comma in the last number.
+    private static void AddEndlessDungeon()
+    {
+        EndlessDungeon = GameSheetEditor.Add<DeepDungeon>(Excel, 4, ("Name", EndlessDungeonName));
+        EndlessDungeonFirstFloors = AddDuty(1290, $"{EndlessDungeonName} (Pits 1-100)");
+        for (var floor = 101; floor < 1000; floor += 100)
+        {
+            AddDuty(1290, $"{EndlessDungeonName} (Pits {floor}-{(floor + 99).ToString("N0", CultureInfo.InvariantCulture)})");
+        }
     }
 
     private static void AddPvp()

@@ -114,7 +114,7 @@ public class PlayerDutiesTab : ScreenBase
                                                    .GroupBy(KeyOf)
                                                    .Select(Summarize)
                                                    .OrderBy(s => s.Category == DutyCategory.Other)
-                                                   .ThenBy(s => s.Category)
+                                                   .ThenBy(s => DutyCategories.ListOrder(s.Category))
                                                    .ThenBy(s => s.Mode)
                                                    .ThenBy(s => s.IsRanked)
                                                    .ThenBy(s => DutyCategories.FinderOrder(s.TerritoryId))

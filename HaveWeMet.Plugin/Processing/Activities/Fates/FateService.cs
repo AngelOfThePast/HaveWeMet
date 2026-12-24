@@ -51,7 +51,7 @@ public class FateService
             if (!this.Runs.TryGetValue(nearbyFate.FateId, out var run) && HaveYouJoined(nearbyFate, now))
             {
                 this.Runs[nearbyFate.FateId] = run = new FateRun(nearbyFate, frame, now);
-                Plugin.PluginLog.Information($"[Fate] Joined FATE {nearbyFate.FateId} by {(nearbyFate.AreYouFighting ? "fighting" : "interacting")}.");
+                Plugin.PluginLog.Debug($"[Fate] Joined FATE {nearbyFate.FateId} by {(nearbyFate.AreYouFighting ? "fighting" : "interacting")}.");
             }
 
             run?.Note(nearbyFate, frame.YourJobId, object_players, party_ids, your_content_id, now);

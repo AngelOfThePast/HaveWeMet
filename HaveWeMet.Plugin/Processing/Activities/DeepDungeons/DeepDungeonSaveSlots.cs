@@ -10,7 +10,6 @@ public static partial class DeepDungeonSaveSlots
 {
     #region Fields
 
-    private const int FloorsPerSet = 10;
     private const uint ClearedFlag = 1;
     private const int ClearedFlagOffset = 1;
     private const int FloorOffset = 2;
@@ -46,12 +45,12 @@ public static partial class DeepDungeonSaveSlots
     [GeneratedRegex(@"^Save Slot \d+$")]
     private static partial Regex SlotNamePattern();
 
-    [GeneratedRegex(@"(?<floor>\d+)$")]
+    [GeneratedRegex(@"(?<floor>\d[\d,]*)$")]
     private static partial Regex FloorPattern();
 
     public static uint? DeepDungeonAt(uint territory_id) => DeepDungeonByEntrance.TryGetValue(territory_id, out var deepDungeonId) ? deepDungeonId : null;
 
-    public static List<SaveSlot>? Parse(IReadOnlyList<AddonValue> values)
+    public static List<SaveSlot>? Parse(IReadOnlyList<AddonValue> values, uint deep_dungeon_id)
     {
         var slotStarts = Enumerable.Range(0, values.Count)
                                    .Where(i => SlotNamePattern().IsMatch(values[i].Text))
@@ -60,32 +59,37 @@ public static partial class DeepDungeonSaveSlots
                                  .Append(values.Count);
         var blocks = slotStarts.Zip(slotEnds, (s, e) => values.Take(s..e).ToList())
                                .ToList();
-        if (blocks.Count == 0 || !blocks.All(IsReadable))
+        if (blocks.Count == 0 || !blocks.All(b => IsReadable(b, deep_dungeon_id)))
         {
             return null;
         }
 
         return blocks.Select((b, i) => (Block: b, Index: i))
                      .Where(s => !IsEmpty(s.Block))
-                     .Select(s => ToSlot(s.Block, s.Index))
+                     .Select(s => ToSlot(s.Block, s.Index, deep_dungeon_id))
                      .ToList();
     }
 
-    private static bool IsReadable(List<AddonValue> block)
+    private static bool IsReadable(List<AddonValue> block, uint deep_dungeon_id)
     {
-        return block.Count > FloorOffset && (IsEmpty(block) || FloorPattern().IsMatch(FloorText(block)));
+        return block.Count > FloorOffset && (IsEmpty(block) || NextSet(block, deep_dungeon_id) != null);
+    }
+
+    private static DeepDungeonSet? NextSet(List<AddonValue> block, uint deep_dungeon_id)
+    {
+        var floor = FloorPattern().Match(FloorText(block));
+        return floor.Success ? DeepDungeonSets.WithFloor(deep_dungeon_id, DeepDungeonSets.FloorNumber(floor.Groups["floor"].Value)) : null;
     }
 
     private static bool IsEmpty(List<AddonValue> block) => FloorText(block) == EntranceText.Value;
 
     private static string FloorText(List<AddonValue> block) => block[FloorOffset].Text.Trim();
 
-    private static SaveSlot ToSlot(List<AddonValue> block, int index)
+    private static SaveSlot ToSlot(List<AddonValue> block, int index, uint deep_dungeon_id)
     {
-        var nextFloor = int.Parse(FloorPattern().Match(FloorText(block)).Groups["floor"].Value);
+        var nextSet = NextSet(block, deep_dungeon_id)!.Value;
         var isSetCleared = block[ClearedFlagOffset].Number == ClearedFlag;
-        var lastSet = ((nextFloor - 1) / FloorsPerSet) - (isSetCleared ? 0 : 1);
-        return new SaveSlot(index, lastSet, JobsIn(block));
+        return new SaveSlot(index, isSetCleared ? nextSet.Index : nextSet.PreviousIndex, JobsIn(block));
     }
 
     private static HashSet<uint> JobsIn(IEnumerable<AddonValue> block)

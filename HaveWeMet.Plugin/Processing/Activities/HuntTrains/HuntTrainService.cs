@@ -56,7 +56,7 @@ public class HuntTrainService
                 }
             }
 
-            Plugin.PluginLog.Information($"[HuntTrain] Picked up the hunt in progress after {awayFor / 1000} seconds: {this.Run?.MarkCount ?? 0} train marks, {this.SRankRun?.MarkCount ?? 0} S rank marks, {this.ActiveMarks.Count} being fought.");
+            Plugin.PluginLog.Debug($"[HuntTrain] Picked up the hunt in progress after {awayFor / 1000} seconds: {this.Run?.MarkCount ?? 0} train marks, {this.SRankRun?.MarkCount ?? 0} S rank marks, {this.ActiveMarks.Count} being fought.");
         }
     }
 
@@ -117,7 +117,7 @@ public class HuntTrainService
         {
             var (x, z) = (landing.Position.X, landing.Position.Z);
             var arrival = landing.ByGate ? $"came in through {Aetherytes.NearestGateName(landing.TerritoryId, x, z)}" : $"teleported to {Aetherytes.NearestName(landing.TerritoryId, x, z)}";
-            Plugin.PluginLog.Information($"[HuntTrain] You {arrival}.");
+            Plugin.PluginLog.Debug($"[HuntTrain] You {arrival}.");
         }
     }
 
@@ -197,13 +197,13 @@ public class HuntTrainService
             if (this.SRankRun == null)
             {
                 this.SRankRun = new HuntTrainRun(now, SessionClock.Current());
-                Plugin.PluginLog.Information($"[HuntTrain] Watching an S rank after engaging {HuntMarks.Name(info.MarkId)} in territory {territory_id}.");
+                Plugin.PluginLog.Debug($"[HuntTrain] Watching an S rank after engaging {HuntMarks.Name(info.MarkId)} in territory {territory_id}.");
             }
         }
         else if (this.Run == null)
         {
             this.Run = new HuntTrainRun(now, SessionClock.Current());
-            Plugin.PluginLog.Information($"[HuntTrain] Watching for a hunt train after engaging {HuntMarks.Name(mark.Info.MarkId)} in territory {territory_id}.");
+            Plugin.PluginLog.Debug($"[HuntTrain] Watching for a hunt train after engaging {HuntMarks.Name(mark.Info.MarkId)} in territory {territory_id}.");
         }
 
         var inProgress = new MarkInProgress(mark.Info, territory_id, mark.Position, now);
@@ -223,7 +223,7 @@ public class HuntTrainService
         }
 
         run.AddMark(new HuntMarkFought(mark.Info, mark.TerritoryId, mark.Position, mark.Started, now, mark.RiderIds.ToHashSet()));
-        Plugin.PluginLog.Information($"[HuntTrain] {HuntMarks.Name(mark.Info.MarkId)} fought with {mark.RiderIds.Count} players nearby (mark {run.MarkCount}).");
+        Plugin.PluginLog.Debug($"[HuntTrain] {HuntMarks.Name(mark.Info.MarkId)} fought with {mark.RiderIds.Count} players nearby (mark {run.MarkCount}).");
         if (has_died && mark.Info.Rank == HuntRank.S)
         {
             this.SRankDiedAt = now;
@@ -314,7 +314,7 @@ public class HuntTrainService
         }
 
         this.Run = null;
-        Plugin.PluginLog.Information($"[HuntTrain] Hunt train watch ended after {reason} with {run.MarkCount} marks.");
+        Plugin.PluginLog.Debug($"[HuntTrain] Hunt train watch ended after {reason} with {run.MarkCount} marks.");
         var shouters = HuntShoutWatcher.MapLinkShoutersSince(run.Started - ShoutLeadMilliseconds);
         RunSave(() => HuntTrainSaver.SaveTrain(run, shouters), wait_for_save);
     }
@@ -338,7 +338,7 @@ public class HuntTrainService
             run.AddMark(new HuntMarkFought(mark.Info, mark.TerritoryId, mark.Position, mark.Started, Now(), mark.RiderIds.ToHashSet()));
         }
 
-        Plugin.PluginLog.Information($"[HuntTrain] S rank watch ended after {reason} with {run.MarkCount} marks.");
+        Plugin.PluginLog.Debug($"[HuntTrain] S rank watch ended after {reason} with {run.MarkCount} marks.");
         RunSave(() => HuntTrainSaver.SaveSRank(run), wait_for_save);
     }
 

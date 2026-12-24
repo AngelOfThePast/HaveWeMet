@@ -27,4 +27,5 @@ public enum DutyCategory
     ZoneVisit,
     Interaction,
     Crucible,
+    FierceRaid,
 }

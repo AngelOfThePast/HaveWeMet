@@ -157,7 +157,7 @@ public class EncounterService
         latest.WasResumed = true;
         latest.IsCompleted = latest.Cleared;
         UpdateEncounter(latest);
-        Plugin.PluginLog.Information($"[Tracking] Resumed encounter {latest.Id} in territory {entered_territory.TerritoryId} after a reload or disconnect.");
+        Plugin.PluginLog.Debug($"[Tracking] Resumed encounter {latest.Id} in territory {entered_territory.TerritoryId} after a reload or disconnect.");
         return latest;
     }
 
@@ -230,13 +230,13 @@ public class EncounterService
             currentEncounter.PartyFinderTags = (int)listing.Tags;
             currentEncounter.PartyFinderListingId = (long)listing.ListingId;
             UpdateEncounter(currentEncounter);
-            Plugin.PluginLog.Information($"[PartyFinder] Saved listing {listing.ListingId} on encounter {currentEncounter.Id}.");
+            Plugin.PluginLog.Debug($"[PartyFinder] Saved listing {listing.ListingId} on encounter {currentEncounter.Id}.");
         }
 
         if (this.MarkedLeaderEncounterId != currentEncounter.Id && PlayerEncounterService.MarkPartyFinderLeader(currentEncounter, listing.LeaderContentId))
         {
             this.MarkedLeaderEncounterId = currentEncounter.Id;
-            Plugin.PluginLog.Information($"[PartyFinder] Marked the leader of listing {listing.ListingId} on encounter {currentEncounter.Id}.");
+            Plugin.PluginLog.Debug($"[PartyFinder] Marked the leader of listing {listing.ListingId} on encounter {currentEncounter.Id}.");
         }
     }
 
@@ -320,7 +320,7 @@ public class EncounterService
         this.CurrentVisitPlace = place;
         this.LastVisitPlace = place;
         this.LastVisitId = this.CurrentEncounter.Id;
-        Plugin.PluginLog.Information($"[Visits] {(continued == null ? "Started" : "Continued")} visit {this.CurrentEncounter.Id} to territory {place.TerritoryId}{(place.Ward == null ? string.Empty : $" ward {place.Ward}")} on world {place.WorldId}.");
+        Plugin.PluginLog.Debug($"[Visits] {(continued == null ? "Started" : "Continued")} visit {this.CurrentEncounter.Id} to territory {place.TerritoryId}{(place.Ward == null ? string.Empty : $" ward {place.Ward}")} on world {place.WorldId}.");
     }
 
     private Encounter? ContinueVisit(VisitPlace place)
@@ -468,7 +468,7 @@ public class EncounterService
         }
     }
 
-    private static void LogClear(string message) => Plugin.PluginLog.Information($"[Clears] {message}");
+    private static void LogClear(string message) => Plugin.PluginLog.Debug($"[Clears] {message}");
 
     public void LeaveCurrentEncounter()
     {
@@ -526,7 +526,7 @@ public class EncounterService
         var emptyIds = ServiceContext.ConfigService.GetConfig().SaveEmptyZones ? [] : RepositoryContext.EncounterRepository.GetEmptyZoneVisitIds();
         if (emptyIds.Count > 0 && RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(emptyIds))
         {
-            Plugin.PluginLog.Information($"[Visits] Deleted {emptyIds.Count} zone visits with no passersby.");
+            Plugin.PluginLog.Debug($"[Visits] Deleted {emptyIds.Count} zone visits with no passersby.");
         }
     }
 
@@ -543,7 +543,7 @@ public class EncounterService
         {
             areDeleted = leftIds.Chunk(MaxBatchSize)
                                 .All(b => RepositoryContext.PlayerRepository.DeletePlayersWithRelations(b.ToList()));
-            Plugin.PluginLog.Information($"[Data] Deleted {leftIds.Count} players left without encounters.");
+            Plugin.PluginLog.Debug($"[Data] Deleted {leftIds.Count} players left without encounters.");
         }
 
         RepositoryContext.CleanUpAfterDeleting();

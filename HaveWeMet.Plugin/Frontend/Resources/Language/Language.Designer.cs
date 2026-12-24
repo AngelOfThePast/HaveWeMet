@@ -484,6 +484,15 @@ namespace HaveWeMet {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to any Fierce raid.
+        /// </summary>
+        internal static string AnyFierceRaid {
+            get {
+                return ResourceManager.GetString("AnyFierceRaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to any field operation.
         /// </summary>
         internal static string AnyFieldOperation {
@@ -3189,6 +3198,15 @@ namespace HaveWeMet {
         internal static string Female {
             get {
                 return ResourceManager.GetString("Female", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fierce Raid.
+        /// </summary>
+        internal static string FierceRaidDutyType {
+            get {
+                return ResourceManager.GetString("FierceRaidDutyType", resourceCulture);
             }
         }
         

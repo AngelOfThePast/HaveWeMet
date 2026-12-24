@@ -62,20 +62,20 @@ public unsafe class DeepDungeonSaveMenuWatcher
         var deepDungeonId = DeepDungeonSaveSlots.DeepDungeonAt(territoryId);
         if (deepDungeonId == null)
         {
-            Plugin.PluginLog.Information($"[Deep Dungeon] Save menu opened in territory {territoryId}, which isn't a known deep dungeon entrance.");
+            Plugin.PluginLog.Warning($"[Deep Dungeon] Save menu opened in territory {territoryId}, which isn't a known deep dungeon entrance.");
             return;
         }
 
         var values = AddonValues.Read(addon);
-        var slots = DeepDungeonSaveSlots.Parse(values);
+        var slots = DeepDungeonSaveSlots.Parse(values, deepDungeonId.Value);
         if (slots == null)
         {
-            Plugin.PluginLog.Information("[Deep Dungeon] Couldn't read the save menu's slots, so no saves were changed.");
+            Plugin.PluginLog.Warning("[Deep Dungeon] Couldn't read the save menu's slots, so no saves were changed.");
             return;
         }
 
         Menu = new ShownMenu(contentId, deepDungeonId.Value, slots, values.Any(v => v.Text == ResetPrompt.Value));
-        Plugin.PluginLog.Information($"[Deep Dungeon] Save menu shows {string.Join(", ", slots)}.");
+        Plugin.PluginLog.Debug($"[Deep Dungeon] Save menu shows {string.Join(", ", slots)}.");
         ServiceContext.DeepDungeonService.ReconcileSaves(contentId, deepDungeonId.Value, slots);
     }
 
@@ -93,7 +93,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
 
         var index = ((AtkEventData*)click.AtkEventData)->ListItemData.SelectedIndex;
         PickedSlot = Menu.Slots.FirstOrDefault(s => s.Index == index);
-        Plugin.PluginLog.Information($"[Deep Dungeon] Picked save slot {index} to delete ({PickedSlot?.ToString() ?? "empty"}).");
+        Plugin.PluginLog.Debug($"[Deep Dungeon] Picked save slot {index} to delete ({PickedSlot?.ToString() ?? "empty"}).");
     }
 
     private static void OnConfirmClicked(AddonEvent event_type, AddonArgs args)

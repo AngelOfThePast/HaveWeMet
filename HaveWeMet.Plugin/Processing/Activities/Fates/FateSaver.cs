@@ -53,7 +53,7 @@ public static class FateSaver
             OverworldEventPlayers.ReplaceVisitMeetings([run.TerritoryId], playerIds, run.Started, run.LastInsideAt);
         }
 
-        Plugin.PluginLog.Information($"[Fate] Saved FATE {run.FateId} to {(farm_id == null ? "new" : "open")} farm {encounterId}: {(run.IsBeaten ? "beaten" : "not beaten")} ({run.Ending}), {people.Count} of {run.SeenPeople.Count} people.");
+        Plugin.PluginLog.Debug($"[Fate] Saved FATE {run.FateId} to {(farm_id == null ? "new" : "open")} farm {encounterId}: {(run.IsBeaten ? "beaten" : "not beaten")} ({run.Ending}), {people.Count} of {run.SeenPeople.Count} people.");
     }
 
     private static FateParticipant ToParticipant(PlayerData seen, FateRun run, Territory fate_territory, HashSet<int> already_in_farm)

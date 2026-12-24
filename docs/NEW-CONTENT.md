@@ -1,451 +1,1596 @@
-# Adding new game content
+# How to add new game content
 
-What to do in HWM when the game gets something new. It is written so you can do every step by yourself.
+Find what's new in the table, click it, and do the steps in order. Every step says which file to open, which line to find, and what to put there.
 
-All paths start in `HaveWeMet.Plugin/` unless they start with `tools/` or `docs/`. A name in brackets after a path is the list or method to change inside that file. Checked against the game's files on 2026-12-24 (patch 7.5x).
+- Paths start in `HaveWeMet.Plugin/`, unless they start with `tools/` or `docs/`.
+- Names and numbers in the examples are made up. [Look up the real ones](#look-up-a-number).
+- To jump to a line, press Ctrl+F in the file and paste the "Find" line.
 
-- [After a patch](#after-a-patch)
-- [Finding a number](#finding-a-number)
-- [Everything HWM tracks](#everything-hwm-tracks)
-- [Duties](#duties): dungeons, guildhests, trials, raids, ultimates, deep dungeons, variants, treasure dungeons, Gold Saucer, ocean fishing, solo
-- [PvP](#pvp): maps and modes
-- [Field operations](#field-operations): zones, critical engagements, raids, FATEs, jobs
-- [Overworld](#overworld): zones and maps, hunts, FATEs, interactions, passersby
-- [Players](#players): jobs, Evolved jobs, races, clans, genders, worlds, social lists
-- [Roulettes and Party Finder](#roulettes-and-party-finder)
-- [Recipes](#recipes): a new duty type, a new kind of meeting, new text, a database change
-- [What the tests can't see](#what-the-tests-cant-see)
-- [Weak spots today](#weak-spots-today)
+## What's new?
+
+| New in the game | Do I have to do something? |
+|---|---|
+| **A patch came out** | [Start here](#after-a-patch) |
+| Dungeon, guildhest, trial, Extreme, Unreal | No |
+| Raid, Fierce, Savage, alliance raid, Chaotic, Ultimate | No |
+| A difficulty that never existed before, like Fierce once was | [5 steps](#new-difficulty) |
+| Variant, Criterion | No |
+| Solo duty, ocean fishing route | No |
+| Deep dungeon | [2 steps](#new-deep-dungeon) |
+| Treasure dungeon | [Only if something is missing](#new-treasure-dungeon) |
+| GATE or other Gold Saucer duty | [Only if it can be cleared](#new-gold-saucer-duty) |
+| A kind of duty that never existed before | [6 steps](#new-duty-type) |
+| Hunts of a new expansion | [4 steps](#new-hunts) |
+| Zone, town or map | No |
+| Region | [2 steps](#new-region) |
+| A kind of area that never existed before | [3 steps](#new-kind-of-area) |
+| FATE, emote | No |
+| Frontline map | [3 steps](#new-frontline-map) |
+| Crystalline Conflict or Rival Wings map | No |
+| PvP mode | [5 steps](#new-pvp-mode), and do it early |
+| PvP rank | [2 steps](#new-pvp-rank) |
+| Field op zone, critical engagement | No |
+| Field op raid | [2 steps](#new-field-op-raid) |
+| Notorious monster | [1 step](#new-notorious-monster) |
+| Phantom job | [1 step](#new-phantom-job) |
+| A whole new field op | [2 steps](#new-field-op) |
+| Job | [Only for a new role](#new-role) |
+| Evolved and Reborn jobs | [Check which way it went](#evolved-and-reborn-jobs) |
+| Race, clan, world, data center | No |
+| Third gender option | [3 steps](#new-gender-option) |
+| Roulette | No |
+| Party Finder category | [1 step](#new-party-finder-category) |
+| A new way to meet people | [Big job](#new-way-to-meet-people) |
+
+"No" means it is saved, named and shown by itself. Do one and look at it in the Encounters list to be sure.
 
 ## After a patch
 
-1. **Wait for Dalamud.** After a big patch no plugin loads until Dalamud and FFXIVClientStructs are updated. For a new API level, change the number after `Dalamud.NET.Sdk/` at the top of `HaveWeMet.Plugin.csproj`. If the build then has errors, each one names the file, line and what was renamed.
-2. **Run the new content tests** from the repo folder, with the game updated:
+**1. Wait for Dalamud.** No plugin loads after a big patch until Dalamud is updated. If its API level went up, then:
 
-   ```powershell
-   dotnet run --project tools/ProcessingTests -- NewContent
-   ```
+**Open** `HaveWeMet.Plugin.csproj`
 
-   `ok` means nothing to do. A `FAIL` names what is new and the file to add it to:
+Find:
 
-   ```
-   FAIL  Every region you can teleport to has its own emblem and color
-         add to Processing/Activities/ZoneVisits/RegionEmblems.cs (ByRegion): 5100 Meracydia
-   ```
-
-3. **Add what it names.** The sections below say how. Copy the line above the spot and change the name and number. HWM keeps recording in the meantime, just with a plainer name or icon.
-4. **Run every test**, the same command without `-- NewContent`.
-5. **Build**, when you aren't in a duty or a queue, since it reloads the plugin:
-
-   ```powershell
-   dotnet build HaveWeMet.Plugin/HaveWeMet.Plugin.csproj -p:Platform=x64
-   ```
-
-6. **Play the new thing once**, then check it with the "Check" line of its section.
-
-**Trying something new before it exists:** the tests can also install a made-up expansion and play through it, in memory only. It has a new town, field and region, two jobs, a race, every kind of duty, a deep dungeon, PvP maps and a mode, a field op, hunts and FATEs:
-
-```powershell
-dotnet run --project tools/ProcessingTests -- patch
+```xml
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
 ```
 
-The made-up content is in `tools/ProcessingTests/PretendPatch.cs`. Each line copies a real row of the game's files and changes its name and numbers, so to try another idea, add a line there and a test in `tools/ProcessingTests/Tests/PretendPatchTests.cs`. Add a test's name to run the ordinary ones with the made-up expansion in, such as `-- patch DutyTests`.
+Change it to the new level:
 
-If a test says a list doesn't exist anymore, someone renamed it in the code: change the name in `tools/ProcessingTests/Tests/NewContentTests.cs`.
+```xml
+<Project Sdk="Dalamud.NET.Sdk/16.0.0">
+```
 
-## Finding a number
+If the build has errors after that, each one names the file, the line and what was renamed.
 
-Nearly every list wants a number from the game. This finds them by any part of the English name:
+**2. Update the game, then ask the tests what's new:**
+
+```powershell
+dotnet run --project tools/ProcessingTests -- NewContent
+```
+
+`ok` means there is nothing to do. A `FAIL` names the new thing:
+
+```
+FAIL  Every region you can teleport to has its own emblem and color
+      add to Processing/Activities/ZoneVisits/RegionEmblems.cs (ByRegion): 5616 Pretend Region
+```
+
+**3. Do the steps** for each one it named, from the table above. Nothing is lost while you do. HWM keeps saving, with a plainer name or icon.
+
+**4. Run every test:**
+
+```powershell
+dotnet run --project tools/ProcessingTests
+```
+
+**5. [Build](#build).**
+
+## Build
+
+Not while you are in a duty or a queue, since HWM reloads:
+
+```powershell
+dotnet build HaveWeMet.Plugin/HaveWeMet.Plugin.csproj -p:Platform=x64
+```
+
+## Look up a number
+
+Type any part of its English name:
 
 ```powershell
 dotnet run --project tools/ProcessingTests -- find "Worqor"
 ```
 
-It searches duties, zones, duty types, monsters, FATEs, critical engagements, deep dungeons, classes, phantom jobs, statuses, items, chat messages and window texts. For a duty it gives the territory number, which is the one HWM uses, and which duty type HWM files it under.
+The number is in front of each name. It finds duties, zones, duty types, monsters, FATEs, critical engagements, field op raids, deep dungeons, classes, phantom jobs, statuses, items, chat messages and window texts.
 
-Two monsters can share a name. The right one is usually the highest number, since new ones go at the end.
+If two monsters have the same name, the new one is the highest number.
 
-HWM's own log also has numbers. Open it in game with `/xllog` and search for `[Deep Dungeon]`, `[PvP]`, `[Fate]`, `[HuntTrain]`, `[PartyFinder]` or `[Clears]`.
+**Icons and colors:** type `/xldata` in game and pick Icon Browser or UIColor.
 
-## Everything HWM tracks
+## Add a text
 
-"By itself" means a new one is recorded, named and shown without any change.
+Every word a player reads is in one file. A step that needs one gives you a table like this:
 
-| What | A new one works by itself? | What you may have to add |
+| Name | Value | Comment |
 |---|---|---|
-| Dungeon, guildhest, trial, Extreme, Unreal | Yes | Nothing |
-| Raid, Savage, alliance raid, Chaotic, Ultimate | Yes | Nothing |
-| Deep dungeon | Mostly | The zone of its entrance |
-| Variant and Criterion | Yes | Nothing |
-| Treasure dungeon | Mostly | Tile art, rare guests, new messages |
-| Gold Saucer duty (GATE, race, mahjong) | Yes | A results screen, if it has scores worth keeping |
-| Ocean fishing route | Yes | Nothing |
-| Solo duty | Yes | Nothing, or a duty type |
-| Frontline map | Mostly | The name of its objective |
-| Crystalline Conflict or Rival Wings map | Yes | Nothing |
-| PvP mode | Only that you were in it | Everything about its results |
-| Field operation, same series | Mostly | Its raid's last boss, new jobs |
-| Field operation, new series | Mostly: it follows your field op settings | Its duty type, statuses and jobs |
-| Critical engagement | Yes | Nothing |
-| Field op raid | Mostly | Its last boss |
-| Overworld zone and its map | Mostly | The region's emblem and color |
-| Hunt marks | Yes | Portraits; short names for a new expansion |
-| FATE | Yes | Nothing |
-| Emote | Yes | Nothing |
-| Passersby | Yes | A new kind of area may need an icon |
-| Job | Yes | Nothing, unless it is a new kind of role |
-| Evolved and Reborn modes | The job yes, the mode no | Everything about the mode, once it can be read |
-| Race | Yes | Nothing |
-| Clan | Saved, but never shown | Everything about showing it |
-| Gender | Saved, but shown as N/A | Its name and symbol |
-| Phantom job | Yes | A short name |
-| World, data center | Yes | Nothing |
-| Roulette | Yes | Nothing |
-| A whole new duty type | Saved as Other, clears included | [The recipe](#a-new-duty-type) |
-| A whole new kind of meeting | No | [The recipe](#a-new-kind-of-meeting) |
+| Name in the code | What players read | What it means and where it shows |
 
-## Duties
+1. Open `Frontend/Resources/Language/Language.resx` in Visual Studio.
+2. In the last, empty row, type the name, value and comment.
+3. Save. Visual Studio does the rest.
 
-Anything with a Duty Finder entry is a duty, and everyone in it is saved. The type comes from the game's own duty type number, in `Processing/Activities/Duties/DutyCategories.cs` (KnownCategory). Clears, wipes, deaths, first clears, rewards, settings, tags, mark rules and list filters all follow from the type.
+If the code says `Language` has no such name, the file wasn't saved, or the names don't match.
 
-**Check for any duty:** clear it once. It should be in the Encounters list with the right pill, duty type and clear. The log has a `[Clears]` line saying what was saved.
+## New hunts
 
-### Dungeon or guildhest
+Trains, marks, ranks, names and maps work from the first day. The steps use a made-up Pretend Expansion, PX for short. Wherever you see Pretend or PX, put in the real one.
 
-Nothing to add.
+This is what looks unfinished in HWM until you do a step:
 
-### Trial, Extreme and Unreal
+| What you see in HWM | Fixed by |
+|---|---|
+| The train is called "Pretend Expansion Train" instead of "PX Train" | Step 1 |
+| Hovering a mark's bill says "the local hunt" | Step 2 |
+| Bills have the Dawntrail paper and seal | Step 3 |
+| Bills have the mark's name instead of its picture | Step 4 |
 
-Nothing to add. High End duties under Trials count as Extreme. For older ones, and for Unreal, HWM reads "(Extreme)" and "(Unreal)" in the name. Each new Unreal is a duty of its own, so its clears stay apart from the last one's, and Tell/Retell works on it right away.
+### Hunts step 1: the short name
 
-### Raid, Savage, alliance raid, Chaotic and Ultimate
+**Open** `Processing/Activities/HuntTrains/HuntNames.cs`
 
-Nothing to add.
+Find:
 
-- **Savage:** High End raids, or "(Savage)" in the name.
-- **Alliance raid:** a raid with 3 or more parties.
-- **Chaotic:** the game has its own duty type for it. A High End alliance raid also counts as Chaotic. If the game ever adds alliance raids in Savage that aren't Chaotic, change `RaidCategory` in `DutyCategories.cs`.
-- **Ultimate:** the game's own duty type.
+```csharp
+    private static string[] Expansions { get; } = ["ARR", "HW", "SB", "ShB", "EW", "DT"];
+```
 
-### Deep dungeon
+Change it to:
 
-Its floor sets come from the duty names, such as "Pilgrim's Traverse (Stones 1-10)". Any word works in place of Stones, and any number of sets.
+```csharp
+    private static string[] Expansions { get; } = ["ARR", "HW", "SB", "ShB", "EW", "DT", "PX"];
+```
 
-Add:
+### Hunts step 2: who posts the marks
 
-1. **The entrance.** `Processing/Activities/DeepDungeons/DeepDungeonSaveSlots.cs` (DeepDungeonByEntrance): the zone where you enter, and the deep dungeon's number. HWM needs it to know which saves you deleted. Use `find` for both, or open the save menu there once and the log says `Save menu opened in territory X`.
-2. **How far a failed run can continue.** `Processing/Activities/DeepDungeons/DeepDungeonSets.cs` (IsRecoverable) says floor 100 for the Palace of the Dead and 30 for the rest. If the new one is different, add it there.
-3. **Only if the test says a floor set can't be read:** the names changed shape. Fix `FloorPattern` in the same file. Sets that aren't 10 floors also need `FloorsPerSet` changed, here and in `DeepDungeonSaveSlots.cs`.
+When you hover a mark on a bill, HWM says who reported it, such as "A Dangerous Mark known by **the Dawn Hunt** to be located in Urqopacha." Each expansion has its own hunters. For a new one, HWM says "the local hunt" until you give it their name.
 
-A harder version of the last boss, like the Final Verse, is a separate duty type (39) without floors. It counts as a Trial and keeps the deep dungeon icon and color. Another one with the same duty type gets the same by itself.
+**1. Get the name from the game.** Read the new expansion's hunt board, or a bill you took from it. It says who is asking for the marks. This example calls them the Pretend Hunters.
 
-**Check:** clear one set, leave, and go back in. It should stay one run with two floor sets.
+**2. Write the name down for HWM.** Open `Frontend/Resources/Language/Language.resx` in Visual Studio. It opens as a table. Scroll to the empty row at the bottom, fill in its three boxes, and save:
 
-### Variant and Criterion
+| Name | Value | Comment |
+|---|---|---|
+| PretendHunters | the Pretend Hunters | Who posts the hunt bills of Pretend Expansion. Used inside a sentence about a mark. |
 
-Nothing to add. Every version is a duty of its own: the variant, Criterion, Criterion (Savage), and The Merchant's Tale's (Advanced). Only the game's High End flag gives a High End look, and Criterion (Savage) doesn't have it.
+- **Name** is what the code calls it, without spaces. Use the same one in part 3.
+- **Value** is what players see. Put the real name here. It goes in the middle of a sentence, so write "the" in small letters if the name needs it.
+- **Comment** is a note for translators.
 
-The route you took in a variant isn't tracked.
+**3. Tell HWM to use it.**
 
-### Treasure dungeon
+**Open** `Processing/Activities/HuntTrains/HuntDescriptions.cs`
 
-It is recorded and grouped with other maps by itself. What happens inside comes from chat messages, in `Game/Activities/TreasureDungeons/TreasureDungeonTracker.cs`:
+Find:
 
-- **Dungeons with doors** reuse the same gate messages, so the chamber reached works by itself.
-- **Dungeons with a roulette** reuse the same summon messages. The Excitatron has its own pair, so a new dungeon could too. If a run shows no tiles, open `treasure-probe.log` in HWM's config folder (`%AppData%\XIVLauncher\pluginConfigs\HaveWeMet`), find the message for a summon, and add its number as a constant and a `case` in `FollowRun`.
-- **Tiles** use the dungeon's own floor art when it sits where the others keep it, and borrow the Gymnasion Agonon's when it doesn't. Its own art goes in `Frontend/Windows/SharedComponents/Activities/TreasureTiles.cs` (the Vault Oneiron is the example).
-- **Rare guests** (the Keeper of the Keys, Fuath tricksters) are in `RareGuestNameIds`. The test finds new numbers for those two. A guest with a new name has to be added by hand.
+```csharp
+Language.Guildship, Language.DawnHunt];
+```
 
-**Check:** run it once. The run's page shows tiles or the chamber you reached.
+Change it to:
 
-### Gold Saucer and GATEs
+```csharp
+Language.Guildship, Language.DawnHunt, Language.PretendHunters];
+```
 
-- **GATEs in their own instance** (Leap of Faith, Air Force One, Blunderville, Keybound Brawler) are duties, so a new one is saved under Gold Saucer by itself.
-- **GATEs out on the Gold Saucer floor** aren't tracked as anything. The people there are only passersby. Tracking them would be [a new kind of meeting](#a-new-kind-of-meeting).
-- **Clears** aren't counted for the Gold Saucer, except in Keybound Brawler. Another one like it goes in `DutyCategories.cs` (IsKeyboundBrawler, HasClears).
-- **Scores** need the results screen read. `Game/Activities/Pvp/BrawlerScores.cs` and `BrawlerResultsWatcher.cs` are the example to copy.
-- **A new lobby** with its own zone, like Keybound Square, gets the Gold Saucer icon in `Processing/Players/PlayerIdentifiers/Tags/DefaultTagCatalog.cs` (AreaIcon).
+**You'll see,** after you [build](#build): hover a new mark on a bill, and it says "known by the Pretend Hunters".
 
-### Ocean fishing
+If the build says `Language` has no `PretendHunters`, the table wasn't saved, or the name in it is spelled differently.
 
-A new route works by itself, since routes share the boat's duty. HWM saves who was on the boat and calls every trip Ocean Fishing; it doesn't save which route. A new kind of boat also works, as long as the game gives it the same area use (46).
+### Hunts step 3: the bill
 
-If you want routes told apart, the game lists them in the `IKDRoute` sheet, and something in `Game/Activities` would have to read the current one.
+Save the game's picture of the new bill. Its number goes up by one each expansion. Dawntrail is 6, so the one after it is most likely 7:
 
-### Solo duties
+```powershell
+dotnet run --project tools/ProcessingTests -- picture "ui/uld/MobHunt7_hr1.tex"
+```
 
-Nothing to add. It is saved as a duty with nobody in it. If the game gives it a new duty type, either give it one ([recipe](#a-new-duty-type)) like Crucible of the Unbroken, or leave it under Other by adding its number to `DutyCategories.cs` (TypesLeftAsOther). Remember the rule: HWM remembers players, so solo content gets a duty type and nothing more.
+It prints where it saved the picture. Open it in Paint. Look for the paper you want and the round seal. The bottom left corner of Paint shows where your mouse is. For each of the two, write down:
 
-## PvP
+- left: the first number, with your mouse on its left edge
+- top: the second number, with your mouse on its top edge
+- width and height: how big it is
 
-### A new Frontline map
+**Halve all of them.** If the paper starts at 616, 0 and is 616 by 784, you write 308, 0, 308, 392.
 
-The match, teams, scores, kills, deaths, damage, healing, medals and averages all work, as long as the results window keeps its layout.
+**Open** `Frontend/Windows/Pages/Encounters/EncounterPage/HuntTrains/HuntBills.cs`
 
-Add the name of the objective score in `Processing/Activities/Pvp/PvpStats.cs`:
+Find:
 
-1. Add a constant with the map's territory number, next to `WorqorChirteh`.
-2. Add it to `FrontlineObjectiveName`. Use one of the names there, or add a new text ([recipe](#new-text)).
-3. If the score is a time instead of a number, add it to `IsTimedObjective`.
-4. If the map has no personal objective score, add it to `FrontlinesWithoutObjectives` in `NewContentTests.cs` instead.
+```csharp
+        new("ui/uld/MobHunt6_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 72, 72), 0.2f, 0.4f, 0.42f),
+```
 
-Until then the score is saved and only its column is hidden, so nothing is lost.
+Add under it:
 
-If the map splits damage between players and something else, like the Fields of Glory do with ice, its numbers sit elsewhere in the window: copy `ReadShatterPlayers` in `Game/Activities/Pvp/PvpResultsParser.cs`.
+```csharp
+        new("ui/uld/MobHunt7_hr1.tex", new Region(308, 0, 308, 392), new Region(616, 0, 72, 72), 0.2f, 0.4f, 0.42f),
+```
 
-**Check:** finish one match, stay for the results, and compare a few rows with the game's window. The log says `[PvP] Saved Frontline results`.
+The numbers in order:
 
-### A new Crystalline Conflict or Rival Wings map
+| Number | What it is |
+|---|---|
+| First `Region` | The paper: left, top, width, height, halved |
+| Second `Region` | The seal, the same way |
+| `0.2f` | How far down the rank is. 0 is the top of the bill, 1 the bottom |
+| `0.4f` | How far down the name is |
+| `0.42f` | How wide the rank is. 1 is as wide as the bill |
 
-Nothing to add.
+[Build](#build), open a hunt with one of the new marks, and look. Change the last three until the rank and name sit right, and build again.
 
-### A new mode
+### Hunts step 4: portraits
 
-Until it is added, matches are saved under PvP with everyone in them, but without results, teams or medals. Results can't be filled in later, so do this one early. In order:
+A portrait is the picture of the mark on its bill. The game has none that HWM can use, so you add your own, one for each mark. A bill without one shows the mark's name, so you can do these whenever you like.
 
-1. **The mode:** add it at the end of `DataModels/Activities/PvpMode.cs`.
-2. **How to recognize it:** `Processing/Activities/Pvp/PvpModes.cs`: its area use number (the test prints it) in `Of`, its name in `Name`, and the mode in `All`.
-3. **Its results window:** `Game/Activities/Pvp/PvpResultsParser.cs`. Find the window's name with `/xldata` (Addon Inspector) while the results are open, add it to `AddonNames` and `Parse`, and write a `Parse...` method like `ParseRivalWings`. The same inspector lists the window's values in order; those positions are the offsets at the top of the file.
-4. **Teams and score:** `Processing/Activities/Pvp/PvpTeams.cs` (Name, Icon, ScoreText) and `Processing/Activities/Pvp/PvpStats.cs` (ObjectiveName, and Placing if it has more than 2 teams or draws work differently). Three team scores fit in the database; a mode with more teams needs a [database change](#a-database-change).
-5. **Banners:** `Frontend/Windows/Pages/Encounters/EncounterPage/Pvp/PvpTeamStyle.cs` (Arts) and `PvpMatchResult.cs`, which decides how a win and a draw look.
-6. **Text** for the mode, its teams and its objective ([recipe](#new-text)).
+**1. Get a picture of the mark.** Its background has to be see-through, or the bill gets a box around the mark. PNG is best. About 500 pixels wide is enough, and empty space around the mark is cut off for you.
 
-Settings, medals, averages and the player page follow by themselves.
+**2. Look up the mark's number.** Type its name, as HWM shows it on the bill:
 
-**Check:** the same as a Frontline map, for a win, a loss and a draw.
+```powershell
+dotnet run --project tools/ProcessingTests -- find "sally the sweeper"
+```
 
-### New ranks
+It prints the number in front of the name:
 
-A tier above Ultima shows as "Tier 9" until you name it in `Processing/Activities/Pvp/PvpTiers.cs` (ToString).
+```
+Monsters
+   13435  Sally the Sweeper
+```
 
-## Field operations
+**3. Add the mark to the list.** The list tells the next command which folder and file name to use.
 
-### A new zone in a series HWM knows
+**Open** `tools/HuntPortraits/HUNT_PORTRAITS.md` and go to the very end. For the first mark of a new expansion, add all of this, with the mark's own name and number:
 
-Eureka, Bozja and the Occult Crescent each have a duty type, so a new zone with the same one works by itself: the visit, merging, critical engagements and jobs.
+```
+### Pretend Expansion
 
-### A new critical engagement
+#### S Rank
 
-Nothing to add. Its name and icon come from the game.
+#### A Rank
 
-### A new raid
+- Pretend sweeper 15003
 
-Any engagement the game marks as a raid (type 4) gets its own page and duty row by itself. Add in `Processing/Activities/FieldOps/FieldOpRaids.cs`:
+#### SS Rank
 
-1. **The last boss** in `FinalBossNameId`, so HWM knows the raid was cleared. `find` the raid and the boss for both numbers.
-2. **A Forked Tower:** its number in `ForkedTowerIds`, for the icon.
-3. **A Bozja raid:** its number in `IsBozjaRaid`.
+#### SS Minion
+```
 
-HWM tells who is inside by a status everyone in the raid has (Hoofing It, or Duties as Assigned in Bozja). If the raid list stays empty, the new raid uses another status: look at your own while inside, `find` its number, and add it to `Game/Activities/FieldOps/FieldOpReader.cs` (InsideRaidStatusIds).
+For every mark after that, only add its line, under its rank:
 
-Clears are also read from rewards, in `Game/Activities/FieldOps/FieldOpRaidClearWatcher.cs`. New coins can be added there, but the boss is enough.
+```
+- Pretend stalker 15004
+```
 
-**Check:** the raid is an event of the visit, with its players, and is marked cleared after the boss dies.
+The rank is on the bill in HWM. SS Minion is for the small ones that appear before an SS rank.
 
-### New FATEs and notorious monsters
+**4. Give HWM the picture.** Put in where your picture is, and the same number:
 
-- **Notorious monsters like Eureka's** are recorded by themselves, named after their FATE. To show the monster's name instead, add the FATE and the monster to `Processing/Activities/FieldOps/NotoriousMonsters.cs` (NameIdsByFate).
-- **Ordinary FATEs inside field operations** (Bozja's skirmishes, the Occult Crescent's FATEs) aren't events, today's included. The people there are saved with the visit.
+```powershell
+powershell -File tools/HuntPortraits/add-hunt-portrait.ps1 -Source "C:\path\to\picture.png" -Number 15003
+```
 
-### New phantom jobs
+It answers `Saved Pretend Expansion\A Rank\Pretend sweeper 15003.png`. If it says the number is not a mark, its line in the list is missing or has another number.
 
-Recorded by themselves, with a short name made from the last word, such as pNEC. A nicer one goes at the end of `Processing/Activities/FieldOps/PhantomJobs.cs` (Codes).
+**You'll see,** after you [build](#build): the mark's picture on its bill.
 
-### A new series
+If the mark touches the edge of the frame, this makes it a bit smaller. Then build again:
 
-1. Its duty type number in `DutyCategories.cs`: a constant, and add it to the `FieldOperation` line in `KnownCategory`. Until then HWM knows it is a field op because 72 or more parties fit in it (FieldOpPartyCount), and your field op settings apply. A smaller one would be saved as an Other duty, with everyone in it.
-2. If its engagements aren't the game's usual critical engagements, a new reader in `Game/Activities/FieldOps/FieldOpReader.cs`.
-3. If you join its fights by a status, like in Bozja, that status in the same file.
-4. If it has jobs of its own, something like `PhantomJobs.cs` for them, and a new tag type.
-5. Its lobby's icon in `DefaultTagCatalog.cs` (AreaIcon), like Gangos and the Phantom Village.
+```powershell
+powershell -File tools/HuntPortraits/pad-hunt-portrait.ps1 -Number 15003
+```
 
-**Check:** one visit with an engagement, a raid and a job change.
+**Check hunts:** ride one train and fight one S rank. Look at the train's name, a bill, and what a bill says when you hover it.
 
-## Overworld
+## New region
 
-### A new zone and its map
+Its zones are saved from the first day. Until you do this, they have an aetheryte as their emblem.
 
-Recorded by itself. The map is the game's own, with aetherytes, zone exits and the map picker for zones with several maps. Every town and field zone in the game had its picture on 2026-12-24.
+**1. Find the emblem.** Save the picture of the game's Teleport window and open it in Paint:
 
-Add when the zone is in a new region:
+```powershell
+dotnet run --project tools/ProcessingTests -- picture "ui/uld/Teleport_hr1.tex"
+```
 
-1. **Emblem and color:** `Processing/Activities/ZoneVisits/RegionEmblems.cs`. Make an emblem from its place in the game's Teleport window picture (`ui/uld/Teleport_hr1.tex`, positions at half its size) and a color, then add the region to `ByRegion`. It has an aetheryte until then.
-2. **A zone that looks different from its region**, like Solution Nine: `ByArea` in the same file.
+Find the new region's big square button. Put your mouse on its top left corner and write down both numbers from the bottom left of Paint. **Halve them.** For the color, use the color picker in Paint on the emblem, open Edit colors, and divide red, green and blue by 255.
 
-A gate that isn't on the map as a normal exit (Tertium is one) goes in `Processing/Activities/HuntTrains/Aetherytes.cs` (WaysOut). It only matters for the path on hunt train maps.
+**2. Add it.** The test named the region's number.
 
-**Check:** walk through it with people around, then open the visit. Dots should sit where people stood.
+**Open** `Processing/Activities/ZoneVisits/RegionEmblems.cs`
 
-### Hunts
+Find:
 
-A, S and SS ranks and their minions come from the game, so new marks work by themselves: names, ranks, trains, bills and maps.
+```csharp
+    private static RegionEmblem SolutionNine { get; } = new(239, 75, new Vector4(0.77f, 0.6f, 0.35f, 1f));
+```
 
-Add for a new expansion:
+Add under it, with the left, the top, and red, green and blue:
 
-1. **The short name** for its trains: `Processing/Activities/HuntTrains/HuntNames.cs` (Expansions). Trains use its full name until then.
-2. **Who posts the marks:** `Processing/Activities/HuntTrains/HuntDescriptions.cs` (Associations), as a [text](#new-text). It says "local hunt" until then.
-3. **The bill:** `Frontend/Windows/Pages/Encounters/EncounterPage/HuntTrains/HuntBills.cs` (Posters). The picture is most likely `ui/uld/MobHunt7_hr1.tex`. Copy the last line and change its numbers until the bill, seal, rank and name sit right. It uses the last expansion's bill until then.
-4. **Portraits**, whenever you like: `tools/HuntPortraits/HUNT_PORTRAITS.md`. Without one, the bill shows the name.
+```csharp
+    private static RegionEmblem PretendRegion { get; } = new(205, 75, new Vector4(0.55f, 0.75f, 0.95f, 1f));
+```
 
-These three lists are in expansion order, so only add at the end.
+Find:
 
-If a new expansion has something above SS, or another message when SS minions appear, that is `Processing/Activities/HuntTrains/HuntMarks.cs` and `Game/Activities/HuntTrains/HuntShoutWatcher.cs`.
+```csharp
+        [4502] = Aetheryte,
+```
 
-**Check:** one S rank and one train.
+Add under it:
 
-### FATEs
+```csharp
+        [5616] = PretendRegion,
+```
 
-Nothing to add, in new zones too. HWM reads the FATE's name, circle and result from the game. Special FATEs with their own rules still count, as long as you fight or interact.
+[Build](#build).
 
-### Interactions
+**Check:** walk through one of its zones, then open the visit. The place's pill has the emblem and color.
 
-A new emote works by itself. Another kind of interaction, such as a new way to trade or play together:
+**A zone that looks different from its region,** like Solution Nine: do the same, but add its zone number to the `ByArea` list above.
 
-1. Add it at the end of `DataModels/Activities/Interactions/InteractionKind.cs`.
-2. Something in `Game/Activities/Interactions` that notices it, like `EmoteWatcher.cs`.
-3. `Processing/Activities/Interactions.cs` and `Database/Repositories/Activities/InteractionRepository.cs`, which only save emotes today.
-4. `Frontend/Windows/SharedComponents/Activities/Interactions`, so it has a name and icon.
+## New kind of area
 
-### Passersby
+Only when the test says "area use". People there are saved already. It has its region's emblem until you do this.
 
-New zones, towns and housing wards work by themselves. The test tells you about a new kind of area (Cosmic Exploration was one). Then:
+**1. Pick an icon and a color** with `/xldata`.
 
-1. Its icon and color in `DefaultTagCatalog.cs` (AreaIcon), and its number in `AreaUses` there.
-2. If it is an indoor place that belongs to an outdoor one, like an inn or a house: `Game/Activities/ZoneVisitPlaces.cs` (OutdoorTerritory).
-3. Its number in `CheckedAreaUses` in `NewContentTests.cs`, once it looks right.
+**2. Add them.**
 
-New housing works by itself if it uses the same kind of ward.
+**Open** `Processing/Players/PlayerIdentifiers/Tags/DefaultTagCatalog.cs`
 
-## Players
+Find:
 
-### A new job
+```csharp
+    private const uint CosmicExplorationUiColor = 1;
+```
 
-Nothing to add. Its name, short name, role, base class, icon and color come from the game, limited jobs included. The test checks each one.
+Add under it. The first number is the area use from the test:
 
-- **An icon outside the usual row** (62100 plus the job's number): `DefaultTagCatalog.cs` (JobIconBase).
-- **A new kind of role**, next to tank, healer, melee, caster and physical ranged: `Game/Sheets/JobRoleLookup.cs` (the `JobRole` list at the bottom, `RoleIn`, `NameOf` and `DisplayOrder`), its color in `DefaultTagCatalog.cs` (RoleUiColor), and a [text](#new-text).
+```csharp
+    private const uint SettlementUse = 67;
+    private const uint SettlementIcon = 61852;
+    private const uint SettlementUiColor = 1;
+```
 
-**Check:** meet someone on it. Their class pill and Most Seen Class should show it.
+Find:
 
-### Evolved and Reborn jobs (8.0)
+```csharp
+        if (use == CosmicExplorationUse)
+```
 
-What Square Enix has announced: each of today's jobs gets two modes, Reborn (how it plays now) and Evolved. You can switch any time outside of battle, and level and gear are shared. The jobs added in Evercold are Evolved only, and limited jobs have no modes.
+Add above it:
 
-So a mode looks like something on top of a job, not a job of its own, and HWM should keep counting the job by itself. It won't know which mode someone is in.
+```csharp
+        if (use == SettlementUse)
+        {
+            return (TagIconType.Game, SettlementIcon, SettlementUiColor);
+        }
 
-On patch day, find out which of these it is. `find` the job's name and look under Classes:
+```
 
-1. **Each job is listed once.** It is a mode, as announced. Nothing breaks. Whether HWM can show it depends on the game telling you other players' modes, most likely by a status or a new value on the character. If it does, copy how phantom jobs work: they are also a second thing on top of a job. See `Processing/Activities/FieldOps/PhantomJobs.cs` and `DataModels/Encounters/JobPair.cs`, which keep a job and a phantom job together.
-2. **Each job is listed twice.** The game made them separate jobs. HWM then counts them as two classes. If they should count as one, make the new number lead to the old one in `Game/Sheets/JobRoleLookup.cs` (ResolveJob), the way gladiator leads to paladin.
+**3. Tell the test you checked it.**
 
-Decide before building it: is seeing someone on Evolved Paladin and Reborn Paladin one class or two? Since they can switch between pulls, one class fits HWM's rules best.
+**Open** `tools/ProcessingTests/Tests/NewContentTests.cs`
 
-### A new race
+Find:
 
-Nothing to add. Its name comes from the game, on the player page and in the `race:` search.
+```csharp
+54, 56, 60, 63];
+```
 
-### A new clan
+Change it to:
 
-It is saved, along with the rest of the character's look, but HWM never shows clans or lets you search them, today's included. To add that, copy how races do it: `LoadRaces` in `Game/Sheets/Sheets.cs` with the game's `Tribe` sheet, `RaceName` in `DataModels/Players/Player.cs`, and the `race` line in `Processing/Players/PlayerList/PlayerSearchService.cs`. Everyone you already met gets theirs too.
+```csharp
+54, 56, 60, 63, 67];
+```
 
-### A new gender option
+[Build](#build).
 
-An old race getting its missing gender works by itself; that was the case for Viera and Hrothgar. A third option in the game's data would be saved, but the player page would say N/A and the search would call it male. Add it in:
+**Check:** walk around there with people nearby and open the visit. It has your icon, and the dots on the map are where people stood.
 
-1. `DataModels/Players/Player.cs` (IsFemale, RaceName, GenderName).
-2. `Frontend/Windows/Pages/Players/PlayerPage/PlayerViewMapper.cs` (GetAppearance).
-3. A [text](#new-text).
+## New deep dungeon
 
-### A new part of a character's look
+Floors, runs and clears work from the first day. Without step 1, HWM can't tell when you delete a save there. The steps call the deep dungeon PretendDepths and the zone you enter it from PretendField. Put in the real names, without spaces.
 
-HWM saves the whole look as the game stores it, so nothing is lost. The parts are named in `DataModels/Players/History/CustomizeIndex.cs` and `CharacterAppearance.cs`.
+**1. Its entrance.** HWM reads your saves when you open the save menu, at the NPC who lets you in. The menu doesn't say which deep dungeon it is for, so HWM goes by the zone you are standing in. It needs two numbers:
 
-### Worlds and data centers
+- **The deep dungeon's number.** The test says it, such as `5 the Pretend Depths`.
+- **The zone's number.** In game, go to the NPC who lets you in and open the save menu. Then type `/xllog` and look for this line. The number in it is the one you need:
 
-From the game, so new worlds and moved ones work by themselves.
+```
+[Deep Dungeon] Save menu opened in territory 1391, which isn't a known deep dungeon entrance.
+```
 
-### Social lists
+Now add both.
 
-Friends, free company, linkshells and blacklist. A new kind is added at the end of `DataModels/SocialLists/SocialListType.cs` and named there (both methods, or HWM stops with an error). Then it needs reading in `Game/SocialLists/SocialListHandler.cs` and `Game/EventDispatcher.cs`, and showing in `Frontend/Windows/Pages/Settings/SocialListSettingsPage.cs`.
+**Open** `Processing/Activities/DeepDungeons/DeepDungeonSaveSlots.cs`
 
-## Roulettes and Party Finder
+Find:
 
-- **Roulettes** come from the game.
-- **Party Finder:** new duties work by themselves. A new category goes in `Game/Activities/Duties/PartyFinder/PartyFinderListing.cs` (SingleDutyCategories), if its listings are for one duty.
+```csharp
+    private const uint PilgrimsTraverse = 4;
+```
 
-## Recipes
+Add under it, with the deep dungeon's number:
 
-### A new duty type
+```csharp
+    private const uint PretendDepths = 5;
+```
 
-For when the game adds a type and you want it to have its own name instead of Other. Its clears are saved from the first day. Crucible of the Unbroken is the example: search the code for `Crucible` to see every line.
+Find:
 
-1. `DataModels/Activities/Duties/DutyCategory.cs`: add it **at the end**. The numbers are saved in settings and mark rules, so putting it in the middle would mix up everyone's.
-2. `Processing/Activities/Duties/DutyCategories.cs`:
-   - a constant with the game's duty type number;
-   - a line in `KnownCategory`, `Name` and `IconContentType`;
-   - the lists at the top, if they fit: `TypesWithoutMarkers` (no left early or first to leave), `TypesWithoutClears` (it can't be cleared) and `TypesWithoutDuties` (no reason to pick a single duty). `HasDeaths` too, if nobody can die.
-3. `Processing/Players/PlayerIdentifiers/NameplateMarks/MarkRuleDescription.cs` (AnyOf): the text for mark rules, such as "any Crucible board".
-4. `Processing/Players/PlayerIdentifiers/Tags/DefaultTagCatalog.cs`: a color in `DutyTypeUiColors`. If the game left the type's name empty, also a line in `ContentTypeName`.
-5. Two [texts](#new-text): the name and the "any" one.
-6. Only if they fit: `Processing/Encounters/Medals/LeadMarkers.cs` (RaidTypes) if it has raid leads, and `Processing/Activities/Duties/RunGroups/RunGroups.cs` (IsNeverGrouped) if back to back runs shouldn't group.
+```csharp
+    private const uint IlMheg = 816;
+```
 
-Settings, list filters and mark rules pick it up by themselves. The tests check steps 2, 3 and 5. Old runs change to the new type too, since the type isn't saved with the run.
+Add under it, with the zone's number:
 
-### A new kind of meeting
+```csharp
+    private const uint PretendField = 1391;
+```
 
-Something that isn't a duty and isn't one of today's kinds, like FATEs were. This is days of work, not a line in a list. FATEs are the cleanest example: search for `IsFateFarm`, and every place it appears needs an answer for the new kind.
+This last one tells HWM that this zone's save menu belongs to this deep dungeon. Find:
 
-1. **Decide the rules first:** when you count as there, who counts as there with you, when it starts and ends, and what makes two of them one meeting.
-2. **Collect:** a reader in `Game/Activities/<Name>`, handed over with everything else in `Game/Players/TrackingFrame.cs` and `Game/Players/TrackingFrameWatcher.cs`.
-3. **Work it out:** `Processing/Activities/<Name>`: one class that follows it and one that saves it, like `FateService.cs` and `FateSaver.cs`. `Processing/Activities/ZoneVisits/OverworldEventPlayers.cs` saves the people. It is called from `Processing/Players/PlayerTrackingService.cs`.
-4. **Save it:** a [database change](#a-database-change) with a column on `encounters`, the same on `DataModels/Encounters/Encounter.cs`, the DTOs in `Database/DTOs/Encounters`, both directions in `Database/Mappings/Encounters/EncounterMappingProfile.cs`, and the queries that mention `fate_farm`.
-5. **Count it:** a duty type (the recipe above, plus `OfEncounter` and `Icon`), `Processing/Encounters/EncounterTallyService.cs`, `Processing/Encounters/Medals/GoatMarks.cs`, `Processing/Players/PlayerCacheService.cs`, and `DutyCounts.cs` in `Processing/Players/PlayerIdentifiers/NameplateMarks`.
-6. **Show it:** a page in `Frontend/Windows/Pages/Encounters/EncounterPage`, chosen in `EncounterPage.cs` (PageFor). Then `Processing/Encounters/Sessions/LoginSessions.cs`, `SessionEntryLabel.cs`, `SessionPage.cs` and `OverworldListPage.cs` in `Frontend/Windows/Pages/Overworld`, `EncounterListPage.cs`, `Frontend/Windows/MainWindow/MainPresenter.cs`, and `PlayerDutiesTab.cs` and `PlayerViewMapper.cs` in `Frontend/Windows/Pages/Players/PlayerPage`.
-7. **Settings:** whether to record it, in `DataModels/Settings/WhatCountsAsMeeting` and its page in `Frontend/Windows/Pages/Settings/WhatCountsAsMeeting`.
-8. **Test it:** copy a few from `tools/ProcessingTests/Tests/OverworldTests.cs`.
+```csharp
+        [IlMheg] = PilgrimsTraverse,
+```
 
-### New text
+Add under it, with the zone first:
 
-Everything a player reads is in `Frontend/Resources/Language/Language.resx`. Open it in Visual Studio, add a row with a name (no underscores), the text, and a comment saying what it means and where it shows. Visual Studio updates `Language.Designer.cs` by itself, and the code uses it as `Language.YourName`. Put `{0}` where a name or number goes.
+```csharp
+        [PretendField] = PretendDepths,
+```
 
-### A database change
+**2. Where a failed run ends for good.** In most deep dungeons, you can try again after a wipe up to floor 30. If the new one is the same, skip this step.
 
-1. Back up `data.db` first.
-2. Add a file to `Database/Migrations` with the next number, such as `M072_YourChange.cs`. Copy `M064_FateFarms.cs`: it adds a column and a table.
-3. The long number in `[Migration(...)]` has to be higher than the last file's. HWM runs it once, the next time it loads.
-4. Never edit a migration that has already run on someone's computer. Add another one.
+**Open** `Processing/Activities/DeepDungeons/DeepDungeonSets.cs`
+
+Find:
+
+```csharp
+    private const int RecoverableFloors = 30;
+```
+
+Add under it, with its number and its last safe floor:
+
+```csharp
+    private const uint PretendDepths = 5;
+    private const int PretendDepthsRecoverableFloors = 50;
+```
+
+Find:
+
+```csharp
+    public bool IsRecoverable => this.LastFloor <= (this.DeepDungeonId == PalaceOfTheDead ? PalaceOfTheDeadRecoverableFloors : RecoverableFloors);
+```
+
+Change it to:
+
+```csharp
+    public bool IsRecoverable => this.LastFloor <= this.DeepDungeonId switch
+    {
+        PalaceOfTheDead => PalaceOfTheDeadRecoverableFloors,
+        PretendDepths => PretendDepthsRecoverableFloors,
+        _ => RecoverableFloors,
+    };
+```
+
+[Build](#build).
+
+**Check:** clear one floor set, leave, and clear the next. It is one run with two floor sets. Open the save menu at the NPC again, and the line from step 1 no longer shows up in `/xllog`.
+
+**If the test says a floor set can't be read,** its duty names look different from "Pilgrim's Traverse (Stones 1-10)". That is `FloorPattern` in the same file as step 2.
+
+A boss duty like the Final Verse needs nothing. It counts as a Trial with the deep dungeon look.
+
+## New difficulty
+
+For a new word in brackets after a duty's name, the way Fierce came between Normal and Savage. The duty is saved from the first day, but under a difficulty it isn't: a new raid counts as Normal or Savage until you do this. After it, the runs you already have move to the new one too.
+
+The steps are for a raid, and call the new difficulty Brutal. Put in the real name.
+
+**1. [Add two texts](#add-a-text):**
+
+| Name | Value | Comment |
+|---|---|---|
+| BrutalRaidDutyType | Brutal Raid | A duty type, shown on its own as a pill, a heading and a choice in lists. |
+| AnyBrutalRaid | any Brutal raid | A condition of a mark rule, used inside a sentence. |
+
+**2. Add the duty type.**
+
+**Open** `DataModels/Activities/Duties/DutyCategory.cs`
+
+Find:
+
+```csharp
+    FierceRaid,
+```
+
+Add under it. It has to be the last one, or everyone's settings get mixed up:
+
+```csharp
+    BrutalRaid,
+```
+
+**3. Recognize and name it.**
+
+**Open** `Processing/Activities/Duties/DutyCategories.cs`
+
+Find:
+
+```csharp
+    private const string FierceTag = "(Fierce)";
+```
+
+Add under it, exactly as it is in the duty's name:
+
+```csharp
+    private const string BrutalTag = "(Brutal)";
+```
+
+Find:
+
+```csharp
+            DutyCategory.FierceRaid => Language.FierceRaidDutyType,
+```
+
+Add under it:
+
+```csharp
+            DutyCategory.BrutalRaid => Language.BrutalRaidDutyType,
+```
+
+Find:
+
+```csharp
+            DutyCategory.NormalRaid or DutyCategory.FierceRaid or
+```
+
+Change it to:
+
+```csharp
+            DutyCategory.NormalRaid or DutyCategory.BrutalRaid or DutyCategory.FierceRaid or
+```
+
+Find:
+
+```csharp
+        if (HasTag(duty_name, FierceTag))
+```
+
+Add above it:
+
+```csharp
+        if (HasTag(duty_name, BrutalTag))
+        {
+            return DutyCategory.BrutalRaid;
+        }
+
+```
+
+**4. Its text in nameplate marks.**
+
+**Open** `Processing/Players/PlayerIdentifiers/NameplateMarks/MarkRuleDescription.cs`
+
+Find:
+
+```csharp
+            DutyCategory.FierceRaid => Language.AnyFierceRaid,
+```
+
+Add under it:
+
+```csharp
+            DutyCategory.BrutalRaid => Language.AnyBrutalRaid,
+```
+
+**5. Its Raid Lead medal, and the test.** You can only mark someone as Raid Lead in the duty types on this list.
+
+**Open** `Processing/Encounters/Medals/LeadMarkers.cs`
+
+Find:
+
+```csharp
+DutyCategory.NormalRaid, DutyCategory.FierceRaid,
+```
+
+Change it to:
+
+```csharp
+DutyCategory.NormalRaid, DutyCategory.BrutalRaid, DutyCategory.FierceRaid,
+```
+
+**Open** `tools/ProcessingTests/Tests/NewContentTests.cs`
+
+Find:
+
+```csharp
+"(Unreal)", "(Fierce)"];
+```
+
+Change it to:
+
+```csharp
+"(Unreal)", "(Fierce)", "(Brutal)"];
+```
+
+[Build](#build).
+
+**Check:** do one. It says Brutal Raid in the Encounters list, and Brutal Raid is in the filter and in settings. It is at the end of those lists; `Processing/Activities/Duties/DutyCategories.cs` (ListOrder) is where Fierce got its place between Normal and Savage.
+
+**If it is only a harder version of something HWM already has the right type for,** do nothing but the test in step 5.
+
+## New treasure dungeon
+
+It is saved and grouped with your other maps from the first day. Run it once, open the run, and look:
+
+| What you see in HWM | Do |
+|---|---|
+| Tiles, or the chamber you reached | Nothing, you're done |
+| No tiles and no chamber | [The messages](#treasure-messages) |
+| A rare guest has no tile | [The guest](#rare-guests) |
+
+Tiles look like the Gymnasion Agonon's when the new dungeon keeps its floor art somewhere else. That is fine to leave.
+
+### Treasure messages
+
+The dungeon announces its summons with chat messages HWM doesn't know yet.
+
+**1. Find their numbers.** Open `treasure-probe.log` in `%AppData%\XIVLauncher\pluginConfigs\HaveWeMet`. It has every message of your run with its number. Find the one when monsters appear and the one when they are beaten. `find` with a few words of the message works too.
+
+**2. Add them.**
+
+**Open** `Game/Activities/TreasureDungeons/TreasureDungeonTracker.cs`
+
+Find:
+
+```csharp
+    private const uint TrappedMessage = 6999;
+```
+
+Add under it:
+
+```csharp
+    private const uint PretendSummonAppearsMessage = 12001;
+    private const uint PretendSummonBeatenMessage = 12002;
+```
+
+Find:
+
+```csharp
+            case SummonReplacedMessage:
+```
+
+Add under it:
+
+```csharp
+            case PretendSummonAppearsMessage:
+```
+
+Find:
+
+```csharp
+            case SlotSummonBeatenMessage:
+```
+
+Add under it:
+
+```csharp
+            case PretendSummonBeatenMessage:
+```
+
+[Build](#build) and run it again. If every tile is one kind too low (Lesser shows as nothing), move the `case PretendSummonAppearsMessage:` line down, so it is under `case SlotSummonAppearsMessage:`.
+
+### Rare guests
+
+**Open** `Game/Activities/TreasureDungeons/TreasureDungeonTracker.cs`
+
+Find:
+
+```csharp
+    private static uint[] RareGuestNameIds { get; } = [8682, 8683, 9773, 9774];
+```
+
+Change it to have the guest's number under Monsters:
+
+```csharp
+    private static uint[] RareGuestNameIds { get; } = [8682, 8683, 9773, 9774, 15001];
+```
+
+[Build](#build).
+
+## New Gold Saucer duty
+
+A GATE or game that takes you to its own place is saved under Gold Saucer by itself. HWM doesn't count clears there. If the new one can be cleared, like Keybound Brawler:
+
+**Open** `Processing/Activities/Duties/DutyCategories.cs`
+
+Find:
+
+```csharp
+    private const uint KeyboundBrawlerId = 1359;
+```
+
+Add under it, with its number under Duties:
+
+```csharp
+    private const uint PretendervilleId = 1406;
+```
+
+Find:
+
+```csharp
+        return IsKeyboundBrawler(territory_id) || HasClears(category)
+```
+
+Change it to:
+
+```csharp
+        return territory_id == PretendervilleId || IsKeyboundBrawler(territory_id) || HasClears(category)
+```
+
+[Build](#build).
+
+**Check:** clear it once. The encounter is marked cleared.
+
+GATEs out on the Gold Saucer floor aren't saved at all. That would be [a new way to meet people](#new-way-to-meet-people).
+
+## New Frontline map
+
+Matches, teams, kills, medals and averages work from the first day. The column for the map's own score, like Occupations, stays hidden until you do this. The scores are saved, so old matches get it too.
+
+If the map has no such score, do only step 3.
+
+**1. What to call the score.** Use a text there already is, such as `Language.Occupations`, or [add a text](#add-a-text):
+
+| Name | Value | Comment |
+|---|---|---|
+| IceBroken | Ice Broken | Heading of a result in Frontlines: how much ice someone broke. |
+
+**2. Give the map its score.**
+
+**Open** `Processing/Activities/Pvp/PvpStats.cs`
+
+Find:
+
+```csharp
+    private const uint WorqorChirteh = 1313;
+```
+
+Add under it, with its number under Duties:
+
+```csharp
+    private const uint PretendGlacier = 1420;
+```
+
+Find:
+
+```csharp
+            WorqorChirteh => Language.ClaimTime,
+```
+
+Add under it:
+
+```csharp
+            PretendGlacier => Language.IceBroken,
+```
+
+Only if the game shows the score as a time, like 1:25, find:
+
+```csharp
+PvpMode.CrystallineConflict || territory_id == WorqorChirteh;
+```
+
+and change it to:
+
+```csharp
+PvpMode.CrystallineConflict || territory_id == WorqorChirteh || territory_id == PretendGlacier;
+```
+
+**3. Only if the map has no such score,** tell the test.
+
+**Open** `tools/ProcessingTests/Tests/NewContentTests.cs`
+
+Find:
+
+```csharp
+    private static uint[] FrontlinesWithoutObjectives { get; } = [FieldsOfGlory, OnsalHakair];
+```
+
+Change it to:
+
+```csharp
+    private static uint[] FrontlinesWithoutObjectives { get; } = [FieldsOfGlory, OnsalHakair, 1420];
+```
+
+[Build](#build).
+
+**Check:** finish a match and stay for the results. Compare a few people in HWM with the game's window. If damage is wrong, the map has two kinds of damage like the Fields of Glory, and `Game/Activities/Pvp/PvpResultsParser.cs` (ReadShatterPlayers) shows how that map is read.
+
+## New PvP mode
+
+**Do this early.** Matches are saved with everyone in them, but their results can't be filled in later. Steps 1 to 3 give it a name, and 4 and 5 save the results.
+
+**1. [Add a text](#add-a-text)** for its name:
+
+| Name | Value | Comment |
+|---|---|---|
+| CaptureTheFlag | Capture the Flag | Name of the PvP mode. |
+
+**2. Add the mode.**
+
+**Open** `DataModels/Activities/PvpMode.cs`
+
+Find:
+
+```csharp
+    RivalWings,
+```
+
+Add under it. It has to be the last one:
+
+```csharp
+    CaptureTheFlag,
+```
+
+**3. Tell HWM how to recognize it.** The test printed its area use.
+
+**Open** `Processing/Activities/Pvp/PvpModes.cs`
+
+Find:
+
+```csharp
+    private const uint RivalWingsUse = 39;
+```
+
+Add under it:
+
+```csharp
+    private const uint CaptureTheFlagUse = 68;
+```
+
+Find:
+
+```csharp
+[PvpMode.CrystallineConflict, PvpMode.Frontline, PvpMode.RivalWings];
+```
+
+Change it to:
+
+```csharp
+[PvpMode.CrystallineConflict, PvpMode.Frontline, PvpMode.RivalWings, PvpMode.CaptureTheFlag];
+```
+
+Find:
+
+```csharp
+            PvpMode.Frontline => Language.Frontlines,
+```
+
+Add under it:
+
+```csharp
+            PvpMode.CaptureTheFlag => Language.CaptureTheFlag,
+```
+
+Find:
+
+```csharp
+            RivalWingsUse => PvpMode.RivalWings,
+```
+
+Add under it:
+
+```csharp
+            CaptureTheFlagUse => PvpMode.CaptureTheFlag,
+```
+
+[Build](#build). Matches now have the mode's name and its own settings.
+
+**4. Look at the results window.** Finish a match, and with the results open, type `/xldata` and pick Addon Inspector. Find the window in the list. Write down its name, which most likely ends in Record. Open its AtkValues, the numbered list of everything in it, and write down:
+
+- the number of the line with how many players there were
+- the number of the line with the first player's name
+- the number of the line with the second player's name
+- the number of the line with each team's score
+
+**5. Read the window.**
+
+**Open** `Game/Activities/Pvp/PvpResultsParser.cs`
+
+At the top, compare your numbers with `PlayerCountIndex` (23), `FirstPlayerIndex` (24, and the name is the line after it) and `ValuesPerPlayer` (20, how far apart two players are). If yours match, these steps are enough. If they don't, the new window is laid out differently, and it needs its own version of `ReadPlayers` with your numbers.
+
+Find:
+
+```csharp
+    public const string RivalWingsAddon = "ManeuversRecord";
+```
+
+Add under it:
+
+```csharp
+    public const string CaptureTheFlagAddon = "PretendRecord";
+```
+
+Find:
+
+```csharp
+[FrontlineAddon, CrystallineConflictAddon, RivalWingsAddon];
+```
+
+Change it to:
+
+```csharp
+[FrontlineAddon, CrystallineConflictAddon, RivalWingsAddon, CaptureTheFlagAddon];
+```
+
+Find:
+
+```csharp
+            RivalWingsAddon => ParseRivalWings(values),
+```
+
+Add under it:
+
+```csharp
+            CaptureTheFlagAddon => ParseCaptureTheFlag(values),
+```
+
+Find:
+
+```csharp
+    private static List<PvpPlayerResult> ReadShatterPlayers(IReadOnlyList<AddonValue> values)
+```
+
+Add above it, with the line of the first team's score in place of 1541:
+
+```csharp
+    private static PvpMatch ParseCaptureTheFlag(IReadOnlyList<AddonValue> values)
+    {
+        const int FirstTeamScoreIndex = 1541;
+        var playerResults = ReadPlayers(values, _ => 0, splits_damage: false);
+        var scores = Enumerable.Range(0, 2)
+                               .ToDictionary(t => t + FirstTeam, t => Number(values, FirstTeamScoreIndex + t));
+        var winner = scores.MaxBy(s => s.Value)
+                           .Key;
+        return new PvpMatch(PvpMode.CaptureTheFlag, winner, scores, playerResults);
+    }
+
+```
+
+[Build](#build).
+
+**Check:** play one, stay for the results, and compare a few people with the game's window. If a number is off, `/xllog` says "Couldn't read". Do it for a win, a loss and a draw.
+
+Teams are called Team 1 and Team 2 until you name them in `Processing/Activities/Pvp/PvpTeams.cs` (Name), the way Rival Wings does. Banners are in `Frontend/Windows/Pages/Encounters/EncounterPage/Pvp/PvpTeamStyle.cs` (Arts). HWM can save up to 3 team scores.
+
+## New PvP rank
+
+It says "Tier 9" until you do this.
+
+**1. [Add a text](#add-a-text):**
+
+| Name | Value | Comment |
+|---|---|---|
+| PretendTier | Pretend | A Crystalline Conflict tier. |
+
+**2. Open** `Processing/Activities/Pvp/PvpTiers.cs`
+
+Find:
+
+```csharp
+            8 => Language.UltimaTier,
+```
+
+Add under it:
+
+```csharp
+            9 => Language.PretendTier,
+```
+
+[Build](#build).
+
+## New field op raid
+
+It has its own page and players from the first day. HWM doesn't know it was cleared until you do this. Look up the raid's number, and its last boss under Monsters.
+
+**1. The last boss.**
+
+**Open** `Processing/Activities/FieldOps/FieldOpRaids.cs`
+
+Find:
+
+```csharp
+    private const uint ProtoOzmaNameId = 7981;
+```
+
+Add under it:
+
+```csharp
+    private const uint ForkedTowerPretendId = 67;
+    private const uint PretendBossNameId = 15002;
+```
+
+Find:
+
+```csharp
+            BaldesionArsenalId => ProtoOzmaNameId,
+```
+
+Add under it:
+
+```csharp
+            ForkedTowerPretendId => PretendBossNameId,
+```
+
+**2. Only if it is another Forked Tower,** give it the Forked Tower's icon. In the same file, find:
+
+```csharp
+[ForkedTowerBloodId, ForkedTowerMagicId, ForkedTowerMagicExtremeId];
+```
+
+and change it to:
+
+```csharp
+[ForkedTowerBloodId, ForkedTowerMagicId, ForkedTowerMagicExtremeId, ForkedTowerPretendId];
+```
+
+[Build](#build).
+
+**Check:** clear it once. The visit has the raid as an event, with its players, marked cleared.
+
+**If nobody is listed in the raid,** it marks who is inside with a status HWM doesn't know. Look at your own statuses inside, look up the one everyone has, and:
+
+**Open** `Game/Activities/FieldOps/FieldOpReader.cs`
+
+Find:
+
+```csharp
+    private static uint[] InsideRaidStatusIds { get; } = [HoofingItStatusId];
+```
+
+Change it to:
+
+```csharp
+    private static uint[] InsideRaidStatusIds { get; } = [HoofingItStatusId, 5900];
+```
+
+## New notorious monster
+
+It is saved with the name of its FATE. To show the monster's name, look up the FATE and the monster.
+
+**Open** `Processing/Activities/FieldOps/NotoriousMonsters.cs`
+
+Find:
+
+```csharp
+        [1423] = [8061], [1424] = [8060],
+```
+
+Add under it, FATE first:
+
+```csharp
+        [2112] = [15003],
+```
+
+[Build](#build).
+
+## New phantom job
+
+It works from the first day, and its short name is made from its last word, such as pPRE. For a nicer one:
+
+**Open** `Processing/Activities/FieldOps/PhantomJobs.cs`
+
+Find:
+
+```csharp
+"pSMN", "pBLU", "pRDM", "pNEC",
+```
+
+Add under it. They are in the game's order, so new ones only go at the end:
+
+```csharp
+        "pPTD",
+```
+
+[Build](#build).
+
+## New field op
+
+A whole new one, like the Occult Crescent was. HWM knows it is a field op by how many people fit in it, and uses your field op settings. Its critical engagements, raids and phantom jobs work if they are built like today's.
+
+**1. Add its duty type.** The test printed the number.
+
+**Open** `Processing/Activities/Duties/DutyCategories.cs`
+
+Find:
+
+```csharp
+    private const uint OccultCrescentType = 38;
+```
+
+Add under it:
+
+```csharp
+    private const uint FrontierType = 42;
+```
+
+Find:
+
+```csharp
+            EurekaType or BozjaType or OccultCrescentType => DutyCategory.FieldOperation,
+```
+
+Change it to:
+
+```csharp
+            EurekaType or BozjaType or OccultCrescentType or FrontierType => DutyCategory.FieldOperation,
+```
+
+**2. Its lobby's icon,** for the town you enter from, like the Phantom Village. Look up its zone.
+
+**Open** `Processing/Players/PlayerIdentifiers/Tags/DefaultTagCatalog.cs`
+
+Find:
+
+```csharp
+    private const uint PhantomVillageId = 1278;
+```
+
+Add under it:
+
+```csharp
+    private const uint FrontierLobbyId = 1430;
+    private const uint FrontierContentType = 42;
+```
+
+Find:
+
+```csharp
+        if (area.RowId == GangosId || area.RowId == PhantomVillageId)
+```
+
+Add above it:
+
+```csharp
+        if (area.RowId == FrontierLobbyId)
+        {
+            return (TagIconType.Game, DutyTypeIcon(FrontierContentType), FieldOpUiColor);
+        }
+
+```
+
+[Build](#build).
+
+**Check:** one visit with an engagement, a raid and a job change. Each engagement is an event with its people.
+
+**What may be missing,** and is more than a line:
+
+- Fights that aren't the game's usual critical engagements need reading in `Game/Activities/FieldOps/FieldOpReader.cs` (Read).
+- If you join fights by a status, like in Bozja, that is `BozjaJoinedStatusIds` in the same file.
+- Jobs of its own that aren't phantom jobs need their own version of `Processing/Activities/FieldOps/PhantomJobs.cs`.
+
+## New duty type
+
+For a kind of duty the game never had. It is saved under Other from the first day, clears included. After this it has its own name, settings and filter, and the runs you already have move there too.
+
+**1. [Add two texts](#add-a-text):**
+
+| Name | Value | Comment |
+|---|---|---|
+| ExpeditionDutyType | Expeditions | A duty type, shown in filters and settings. |
+| AnyExpedition | any Expedition | Used in the description of a nameplate mark, after a number of clears. |
+
+**2. Add the type.**
+
+**Open** `DataModels/Activities/Duties/DutyCategory.cs`
+
+Find:
+
+```csharp
+    FierceRaid,
+```
+
+Add under it. It has to be the last one, or everyone's settings get mixed up:
+
+```csharp
+    Expedition,
+```
+
+**3. Recognize and name it.** The test printed the number.
+
+**Open** `Processing/Activities/Duties/DutyCategories.cs`
+
+Find:
+
+```csharp
+    private const uint CrucibleType = 40;
+```
+
+Add under it:
+
+```csharp
+    private const uint ExpeditionType = 41;
+```
+
+Find:
+
+```csharp
+            DutyCategory.Crucible => Language.CrucibleOfTheUnbroken,
+```
+
+Add under it:
+
+```csharp
+            DutyCategory.Expedition => Language.ExpeditionDutyType,
+```
+
+Find:
+
+```csharp
+            DutyCategory.Crucible => CrucibleType,
+```
+
+Add under it:
+
+```csharp
+            DutyCategory.Expedition => ExpeditionType,
+```
+
+Find:
+
+```csharp
+            CrucibleType => DutyCategory.Crucible,
+```
+
+Add under it:
+
+```csharp
+            ExpeditionType => DutyCategory.Expedition,
+```
+
+**4. Its text in nameplate marks.**
+
+**Open** `Processing/Players/PlayerIdentifiers/NameplateMarks/MarkRuleDescription.cs`
+
+Find:
+
+```csharp
+            DutyCategory.Crucible => Language.AnyCrucibleBoard,
+```
+
+Add under it:
+
+```csharp
+            DutyCategory.Expedition => Language.AnyExpedition,
+```
+
+**5. Its color.** Pick one with `/xldata`, UIColor.
+
+**Open** `Processing/Players/PlayerIdentifiers/Tags/DefaultTagCatalog.cs`
+
+Find:
+
+```csharp
+    private const uint CrucibleContentType = 40;
+```
+
+Add under it:
+
+```csharp
+    private const uint ExpeditionContentType = 41;
+```
+
+Find:
+
+```csharp
+        [CrucibleContentType] = 59,
+```
+
+Add under it:
+
+```csharp
+        [ExpeditionContentType] = 517,
+```
+
+**6. Only if one of these is true.** The lists are at the top of `Processing/Activities/Duties/DutyCategories.cs`. Add `DutyCategory.Expedition` to the end of the list:
+
+| If | List |
+|---|---|
+| It can't be cleared | `TypesWithoutClears` |
+| Leaving early means nothing there | `TypesWithoutMarkers` |
+
+[Build](#build).
+
+**Check:** run it once. It has its own duty type in the Encounters list, and is in the filter and in settings.
+
+**Solo content** can stay under Other. Then do only this, and the test stops naming it. In `Processing/Activities/Duties/DutyCategories.cs`, find:
+
+```csharp
+    private static HashSet<uint> TypesLeftAsOther { get; } = [0, 7, 20, 22, 27];
+```
+
+and change it to:
+
+```csharp
+    private static HashSet<uint> TypesLeftAsOther { get; } = [0, 7, 20, 22, 27, 43];
+```
+
+## New role
+
+A new job needs nothing. This is only for a kind of role next to tank, healer, melee, caster and physical ranged. The test says which number it has.
+
+**1. [Add a text](#add-a-text):**
+
+| Name | Value | Comment |
+|---|---|---|
+| SupportRole | Support | Job role, shown as a heading above its classes on the player page |
+
+**2. Open** `Game/Sheets/JobRoleLookup.cs`
+
+Find:
+
+```csharp
+    private const byte HealerRole = 4;
+```
+
+Add under it:
+
+```csharp
+    private const byte SupportRole = 5;
+```
+
+Find:
+
+```csharp
+JobRole.Caster, JobRole.PhysicalRanged];
+```
+
+Change it to:
+
+```csharp
+JobRole.Caster, JobRole.PhysicalRanged, JobRole.Support];
+```
+
+Find:
+
+```csharp
+            JobRole.PhysicalRanged => Language.PhysicalRangedRole,
+```
+
+Add under it:
+
+```csharp
+            JobRole.Support => Language.SupportRole,
+```
+
+Find:
+
+```csharp
+            HealerRole => JobRole.Healer,
+```
+
+Add under it:
+
+```csharp
+            SupportRole => JobRole.Support,
+```
+
+Find:
+
+```csharp
+    Caster,
+```
+
+Add under it:
+
+```csharp
+    Support,
+```
+
+[Build](#build). It has the color of the damage roles.
+
+**Check:** meet someone on it and hover their classes on the player page.
+
+## Evolved and Reborn jobs
+
+Square Enix says each of today's jobs gets two modes you can switch outside of battle, with the same level and gear. The new jobs only have Evolved. So HWM should count a job once, and it won't know the mode.
+
+**Check which way it went** on patch day:
+
+```powershell
+dotnet run --project tools/ProcessingTests -- find "paladin"
+```
+
+- **Paladin is under Classes once:** it is a mode, as announced. Do nothing.
+- **Paladin is there twice:** the game made them separate jobs, and HWM counts them as two. To count them as one:
+
+**Open** `Game/Sheets/JobRoleLookup.cs`
+
+Find:
+
+```csharp
+    public static uint ResolveJob(uint class_job_id) => JobByBaseClass.GetValueOrDefault(class_job_id, class_job_id);
+```
+
+Change it to have a line for each pair, the new number first:
+
+```csharp
+    public static uint ResolveJob(uint class_job_id)
+    {
+        return class_job_id switch
+        {
+            46 => 19,
+            47 => 20,
+            _ => JobByBaseClass.GetValueOrDefault(class_job_id, class_job_id),
+        };
+    }
+```
+
+[Build](#build).
+
+Showing someone's mode can only be planned once they are in the game and we see whether the game tells you other players' modes.
+
+## New gender option
+
+A race getting its missing gender needs nothing. This is for a third option. Until then the player page says N/A, and the search calls it male.
+
+**1. [Add a text](#add-a-text):**
+
+| Name | Value | Comment |
+|---|---|---|
+| OtherGender | Other | A character's gender, for searching players. Use the game's word. |
+
+**2. Open** `DataModels/Players/Player.cs`
+
+Find:
+
+```csharp
+        return this.IsFemale ? Language.Female : Language.Male;
+```
+
+Change it to:
+
+```csharp
+        return CharacterAppearance.Read(this.Customize).Gender switch
+        {
+            0 => Language.Male,
+            1 => Language.Female,
+            _ => Language.OtherGender,
+        };
+```
+
+**3. Open** `Frontend/Windows/Pages/Players/PlayerPage/PlayerViewMapper.cs`
+
+Find:
+
+```csharp
+            1 => $"{race.FeminineName} {FemaleSymbol}",
+```
+
+Add under it:
+
+```csharp
+            2 => race.MasculineName,
+```
+
+[Build](#build).
+
+## New Party Finder category
+
+New duties need nothing. This is for a new category in the list on the left of Party Finder, when each of its listings is for one duty. The test names it.
+
+**Open** `Game/Activities/Duties/PartyFinder/PartyFinderListing.cs`
+
+Find:
+
+```csharp
+        AgentLookingForGroup.DutyCategory.PvP |
+```
+
+Add under it, with the name from the test:
+
+```csharp
+        AgentLookingForGroup.DutyCategory.NewCategory |
+```
+
+[Build](#build).
+
+**Check:** join a party from that category and do the duty. The run has a Party Finder pill.
+
+If its listings aren't for one duty, add it to `PartyFinderWithoutOneDuty` in `tools/ProcessingTests/Tests/NewContentTests.cs` instead.
+
+## New way to meet people
+
+Something that is neither a duty nor any of today's kinds, the way FATEs once were. GATEs on the Gold Saucer floor would be one.
+
+This is days of work, so it is a list of what to build and not steps to copy. FATEs are the example. Search the code for `IsFateFarm`: every place it appears needs an answer for the new kind.
+
+1. **Decide the rules:** when you count as there, who counts as there with you, when it starts and ends, and what makes two of them one meeting.
+2. **Read it from the game:** a new reader in `Game/Activities`, passed on by `Game/Players/TrackingFrameWatcher.cs`.
+3. **Work out what happened:** two classes in `Processing/Activities`, like `Processing/Activities/Fates/FateService.cs` and `Processing/Activities/Fates/FateSaver.cs`, called from `Processing/Players/PlayerTrackingService.cs`.
+4. **Save it:** [change the database](#change-the-database), then `DataModels/Encounters/Encounter.cs`, `Database/Mappings/Encounters/EncounterMappingProfile.cs` and every query with `fate_farm` in it.
+5. **Count it:** a [duty type](#new-duty-type), also in `OfEncounter`, and `Processing/Encounters/EncounterTallyService.cs`.
+6. **Show it:** a page picked in `Frontend/Windows/Pages/Encounters/EncounterPage/EncounterPage.cs` (PageFor), its rows in the lists, and a setting to turn it off.
+7. **Test it:** copy a few from `tools/ProcessingTests/Tests/OverworldTests.cs`.
+
+A new kind of interaction, next to emotes, starts in `DataModels/Activities/Interactions/InteractionKind.cs`. A new social list starts in `DataModels/SocialLists/SocialListType.cs`.
+
+## Change the database
+
+1. Copy `data.db` from `%AppData%\XIVLauncher\pluginConfigs\HaveWeMet` somewhere safe.
+2. In `Database/Migrations`, look at the last file. Make a new one with the next number, such as M072_PretendColumn.cs.
+3. Put this in it. The long number has to be higher than the one in the last file:
+
+```csharp
+using FluentMigrator;
+
+namespace HaveWeMet;
+
+[Migration(20270301000000)]
+public class M072_PretendColumn : FluentMigrator.Migration
+{
+    #region Up and Down
+
+    public override void Up() => this.Execute.Sql("ALTER TABLE encounters ADD COLUMN pretend INTEGER NOT NULL DEFAULT 0");
+
+    public override void Down()
+    {
+    }
+
+    #endregion
+}
+```
+
+HWM runs it once, the next time it loads. For a new table, copy `Database/Migrations/M064_FateFarms.cs`.
+
+Never change a file there that has already run. Make another one.
+
+## Try content that doesn't exist yet
+
+The tests can install a made-up expansion, in memory only, and play through it:
+
+```powershell
+dotnet run --project tools/ProcessingTests -- patch
+```
+
+To add something to it, copy a line in `tools/ProcessingTests/PretendPatch.cs` and change its name, then copy a test in `tools/ProcessingTests/Tests/PretendPatchTests.cs`.
 
 ## What the tests can't see
 
-These only show up while playing. All of them fail quietly: the encounter is still saved, and part of it is missing.
+These only show up while playing. The encounter is still saved, and part of it is missing:
 
-- **Windows that changed layout:** PvP results, Crystalline Conflict ranks, Keybound Brawler scores, the deep dungeon save menu and Party Finder. HWM reads these by position. The log says "Couldn't read" for PvP and the save menu. The fix is the offsets at the top of the file that reads it.
-- **A message with new numbers inside it.** The tests notice when a message's text changes, not what it carries.
-- **Renamed or moved game memory.** That shows as a build error after Dalamud updates.
+- **A window with a new layout:** PvP results and ranks, Keybound Brawler scores, the deep dungeon save menu, Party Finder. `/xllog` says "Couldn't read".
+- **A chat message with different numbers in it.**
 - **Whether you count as there** in something new.
-- **How it looks on screen.** The tests check what is saved and which name, icon and color it gets, not the pages.
+- **How it looks on screen.**
 
-## Weak spots today
+## Known gaps
 
-Found while writing this, 2026-12-24.
+- Ordinary FATEs in field ops aren't events. The people there are saved with the visit.
+- GATEs on the Gold Saucer floor aren't saved.
+- Ocean fishing and variant routes aren't told apart.
+- Clans are saved but never shown.
+- When a PvP results window can't be read, only a log line is left.
+- Duty types and floor sets are read from English names, so other languages get some wrong.
 
-Fixed:
+## Keep this guide right
 
-- Clears in a duty type HWM doesn't know weren't saved, so they would have been lost until an update. Now they are.
-- Matches of a new PvP mode would have been joined into run groups.
-- One empty or repeated phantom job name in a patch would have stopped jobs from being read.
-- A zone without a name entry in the game's files would have stopped HWM from loading.
-- The Final Verse was under Other and its clears weren't saved. It is a Trial now.
-- A whole new field op series counted as an ordinary duty, so everyone near you there would have been added to your player list. The made-up expansion showed this. HWM now knows a field op by how many people fit in it.
-- Treasure dungeons without tile art where HWM looks, such as the Excitatron 6000, drew empty tiles. They borrow another dungeon's now.
+The style checker reads this guide too. It says when a file has moved, or when a line to find isn't there anymore. That also happens after you do a step that changes a line, so run it when you're done:
 
-Still open:
+```powershell
+dotnet run --project tools/HwmLint -- guide
+```
 
-- **Ordinary FATEs in field operations** aren't events.
-- **GATEs on the Gold Saucer floor** aren't tracked.
-- **Ocean fishing routes** and **variant routes** aren't told apart.
-- **Clans** are saved but never shown.
-- **A third gender option** would show as N/A and be searched as male.
-- **Evolved and Reborn modes** can't be planned further until 8.0 is out and we see what the game shows about other players.
-- **A results window that can't be read** only leaves a log line. Saving what the window held would make a new PvP mode much easier to add, and could save the match.
-- **Duty types and floor sets are read from English names,** so other languages get some wrong (in the backlog).
+To fix one, open the file it names, find where the line went, and copy the new line into the step.

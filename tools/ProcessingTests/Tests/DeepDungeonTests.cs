@@ -102,6 +102,18 @@ public static class DeepDungeonTests
         play.Expect("Palace of the Dead saves left", 1, play.Count("deep_dungeon_saves WHERE active = 1"));
     }
 
+    [Rule("The floor sets of today's deep dungeons keep the numbers already saved with everyone's runs")]
+    public static void SavedSetNumbers(PretendPlay play)
+    {
+        const uint PilgrimsTraverse = 4;
+        var sets = Sheets.TerritoryLookup.Keys.Select(DeepDungeonSets.Of)
+                                              .Where(s => s != null && s.Value.DeepDungeonId <= PilgrimsTraverse)
+                                              .Select(s => s!.Value)
+                                              .ToList();
+        play.Expect("deep dungeons", 4, sets.Select(s => s.DeepDungeonId).Distinct().Count());
+        play.Expect("renumbered floor sets", string.Empty, string.Join(", ", sets.Where(s => s.Index != (s.FirstFloor - 1) / 10).Select(s => $"{s.DeepDungeonId} {s.FloorRange}")));
+    }
+
     [Rule("Leaving before the floors are cleared counts as a floor wipe")]
     public static void Leaving(PretendPlay play)
     {

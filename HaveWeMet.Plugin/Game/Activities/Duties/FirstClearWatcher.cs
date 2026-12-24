@@ -42,7 +42,7 @@ public static class FirstClearWatcher
 
         var earnerName = earner.Name.ExtractText();
         var isFirstClear = IsFirstClear((uint)achievementId);
-        Plugin.PluginLog.Information($"[FirstClear] {earnerName} earned achievement {achievementId} (first clear: {isFirstClear}).");
+        Plugin.PluginLog.Debug($"[FirstClear] {earnerName} earned achievement {achievementId} (first clear: {isFirstClear}).");
         var currentEncounter = ServiceContext.EncounterService.CurrentEncounter;
         if (!isFirstClear || currentEncounter == null || currentEncounter.IsZoneVisit || currentEncounter.IsPvpMatch())
         {

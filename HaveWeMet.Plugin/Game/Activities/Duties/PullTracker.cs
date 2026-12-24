@@ -67,7 +67,7 @@ public static class PullTracker
         if (PullStartedAt != 0 && LastInCombatAt > PullStartedAt && currentEncounter != null)
         {
             var pull = new LongestPull((currentEncounter.Wipes ?? 0) + 1, LastInCombatAt - PullStartedAt, BossNameId, was_cleared ? 0 : BossHpTenths);
-            Plugin.PluginLog.Information($"[Pulls] Pull {pull.Number} {(was_cleared ? "cleared" : "wiped")} after {TimeSpan.FromMilliseconds(pull.Milliseconds):m\\:ss} on boss {pull.BossNameId} at {pull.HpTenths / 10f:0.0}%.");
+            Plugin.PluginLog.Debug($"[Pulls] Pull {pull.Number} {(was_cleared ? "cleared" : "wiped")} after {TimeSpan.FromMilliseconds(pull.Milliseconds):m\\:ss} on boss {pull.BossNameId} at {pull.HpTenths / 10f:0.0}%.");
             RepositoryContext.EncounterRepository.KeepLongestPull(currentEncounter.Id, pull);
         }
 

@@ -123,7 +123,7 @@ public static class RepositoryContext
             return;
         }
 
-        Plugin.PluginLog.Info("Wine detected, running Wine specific pragmas.");
+        Plugin.PluginLog.Debug("Wine detected, running Wine specific pragmas.");
         using var command = Database.CreateCommand();
         command.CommandText = "PRAGMA cache_size = 32768;";
         command.ExecuteNonQuery();

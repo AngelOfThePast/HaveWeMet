@@ -73,7 +73,7 @@ public static class HuntTrainSaver
             OverworldEventPlayers.ReplaceVisitMeetings(territoryIds, playerIds, started, ended);
         }
 
-        Plugin.PluginLog.Information($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {teleports.Count(t => !t.ByGate)} teleports, {riders.Count} riders, {riders.Count(r => r.MarkerIds.Count > 0)} conductors.");
+        Plugin.PluginLog.Debug($"[HuntTrain] Saved {label} {encounterId}: {marks.Count} marks, {teleports.Count(t => !t.ByGate)} teleports, {riders.Count} riders, {riders.Count(r => r.MarkerIds.Count > 0)} conductors.");
     }
 
     private static void MarkConductors(List<RiderEntry> riders, List<Shouter> shouters, HuntTrainRun run, Territory hunt_territory, long ended)

@@ -12,6 +12,7 @@ public static class TestRunner
 {
     private const string FindCommand = "find";
     private const string PatchCommand = "patch";
+    private const string PictureCommand = "picture";
 
     private static TimeSpan LongestTest { get; } = TimeSpan.FromSeconds(20);
 
@@ -23,6 +24,7 @@ public static class TestRunner
         return firstWord switch
         {
             FindCommand => GameNumberFinder.Find(string.Join(' ', words.Skip(1))),
+            PictureCommand => GamePictureSaver.Save(words.ElementAtOrDefault(1) ?? string.Empty),
             PatchCommand => Run(words.ElementAtOrDefault(1) ?? nameof(PretendPatchTests), true),
             _ => Run(firstWord, false),
         };
