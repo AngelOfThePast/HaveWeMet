@@ -61,6 +61,7 @@ public static class RepositoryContext
 
     public static TreasureDungeonRepository TreasureDungeonRepository { get; set; } = null!;
 
+    private static string DatabaseFolder { get; set; } = string.Empty;
     private static IDbConnection Database { get; set; } = null!;
     private static IMapper Mapper { get; set; } = null!;
 
@@ -70,6 +71,7 @@ public static class RepositoryContext
 
     public static void Initialize(string path)
     {
+        DatabaseFolder = path;
         Database = SQLiteDbConnectionBuilder.Build(path);
 
         Mapper = new MapperConfiguration(c =>
@@ -111,7 +113,7 @@ public static class RepositoryContext
         InteractionRepository = new InteractionRepository(Database, Mapper);
         TreasureDungeonRepository = new TreasureDungeonRepository(Database, Mapper);
         RunWinePragmas();
-        RunMaintenanceChecks();
+        RunWeeklyMaintenance();
     }
 
     private static void RunWinePragmas()
@@ -153,7 +155,9 @@ public static class RepositoryContext
                 return Language.SQLExecutorRestriction;
             }
 
-            var results = Database.Query<dynamic>(sql).AsList();
+            using var reader = SQLiteDbConnectionBuilder.Build(DatabaseFolder);
+            reader.Execute("PRAGMA query_only = ON");
+            var results = reader.Query<dynamic>(sql).AsList();
             return JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
@@ -165,23 +169,31 @@ public static class RepositoryContext
 
     #endregion
 
+    #region Add
+
+    // Changes that are only in the write-ahead log so far are left out of the file itself, so copying data.db would miss them.
+    public static void CopyDatabase(string copy_path)
+    {
+        using var reader = SQLiteDbConnectionBuilder.Build(DatabaseFolder);
+        reader.Execute("VACUUM INTO @copy_path", new { copy_path });
+    }
+
+    #endregion
+
     #region Update
 
-    public static void RunMaintenanceChecks(bool force_check = false)
+    public static void CleanUpAfterDeleting() => SafeAction.Run(RunMaintenance, "Failed to clean up the database after deleting records.");
+
+    private static void RunWeeklyMaintenance()
     {
-        var currentTime = Clock.Now;
         var config = ConfigRepository.GetPluginConfig();
-        if (config != null && (force_check || currentTime - config.MaintenanceLastRunOn >= WeekInMilliseconds))
+        if (config != null && Clock.Now - config.MaintenanceLastRunOn >= WeekInMilliseconds)
         {
             try
             {
-                Plugin.PluginLog.Verbose($"Running maintenance. Current time: {currentTime}, Last run: {config.MaintenanceLastRunOn}");
-                SQLiteDbMaintenance.Reindex(Database);
-                SQLiteDbMaintenance.Vacuum(Database);
-                SQLiteDbMaintenance.Analyze(Database);
-                SQLiteDbMaintenance.Optimize(Database);
-
-                config.MaintenanceLastRunOn = currentTime;
+                Plugin.PluginLog.Verbose($"Running maintenance. Last run: {config.MaintenanceLastRunOn}");
+                RunMaintenance();
+                config.MaintenanceLastRunOn = Clock.Now;
                 ConfigRepository.UpdatePluginConfig(config);
             }
             catch
@@ -191,6 +203,14 @@ public static class RepositoryContext
                 throw;
             }
         }
+    }
+
+    private static void RunMaintenance()
+    {
+        SQLiteDbMaintenance.Reindex(Database);
+        SQLiteDbMaintenance.Vacuum(Database);
+        SQLiteDbMaintenance.Analyze(Database);
+        SQLiteDbMaintenance.Optimize(Database);
     }
 
     #endregion

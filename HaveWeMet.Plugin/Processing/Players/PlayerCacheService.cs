@@ -61,13 +61,13 @@ public class PlayerCacheService
         this.Change(() =>
         {
             var openEncounterIds = this.CurrentPlayers.GetAll().ToDictionary(p => p.Id, p => p.OpenPlayerEncounterId);
+            var loadedPlayers = RepositoryContext.PlayerRepository.GetAllPlayersWithRelations().ToList();
+            EncounterTallyService.LoadAll(loadedPlayers);
             this.ClearCaches();
             this.YourCharacters = [];
             this.YourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId)
                                                                       .ToHashSet();
             this.GroupRanks = ServiceContext.GroupService.GetGroupRanks();
-            var loadedPlayers = RepositoryContext.PlayerRepository.GetAllPlayersWithRelations().ToList();
-            EncounterTallyService.LoadAll(loadedPlayers);
             foreach (var loadedPlayer in loadedPlayers)
             {
                 loadedPlayer.IsCurrent = openEncounterIds.ContainsKey(loadedPlayer.Id);
@@ -571,6 +571,7 @@ public class PlayerCacheService
     private void ResortShownCache()
     {
         this.Comparer = CreateComparer();
+        this.AllPlayers.Resort(this.Comparer);
         switch (ServiceContext.ConfigService.GetConfig().PlayerListFilter)
         {
             case PlayerListFilter.PlayersByGroup:
@@ -578,9 +579,6 @@ public class PlayerCacheService
                 break;
             case PlayerListFilter.PlayersByTag:
                 this.PlayersByTag.Resort(this.Comparer);
-                break;
-            default:
-                this.AllPlayers.Resort(this.Comparer);
                 break;
         }
     }

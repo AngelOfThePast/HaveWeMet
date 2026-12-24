@@ -862,6 +862,15 @@ namespace HaveWeMet {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The backup couldn't be made. The Dalamud log says why..
+        /// </summary>
+        internal static string BackupFailed {
+            get {
+                return ResourceManager.GetString("BackupFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Backups.
         /// </summary>
         internal static string Backups {
@@ -2361,6 +2370,15 @@ namespace HaveWeMet {
         internal static string DeleteRecords {
             get {
                 return ResourceManager.GetString("DeleteRecords", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some records couldn't be deleted. The Dalamud log says why..
+        /// </summary>
+        internal static string DeleteRecordsFailed {
+            get {
+                return ResourceManager.GetString("DeleteRecordsFailed", resourceCulture);
             }
         }
         
@@ -4692,6 +4710,15 @@ namespace HaveWeMet {
         internal static string LockWindowSizeHelp {
             get {
                 return ResourceManager.GetString("LockWindowSizeHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the local hunt.
+        /// </summary>
+        internal static string LocalHunt {
+            get {
+                return ResourceManager.GetString("LocalHunt", resourceCulture);
             }
         }
         

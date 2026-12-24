@@ -7,6 +7,12 @@ namespace HaveWeMet;
 
 public static class PhantomJobs
 {
+    #region Fields
+
+    private const int CodeLetters = 3;
+
+    #endregion
+
     #region Properties
 
     private static string[] Codes { get; } =
@@ -36,7 +42,19 @@ public static class PhantomJobs
 
     public static string Code(uint phantom_job_id)
     {
-        return phantom_job_id < Codes.Length ? Codes[phantom_job_id] : $"p{phantom_job_id}";
+        return phantom_job_id < Codes.Length ? Codes[phantom_job_id] : CodeFromName(phantom_job_id);
+    }
+
+    private static string CodeFromName(uint phantom_job_id)
+    {
+        var englishName = Plugin.DataManager.GetExcelSheet<MKDSupportJob>().GetRowOrDefault(phantom_job_id)?.NameEnglish.ExtractText();
+        if (string.IsNullOrWhiteSpace(englishName))
+        {
+            return $"p{phantom_job_id}";
+        }
+
+        var lastWord = englishName.Split(' ', StringSplitOptions.RemoveEmptyEntries)[^1];
+        return $"p{lastWord[..Math.Min(CodeLetters, lastWord.Length)].ToUpperInvariant()}";
     }
 
     private static Dictionary<uint, PhantomJob> Build()

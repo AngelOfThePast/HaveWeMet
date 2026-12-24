@@ -15,9 +15,13 @@ public static class EncounterTallyService
         var raidsByCharacter = RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.RaidTypes).ToLookup(r => r.Owner);
         var visitEventsByPlayer = RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes).ToLookup(v => v.Owner);
         var visitEventsByCharacter = RepositoryContext.EncounterEventRepository.GetYourJobsInEvents(FieldOpEvents.VisitEventTypes).ToLookup(v => v.Owner);
+        var yourContentIds = LocalPlayerService.GetLocalPlayers().Select(c => c.ContentId)
+                                                                 .ToHashSet();
         foreach (var player in players)
         {
-            player.EncounterTallies = Build(talliesByPlayer[player.Id]);
+            // Your own duties are counted from your encounters below, and only some of them also list you as a player.
+            var isYourCharacter = yourContentIds.Contains(player.ContentId);
+            player.EncounterTallies = isYourCharacter ? new EncounterTallies() : Build(talliesByPlayer[player.Id]);
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachRaid(raidsByPlayer[player.Id]));
             AddJobLists(player.EncounterTallies, FieldOpEvents.EachVisit(visitEventsByPlayer[player.Id]));
             if (player.ContentId != 0)

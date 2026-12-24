@@ -51,8 +51,12 @@ public static class HuntNames
             return expansions.Count == 0 ? Train : ComboTrain;
         }
 
-        var expansion = expansions[0];
-        return expansion < Expansions.Length ? string.Format(TrainFormat, Expansions[expansion]) : Train;
+        return string.Format(TrainFormat, ExpansionName(expansions[0]));
+    }
+
+    private static string ExpansionName(int expansion)
+    {
+        return expansion < Expansions.Length ? Expansions[expansion] : Plugin.DataManager.GetExcelSheet<ExVersion>().GetRow((uint)expansion).Name.ExtractText();
     }
 
     private static int ExpansionOf(uint territory_id)

@@ -46,7 +46,7 @@ public static class EventDispatcher
     {
         await foreach (var action in reader.ReadAllAsync(token))
         {
-            action();
+            SafeAction.Run(action, "Failed to handle a game event.");
         }
     }
 

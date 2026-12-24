@@ -15,6 +15,7 @@ public class BackupsTab : SettingsScreenBase
     private List<Backup> Backups { get; set; } = [];
     private ConfirmPrompt DeletePrompt { get; } = new("##BackupDeletePrompt");
     private bool HasDeleteFailed { get; set; }
+    private bool HasBackupFailed { get; set; }
 
     private static (string Heading, float Padding)[] Columns =>
     [
@@ -39,6 +40,11 @@ public class BackupsTab : SettingsScreenBase
             PanelText.Colored(ImGuiColors.DalamudRed, Language.BackupErrorMessage);
         }
 
+        if (this.HasBackupFailed)
+        {
+            PanelText.Colored(ImGuiColors.DalamudRed, Language.BackupFailed);
+        }
+
         if (this.Backups.Count == 0)
         {
             PanelText.Colored(ImGuiColors.DalamudYellow, Language.NoBackupsMessage);
@@ -51,7 +57,7 @@ public class BackupsTab : SettingsScreenBase
         ImGuiHelpers.ScaledDummy(5f);
         if (GlassControls.Button(Language.RunBackup))
         {
-            ServiceContext.BackupService.RunBackup(BackupType.Manual);
+            this.RunBackup();
         }
 
         ImGui.SameLine();
@@ -127,6 +133,8 @@ public class BackupsTab : SettingsScreenBase
     #endregion
 
     #region Actions
+
+    private void RunBackup() => this.HasBackupFailed = !SafeAction.Run(() => ServiceContext.BackupService.RunBackup(BackupType.Manual), "Failed to back up the database.");
 
     private void Delete(Backup chosen_backup) => this.HasDeleteFailed = !ServiceContext.BackupService.DeleteBackup(chosen_backup);
 

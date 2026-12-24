@@ -150,9 +150,9 @@ public class TagService : CacheServiceBase<Tag>
         }
 
         RepositoryContext.TagRepository.UpdateTag(changed_tag);
-        ServiceContext.PlayerDataService.RefreshAllPlayers();
-
+        this.BuildTagFilters();
         PlayerTagService.ClearRedundantVisibility(changed_tag);
+        ServiceContext.PlayerDataService.RefreshAllPlayers();
     }
 
     private void ReloadTagCache()
@@ -199,6 +199,8 @@ public class TagService : CacheServiceBase<Tag>
 
         this.Cache.TryRemove(tag_to_delete.Id, out _);
         RepositoryContext.TagRepository.DeleteTag(tag_to_delete.Id);
+        this.BuildTagFilters();
+        ServiceContext.PlayerDataService.RefreshAllPlayers();
     }
 
     #endregion
@@ -209,6 +211,7 @@ public class TagService : CacheServiceBase<Tag>
     {
         new_tag.Id = RepositoryContext.TagRepository.CreateTag(new_tag);
         this.Cache.TryAdd(new_tag.Id, new_tag);
+        this.BuildTagFilters();
     }
 
     #endregion

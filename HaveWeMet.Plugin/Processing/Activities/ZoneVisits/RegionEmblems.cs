@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 
 namespace HaveWeMet;
@@ -64,13 +66,31 @@ public static class RegionEmblems
         [4502] = Aetheryte,
     };
 
+    private static Lazy<HashSet<uint>> RegionsWithAetherytes { get; } = new(LoadRegionsWithAetherytes);
+
     #endregion
 
     #region Answers
 
-    public static RegionEmblem? Of(uint region_id) => ByRegion.TryGetValue(region_id, out var emblem) ? emblem : null;
+    public static RegionEmblem? Of(uint region_id)
+    {
+        if (ByRegion.TryGetValue(region_id, out var emblem))
+        {
+            return emblem;
+        }
+
+        return RegionsWithAetherytes.Value.Contains(region_id) ? Aetheryte : null;
+    }
 
     public static RegionEmblem? OfArea(uint territory_id) => ByArea.TryGetValue(territory_id, out var emblem) ? emblem : null;
+
+    private static HashSet<uint> LoadRegionsWithAetherytes()
+    {
+        return Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Aetheryte>().Where(a => a.IsAetheryte)
+                                                                                .Select(a => a.Territory.ValueNullable?.PlaceNameRegion.RowId ?? 0)
+                                                                                .Where(r => r != 0)
+                                                                                .ToHashSet();
+    }
 
     #endregion
 }

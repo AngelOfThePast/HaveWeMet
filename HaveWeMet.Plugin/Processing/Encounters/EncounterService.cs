@@ -155,6 +155,7 @@ public class EncounterService
 
         latest.Ended = 0;
         latest.WasResumed = true;
+        latest.IsCompleted = latest.Cleared;
         UpdateEncounter(latest);
         Plugin.PluginLog.Information($"[Tracking] Resumed encounter {latest.Id} in territory {entered_territory.TerritoryId} after a reload or disconnect.");
         return latest;
@@ -248,9 +249,9 @@ public class EncounterService
         foreach (var openEncounter in RepositoryContext.EncounterRepository.GetAllOpenEncounters())
         {
             Plugin.PluginLog.Verbose($"Ending encounter: {openEncounter.Id}");
-            openEncounter.Ended = openEncounter.Updated;
+            openEncounter.Ended = PlayerEncounterService.LastRecordedAt(openEncounter);
             UpdateEncounter(openEncounter);
-            PlayerEncounterService.EndPlayerEncounters(openEncounter.Id);
+            PlayerEncounterService.EndPlayerEncounters(openEncounter.Id, openEncounter.Ended);
         }
     }
 
@@ -439,7 +440,7 @@ public class EncounterService
             PlayerEncounterService.MarkLeftEarly(completed_encounter.Id);
         }
 
-        PlayerEncounterService.EndPlayerEncounters(completed_encounter.Id);
+        PlayerEncounterService.EndPlayerEncounters(completed_encounter.Id, Clock.Now);
     }
 
     private static void MarkCleared(Encounter completed_encounter)
@@ -484,7 +485,7 @@ public class EncounterService
     {
         if (this.CurrentEncounter == null)
         {
-            if (LocalPlayerReader.IsLoggedIn)
+            if (LocalPlayerReader.IsLoggedIn && this.PendingVisitTerritory == null)
             {
                 Plugin.PluginLog.Warning("Failed to end encounter.");
             }
@@ -502,7 +503,7 @@ public class EncounterService
 
             this.CurrentEncounter.Ended = Clock.Now;
             UpdateEncounter(this.CurrentEncounter);
-            PlayerEncounterService.EndPlayerEncounters(this.CurrentEncounter.Id);
+            PlayerEncounterService.EndPlayerEncounters(this.CurrentEncounter.Id, this.CurrentEncounter.Ended);
             var wasVisit = this.CurrentEncounter.IsZoneVisit;
             this.CurrentEncounter = null;
             if (wasVisit)
@@ -529,30 +530,25 @@ public class EncounterService
         }
     }
 
-    public void DeleteEncounters()
+    public bool DeleteEncounters()
     {
         var encounterIds = this.GetEncountersForDeletion().Select(e => e.Id)
                                                           .ToList();
         var deletesPlayers = ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions.DeletePlayersLeftWithoutEncounters;
         var leftIds = deletesPlayers ? PlayersLeftWithout(encounterIds) : [];
 
-        foreach (var batch in encounterIds.Chunk(MaxBatchSize))
+        var areDeleted = encounterIds.Chunk(MaxBatchSize)
+                                     .All(b => RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(b.ToList()));
+        if (areDeleted && deletesPlayers)
         {
-            RepositoryContext.EncounterRepository.DeleteEncountersWithRelations(batch.ToList());
-        }
-
-        if (deletesPlayers)
-        {
-            foreach (var batch in leftIds.Chunk(MaxBatchSize))
-            {
-                RepositoryContext.PlayerRepository.DeletePlayersWithRelations(batch.ToList());
-            }
-
+            areDeleted = leftIds.Chunk(MaxBatchSize)
+                                .All(b => RepositoryContext.PlayerRepository.DeletePlayersWithRelations(b.ToList()));
             Plugin.PluginLog.Information($"[Data] Deleted {leftIds.Count} players left without encounters.");
         }
 
-        RepositoryContext.RunMaintenanceChecks(true);
+        RepositoryContext.CleanUpAfterDeleting();
         ServiceContext.PlayerDataService.RefreshAllPlayers();
+        return areDeleted;
     }
 
     #endregion

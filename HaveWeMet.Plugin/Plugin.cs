@@ -116,7 +116,7 @@ public class Plugin : IDalamudPlugin
         RepositoryContext.Initialize(DataFolder);
         ServiceContext.Initialize();
 
-        Task.Run(this.StartAsync);
+        Task.Run(this.StartSafelyAsync);
 
         PluginInterface.LanguageChanged += this.LanguageChanged;
     }
@@ -124,6 +124,18 @@ public class Plugin : IDalamudPlugin
     #endregion
 
     #region Start and Stop
+
+    private async Task StartSafelyAsync()
+    {
+        try
+        {
+            await this.StartAsync();
+        }
+        catch (Exception ex)
+        {
+            PluginLog.Error(ex, "Failed to start Have We Met?.");
+        }
+    }
 
     private async Task StartAsync()
     {
@@ -136,7 +148,7 @@ public class Plugin : IDalamudPlugin
         ServiceContext.ConfigService.SaveConfig(config);
 
 #if !TEST_DATABASE
-        ServiceContext.BackupService.Startup();
+        SafeAction.Run(ServiceContext.BackupService.Startup, "Failed to back up the database.");
 #endif
         GuiController.Start();
         ContextMenuHandler.Start();

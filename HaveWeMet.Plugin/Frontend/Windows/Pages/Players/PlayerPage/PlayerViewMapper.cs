@@ -85,17 +85,22 @@ public static class PlayerViewMapper
         }
 
         var savedAppearance = CharacterAppearance.Read(customize_data);
+        if (!Sheets.RaceLookup.TryGetValue(savedAppearance.Race, out var race))
+        {
+            return Language.NotAvailable;
+        }
+
         return savedAppearance.Gender switch
         {
-            0 => $"{Sheets.RaceLookup[savedAppearance.Race].MasculineName} {MaleSymbol}",
-            1 => $"{Sheets.RaceLookup[savedAppearance.Race].FeminineName} {FemaleSymbol}",
+            0 => $"{race.MasculineName} {MaleSymbol}",
+            1 => $"{race.FeminineName} {FemaleSymbol}",
             _ => Language.NotAvailable,
         };
     }
 
     public static string GetLastLocation(uint last_territory_type)
     {
-        var locationName = last_territory_type != 0 ? Sheets.TerritoryLookup[last_territory_type].GetName() : null;
+        var locationName = Sheets.TerritoryLookup.GetValueOrDefault(last_territory_type)?.GetName();
         return string.IsNullOrEmpty(locationName) ? Language.NotAvailable : locationName;
     }
 

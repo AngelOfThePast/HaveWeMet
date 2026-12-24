@@ -1,38 +1,28 @@
 using System.Collections.Generic;
 using System.Linq;
+using Lumina.Excel.Sheets;
 
 namespace HaveWeMet;
 
 public static class JobRoleLookup
 {
+    #region Fields
+
+    private const byte TankRole = 1;
+    private const byte MeleeRole = 2;
+    private const byte RangedRole = 3;
+    private const byte HealerRole = 4;
+    private const byte IntelligenceStat = 4;
+
+    #endregion
+
     #region Properties
 
     public static JobRole[] DisplayOrder { get; } = [JobRole.Tank, JobRole.Healer, JobRole.Melee, JobRole.Caster, JobRole.PhysicalRanged];
 
-    private static Dictionary<uint, uint> JobByBaseClass { get; } = new()
-    {
-        [JobId.Gladiator] = JobId.Paladin,
-        [JobId.Pugilist] = JobId.Monk,
-        [JobId.Marauder] = JobId.Warrior,
-        [JobId.Lancer] = JobId.Dragoon,
-        [JobId.Archer] = JobId.Bard,
-        [JobId.Conjurer] = JobId.WhiteMage,
-        [JobId.Thaumaturge] = JobId.BlackMage,
-        [JobId.Arcanist] = JobId.Summoner,
-        [JobId.Rogue] = JobId.Ninja,
-    };
+    private static Dictionary<uint, uint> JobByBaseClass { get; } = LoadJobsByBaseClass();
 
-    private static Dictionary<JobRole, uint[]> JobsByRole { get; } = new()
-    {
-        [JobRole.Tank] = [JobId.Paladin, JobId.Warrior, JobId.DarkKnight, JobId.Gunbreaker],
-        [JobRole.Healer] = [JobId.WhiteMage, JobId.Scholar, JobId.Astrologian, JobId.Sage],
-        [JobRole.Melee] = [JobId.Monk, JobId.Dragoon, JobId.Ninja, JobId.Samurai, JobId.Reaper, JobId.Viper, JobId.Beastmaster],
-        [JobRole.Caster] = [JobId.BlackMage, JobId.Summoner, JobId.RedMage, JobId.BlueMage, JobId.Pictomancer],
-        [JobRole.PhysicalRanged] = [JobId.Bard, JobId.Machinist, JobId.Dancer],
-    };
-
-    private static Dictionary<uint, JobRole> RoleByJob { get; } = JobsByRole.SelectMany(r => r.Value.Select(j => (JobId: j, Role: r.Key)))
-                                                                            .ToDictionary(j => j.JobId, j => j.Role);
+    private static Dictionary<uint, JobRole> RoleByJob { get; } = LoadRoles();
 
     #endregion
 
@@ -59,46 +49,34 @@ public static class JobRoleLookup
 
     #endregion
 
-    #region Nested Classes
+    #region Loading
 
-    private static class JobId
+    private static Dictionary<uint, uint> LoadJobsByBaseClass()
     {
-        #region Fields
+        // Arcanist leads to two jobs, and it counts as the one with its own role.
+        return Sheets.ClassJobSheet.Where(c => c.Role != 0 && c.JobIndex == 0)
+                                   .Select(c => (ClassId: c.RowId, JobId: Sheets.ClassJobSheet.FirstOrDefault(j => j.JobIndex != 0 && j.ClassJobParent.RowId == c.RowId && j.Role == c.Role).RowId))
+                                   .Where(c => c.JobId != 0)
+                                   .ToDictionary(c => c.ClassId, c => c.JobId);
+    }
 
-        public const uint Gladiator = 1;
-        public const uint Pugilist = 2;
-        public const uint Marauder = 3;
-        public const uint Lancer = 4;
-        public const uint Archer = 5;
-        public const uint Conjurer = 6;
-        public const uint Thaumaturge = 7;
-        public const uint Paladin = 19;
-        public const uint Monk = 20;
-        public const uint Warrior = 21;
-        public const uint Dragoon = 22;
-        public const uint Bard = 23;
-        public const uint WhiteMage = 24;
-        public const uint BlackMage = 25;
-        public const uint Arcanist = 26;
-        public const uint Summoner = 27;
-        public const uint Scholar = 28;
-        public const uint Rogue = 29;
-        public const uint Ninja = 30;
-        public const uint Machinist = 31;
-        public const uint DarkKnight = 32;
-        public const uint Astrologian = 33;
-        public const uint Samurai = 34;
-        public const uint RedMage = 35;
-        public const uint BlueMage = 36;
-        public const uint Gunbreaker = 37;
-        public const uint Dancer = 38;
-        public const uint Reaper = 39;
-        public const uint Sage = 40;
-        public const uint Viper = 41;
-        public const uint Pictomancer = 42;
-        public const uint Beastmaster = 43;
+    private static Dictionary<uint, JobRole> LoadRoles()
+    {
+        return Sheets.ClassJobSheet.Select(j => (JobId: j.RowId, Role: RoleIn(j)))
+                                   .Where(j => j.Role != null)
+                                   .ToDictionary(j => j.JobId, j => j.Role!.Value);
+    }
 
-        #endregion
+    private static JobRole? RoleIn(ClassJob class_job)
+    {
+        return class_job.Role switch
+        {
+            TankRole => JobRole.Tank,
+            HealerRole => JobRole.Healer,
+            MeleeRole => JobRole.Melee,
+            RangedRole => class_job.PrimaryStat == IntelligenceStat ? JobRole.Caster : JobRole.PhysicalRanged,
+            _ => null,
+        };
     }
 
     #endregion

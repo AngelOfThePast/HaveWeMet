@@ -25,7 +25,7 @@ public class DataSettingsPage : SettingsScreenBase
     private int ItemsToDeleteCount { get; set; }
     private int TotalItemsCount { get; set; }
     private int PlayersToDeleteCount { get; set; }
-    private Task? DeleteTask { get; set; }
+    private bool IsDeleting { get; set; }
     private string StatusMessage { get; set; } = string.Empty;
     private Vector4 StatusColor { get; set; } = Vector4.Zero;
     private bool IsDirty { get; set; } = true;
@@ -71,7 +71,7 @@ public class DataSettingsPage : SettingsScreenBase
             ImGui.SameLine();
         }
 
-        var canDelete = this.DeleteTask == null && this.ItemsToDeleteCount > 0 && string.IsNullOrEmpty(this.StatusMessage);
+        var canDelete = !this.IsDeleting && this.ItemsToDeleteCount > 0 && string.IsNullOrEmpty(this.StatusMessage);
         if (FooterButton.DrawRight(Language.Delete, this.DeleteSummary(), canDelete))
         {
             ImGui.OpenPopup(Language.Confirmation);
@@ -287,32 +287,32 @@ public class DataSettingsPage : SettingsScreenBase
         var groupIds = this.SelectedGroupIds.ToList();
         this.StatusMessage = Language.DeleteRecordsInProgress;
         this.StatusColor = ImGuiColors.DalamudYellow;
-        this.DeleteTask = Task.Run(() => this.DeleteRecords(wantedDeletion, groupIds))
-                              .ContinueWith(_ => this.AfterDeleting());
+        this.IsDeleting = true;
+        Task.Run(() => this.DeleteRecords(wantedDeletion, groupIds));
     }
 
     private void DeleteRecords(DeletionType wanted_deletion, List<int> group_ids)
     {
-        switch (wanted_deletion)
-        {
-            case DeletionType.DeletePlayers:
-                ServiceContext.PlayerDataService.DeletePlayers(group_ids);
-                break;
-            case DeletionType.DeletePlayerSettings:
-                ServiceContext.PlayerDataService.DeletePlayerConfigs(group_ids);
-                break;
-            case DeletionType.DeleteEncounters:
-                ServiceContext.EncounterService.DeleteEncounters();
-                break;
-        }
-
-        this.StatusMessage = Language.DeleteRecordsSuccess;
-        this.StatusColor = ImGuiColors.HealerGreen;
+        var areDeleted = false;
+        SafeAction.Run(() => areDeleted = AreDeleted(wanted_deletion, group_ids), "Failed to delete records.");
+        this.AfterDeleting(areDeleted);
     }
 
-    private void AfterDeleting()
+    private static bool AreDeleted(DeletionType wanted_deletion, List<int> group_ids)
     {
-        this.DeleteTask = null;
+        return wanted_deletion switch
+        {
+            DeletionType.DeletePlayers => ServiceContext.PlayerDataService.DeletePlayers(group_ids),
+            DeletionType.DeletePlayerSettings => ServiceContext.PlayerDataService.DeletePlayerConfigs(group_ids),
+            _ => ServiceContext.EncounterService.DeleteEncounters(),
+        };
+    }
+
+    private void AfterDeleting(bool are_deleted)
+    {
+        this.StatusMessage = are_deleted ? Language.DeleteRecordsSuccess : Language.DeleteRecordsFailed;
+        this.StatusColor = are_deleted ? ImGuiColors.HealerGreen : ImGuiColors.DalamudRed;
+        this.IsDeleting = false;
         this.ItemsToDeleteCount = 0;
         this.TotalItemsCount = 0;
         this.IsDirty = true;

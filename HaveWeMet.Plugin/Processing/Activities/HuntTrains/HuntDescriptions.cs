@@ -1,4 +1,3 @@
-using System;
 using Lumina.Excel.Sheets;
 
 namespace HaveWeMet;
@@ -16,7 +15,7 @@ public static class HuntDescriptions
     public static string Of(HuntTrainMark mark)
     {
         var expansion = (int)(Plugin.DataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(mark.TerritoryId)?.ExVersion.RowId ?? 0);
-        var association = Associations[Math.Min(expansion, Associations.Length - 1)];
+        var association = expansion < Associations.Length ? Associations[expansion] : Language.LocalHunt;
         var place = HuntTrainPlaces.Zone(mark);
         return HuntMarks.RankOf(mark.MarkId) switch
         {

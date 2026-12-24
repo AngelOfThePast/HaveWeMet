@@ -262,7 +262,7 @@ public class MeetingSettingsPage : SettingsScreenBase
                     this.SaveTracking();
                     if (!saveEmpty)
                     {
-                        Task.Run(EncounterService.DeleteEmptyVisits);
+                        Task.Run(() => SafeAction.Run(EncounterService.DeleteEmptyVisits, "Failed to delete empty zone visits."));
                     }
                 }
 

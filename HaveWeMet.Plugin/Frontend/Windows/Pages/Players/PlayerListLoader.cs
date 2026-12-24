@@ -37,18 +37,8 @@ public class PlayerListLoader
 
     public void ScrollTo(Player listed_player) => this.ScrollTargetPlayerId = listed_player.Id;
 
-    // Runs at most once a second, since players nearby change constantly. What the user just did calls ClearCacheNow instead.
-    public void ClearCache()
-    {
-        if (Environment.TickCount64 < this.NextCacheClear)
-        {
-            this.IsCacheClearWaiting = true;
-        }
-        else
-        {
-            this.ClearCacheNow();
-        }
-    }
+    // The list clears itself while drawing, at most once a second, since players nearby change constantly and in the background. What the user just did calls ClearCacheNow instead.
+    public void ClearCache() => this.IsCacheClearWaiting = true;
 
     public void ClearCacheNow()
     {

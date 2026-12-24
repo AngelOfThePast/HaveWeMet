@@ -73,19 +73,14 @@ public static class ServiceContext
 
     public static void Dispose()
     {
-        try
-        {
-            PlayerTrackingService.Dispose();
-            FieldOpService.Dispose();
-            HuntTrainService.Dispose();
-            FateService.Dispose();
-            EncounterService.Dispose();
-        }
-        catch (Exception)
-        {
-            Plugin.PluginLog.Warning("Failed to dispose services.");
-        }
+        DisposeService(PlayerTrackingService.Dispose, nameof(PlayerTrackingService));
+        DisposeService(FieldOpService.Dispose, nameof(FieldOpService));
+        DisposeService(HuntTrainService.Dispose, nameof(HuntTrainService));
+        DisposeService(FateService.Dispose, nameof(FateService));
+        DisposeService(EncounterService.Dispose, nameof(EncounterService));
     }
+
+    private static void DisposeService(Action dispose, string service_name) => SafeAction.Run(dispose, $"Failed to dispose {service_name}.");
 
     #endregion
 }

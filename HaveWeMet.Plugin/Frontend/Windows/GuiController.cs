@@ -36,6 +36,7 @@ public static class GuiController
     {
         try
         {
+            ServiceContext.PlayerCacheService.CacheUpdated -= Presenter.PlayerListLoader.ClearCache;
             Plugin.PartyFinderWatcher.ListingClosed -= Presenter.RestoreListFilter;
             Plugin.PluginInterface.UiBuilder.OpenMainUi -= OnPlayerWindowToggled;
             Plugin.PluginInterface.UiBuilder.OpenConfigUi -= OpenSettings;

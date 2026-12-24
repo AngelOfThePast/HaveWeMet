@@ -274,6 +274,12 @@ public sealed class PretendPlay : IDisposable
         return Convert.ToInt64(command.ExecuteScalar() is { } value and not DBNull ? value : -1);
     }
 
+    public void Change(string sql)
+    {
+        using var command = new SQLiteCommand(sql, this.Reader);
+        command.ExecuteNonQuery();
+    }
+
     public void ExpectTimesSeen(string name, int expected)
     {
         this.ForgetGroups();

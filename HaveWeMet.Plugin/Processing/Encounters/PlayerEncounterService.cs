@@ -27,6 +27,13 @@ public class PlayerEncounterService
 
     public static Encounter? GetEncounter(int encounter_id) => RepositoryContext.EncounterRepository.GetEncounter(encounter_id);
 
+    public static long LastRecordedAt(Encounter encounter)
+    {
+        return GetPlayerEncountersByEncounter(encounter.Id).Select(p => Math.Max(p.Created, p.Updated))
+                                                           .Append(encounter.Updated)
+                                                           .Max();
+    }
+
     public static List<PlayerEncounter> GetPlayerEncountersByEncounter(int encounter_id)
     {
         return RepositoryContext.PlayerEncounterRepository.GetAllByEncounterId(encounter_id);
@@ -367,9 +374,8 @@ public class PlayerEncounterService
 
     public static void SetInParty(Player party_player) => RepositoryContext.PlayerEncounterRepository.SetInParty(party_player.OpenPlayerEncounterId);
 
-    public static void EndPlayerEncounters(int encounter_id)
+    public static void EndPlayerEncounters(int encounter_id, long ended)
     {
-        var ended = Clock.Now;
         foreach (var playerEncounter in GetPlayerEncountersByEncounter(encounter_id).Where(p => !HasLeft(p)))
         {
             playerEncounter.Ended = ended;

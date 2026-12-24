@@ -82,11 +82,11 @@ public class Player : IComparable<Player>, IEquatable<Player>
         return other_player == null ? -1 : string.Compare(this.Name, other_player.Name, StringComparison.CurrentCultureIgnoreCase);
     }
 
-    public bool Equals(Player? other_player) => this.GetHashCode() == other_player?.GetHashCode();
+    public bool Equals(Player? other_player) => this.Key == other_player?.Key;
 
     public override bool Equals(object? other)
     {
-        return other?.GetType() == typeof(Player) && this.GetHashCode() == other.GetHashCode();
+        return other?.GetType() == typeof(Player) && this.Equals((Player)other);
     }
 
     public override int GetHashCode() => this.Key.GetHashCode();
@@ -97,12 +97,11 @@ public class Player : IComparable<Player>, IEquatable<Player>
 
     public string RaceName()
     {
-        if (this.Customize == null || this.Customize.Length == 0)
+        if (this.Customize == null || this.Customize.Length == 0 || !Sheets.RaceLookup.TryGetValue(CharacterAppearance.Read(this.Customize).Race, out var race))
         {
             return string.Empty;
         }
 
-        var race = Sheets.RaceLookup[CharacterAppearance.Read(this.Customize).Race];
         return this.IsFemale ? race.FeminineName : race.MasculineName;
     }
 

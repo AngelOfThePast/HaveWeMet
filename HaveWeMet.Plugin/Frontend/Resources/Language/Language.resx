@@ -334,6 +334,10 @@
     <data name="BackupErrorMessage" xml:space="preserve">
         <value>That backup couldn't be deleted. Another program might be using the file.</value>
     </data>
+    <data name="BackupFailed" xml:space="preserve">
+        <value>The backup couldn't be made. The Dalamud log says why.</value>
+        <comment>Shown in red on the Backups tab in Settings after Run Backup didn't work.</comment>
+    </data>
     <data name="Backups" xml:space="preserve">
         <value>Backups</value>
     </data>
@@ -1570,6 +1574,10 @@
         <value>Locations</value>
         <comment>A choice in the dropdown above the overworld list: the areas you visited.</comment>
     </data>
+    <data name="LocalHunt" xml:space="preserve">
+        <value>the local hunt</value>
+        <comment>Who posts the hunt bills of an expansion HWM doesn't know the hunters of yet. Used inside a sentence about a mark.</comment>
+    </data>
     <data name="LongestPull" xml:space="preserve">
         <value>Longest Pull</value>
         <comment>The longest try at a boss in a duty that wasn't cleared.</comment>
@@ -2267,6 +2275,10 @@
     </data>
     <data name="DeletePlayers" xml:space="preserve">
         <value>Players</value>
+    </data>
+    <data name="DeleteRecordsFailed" xml:space="preserve">
+        <value>Some records couldn't be deleted. The Dalamud log says why.</value>
+        <comment>Shown in red on the Delete Records tab in Settings when deleting didn't work.</comment>
     </data>
     <data name="DeleteRecordsInProgress" xml:space="preserve">
         <value>Deleting records now...</value>

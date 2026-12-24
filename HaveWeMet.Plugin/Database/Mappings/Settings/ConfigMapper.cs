@@ -18,12 +18,17 @@ public static class ConfigMapper
             var savedSettingDTO = saved_settings.FirstOrDefault(s => s.key == property.Name);
             if (savedSettingDTO != null)
             {
-                var savedValue = IsPlainText(property) ? Convert.ChangeType(savedSettingDTO.value, property.PropertyType) : JsonConvert.DeserializeObject(savedSettingDTO.value, property.PropertyType);
-                property.SetValue(config, savedValue ?? string.Empty);
+                SafeAction.Run(() => property.SetValue(config, SavedValue(property, savedSettingDTO.value)), $"Failed to read the setting {property.Name}, so it is back to its default.");
             }
         }
 
         return config;
+    }
+
+    private static object SavedValue(PropertyInfo property, string saved_text)
+    {
+        var savedValue = IsPlainText(property) ? Convert.ChangeType(saved_text, property.PropertyType) : JsonConvert.DeserializeObject(saved_text, property.PropertyType);
+        return savedValue ?? string.Empty;
     }
 
     public static IEnumerable<ConfigEntryDTO> ToDTOs(PluginConfig plugin_config)

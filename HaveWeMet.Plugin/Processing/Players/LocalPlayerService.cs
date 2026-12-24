@@ -113,7 +113,7 @@ public class LocalPlayerService
         var characterToDelete = GetLocalPlayer(character.ContentId);
         if (characterToDelete != null)
         {
-            RepositoryContext.LocalPlayerRepository.DeleteLocalPlayer(characterToDelete.Id);
+            DeleteLocalPlayer(characterToDelete);
         }
 
         ServiceContext.PlayerDataService.DeletePlayer(character.Id);

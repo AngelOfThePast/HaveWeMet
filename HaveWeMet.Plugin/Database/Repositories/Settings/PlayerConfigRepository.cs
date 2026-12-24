@@ -126,17 +126,10 @@ public class PlayerConfigRepository : RepositoryBase
         this.Run(sql, new { playerId = player_id }, $"delete player config by player id {player_id}");
     }
 
-    public void DeletePlayerConfigs(List<int> config_ids)
+    public bool DeletePlayerConfigs(List<int> config_ids)
     {
-        try
-        {
-            const string sql = "DELETE FROM player_config WHERE id IN @configIds";
-            this.Connection.Execute(sql, new { configIds = config_ids });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to delete player configs for player config ids {string.Join(", ", config_ids)}.");
-        }
+        const string sql = "DELETE FROM player_config WHERE id IN @config_ids";
+        return this.Run(sql, new { config_ids }, $"delete player configs for player config ids {string.Join(", ", config_ids)}");
     }
 
     #endregion

@@ -161,11 +161,8 @@ public class BackupService
     {
         var newBackup = this.CreateBackupEntry(backup_type);
         var copiedDatabase = Path.Combine(this.BackupDir, DatabaseFileName);
-        if (!File.Exists(copiedDatabase))
-        {
-            File.Copy(Path.Combine(this.PluginDir, DatabaseFileName), copiedDatabase);
-        }
-
+        File.Delete(copiedDatabase);
+        RepositoryContext.CopyDatabase(copiedDatabase);
         BackupFiles.CompressAndDeleteFile(copiedDatabase, newBackup.Name);
         newBackup.Size = new FileInfo(Path.Combine(this.BackupDir, newBackup.Name)).Length;
         RepositoryContext.BackupRepository.CreateBackup(newBackup);

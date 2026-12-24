@@ -68,7 +68,7 @@ public class PlayerDataService
 
     #region Update
 
-    public void RefreshAllPlayers() => Task.Run(ServiceContext.PlayerCacheService.LoadPlayers);
+    public void RefreshAllPlayers() => Task.Run(() => SafeAction.Run(ServiceContext.PlayerCacheService.LoadPlayers, "Failed to load the player list again."));
 
     public void RecalculatePlayerRankings() => Task.Run(() => SafeAction.Run(ServiceContext.PlayerCacheService.Resort, "Failed to resort the player list."));
 
@@ -108,28 +108,24 @@ public class PlayerDataService
 
     public void ClearGroupFromPlayers(int group_id) => ServiceContext.PlayerCacheService.RemoveGroup(group_id);
 
-    public void DeletePlayers(IReadOnlyCollection<int> group_ids)
+    public bool DeletePlayers(IReadOnlyCollection<int> group_ids)
     {
         var playerIds = ServiceContext.PlayerCacheService.GetPlayersForDeletion(group_ids).Select(p => p.Id);
-        foreach (var batch in playerIds.Chunk(MaxBatchSize))
-        {
-            RepositoryContext.PlayerRepository.DeletePlayersWithRelations(batch.ToList());
-        }
-
-        RepositoryContext.RunMaintenanceChecks(true);
+        var areDeleted = playerIds.Chunk(MaxBatchSize)
+                                  .All(b => RepositoryContext.PlayerRepository.DeletePlayersWithRelations(b.ToList()));
+        RepositoryContext.CleanUpAfterDeleting();
         this.RefreshAllPlayers();
+        return areDeleted;
     }
 
-    public void DeletePlayerConfigs(IReadOnlyCollection<int> group_ids)
+    public bool DeletePlayerConfigs(IReadOnlyCollection<int> group_ids)
     {
         var playerConfigIds = ServiceContext.PlayerCacheService.GetPlayerConfigsForDeletion(group_ids).Select(c => c.Id);
-        foreach (var batch in playerConfigIds.Chunk(MaxBatchSize))
-        {
-            RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(batch.ToList());
-        }
-
-        RepositoryContext.RunMaintenanceChecks(true);
+        var areDeleted = playerConfigIds.Chunk(MaxBatchSize)
+                                        .All(b => RepositoryContext.PlayerConfigRepository.DeletePlayerConfigs(b.ToList()));
+        RepositoryContext.CleanUpAfterDeleting();
         this.RefreshAllPlayers();
+        return areDeleted;
     }
 
     public void DeleteHistory(int player_id)

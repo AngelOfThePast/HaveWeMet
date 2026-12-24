@@ -450,7 +450,8 @@ public class MainPresenter : IMainPresenter
 
     private void LoadPlayer(Player player_to_load)
     {
-        var loadedPlayer = PlayerViewMapper.MapPlayer(player_to_load);
+        PlayerView? loadedPlayer = null;
+        SafeAction.Run(() => loadedPlayer = PlayerViewMapper.MapPlayer(player_to_load), $"Failed to load the page of player {player_to_load.Id}.");
         if (player_to_load.Id == this.SelectedPlayerId)
         {
             this.SelectedPlayer = loadedPlayer;

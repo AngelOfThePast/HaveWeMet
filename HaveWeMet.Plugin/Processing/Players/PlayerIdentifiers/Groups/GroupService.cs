@@ -165,7 +165,7 @@ public class GroupService : CacheServiceBase<Group>
 
     public void DeleteGroup(Group group_to_delete)
     {
-        Task.Run(() => this.DeleteGroupNow(group_to_delete));
+        Task.Run(() => SafeAction.Run(() => this.DeleteGroupNow(group_to_delete), $"Failed to delete group {group_to_delete.Id}."));
     }
 
     private void DeleteGroupNow(Group group_to_delete)
