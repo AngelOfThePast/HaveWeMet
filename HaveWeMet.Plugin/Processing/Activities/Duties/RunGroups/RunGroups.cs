@@ -133,7 +133,7 @@ public static class RunGroups
 
     private static bool IsNeverGrouped(uint territory_id)
     {
-        return PvpModes.Of(territory_id) != null || DeepDungeonSets.IsSet(territory_id) || DutyCategories.IsFieldOp(territory_id);
+        return DutyCategories.Of(territory_id) == DutyCategory.PvP || DeepDungeonSets.IsSet(territory_id) || DutyCategories.IsFieldOp(territory_id);
     }
 
     private static GroupedRun ToRun(DutyRunDTO duty) => new(duty.id, (uint)duty.territory_type_id, duty.created, duty.ended, duty.cleared != 0);

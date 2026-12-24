@@ -33,6 +33,7 @@ public static class DefaultTagCatalog
     private const uint RaidsContentType = 5;
     private const uint GoldSaucerContentType = 19;
     private const uint DeepDungeonsContentType = 21;
+    private const uint FinalVerseContentType = 39;
     private const uint CrucibleContentType = 40;
     private const uint TownUse = 0;
     private const uint FieldUse = 1;
@@ -245,7 +246,8 @@ public static class DefaultTagCatalog
 
     public static (uint Order, string Name) DutyType(uint territory_id)
     {
-        var dutyTypeId = DutyFinderEntry(territory_id)?.ContentType.RowId ?? 0;
+        var contentTypeId = DutyFinderEntry(territory_id)?.ContentType.RowId ?? 0;
+        var dutyTypeId = contentTypeId == FinalVerseContentType ? TrialsContentType : contentTypeId;
         var typeName = ContentTypeName(dutyTypeId);
         return string.IsNullOrWhiteSpace(typeName) ? (UnknownDutyTypeOrder, Language.OtherDuties) : (dutyTypeId, typeName);
     }
@@ -425,7 +427,9 @@ public static class DefaultTagCatalog
 
     private static uint DutyTypeUiColor(uint territory_id)
     {
-        return DutyTypeUiColors.TryGetValue(DutyType(territory_id).Order, out var colorId) ? colorId : Sheets.FindClosestTextColor(DutyColor).Id;
+        // The Final Verse is a trial that keeps the deep dungeon look.
+        var isFinalVerse = DutyFinderEntry(territory_id)?.ContentType.RowId == FinalVerseContentType;
+        return DutyTypeUiColors.TryGetValue(isFinalVerse ? DeepDungeonsContentType : DutyType(territory_id).Order, out var colorId) ? colorId : Sheets.FindClosestTextColor(DutyColor).Id;
     }
 
     private static string DutyTagName(uint territory_id, string duty_name)

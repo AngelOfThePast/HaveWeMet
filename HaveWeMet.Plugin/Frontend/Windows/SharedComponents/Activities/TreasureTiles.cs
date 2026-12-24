@@ -15,6 +15,7 @@ public static class TreasureTiles
     #region Fields
 
     private const uint VaultOneiron = 1279;
+    private const uint GymnasionAgonon = 1123;
     private const string VaultTilesPath = "bg/ex5/01_xkt_x6/cnt/x6c1/texture/x6c1_p0_mrk01_d.tex";
     private const string LevelFolder = "/level/";
     private const float TileGap = 4f;
@@ -42,6 +43,8 @@ public static class TreasureTiles
         [TreasureSummonKind.Abomination] = 5,
         [TreasureSummonKind.Shifted] = 6,
     };
+
+    private static Dictionary<uint, uint> TileTerritories { get; } = [];
 
     #endregion
 
@@ -118,7 +121,7 @@ public static class TreasureTiles
     {
         var tileSize = new Vector2(tile_width, tile_width);
         var min = ImGui.GetCursorScreenPos();
-        var path = territory_id == VaultOneiron ? VaultTilesPath : CirclePath(territory_id, TileNumbers[summon.Kind]);
+        var path = territory_id == VaultOneiron ? VaultTilesPath : CirclePath(TileTerritory(territory_id), TileNumbers[summon.Kind]);
         var texture = Plugin.TextureProvider.GetFromGame(path).GetWrapOrEmpty();
         var top = new Vector2(RimTrim, RimTrim);
         var bottom = Vector2.One - top;
@@ -143,6 +146,18 @@ public static class TreasureTiles
             var format = summon.IsDrivenOff ? Language.TreasureTileDrivenOffHover : Language.TreasureTileHover;
             ImGui.SetTooltip(string.Format(format, TypeOf(summon.Kind), NameOf(summon)));
         }
+    }
+
+    // A dungeon without floor tiles of its own borrows the Gymnasion Agonon's.
+    private static uint TileTerritory(uint territory_id)
+    {
+        if (!TileTerritories.TryGetValue(territory_id, out var tileTerritoryId))
+        {
+            tileTerritoryId = Plugin.DataManager.FileExists(CirclePath(territory_id, 1)) ? territory_id : GymnasionAgonon;
+            TileTerritories[territory_id] = tileTerritoryId;
+        }
+
+        return tileTerritoryId;
     }
 
     private static string CirclePath(uint territory_id, int tile_number)

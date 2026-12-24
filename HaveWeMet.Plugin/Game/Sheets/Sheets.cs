@@ -141,7 +141,7 @@ public static class Sheets
         var loadedTerritory = new Territory
         {
             TerritoryId = territory_type.RowId,
-            TerritoryName = Sanitize(territory_type.PlaceName.Value.Name),
+            TerritoryName = Sanitize(territory_type.PlaceName.ValueNullable?.Name ?? default),
             LocationType = LocationType.Overworld,
         };
 

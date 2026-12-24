@@ -28,12 +28,14 @@ public static class DutyCategories
     private const uint OceanFishingType = 31;
     private const uint ChaoticAllianceRaidType = 37;
     private const uint OccultCrescentType = 38;
+    private const uint FinalVerseType = 39;
     private const uint CrucibleType = 40;
     private const uint OceanFishingUse = 46;
     private const uint DiademUse = 47;
     private const uint EmoteIconId = 9;
     public const uint FateIconId = 61809;
     private const int AlliancePartyCount = 3;
+    private const int FieldOpPartyCount = 72;
     private const string ExtremeTag = "(Extreme)";
     private const string UnrealTag = "(Unreal)";
     private const string SavageTag = "(Savage)";
@@ -48,6 +50,9 @@ public static class DutyCategories
         "Delubrum Reginae",
         "Delubrum Reginae (Savage)",
     };
+
+    // The game's kinds of duty that stay under Other: quest battles, novice training, seasonal events and the Masked Carnivale.
+    private static HashSet<uint> TypesLeftAsOther { get; } = [0, 7, 20, 22, 27];
 
     private static HashSet<DutyCategory> TypesWithoutMarkers { get; } = [DutyCategory.FieldOperation, DutyCategory.FieldOperationRaid, DutyCategory.Diadem, DutyCategory.DeepDungeon, DutyCategory.PvP, DutyCategory.GoldSaucer];
     private static HashSet<DutyCategory> TypesWithoutClears { get; } = [DutyCategory.GoldSaucer, DutyCategory.OceanFishing, DutyCategory.Diadem, DutyCategory.FieldOperation, DutyCategory.TreasureDungeon, DutyCategory.PvP, DutyCategory.Other];
@@ -195,9 +200,20 @@ public static class DutyCategories
 
     public static bool IsKeyboundBrawler(uint territory_id) => territory_id == KeyboundBrawlerId;
 
-    public static bool HasClears(uint territory_id) => IsKeyboundBrawler(territory_id) || HasClears(Of(territory_id));
+    public static bool HasClears(uint territory_id)
+    {
+        var category = Of(territory_id);
+        return IsKeyboundBrawler(territory_id) || HasClears(category) || (category == DutyCategory.Other && IsNewType(territory_id));
+    }
 
     public static bool HasClears(DutyCategory category) => !TypesWithoutClears.Contains(category);
+
+    // A kind of duty the game added that HWM has no duty type for yet. Its clears are saved, so none are lost before it gets one.
+    public static bool IsNewType(uint territory_id)
+    {
+        var condition = DefaultTagCatalog.DutyFinderEntry(territory_id);
+        return condition != null && KnownCategory(condition.Value) == null;
+    }
 
     public static DutyCategory Of(uint territory_id)
     {
@@ -207,7 +223,13 @@ public static class DutyCategories
             return DutyCategory.Other;
         }
 
-        var duty = condition.Value;
+        // Only field ops let this many parties into one instance, so a whole new one is known by that until its type is added.
+        var isNewFieldOp = condition.Value.ContentMemberType.ValueNullable?.PartyCount >= FieldOpPartyCount;
+        return KnownCategory(condition.Value) ?? (isNewFieldOp ? DutyCategory.FieldOperation : DutyCategory.Other);
+    }
+
+    private static DutyCategory? KnownCategory(ContentFinderCondition duty)
+    {
         var dutyName = duty.Name.ExtractText();
         if (FieldOperationRaidNames.Contains(dutyName))
         {
@@ -219,6 +241,7 @@ public static class DutyCategories
             DungeonsType => DutyCategory.Dungeon,
             GuildhestsType => DutyCategory.Guildhest,
             TrialsType => TrialCategory(dutyName, duty.HighEndDuty),
+            FinalVerseType => DutyCategory.Trial,
             RaidsType => RaidCategory(dutyName, duty),
             PvPType => DutyCategory.PvP,
             GoldSaucerType => DutyCategory.GoldSaucer,
@@ -231,7 +254,7 @@ public static class DutyCategories
             VariantCriterionType => DutyCategory.VariantCriterion,
             CrucibleType => DutyCategory.Crucible,
             EurekaType or BozjaType or OccultCrescentType => DutyCategory.FieldOperation,
-            _ => DutyCategory.Other,
+            _ => TypesLeftAsOther.Contains(duty.ContentType.RowId) ? DutyCategory.Other : null,
         };
     }
 
@@ -255,13 +278,13 @@ public static class DutyCategories
         return condition.HighEndDuty || HasTag(duty_name, SavageTag) ? DutyCategory.SavageRaid : DutyCategory.NormalRaid;
     }
 
-    private static DutyCategory GatheringCategory(ContentFinderCondition condition)
+    private static DutyCategory? GatheringCategory(ContentFinderCondition condition)
     {
         return condition.TerritoryType.ValueNullable?.TerritoryIntendedUse.RowId switch
         {
             OceanFishingUse => DutyCategory.OceanFishing,
             DiademUse => DutyCategory.Diadem,
-            _ => DutyCategory.Other,
+            _ => null,
         };
     }
 

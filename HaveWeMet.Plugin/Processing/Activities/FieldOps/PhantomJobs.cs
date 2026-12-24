@@ -59,7 +59,10 @@ public static class PhantomJobs
 
     private static Dictionary<uint, PhantomJob> Build()
     {
-        var jobIdsByName = Plugin.DataManager.GetExcelSheet<MKDSupportJob>().ToDictionary(j => j.Name.ExtractText(), j => j.RowId);
+        var jobIdsByName = Plugin.DataManager.GetExcelSheet<MKDSupportJob>().Select(j => (j.RowId, Name: j.Name.ExtractText()))
+                                                                            .Where(j => j.Name.Length > 0)
+                                                                            .DistinctBy(j => j.Name)
+                                                                            .ToDictionary(j => j.Name, j => j.RowId);
         return Plugin.DataManager.GetExcelSheet<Status>().Select(s => (Status: s, Name: s.Name.ExtractText()))
                                                          .Where(e => jobIdsByName.ContainsKey(e.Name))
                                                          .ToDictionary(e => e.Status.RowId, e => new PhantomJob(jobIdsByName[e.Name], e.Status.RowId, e.Name, e.Status.Icon));

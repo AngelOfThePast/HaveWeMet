@@ -35,9 +35,14 @@ public static class FakeGame
 
     #region Actions
 
-    public static void Start()
+    public static void Start(bool is_patched = false)
     {
         var gameData = new GameData(Environment.GetEnvironmentVariable("FFXIV_SQPACK") ?? GameFolder, new LuminaOptions { PanicOnSheetChecksumMismatch = false });
+        if (is_patched)
+        {
+            PretendPatch.Install(gameData.Excel);
+        }
+
         var sanitizer = new Sanitizer(ClientLanguage.English);
         var you = FakeCharacter.Create();
         FakeNameCheck.Start();

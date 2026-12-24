@@ -10,18 +10,33 @@ public sealed class RuleAttribute(string rule) : Attribute
 
 public static class TestRunner
 {
+    private const string FindCommand = "find";
+    private const string PatchCommand = "patch";
+
     private static TimeSpan LongestTest { get; } = TimeSpan.FromSeconds(20);
 
     #region Actions
 
-    public static int Run(string search)
+    public static int Start(string[] words)
+    {
+        var firstWord = words.FirstOrDefault() ?? string.Empty;
+        return firstWord switch
+        {
+            FindCommand => GameNumberFinder.Find(string.Join(' ', words.Skip(1))),
+            PatchCommand => Run(words.ElementAtOrDefault(1) ?? nameof(PretendPatchTests), true),
+            _ => Run(firstWord, false),
+        };
+    }
+
+    private static int Run(string search, bool is_patched)
     {
         var tests = typeof(TestRunner).Assembly.GetTypes()
                                                .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))
                                                .Select(m => (Method: m, m.GetCustomAttribute<RuleAttribute>()?.Rule))
                                                .Where(t => t.Rule != null && $"{t.Method.DeclaringType!.Name} {t.Rule}".Contains(search, StringComparison.OrdinalIgnoreCase))
+                                               .Where(t => is_patched || t.Method.DeclaringType != typeof(PretendPatchTests))
                                                .ToList();
-        FakeGame.Start();
+        FakeGame.Start(is_patched);
         var failures = 0;
         foreach (var group in tests.GroupBy(t => t.Method.DeclaringType!.Name))
         {

@@ -5,6 +5,9 @@ using ProcessingTests;
 // Hands made-up game updates to HWM's processing code and checks what it saves. Nothing here touches the running game or the real database.
 // dotnet run            every test
 // dotnet run -- fate    only the tests with that word in them
+// dotnet run -- find "Worqor"    the game's numbers for anything with that in its name
+// dotnet run -- patch            plays through a made-up expansion (PretendPatch.cs)
+// dotnet run -- patch DutyTests  the ordinary tests, with that expansion installed
 var pluginFolder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "Plugin"));
 var dalamudFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncher", "addon", "Hooks", "dev");
 AssemblyLoadContext.Default.Resolving += (context, name) =>
@@ -13,4 +16,4 @@ AssemblyLoadContext.Default.Resolving += (context, name) =>
                                                     .FirstOrDefault(File.Exists);
     return file == null ? null : context.LoadFromAssemblyPath(file);
 };
-return TestRunner.Run(args.FirstOrDefault() ?? string.Empty);
+return TestRunner.Start(args);
