@@ -492,6 +492,7 @@ public class EncounterService
             return;
         }
 
+        var endedId = this.CurrentEncounter.Id;
         lock (this.VisitLock)
         {
             if (this.CurrentEncounter == null)
@@ -499,7 +500,7 @@ public class EncounterService
                 return;
             }
 
-            this.CurrentEncounter.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            this.CurrentEncounter.Ended = Clock.Now;
             UpdateEncounter(this.CurrentEncounter);
             PlayerEncounterService.EndPlayerEncounters(this.CurrentEncounter.Id);
             var wasVisit = this.CurrentEncounter.IsZoneVisit;
@@ -509,6 +510,8 @@ public class EncounterService
                 DeleteEmptyVisits();
             }
         }
+
+        SafeAction.Run(() => RunGroups.Changed(endedId), "Failed to count a run group again.");
     }
 
     public static void UpdateEncounter(Encounter changed_encounter) => RepositoryContext.EncounterRepository.UpdateEncounter(changed_encounter);
@@ -568,7 +571,7 @@ public class EncounterService
 
     private static bool IsWithinResumeWindow(Encounter earlier_encounter)
     {
-        return earlier_encounter.Ended != 0 && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - earlier_encounter.Ended <= ResumeWindowMilliseconds;
+        return earlier_encounter.Ended != 0 && Clock.Now - earlier_encounter.Ended <= ResumeWindowMilliseconds;
     }
 
     private static void ApplyTracking(Encounter started_encounter, Territory entered_territory)
@@ -601,7 +604,7 @@ public class EncounterService
     private List<Encounter> GetEncountersForDeletion()
     {
         var options = ServiceContext.ConfigService.GetConfig().EncounterDataActionOptions;
-        var keptSince = options.KeepEncountersFromLast90Days ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - NinetyDaysInMilliseconds : long.MaxValue;
+        var keptSince = options.KeepEncountersFromLast90Days ? Clock.Now - NinetyDaysInMilliseconds : long.MaxValue;
         var allEncounters = RepositoryContext.EncounterRepository.GetAllEncounters();
         return allEncounters.Where(e => e.Id != this.CurrentEncounter?.Id && e.Created < keptSince && options.DeleteCategories.Contains(DutyCategories.OfEncounter(e)))
                             .ToList();

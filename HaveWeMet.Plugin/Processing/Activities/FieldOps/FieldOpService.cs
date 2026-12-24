@@ -210,6 +210,11 @@ public class FieldOpService
 
     private void TallyVisitJobs(IEnumerable<(Player Player, uint JobId)> joined)
     {
+        if (this.OpenEvent == null || !FieldOpEvents.VisitEventTypes.Contains(this.OpenEvent.Value.Type))
+        {
+            return;
+        }
+
         var now = Now();
         foreach (var (joinedPlayer, jobId) in joined.Where(j => this.VisitJobsTallied.Add((this.OpenEventEncounterId, j.Player.Id, JobRoleLookup.ResolveJob(j.JobId)))))
         {
@@ -249,6 +254,7 @@ public class FieldOpService
     {
         this.OpenEvent = field_op_event;
         this.OpenEventEncounterId = current_encounter.Id;
+        this.RememberTalliedJobs(current_encounter.Id);
         this.RecordsDeaths = current_encounter.RecordsDeaths;
         this.OpenRaidSettings = this.IsInRaid ? DutySettings.ForRaid(field_op_event.GameId) : null;
         var resumedEventId = this.ResumeEvent(current_encounter, field_op_event);
@@ -259,6 +265,15 @@ public class FieldOpService
         }
 
         FieldOpEvents.EnsureTag(field_op_event.Type, field_op_event.GameId);
+    }
+
+    // A visit carried on after a reload, or joined to an earlier one, has classes that already count.
+    private void RememberTalliedJobs(int visit_id)
+    {
+        var savedJobs = RepositoryContext.EncounterEventRepository.GetPlayerJobsInEvents(FieldOpEvents.VisitEventTypes)
+                                                                  .Where(e => e.EncounterId == visit_id)
+                                                                  .SelectMany(e => e.JobIds.Select(j => (visit_id, e.Owner, JobRoleLookup.ResolveJob(j))));
+        this.VisitJobsTallied.UnionWith(savedJobs);
     }
 
     private int? ResumeEvent(Encounter current_encounter, FieldOpEvent field_op_event)
@@ -299,6 +314,7 @@ public class FieldOpService
         if (this.OpenEventId != 0)
         {
             this.OpenEventEncounterId = encounter_id;
+            this.RememberTalliedJobs(encounter_id);
         }
     }
 
@@ -395,7 +411,7 @@ public class FieldOpService
         this.RecordedJobPairs.Clear();
     }
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now() => Clock.Now;
 
     #endregion
 

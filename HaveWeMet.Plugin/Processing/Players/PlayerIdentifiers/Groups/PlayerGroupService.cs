@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -6,6 +7,14 @@ namespace HaveWeMet;
 
 public class PlayerGroupService
 {
+    #region Properties
+
+    private static object TurnLock { get; } = new();
+
+    private static Task LastChange { get; set; } = Task.CompletedTask;
+
+    #endregion
+
     #region Get
 
     public static int CountPlayersAddedBy(int group_id, GroupSource source)
@@ -19,7 +28,7 @@ public class PlayerGroupService
 
     public static void AssignGroupsToPlayers(IReadOnlyCollection<Player> players, IReadOnlyCollection<GroupAssignment> assignments)
     {
-        Task.Run(() => AssignNow(players.Select(p => p.Id).ToList(), assignments));
+        RunInTurn(() => AssignNow(players.Select(p => p.Id).ToList(), assignments));
     }
 
     public static void AssignGroupToPlayer(int player_id, int group_id, GroupSource source)
@@ -31,7 +40,7 @@ public class PlayerGroupService
     {
         var assignments = group_ids.Select(g => new GroupAssignment(g, source))
                                    .ToList();
-        Task.Run(() => AssignNow([player_id], assignments));
+        RunInTurn(() => AssignNow([player_id], assignments));
     }
 
     private static void AssignNow(IReadOnlyCollection<int> player_ids, IReadOnlyCollection<GroupAssignment> assignments)
@@ -95,7 +104,7 @@ public class PlayerGroupService
 
     public static void ConvertSourceToManual(int group_id, GroupSource source)
     {
-        Task.Run(() =>
+        RunInTurn(() =>
         {
             var affectedPlayerIds = RepositoryContext.PlayerGroupRepository.GetPlayerIdsAddedBy(group_id, source);
             RepositoryContext.PlayerGroupRepository.ConvertSourceToManual(group_id, source);
@@ -123,7 +132,7 @@ public class PlayerGroupService
 
     public static void RemoveSourceFromAllPlayers(int group_id, GroupSource source)
     {
-        Task.Run(() =>
+        RunInTurn(() =>
         {
             foreach (var playerId in RepositoryContext.PlayerGroupRepository.GetPlayerIdsAddedBy(group_id, source))
             {
@@ -134,12 +143,12 @@ public class PlayerGroupService
 
     public static void RemoveSourceFromPlayer(int player_id, int group_id, GroupSource source)
     {
-        Task.Run(() => RemoveSourceNow(player_id, group_id, source));
+        RunInTurn(() => RemoveSourceNow(player_id, group_id, source));
     }
 
     public static void RemovePlayerAddedGroups(int player_id)
     {
-        Task.Run(() =>
+        RunInTurn(() =>
         {
             var groupLinks = ServiceContext.PlayerDataService.GetPlayer(player_id)?.GroupLinks ?? [];
             foreach (var playerAddedLink in groupLinks.Where(l => l.Source == GroupSource.Manual).ToList())
@@ -181,6 +190,14 @@ public class PlayerGroupService
     #endregion
 
     #region Helpers
+
+    private static void RunInTurn(Action change)
+    {
+        lock (TurnLock)
+        {
+            LastChange = LastChange.ContinueWith(_ => SafeAction.Run(change, "Failed to change a player's groups."), TaskScheduler.Default);
+        }
+    }
 
     private static void SavePrimaryGroup(Player changed_player)
     {

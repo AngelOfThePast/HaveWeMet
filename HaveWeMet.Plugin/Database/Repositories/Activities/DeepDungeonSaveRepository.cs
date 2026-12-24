@@ -86,7 +86,7 @@ public class DeepDungeonSaveRepository : RepositoryBase
 
     #region Helpers
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now() => Clock.Now;
 
     #endregion
 

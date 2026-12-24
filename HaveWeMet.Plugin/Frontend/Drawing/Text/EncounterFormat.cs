@@ -72,7 +72,7 @@ public static class EncounterFormat
 
     public static string Duration(long started_ms, long ended_ms)
     {
-        var finishedMs = ended_ms == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : ended_ms;
+        var finishedMs = ended_ms == 0 ? Clock.Now : ended_ms;
         return (finishedMs - started_ms).ToDuration();
     }
 

@@ -133,15 +133,15 @@ public class PlayerEncounterRepository : RepositoryBase
                                                                                                                 .ToList();
     }
 
-    public List<(int EncounterId, int PlayerId)> GetPlayersInRuns(List<int> encounter_ids)
+    public List<(int EncounterId, int PlayerId, uint JobId)> GetPlayersInRuns(List<int> encounter_ids)
     {
         if (encounter_ids.Count == 0)
         {
             return [];
         }
 
-        const string sql = "SELECT DISTINCT encounter_id AS EncounterId, player_id AS PlayerId FROM player_encounters WHERE encounter_id IN @encounterIds";
-        return this.Read<EncounterPlayerDTO>(sql, new { encounterIds = encounter_ids }, "get the players in runs").Select(r => (r.EncounterId, r.PlayerId))
+        const string sql = "SELECT encounter_id AS EncounterId, player_id AS PlayerId, job_id AS JobId FROM player_encounters WHERE encounter_id IN @encounterIds";
+        return this.Read<EncounterPlayerDTO>(sql, new { encounterIds = encounter_ids }, "get the players in runs").Select(r => (r.EncounterId, r.PlayerId, (uint)r.JobId))
                                                                                                                   .ToList();
     }
 
@@ -376,6 +376,8 @@ public class PlayerEncounterRepository : RepositoryBase
         public int EncounterId { get; set; }
 
         public int PlayerId { get; set; }
+
+        public long JobId { get; set; }
 
         #endregion
     }

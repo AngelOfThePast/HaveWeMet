@@ -18,7 +18,7 @@ public static class HuntInProgress
 
     private static JsonSerializerOptions Options { get; } = new() { IncludeFields = true };
 
-    private static string FilePath => Path.Combine(Plugin.PluginInterface.GetPluginConfigDirectory(), FileName);
+    private static string FilePath => Path.Combine(Plugin.DataFolder, FileName);
 
     #endregion
 

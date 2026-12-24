@@ -81,8 +81,8 @@ public class EncounterRepository : RepositoryBase
 
     public List<DutyRunDTO> GetDutyRuns()
     {
-        const string sql = @"SELECT e.id AS id, e.created AS created, e.ended AS ended, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.your_content_id AS your_content_id,
-                                    COALESCE(CASE WHEN e.cleared = 1 AND e.party_finder_listing_id IS NOT NULL THEN (SELECT pe.player_id FROM player_encounters pe WHERE pe.encounter_id = e.id AND ',' || pe.marker_ids || ',' LIKE @leaderMarker LIMIT 1) END, 0) AS leader_id,
+        const string sql = @"SELECT e.id AS id, e.created AS created, e.ended AS ended, e.territory_type_id AS territory_type_id, e.cleared AS cleared, e.your_content_id AS your_content_id, COALESCE(e.your_jobs, '') AS your_jobs,
+                                    COALESCE(CASE WHEN e.party_finder_listing_id IS NOT NULL THEN (SELECT pe.player_id FROM player_encounters pe WHERE pe.encounter_id = e.id AND ',' || pe.marker_ids || ',' LIKE @leaderMarker LIMIT 1) END, 0) AS leader_id,
                                     e.party_finder_listing_id IS NOT NULL AS from_party_finder,
                                     COALESCE(CASE WHEN e.party_finder_listing_id IS NULL THEN
                                         (SELECT group_concat(pe.player_id) FROM player_encounters pe JOIN players p ON p.id = pe.player_id
@@ -241,7 +241,7 @@ public class EncounterRepository : RepositoryBase
     public bool SetCleared(int encounter_id, bool is_cleared)
     {
         const string sql = "UPDATE encounters SET cleared = @cleared, updated = @updated WHERE id = @id";
-        return this.Run(sql, new { id = encounter_id, cleared = is_cleared ? 1 : 0, updated = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }, $"set cleared state for encounter {encounter_id}");
+        return this.Run(sql, new { id = encounter_id, cleared = is_cleared ? 1 : 0, updated = Clock.Now }, $"set cleared state for encounter {encounter_id}");
     }
 
     public bool UpdateEncounter(Encounter changed_encounter)

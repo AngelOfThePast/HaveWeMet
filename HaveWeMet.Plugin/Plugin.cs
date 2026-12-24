@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using Dalamud.Utility;
 using FluentDapperLite.Runner;
 using KamiToolKit;
 
@@ -55,6 +56,14 @@ public class Plugin : IDalamudPlugin
 
     [PluginService] public static ITextureProvider TextureProvider { get; private set; } = null!;
 
+#if TEST_DATABASE
+    public static string DataFolder => Path.Combine(PluginInterface.AssemblyLocation.DirectoryName!, "TestDatabase");
+#else
+    public static string DataFolder => PluginInterface.GetPluginConfigDirectory();
+#endif
+
+    public static bool IsOnWine { get; private set; }
+
     public static GlassUi Glass { get; set; } = null!;
 
     public static PluginFonts Fonts { get; set; } = null!;
@@ -87,6 +96,7 @@ public class Plugin : IDalamudPlugin
             return;
         }
 
+        IsOnWine = Util.IsWine();
         if (!LoadDatabase())
         {
             return;
@@ -103,7 +113,7 @@ public class Plugin : IDalamudPlugin
         DeepDungeonSaveMenuWatcher = new DeepDungeonSaveMenuWatcher();
         PvpResultsWatcher = new PvpResultsWatcher();
 
-        RepositoryContext.Initialize(PluginInterface.GetPluginConfigDirectory());
+        RepositoryContext.Initialize(DataFolder);
         ServiceContext.Initialize();
 
         Task.Run(this.StartAsync);
@@ -125,7 +135,9 @@ public class Plugin : IDalamudPlugin
         config.PluginVersion = PluginInterface.GetPluginVersion();
         ServiceContext.ConfigService.SaveConfig(config);
 
+#if !TEST_DATABASE
         ServiceContext.BackupService.Startup();
+#endif
         GuiController.Start();
         ContextMenuHandler.Start();
         EventDispatcher.Start();
@@ -204,7 +216,7 @@ public class Plugin : IDalamudPlugin
     {
         try
         {
-            var dataSource = Path.Combine(PluginInterface.GetPluginConfigDirectory(), "data.db");
+            var dataSource = Path.Combine(DataFolder, "data.db");
             SQLiteFluentMigratorRunner.Run(dataSource, Assembly.GetExecutingAssembly());
             return true;
         }

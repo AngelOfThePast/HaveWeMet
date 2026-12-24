@@ -35,7 +35,7 @@ public static class SessionClock
     {
         lock (Lock)
         {
-            var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var now = Clock.Now;
             Started ??= StartsFresh ? now : RepositoryContext.EncounterRepository.LatestSessionSince(now - ResumeGapMilliseconds) ?? now;
             StartsFresh = false;
             return Started.Value;

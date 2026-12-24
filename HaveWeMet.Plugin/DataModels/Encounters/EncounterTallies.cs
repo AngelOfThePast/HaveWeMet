@@ -37,9 +37,9 @@ public class EncounterTallies
         return tallies.Values.Any(t => t.Count > 0);
     }
 
-    public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies)
+    public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies, IReadOnlyDictionary<uint, int> repeats)
     {
-        return tallies.OrderByDescending(t => t.Value.Count)
+        return tallies.OrderByDescending(t => t.Value.Count - repeats.GetValueOrDefault(t.Key))
                       .ThenByDescending(t => t.Value.LastSeen)
                       .Select(t => t.Key);
     }

@@ -17,7 +17,7 @@ public static class DurationFormat
 
     public static string ToTimeAgo(this long unix_milliseconds)
     {
-        var elapsed = TimeSpan.FromMilliseconds(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - unix_milliseconds);
+        var elapsed = TimeSpan.FromMilliseconds(Clock.Now - unix_milliseconds);
         var units = ShortUnits(elapsed.Duration());
         if (units.Count == 0)
         {

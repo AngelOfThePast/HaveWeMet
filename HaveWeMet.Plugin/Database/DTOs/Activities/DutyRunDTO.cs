@@ -16,6 +16,8 @@ public class DutyRunDTO
 
     public long? your_content_id { get; set; }
 
+    public string your_jobs { get; set; } = string.Empty;
+
     public long leader_id { get; set; }
 
     public long from_party_finder { get; set; }

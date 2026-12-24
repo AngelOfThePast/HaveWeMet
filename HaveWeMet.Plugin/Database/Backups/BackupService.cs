@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Dalamud.Utility;
 
 namespace HaveWeMet;
 
@@ -37,7 +36,7 @@ public class BackupService
         Directory.CreateDirectory(this.BackupDir);
 
         this.MoveOldBackups(Path.Combine(this.PluginDir, "backups"));
-        if (Util.IsWine())
+        if (Plugin.IsOnWine)
         {
             this.MoveOldBackups(Plugin.PluginInterface.WindowsPluginBackupDirectory());
         }
@@ -116,7 +115,7 @@ public class BackupService
     private void RunAutomaticBackup()
     {
         var latestBackup = RepositoryContext.BackupRepository.GetLatestBackup();
-        if (latestBackup == null || latestBackup.Created + AutomaticBackupInterval < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+        if (latestBackup == null || latestBackup.Created + AutomaticBackupInterval < Clock.Now)
         {
             Plugin.PluginLog.Verbose("Running automatic backup.");
             this.RunBackup(BackupType.Automatic);
@@ -174,7 +173,7 @@ public class BackupService
 
     private Backup CreateBackupEntry(BackupType backup_type)
     {
-        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var currentTime = Clock.Now;
         return new Backup
         {
             BackupType = backup_type,

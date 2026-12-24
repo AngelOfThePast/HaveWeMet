@@ -51,7 +51,7 @@ public class SoupWatcher
     private static bool IsRecentSupportFate(EncounterEvent encounter_event)
     {
         var isSupportFate = encounter_event.Type == EncounterEventType.NotoriousMonster && encounter_event.GameId == SupportFateId;
-        return isSupportFate && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - encounter_event.Ended <= SupportEntryWindowMilliseconds;
+        return isSupportFate && Clock.Now - encounter_event.Ended <= SupportEntryWindowMilliseconds;
     }
 
     #endregion

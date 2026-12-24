@@ -51,7 +51,7 @@ public static class LoginSessions
     private static SessionEntry? ToEntry(EncounterListItemDTO saved_encounter, Dictionary<int, string> interaction_names)
     {
         var territoryId = (uint)saved_encounter.territory_type_id;
-        var ended = saved_encounter.ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : saved_encounter.ended;
+        var ended = saved_encounter.ended == 0 ? Clock.Now : saved_encounter.ended;
         var entry = new SessionEntry(saved_encounter.id, saved_encounter.created, ended, territoryId, string.Empty, false, false);
         if (saved_encounter.hunt_train != 0)
         {

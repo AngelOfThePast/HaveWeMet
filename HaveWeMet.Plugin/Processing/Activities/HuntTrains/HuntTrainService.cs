@@ -351,7 +351,7 @@ public class HuntTrainService
         }
     }
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now() => Clock.Now;
 
     #endregion
 

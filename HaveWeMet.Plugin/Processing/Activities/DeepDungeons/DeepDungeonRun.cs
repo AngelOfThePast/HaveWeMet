@@ -49,7 +49,7 @@ public static class DeepDungeonRun
 
     public static long TotalDuration(int encounter_id)
     {
-        return FloorSets(encounter_id).Sum(f => (f.Ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : f.Ended) - f.Started);
+        return FloorSets(encounter_id).Sum(f => (f.Ended == 0 ? Clock.Now : f.Ended) - f.Started);
     }
 
     public static long LastPlayed(int encounter_id)

@@ -3,7 +3,6 @@ using System.Data;
 using AutoMapper;
 using FluentDapperLite.Extension;
 using System.Text.Json;
-using Dalamud.Utility;
 using Dapper;
 using FluentDapperLite.Maintenance;
 using JsonSerializer = System.Text.Json.JsonSerializer;
@@ -117,7 +116,7 @@ public static class RepositoryContext
 
     private static void RunWinePragmas()
     {
-        if (!Util.IsWine())
+        if (!Plugin.IsOnWine)
         {
             return;
         }
@@ -170,7 +169,7 @@ public static class RepositoryContext
 
     public static void RunMaintenanceChecks(bool force_check = false)
     {
-        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var currentTime = Clock.Now;
         var config = ConfigRepository.GetPluginConfig();
         if (config != null && (force_check || currentTime - config.MaintenanceLastRunOn >= WeekInMilliseconds))
         {

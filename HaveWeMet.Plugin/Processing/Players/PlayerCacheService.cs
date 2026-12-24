@@ -468,7 +468,7 @@ public class PlayerCacheService
 
     private static bool IsSeenLately(Player player)
     {
-        return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - player.LastSeen <= NinetyDaysInMilliseconds;
+        return Clock.Now - player.LastSeen <= NinetyDaysInMilliseconds;
     }
 
     public List<Player> GetPlayers()

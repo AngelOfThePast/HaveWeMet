@@ -106,7 +106,7 @@ public static class TreasureDungeonTracker
 
     private static int AddSummon(int encounter_id, uint name_id, TreasureSummonKind kind)
     {
-        return RepositoryContext.TreasureDungeonRepository.AddSummon(encounter_id, new TreasureSummon(name_id, kind, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), false));
+        return RepositoryContext.TreasureDungeonRepository.AddSummon(encounter_id, new TreasureSummon(name_id, kind, Clock.Now, false));
     }
 
     private static bool TryGetRun(out int encounter_id)

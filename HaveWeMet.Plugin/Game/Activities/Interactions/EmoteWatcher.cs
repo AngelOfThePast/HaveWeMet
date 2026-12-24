@@ -59,7 +59,7 @@ public static unsafe class EmoteWatcher
     {
         var isFromYou = character.GameObjectId == you.GameObjectId;
         var isMessageHidden = !EmoteMessageWatcher.WasShown(character.Name.TextValue, character.HomeWorld.RowId);
-        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var now = Clock.Now;
         var mapId = Plugin.ClientStateHandler.MapId;
         var from = PlayerWith(character.GameObjectId, players);
         var target = PlayerWith(emote.TargetId, players);

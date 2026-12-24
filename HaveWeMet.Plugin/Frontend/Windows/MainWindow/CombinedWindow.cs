@@ -10,7 +10,11 @@ public class CombinedWindow : MainWindowBase
 {
     #region Fields
 
+#if TEST_DATABASE
+    private const string HeaderTitle = "Have We Met? (Test Database)";
+#else
     private const string HeaderTitle = "Have We Met?";
+#endif
     private const float WindowPaddingY = 8f;
     private const float AnimationSeconds = 0.25f;
 

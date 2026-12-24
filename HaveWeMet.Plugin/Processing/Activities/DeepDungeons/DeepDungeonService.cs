@@ -86,7 +86,7 @@ public class DeepDungeonService
         this.LastFrame = null;
     }
 
-    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    private static long Now() => Clock.Now;
 
     private void RecordFloor(int floor)
     {

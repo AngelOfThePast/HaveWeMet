@@ -9,19 +9,20 @@ public static class ListIconResolver
 
     public static List<ListIcon> Resolve(Player listed_player)
     {
-        return PlayerConfigService.GetListIcons(listed_player).Select(s => Resolve(s, listed_player.EncounterTallies))
+        return PlayerConfigService.GetListIcons(listed_player).Select(s => Resolve(s, listed_player))
                                                               .OfType<ListIcon>()
                                                               .ToList();
     }
 
-    private static ListIcon? Resolve(ListIconSlot slot, EncounterTallies tallies)
+    private static ListIcon? Resolve(ListIconSlot slot, Player listed_player)
     {
+        var tallies = listed_player.EncounterTallies;
         return ListedSource(slot.Source) switch
         {
             ListIconSource.Custom when slot.CustomIcon.Type != TagIconType.None => new ListIcon(slot.CustomIcon, Language.CustomIconReason),
-            ListIconSource.MostSeenJob => FirstVisibleJobIcon(EncounterTallies.ByMostSeen(tallies.JobsForIcons), Language.MostSeenJobReason),
+            ListIconSource.MostSeenJob => FirstVisibleJobIcon(EncounterTallies.ByMostSeen(tallies.JobsForIcons, RunGroups.ClassRepeats(listed_player)), Language.MostSeenJobReason),
             ListIconSource.RecentJob => FirstVisibleJobIcon(EncounterTallies.ByMostRecent(tallies.JobsForIcons), Language.LastSeenJobReason),
-            ListIconSource.MostSeenDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostSeen(tallies.DutyTypes), Language.MostSeenDutyTypeReason),
+            ListIconSource.MostSeenDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostSeen(tallies.DutyTypes, RunGroups.DutyTypeRepeats(listed_player)), Language.MostSeenDutyTypeReason),
             ListIconSource.RecentDutyType => FirstDutyTypeIcon(EncounterTallies.ByMostRecent(tallies.DutyTypes), Language.LastSeenDutyTypeReason),
             _ => null,
         };

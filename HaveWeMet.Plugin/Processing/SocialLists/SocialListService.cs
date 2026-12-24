@@ -103,7 +103,7 @@ public class SocialListService
 
         if (received_list.Type == SocialListType.FreeCompany)
         {
-            socialList.PageLastUpdated[received_list.Page] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            socialList.PageLastUpdated[received_list.Page] = Clock.Now;
             socialList.PageCount = received_list.PageCount;
             RepositoryContext.SocialListRepository.UpdateSocialList(socialList);
         }

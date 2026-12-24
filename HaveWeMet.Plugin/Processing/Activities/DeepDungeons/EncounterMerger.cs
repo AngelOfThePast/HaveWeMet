@@ -27,6 +27,7 @@ public static class EncounterMerger
 
         RepositoryContext.EncounterEventRepository.MoveToEncounter(from_encounter_id, into_encounter_id);
         RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([from_encounter_id]);
+        EncounterTallyService.Recount(keptVisits.Values.Where(v => replacedIds.ContainsValue(v.Id)).Select(v => v.PlayerId));
         return replacedIds;
     }
 

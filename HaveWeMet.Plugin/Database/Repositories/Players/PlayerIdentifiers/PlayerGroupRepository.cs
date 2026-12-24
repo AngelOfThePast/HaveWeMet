@@ -85,7 +85,7 @@ public class PlayerGroupRepository : RepositoryBase
             categoryId = group_id,
             sourceType = (int)source.Type,
             sourceId = source.SourceId,
-            created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            created = Clock.Now,
         };
     }
 

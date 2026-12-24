@@ -32,6 +32,11 @@
 		<WarningLevel>4</WarningLevel>
 	</PropertyGroup>
 
+	<!-- Built with -p:TestDatabase=true, HWM opens the made-up database from tools/TestDatabase and never the real one. -->
+	<PropertyGroup Condition=" '$(TestDatabase)' == 'true' ">
+		<DefineConstants>$(DefineConstants);TEST_DATABASE</DefineConstants>
+	</PropertyGroup>
+
 	<ItemGroup>
         <None Include="Frontend\Resources\HuntPortraits\**\*.png" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>

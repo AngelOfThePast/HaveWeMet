@@ -38,7 +38,7 @@ public static class PullTracker
             return;
         }
 
-        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var now = Clock.Now;
         PullStartedAt = PullStartedAt == 0 ? now : PullStartedAt;
         LastInCombatAt = now;
         var boss = Plugin.ObjectTable.OfType<IBattleNpc>()

@@ -10,6 +10,8 @@ public class DutyPage : EncounterPageBase
     private LongestPull? Pull { get; set; }
     private List<TreasureSummon> Summons { get; set; } = [];
     private int? ChamberReached { get; set; }
+    private bool IsInRunGroup { get; set; }
+    private bool IsTreasureDungeon { get; set; }
 
     public override bool ListsInteractions => true;
 
@@ -68,7 +70,7 @@ public class DutyPage : EncounterPageBase
 
     #region Layout
 
-    protected override RightPiece? PieceBesideSummary() => this.ResultPiece() ?? this.PartyFinderPiece();
+    protected override RightPiece? PieceBesideSummary() => this.ResultPiece() ?? (this.IsInRunGroup || this.IsTreasureDungeon ? null : this.PartyFinderPiece());
 
     protected virtual RightPiece? ResultPiece() => TreasureTiles.Piece(this.OpenedEncounter.TerritoryTypeId, this.Summons);
 
@@ -81,6 +83,8 @@ public class DutyPage : EncounterPageBase
         base.Load(opened_encounter);
         this.Pull = this.IsHighEnd ? RepositoryContext.EncounterRepository.GetLongestPull(opened_encounter.Id) : null;
         this.Summons = RepositoryContext.TreasureDungeonRepository.GetSummons(opened_encounter.Id);
+        this.IsInRunGroup = RunGroups.Find(opened_encounter.Id) != null;
+        this.IsTreasureDungeon = DutyCategories.Of(opened_encounter.TerritoryTypeId) == DutyCategory.TreasureDungeon;
         this.ChamberReached = RepositoryContext.TreasureDungeonRepository.GetChamberReached(opened_encounter.Id);
     }
 
@@ -91,7 +95,8 @@ public class DutyPage : EncounterPageBase
 
     public override PartyFinderListingView? PartyFinderListingWithoutRoom()
     {
-        return this.ResultPiece() == null ? null : this.PartyFinderListing();
+        var needsTab = !this.IsInRunGroup && (this.IsTreasureDungeon || this.ResultPiece() != null);
+        return needsTab ? this.PartyFinderListing() : null;
     }
 
     #endregion

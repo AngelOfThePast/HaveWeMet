@@ -64,7 +64,7 @@ public static class Interactions
     {
         lock (LinkLock)
         {
-            ClosedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            ClosedAt = Clock.Now;
             LinkedContentIds.Clear();
             LastPartners.Clear();
             HeldEmotes.Clear();

@@ -85,5 +85,13 @@ public abstract class RepositoryBase : BaseRepository
         }
     }
 
+    protected new static void SetCreateTimestamp(DTO new_dto)
+    {
+        new_dto.created = Clock.Now;
+        new_dto.updated = new_dto.created;
+    }
+
+    protected new static void SetUpdateTimestamp(DTO changed_dto) => changed_dto.updated = Clock.Now;
+
     #endregion
 }

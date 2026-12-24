@@ -93,6 +93,7 @@ public static class OverworldEventPlayers
             }
         }
 
+        EncounterTallyService.Recount(meetings.Select(m => m.PlayerId).Distinct());
         Plugin.PluginLog.Information($"[Overworld] Replaced {meetings.Count} zone visit meetings with the event they were at.");
     }
 

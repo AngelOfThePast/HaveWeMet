@@ -31,13 +31,35 @@ public static class RunGroups
 
     public static int RepeatsWith(int player_id) => Index.Get().RepeatsByPlayer.GetValueOrDefault(player_id);
 
+    public static IReadOnlyDictionary<uint, int> ClassRepeats(Player player) => Index.Get().TallyRepeats.ClassesOf(player);
+
+    public static IReadOnlyDictionary<uint, int> DutyTypeRepeats(Player player) => Index.Get().TallyRepeats.DutyTypesOf(player);
+
+    public static void Changed(int ended_run_id)
+    {
+        Index.Invalidate();
+        if (Find(ended_run_id) == null)
+        {
+            return;
+        }
+
+        var playersInRun = RepositoryContext.PlayerEncounterRepository.GetPlayersInRuns([ended_run_id]).Select(p => ServiceContext.PlayerDataService.GetPlayer(p.PlayerId))
+                                                                                                       .OfType<Player>()
+                                                                                                       .Distinct();
+        foreach (var playerInRun in playersInRun)
+        {
+            ServiceContext.PlayerCacheService.PopulateDerivedFields(playerInRun);
+        }
+    }
+
     private static RunGroupIndex ReadIndex()
     {
-        var groupsByRun = RepositoryContext.EncounterRepository.GetDutyRuns().Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
-                                                                             .GroupBy(r => r.your_content_id)
-                                                                             .SelectMany(GroupsIn)
-                                                                             .SelectMany(g => g.Runs.Select(r => (r.EncounterId, GroupedRuns: g)))
-                                                                             .ToDictionary(e => e.EncounterId, e => e.GroupedRuns);
+        var duties = RepositoryContext.EncounterRepository.GetDutyRuns().Where(r => LocationTypeExtensions.IsDutyTerritory((uint)r.territory_type_id))
+                                                                        .ToList();
+        var groupsByRun = duties.GroupBy(r => r.your_content_id)
+                                .SelectMany(GroupsIn)
+                                .SelectMany(g => g.Runs.Select(r => (r.EncounterId, GroupedRuns: g)))
+                                .ToDictionary(e => e.EncounterId, e => e.GroupedRuns);
         var playersInRuns = RepositoryContext.PlayerEncounterRepository.GetPlayersInRuns(groupsByRun.Keys.ToList());
         var repeats = playersInRuns.GroupBy(e => (e.PlayerId, GroupedRuns: groupsByRun[e.EncounterId]), e => e.EncounterId)
                                    .SelectMany(g => RepeatsIn(g.Key.PlayerId, g.Key.GroupedRuns, g.ToHashSet()))
@@ -45,7 +67,7 @@ public static class RunGroups
                                    .ToList();
         var repeatsByPlayer = repeats.GroupBy(r => r.PlayerId)
                                      .ToDictionary(g => g.Key, g => g.Sum(r => r.Count));
-        return new RunGroupIndex(groupsByRun, repeats, repeatsByPlayer);
+        return new RunGroupIndex(groupsByRun, repeats, repeatsByPlayer, RunGroupTallyRepeats.Read(duties, playersInRuns, groupsByRun));
     }
 
     private static List<RepeatMeetings> RepeatsIn(int player_id, RunGroup run_group, HashSet<int> joined_ids)
@@ -120,7 +142,7 @@ public static class RunGroups
 
     #region Nested Classes
 
-    private sealed record RunGroupIndex(Dictionary<int, RunGroup> ByRun, List<RepeatMeetings> Repeats, Dictionary<int, int> RepeatsByPlayer);
+    private sealed record RunGroupIndex(Dictionary<int, RunGroup> ByRun, List<RepeatMeetings> Repeats, Dictionary<int, int> RepeatsByPlayer, RunGroupTallyRepeats TallyRepeats);
 
     private readonly record struct RunGroupKey(long DutyKey, long LeaderId, string Party);
 

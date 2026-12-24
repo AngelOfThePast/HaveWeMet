@@ -46,7 +46,7 @@ public class FateService
                 return;
             }
 
-            var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var now = Clock.Now;
             var nearbyFate = frame.Current.Value;
             if (!this.Runs.TryGetValue(nearbyFate.FateId, out var run) && HaveYouJoined(nearbyFate, now))
             {

@@ -77,7 +77,7 @@ public class PlayerListPage : PlayerListPageBase
             return;
         }
 
-        var hasFinishedTyping = this.IsSearchDirty && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - this.LastInputTime > DebounceTime;
+        var hasFinishedTyping = this.IsSearchDirty && Clock.Now - this.LastInputTime > DebounceTime;
         if (this.PendingFilterUpdate || hasFinishedTyping)
         {
             this.PendingFilterUpdate = false;
@@ -421,7 +421,7 @@ public class PlayerListPage : PlayerListPageBase
         else if (IsValidInput(typed_text))
         {
             this.Config.SearchInput = typed_text;
-            this.LastInputTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            this.LastInputTime = Clock.Now;
             this.IsSearchDirty = PlayerSearchService.IsValidSearch(typed_text);
             this.PendingFilterUpdate = this.PendingFilterUpdate && this.IsSearchDirty;
         }

@@ -58,7 +58,7 @@ public static class FateInteractionWatcher
         var target = Plugin.TargetManager.Target;
         if (target != null && CanJoinWith(target) && IsInReach(target))
         {
-            Last = new FateInteraction(FateIdOf(target), target.Position, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            Last = new FateInteraction(FateIdOf(target), target.Position, Clock.Now);
         }
     }
 

@@ -196,7 +196,7 @@ public class PlayerEncounterService
         var encounterTerritory = TerritoryOf(current_encounter);
         if (encounterTerritory != null)
         {
-            EncounterTallyService.Record(met_player, toad_player.ClassJob, encounterTerritory.TerritoryId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            EncounterTallyService.Record(met_player, toad_player.ClassJob, encounterTerritory.TerritoryId, Clock.Now);
             PlayerTagService.AssignEncounterTags(met_player.Id, toad_player.ClassJob, encounterTerritory);
         }
 
@@ -369,7 +369,7 @@ public class PlayerEncounterService
 
     public static void EndPlayerEncounters(int encounter_id)
     {
-        var ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var ended = Clock.Now;
         foreach (var playerEncounter in GetPlayerEncountersByEncounter(encounter_id).Where(p => !HasLeft(p)))
         {
             playerEncounter.Ended = ended;
@@ -387,7 +387,7 @@ public class PlayerEncounterService
         var playerEncounter = RepositoryContext.PlayerEncounterRepository.GetByPlayerIdAndEncId(leaving_player.Id, ended_encounter.Id);
         if (playerEncounter != null && !HasLeft(playerEncounter))
         {
-            playerEncounter.Ended = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            playerEncounter.Ended = Clock.Now;
             RepositoryContext.PlayerEncounterRepository.UpdatePlayerEncounter(playerEncounter);
         }
     }

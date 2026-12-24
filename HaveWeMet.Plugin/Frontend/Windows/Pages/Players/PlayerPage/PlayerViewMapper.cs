@@ -281,7 +281,7 @@ public static class PlayerViewMapper
             return DeepDungeonRun.TotalDuration(visited_encounter.Id).ToDuration();
         }
 
-        var ended = player_encounter.Ended == 0 ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() : player_encounter.Ended;
+        var ended = player_encounter.Ended == 0 ? Clock.Now : player_encounter.Ended;
         return (ended - player_encounter.Created).ToDuration();
     }
 

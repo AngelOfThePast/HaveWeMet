@@ -98,6 +98,27 @@ public static class EncounterTallyService
 
     #endregion
 
+    #region Update
+
+    public static void Recount(IEnumerable<int> player_ids)
+    {
+        var recountedPlayers = player_ids.Select(ServiceContext.PlayerDataService.GetPlayer)
+                                         .OfType<Player>()
+                                         .ToList();
+        if (recountedPlayers.Count == 0)
+        {
+            return;
+        }
+
+        LoadAll(recountedPlayers);
+        foreach (var recountedPlayer in recountedPlayers)
+        {
+            ServiceContext.PlayerCacheService.PopulateDerivedFields(recountedPlayer);
+        }
+    }
+
+    #endregion
+
     #region Helpers
 
     private static void AddOverworldEvent(EncounterTallies tallies, uint duty_type_id, uint job_id, int count, long last_seen)

@@ -122,7 +122,7 @@ public class PluginConfig : IPluginConfig
 
     public bool ShowCategorySeparator { get; set; }
 
-    public long MaintenanceLastRunOn { get; set; } = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    public long MaintenanceLastRunOn { get; set; } = Clock.Now;
 
     public int PlayerListPageSize { get; set; } = 200;
 
@@ -245,6 +245,15 @@ public class PluginConfig : IPluginConfig
     {
         this.Overworld.DefaultCategoryIds.Remove(group_id);
         this.Content.DefaultCategoryIds.Remove(group_id);
+        this.HuntDefaultGroupIds.Remove(group_id);
+        this.FateDefaultGroupIds.Remove(group_id);
+        this.FieldOps.DefaultGroupIds.Remove(group_id);
+        this.Pvp.DefaultGroupIds.Remove(group_id);
+        foreach (var layer in this.Pvp.ModeSettings.Values)
+        {
+            layer.DefaultGroupIds?.Remove(group_id);
+        }
+
         foreach (var layer in this.AllDutyLayers())
         {
             layer.DefaultCategoryIds?.Remove(group_id);

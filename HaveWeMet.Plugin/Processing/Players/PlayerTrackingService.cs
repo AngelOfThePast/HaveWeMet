@@ -101,7 +101,7 @@ public class PlayerTrackingService
 
     private void CreateNewPlayer(PlayerData toad_player, bool is_current, Territory encounter_territory, IReadOnlyCollection<int> default_group_ids, GroupSource default_group_source)
     {
-        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var currentTime = Clock.Now;
         var newPlayer = new Player
         {
             Key = PlayerKeyBuilder.Build(toad_player.Name, toad_player.HomeWorld),
@@ -129,7 +129,7 @@ public class PlayerTrackingService
 
     public static void CreateNewPlayer(string player_name, uint world_id, ulong content_id = 0, bool is_seen = true)
     {
-        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var currentTime = Clock.Now;
         ServiceContext.PlayerDataService.AddPlayer(new Player
         {
             Key = PlayerKeyBuilder.Build(player_name, world_id),
@@ -293,7 +293,7 @@ public class PlayerTrackingService
     {
         PlayerEncounterService.EndPlayerEncounter(leaving_player, ServiceContext.EncounterService.CurrentEncounter);
         leaving_player.IsCurrent = false;
-        leaving_player.LastSeen = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        leaving_player.LastSeen = Clock.Now;
         leaving_player.OpenPlayerEncounterId = 0;
         ServiceContext.PlayerDataService.UpdatePlayer(leaving_player);
     }
@@ -331,7 +331,7 @@ public class PlayerTrackingService
             CountMeeting(existing_player);
         }
 
-        var currentTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var currentTime = Clock.Now;
         existing_player.LastTerritoryType = encounter_territory.TerritoryId;
         existing_player.FirstSeen = existing_player.FirstSeen == 0 ? currentTime : existing_player.FirstSeen;
         existing_player.LastSeen = currentTime;
