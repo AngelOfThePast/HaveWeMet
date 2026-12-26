@@ -27,7 +27,7 @@ public class PlayerCacheService
     private Dictionary<int, Player> YourCharacters { get; set; } = [];
     private HashSet<ulong> YourContentIds { get; set; } = [];
     private Dictionary<int, int> GroupRanks { get; set; } = [];
-    private object ContentPlayerSetsLock { get; } = new();
+    private Lock ContentPlayerSetsLock { get; } = new();
     private Dictionary<uint, HashSet<int>> TerritoryPlayerIds { get; set; } = [];
     private Dictionary<DutyCategory, HashSet<int>> CategoryPlayerIds { get; set; } = [];
     private Dictionary<DutyCategory, List<uint>> CategoryDuties { get; set; } = [];
@@ -58,6 +58,8 @@ public class PlayerCacheService
 
     public void LoadPlayers()
     {
+        PinnedRuns.Forget();
+        RunGroups.Forget();
         this.Change(() =>
         {
             var openEncounterIds = this.CurrentPlayers.GetAll().ToDictionary(p => p.Id, p => p.OpenPlayerEncounterId);
@@ -99,7 +101,7 @@ public class PlayerCacheService
 
     public Player? GetPlayer(ulong content_id)
     {
-        return this.Read(() => this.AllPlayers.FindFirst(p => p.ContentId == content_id) ?? this.YourCharacters.Values.FirstOrDefault(p => p.ContentId == content_id));
+        return content_id == 0 ? null : this.Read(() => this.AllPlayers.FindFirst(p => p.ContentId == content_id) ?? this.YourCharacters.Values.FirstOrDefault(p => p.ContentId == content_id));
     }
 
     public Player? GetPlayer(uint entity_id)
@@ -267,10 +269,9 @@ public class PlayerCacheService
 
     private Func<Player, bool> IsInSocialList(SocialListType list_type)
     {
-        var contentIdsByList = this.SocialListContentIds.Get();
-        var contentIds = contentIdsByList.Where(l => list_type == SocialListType.None || l.Key == list_type)
-                                         .SelectMany(l => l.Value)
-                                         .ToHashSet();
+        var contentIds = this.SocialListContentIds.Get().Where(l => list_type == SocialListType.None || l.Key == list_type)
+                                                            .SelectMany(l => l.Value)
+                                                            .ToHashSet();
         return player => contentIds.Contains(player.ContentId);
     }
 
@@ -532,9 +533,8 @@ public class PlayerCacheService
                 player_to_update.EncounterTallies = existingPlayer.EncounterTallies;
                 this.RemoveFromCaches(existingPlayer);
                 this.PopulateDerivedFields(player_to_update);
+                this.AddToCaches(player_to_update);
             }
-
-            this.AddToCaches(player_to_update);
         });
     }
 
@@ -614,8 +614,10 @@ public class PlayerCacheService
             foreach (var groupPlayer in this.PlayersByGroup.GetAll(group_id))
             {
                 this.RemoveFromCaches(groupPlayer);
-                groupPlayer.AssignedGroups.RemoveAll(g => g.Id == group_id);
-                groupPlayer.GroupLinks.RemoveAll(l => l.GroupId == group_id);
+                groupPlayer.AssignedGroups = groupPlayer.AssignedGroups.Where(g => g.Id != group_id)
+                                                                       .ToList();
+                groupPlayer.GroupLinks = groupPlayer.GroupLinks.Where(l => l.GroupId != group_id)
+                                                               .ToList();
                 this.PopulateDerivedFields(groupPlayer);
                 this.AddToCaches(groupPlayer);
             }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 
 namespace HaveWeMet;
 
@@ -15,7 +16,7 @@ public static class Interactions
 
     #region Properties
 
-    private static object LinkLock { get; } = new();
+    private static Lock LinkLock { get; } = new();
     private static HashSet<(ulong First, ulong Second)> LinkedContentIds { get; } = [];
     private static Dictionary<ulong, ulong> LastPartners { get; } = [];
     private static List<HeldEmote> HeldEmotes { get; } = [];
@@ -107,7 +108,7 @@ public static class Interactions
         var interactingPlayer = ServiceContext.PlayerDataService.GetPlayer(emote.Player.ContentId, emote.Player.Name, emote.Player.HomeWorld) ?? Create(emote);
         if (!IsOpenWith(interactingPlayer, visit) && !WasMetAsPasserby(interactingPlayer, visit))
         {
-            interactingPlayer.OverworldSeenCount += 1;
+            PlayerDataService.CountPasses(interactingPlayer, 1);
             interactingPlayer.LastSeen = emote.At;
             interactingPlayer.LastTerritoryType = visit.TerritoryTypeId;
             if (interactingPlayer.FirstSeen == 0)
@@ -275,6 +276,8 @@ public static class Interactions
             var kept = Math.Min(first.Value, second.Value);
             var merged = Math.Max(first.Value, second.Value);
             RepositoryContext.InteractionRepository.Merge(kept, merged);
+            PinnedRuns.Forget();
+            EncounterRatings.Forget();
             LoginSessions.Changed();
             Plugin.PluginLog.Debug($"[Interactions] Merged interaction {merged} into {kept}.");
         }

@@ -198,7 +198,7 @@ public class PlayerEncounterRepository : RepositoryBase
         VALUES
         (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @deaths, @marker_ids, @x, @z, @map_id) RETURNING id";
 
-        return this.Connection.ExecuteScalar<int>(sql, newVisitDTO);
+        return this.ExecuteScalar<int>(sql, newVisitDTO);
     }
 
     #endregion
@@ -276,11 +276,12 @@ public class PlayerEncounterRepository : RepositoryBase
 
     public void SetMarkers(IReadOnlyDictionary<int, List<uint>> marker_ids_by_id)
     {
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
         try
         {
             const string sql = "UPDATE player_encounters SET marker_ids = @marker_ids WHERE id = @id";
-            this.Connection.Execute(sql, marker_ids_by_id.Select(e => new { id = e.Key, marker_ids = IdListFormat.Join(e.Value) }), transaction);
+            this.Execute(sql, marker_ids_by_id.Select(e => new { id = e.Key, marker_ids = IdListFormat.Join(e.Value) }), transaction);
             transaction.Commit();
         }
         catch (Exception ex)
@@ -306,45 +307,37 @@ public class PlayerEncounterRepository : RepositoryBase
         return this.Run($"UPDATE player_encounters SET {JobListSql.Append} WHERE id = @id AND {JobListSql.IsNew}", new { id = player_encounter_id, job = (int)job_id }, $"add job {job_id} to player encounter {player_encounter_id}");
     }
 
-    public int UpdatePlayerId(int original_player_id, int new_player_id)
-    {
-        try
-        {
-            this.Connection.Execute("UPDATE interactions SET player_id = @newPlayerId WHERE player_id = @originalPlayerId", new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
-            this.Connection.Execute("UPDATE interactions SET target_player_id = @newPlayerId WHERE target_player_id = @originalPlayerId", new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
-            const string updateSql = "UPDATE player_encounters SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
-
-            return this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to update playerIds from {original_player_id} to {new_player_id}.");
-            return 0;
-        }
-    }
-
     #endregion
 
     #region Delete
 
-    public bool DeleteAllByPlayerId(int player_id)
-    {
-        const string sql = "DELETE FROM player_encounters WHERE player_id = @player_id";
-        return this.Run(sql, new { player_id }, $"delete all player encounters by player id {player_id}");
-    }
-
     public bool DeleteById(int player_encounter_id)
     {
-        const string sql = @"
-            DELETE FROM encounter_event_players
-            WHERE (event_id, player_id) IN (
-                SELECT encounter_events.id, player_encounters.player_id
-                FROM player_encounters
-                JOIN encounter_events ON encounter_events.encounter_id = player_encounters.encounter_id
-                WHERE player_encounters.id = @id);
-            DELETE FROM player_encounters WHERE id = @id;";
-        return this.Run(sql, new { id = player_encounter_id }, $"delete player encounter {player_encounter_id}");
+        var meeting = this.Read<(int PlayerId, int EncounterId)>("SELECT player_id, encounter_id FROM player_encounters WHERE id = @id", new { id = player_encounter_id }, $"get player encounter {player_encounter_id}").FirstOrDefault();
+        var deleted = new { id = player_encounter_id, player_id = meeting.PlayerId, encounter_id = meeting.EncounterId, encounter_ids = new[] { meeting.EncounterId } };
+        const string deleteMeetingSql = @"
+            DELETE FROM encounter_event_players WHERE player_id = @player_id AND event_id IN (SELECT id FROM encounter_events WHERE encounter_id = @encounter_id);
+            DELETE FROM interactions WHERE encounter_id = @encounter_id AND (player_id = @player_id OR target_player_id = @player_id);
+            UPDATE players SET pinned_encounter_id = NULL WHERE id = @player_id AND pinned_encounter_id = @encounter_id;
+            DELETE FROM player_encounters WHERE id = @id;
+            DELETE FROM encounters WHERE id = @encounter_id AND interaction = 1 AND NOT EXISTS (SELECT 1 FROM player_encounters WHERE encounter_id = @encounter_id);";
+        using var turn = SaveTurn.EnterScope();
+        using var transaction = this.Connection.BeginTransaction();
+        try
+        {
+            this.Execute(MeetingCountSql.LowerForOnePlayer, deleted, transaction);
+            this.Execute(deleteMeetingSql, deleted, transaction);
+            transaction.Commit();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            transaction.Rollback();
+            Plugin.PluginLog.Error(ex, $"Failed to delete player encounter {player_encounter_id}.");
+            return false;
+        }
     }
+
 
     #endregion
 

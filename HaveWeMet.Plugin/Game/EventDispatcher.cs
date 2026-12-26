@@ -8,18 +8,9 @@ namespace HaveWeMet;
 
 public static class EventDispatcher
 {
-    #region Fields
-
-    private const int MaxWaitingEvents = 100;
-
-    #endregion
-
     #region Properties
 
-    private static Channel<Action> EventChannel { get; } = Channel.CreateBounded<Action>(new BoundedChannelOptions(MaxWaitingEvents)
-    {
-        FullMode = BoundedChannelFullMode.Wait,
-    });
+    private static Channel<Action> EventChannel { get; } = Channel.CreateUnbounded<Action>();
 
     private static CancellationTokenSource Cancellation { get; } = new();
 

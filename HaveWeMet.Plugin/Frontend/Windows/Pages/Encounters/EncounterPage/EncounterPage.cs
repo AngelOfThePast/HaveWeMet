@@ -12,7 +12,7 @@ public class EncounterPage
     #region Fields
 
     private const int FirstTabIndex = 0;
-    private const int EventsTabIndex = 1;
+    private const int RunsTabIndex = 1;
 
     #endregion
 
@@ -48,6 +48,8 @@ public class EncounterPage
     public EncounterEvent? CurrentEvent { get; private set; }
     public int OpenedEventId => this.CurrentEvent?.Id ?? 0;
     public bool IsRunGroupOpen { get; private set; }
+
+    private string EventsTabLabel => this.IsDeepDungeonRun ? Language.FloorSets : Language.Events;
 
     private bool CanReturnToVisit => this.CurrentEvent != null;
     private bool CanReturnToRunGroup => this.ParentRunGroup != null && !this.IsRunGroupOpen;
@@ -141,16 +143,15 @@ public class EncounterPage
 
     private List<TabOption> WholeEncounterTabs(EncounterPageBase shown_page)
     {
-        var encounterId = shown_page.OpenedEncounter.Id;
         var tabs = shown_page.Tabs();
-        if (shown_page.ListsInteractions && this.VisitInteractions.HasRows(encounterId))
+        if (shown_page.ListsInteractions && this.VisitInteractions.HasRows(shown_page.OpenedEncounter.Id))
         {
             tabs.Add(new TabOption(Language.Interactions, this.DrawInteractionsTab));
         }
 
         if (this.HasEvents)
         {
-            tabs.Add(new TabOption(this.IsDeepDungeonRun ? Language.FloorSets : Language.Events, this.Events.Draw));
+            tabs.Add(new TabOption(this.EventsTabLabel, this.Events.Draw));
         }
 
         var partyFinderListing = shown_page.PartyFinderListingWithoutRoom();
@@ -160,7 +161,7 @@ public class EncounterPage
         }
 
         this.AddPlayerSettingsTab(tabs);
-        tabs.Add(new TabOption(Language.Notes, () => this.Notes.Draw(encounterId)));
+        tabs.Add(new TabOption(Language.Notes, this.Notes.Draw));
         return tabs;
     }
 
@@ -192,7 +193,7 @@ public class EncounterPage
         if (this.CanReturnToRunGroup && FooterButton.DrawLeft(this.ParentRunGroup!.IsFocused ? Language.ReturnToAllRuns : Language.ReturnToFarm, Language.ReturnToFarmTooltip))
         {
             this.Presenter.ShowRunGroupInPlace(this.ParentRunGroup);
-            this.Tabs.Select(EventsTabIndex);
+            this.Tabs.Select(RunsTabIndex);
         }
 
         if (hasBackButton)
@@ -235,7 +236,7 @@ public class EncounterPage
         {
             this.CurrentEvent = null;
             this.ShowPlayersOf(this.WholeEncounterPage);
-            this.Tabs.Select(EventsTabIndex);
+            this.Tabs.Select(this.WholeEncounterTabs(this.WholeEncounterPage).FindIndex(t => t.Label == this.EventsTabLabel));
         }
     }
 
@@ -286,6 +287,7 @@ public class EncounterPage
         this.ParentRunGroup = RunGroups.Find(encounter_id);
         this.LoadPage(PlayerEncounterService.GetEncounter(encounter_id));
         this.LoadEvents(encounter_id);
+        this.Notes.Load(encounter_id);
     }
 
     public void OpenRunGroup(RunGroup run_group)

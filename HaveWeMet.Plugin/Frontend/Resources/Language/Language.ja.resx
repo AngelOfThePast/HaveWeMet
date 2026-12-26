@@ -80,9 +80,6 @@
   <data name="Megabyte" xml:space="preserve">
         <value>MB</value>
     </data>
-  <data name="OK" xml:space="preserve">
-        <value>OK</value>
-    </data>
   <data name="Terabyte" xml:space="preserve">
         <value>TB</value>
     </data>
@@ -97,9 +94,6 @@
     </data>
     <data name="ClosePlayer" xml:space="preserve">
         <value>プレイヤーを閉じる</value>
-    </data>
-    <data name="CombineWindows" xml:space="preserve">
-        <value>ウィンドウを結合</value>
     </data>
     <data name="Confirmation" xml:space="preserve">
         <value>確認</value>
@@ -127,9 +121,6 @@
     </data>
     <data name="Days" xml:space="preserve">
         <value>{0}日</value>
-    </data>
-    <data name="DefaultGroup" xml:space="preserve">
-        <value>既定のカテゴリ</value>
     </data>
     <data name="Delete" xml:space="preserve">
         <value>削除</value>
@@ -272,9 +263,6 @@
     <data name="NameColor" xml:space="preserve">
         <value>名前の色</value>
     </data>
-    <data name="NameWorld" xml:space="preserve">
-        <value>名前@ワールド</value>
-    </data>
     <data name="NewGroupHint" xml:space="preserve">
         <value>新しいカテゴリを入力</value>
     </data>
@@ -289,9 +277,6 @@
     </data>
     <data name="NoEncountersMessage" xml:space="preserve">
         <value>遭遇記録がありません。</value>
-    </data>
-    <data name="NoHistoryMessage" xml:space="preserve">
-        <value>履歴がありません。</value>
     </data>
     <data name="NoLocalPlayers" xml:space="preserve">
         <value>キャラクターが見つかりません。</value>
@@ -313,9 +298,6 @@
     </data>
     <data name="OnlyShowEnabledIcons" xml:space="preserve">
         <value>有効なアイコンのみ表示</value>
-    </data>
-    <data name="OnlyShowLoggedIn" xml:space="preserve">
-        <value>ログイン中のみ表示</value>
     </data>
     <data name="OpenPlayer" xml:space="preserve">
         <value>プレイヤーを開く</value>
@@ -352,9 +334,6 @@
     </data>
     <data name="RunBackup" xml:space="preserve">
         <value>バックアップを実行</value>
-    </data>
-    <data name="RunBackupBeforeDataActions" xml:space="preserve">
-        <value>操作前にバックアップを取る</value>
     </data>
     <data name="RunBackupCleanup" xml:space="preserve">
         <value>バックアップを整理</value>
@@ -413,9 +392,6 @@
     <data name="StartsWith" xml:space="preserve">
         <value>前方一致</value>
     </data>
-    <data name="SyncWithGroup" xml:space="preserve">
-        <value>動的カテゴリと同期</value>
-    </data>
     <data name="Tags" xml:space="preserve">
         <value>タグ</value>
     </data>
@@ -442,9 +418,6 @@
     </data>
     <data name="Yes" xml:space="preserve">
         <value>はい</value>
-    </data>
-    <data name="OptionCtrlNewline" xml:space="preserve">
-        <value>改行は CTRL + Enter</value>
     </data>
 
 </root>

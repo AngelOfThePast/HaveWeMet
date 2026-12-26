@@ -29,29 +29,17 @@ public static class GlassControls
     {
         var visibleLabel = VisibleText(label);
         var logicalWidth = button_width > 0f ? button_width : (ImGui.CalcTextSize(visibleLabel).X / ImGuiHelpers.GlobalScale) + ButtonTextPadding;
-        ImGui.PushID(label);
-        bool isClicked;
-        using (HoverGrow.BeginForLogicalWidth(GrowId, logicalWidth))
-        {
-            isClicked = Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, button_width, null);
-        }
-
-        ImGui.PopID();
-        return isClicked;
+        using var idScope = ImRaii.PushId(label);
+        using var grow = HoverGrow.BeginForLogicalWidth(GrowId, logicalWidth);
+        return Gw.Button(visibleLabel, ButtonStyle.Default, ButtonSize.Regular, default, button_width, null);
     }
 
     public static bool IconButton(FontAwesomeIcon icon, ButtonStyle style, ButtonSize button_size, string tooltip)
     {
         var iconText = icon.ToIconString();
-        ImGui.PushID(iconText);
-        bool isClicked;
-        using (HoverGrow.Begin(GrowId, ImGui.GetFrameHeight()))
-        {
-            isClicked = Gw.IconButton(iconText, style, button_size, tooltip);
-        }
-
-        ImGui.PopID();
-        return isClicked;
+        using var idScope = ImRaii.PushId(iconText);
+        using var grow = HoverGrow.Begin(GrowId, ImGui.GetFrameHeight());
+        return Gw.IconButton(iconText, style, button_size, tooltip);
     }
 
     public static bool SquareButton(string control_id, float side_length)

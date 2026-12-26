@@ -87,6 +87,7 @@ public static class DataTests
         play.Run(HellOnRails, true, ["Party Friend"]);
         var run = EncounterService.GetEncounter((int)play.Number($"SELECT id FROM encounters WHERE territory_type_id = {HellOnRails}"))!;
         PlayerEncounterService.AddYourCharacter(run, PretendPlay.BlackMage);
+        play.Expect("still in the ended duty", 0, play.Count("player_encounters WHERE ended = 0"));
         ServiceContext.PlayerCacheService.LoadPlayers();
         var you = ServiceContext.PlayerDataService.GetPlayer(PretendPlay.YourContentId)!;
         play.Expect("duties as Black Mage", 1, you.EncounterTallies.Jobs[PretendPlay.BlackMage].Count);

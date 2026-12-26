@@ -65,9 +65,6 @@
   <data name="ClosePlayer" xml:space="preserve">
         <value>Cerrar jugador</value>
     </data>
-  <data name="CombineWindows" xml:space="preserve">
-        <value>Combinar ventanas</value>
-    </data>
   <data name="Confirmation" xml:space="preserve">
         <value>Confirmación</value>
     </data>
@@ -97,9 +94,6 @@
     </data>
   <data name="Days" xml:space="preserve">
         <value>{0}d</value>
-    </data>
-  <data name="DefaultGroup" xml:space="preserve">
-        <value>Categoría por defecto</value>
     </data>
   <data name="Delete" xml:space="preserve">
         <value>Eliminar</value>
@@ -266,9 +260,6 @@
   <data name="NameColor" xml:space="preserve">
         <value>Color del Nombre</value>
     </data>
-  <data name="NameWorld" xml:space="preserve">
-        <value>Name@World</value>
-    </data>
   <data name="NewGroupHint" xml:space="preserve">
         <value>Crear una nueva categoría</value>
     </data>
@@ -283,9 +274,6 @@
     </data>
   <data name="NoEncountersMessage" xml:space="preserve">
         <value>No se encontraron encuentros.</value>
-    </data>
-  <data name="NoHistoryMessage" xml:space="preserve">
-        <value>No history found.</value>
     </data>
   <data name="NoLocalPlayers" xml:space="preserve">
         <value>No se encontraron personajes.</value>
@@ -305,14 +293,8 @@
   <data name="Now" xml:space="preserve">
         <value>Ahora</value>
     </data>
-  <data name="OK" xml:space="preserve">
-        <value>Aceptar</value>
-    </data>
   <data name="OnlyShowEnabledIcons" xml:space="preserve">
         <value>Show Enabled</value>
-    </data>
-  <data name="OnlyShowLoggedIn" xml:space="preserve">
-        <value>Mostrar sólo con inicio de sesión</value>
     </data>
   <data name="OpenPlayer" xml:space="preserve">
         <value>Abrir Jugador</value>
@@ -349,9 +331,6 @@
     </data>
   <data name="RunBackup" xml:space="preserve">
         <value>Ejecutar copia de seguridad</value>
-    </data>
-  <data name="RunBackupBeforeDataActions" xml:space="preserve">
-        <value>Ejecutar copia de seguridad antes</value>
     </data>
   <data name="RunBackupCleanup" xml:space="preserve">
         <value>Limpiar copias de seguridad</value>
@@ -410,9 +389,6 @@
   <data name="StartsWith" xml:space="preserve">
         <value>Empieza Por</value>
     </data>
-  <data name="SyncWithGroup" xml:space="preserve">
-        <value>Sincronizar con Categoría Dinámica </value>
-    </data>
   <data name="Tags" xml:space="preserve">
         <value>Etiquetas</value>
     </data>
@@ -442,8 +418,5 @@
     </data>
   <data name="Yes" xml:space="preserve">
         <value>Sí</value>
-    </data>
-  <data name="OptionCtrlNewline" xml:space="preserve">
-        <value>Use CTRL + Enter For Newline</value>
     </data>
 </root>

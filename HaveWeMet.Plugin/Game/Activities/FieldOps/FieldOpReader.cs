@@ -91,7 +91,7 @@ public static unsafe class FieldOpReader
     private static FieldOpEvent? ReadNotoriousMonster()
     {
         var manager = FateManager.Instance();
-        if (manager == null || manager->CurrentFate == null || manager->CurrentFate->EurekaFate != EurekaNotoriousMonsterKind)
+        if (manager == null || manager->CurrentFate == null || manager->CurrentFate->FateMode != EurekaNotoriousMonsterKind)
         {
             return null;
         }

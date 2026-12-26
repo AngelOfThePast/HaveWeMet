@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public class LocalPlayerService
+public static class LocalPlayerService
 {
     #region Get
 
@@ -41,8 +41,7 @@ public class LocalPlayerService
 
     public static uint GetLocalPlayerDataCenter()
     {
-        var localPlayer = LocalPlayerReader.Read();
-        return localPlayer == null ? 0 : Sheets.WorldLookup[localPlayer.HomeWorld].DataCenterId;
+        return Sheets.WorldLookup.GetValueOrDefault(LocalPlayerReader.Read()?.HomeWorld ?? 0)?.DataCenterId ?? 0;
     }
 
     public static LocalPlayer? GetLocalPlayer(ulong content_id) => RepositoryContext.LocalPlayerRepository.GetLocalPlayer(content_id);

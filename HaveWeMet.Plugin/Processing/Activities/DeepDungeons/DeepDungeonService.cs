@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace HaveWeMet;
 
@@ -14,7 +15,7 @@ public class DeepDungeonService
 
     #region Properties
 
-    private object Gate { get; } = new();
+    private Lock RunLock { get; } = new();
     private int EncounterId { get; set; }
     private long EnteredAt { get; set; }
     private bool HasLooked { get; set; }
@@ -34,7 +35,7 @@ public class DeepDungeonService
 
     public void Sync(DeepDungeonFrame? frame)
     {
-        lock (this.Gate)
+        lock (this.RunLock)
         {
             var currentEncounter = ServiceContext.EncounterService.CurrentEncounter;
             var encounterId = currentEncounter?.Id ?? 0;
@@ -116,7 +117,7 @@ public class DeepDungeonService
 
     private void FailSet(string failure)
     {
-        lock (this.Gate)
+        lock (this.RunLock)
         {
             var frame = this.LastFrame;
             if (frame == null || this.IsCompleted || this.HasFailed)
@@ -145,7 +146,7 @@ public class DeepDungeonService
 
     public void CompleteSet()
     {
-        lock (this.Gate)
+        lock (this.RunLock)
         {
             var frame = this.LastFrame;
             if (frame == null || this.IsCompleted)
@@ -202,7 +203,7 @@ public class DeepDungeonService
 
     private void JoinRun(DeepDungeonSave save)
     {
-        if (save.EncounterId == 0)
+        if (EncounterService.GetEncounter(save.EncounterId) == null)
         {
             Saves.SetEncounter(save.Id, this.EncounterId);
             return;
@@ -239,7 +240,7 @@ public class DeepDungeonService
 
     public void ReconcileSaves(ulong content_id, uint deep_dungeon_id, List<SaveSlot> slots)
     {
-        lock (this.Gate)
+        lock (this.RunLock)
         {
             var goneSaves = Saves.GetActiveSaves(content_id, deep_dungeon_id).Where(s => !slots.Any(l => IsShownIn(s, l)));
             foreach (var save in goneSaves)
@@ -251,7 +252,7 @@ public class DeepDungeonService
 
     public void AbandonSlot(ulong content_id, uint deep_dungeon_id, SaveSlot slot)
     {
-        lock (this.Gate)
+        lock (this.RunLock)
         {
             var savesInSlot = Saves.GetActiveSaves(content_id, deep_dungeon_id).Where(s => IsShownIn(s, slot));
             foreach (var save in savesInSlot)

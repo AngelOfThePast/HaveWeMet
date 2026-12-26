@@ -65,9 +65,6 @@
   <data name="ClosePlayer" xml:space="preserve">
         <value>关闭玩家</value>
     </data>
-  <data name="CombineWindows" xml:space="preserve">
-        <value>窗口合并显示</value>
-    </data>
   <data name="Confirmation" xml:space="preserve">
         <value>确认</value>
     </data>
@@ -97,9 +94,6 @@
     </data>
   <data name="Days" xml:space="preserve">
         <value>{0}日</value>
-    </data>
-  <data name="DefaultGroup" xml:space="preserve">
-        <value>默认类别</value>
     </data>
   <data name="Delete" xml:space="preserve">
         <value>删除</value>
@@ -266,9 +260,6 @@
   <data name="NameColor" xml:space="preserve">
         <value>名称颜色</value>
     </data>
-  <data name="NameWorld" xml:space="preserve">
-        <value>Name@World</value>
-    </data>
   <data name="NewGroupHint" xml:space="preserve">
         <value>创建新类别</value>
     </data>
@@ -283,9 +274,6 @@
     </data>
   <data name="NoEncountersMessage" xml:space="preserve">
         <value>未找到战斗</value>
-    </data>
-  <data name="NoHistoryMessage" xml:space="preserve">
-        <value>No history found.</value>
     </data>
   <data name="NoLocalPlayers" xml:space="preserve">
         <value>未找到玩家角色。</value>
@@ -305,14 +293,8 @@
   <data name="Now" xml:space="preserve">
         <value>现在</value>
     </data>
-  <data name="OK" xml:space="preserve">
-        <value>确定</value>
-    </data>
   <data name="OnlyShowEnabledIcons" xml:space="preserve">
         <value>Show Enabled</value>
-    </data>
-  <data name="OnlyShowLoggedIn" xml:space="preserve">
-        <value>仅显示已登录玩家</value>
     </data>
   <data name="OpenPlayer" xml:space="preserve">
         <value>打开玩家</value>
@@ -349,9 +331,6 @@
     </data>
   <data name="RunBackup" xml:space="preserve">
         <value>执行备份</value>
-    </data>
-  <data name="RunBackupBeforeDataActions" xml:space="preserve">
-        <value>保存前先执行一次备份</value>
     </data>
   <data name="RunBackupCleanup" xml:space="preserve">
         <value>清理备份</value>
@@ -410,9 +389,6 @@
   <data name="StartsWith" xml:space="preserve">
         <value>以...为开头</value>
     </data>
-  <data name="SyncWithGroup" xml:space="preserve">
-        <value>与动态分类同步</value>
-    </data>
   <data name="Tags" xml:space="preserve">
         <value>标签</value>
     </data>
@@ -442,8 +418,5 @@
     </data>
   <data name="Yes" xml:space="preserve">
         <value>是</value>
-    </data>
-  <data name="OptionCtrlNewline" xml:space="preserve">
-        <value>Use CTRL + Enter For Newline</value>
     </data>
 </root>

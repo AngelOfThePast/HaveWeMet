@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Bindings.ImGui;
 using Glasswork.Backend;
 
@@ -123,18 +124,11 @@ public class WindowSettingsPage : SettingsScreenBase
 
     private void DrawThemeRow()
     {
+        using var rowScope = SettingRow.Begin(Language.Theme, ThemeRowId);
+        using var idScope = ImRaii.PushId(ThemeRowId);
         var selected = GlassThemes.IndexOf(this.Config.GlassFamily);
-        var rowMin = ImGui.GetCursorScreenPos();
-        var rowWidth = ImGui.GetContentRegionAvail().X;
-        Gw.BeginRow(Language.Theme, default, ThemeRowId);
         ImGui.SetNextItemWidth(ThemeControlWidth * ImGuiHelpers.GlobalScale);
-        ImGui.PushID(ThemeRowId);
-        var isChanged = GlassControls.ComboBox(ref selected, GlassThemes.FamilyLabels);
-        ImGui.PopID();
-        Gw.EndRow();
-        SettingRow.ShowHelp(Language.Theme, rowMin, rowWidth);
-
-        if (isChanged)
+        if (GlassControls.ComboBox(ref selected, GlassThemes.FamilyLabels))
         {
             this.Config.GlassFamily = GlassThemes.Families[selected];
             this.SaveConfig();

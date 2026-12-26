@@ -39,10 +39,11 @@ public class ConfigRepository : RepositoryBase
     {
         var configEntryDTOs = ConfigMapper.ToDTOs(plugin_config);
 
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
         try
         {
-            this.Connection.Execute("INSERT OR REPLACE INTO configs (key, value) VALUES (@key, @value)", configEntryDTOs, transaction);
+            this.Execute("INSERT OR REPLACE INTO configs (key, value) VALUES (@key, @value)", configEntryDTOs, transaction);
 
             transaction.Commit();
             return true;

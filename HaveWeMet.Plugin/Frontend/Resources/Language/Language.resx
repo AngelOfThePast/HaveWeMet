@@ -1234,9 +1234,6 @@
     <data name="ClosePlayer" xml:space="preserve">
         <value>Close Player</value>
     </data>
-    <data name="CombineWindows" xml:space="preserve">
-        <value>Combine Windows</value>
-    </data>
     <data name="Confirmation" xml:space="preserve">
         <value>Confirmation</value>
     </data>
@@ -2266,14 +2263,15 @@
     <data name="Days" xml:space="preserve">
         <value>{0}d</value>
     </data>
-    <data name="DefaultGroup" xml:space="preserve">
-        <value>Default Group</value>
-    </data>
     <data name="Delete" xml:space="preserve">
         <value>Delete</value>
     </data>
     <data name="DeleteEncounters" xml:space="preserve">
         <value>Encounters</value>
+    </data>
+    <data name="DeleteGroupQuestion" xml:space="preserve">
+        <value>Delete the group {0}? Its players stay on your list.</value>
+        <comment>Asked before deleting a group. {0} is the group.</comment>
     </data>
     <data name="DeleteHistory" xml:space="preserve">
         <value>Delete History</value>
@@ -2630,6 +2628,10 @@
     <data name="ResetName" xml:space="preserve">
         <value>Reset Name</value>
         <comment>Menu choice that gives a group made from a social list its first name back.</comment>
+    </data>
+    <data name="ResetPlayerQuestion" xml:space="preserve">
+        <value>Reset {0}? This removes their own settings, every tag and the groups you added them to.</value>
+        <comment>Asked before resetting a player. {0} is their name.</comment>
     </data>
     <data name="ResetTagTooltip" xml:space="preserve">
         <value>Put the name, description, color and visibility back to the defaults.</value>
@@ -3302,9 +3304,6 @@
     <data name="NameColor" xml:space="preserve">
         <value>Name Color</value>
     </data>
-    <data name="NameWorld" xml:space="preserve">
-        <value>Name@World</value>
-    </data>
     <data name="NewGroupHint" xml:space="preserve">
         <value>enter a new group</value>
     </data>
@@ -3319,9 +3318,6 @@
     </data>
     <data name="NoEncountersMessage" xml:space="preserve">
         <value>No encounters found.</value>
-    </data>
-    <data name="NoHistoryMessage" xml:space="preserve">
-        <value>No history found.</value>
     </data>
     <data name="NoLocalPlayers" xml:space="preserve">
         <value>No player characters found.</value>
@@ -3341,14 +3337,8 @@
     <data name="Now" xml:space="preserve">
         <value>Now</value>
     </data>
-    <data name="OK" xml:space="preserve">
-        <value>OK</value>
-    </data>
     <data name="OnlyShowEnabledIcons" xml:space="preserve">
         <value>Show Enabled</value>
-    </data>
-    <data name="OnlyShowLoggedIn" xml:space="preserve">
-        <value>Only Show Logged In</value>
     </data>
     <data name="OpenPlayer" xml:space="preserve">
         <value>Open Player</value>
@@ -3397,9 +3387,6 @@
     </data>
     <data name="RunBackup" xml:space="preserve">
         <value>Run Backup</value>
-    </data>
-    <data name="RunBackupBeforeDataActions" xml:space="preserve">
-        <value>Run Backup Before</value>
     </data>
     <data name="RunBackupCleanup" xml:space="preserve">
         <value>Cleanup Backups</value>
@@ -3458,9 +3445,6 @@
     <data name="StartsWith" xml:space="preserve">
         <value>Starts With</value>
     </data>
-    <data name="SyncWithGroup" xml:space="preserve">
-        <value>Sync with Dynamic Group</value>
-    </data>
     <data name="Tags" xml:space="preserve">
         <value>Tags</value>
     </data>
@@ -3518,9 +3502,6 @@
     </data>
     <data name="Yes" xml:space="preserve">
         <value>Yes</value>
-    </data>
-    <data name="OptionCtrlNewline" xml:space="preserve">
-        <value>Use CTRL + Enter For Newline</value>
     </data>
     <data name="TreasureChamberReached" xml:space="preserve">
         <value>Chamber Reached</value>
@@ -4034,18 +4015,6 @@
         <value>Record an encounter whenever you are in this kind of area with other players.</value>
         <comment>Help shown when hovering the "Add Encounters" setting.</comment>
     </data>
-    <data name="DefaultGroupHelp" xml:space="preserve">
-        <value>The group new players from this source are placed in.</value>
-        <comment>Help shown when hovering the "Default Group" setting.</comment>
-    </data>
-    <data name="RunBackupBeforeDataActionsHelp" xml:space="preserve">
-        <value>Make a backup before running a data action, so a mistake can be undone.</value>
-        <comment>Help shown when hovering the "Run Backup Before" setting.</comment>
-    </data>
-    <data name="CombineWindowsHelp" xml:space="preserve">
-        <value>Show the player list and details in one window instead of two.</value>
-        <comment>Help shown when hovering the "Combine Windows" setting.</comment>
-    </data>
     <data name="LockWindowPositionHelp" xml:space="preserve">
         <value>Stops the window from being moved.</value>
         <comment>Help shown when hovering the "Lock Window Position" setting.</comment>
@@ -4053,14 +4022,6 @@
     <data name="LockWindowSizeHelp" xml:space="preserve">
         <value>Stops the window from being resized.</value>
         <comment>Help shown when hovering the "Lock Window Size" setting.</comment>
-    </data>
-    <data name="OnlyShowLoggedInHelp" xml:space="preserve">
-        <value>Hides the window while you are not logged in to a character.</value>
-        <comment>Help shown when hovering the "Only Show Logged In" setting.</comment>
-    </data>
-    <data name="OptionCtrlNewlineHelp" xml:space="preserve">
-        <value>In notes, use CTRL + Enter to start a new line.</value>
-        <comment>Help shown when hovering the "Use CTRL + Enter For Newline" setting.</comment>
     </data>
     <data name="ShowPlayerFilterHelp" xml:space="preserve">
         <value>Show the filter dropdown above the player list.</value>
@@ -4085,10 +4046,6 @@
     <data name="PreserveWindowStateHelp" xml:space="preserve">
         <value>Reopen the window in the same state the next time the game starts.</value>
         <comment>Help shown when hovering the "Preserve Window State on Next Load" setting.</comment>
-    </data>
-    <data name="SyncWithGroupHelp" xml:space="preserve">
-        <value>Keep the players in this list in sync with a dynamic group.</value>
-        <comment>Help shown when hovering the "Sync with Dynamic Group" setting.</comment>
     </data>
     <data name="GroupSeparatorHelp" xml:space="preserve">
         <value>Draw a divider between groups when Marked Players shows all groups.</value>

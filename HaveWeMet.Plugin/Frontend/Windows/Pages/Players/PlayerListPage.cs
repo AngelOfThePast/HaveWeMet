@@ -249,7 +249,6 @@ public class PlayerListPage : PlayerListPageBase
         var groupIndex = Math.Max(groupChoices.FilterIds.IndexOf(this.Config.FilterCategoryId), 0);
         if (Dropdown.Draw("###PlayerList_CategoryFilter", ref groupIndex, groupChoices.FilterNames))
         {
-            this.Config.FilterCategoryIndex = groupIndex;
             this.Config.FilterCategoryId = groupChoices.FilterIds[groupIndex];
             this.SaveListFilter();
         }
@@ -267,7 +266,6 @@ public class PlayerListPage : PlayerListPageBase
         var tagIndex = Math.Max(tagChoices.FilterIds.IndexOf(this.Config.FilterTagId), 0);
         if (Dropdown.Draw("###PlayerList_TagFilter", ref tagIndex, tagChoices.FilterNames))
         {
-            this.Config.FilterTagIndex = tagIndex;
             this.Config.FilterTagId = tagChoices.FilterIds[tagIndex];
             this.SaveListFilter();
         }
@@ -491,9 +489,7 @@ public class PlayerListPage : PlayerListPageBase
     {
         var colonIndex = typed_text.IndexOf(':');
         var textBeforeColon = colonIndex == -1 ? typed_text : typed_text[..colonIndex];
-        return colonIndex != typed_text.Length - 1 &&
-               !textBeforeColon.Contains('!') &&
-               !textBeforeColon.Contains('*');
+        return colonIndex != typed_text.Length - 1 && !textBeforeColon.Contains('!') && !textBeforeColon.Contains('*');
     }
 
     #endregion

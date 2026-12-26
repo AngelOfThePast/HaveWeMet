@@ -30,9 +30,9 @@ public static class PlayerSearchService
             return _ => true;
         }
 
-        var tokens = search_string.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var filters = tokens.Select(t => CreateSingleFilter(t, search_type))
-                            .ToList();
+        var filters = search_string.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                   .Select(t => CreateSingleFilter(t, search_type))
+                                   .ToList();
         return player => filters.All(f => f(player));
     }
 

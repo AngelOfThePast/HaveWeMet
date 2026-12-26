@@ -23,7 +23,6 @@ public static class PlayerViewMapper
             Id = shown_player.Id,
             IsYourCharacter = shown_player.IsYourCharacter,
             Name = shown_player.Name,
-            PrimaryGroupId = shown_player.PrimaryGroupId,
             PlayerConfig = shown_player.PlayerConfig,
             HomeWorld = GetHomeWorld(shown_player.WorldId),
             FreeCompany = GetFreeCompany(shown_player.FreeCompany),
@@ -38,12 +37,10 @@ public static class PlayerViewMapper
             PreviousNames = PlayerHistoryService.GetPreviousNames(shown_player.Id, shown_player.Name),
             PreviousWorlds = PlayerHistoryService.GetPreviousWorlds(shown_player.Id, GetHomeWorld(shown_player.WorldId)),
             TagVisibilities = new Dictionary<int, TagVisibility>(shown_player.TagVisibilities),
+            AssignedTags = ServiceContext.TagService.GetAllTags()
+                                                    .Where(t => shown_player.AssignedTags.Any(a => a.Id == t.Id))
+                                                    .ToList(),
         };
-
-        var tagsByAssigned = ServiceContext.TagService.GetAllTags()
-                                                      .ToLookup(t => shown_player.AssignedTags.Any(a => a.Id == t.Id));
-        playerView.AssignedTags = tagsByAssigned[true].ToList();
-        playerView.UnassignedTags = tagsByAssigned[false].ToList();
 
         AddGroups(shown_player, playerView);
         if (shown_player.IsYourCharacter)
@@ -119,19 +116,11 @@ public static class PlayerViewMapper
         var playerAddedIds = shown_player.GroupLinks.Where(l => l.Source == GroupSource.Manual)
                                                     .Select(l => l.GroupId)
                                                     .ToHashSet();
-        foreach (var listedGroup in ServiceContext.GroupService.GetGroups())
-        {
-            var isDynamic = listedGroup.IsDynamicGroup();
-            if (shown_player.AssignedGroups.Any(g => g.Id == listedGroup.Id))
-            {
-                player_view.AssignedGroups.Add(listedGroup);
-                player_view.GroupPills.Add(new GroupPillView(listedGroup, playerAddedIds.Contains(listedGroup.Id), DescribeInheritedSources(shown_player, listedGroup.Id), !isDynamic));
-            }
-            else if (!isDynamic)
-            {
-                player_view.UnassignedGroups.Add(listedGroup);
-            }
-        }
+        player_view.AssignedGroups = ServiceContext.GroupService.GetGroups()
+                                                                .Where(g => shown_player.AssignedGroups.Any(a => a.Id == g.Id))
+                                                                .ToList();
+        player_view.GroupPills = player_view.AssignedGroups.Select(g => new GroupPillView(g, playerAddedIds.Contains(g.Id), DescribeInheritedSources(shown_player, g.Id), !g.IsDynamicGroup()))
+                                                           .ToList();
     }
 
     private static string DescribeInheritedSources(Player shown_player, int group_id)
@@ -215,8 +204,6 @@ public static class PlayerViewMapper
             Duration = encounter.IsDeepDungeonRun() ? DeepDungeonRun.TotalDuration(encounter.Id).ToDuration() : EncounterFormat.Duration(encounter.Created, encounter.Ended),
             JobId = encounter.YourJobIds.FirstOrDefault(),
             JobIds = encounter.YourJobIds,
-            Level = string.Empty,
-            Location = GetLastLocation(encounter.TerritoryTypeId),
             EncounterId = encounter.Id,
             MeetingId = encounter.Id,
             Cleared = encounter.Cleared,
@@ -261,8 +248,6 @@ public static class PlayerViewMapper
             JobId = player_encounter.JobId,
             JobIds = player_encounter.JobIds,
             YourJobIds = visited_encounter.YourJobIds,
-            Level = player_encounter.JobLvl.ToString(),
-            Location = GetLastLocation(visited_encounter.TerritoryTypeId),
             EncounterId = visited_encounter.Id,
             MeetingId = RunGroups.MeetingId(visited_encounter.Id),
             Cleared = visited_encounter.Cleared,
@@ -327,8 +312,6 @@ public static class PlayerViewMapper
             JobId = job_ids.FirstOrDefault(),
             JobIds = job_ids,
             YourJobIds = raid.YourJobIds,
-            Level = string.Empty,
-            Location = raidName,
             EncounterId = visit.Id,
             MeetingId = -raid.Id,
             TerritoryTypeId = visit.TerritoryTypeId,

@@ -48,9 +48,9 @@ public static class GuiController
             Presenter.Settings.OnPlayerConfigChanged -= NameplateHandler.RefreshNameplates;
             Presenter.Settings.Dispose();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            Plugin.PluginLog.Warning("Failed to dispose GuiController.");
+            Plugin.PluginLog.Error(ex, "Failed to close the windows.");
         }
     }
 

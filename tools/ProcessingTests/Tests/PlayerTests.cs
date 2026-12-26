@@ -29,6 +29,59 @@ public static class PlayerTests
         play.Expect("worlds before", Sheets.GetWorldNameById(PretendPlay.HomeWorld), PlayerHistoryService.GetPreviousWorlds(player.Id, player.WorldName()));
     }
 
+    [Rule("In every sort order, someone who changes name or is seen again is listed once, and gone once deleted")]
+    public static void ListedOnce(PretendPlay play)
+    {
+        foreach (var order in Enum.GetValues<PlayerSortOrder>())
+        {
+            play.Settings.PlayerSortOrder = order;
+            ServiceContext.PlayerCacheService.Resort();
+            string[] names = [$"Anna {order}", $"Bella {order}", $"Carla {order}", $"Dora {order}", $"Emma {order}", $"Fiona {order}"];
+            play.Run(HellOnRails, true, names);
+            play.Run(Everkeep, true, names[..2]);
+            var renamed = play.Person(names[0]);
+            renamed.Name = $"Zoe {order}";
+            play.Enter(HellOnRails);
+            play.Update([renamed]);
+            play.Enter(PretendPlay.LimsaLowerDecks);
+            play.See();
+            var listed = ServiceContext.PlayerCacheService.GetAllPlayers(0, int.MaxValue, string.Empty, SearchType.Contains);
+            play.Expect($"people listed by {order}", play.Count("players"), listed.Count);
+            foreach (var name in names)
+            {
+                ServiceContext.PlayerDataService.DeletePlayer(play.Known(name).Id);
+            }
+
+            play.Expect($"people left by {order}", 0, ServiceContext.PlayerCacheService.GetAllPlayersCount());
+        }
+    }
+
+    [Rule("Deleting an encounter lowers times seen for good, even for someone seen again before the player list has loaded")]
+    public static void SeenWhileDeleting(PretendPlay play)
+    {
+        play.Run(HellOnRails, true, ["Busy Friend"]);
+        play.Run(Everkeep, true, ["Busy Friend"]);
+        play.Enter(HellOnRails);
+        RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([(int)play.Number("SELECT MIN(id) FROM encounters")]);
+        play.See("Busy Friend");
+        play.Enter(PretendPlay.LimsaLowerDecks);
+        play.See();
+        ServiceContext.PlayerCacheService.LoadPlayers();
+        play.ExpectTimesSeen("Busy Friend", 2);
+        play.Expect("saved times seen", 2, play.Number("SELECT seen_count FROM players WHERE name = 'Busy Friend'"));
+    }
+
+    [Rule("Deleting one person's meeting lowers their times seen, and nobody else's")]
+    public static void DeleteOneMeeting(PretendPlay play)
+    {
+        play.Run(HellOnRails, true, ["Party Friend", "Other Friend"]);
+        play.Run(Everkeep, true, ["Party Friend", "Other Friend"]);
+        PlayerEncounterService.DeletePlayerEncounter((int)play.Number("SELECT MIN(pe.id) FROM player_encounters pe JOIN players p ON p.id = pe.player_id WHERE p.name = 'Party Friend'"));
+        play.WaitUntil("the player list loading again", () => play.Known("Party Friend").SeenCount == 1);
+        play.ExpectTimesSeen("Party Friend", 1);
+        play.ExpectTimesSeen("Other Friend", 2);
+    }
+
     [Rule("Someone new who took an old player's name is a different player")]
     public static void TakenName(PretendPlay play)
     {
@@ -199,6 +252,73 @@ public static class PlayerTests
         play.Expect("their tags", 0, play.Count($"player_tags WHERE player_id = {player.Id}"));
         play.ExpectTimesSeen("Kept One", 1);
         play.Expect("meetings left", 1, play.Count("player_encounters"));
+    }
+
+    [Rule("Deleting a player takes their emotes and pinned run with them")]
+    public static void DeletePlayerWithMemories(PretendPlay play)
+    {
+        play.Run(HellOnRails, true, ["Pinned Friend"]);
+        var player = play.Known("Pinned Friend");
+        PinnedRuns.Toggle(player.Id, (int)play.Number($"SELECT id FROM encounters WHERE territory_type_id = {HellOnRails}"));
+        play.Update([play.Person("Pinned Friend")], emotes: new EmoteFrame([new SeenEmote(play.Person("Pinned Friend"), 16, false, false, play.Now, System.Numerics.Vector2.Zero, 1)], [], []));
+        play.Expect("emotes", 1, play.Count("interactions"));
+        ServiceContext.PlayerDataService.DeletePlayer(player.Id);
+        play.Expect("emotes left", 0, play.Count("interactions"));
+        play.Expect("interactions left", 0, play.Count("encounters WHERE interaction = 1"));
+        ServiceContext.PlayerCacheService.UpdatePlayer(player);
+        play.Expect("players on the list", 0, ServiceContext.PlayerCacheService.GetAllPlayersCount());
+    }
+
+    [Rule("Deleting the run you pinned someone for unpins them")]
+    public static void DeletePinnedRun(PretendPlay play)
+    {
+        play.Run(HellOnRails, true, ["Pinned Friend"]);
+        var player = play.Known("Pinned Friend");
+        var runId = (int)play.Number($"SELECT id FROM encounters WHERE territory_type_id = {HellOnRails}");
+        PinnedRuns.Toggle(player.Id, runId);
+        play.Expect("pinned", true, PinnedRuns.IsPinned(player.Id, runId));
+        PlayerEncounterService.DeleteEncounterForEveryone(runId);
+        play.WaitUntil("coming off the pinned players", () => PinnedRuns.Of(player.Id) == null);
+    }
+
+    [Rule("A tag or group that is gone doesn't hide the players who had it")]
+    public static void MissingTagAndGroup(PretendPlay play)
+    {
+        play.Run(HellOnRails, true, ["Tagged Healer", "Plain Friend"]);
+        var player = play.Known("Tagged Healer");
+        play.Change("PRAGMA foreign_keys = OFF");
+        play.Change($"INSERT INTO player_tags (player_id, tag_id, created, updated) VALUES ({player.Id}, 99999, 0, 0)");
+        play.Change($"INSERT INTO player_group_sources (player_id, category_id, source_type, source_id, created) VALUES ({player.Id}, 99999, 0, 0, 0)");
+        ServiceContext.PlayerCacheService.LoadPlayers();
+        play.Expect("players", 2, ServiceContext.PlayerCacheService.GetAllPlayersCount());
+    }
+
+    [Rule("The settings of a new group are saved with that group")]
+    public static void GroupSettings(PretendPlay play)
+    {
+        var group = NewGroup("Colorful");
+        ServiceContext.GroupService.MoveGroupToSettings(group.Id);
+        var config = new PlayerConfig(PlayerConfigType.Group) { PlayerListNameColor = new InheritableSetting<uint>(InheritOverride.Override, RedColor) };
+        PlayerConfigService.UpdateGroupConfig(group.Id, config);
+        play.Expect("color after a reload", RedColor, new GroupService().GetGroup(group.Id)!.PlayerConfig.PlayerListNameColor.Value);
+    }
+
+    [Rule("With only players saved, stepping out of sight and back still counts once")]
+    public static void OnlyPlayersSaved(PretendPlay play)
+    {
+        play.Settings.DutySettings[HellOnRails] = new DutySettingsLayer { AddEncounters = false, AddPlayers = true };
+        play.Enter(HellOnRails);
+        play.See("Wandering Tank");
+        play.See();
+        play.See("Wandering Tank");
+        play.See();
+        play.See("Wandering Tank");
+        play.ExpectTimesSeen("Wandering Tank", 1);
+        play.Enter(PretendPlay.LimsaLowerDecks);
+        play.See();
+        play.Enter(HellOnRails);
+        play.See("Wandering Tank");
+        play.ExpectTimesSeen("Wandering Tank", 2);
     }
 
     [Rule("Deleting old encounters keeps the last 90 days and the types you didn't pick")]

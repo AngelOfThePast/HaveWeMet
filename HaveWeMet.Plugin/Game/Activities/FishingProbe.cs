@@ -66,7 +66,7 @@ public static unsafe class FishingProbe
         if (now - LastChecked >= CheckMilliseconds)
         {
             LastChecked = now;
-            SafeAction.Run(() => Check(now), "run the fishing probe");
+            SafeAction.Run(() => Check(now), "Failed to run the fishing probe.");
         }
     }
 
@@ -179,7 +179,7 @@ public static unsafe class FishingProbe
 
     private static void OnLogMessage(ILogMessage message)
     {
-        SafeAction.Run(() => NoteMessage(message), "note a fishing message");
+        SafeAction.Run(() => NoteMessage(message), "Failed to note a fishing message.");
     }
 
     private static void NoteMessage(ILogMessage message)

@@ -32,8 +32,7 @@ public class MainPresenter : IMainPresenter
 
     public CombinedWindow MainWindow { get; }
 
-    public bool CanReturnToPlayer => this.IsEncounterFromPlayer &&
-                                     this.SelectedPlayer != null;
+    public bool CanReturnToPlayer => this.IsEncounterFromPlayer && this.SelectedPlayer != null;
 
     public bool CanReturnToEncounter => this.IsPlayerFromEncounter;
 
@@ -41,9 +40,7 @@ public class MainPresenter : IMainPresenter
 
     public long SelectedSessionStarted { get; private set; }
 
-    public bool CanReturnToSession => this.IsEncounterFromSession &&
-                                      this.SelectedSessionStarted != 0 &&
-                                      this.Config.PanelType == PanelType.Encounter;
+    public bool CanReturnToSession => this.IsEncounterFromSession && this.SelectedSessionStarted != 0 && this.Config.PanelType == PanelType.Encounter;
 
     public int SelectedEncounterId { get; private set; }
 

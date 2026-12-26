@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace HaveWeMet;
@@ -22,7 +23,7 @@ public class HuntTrainService
     #region Properties
 
     private Dictionary<ulong, MarkInProgress> ActiveMarks { get; } = [];
-    private object Lock { get; } = new();
+    private Lock TrainLock { get; } = new();
     private HuntTrainRun? Run { get; set; }
     private HuntTrainRun? SRankRun { get; set; }
     private long? SRankDiedAt { get; set; }
@@ -66,7 +67,7 @@ public class HuntTrainService
 
     public void Dispose()
     {
-        lock (this.Lock)
+        lock (this.TrainLock)
         {
             if (!this.StoreForNextLoad())
             {
@@ -94,7 +95,7 @@ public class HuntTrainService
 
     public void Update(HuntFrame? frame, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id)
     {
-        lock (this.Lock)
+        lock (this.TrainLock)
         {
             if (frame == null)
             {

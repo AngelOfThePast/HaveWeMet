@@ -54,6 +54,20 @@ public static class HuntTests
         play.Expect("trains", 2, play.Number("SELECT COUNT(DISTINCT encounter_id) FROM hunt_train_marks"));
     }
 
+    [Rule("Hunts saved at the same moment are all kept")]
+    public static void SavedTogether(PretendPlay play)
+    {
+        const int Hunts = 40;
+        play.Enter(MareLamentorum);
+        Parallel.For(0, Hunts, i =>
+        {
+            var mark = new HuntTrainMark(ARanks[0].MarkId, MareLamentorum, 0, 0, play.Now + i, play.Now + i + 1);
+            RepositoryContext.HuntTrainRepository.CreateTrain(new HuntTrainRecord(MareLamentorum, play.Now + i, play.Now + i + 1, PretendPlay.YourContentId, [PretendPlay.BlackMage], [], [mark], play.Now, "Test Train", []));
+        });
+        play.Expect("hunts", Hunts, play.Count("encounters WHERE hunt_train = 1"));
+        play.Expect("marks", Hunts, play.Count("hunt_train_marks"));
+    }
+
     private static void Kill(PretendPlay play, int mark, string[] names) => Kill(play, (ulong)mark + 1, ARanks[mark], names);
 
     private static void Kill(PretendPlay play, ulong object_id, HuntMarkInfo info, string[] names)
@@ -79,6 +93,24 @@ public static class HuntTests
         play.Expect("marks", 1, play.Count("hunt_train_marks"));
         play.ExpectTimesSeen("Mark Friend", 2);
         play.ExpectOnPlayerList("Total Stranger", false);
+    }
+
+    [Rule("A train and an S rank ending together add someone new once, and count both")]
+    public static void EndingTogether(PretendPlay play)
+    {
+        play.Settings.HuntEncounters = ActivityEncounters.All;
+        play.Enter(MareLamentorum);
+        for (var mark = 0; mark < 4; mark++)
+        {
+            Kill(play, mark, ["Busy Hunter"]);
+        }
+
+        Kill(play, 50, MarkOf(HuntRank.S), ["Busy Hunter"]);
+        play.Enter(HellOnRails);
+        play.See();
+        play.WaitForSaves(SavedHunt, 2);
+        play.ExpectOnPlayerList("Busy Hunter", true);
+        play.ExpectTimesSeen("Busy Hunter", 2);
     }
 
     [Rule("When an SS rank follows, the S rank waits for it and they are one hunt")]

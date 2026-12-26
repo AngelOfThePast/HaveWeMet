@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 
 namespace HaveWeMet;
 
@@ -12,7 +13,7 @@ public static class SessionClock
 
     #region Properties
 
-    private static object Lock { get; } = new();
+    private static Lock SessionLock { get; } = new();
     private static long? Started { get; set; }
     private static bool StartsFresh { get; set; }
 
@@ -20,7 +21,7 @@ public static class SessionClock
     {
         get
         {
-            lock (Lock)
+            lock (SessionLock)
             {
                 return Started;
             }
@@ -33,7 +34,7 @@ public static class SessionClock
 
     public static long Current()
     {
-        lock (Lock)
+        lock (SessionLock)
         {
             var now = Clock.Now;
             Started ??= StartsFresh ? now : RepositoryContext.EncounterRepository.LatestSessionSince(now - ResumeGapMilliseconds) ?? now;
@@ -44,7 +45,7 @@ public static class SessionClock
 
     public static void End()
     {
-        lock (Lock)
+        lock (SessionLock)
         {
             Started = null;
             StartsFresh = true;

@@ -53,6 +53,17 @@ public static class InteractionTests
         GroupsWhenTheyEmote(play);
     }
 
+    [Rule("Two interactions that become one keep the notes of both")]
+    public static void NotesOfBoth(PretendPlay play)
+    {
+        Arrive(play, PretendPlay.LimsaLowerDecks);
+        ToYou(play, "Waving One");
+        ToYou(play, "Waving Two");
+        play.Change("UPDATE encounters SET notes = 'met ' || id WHERE interaction = 1");
+        Between(play, "Waving One", "Waving Two");
+        play.Expect("notes kept", 1, play.Count("encounters WHERE interaction = 1 AND notes LIKE 'met %' || char(10) || 'met %'"));
+    }
+
     [Rule("In a duty, people group the same way, and the duty itself stays one meeting")]
     public static void GroupedInDuty(PretendPlay play)
     {

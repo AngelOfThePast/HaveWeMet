@@ -38,7 +38,7 @@ public class PlayerGroupRepository : RepositoryBase
         const string sql = @"
             INSERT OR IGNORE INTO player_group_sources (player_id, category_id, source_type, source_id, created)
             VALUES (@playerId, @categoryId, @sourceType, @sourceId, @created)";
-        this.Connection.Execute(sql, SourceParameters(player_id, group_id, source));
+        this.Execute(sql, SourceParameters(player_id, group_id, source));
     }
 
     #endregion
@@ -48,8 +48,11 @@ public class PlayerGroupRepository : RepositoryBase
     public void ConvertSourceToManual(int group_id, GroupSource source)
     {
         var parameters = SourceParameters(0, group_id, source);
-        this.Connection.Execute($"UPDATE OR IGNORE player_group_sources SET source_type = {(int)GroupSourceType.Manual}, source_id = 0 WHERE {SourceMatch}", parameters);
-        this.Connection.Execute($"DELETE FROM player_group_sources WHERE {SourceMatch}", parameters);
+        using var turn = SaveTurn.EnterScope();
+        using var transaction = this.Connection.BeginTransaction();
+        this.Execute($"UPDATE OR IGNORE player_group_sources SET source_type = {(int)GroupSourceType.Manual}, source_id = 0 WHERE {SourceMatch}", parameters, transaction);
+        this.Execute($"DELETE FROM player_group_sources WHERE {SourceMatch}", parameters, transaction);
+        transaction.Commit();
     }
 
     #endregion
@@ -58,19 +61,14 @@ public class PlayerGroupRepository : RepositoryBase
 
     public bool RemoveSourceAndCheckMembership(int player_id, int group_id, GroupSource source)
     {
-        this.Connection.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(player_id, group_id, source));
+        this.Execute($"DELETE FROM player_group_sources WHERE player_id = @playerId AND {SourceMatch}", SourceParameters(player_id, group_id, source));
         const string membershipSql = "SELECT EXISTS (SELECT 1 FROM player_group_sources WHERE player_id = @playerId AND category_id = @categoryId)";
-        return this.Connection.ExecuteScalar<bool>(membershipSql, new { playerId = player_id, categoryId = group_id });
+        return this.ExecuteScalar<bool>(membershipSql, new { playerId = player_id, categoryId = group_id });
     }
 
     public bool DeletePlayerGroupsByGroupId(int group_id)
     {
         return this.Run("DELETE FROM player_group_sources WHERE category_id = @categoryId", new { categoryId = group_id }, $"delete the group links of group {group_id}");
-    }
-
-    public bool DeletePlayerGroupsByPlayerId(int player_id)
-    {
-        return this.Run("DELETE FROM player_group_sources WHERE player_id = @playerId", new { playerId = player_id }, $"delete the group links of player {player_id}");
     }
 
     #endregion

@@ -1,11 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace HaveWeMet;
 
 public static class OverworldEventPlayers
 {
+    #region Properties
+
+    // Hunts and FATEs are saved in the background, and two at once could both add the same new player or lose a time seen.
+    public static Lock SaveTurn { get; } = new();
+
+    #endregion
+
     #region Update
 
     public static bool IsAdmitted(PlayerData player, bool was_in_party, ActivityEncounters admitted)
@@ -27,7 +35,7 @@ public static class OverworldEventPlayers
 
     public static Player SeeAgain(Player known_player, PlayerData? seen, Territory event_territory, long ended)
     {
-        known_player.SeenCount += 1;
+        PlayerDataService.CountMeeting(known_player);
         known_player.LastSeen = ended;
         known_player.LastTerritoryType = event_territory.TerritoryId;
         if (known_player.FirstSeen == 0)
@@ -88,7 +96,7 @@ public static class OverworldEventPlayers
             var metPlayer = ServiceContext.PlayerDataService.GetPlayer(playerMeetings.Key);
             if (metPlayer != null)
             {
-                metPlayer.OverworldSeenCount = Math.Max(0, metPlayer.OverworldSeenCount - playerMeetings.Count());
+                PlayerDataService.CountPasses(metPlayer, -playerMeetings.Count());
                 ServiceContext.PlayerDataService.UpdatePlayer(metPlayer);
             }
         }

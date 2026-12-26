@@ -6,7 +6,7 @@ using Dalamud.Interface.Windowing;
 
 namespace HaveWeMet;
 
-public class CombinedWindow : MainWindowBase
+public class CombinedWindow : WindowBase
 {
     #region Fields
 
@@ -31,6 +31,7 @@ public class CombinedWindow : MainWindowBase
     private float CollapseProgress { get; set; }
     private float HeaderBlockHeight { get; set; }
     private Vector2 LastSize { get; set; }
+    private bool IsSizeUnsaved { get; set; }
 
     #endregion
 
@@ -93,11 +94,17 @@ public class CombinedWindow : MainWindowBase
         }
         else if (!this.IsMinimized || isAnimating)
         {
-            if (!isSizeApplied && !isAnimating && (ImGui.GetWindowSize() != this.LastSize || this.IsPendingSizeUpdate))
+            if (!isSizeApplied && !isAnimating && ImGui.GetWindowSize() != this.LastSize)
             {
                 this.LastSize = ImGui.GetWindowSize();
                 this.Config.MainWindowWidth = this.LastSize.X / ImGuiHelpers.GlobalScale;
                 this.Config.MainWindowHeight = this.LastSize.Y / ImGuiHelpers.GlobalScale;
+                this.IsSizeUnsaved = true;
+            }
+
+            if (this.IsSizeUnsaved && !ImGui.IsMouseDown(ImGuiMouseButton.Left))
+            {
+                this.IsSizeUnsaved = false;
                 ServiceContext.ConfigService.SaveConfig(this.Config);
             }
 

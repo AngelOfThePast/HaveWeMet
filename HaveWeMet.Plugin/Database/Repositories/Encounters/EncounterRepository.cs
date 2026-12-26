@@ -226,6 +226,11 @@ public class EncounterRepository : RepositoryBase
         this.Run("UPDATE encounters SET notes = @notes WHERE id = @id", new { id = encounter_id, notes = notes.Length == 0 ? null : notes }, $"save the notes of encounter {encounter_id}");
     }
 
+    public void MoveMemory(int from_encounter_id, int into_encounter_id)
+    {
+        this.Run(EncounterMemorySql.Move, new { fromId = from_encounter_id, intoId = into_encounter_id }, $"move the rating and notes of encounter {from_encounter_id} to {into_encounter_id}");
+    }
+
     public bool SetPinnedRun(int player_id, int? encounter_id)
     {
         return this.Run("UPDATE players SET pinned_encounter_id = @encounterId WHERE id = @playerId", new { playerId = player_id, encounterId = encounter_id }, $"pin encounter {encounter_id} for player {player_id}");
@@ -285,40 +290,31 @@ public class EncounterRepository : RepositoryBase
 
     public bool DeleteEncountersWithRelations(List<int> encounter_ids)
     {
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
         var deleted = new { encounter_ids };
         try
         {
-            this.Connection.Execute("UPDATE deep_dungeon_saves SET encounter_id = NULL WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("UPDATE deep_dungeon_saves SET encounter_id = NULL WHERE encounter_id IN @encounter_ids", deleted, transaction);
 
-            this.Connection.Execute("DELETE FROM encounter_event_players WHERE event_id IN (SELECT id FROM encounter_events WHERE encounter_id IN @encounter_ids)", deleted, transaction);
+            this.Execute("DELETE FROM encounter_event_players WHERE event_id IN (SELECT id FROM encounter_events WHERE encounter_id IN @encounter_ids)", deleted, transaction);
 
-            this.Connection.Execute("DELETE FROM hunt_train_marks WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM hunt_train_marks WHERE encounter_id IN @encounter_ids", deleted, transaction);
 
-            this.Connection.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", deleted, transaction);
-            this.Connection.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", deleted, transaction);
-            this.Connection.Execute("DELETE FROM treasure_summons WHERE encounter_id IN @encounter_ids", deleted, transaction);
-            this.Connection.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM hunt_train_teleports WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM fate_marks WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM treasure_summons WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("UPDATE players SET pinned_encounter_id = NULL WHERE pinned_encounter_id IN @encounter_ids", deleted, transaction);
 
-            this.Connection.Execute("DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM encounter_events WHERE encounter_id IN @encounter_ids", deleted, transaction);
 
-            const string unseeDeletedEncountersSql = @"UPDATE players SET
-                    seen_count = MAX(0, seen_count - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 0 AND e.interaction = 0)),
-                    overworld_seen_count = MAX(0, overworld_seen_count
-                        - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.zone_visit = 1
-                             AND NOT EXISTS (SELECT 1 FROM player_encounters kept JOIN encounters met ON met.id = kept.encounter_id WHERE kept.player_id = players.id AND met.interaction = 1 AND met.id NOT IN @encounter_ids
-                                             AND met.territory_type_id = e.territory_type_id AND met.created >= e.created AND (e.ended = 0 OR met.created <= e.ended)))
-                        - (SELECT COUNT(DISTINCT pe.encounter_id) FROM player_encounters pe JOIN encounters e ON e.id = pe.encounter_id WHERE pe.player_id = players.id AND pe.encounter_id IN @encounter_ids AND e.interaction = 1
-                             AND NOT EXISTS (SELECT 1 FROM player_encounters passed JOIN encounters visit ON visit.id = passed.encounter_id WHERE passed.player_id = players.id AND visit.zone_visit = 1
-                                             AND visit.territory_type_id = e.territory_type_id AND e.created >= visit.created AND (visit.ended = 0 OR e.created <= visit.ended))))
-                WHERE id IN (SELECT player_id FROM player_encounters WHERE encounter_id IN @encounter_ids)";
-            this.Connection.Execute(unseeDeletedEncountersSql, deleted, transaction);
+            this.Execute(MeetingCountSql.LowerForEncounters, deleted, transaction);
 
-            this.Connection.Execute("DELETE FROM interactions WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM interactions WHERE encounter_id IN @encounter_ids", deleted, transaction);
 
-            this.Connection.Execute("DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM player_encounters WHERE encounter_id IN @encounter_ids", deleted, transaction);
 
-            this.Connection.Execute("DELETE FROM encounters WHERE id IN @encounter_ids", deleted, transaction);
+            this.Execute("DELETE FROM encounters WHERE id IN @encounter_ids", deleted, transaction);
 
             transaction.Commit();
             return true;

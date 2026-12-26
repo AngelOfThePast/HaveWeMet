@@ -182,7 +182,10 @@ public class OverworldListPage : ListPageBase
 
     #region Layout
 
-    private static float SessionHeight(LoginSession session) => LineHeight * (SessionFormat.IsCurrent(session) ? 1 : 2);
+    private static float SessionHeight(LoginSession session)
+    {
+        return LineHeight * (SessionFormat.IsCurrent(session) ? 1 : 2);
+    }
 
     #endregion
 
@@ -297,9 +300,15 @@ public class OverworldListPage : ListPageBase
 
     #region Answers
 
-    private bool IsOpen(LoginSession session) => this.Config.PanelType == PanelType.Session && this.Presenter.SelectedSessionStarted == session.Started;
+    private bool IsOpen(LoginSession session)
+    {
+        return this.Config.PanelType == PanelType.Session && this.Presenter.SelectedSessionStarted == session.Started;
+    }
 
-    private bool IsOpen(SessionEntry entry) => this.Config.PanelType == PanelType.Encounter && this.Presenter.SelectedEncounterId == entry.Id;
+    private bool IsOpen(SessionEntry entry)
+    {
+        return this.Config.PanelType == PanelType.Encounter && this.Presenter.SelectedEncounterId == entry.Id;
+    }
 
     #endregion
 }

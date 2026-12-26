@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public class PlayerTagService
+public static class PlayerTagService
 {
     #region Get
 
@@ -44,8 +44,7 @@ public class PlayerTagService
         var tags = ServiceContext.PlayerDataService.GetPlayer(player_id)?.AssignedTags ?? [];
         if (tags.All(t => t.Id != tag_id))
         {
-            tags.Add(assignedTag);
-            UpdateTags(player_id, tags);
+            UpdateTags(player_id, [.. tags, assignedTag]);
             RepositoryContext.PlayerTagRepository.CreatePlayerTag(player_id, tag_id);
         }
     }
@@ -120,15 +119,14 @@ public class PlayerTagService
             return;
         }
 
-        taggedPlayer.AssignedTags.RemoveAll(t => t.Id == tag_id);
+        taggedPlayer.AssignedTags = taggedPlayer.AssignedTags.Where(t => t.Id != tag_id)
+                                                             .ToList();
         taggedPlayer.TagVisibilities.Remove(tag_id);
         ServiceContext.PlayerDataService.UpdatePlayer(taggedPlayer);
         RepositoryContext.PlayerTagRepository.DeletePlayerTag(player_id, tag_id);
     }
 
     public static void DeletePlayerTagsByTagId(int tag_id) => RepositoryContext.PlayerTagRepository.DeletePlayerTag(tag_id);
-
-    public static void DeletePlayerTagsByPlayerId(int player_id) => RepositoryContext.PlayerTagRepository.DeletePlayerTagByPlayerId(player_id);
 
     #endregion
 }

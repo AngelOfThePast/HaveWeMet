@@ -20,19 +20,13 @@ public class EncounterNotesTab
 
     #region Drawing
 
-    public void Draw(int encounter_id)
+    public void Draw()
     {
-        if (this.EncounterId != encounter_id)
-        {
-            this.EncounterId = encounter_id;
-            (this.Rating, this.Notes) = RepositoryContext.EncounterRepository.GetMemory(encounter_id);
-        }
-
         var rating = this.Rating;
         if (RatingMark.DrawCycleRow(ref rating))
         {
             this.Rating = rating;
-            RepositoryContext.EncounterRepository.SetRating(encounter_id, rating);
+            RepositoryContext.EncounterRepository.SetRating(this.EncounterId, rating);
             EncounterRatings.Forget();
         }
 
@@ -41,8 +35,18 @@ public class EncounterNotesTab
         if (WrappingTextBox.Draw(ref notes, Language.EncounterNotesHint, MinimumLines))
         {
             this.Notes = notes;
-            RepositoryContext.EncounterRepository.SetNotes(encounter_id, notes);
+            RepositoryContext.EncounterRepository.SetNotes(this.EncounterId, notes);
         }
+    }
+
+    #endregion
+
+    #region Loading
+
+    public void Load(int encounter_id)
+    {
+        this.EncounterId = encounter_id;
+        (this.Rating, this.Notes) = RepositoryContext.EncounterRepository.GetMemory(encounter_id);
     }
 
     #endregion

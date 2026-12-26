@@ -28,7 +28,7 @@ public static class FirstClearWatcher
     {
         if (message.LogMessageId == AchievementEarnedMessage)
         {
-            SafeAction.Run(() => CheckForFirstClear(message), "check a first time clear");
+            SafeAction.Run(() => CheckForFirstClear(message), "Failed to check a first time clear.");
         }
     }
 

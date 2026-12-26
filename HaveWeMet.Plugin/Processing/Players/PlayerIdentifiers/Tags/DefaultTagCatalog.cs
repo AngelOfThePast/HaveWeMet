@@ -449,12 +449,12 @@ public static class DefaultTagCatalog
 
     private static string Singular(string plural_name)
     {
-        return plural_name.EndsWith('s') && !plural_name.EndsWith("ss") ? plural_name[..^1] : plural_name;
+        return plural_name.EndsWith('s') && !plural_name.EndsWith("ss", StringComparison.Ordinal) ? plural_name[..^1] : plural_name;
     }
 
     public static string CapitalizeFirst(string text)
     {
-        return string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text[1..];
+        return string.IsNullOrEmpty(text) ? text : char.ToUpperInvariant(text[0]) + text[1..];
     }
 
     #endregion

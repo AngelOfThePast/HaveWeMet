@@ -186,8 +186,7 @@ public abstract class EncounterPageBase
 
     public bool MarksParty()
     {
-        return this.Players.Participants.Any(p => p.InParty && !this.IsYou(p)) &&
-               this.Players.Participants.Any(p => !p.InParty && this.IsAlly(p));
+        return this.Players.Participants.Any(p => p.InParty && !this.IsYou(p)) && this.Players.Participants.Any(p => !p.InParty && this.IsAlly(p));
     }
 
     protected virtual bool IsAlly(Participant participant) => true;
@@ -200,8 +199,7 @@ public abstract class EncounterPageBase
     public virtual EncounterMarker[] AssignableMarkers(Participant participant)
     {
         var territoryId = this.OpenedEncounter.TerritoryTypeId;
-        var playerMarkers = PlayerMarkers.Where(m => DutyCategories.AllowsMarkers(territoryId))
-                                         .Where(m => m != EncounterMarker.FirstToLeave || DutyCategories.AllowsFirstToLeave(territoryId));
+        var playerMarkers = PlayerMarkers.Where(m => DutyCategories.AllowsMarkers(territoryId) && (m != EncounterMarker.FirstToLeave || DutyCategories.AllowsFirstToLeave(territoryId)));
         return [.. playerMarkers, .. LeadMarkers.For(territoryId), CalloutMarker(participant), .. MemoryMarkers];
     }
 

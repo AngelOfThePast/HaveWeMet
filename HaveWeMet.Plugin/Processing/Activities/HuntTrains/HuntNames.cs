@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Lumina.Excel.Sheets;
@@ -29,7 +30,7 @@ public static class HuntNames
 
     public static bool IsTrain(string? label)
     {
-        return string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix) || label == Trains;
+        return string.IsNullOrEmpty(label) || label.EndsWith(TrainSuffix, StringComparison.Ordinal) || label == Trains;
     }
 
     public static string SRankOf(IEnumerable<(uint MarkId, HuntRank Rank)> marks)

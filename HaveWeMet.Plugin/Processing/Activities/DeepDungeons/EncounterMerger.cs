@@ -26,6 +26,9 @@ public static class EncounterMerger
         }
 
         RepositoryContext.EncounterEventRepository.MoveToEncounter(from_encounter_id, into_encounter_id);
+        RepositoryContext.EncounterRepository.MoveMemory(from_encounter_id, into_encounter_id);
+        PinnedRuns.Forget();
+        EncounterRatings.Forget();
         RepositoryContext.EncounterRepository.DeleteEncountersWithRelations([from_encounter_id]);
         EncounterTallyService.Recount(keptVisits.Values.Where(v => replacedIds.ContainsValue(v.Id)).Select(v => v.PlayerId));
         return replacedIds;
@@ -55,6 +58,7 @@ public static class EncounterMerger
 
     public static void AddYourDetails(Encounter from, Encounter into)
     {
+        into.Cleared |= from.Cleared;
         into.YourContentId ??= from.YourContentId;
         into.PartyFinderMessage ??= from.PartyFinderMessage;
         into.PartyFinderObjective ??= from.PartyFinderObjective;

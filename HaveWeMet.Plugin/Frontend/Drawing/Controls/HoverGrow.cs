@@ -62,7 +62,7 @@ public readonly struct HoverGrow : IDisposable
         if (isTilting)
         {
             var tilt = new TiltSpec { MaxDegrees = NoTurnDegrees, Lift = LiftFor(width_pixels), Sheen = 0f };
-            Gw.BeginTilt(control_id, ref tilt);
+            Gw.BeginTilt(control_id, in tilt);
         }
         else
         {

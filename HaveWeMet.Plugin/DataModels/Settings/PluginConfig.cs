@@ -6,13 +6,9 @@ using Newtonsoft.Json;
 
 namespace HaveWeMet;
 
-public class PluginConfig : IPluginConfig
+public class PluginConfig
 {
     #region Properties
-
-    public int FilterCategoryIndex { get; set; }
-
-    public int FilterTagIndex { get; set; }
 
     public int FilterCategoryId { get; set; }
 
@@ -202,21 +198,15 @@ public class PluginConfig : IPluginConfig
 
     public EncounterDeletionOptions EncounterDataActionOptions { get; set; } = new();
 
-    public bool RunBackupBeforeDataActions { get; set; } = true;
-
     public int Id { get; set; }
 
     public long Created { get; set; }
 
     public long Updated { get; set; }
 
-    public bool IsPluginEnabled { get; set; }
-
     public bool IsWindowSizeLocked { get; set; }
 
     public bool IsWindowPositionLocked { get; set; }
-
-    public bool OnlyShowWindowWhenLoggedIn { get; set; }
 
     #endregion
 

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 
 namespace HaveWeMet;
 
@@ -18,7 +19,7 @@ public class EncounterService
     #region Properties
 
     private int MarkedLeaderEncounterId { get; set; }
-    private object VisitLock { get; } = new();
+    private Lock VisitLock { get; } = new();
     private Territory? PendingVisitTerritory { get; set; }
     private VisitPlace? CurrentVisitPlace { get; set; }
     private VisitPlace? LastVisitPlace { get; set; }
@@ -483,17 +484,7 @@ public class EncounterService
 
     public void EndCurrentEncounter()
     {
-        if (this.CurrentEncounter == null)
-        {
-            if (LocalPlayerReader.IsLoggedIn && this.PendingVisitTerritory == null)
-            {
-                Plugin.PluginLog.Warning("Failed to end encounter.");
-            }
-
-            return;
-        }
-
-        var endedId = this.CurrentEncounter.Id;
+        int endedId;
         lock (this.VisitLock)
         {
             if (this.CurrentEncounter == null)
@@ -501,6 +492,7 @@ public class EncounterService
                 return;
             }
 
+            endedId = this.CurrentEncounter.Id;
             this.CurrentEncounter.Ended = Clock.Now;
             UpdateEncounter(this.CurrentEncounter);
             PlayerEncounterService.EndPlayerEncounters(this.CurrentEncounter.Id, this.CurrentEncounter.Ended);

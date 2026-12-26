@@ -1,12 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace HaveWeMet;
 
-public class SocialListService
+public static class SocialListService
 {
+    #region Properties
+
+    // The game can send several lists or pages at once, and saving them together could make a list twice.
+    private static Lock SaveTurn { get; } = new();
+
+    #endregion
+
     #region Get
 
     public static Dictionary<SocialListType, HashSet<ulong>> ReadSocialListContentIds()
@@ -78,8 +86,7 @@ public class SocialListService
     public static void HandleMembersList(SocialListType list_type, List<SocialListMemberData> toad_members, ushort list_number = 0, ushort page = 0, ushort page_count = 0)
     {
         var yourContentId = LocalPlayerReader.ContentId;
-        var homeWorldId = LocalPlayerReader.Read()?.HomeWorld ?? 0;
-        var dataCenterId = Sheets.WorldLookup.GetValueOrDefault(homeWorldId)?.DataCenterId ?? 0;
+        var dataCenterId = Sheets.WorldLookup.GetValueOrDefault(LocalPlayerReader.HomeWorldId)?.DataCenterId ?? 0;
         if (yourContentId == 0 || dataCenterId == 0)
         {
             Plugin.PluginLog.Warning($"[Social Lists] Your character isn't loaded, so the {list_type} list was not saved.");
@@ -89,7 +96,15 @@ public class SocialListService
         var members = toad_members.Where(m => m.ContentId != yourContentId)
                                   .ToList();
         var receivedList = new ReceivedList(yourContentId, dataCenterId, list_type, list_number, page, page_count, members);
-        Task.Run(() => SafeAction.Run(() => SaveReceivedList(receivedList), $"Failed to save the {list_type} list."));
+        Task.Run(() => SafeAction.Run(() => SaveInTurn(receivedList), $"Failed to save the {list_type} list."));
+    }
+
+    private static void SaveInTurn(ReceivedList received_list)
+    {
+        lock (SaveTurn)
+        {
+            SaveReceivedList(received_list);
+        }
     }
 
     private static void SaveReceivedList(ReceivedList received_list)
@@ -156,7 +171,7 @@ public class SocialListService
         var savedMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(social_list.Id);
         foreach (var toadMember in received_list.Members)
         {
-            var savedMember = savedMembers.FirstOrDefault(m => m.ContentId == toadMember.ContentId);
+            var savedMember = savedMembers.FirstOrDefault(m => IsSameMember(m, toadMember));
             var receivedMember = new SocialListMember
             {
                 Id = savedMember?.Id ?? 0,
@@ -178,13 +193,19 @@ public class SocialListService
         }
     }
 
+    // The blacklist has no content IDs, so its members are told apart by name and world.
+    private static bool IsSameMember(SocialListMember saved_member, SocialListMemberData received_member)
+    {
+        return received_member.ContentId == 0
+            ? saved_member.Key == PlayerKeyBuilder.Build(received_member.Name, received_member.HomeWorld)
+            : saved_member.ContentId == received_member.ContentId;
+    }
+
     private static void DeleteMissingMembers(SocialList social_list, ReceivedList received_list)
     {
-        var receivedIds = received_list.Members.Select(m => m.ContentId)
-                                               .ToHashSet();
         var isPaged = received_list.Type == SocialListType.FreeCompany;
         var missingMembers = RepositoryContext.SocialListMemberRepository.GetSocialListMembers(social_list.Id)
-                                                                         .Where(m => (m.PageNumber == received_list.Page && !receivedIds.Contains(m.ContentId)) || (isPaged && m.PageNumber > received_list.PageCount));
+                                                                         .Where(m => (m.PageNumber == received_list.Page && !received_list.Members.Any(r => IsSameMember(m, r))) || (isPaged && m.PageNumber > received_list.PageCount));
         foreach (var missingMember in missingMembers)
         {
             Plugin.PluginLog.Verbose($"[Social Lists] Removing member {missingMember.Name} from page {missingMember.PageNumber}");

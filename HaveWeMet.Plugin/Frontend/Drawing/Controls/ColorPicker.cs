@@ -16,6 +16,12 @@ public static class ColorPicker
 
     #endregion
 
+    #region Properties
+
+    private static List<(uint ColorId, Vector4 Color)> Choices { get; } = FindDistinctColors();
+
+    #endregion
+
     #region Drawing
 
     public static bool DrawButton(string control_id, ref Vector4 color)
@@ -49,11 +55,10 @@ public static class ColorPicker
     private static bool DrawChoices(string control_id, ref Vector4 color, float right_padding = 0f)
     {
         var colorsPerLine = (int)Math.Sqrt(Sheets.TextColorLookup.Count);
-        var choices = DistinctColors();
         var isChosen = false;
-        for (var index = 0; index < choices.Count; index++)
+        for (var index = 0; index < Choices.Count; index++)
         {
-            var (colorId, choiceColor) = choices[index];
+            var (colorId, choiceColor) = Choices[index];
             if (ImGui.ColorButton($"{control_id}_{colorId}", choiceColor))
             {
                 color = choiceColor;
@@ -85,7 +90,7 @@ public static class ColorPicker
 
     #region Loading
 
-    private static List<(uint ColorId, Vector4 Color)> DistinctColors()
+    private static List<(uint ColorId, Vector4 Color)> FindDistinctColors()
     {
         var distinctColors = new List<(uint ColorId, Vector4 Color)>();
         var colorsByHue = Sheets.TextColorLookup.Select(c => (ColorId: c.Value.Id, Color: Sheets.GetUiColorAsVector4(c.Value.Id)))

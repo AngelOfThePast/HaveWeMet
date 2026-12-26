@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using Dalamud.Hooking;
 using Dalamud.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
@@ -117,7 +118,7 @@ public unsafe class SocialListHandler
             return;
         }
 
-        var pageCount = (freeCompany->TotalMembers / MembersPerPage) + 1;
+        var pageCount = (freeCompany->TotalMembers + MembersPerPage - 1) / MembersPerPage;
         var currentPage = freeCompanyAgent->CurrentMemberPageIndex + 1;
         if (pageCount > MaxFreeCompanyPages || currentPage > pageCount)
         {
@@ -177,19 +178,33 @@ public unsafe class SocialListHandler
     private void OnBlackListLoaded(InfoProxyBlacklist* black_list)
     {
         this.BlackListHook?.Original(black_list);
-        this.Receive(() => this.BlackListReceived?.Invoke(this.ReadBlackList(black_list->BlockedCharactersCount)), "blacklist");
+        this.Receive(() => this.ReceiveBlackList(black_list->BlockedCharactersCount), "blacklist");
     }
 
-    private List<SocialListMemberData> ReadBlackList(int blocked_count)
+    private void ReceiveBlackList(int blocked_count)
     {
         var blackListStrings = (nint*)AtkStage.Instance()->AtkArrayDataHolder->StringArrays[BlackListStringArray]->StringArray;
+
+        // The game counts the blocked players when you log in, but only fills in their names once you open the list.
+        var isWaitingForNames = Enumerable.Range(0, blocked_count).Any(i => MemoryHelper.ReadStringNullTerminated(blackListStrings[i]).Length == 0);
+        if (isWaitingForNames)
+        {
+            Plugin.PluginLog.Debug($"The names of {blocked_count} blacklisted players aren't loaded yet, so the blacklist was not saved.");
+            return;
+        }
+
+        this.BlackListReceived?.Invoke(this.ReadBlackList(blackListStrings, blocked_count));
+    }
+
+    private List<SocialListMemberData> ReadBlackList(nint* black_list_strings, int blocked_count)
+    {
         var members = new List<SocialListMemberData>();
         for (var index = 0; index < blocked_count; index++)
         {
-            var worldName = MemoryHelper.ReadStringNullTerminated(blackListStrings[BlackListWorldStartIndex + index]);
+            var worldName = MemoryHelper.ReadStringNullTerminated(black_list_strings[BlackListWorldStartIndex + index]);
             var member = new SocialListMemberData
             {
-                Name = MemoryHelper.ReadStringNullTerminated(blackListStrings[index]),
+                Name = MemoryHelper.ReadStringNullTerminated(black_list_strings[index]),
                 HomeWorld = (ushort)Sheets.GetWorldIdByName(worldName),
                 ShouldHaveContentId = false,
             };

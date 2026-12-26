@@ -124,7 +124,16 @@ public sealed class PretendPlay : IDisposable
         ServiceContext.HuntTrainService.Dispose();
         ServiceContext.FateService.Dispose();
         ServiceContext.EncounterService.Dispose();
+        this.Load();
+    }
+
+    // The game closing without HWM getting to save anything, and you logging back in where you were.
+    public void Crash() => this.Load();
+
+    private void Load()
+    {
         ServiceContext.Initialize();
+        EncounterService.EnsureNoOpenEncounters();
         ServiceContext.PlayerCacheService.LoadPlayers();
         Interactions.Close();
         ServiceContext.EncounterService.StartCurrentEncounter(Sheets.TerritoryLookup[this.TerritoryId]);
@@ -313,7 +322,7 @@ public sealed class PretendPlay : IDisposable
     {
         return this.ContentIds.Select(c => ServiceContext.PlayerDataService.GetPlayer(c.Value))
                               .OfType<Player>()
-                              .ToDictionary(p => $"{p.Name} ({p.Id})", p => $"seen {p.SeenCount}, passed {p.OverworldSeenCount}, classes {Describe(p.EncounterTallies.Jobs)}, field op classes {Describe(p.EncounterTallies.FieldOpJobs)}, classes passed {Describe(p.EncounterTallies.PasserbyJobs)}, duty types {Describe(p.EncounterTallies.DutyTypes)}");
+                              .ToDictionary(p => $"{p.Name} ({p.Id})", p => $"seen {p.SeenCount}, passed {p.OverworldSeenCount}, classes {Describe(p.EncounterTallies.Jobs)}, field op classes {Describe(p.EncounterTallies.FieldOpJobs)}, classes passed {Describe(p.EncounterTallies.PasserbyJobs)}, duty types {Describe(p.EncounterTallies.DutyTypes)}, tags {string.Join(" ", p.AssignedTags.Select(t => t.Id).Order())}, groups {string.Join(" ", p.AssignedGroups.Select(g => g.Id).Order())}, first group {p.PrimaryGroupId}, name color {p.PlayerListNameColor}, icons {string.Join(" ", p.ListIcons)}");
     }
 
     private static string Describe(Dictionary<uint, SeenTally> tallies) => string.Join(" ", tallies.OrderBy(t => t.Key).Select(t => $"{t.Key}x{t.Value.Count}")) is { Length: > 0 } text ? text : "none";

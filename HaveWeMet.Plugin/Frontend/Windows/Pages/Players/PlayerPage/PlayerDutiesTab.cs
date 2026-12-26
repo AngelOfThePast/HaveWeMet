@@ -37,6 +37,7 @@ public class PlayerDutiesTab : ScreenBase
     private bool IsInteractionsOpen { get; set; }
     private bool ShowsOnlyYourTeam { get; set; }
     private int SummarizedEncounterCount { get; set; } = -1;
+    private PlayerView? SummarizedPlayer { get; set; }
     private List<DutySummary> Summaries { get; set; } = [];
     private InteractionTable PlayerInteractions { get; } = new(playerId => RepositoryContext.InteractionRepository.GetByPlayer(playerId));
 
@@ -107,9 +108,10 @@ public class PlayerDutiesTab : ScreenBase
         }
 
         var encounterCount = player.Encounters.Count + player.FieldOpRaids.Count;
-        if (this.SummarizedEncounterCount != encounterCount)
+        if (this.SummarizedEncounterCount != encounterCount || this.SummarizedPlayer != player)
         {
             this.SummarizedEncounterCount = encounterCount;
+            this.SummarizedPlayer = player;
             this.Summaries = DutyEncounters(player).Where(e => e.LocationType == this.DutyType)
                                                    .GroupBy(KeyOf)
                                                    .Select(Summarize)

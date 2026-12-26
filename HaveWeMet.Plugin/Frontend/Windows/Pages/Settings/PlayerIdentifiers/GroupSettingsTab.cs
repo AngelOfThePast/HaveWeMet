@@ -23,7 +23,6 @@ public class GroupSettingsTab : SettingsScreenBase
     private const int GroupPickerWidth = 250;
     private const float ConfigTabsTopSpacing = 3f;
     private const float ConfigTabsIndent = 6f;
-    private int SelectedGroupIndex;
 
     #endregion
 
@@ -59,7 +58,7 @@ public class GroupSettingsTab : SettingsScreenBase
         this.Tabs.Draw(tabs);
     }
 
-    private void DrawEditGroupsTab(IReadOnlyList<Group> groups)
+    private void DrawEditGroupsTab(List<Group> groups)
     {
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
         {
@@ -69,32 +68,30 @@ public class GroupSettingsTab : SettingsScreenBase
         ImGuiHelpers.ScaledDummy(SectionSpacing);
         var groupNames = groups.Select(g => g.Name)
                                .ToList();
-        Dropdown.DrawRow(Language.SelectGroup, ref this.SelectedGroupIndex, groupNames, GroupPickerWidth);
-        if (this.SelectedGroupIndex >= 0 && this.SelectedGroupIndex < groups.Count)
+        var selectedIndex = Math.Max(groups.FindIndex(g => g.Id == this.WorkingGroupId), 0);
+        Dropdown.DrawRow(Language.SelectGroup, ref selectedIndex, groupNames, GroupPickerWidth);
+        var selectedGroup = groups[selectedIndex];
+        ImGuiHelpers.ScaledDummy(ConfigTabsTopSpacing);
+        using var indent = ImRaii.PushIndent(ConfigTabsIndent);
+        if (this.WorkingGroupId != selectedGroup.Id)
         {
-            var selectedGroup = groups[this.SelectedGroupIndex];
-            ImGuiHelpers.ScaledDummy(ConfigTabsTopSpacing);
-            ImGuiHelpers.ScaledIndent(ConfigTabsIndent);
-            if (this.WorkingGroupId != selectedGroup.Id)
-            {
-                this.WorkingGroupId = selectedGroup.Id;
-                this.WorkingGroupConfig = null;
-                this.HasUnsavedGroupChanges = false;
-            }
+            this.WorkingGroupId = selectedGroup.Id;
+            this.WorkingGroupConfig = null;
+            this.HasUnsavedGroupChanges = false;
+        }
 
-            if (this.WorkingGroupConfig == null || !this.HasUnsavedGroupChanges)
-            {
-                this.WorkingGroupConfig = selectedGroup.PlayerConfig.Clone();
-            }
+        if (this.WorkingGroupConfig == null || !this.HasUnsavedGroupChanges)
+        {
+            this.WorkingGroupConfig = selectedGroup.PlayerConfig.Clone();
+        }
 
-            this.WorkingGroupConfig.PlayerConfigType = PlayerConfigType.Group;
-            var drawnConfig = PlayerSettingsTabs.DrawGroupConfigTabs(this.OverrideTabs, this.WorkingGroupConfig, has_footer: true);
-            this.DrawSaveGroupButton(selectedGroup);
-            if (drawnConfig.IsChanged)
-            {
-                drawnConfig.IsChanged = false;
-                this.HasUnsavedGroupChanges = true;
-            }
+        this.WorkingGroupConfig.PlayerConfigType = PlayerConfigType.Group;
+        var drawnConfig = PlayerSettingsTabs.DrawGroupConfigTabs(this.OverrideTabs, this.WorkingGroupConfig, has_footer: true);
+        this.DrawSaveGroupButton(selectedGroup);
+        if (drawnConfig.IsChanged)
+        {
+            drawnConfig.IsChanged = false;
+            this.HasUnsavedGroupChanges = true;
         }
     }
 
@@ -175,13 +172,14 @@ public class GroupSettingsTab : SettingsScreenBase
             var rowMin = ImGui.GetCursorScreenPos();
             var rowWidth = ImGui.GetContentRegionAvail().X;
             Gw.BeginRow(group.Name, default, $"PlainGroup{group.Id}");
-            ImGui.BeginGroup();
-            if (GlassControls.IconButton(FontAwesomeIcon.ArrowRight, ButtonStyle.Default, ButtonSize.Small, Language.GiveGroupSettings))
+            using (ImRaii.Group())
             {
-                this.MoveToSettings(group);
+                if (GlassControls.IconButton(FontAwesomeIcon.ArrowRight, ButtonStyle.Default, ButtonSize.Small, Language.GiveGroupSettings))
+                {
+                    this.MoveToSettings(group);
+                }
             }
 
-            ImGui.EndGroup();
             var isArrowHovered = ImGui.IsItemHovered();
             Gw.EndRow();
             this.OpenMenuOnClick(group, rowMin, rowWidth, isArrowHovered);
@@ -228,9 +226,11 @@ public class GroupSettingsTab : SettingsScreenBase
         var rowMin = ImGui.GetCursorScreenPos();
         var rowWidth = ImGui.GetContentRegionAvail().X;
         Gw.BeginRow(string.Empty, default, $"SettingsGroup{group.Id}");
-        ImGui.BeginGroup();
-        GlassControls.IconButton(FontAwesomeIcon.GripLines, ButtonStyle.Plain, ButtonSize.Small, Language.DragToChangePriority);
-        ImGui.EndGroup();
+        using (ImRaii.Group())
+        {
+            GlassControls.IconButton(FontAwesomeIcon.GripLines, ButtonStyle.Plain, ButtonSize.Small, Language.DragToChangePriority);
+        }
+
         var gripTop = ImGui.GetItemRectMin().Y;
         var gripHeight = ImGui.GetItemRectSize().Y;
         var isGripHovered = ImGui.IsItemHovered();
@@ -239,13 +239,14 @@ public class GroupSettingsTab : SettingsScreenBase
 
         var nextRow = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(new Vector2(rowMin.X, gripTop));
-        ImGui.BeginGroup();
-        if (GlassControls.IconButton(FontAwesomeIcon.ArrowLeft, ButtonStyle.Default, ButtonSize.Small, Language.RemoveGroupSettings))
+        using (ImRaii.Group())
         {
-            this.AskToRemoveSettings(group);
+            if (GlassControls.IconButton(FontAwesomeIcon.ArrowLeft, ButtonStyle.Default, ButtonSize.Small, Language.RemoveGroupSettings))
+            {
+                this.AskToRemoveSettings(group);
+            }
         }
 
-        ImGui.EndGroup();
         var isArrowHovered = ImGui.IsItemHovered();
         var labelLeft = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X;
         var labelHeight = this.RowLabelHeight > 0f ? this.RowLabelHeight : ImGui.GetTextLineHeight();
@@ -314,9 +315,7 @@ public class GroupSettingsTab : SettingsScreenBase
         }
         else if (GlassMenu.Item(Language.Delete, FontAwesomeIcon.Trash))
         {
-            ServiceContext.GroupService.DeleteGroup(group);
-            this.ForgetUnsavedChanges(group.Id);
-            this.NotifyConfigChanged();
+            this.GroupPrompt.AskToDelete(string.Format(Language.DeleteGroupQuestion, group.Name), () => this.DeleteGroup(group));
         }
     }
 
@@ -340,6 +339,13 @@ public class GroupSettingsTab : SettingsScreenBase
     {
         ServiceContext.GroupService.RemoveGroupSettings(group_id);
         this.ForgetUnsavedChanges(group_id);
+        this.NotifyConfigChanged();
+    }
+
+    private void DeleteGroup(Group group_to_delete)
+    {
+        ServiceContext.GroupService.DeleteGroup(group_to_delete);
+        this.ForgetUnsavedChanges(group_to_delete.Id);
         this.NotifyConfigChanged();
     }
 

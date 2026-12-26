@@ -24,8 +24,7 @@ public static class MedalToggle
 
     public static IReadOnlyList<uint> Visible(IReadOnlyList<uint> marker_ids, uint territory_id, bool is_hidden = false)
     {
-        var showsMedals = IsAvailable(territory_id) && !is_hidden;
-        return showsMedals ? marker_ids : marker_ids.Where(m => !PvpMarkers.IsMedal(m)).ToList();
+        return IsAvailable(territory_id) && !is_hidden ? marker_ids : marker_ids.Where(m => !PvpMarkers.IsMedal(m)).ToList();
     }
 
     public static bool IsAvailable(uint territory_id)

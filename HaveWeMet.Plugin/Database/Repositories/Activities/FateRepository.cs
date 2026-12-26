@@ -46,14 +46,15 @@ public class FateRepository : RepositoryBase
 
     public int Save(FateRecord fate, int? farm_id)
     {
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
         try
         {
             var encounterId = farm_id ?? this.CreateFarm(fate, transaction);
             if (farm_id != null)
             {
-                var yourJobs = this.Connection.ExecuteScalar<string?>("SELECT your_jobs FROM encounters WHERE id = @id", new { id = encounterId }, transaction);
-                this.Connection.Execute("UPDATE encounters SET ended = MAX(ended, @ended), updated = MAX(updated, @ended), your_jobs = @your_jobs WHERE id = @id", new
+                var yourJobs = this.ExecuteScalar<string?>("SELECT your_jobs FROM encounters WHERE id = @id", new { id = encounterId }, transaction);
+                this.Execute("UPDATE encounters SET ended = MAX(ended, @ended), updated = MAX(updated, @ended), your_jobs = @your_jobs WHERE id = @id", new
                 {
                     id = encounterId,
                     ended = fate.Mark.Ended,
@@ -79,7 +80,7 @@ public class FateRepository : RepositoryBase
     {
         const string sql = @"INSERT INTO encounters (created, updated, territory_type_id, ended, your_jobs, your_content_id, session_started, fate_farm)
                              VALUES (@created, @updated, @territory_type_id, @ended, @your_jobs, @your_content_id, @session_started, 1) RETURNING id";
-        return this.Connection.ExecuteScalar<int>(sql, new
+        return this.ExecuteScalar<int>(sql, new
         {
             created = fate.Mark.Started,
             updated = fate.Mark.Ended,
@@ -107,15 +108,15 @@ public class FateRepository : RepositoryBase
             };
             const string updateSql = @"UPDATE player_encounters SET ended = MAX(ended, @ended), updated = MAX(updated, @ended), in_party = MAX(in_party, @in_party)
                                        WHERE encounter_id = @encounter_id AND player_id = @player_id";
-            if (this.Connection.Execute(updateSql, savedParticipant, transaction) > 0)
+            if (this.Execute(updateSql, savedParticipant, transaction) > 0)
             {
-                this.Connection.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE encounter_id = @encounter_id AND player_id = @player_id AND {JobListSql.IsNew}", savedParticipant, transaction);
+                this.Execute($"UPDATE player_encounters SET {JobListSql.Append} WHERE encounter_id = @encounter_id AND player_id = @player_id AND {JobListSql.IsNew}", savedParticipant, transaction);
             }
             else
             {
                 const string insertSql = @"INSERT INTO player_encounters (job_id, job_lvl, player_id, encounter_id, created, updated, ended, marker_ids, in_party)
                                            VALUES (@job, @job_lvl, @player_id, @encounter_id, @started, @ended, @ended, '', @in_party)";
-                this.Connection.Execute(insertSql, savedParticipant, transaction);
+                this.Execute(insertSql, savedParticipant, transaction);
             }
         }
     }
@@ -124,7 +125,7 @@ public class FateRepository : RepositoryBase
     {
         const string sql = @"INSERT INTO fate_marks (encounter_id, fate_id, territory_type_id, world_id, x, z, started, ended, beaten, player_ids)
                              VALUES (@encounter_id, @fate_id, @territory_type_id, @world_id, @x, @z, @started, @ended, @beaten, @player_ids)";
-        this.Connection.Execute(sql, new
+        this.Execute(sql, new
         {
             encounter_id = encounter_id,
             fate_id = (int)mark.FateId,

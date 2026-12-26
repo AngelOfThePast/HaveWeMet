@@ -47,26 +47,7 @@ public class PlayerNameWorldHistoryRepository : RepositoryBase
         var historyDTO = this.Mapper.Map<PlayerNameWorldHistoryDTO>(player_name_world_history);
         SetCreateTimestamp(historyDTO);
 
-        return this.Connection.ExecuteScalar<int>(sql, historyDTO);
-    }
-
-    #endregion
-
-    #region Update
-
-    public int UpdatePlayerId(int original_player_id, int new_player_id)
-    {
-        try
-        {
-            const string updateSql = "UPDATE player_name_world_histories SET player_id = @newPlayerId WHERE player_id = @originalPlayerId";
-
-            return this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, originalPlayerId = original_player_id });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to update playerIds from {original_player_id} to {new_player_id}.");
-            return 0;
-        }
+        return this.ExecuteScalar<int>(sql, historyDTO);
     }
 
     #endregion

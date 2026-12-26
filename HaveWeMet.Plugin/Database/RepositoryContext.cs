@@ -207,10 +207,13 @@ public static class RepositoryContext
 
     private static void RunMaintenance()
     {
-        SQLiteDbMaintenance.Reindex(Database);
-        SQLiteDbMaintenance.Vacuum(Database);
-        SQLiteDbMaintenance.Analyze(Database);
-        SQLiteDbMaintenance.Optimize(Database);
+        lock (RepositoryBase.SaveTurn)
+        {
+            SQLiteDbMaintenance.Reindex(Database);
+            SQLiteDbMaintenance.Vacuum(Database);
+            SQLiteDbMaintenance.Analyze(Database);
+            SQLiteDbMaintenance.Optimize(Database);
+        }
     }
 
     #endregion

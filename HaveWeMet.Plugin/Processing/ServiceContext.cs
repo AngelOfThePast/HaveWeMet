@@ -16,16 +16,6 @@ public static class ServiceContext
 
     public static PlayerDataService PlayerDataService { get; set; } = null!;
 
-    public static PlayerNameplateService PlayerNameplateService { get; set; } = null!;
-
-    public static PlayerGroupService PlayerGroupService { get; set; } = null!;
-
-    public static PlayerTagService PlayerTagService { get; set; } = null!;
-
-    public static PlayerHistoryService PlayerHistoryService { get; set; } = null!;
-
-    public static PlayerEncounterService PlayerEncounterService { get; set; } = null!;
-
     public static PlayerTrackingService PlayerTrackingService { get; set; } = null!;
 
     public static FieldOpService FieldOpService { get; set; } = null!;
@@ -40,10 +30,6 @@ public static class ServiceContext
 
     public static TagService TagService { get; set; } = null!;
 
-    public static LocalPlayerService LocalPlayerService { get; set; } = null!;
-
-    public static SocialListService SocialListService { get; set; } = null!;
-
     #endregion
 
     #region Start and Stop
@@ -55,20 +41,13 @@ public static class ServiceContext
         GroupService = new GroupService();
         TagService = new TagService();
         EncounterService = new EncounterService();
-        PlayerNameplateService = new PlayerNameplateService();
-        PlayerGroupService = new PlayerGroupService();
-        PlayerTagService = new PlayerTagService();
-        PlayerHistoryService = new PlayerHistoryService();
         PlayerCacheService = new PlayerCacheService();
         PlayerDataService = new PlayerDataService();
-        PlayerEncounterService = new PlayerEncounterService();
         PlayerTrackingService = new PlayerTrackingService();
         FieldOpService = new FieldOpService();
         HuntTrainService = new HuntTrainService();
         FateService = new FateService();
         DeepDungeonService = new DeepDungeonService();
-        LocalPlayerService = new LocalPlayerService();
-        SocialListService = new SocialListService();
     }
 
     public static void Dispose()

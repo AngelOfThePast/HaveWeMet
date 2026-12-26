@@ -28,7 +28,7 @@ public static class HuntTrainSaver
         var marks = run.FoughtMarks.ToList();
         if (marks.Count > 0 && SavesTrains)
         {
-            SaveHunt(run, marks, shouters, HuntNames.TrainOf(marks.Select(m => m.TerritoryId)));
+            SaveInTurn(run, marks, shouters, HuntNames.TrainOf(marks.Select(m => m.TerritoryId)));
         }
     }
 
@@ -37,7 +37,15 @@ public static class HuntTrainSaver
         var marks = run.FoughtMarks.ToList();
         if (marks.Count > 0 && SavesSRanks)
         {
-            SaveHunt(run, marks, [], HuntNames.SRankOf(marks.Select(m => (m.Info.MarkId, m.Info.Rank))));
+            SaveInTurn(run, marks, [], HuntNames.SRankOf(marks.Select(m => (m.Info.MarkId, m.Info.Rank))));
+        }
+    }
+
+    private static void SaveInTurn(HuntTrainRun run, List<HuntMarkFought> marks, List<Shouter> shouters, string label)
+    {
+        lock (OverworldEventPlayers.SaveTurn)
+        {
+            SaveHunt(run, marks, shouters, label);
         }
     }
 

@@ -46,7 +46,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
 
     private static void OnSaveMenuShown(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => ReconcileSaves((AtkUnitBase*)args.Addon.Address), "reconcile deep dungeon saves");
+        SafeAction.Run(() => ReconcileSaves((AtkUnitBase*)args.Addon.Address), "Failed to reconcile deep dungeon saves.");
     }
 
     private static void ReconcileSaves(AtkUnitBase* addon)
@@ -81,7 +81,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
 
     private static void OnSaveMenuClicked(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => PickSlot((AddonReceiveEventArgs)args), "pick a deep dungeon save slot");
+        SafeAction.Run(() => PickSlot((AddonReceiveEventArgs)args), "Failed to pick a deep dungeon save slot.");
     }
 
     private static void PickSlot(AddonReceiveEventArgs click)
@@ -98,7 +98,7 @@ public unsafe class DeepDungeonSaveMenuWatcher
 
     private static void OnConfirmClicked(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => AbandonPickedSlot((AddonReceiveEventArgs)args), "abandon a deleted deep dungeon save");
+        SafeAction.Run(() => AbandonPickedSlot((AddonReceiveEventArgs)args), "Failed to abandon a deleted deep dungeon save.");
     }
 
     private static void AbandonPickedSlot(AddonReceiveEventArgs click)

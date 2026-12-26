@@ -21,31 +21,7 @@ public static class JobRoleLookup
     public static JobRole[] DisplayOrder { get; } = [JobRole.Tank, JobRole.Healer, JobRole.Melee, JobRole.Caster, JobRole.PhysicalRanged];
 
     private static Dictionary<uint, uint> JobByBaseClass { get; } = LoadJobsByBaseClass();
-
     private static Dictionary<uint, JobRole> RoleByJob { get; } = LoadRoles();
-
-    #endregion
-
-    #region Answers
-
-    public static string NameOf(JobRole role)
-    {
-        return role switch
-        {
-            JobRole.Tank => Language.TankRole,
-            JobRole.Healer => Language.HealerRole,
-            JobRole.Melee => Language.MeleeRole,
-            JobRole.Caster => Language.CasterRole,
-            JobRole.PhysicalRanged => Language.PhysicalRangedRole,
-            _ => string.Empty,
-        };
-    }
-
-    public static uint ResolveJob(uint class_job_id) => JobByBaseClass.GetValueOrDefault(class_job_id, class_job_id);
-
-    public static JobRole? RoleOf(uint class_job_id) => RoleByJob.TryGetValue(ResolveJob(class_job_id), out var role) ? role : null;
-
-    public static string CodeOf(uint class_job_id) => Sheets.JobLookup.TryGetValue(class_job_id, out var job) ? job.Code : class_job_id.ToString();
 
     #endregion
 
@@ -78,6 +54,29 @@ public static class JobRoleLookup
             _ => null,
         };
     }
+
+    #endregion
+
+    #region Answers
+
+    public static string NameOf(JobRole role)
+    {
+        return role switch
+        {
+            JobRole.Tank => Language.TankRole,
+            JobRole.Healer => Language.HealerRole,
+            JobRole.Melee => Language.MeleeRole,
+            JobRole.Caster => Language.CasterRole,
+            JobRole.PhysicalRanged => Language.PhysicalRangedRole,
+            _ => string.Empty,
+        };
+    }
+
+    public static uint ResolveJob(uint class_job_id) => JobByBaseClass.GetValueOrDefault(class_job_id, class_job_id);
+
+    public static JobRole? RoleOf(uint class_job_id) => RoleByJob.TryGetValue(ResolveJob(class_job_id), out var role) ? role : null;
+
+    public static string CodeOf(uint class_job_id) => Sheets.JobLookup.TryGetValue(class_job_id, out var job) ? job.Code : class_job_id.ToString();
 
     #endregion
 }

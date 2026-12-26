@@ -1,15 +1,16 @@
-﻿using System.Collections.Generic;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace HaveWeMet;
 
-public class PlayerGroupService
+public static class PlayerGroupService
 {
     #region Properties
 
-    private static object TurnLock { get; } = new();
+    private static Lock TurnLock { get; } = new();
 
     private static Task LastChange { get; set; } = Task.CompletedTask;
 
@@ -81,13 +82,13 @@ public class PlayerGroupService
         var isNewLink = !playerToAdd.GroupLinks.Contains(link);
         if (isNewLink)
         {
-            playerToAdd.GroupLinks.Add(link);
+            playerToAdd.GroupLinks = [.. playerToAdd.GroupLinks, link];
         }
 
         var isInGroup = playerToAdd.AssignedGroups.Any(g => g.Id == group_id);
         if (!isInGroup)
         {
-            playerToAdd.AssignedGroups.Add(targetGroup);
+            playerToAdd.AssignedGroups = [.. playerToAdd.AssignedGroups, targetGroup];
             SavePrimaryGroup(playerToAdd);
         }
         else if (isNewLink)
@@ -113,8 +114,9 @@ public class PlayerGroupService
             foreach (var affectedPlayer in affectedPlayers)
             {
                 var playerAddedLink = new GroupAssignment(group_id, GroupSource.Manual);
-                affectedPlayer.GroupLinks.RemoveAll(l => l == new GroupAssignment(group_id, source) || l == playerAddedLink);
-                affectedPlayer.GroupLinks.Add(playerAddedLink);
+                affectedPlayer.GroupLinks = affectedPlayer.GroupLinks.Where(l => l != new GroupAssignment(group_id, source) && l != playerAddedLink)
+                                                                     .Append(playerAddedLink)
+                                                                     .ToList();
                 ServiceContext.PlayerDataService.UpdatePlayer(affectedPlayer);
             }
         });
@@ -168,24 +170,25 @@ public class PlayerGroupService
             return;
         }
 
-        syncedPlayer.GroupLinks.Remove(new GroupAssignment(group_id, source));
+        var removedLink = new GroupAssignment(group_id, source);
+        syncedPlayer.GroupLinks = syncedPlayer.GroupLinks.Where(l => l != removedLink && (stillInGroup || l.GroupId != group_id))
+                                                         .ToList();
         if (stillInGroup)
         {
             ServiceContext.PlayerDataService.UpdatePlayer(syncedPlayer);
             return;
         }
 
-        syncedPlayer.GroupLinks.RemoveAll(l => l.GroupId == group_id);
-        if (syncedPlayer.AssignedGroups.RemoveAll(c => c.Id == group_id) > 0)
+        if (syncedPlayer.AssignedGroups.Any(g => g.Id == group_id))
         {
+            syncedPlayer.AssignedGroups = syncedPlayer.AssignedGroups.Where(g => g.Id != group_id)
+                                                                     .ToList();
             SavePrimaryGroup(syncedPlayer);
             ServiceContext.PlayerDataService.RecalculatePlayerRankings();
         }
     }
 
     public static void DeletePlayerGroupsByGroupId(int group_id) => RepositoryContext.PlayerGroupRepository.DeletePlayerGroupsByGroupId(group_id);
-
-    public static void DeletePlayerGroupsByPlayerId(int player_id) => RepositoryContext.PlayerGroupRepository.DeletePlayerGroupsByPlayerId(player_id);
 
     #endregion
 

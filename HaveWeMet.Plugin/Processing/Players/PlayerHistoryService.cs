@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace HaveWeMet;
 
-public class PlayerHistoryService
+public static class PlayerHistoryService
 {
     #region Get
 
@@ -56,16 +56,6 @@ public class PlayerHistoryService
             PlayerId = player_id,
             Customize = player_customize,
         });
-    }
-
-    #endregion
-
-    #region Update
-
-    public static void UpdatePlayerId(int original_player_id, int new_player_id)
-    {
-        RepositoryContext.PlayerNameWorldHistoryRepository.UpdatePlayerId(original_player_id, new_player_id);
-        RepositoryContext.PlayerCustomizeHistoryRepository.UpdatePlayerId(original_player_id, new_player_id);
     }
 
     #endregion

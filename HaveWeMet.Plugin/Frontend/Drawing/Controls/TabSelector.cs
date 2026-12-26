@@ -43,15 +43,10 @@ public class TabSelector
         }
 
         this.SelectedIndex = Math.Clamp(this.SelectedIndex, 0, tabs.Count - 1);
-        this.CurrentIndex = this.SelectedIndex;
-        if (tabs[this.CurrentIndex].IsHidden)
-        {
-            this.CurrentIndex = 0;
-        }
-
         var visibleTabs = Enumerable.Range(0, tabs.Count)
                                     .Where(i => !tabs[i].IsHidden)
                                     .ToList();
+        this.CurrentIndex = tabs[this.SelectedIndex].IsHidden ? visibleTabs.FirstOrDefault() : this.SelectedIndex;
         if (visibleTabs.Count > 1 || show_single_tab)
         {
             this.DrawPills(tabs, visibleTabs);

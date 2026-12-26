@@ -24,7 +24,7 @@ public class PlayerTagRepository : RepositoryBase
         var assignedTagDTO = new PlayerTagDTO { player_id = player_id, tag_id = tag_id };
         SetCreateTimestamp(assignedTagDTO);
 
-        return this.Connection.ExecuteScalar<int>(sql, assignedTagDTO);
+        return this.ExecuteScalar<int>(sql, assignedTagDTO);
     }
 
     #endregion
@@ -34,13 +34,13 @@ public class PlayerTagRepository : RepositoryBase
     public void UpdateVisibility(int player_id, int tag_id, TagVisibility visibility)
     {
         const string sql = "UPDATE player_tags SET visibility = @visibility WHERE player_id = @player_id AND tag_id = @tag_id";
-        this.Connection.Execute(sql, new { visibility = (int)visibility, player_id, tag_id });
+        this.Execute(sql, new { visibility = (int)visibility, player_id, tag_id });
     }
 
     public void ClearVisibilityMatching(int tag_id, TagVisibility redundant)
     {
         const string sql = "UPDATE player_tags SET visibility = @inherit WHERE tag_id = @tag_id AND visibility = @redundant";
-        this.Connection.Execute(sql, new { inherit = (int)TagVisibility.Inherit, tag_id, redundant = (int)redundant });
+        this.Execute(sql, new { inherit = (int)TagVisibility.Inherit, tag_id, redundant = (int)redundant });
     }
 
     #endregion

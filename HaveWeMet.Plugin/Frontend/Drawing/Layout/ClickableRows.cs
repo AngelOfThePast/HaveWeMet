@@ -29,11 +29,8 @@ public class ClickableRows
     public bool Draw(int row_key, Vector2 row_min, float row_width, bool is_blocked, bool is_selected = false)
     {
         var rowMax = new Vector2(row_min.X + row_width, ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
-        var isHovered = !is_blocked &&
-                        ImGui.IsWindowHovered() &&
-                        ImGui.IsMouseHoveringRect(row_min, rowMax);
-        var hoverAmount = this.Animate(row_key, isHovered ||
-                                                is_selected);
+        var isHovered = !is_blocked && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(row_min, rowMax);
+        var hoverAmount = this.Animate(row_key, isHovered || is_selected);
         if (hoverAmount > 0f)
         {
             var grow = GrowPixels * ImGuiHelpers.GlobalScale * hoverAmount;

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json;
@@ -27,7 +28,7 @@ public static class ConfigMapper
 
     private static object SavedValue(PropertyInfo property, string saved_text)
     {
-        var savedValue = IsPlainText(property) ? Convert.ChangeType(saved_text, property.PropertyType) : JsonConvert.DeserializeObject(saved_text, property.PropertyType);
+        var savedValue = IsPlainText(property) ? Convert.ChangeType(saved_text, property.PropertyType, CultureInfo.InvariantCulture) : JsonConvert.DeserializeObject(saved_text, property.PropertyType);
         return savedValue ?? string.Empty;
     }
 
@@ -42,7 +43,7 @@ public static class ConfigMapper
 
     private static string SavedText(PropertyInfo property, object? value)
     {
-        return IsPlainText(property) ? Convert.ToString(value) ?? string.Empty : JsonConvert.SerializeObject(value);
+        return IsPlainText(property) ? Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty : JsonConvert.SerializeObject(value);
     }
 
     #endregion

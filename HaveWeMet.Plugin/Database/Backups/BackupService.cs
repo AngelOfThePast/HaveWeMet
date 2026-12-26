@@ -54,9 +54,9 @@ public class BackupService
         {
             if (Directory.Exists(old_backup_dir))
             {
-                foreach (var file in Directory.GetFiles(old_backup_dir))
+                foreach (var file in Directory.GetFiles(old_backup_dir).Where(f => !File.Exists(this.BackupPath(f))))
                 {
-                    File.Move(file, Path.Combine(this.BackupDir, Path.GetFileName(file)));
+                    File.Move(file, this.BackupPath(file));
                 }
 
                 if (!Directory.EnumerateFileSystemEntries(old_backup_dir).Any())
@@ -70,6 +70,8 @@ public class BackupService
             Plugin.PluginLog.Error(ex, "Failed to move old backups to new directory.");
         }
     }
+
+    private string BackupPath(string file) => Path.Combine(this.BackupDir, Path.GetFileName(file));
 
     private void AddFoundBackups()
     {
@@ -188,8 +190,7 @@ public class BackupService
 
     public void AutoDeleteBackups()
     {
-        var unprotectedBackups = RepositoryContext.BackupRepository.GetAllUnprotectedBackups();
-        foreach (var oldBackup in unprotectedBackups.SkipLast(MaxUnprotectedBackups))
+        foreach (var oldBackup in RepositoryContext.BackupRepository.GetAllUnprotectedBackups().SkipLast(MaxUnprotectedBackups))
         {
             this.DeleteBackup(oldBackup);
         }

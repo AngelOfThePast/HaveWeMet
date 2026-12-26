@@ -40,13 +40,7 @@ public class PlayerView
 
     public Dictionary<int, TagVisibility> TagVisibilities { get; set; } = [];
 
-    public List<Tag> UnassignedTags { get; set; } = [];
-
-    public int PrimaryGroupId { get; set; }
-
     public List<Group> AssignedGroups { get; set; } = [];
-
-    public List<Group> UnassignedGroups { get; set; } = [];
 
     public List<GroupPillView> GroupPills { get; set; } = [];
 
@@ -75,7 +69,6 @@ public class PlayerView
         {
             this.GroupPills.Add(new GroupPillView(added_group, true, string.Empty, true));
             this.AssignedGroups.Add(added_group);
-            this.UnassignedGroups.RemoveAll(g => g.Id == added_group.Id);
         }
     }
 
@@ -93,7 +86,6 @@ public class PlayerView
             {
                 this.GroupPills.RemoveAt(pillIndex);
                 this.AssignedGroups.RemoveAll(g => g.Id == group_id);
-                this.UnassignedGroups.Add(groupPill.ShownGroup);
             }
         }
     }

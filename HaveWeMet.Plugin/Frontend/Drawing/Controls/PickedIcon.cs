@@ -1,6 +1,7 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
@@ -39,13 +40,11 @@ public static class PickedIcon
     private static void DrawSymbol(FontAwesomeIcon icon, Vector2 min, float icon_size, uint color)
     {
         var symbolText = icon.ToIconString();
-        var font = UiBuilder.IconFont;
         var fontSize = icon_size * SymbolShare;
-        ImGui.PushFont(font);
-        var textSize = ImGui.CalcTextSize(symbolText) * (fontSize / font.FontSize);
-        ImGui.PopFont();
+        using var font = ImRaii.PushFont(UiBuilder.IconFont);
+        var textSize = ImGui.CalcTextSize(symbolText) * (fontSize / UiBuilder.IconFont.FontSize);
         var position = min + ((new Vector2(icon_size, icon_size) - textSize) / 2f);
-        ImGui.GetWindowDrawList().AddText(font, fontSize, position, color, symbolText);
+        ImGui.GetWindowDrawList().AddText(UiBuilder.IconFont, fontSize, position, color, symbolText);
     }
 
     #endregion

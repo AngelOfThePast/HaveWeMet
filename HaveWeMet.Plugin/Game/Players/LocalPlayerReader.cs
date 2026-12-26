@@ -8,6 +8,8 @@ public static class LocalPlayerReader
 
     public static ulong ContentId => Plugin.PlayerState.ContentId;
 
+    public static uint HomeWorldId => Plugin.PlayerState.HomeWorld.RowId;
+
     public static byte Level => Plugin.ObjectTable.LocalPlayer?.Level ?? 0;
 
     #endregion
@@ -24,7 +26,7 @@ public static class LocalPlayerReader
         var localPlayer = new LocalPlayerData
         {
             Name = Plugin.PlayerState.CharacterName,
-            HomeWorld = Plugin.PlayerState.HomeWorld.RowId,
+            HomeWorld = HomeWorldId,
             ContentId = Plugin.PlayerState.ContentId,
             Customize = Plugin.ObjectTable.LocalPlayer.Customize.ToArray(),
         };

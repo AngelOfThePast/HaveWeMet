@@ -5,7 +5,7 @@ using Dalamud.Game.Text.SeStringHandling.Payloads;
 
 namespace HaveWeMet;
 
-public class PlayerNameplateService
+public static class PlayerNameplateService
 {
     #region Answers
 
@@ -41,7 +41,7 @@ public class PlayerNameplateService
         return shape switch
         {
             NameplateMarkShape.Hexagon => SeIconChar.Hexagon.ToIconString(),
-            NameplateMarkShape.Crystal => SeIconChar.Hyadelyn.ToIconString(),
+            NameplateMarkShape.Crystal => SeIconChar.Hydaelyn.ToIconString(),
             NameplateMarkShape.Star => SeIconChar.BoxedStar.ToIconString(),
             NameplateMarkShape.Link => SeIconChar.LinkMarker.ToIconString(),
             _ => string.Empty,

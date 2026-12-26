@@ -6,7 +6,7 @@ using System.Collections.Concurrent;
 
 namespace HaveWeMet;
 
-public class PlayerEncounterService
+public static class PlayerEncounterService
 {
     #region Properties
 
@@ -116,6 +116,7 @@ public class PlayerEncounterService
                 EncounterId = encounter.Id,
                 JobId = job_id,
                 JobLvl = level,
+                Ended = encounter.Ended,
             });
         }
 
@@ -256,12 +257,6 @@ public class PlayerEncounterService
 
     #region Update
 
-    public static void UpdatePlayerId(int original_player_id, int new_player_id)
-    {
-        RepositoryContext.PlayerEncounterRepository.UpdatePlayerId(original_player_id, new_player_id);
-        RepositoryContext.EncounterEventRepository.UpdatePlayerId(original_player_id, new_player_id);
-    }
-
     public static bool SetEncounterCleared(int encounter_id, bool is_cleared)
     {
         var isSaved = RepositoryContext.EncounterRepository.SetCleared(encounter_id, is_cleared);
@@ -321,13 +316,20 @@ public class PlayerEncounterService
 
     public static void ToggleMarker(int encounter_id, int player_id, EncounterMarker marker)
     {
-        MarkedPlayerLists.Invalidate();
         if (marker == EncounterMarker.Goat)
         {
             ToggleGoat(encounter_id, player_id);
-            return;
+        }
+        else
+        {
+            ToggleInEncounter(encounter_id, player_id, marker);
         }
 
+        MarkedPlayerLists.Invalidate();
+    }
+
+    private static void ToggleInEncounter(int encounter_id, int player_id, EncounterMarker marker)
+    {
         var playerEncounters = GetPlayerEncountersByEncounter(encounter_id);
         var target = playerEncounters.FirstOrDefault(p => p.PlayerId == player_id);
         if (target != null && HasMarker(target, marker))
@@ -425,12 +427,6 @@ public class PlayerEncounterService
         }
 
         return was_deleted;
-    }
-
-    public static void DeletePlayerEncountersByPlayer(int player_id)
-    {
-        RepositoryContext.PlayerEncounterRepository.DeleteAllByPlayerId(player_id);
-        RepositoryContext.EncounterEventRepository.DeleteByPlayerId(player_id);
     }
 
     #endregion

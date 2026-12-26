@@ -40,7 +40,7 @@ public class TreasureDungeonRepository : RepositoryBase
     {
         const string sql = @"INSERT INTO treasure_summons (encounter_id, name_id, kind, seen, beaten)
                              VALUES (@encounter_id, @name_id, @kind, @seen, @beaten) RETURNING id";
-        return this.Connection.ExecuteScalar<int>(sql, new
+        return this.ExecuteScalar<int>(sql, new
         {
             encounter_id = encounter_id,
             name_id = (int)summon.NameId,
@@ -54,18 +54,18 @@ public class TreasureDungeonRepository : RepositoryBase
 
     #region Update
 
-    public void MarkBeaten(int summon_id) => this.Connection.Execute("UPDATE treasure_summons SET beaten = 1 WHERE id = @id", new { id = summon_id });
+    public void MarkBeaten(int summon_id) => this.Execute("UPDATE treasure_summons SET beaten = 1 WHERE id = @id", new { id = summon_id });
 
     public void MarkLatestBeaten(int encounter_id)
     {
         const string sql = @"UPDATE treasure_summons SET beaten = 1
                              WHERE id = (SELECT MAX(id) FROM treasure_summons WHERE encounter_id = @encounter_id AND kind NOT IN @other_kinds)";
-        this.Connection.Execute(sql, new { encounter_id, other_kinds = new[] { (int)TreasureSummonKind.Failed, (int)TreasureSummonKind.RareGuest } });
+        this.Execute(sql, new { encounter_id, other_kinds = new[] { (int)TreasureSummonKind.Failed, (int)TreasureSummonKind.RareGuest } });
     }
 
     public void ReachChamber(int encounter_id, int chamber)
     {
-        this.Connection.Execute("UPDATE encounters SET treasure_chamber = MAX(COALESCE(treasure_chamber, 0), @chamber) WHERE id = @id", new { id = encounter_id, chamber });
+        this.Execute("UPDATE encounters SET treasure_chamber = MAX(COALESCE(treasure_chamber, 0), @chamber) WHERE id = @id", new { id = encounter_id, chamber });
     }
 
     #endregion

@@ -13,8 +13,9 @@ Release comes once overworld tracking is finished: tracking has to be in place b
    - Everything else (encounters, history, notes) loads when a player is opened.
    - Remove the full reloads from tag, group and player-default saves once nothing depends on them.
    - `player_tags` has no cascading foreign keys, so every delete path must clear its links explicitly.
-3. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back.
-4. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks and their minions go with their S ranks); see tools/HuntPortraits/HUNT_PORTRAITS.md. Left:
+3. **Gauntlet of Power.** Waits for Evercold (2027-02-23). A 4-player rush of up to five random bosses from old dungeons, with a vote after each; one vote to stop ends it. One whole gauntlet is one meeting. Run one with the log on Debug, then compare the `Location started` and `DutyCompleted` lines: they have the territory and the duty the game says you're in. If the territory changes between bosses, HWM saves each as a run of that old dungeon, so the bosses have to be joined into one encounter by the duty instead, without First to Leave when it moves on. If it stays in one place, it only needs a duty type (docs/NEW-CONTENT.md).
+4. **Seasonal event duty type.** Waits until an event with matched instanced duties comes back.
+5. **Hunt bill portraits.** Twelve batches, one per expansion for A ranks and one for S ranks (SS ranks and their minions go with their S ranks); see tools/HuntPortraits/HUNT_PORTRAITS.md. Left:
    - ARR A ranks, ARR S ranks
    - HW A ranks, HW S ranks
    - SB A ranks, SB S ranks
@@ -30,8 +31,7 @@ Release comes once overworld tracking is finished: tracking has to be in place b
 - **Translations.** On hold for the same reason. The text moves into `Language.resx` during the restyle. After that, generate `TRANSLATION.md` from the entries and their comments instead of updating it by hand (it was last updated 2026-12-16 and is missing a few hundred pieces; keep its official FF14 matches), then translate Japanese, French and German first and have a native player check each. Also make the FATE, hunt, roulette and interaction pills change language right away; now they wait until HWM reloads.
 - **Get ready for Dalamud's review.** From reading the reviews of the last 100 merged new plugins on 2026-12-23. The English duty names above are likely to come up too.
    - Glass look: HWM replaces the player's Dalamud window style, which reviewers push back on. A "use my Dalamud style" setting is the likely answer (not decided).
-   - Switch the last 28 plain `ImGui.Begin` and `ImGui.Push` calls to `ImRaii`, during the restyle. `WindowBase.cs` has 11 of them.
-   - Move routine log lines from Information to Debug or Verbose; 43 are at Information.
+   - A few plain `ImGui.Begin` and `ImGui.Push` calls are left, all in shared controls that end what they begin themselves (`HoverGrow`, `SettingRow`, `ScrollCanvas`, `CardPopup`) and in `TagEditPanel`. Everything else uses `ImRaii`.
    - Trim the old build settings from the project file, down to what Dalamud's SamplePlugin has.
    - Write a first changelog that introduces HWM, since it gets posted to Discord. "First release" gets sent back.
    - Keep the download small: complaints came at about 50 MB, and HWM's last release build was about 20 MB.

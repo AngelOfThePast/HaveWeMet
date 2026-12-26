@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 
 namespace HaveWeMet;
 
@@ -8,7 +9,7 @@ public sealed class ExpiringValue<T>
 
     private Func<T> Read { get; }
     private long LifetimeMs { get; }
-    private object Gate { get; } = new();
+    private Lock ValueLock { get; } = new();
     private T? Value { get; set; }
     private long ReadAt { get; set; }
 
@@ -28,7 +29,7 @@ public sealed class ExpiringValue<T>
 
     public T Get()
     {
-        lock (this.Gate)
+        lock (this.ValueLock)
         {
             if (this.ReadAt == 0 || Environment.TickCount64 - this.ReadAt >= this.LifetimeMs)
             {
@@ -42,7 +43,7 @@ public sealed class ExpiringValue<T>
 
     public void Invalidate()
     {
-        lock (this.Gate)
+        lock (this.ValueLock)
         {
             this.ReadAt = 0;
         }

@@ -11,17 +11,11 @@ public static class FateSaver
 
     #endregion
 
-    #region Properties
-
-    private static object Lock { get; } = new();
-
-    #endregion
-
     #region Add
 
     public static void Save(FateRun run)
     {
-        lock (Lock)
+        lock (OverworldEventPlayers.SaveTurn)
         {
             var fateTerritory = Sheets.TerritoryLookup.GetValueOrDefault(run.TerritoryId);
             var admitted = ServiceContext.ConfigService.GetConfig().FateEncounters;

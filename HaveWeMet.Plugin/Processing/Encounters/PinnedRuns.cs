@@ -38,6 +38,8 @@ public static class PinnedRuns
         }
     }
 
+    public static void Forget() => ByPlayerId = null;
+
     #endregion
 
     #region Helpers

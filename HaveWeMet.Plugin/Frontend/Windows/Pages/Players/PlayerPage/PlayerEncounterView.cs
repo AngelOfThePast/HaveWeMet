@@ -14,10 +14,6 @@ public class PlayerEncounterView
 
     public uint JobId { get; init; }
 
-    public string Level { get; init; } = null!;
-
-    public string Location { get; init; } = null!;
-
     public int EncounterId { get; init; }
 
     public bool Cleared { get; set; }

@@ -27,25 +27,6 @@ public class PlayerCustomizeHistoryRepository : RepositoryBase
 
     #endregion
 
-    #region Update
-
-    public int UpdatePlayerId(int oldest_player_id, int new_player_id)
-    {
-        try
-        {
-            const string updateSql = "UPDATE player_customize_histories SET player_id = @newPlayerId WHERE player_id = @oldestPlayerId";
-
-            return this.Connection.Execute(updateSql, new { newPlayerId = new_player_id, oldestPlayerId = oldest_player_id });
-        }
-        catch (Exception ex)
-        {
-            Plugin.PluginLog.Error(ex, $"Failed to update playerIds from {oldest_player_id} to {new_player_id}.");
-            return 0;
-        }
-    }
-
-    #endregion
-
     #region Delete
 
     public void DeleteCustomizeHistory(int player_id)

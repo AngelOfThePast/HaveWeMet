@@ -15,6 +15,7 @@ public class PlayerTrackingService
     private Dictionary<ulong, uint> LastJobs { get; } = [];
     private HashSet<(int PlayerEncounterId, JobPair Pair)> RecordedJobPairs { get; } = [];
     private HashSet<int> PartiedPlayerEncounterIds { get; } = [];
+    private HashSet<int> CountedPlayerIds { get; } = [];
     private bool WereYouDead { get; set; }
     private int LastEncounterId { get; set; }
 
@@ -117,12 +118,13 @@ public class PlayerTrackingService
             LastSeen = is_current ? currentTime : 0,
             IsCurrent = is_current,
         };
+        ServiceContext.PlayerDataService.AddPlayer(newPlayer);
         if (is_current)
         {
             CountMeeting(newPlayer);
+            this.CountedPlayerIds.Add(newPlayer.Id);
         }
 
-        ServiceContext.PlayerDataService.AddPlayer(newPlayer);
         PlayerGroupService.AssignGroupsToPlayer(newPlayer.Id, default_group_ids, default_group_source);
         this.CurrentPlayerAdded?.Invoke(newPlayer);
     }
@@ -270,6 +272,7 @@ public class PlayerTrackingService
         }
 
         this.LastEncounterId = currentEncounter.Id;
+        this.CountedPlayerIds.Clear();
         foreach (var remainingPlayer in ServiceContext.PlayerCacheService.GetCurrentPlayers().Where(p => !IsOpenIn(p, currentEncounter.Id)))
         {
             SafeAction.Run(() => RemoveCurrentPlayer(remainingPlayer), $"Failed to remove player {remainingPlayer.Id} from the last encounter.");
@@ -302,14 +305,14 @@ public class PlayerTrackingService
     {
         if (is_current)
         {
-            ApplySighting(existing_player, toad_player, encounter_territory);
+            this.ApplySighting(existing_player, toad_player, encounter_territory);
             ServiceContext.PlayerDataService.UpdatePlayer(existing_player);
         }
 
         this.CurrentPlayerAdded?.Invoke(ServiceContext.PlayerDataService.GetPlayer(existing_player.Id) ?? existing_player);
     }
 
-    private static void ApplySighting(Player existing_player, PlayerData toad_player, Territory encounter_territory)
+    private void ApplySighting(Player existing_player, PlayerData toad_player, Territory encounter_territory)
     {
         if (existing_player.Name != toad_player.Name || existing_player.WorldId != toad_player.HomeWorld)
         {
@@ -326,7 +329,8 @@ public class PlayerTrackingService
             ApplyAppearance(existing_player, toad_player, encounter_territory);
         }
 
-        if (!PlayerEncounterService.AlreadyMetThisEncounter(existing_player) && !(IsZoneVisit() && Interactions.IsOpenWith(existing_player)))
+        var isCounted = !this.CountedPlayerIds.Add(existing_player.Id) || PlayerEncounterService.AlreadyMetThisEncounter(existing_player);
+        if (!isCounted && !(IsZoneVisit() && Interactions.IsOpenWith(existing_player)))
         {
             CountMeeting(existing_player);
         }
@@ -351,11 +355,11 @@ public class PlayerTrackingService
     {
         if (IsZoneVisit())
         {
-            met_player.OverworldSeenCount += 1;
+            PlayerDataService.CountPasses(met_player, 1);
         }
         else
         {
-            met_player.SeenCount += 1;
+            PlayerDataService.CountMeeting(met_player);
         }
     }
 

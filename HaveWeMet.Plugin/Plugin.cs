@@ -84,6 +84,10 @@ public class Plugin : IDalamudPlugin
 
     private PartyFinderButton? PartyFinderButton { get; set; }
 
+    private bool IsLoaded { get; set; }
+
+    private volatile bool IsStopping;
+
     #endregion
 
     #region Constructors
@@ -115,6 +119,7 @@ public class Plugin : IDalamudPlugin
 
         RepositoryContext.Initialize(DataFolder);
         ServiceContext.Initialize();
+        this.IsLoaded = true;
 
         Task.Run(this.StartSafelyAsync);
 
@@ -142,6 +147,10 @@ public class Plugin : IDalamudPlugin
         EncounterService.EnsureNoOpenEncounters();
         ServiceContext.PlayerCacheService.LoadPlayers();
         LocalPlayerService.EnsureYourCharacterPlayers();
+        if (this.IsStopping)
+        {
+            return;
+        }
 
         var config = ServiceContext.ConfigService.GetConfig();
         config.PluginVersion = PluginInterface.GetPluginVersion();
@@ -181,16 +190,20 @@ public class Plugin : IDalamudPlugin
     public void Dispose()
     {
         GC.SuppressFinalize(this);
+        this.IsStopping = true;
+        if (!this.IsLoaded)
+        {
+            return;
+        }
+
+        PluginInterface.LanguageChanged -= this.LanguageChanged;
         DisposePart(() => SocialListHandler.Dispose(), nameof(SocialListHandler));
         DisposePart(() => this.IpcProvider?.Dispose(), nameof(IpcProvider));
         DisposePart(() => CommandHandler.Dispose(), nameof(CommandHandler));
-        DisposePart(HaveWeMet.HuntPortraits.Dispose, "HuntPortraits");
         DisposePart(() => NameplateHandler.Dispose(), nameof(NameplateHandler));
         DisposePart(() => EventDispatcher.Dispose(), nameof(EventDispatcher));
         DisposePart(() => ContextMenuHandler.Dispose(), nameof(ContextMenuHandler));
         DisposePart(() => GuiController.Dispose(), nameof(GuiController));
-        DisposePart(ServiceContext.Dispose, nameof(ServiceContext));
-        DisposePart(RepositoryContext.Dispose, nameof(RepositoryContext));
         DisposePart(() => TerritoryWatcher.Dispose(), nameof(TerritoryWatcher));
         DisposePart(() => this.PartyFinderButton?.Dispose(), nameof(PartyFinderButton));
         DisposePart(KamiToolKitLibrary.Dispose, nameof(KamiToolKitLibrary));
@@ -209,9 +222,11 @@ public class Plugin : IDalamudPlugin
         DisposePart(EmoteMessageWatcher.Dispose, nameof(EmoteMessageWatcher));
         DisposePart(FirstClearWatcher.Dispose, nameof(FirstClearWatcher));
         DisposePart(() => WindowManager.Dispose(), nameof(WindowManager));
+        DisposePart(HaveWeMet.HuntPortraits.Dispose, nameof(HuntPortraits));
         DisposePart(() => Glass.Dispose(), nameof(Glass));
         DisposePart(() => Fonts.Dispose(), nameof(Fonts));
-        PluginInterface.LanguageChanged -= this.LanguageChanged;
+        DisposePart(ServiceContext.Dispose, nameof(ServiceContext));
+        DisposePart(RepositoryContext.Dispose, nameof(RepositoryContext));
     }
 
     private static void DisposePart(Action dispose, string part_name) => SafeAction.Run(dispose, $"Failed to dispose {part_name}.");

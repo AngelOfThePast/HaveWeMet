@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 
 namespace HaveWeMet;
 
@@ -120,17 +121,19 @@ public class HuntTrainPage : ZoneMapPageBase
 
     private void DrawConductor(Participant conductor, float row_height)
     {
-        ImGui.BeginGroup();
-        var color = conductor.Player?.PlayerListNameColor ?? ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
-        if (conductor.Player != null && ListIconStrip.Draw(conductor.Player.ListIcons, color, row_height, ImGui.GetTextLineHeight()))
+        using (ImRaii.Group())
         {
-            ImGui.SameLine();
+            var color = conductor.Player?.PlayerListNameColor ?? ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
+            if (conductor.Player != null && ListIconStrip.Draw(conductor.Player.ListIcons, color, row_height, ImGui.GetTextLineHeight()))
+            {
+                ImGui.SameLine();
+            }
+
+            var min = ImGui.GetCursorScreenPos();
+            ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, TextCentering.TopForCentredCapitals(row_height)), ImGui.GetColorU32(color), conductor.Name);
+            ImGui.Dummy(new Vector2(ImGui.CalcTextSize(conductor.Name).X, row_height));
         }
 
-        var min = ImGui.GetCursorScreenPos();
-        ImGui.GetWindowDrawList().AddText(min + new Vector2(0f, TextCentering.TopForCentredCapitals(row_height)), ImGui.GetColorU32(color), conductor.Name);
-        ImGui.Dummy(new Vector2(ImGui.CalcTextSize(conductor.Name).X, row_height));
-        ImGui.EndGroup();
         if (ImGui.IsItemHovered())
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);

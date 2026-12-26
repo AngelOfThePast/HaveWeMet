@@ -26,7 +26,7 @@ public unsafe class PvpResultsWatcher
 
     private static void OnIntroduction(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => RememberTiers((AtkUnitBase*)args.Addon.Address), "read PvP tiers");
+        SafeAction.Run(() => RememberTiers((AtkUnitBase*)args.Addon.Address), "Failed to read PvP tiers.");
     }
 
     private static void RememberTiers(AtkUnitBase* addon)
@@ -41,7 +41,7 @@ public unsafe class PvpResultsWatcher
 
     private static void OnResults(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => RecordResults(args.AddonName, (AtkUnitBase*)args.Addon.Address), "record PvP results");
+        SafeAction.Run(() => RecordResults(args.AddonName, (AtkUnitBase*)args.Addon.Address), "Failed to record PvP results.");
     }
 
     private static void RecordResults(string addon_name, AtkUnitBase* addon)

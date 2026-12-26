@@ -59,7 +59,7 @@ public class HaveWeMetIpcProvider
 
     #region Start and Stop
 
-    private static void Register(string label, Action register) => SafeAction.Run(register, $"Error registering IPC provider for {label}");
+    private static void Register(string label, Action register) => SafeAction.Run(register, $"Failed to register the IPC provider for {label}.");
 
     public void Dispose()
     {

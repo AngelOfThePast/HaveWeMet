@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace HaveWeMet;
@@ -16,7 +17,7 @@ public class FateService
     #region Properties
 
     private Dictionary<uint, FateRun> Runs { get; } = [];
-    private object Lock { get; } = new();
+    private Lock BatchLock { get; } = new();
 
     #endregion
 
@@ -24,7 +25,7 @@ public class FateService
 
     public void Dispose()
     {
-        lock (this.Lock)
+        lock (this.BatchLock)
         {
             this.End(this.Runs.Values.ToList(), wait_for_save: true);
         }
@@ -36,7 +37,7 @@ public class FateService
 
     public void Update(FateFrame? frame, List<PlayerData> object_players, HashSet<ulong> party_ids, ulong your_content_id)
     {
-        lock (this.Lock)
+        lock (this.BatchLock)
         {
             var endedRuns = this.Runs.Values.Where(r => r.IsOver(frame))
                                             .ToList();

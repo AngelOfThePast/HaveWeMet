@@ -56,6 +56,7 @@ public class HuntTrainRepository : RepositoryBase
 
     public int CreateTrain(HuntTrainRecord train)
     {
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
         try
         {
@@ -64,7 +65,7 @@ public class HuntTrainRepository : RepositoryBase
             this.InsertMarks(encounterId, train.Marks, transaction);
 
             const string sql = "INSERT INTO hunt_train_teleports (encounter_id, territory_type_id, x, z, landed, by_gate, from_x, from_z) VALUES (@encounter_id, @territory_type_id, @x, @z, @landed, @by_gate, @from_x, @from_z)";
-            this.Connection.Execute(sql, train.Teleports.Select(t => new
+            this.Execute(sql, train.Teleports.Select(t => new
             {
                 encounter_id = encounterId,
                 territory_type_id = (int)t.TerritoryId,
@@ -91,7 +92,7 @@ public class HuntTrainRepository : RepositoryBase
     {
         const string sql = @"INSERT INTO encounters (created, updated, territory_type_id, ended, your_jobs, your_content_id, hunt_train, session_started, hunt_label)
                              VALUES (@created, @updated, @territory_type_id, @ended, @your_jobs, @your_content_id, 1, @session_started, @hunt_label) RETURNING id";
-        return this.Connection.ExecuteScalar<int>(sql, new
+        return this.ExecuteScalar<int>(sql, new
         {
             created = train.Started,
             updated = train.Ended,
@@ -108,7 +109,7 @@ public class HuntTrainRepository : RepositoryBase
     {
         const string sql = @"INSERT INTO player_encounters (job_id, job_lvl, player_id, encounter_id, created, updated, ended, marker_ids, in_party)
                              VALUES (@job_id, @job_lvl, @player_id, @encounter_id, @created, @updated, @ended, @marker_ids, @in_party)";
-        this.Connection.Execute(sql, riders.Select(r => new
+        this.Execute(sql, riders.Select(r => new
         {
             job_id = (long)r.JobId,
             job_lvl = (int)r.Level,
@@ -126,7 +127,7 @@ public class HuntTrainRepository : RepositoryBase
     {
         const string sql = @"INSERT INTO hunt_train_marks (encounter_id, mark_id, territory_type_id, x, z, started, ended)
                              VALUES (@encounter_id, @mark_id, @territory_type_id, @x, @z, @started, @ended)";
-        this.Connection.Execute(sql, marks.Select(m => new
+        this.Execute(sql, marks.Select(m => new
         {
             encounter_id = encounter_id,
             mark_id = (int)m.MarkId,

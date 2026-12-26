@@ -97,9 +97,9 @@ public static class PlayerConfigService
             return;
         }
 
+        config.GroupId = group_id;
         if (changedGroup.PlayerConfig.Id == 0)
         {
-            changedGroup.PlayerConfig.GroupId = changedGroup.Id;
             config.Id = RepositoryContext.PlayerConfigRepository.CreatePlayerConfig(config);
         }
         else

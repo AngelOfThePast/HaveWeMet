@@ -43,13 +43,12 @@ public class ConfigService
 
     #region Update
 
-    public void SaveConfig(IPluginConfig config)
+    public void SaveConfig(PluginConfig changed_config)
     {
-        var changedConfig = (PluginConfig)config;
-        RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(changedConfig.PlayerConfig);
-        if (RepositoryContext.ConfigRepository.UpdatePluginConfig(changedConfig))
+        RepositoryContext.PlayerConfigRepository.UpdatePlayerConfig(changed_config.PlayerConfig);
+        if (RepositoryContext.ConfigRepository.UpdatePluginConfig(changed_config))
         {
-            this.Config = changedConfig;
+            this.Config = changed_config;
         }
     }
 

@@ -55,7 +55,7 @@ public static unsafe class TreasureDungeonProbe
         if (now - LastChecked >= CheckMilliseconds)
         {
             LastChecked = now;
-            SafeAction.Run(Check, "run the treasure dungeon probe");
+            SafeAction.Run(Check, "Failed to run the treasure dungeon probe.");
         }
     }
 
@@ -138,7 +138,7 @@ public static unsafe class TreasureDungeonProbe
 
     private static void OnLogMessage(ILogMessage message)
     {
-        SafeAction.Run(() => NoteMessage(message), "note a treasure dungeon message");
+        SafeAction.Run(() => NoteMessage(message), "Failed to note a treasure dungeon message.");
     }
 
     private static void NoteMessage(ILogMessage message)

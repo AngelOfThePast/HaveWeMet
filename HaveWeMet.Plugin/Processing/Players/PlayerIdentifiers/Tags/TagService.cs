@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace HaveWeMet;
 
@@ -16,6 +17,7 @@ public class TagService : CacheServiceBase<Tag>
     #region Properties
 
     private PlayerFilterChoices TagChoices { get; set; } = new();
+    private Lock CreateTurn { get; } = new();
 
     #endregion
 
@@ -41,19 +43,22 @@ public class TagService : CacheServiceBase<Tag>
 
     public Tag? GetOrCreateDefaultTag(TagType type, uint game_id)
     {
-        var defaultTag = this.GetDefaultTag(type, game_id);
-        if (defaultTag != null)
+        lock (this.CreateTurn)
         {
+            var defaultTag = this.GetDefaultTag(type, game_id);
+            if (defaultTag != null)
+            {
+                return defaultTag;
+            }
+
+            defaultTag = DefaultTagCatalog.Create(type, game_id);
+            if (defaultTag != null)
+            {
+                this.AddTag(defaultTag);
+            }
+
             return defaultTag;
         }
-
-        defaultTag = DefaultTagCatalog.Create(type, game_id);
-        if (defaultTag != null)
-        {
-            this.AddTag(defaultTag);
-        }
-
-        return defaultTag;
     }
 
     public Tag? GetDefaultTag(TagType type, uint game_id)
@@ -157,8 +162,7 @@ public class TagService : CacheServiceBase<Tag>
 
     private void ReloadTagCache()
     {
-        var tags = RepositoryContext.TagRepository.GetAllTags();
-        this.Cache = new ConcurrentDictionary<int, Tag>(tags.ToDictionary(t => t.Id));
+        this.Cache = new ConcurrentDictionary<int, Tag>(RepositoryContext.TagRepository.GetAllTags().ToDictionary(t => t.Id));
         this.BuildTagFilters();
     }
 

@@ -43,7 +43,7 @@ public class TagRepository : RepositoryBase
         FROM player_encounters pe
         JOIN tags t ON t.type = @type AND t.game_id = pe.job_id
         GROUP BY pe.player_id, t.id";
-        this.Connection.Execute(sql, new { type = (int)TagType.Job });
+        this.Execute(sql, new { type = (int)TagType.Job });
     }
 
     public void LinkPlayersToDutyTags()
@@ -55,7 +55,7 @@ public class TagRepository : RepositoryBase
         JOIN encounters e ON e.id = pe.encounter_id
         JOIN tags t ON t.type = @type AND t.game_id = e.territory_type_id
         GROUP BY pe.player_id, t.id";
-        this.Connection.Execute(sql, new { type = (int)TagType.Duty });
+        this.Execute(sql, new { type = (int)TagType.Duty });
     }
 
     public int CreateTag(Tag new_tag)
@@ -66,7 +66,7 @@ public class TagRepository : RepositoryBase
         var newTagDTO = this.Mapper.Map<TagDTO>(new_tag);
         SetCreateTimestamp(newTagDTO);
 
-        return this.Connection.ExecuteScalar<int>(sql, newTagDTO);
+        return this.ExecuteScalar<int>(sql, newTagDTO);
     }
 
     #endregion

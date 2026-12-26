@@ -22,7 +22,7 @@ public static unsafe class BrawlerResultsWatcher
 
     private static void OnResults(AddonEvent event_type, AddonArgs args)
     {
-        SafeAction.Run(() => RecordScores((AtkUnitBase*)args.Addon.Address), "record Keybound Brawler scores");
+        SafeAction.Run(() => RecordScores((AtkUnitBase*)args.Addon.Address), "Failed to record Keybound Brawler scores.");
     }
 
     private static void RecordScores(AtkUnitBase* addon)

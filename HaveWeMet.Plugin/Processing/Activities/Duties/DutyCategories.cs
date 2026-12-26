@@ -79,7 +79,10 @@ public static class DutyCategories
         return (category == DutyCategory.FierceRaid ? DutyCategory.NormalRaid : category, category);
     }
 
-    private static bool HasFierceRaids() => Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().Any(d => HasTag(d.Name.ExtractText(), FierceTag));
+    private static bool HasFierceRaids()
+    {
+        return Plugin.DataManager.GetExcelSheet<ContentFinderCondition>().Any(d => HasTag(d.Name.ExtractText(), FierceTag));
+    }
 
     public static string Name(DutyCategory category)
     {

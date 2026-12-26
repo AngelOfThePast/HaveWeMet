@@ -383,6 +383,7 @@ public class NameplateMarksTab : SettingsScreenBase
         if (GlassControls.ComboBox(ref type, TypeNames))
         {
             rule.Type = (MarkRuleType)type;
+            ReplaceImpossibleConditions(rule);
             this.Save();
         }
 
@@ -746,6 +747,17 @@ public class NameplateMarksTab : SettingsScreenBase
 
         rule.Slots[index] = slot;
         this.Save();
+    }
+
+    private static void ReplaceImpossibleConditions(MarkRule rule)
+    {
+        var categories = CategoriesFor(rule.Type);
+        foreach (var condition in rule.Conditions.Where(c => !categories.Contains(c.Category)))
+        {
+            condition.Category = categories.FirstOrDefault();
+            condition.TerritoryId = 0;
+            condition.RaidId = null;
+        }
     }
 
     private void Delete(MarkRule rule)

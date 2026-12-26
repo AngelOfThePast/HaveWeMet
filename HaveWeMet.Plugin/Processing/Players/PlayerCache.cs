@@ -9,7 +9,8 @@ public class PlayerCache
     #region Properties
 
     private Dictionary<int, Player> PlayersById { get; } = [];
-    private SortedSet<Player> SortedPlayers { get; set; }
+    private List<Player> SortedPlayers { get; set; } = [];
+    private IComparer<Player> Comparer { get; set; }
 
     #endregion
 
@@ -17,7 +18,7 @@ public class PlayerCache
 
     public PlayerCache(IComparer<Player> comparer)
     {
-        this.SortedPlayers = new SortedSet<Player>(comparer);
+        this.Comparer = comparer;
     }
 
     #endregion
@@ -54,15 +55,22 @@ public class PlayerCache
 
     public void Add(Player player_to_add)
     {
-        this.PlayersById.TryAdd(player_to_add.Id, player_to_add);
-        this.SortedPlayers.Add(player_to_add);
+        this.Remove(player_to_add);
+        this.PlayersById[player_to_add.Id] = player_to_add;
+        var foundIndex = this.SortedPlayers.BinarySearch(player_to_add, this.Comparer);
+        this.SortedPlayers.Insert(foundIndex < 0 ? ~foundIndex : foundIndex, player_to_add);
     }
 
     #endregion
 
     #region Update
 
-    public void Resort(IComparer<Player> comparer) => this.SortedPlayers = new SortedSet<Player>(this.SortedPlayers, comparer);
+    public void Resort(IComparer<Player> comparer)
+    {
+        this.Comparer = comparer;
+        this.SortedPlayers = this.SortedPlayers.Order(comparer)
+                                               .ToList();
+    }
 
     #endregion
 
@@ -70,9 +78,10 @@ public class PlayerCache
 
     public void Remove(Player player_to_remove)
     {
-        if (this.PlayersById.Remove(player_to_remove.Id) && !this.SortedPlayers.Remove(player_to_remove))
+        // A name, a last seen or a times seen can change while the player is in the list, so only their ID still finds them.
+        if (this.PlayersById.Remove(player_to_remove.Id))
         {
-            this.SortedPlayers.RemoveWhere(p => p.Id == player_to_remove.Id);
+            this.SortedPlayers.RemoveAll(p => p.Id == player_to_remove.Id);
         }
     }
 

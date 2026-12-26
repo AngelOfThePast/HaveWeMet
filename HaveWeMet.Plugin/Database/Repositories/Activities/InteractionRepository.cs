@@ -78,6 +78,7 @@ public class InteractionRepository : RepositoryBase
 
     public int SaveEmote(Encounter visit, ulong your_content_id, long open_since, int player_id, SeenEmote emote)
     {
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
         var encounterId = this.ContinueEncounter(visit, open_since, player_id, emote.At, transaction) ?? this.CreateEncounter(visit, your_content_id, emote.At, transaction);
         this.SaveParticipant(encounterId, player_id, emote, transaction);
@@ -91,7 +92,7 @@ public class InteractionRepository : RepositoryBase
         var encounterId = this.FindOpen(visit, open_since, player_id, transaction);
         if (encounterId != null)
         {
-            this.Connection.Execute("UPDATE encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE id = @id", new { at, id = encounterId }, transaction);
+            this.Execute("UPDATE encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE id = @id", new { at, id = encounterId }, transaction);
         }
 
         return encounterId;
@@ -101,26 +102,26 @@ public class InteractionRepository : RepositoryBase
     {
         const string sql = @"INSERT INTO encounters (created, updated, ended, territory_type_id, ward, world_id, session_started, your_content_id, interaction)
                              VALUES (@at, @at, @at, @territory_id, @ward, @world_id, @session_started, @your_content_id, 1) RETURNING id";
-        return this.Connection.ExecuteScalar<int>(sql, new { at, territory_id = (int)visit.TerritoryTypeId, ward = visit.Ward, world_id = (int?)visit.WorldId, session_started = visit.SessionStarted, your_content_id = (long)your_content_id }, transaction);
+        return this.ExecuteScalar<int>(sql, new { at, territory_id = (int)visit.TerritoryTypeId, ward = visit.Ward, world_id = (int?)visit.WorldId, session_started = visit.SessionStarted, your_content_id = (long)your_content_id }, transaction);
     }
 
     private void SaveParticipant(int encounter_id, int player_id, SeenEmote emote, IDbTransaction transaction)
     {
-        if (this.Connection.Execute("UPDATE player_encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE encounter_id = @encounter_id AND player_id = @player_id", new { at = emote.At, encounter_id, player_id }, transaction) > 0)
+        if (this.Execute("UPDATE player_encounters SET ended = MAX(ended, @at), updated = MAX(updated, @at) WHERE encounter_id = @encounter_id AND player_id = @player_id", new { at = emote.At, encounter_id, player_id }, transaction) > 0)
         {
             return;
         }
 
         const string sql = @"INSERT INTO player_encounters (created, updated, ended, job_id, job_lvl, player_id, encounter_id, x, z, map_id)
                              VALUES (@at, @at, @at, @job_id, @job_lvl, @player_id, @encounter_id, @x, @z, @map_id)";
-        this.Connection.Execute(sql, new { at = emote.At, job_id = (long)emote.Player.ClassJob, job_lvl = (int)emote.Player.Level, player_id, encounter_id, x = emote.Position.X, z = emote.Position.Y, map_id = (int)emote.MapId }, transaction);
+        this.Execute(sql, new { at = emote.At, job_id = (long)emote.Player.ClassJob, job_lvl = (int)emote.Player.Level, player_id, encounter_id, x = emote.Position.X, z = emote.Position.Y, map_id = (int)emote.MapId }, transaction);
     }
 
     private void CreateEmote(int encounter_id, int player_id, SeenEmote emote, IDbTransaction transaction)
     {
         const string sql = @"INSERT INTO interactions (created, encounter_id, player_id, kind, emote_id, from_you, is_message_hidden, is_untargeted, target_player_id, x, z, map_id)
                              VALUES (@created, @encounter_id, @player_id, @kind, @emote_id, @from_you, @is_message_hidden, @is_untargeted, @target_player_id, @x, @z, @map_id)";
-        this.Connection.Execute(sql, new
+        this.Execute(sql, new
         {
             created = emote.At,
             encounter_id = encounter_id,
@@ -144,17 +145,19 @@ public class InteractionRepository : RepositoryBase
     public void Merge(int kept_id, int merged_id)
     {
         const string sql = @"UPDATE interactions SET encounter_id = @keptId WHERE encounter_id = @mergedId;
+                             UPDATE player_encounters SET ended = MAX(ended, (SELECT p.ended FROM player_encounters p WHERE p.encounter_id = @mergedId AND p.player_id = player_encounters.player_id))
+                             WHERE encounter_id = @keptId AND player_id IN (SELECT player_id FROM player_encounters WHERE encounter_id = @mergedId);
                              DELETE FROM player_encounters WHERE encounter_id = @mergedId AND player_id IN (SELECT player_id FROM player_encounters WHERE encounter_id = @keptId);
                              UPDATE player_encounters SET encounter_id = @keptId WHERE encounter_id = @mergedId;
                              UPDATE encounters SET
                                  created = MIN(created, (SELECT created FROM encounters WHERE id = @mergedId)),
-                                 ended = MAX(ended, (SELECT ended FROM encounters WHERE id = @mergedId)),
-                                 rating = COALESCE(rating, (SELECT rating FROM encounters WHERE id = @mergedId)),
-                                 notes = COALESCE(notes, (SELECT notes FROM encounters WHERE id = @mergedId))
+                                 ended = MAX(ended, (SELECT ended FROM encounters WHERE id = @mergedId))
                              WHERE id = @keptId;
                              DELETE FROM encounters WHERE id = @mergedId;";
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
-        this.Connection.Execute(sql, new { keptId = kept_id, mergedId = merged_id }, transaction);
+        this.Execute(EncounterMemorySql.Move, new { fromId = merged_id, intoId = kept_id }, transaction);
+        this.Execute(sql, new { keptId = kept_id, mergedId = merged_id }, transaction);
         transaction.Commit();
     }
 

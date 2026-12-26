@@ -11,7 +11,7 @@ public class PlayerRepository : RepositoryBase
 {
     #region Properties
 
-    private static string[] LinkedTables { get; } = ["player_customize_histories", "player_name_world_histories", "player_group_sources", "player_config", "player_tags", "encounter_event_players", "player_encounters"];
+    private static string[] LinkedTables { get; } = ["player_customize_histories", "player_name_world_histories", "player_group_sources", "player_config", "player_tags", "encounter_event_players", "interactions", "player_encounters"];
 
     #endregion
 
@@ -53,7 +53,7 @@ public class PlayerRepository : RepositoryBase
     private void AssignTags(Dictionary<int, Player> players)
     {
         var tagsById = this.Connection.Query<TagDTO>("SELECT * FROM tags").ToDictionary(t => t.id, t => this.Mapper.Map<Tag>(t));
-        foreach (var assignedTag in this.Connection.Query<PlayerTagDTO>("SELECT * FROM player_tags").Where(t => players.ContainsKey(t.player_id)))
+        foreach (var assignedTag in this.Connection.Query<PlayerTagDTO>("SELECT * FROM player_tags").Where(t => players.ContainsKey(t.player_id) && tagsById.ContainsKey(t.tag_id)))
         {
             var player = players[assignedTag.player_id];
             player.AssignedTags.Add(tagsById[assignedTag.tag_id]);
@@ -76,7 +76,7 @@ public class PlayerRepository : RepositoryBase
         }
 
         const string sql = "SELECT player_id, category_id, source_type, source_id FROM player_group_sources";
-        foreach (var savedLink in this.Connection.Query<PlayerGroupSourceDTO>(sql).Where(s => players.ContainsKey(s.player_id)))
+        foreach (var savedLink in this.Connection.Query<PlayerGroupSourceDTO>(sql).Where(s => players.ContainsKey(s.player_id) && groupsById.ContainsKey(s.category_id)))
         {
             var player = players[savedLink.player_id];
             player.GroupLinks.Add(new GroupAssignment(savedLink.category_id, new GroupSource((GroupSourceType)savedLink.source_type, savedLink.source_id)));
@@ -118,7 +118,7 @@ public class PlayerRepository : RepositoryBase
     public int CreatePlayer(Player new_player, ulong content_id, bool set_timestamps = true)
     {
         const string checkExistenceSql = "SELECT id FROM players WHERE key = @key AND content_id = @content_id";
-        var existingId = this.Connection.ExecuteScalar<int?>(checkExistenceSql, new { key = new_player.Key, content_id });
+        var existingId = this.ExecuteScalar<int?>(checkExistenceSql, new { key = new_player.Key, content_id });
 
         if (existingId.HasValue)
         {
@@ -175,7 +175,7 @@ public class PlayerRepository : RepositoryBase
             @entity_id)
         RETURNING id";
 
-        return this.Connection.ExecuteScalar<int>(sql, newPlayerDTO);
+        return this.ExecuteScalar<int>(sql, newPlayerDTO);
     }
 
     #endregion
@@ -193,8 +193,6 @@ public class PlayerRepository : RepositoryBase
         first_seen = @first_seen,
         last_seen = @last_seen,
         customize = @customize,
-        seen_count = @seen_count,
-        overworld_seen_count = @overworld_seen_count,
         free_company_state = @free_company_state,
         free_company_tag = @free_company_tag,
         name = @name,
@@ -208,27 +206,36 @@ public class PlayerRepository : RepositoryBase
         return this.Run(sql, changedPlayerDTO, $"update player with PlayerID {changed_player.Id} ({changed_player.Key})");
     }
 
+    // Counts are only ever added to, since a deleted encounter can lower them here before the player list has loaded again.
+    public bool AddToCounts(int player_id, int meetings, int passes)
+    {
+        const string sql = @"
+        UPDATE players
+        SET
+            seen_count = MAX(0, seen_count + @meetings),
+            overworld_seen_count = MAX(0, overworld_seen_count + @passes)
+        WHERE id = @player_id";
+        return this.Run(sql, new { player_id, meetings, passes }, $"count {meetings} meetings and {passes} passes for player {player_id}");
+    }
+
     #endregion
 
     #region Delete
 
-    public bool DeletePlayer(int player_id)
-    {
-        const string sql = @"DELETE FROM players WHERE id = @player_id";
-        return this.Run(sql, new { player_id }, $"delete player with PlayerID {player_id}");
-    }
-
     public bool DeletePlayersWithRelations(List<int> player_ids)
     {
+        using var turn = SaveTurn.EnterScope();
         using var transaction = this.Connection.BeginTransaction();
         try
         {
             foreach (var table in LinkedTables)
             {
-                this.Connection.Execute($"DELETE FROM {table} WHERE player_id IN @player_ids", new { player_ids }, transaction);
+                this.Execute($"DELETE FROM {table} WHERE player_id IN @player_ids", new { player_ids }, transaction);
             }
 
-            this.Connection.Execute("DELETE FROM players WHERE id IN @player_ids", new { player_ids }, transaction);
+            this.Execute("DELETE FROM interactions WHERE target_player_id IN @player_ids", new { player_ids }, transaction);
+            this.Execute("DELETE FROM encounters WHERE interaction = 1 AND NOT EXISTS (SELECT 1 FROM player_encounters WHERE encounter_id = encounters.id)", null, transaction);
+            this.Execute("DELETE FROM players WHERE id IN @player_ids", new { player_ids }, transaction);
 
             transaction.Commit();
             return true;

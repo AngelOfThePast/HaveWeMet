@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
-using System;
 using System.Threading.Tasks;
 
 namespace HaveWeMet;
@@ -25,10 +25,7 @@ public class PlayerDataService
 
     public Player? GetPlayer(int player_id) => ServiceContext.PlayerCacheService.GetPlayer(player_id);
 
-    public Player? GetPlayer(ulong content_id)
-    {
-        return content_id == 0 ? null : ServiceContext.PlayerCacheService.GetPlayer(content_id);
-    }
+    public Player? GetPlayer(ulong content_id) => ServiceContext.PlayerCacheService.GetPlayer(content_id);
 
     public Player? GetPlayer(uint entity_id) => ServiceContext.PlayerCacheService.GetPlayer(entity_id);
 
@@ -68,9 +65,15 @@ public class PlayerDataService
 
     #region Update
 
-    public void RefreshAllPlayers() => Task.Run(() => SafeAction.Run(ServiceContext.PlayerCacheService.LoadPlayers, "Failed to load the player list again."));
+    public void RefreshAllPlayers()
+    {
+        Task.Run(() => SafeAction.Run(ServiceContext.PlayerCacheService.LoadPlayers, "Failed to load the player list again."));
+    }
 
-    public void RecalculatePlayerRankings() => Task.Run(() => SafeAction.Run(ServiceContext.PlayerCacheService.Resort, "Failed to resort the player list."));
+    public void RecalculatePlayerRankings()
+    {
+        Task.Run(() => SafeAction.Run(ServiceContext.PlayerCacheService.Resort, "Failed to resort the player list."));
+    }
 
     public void UpdatePlayerNotes(int player_id, string notes)
     {
@@ -81,6 +84,18 @@ public class PlayerDataService
             RepositoryContext.PlayerRepository.UpdatePlayer(changedPlayer);
             ServiceContext.PlayerCacheService.UpdatePlayer(changedPlayer);
         }
+    }
+
+    public static void CountMeeting(Player met_player)
+    {
+        met_player.SeenCount += 1;
+        RepositoryContext.PlayerRepository.AddToCounts(met_player.Id, 1, 0);
+    }
+
+    public static void CountPasses(Player passed_player, int passes)
+    {
+        passed_player.OverworldSeenCount = Math.Max(0, passed_player.OverworldSeenCount + passes);
+        RepositoryContext.PlayerRepository.AddToCounts(passed_player.Id, 0, passes);
     }
 
     public void UpdatePlayer(Player changed_player)
@@ -96,14 +111,11 @@ public class PlayerDataService
 
     public void DeletePlayer(int player_id)
     {
-        PlayerHistoryService.DeleteCustomizeHistory(player_id);
-        PlayerHistoryService.DeleteNameWorldHistory(player_id);
-        PlayerGroupService.DeletePlayerGroupsByPlayerId(player_id);
-        RepositoryContext.PlayerConfigRepository.DeletePlayerConfigByPlayerId(player_id);
-        PlayerTagService.DeletePlayerTagsByPlayerId(player_id);
-        PlayerEncounterService.DeletePlayerEncountersByPlayer(player_id);
-        RepositoryContext.PlayerRepository.DeletePlayer(player_id);
-        ServiceContext.PlayerCacheService.RemovePlayer(player_id);
+        if (RepositoryContext.PlayerRepository.DeletePlayersWithRelations([player_id]))
+        {
+            RunGroups.Forget();
+            ServiceContext.PlayerCacheService.RemovePlayer(player_id);
+        }
     }
 
     public void ClearGroupFromPlayers(int group_id) => ServiceContext.PlayerCacheService.RemoveGroup(group_id);

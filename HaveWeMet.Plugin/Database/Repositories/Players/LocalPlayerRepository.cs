@@ -42,7 +42,7 @@ public class LocalPlayerRepository : RepositoryBase
             INSERT INTO local_players (content_id, name, world_id, customize, key, created, updated)
             VALUES (@content_id, @name, @world_id, @customize, @key, @created, @updated)
             RETURNING id;";
-        return this.Connection.ExecuteScalar<int>(sql, newCharacterDTO);
+        return this.ExecuteScalar<int>(sql, newCharacterDTO);
     }
 
     #endregion
@@ -61,7 +61,7 @@ public class LocalPlayerRepository : RepositoryBase
                 key = @key,
                 updated = @updated
             WHERE id = @id;";
-        this.Connection.Execute(sql, changedCharacterDTO);
+        this.Execute(sql, changedCharacterDTO);
     }
 
     #endregion
@@ -71,7 +71,7 @@ public class LocalPlayerRepository : RepositoryBase
     public void DeleteLocalPlayer(int local_player_id)
     {
         const string sql = "DELETE FROM local_players WHERE id = @id";
-        this.Connection.Execute(sql, new { id = local_player_id });
+        this.Execute(sql, new { id = local_player_id });
     }
 
     #endregion

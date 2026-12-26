@@ -38,8 +38,7 @@ public static class PanelText
     {
         LabelValue(label, value);
         var (min, max) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
-        var isHovered = ImGui.IsWindowHovered() &&
-                        ImGui.IsMouseHoveringRect(min, max);
+        var isHovered = ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(min, max);
         Gw.TooltipFor(isHovered, tooltip);
         if (isHovered)
         {

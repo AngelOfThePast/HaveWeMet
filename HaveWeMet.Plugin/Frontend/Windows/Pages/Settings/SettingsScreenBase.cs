@@ -32,7 +32,10 @@ public abstract class SettingsScreenBase : ScreenBase, IDisposable
         this.DebounceTimer = new Timer(this.AfterChangesSettle, null, this.DebounceDelay, Timeout.InfiniteTimeSpan);
     }
 
-    private void AfterChangesSettle(object? state) => SafeAction.Run(() => this.OnPlayerConfigChanged?.Invoke(), "Failed to apply changed player settings.");
+    private void AfterChangesSettle(object? state)
+    {
+        SafeAction.Run(() => this.OnPlayerConfigChanged?.Invoke(), "Failed to apply changed player settings.");
+    }
 
     #endregion
 }

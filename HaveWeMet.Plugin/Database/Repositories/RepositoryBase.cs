@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading;
 using AutoMapper;
 using Dapper;
 using FluentDapperLite.Repository;
@@ -10,6 +11,13 @@ namespace HaveWeMet;
 
 public abstract class RepositoryBase : BaseRepository
 {
+    #region Properties
+
+    // Every repository shares one connection, and SQLite can't have two saves open on it at once: they would undo each other, or never reach the file.
+    public static Lock SaveTurn { get; } = new();
+
+    #endregion
+
     #region Constructors
 
     protected RepositoryBase(IDbConnection connection, IMapper mapper) : base(connection, mapper) { }
@@ -58,7 +66,7 @@ public abstract class RepositoryBase : BaseRepository
     {
         try
         {
-            return this.Connection.ExecuteScalar<int>(sql, parameters);
+            return this.ExecuteScalar<int>(sql, parameters);
         }
         catch (Exception ex)
         {
@@ -75,7 +83,7 @@ public abstract class RepositoryBase : BaseRepository
     {
         try
         {
-            this.Connection.Execute(sql, parameters);
+            this.Execute(sql, parameters);
             return true;
         }
         catch (Exception ex)
@@ -92,6 +100,22 @@ public abstract class RepositoryBase : BaseRepository
     }
 
     protected new static void SetUpdateTimestamp(DTO changed_dto) => changed_dto.updated = Clock.Now;
+
+    protected int Execute(string sql, object? parameters = null, IDbTransaction? transaction = null)
+    {
+        lock (SaveTurn)
+        {
+            return this.Connection.Execute(sql, parameters, transaction);
+        }
+    }
+
+    protected T? ExecuteScalar<T>(string sql, object? parameters = null, IDbTransaction? transaction = null)
+    {
+        lock (SaveTurn)
+        {
+            return this.Connection.ExecuteScalar<T>(sql, parameters, transaction);
+        }
+    }
 
     #endregion
 }

@@ -68,7 +68,7 @@ public static class TreasureDungeonTracker
 
     private static void OnLogMessage(ILogMessage message)
     {
-        SafeAction.Run(() => FollowRun(message), "follow a treasure dungeon run");
+        SafeAction.Run(() => FollowRun(message), "Failed to follow a treasure dungeon run.");
     }
 
     private static void FollowRun(ILogMessage message)

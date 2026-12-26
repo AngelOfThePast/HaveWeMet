@@ -24,8 +24,12 @@ public class EncounterTallies
 
     public static void Add(Dictionary<uint, SeenTally> tallies, uint key, int count, long last_seen)
     {
-        var existing = tallies.GetValueOrDefault(key);
-        tallies[key] = new SeenTally(existing.Count + count, Math.Max(existing.LastSeen, last_seen));
+        // Meetings are counted in the background while the list reads these for its icons.
+        lock (tallies)
+        {
+            var existing = tallies.GetValueOrDefault(key);
+            tallies[key] = new SeenTally(existing.Count + count, Math.Max(existing.LastSeen, last_seen));
+        }
     }
 
     #endregion
@@ -34,20 +38,28 @@ public class EncounterTallies
 
     private static bool HasAny(Dictionary<uint, SeenTally> tallies)
     {
-        return tallies.Values.Any(t => t.Count > 0);
+        return Read(tallies).Any(t => t.Value.Count > 0);
+    }
+
+    private static List<KeyValuePair<uint, SeenTally>> Read(Dictionary<uint, SeenTally> tallies)
+    {
+        lock (tallies)
+        {
+            return tallies.ToList();
+        }
     }
 
     public static IEnumerable<uint> ByMostSeen(Dictionary<uint, SeenTally> tallies, IReadOnlyDictionary<uint, int> repeats)
     {
-        return tallies.OrderByDescending(t => t.Value.Count - repeats.GetValueOrDefault(t.Key))
-                      .ThenByDescending(t => t.Value.LastSeen)
-                      .Select(t => t.Key);
+        return Read(tallies).OrderByDescending(t => t.Value.Count - repeats.GetValueOrDefault(t.Key))
+                            .ThenByDescending(t => t.Value.LastSeen)
+                            .Select(t => t.Key);
     }
 
     public static IEnumerable<uint> ByMostRecent(Dictionary<uint, SeenTally> tallies)
     {
-        return tallies.OrderByDescending(t => t.Value.LastSeen)
-                      .Select(t => t.Key);
+        return Read(tallies).OrderByDescending(t => t.Value.LastSeen)
+                            .Select(t => t.Key);
     }
 
     #endregion

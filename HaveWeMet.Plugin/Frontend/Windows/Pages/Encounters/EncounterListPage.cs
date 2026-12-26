@@ -199,7 +199,7 @@ public class EncounterListPage : ListPageBase
         if (GlassMenu.Item(clicked_item.IsCleared ? Language.MarkAsNotCleared : Language.MarkAsCleared, clicked_item.IsCleared ? FontAwesomeIcon.Times : FontAwesomeIcon.Check))
         {
             SetCleared(clicked_item, !clicked_item.IsCleared);
-            this.Invalidate();
+            this.ShowChanges();
             if (this.IsSelected(clicked_item))
             {
                 this.Open(clicked_item);
@@ -312,7 +312,7 @@ public class EncounterListPage : ListPageBase
             }
         }
 
-        this.Invalidate();
+        this.ShowChanges();
     }
 
     private void DeleteEncounter(EncounterListItem item_to_delete)
@@ -324,7 +324,16 @@ public class EncounterListPage : ListPageBase
                 this.Presenter.HidePanel();
             }
 
-            this.Invalidate();
+            this.ShowChanges();
+        }
+    }
+
+    private void ShowChanges()
+    {
+        this.Invalidate();
+        if (this.Presenter.SelectedPlayer != null)
+        {
+            this.Presenter.RefreshSelectedPlayer(this.Presenter.SelectedPlayer.Id);
         }
     }
 

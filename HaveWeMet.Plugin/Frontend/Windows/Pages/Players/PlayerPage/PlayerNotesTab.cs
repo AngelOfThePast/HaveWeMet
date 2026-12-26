@@ -75,10 +75,8 @@ public class PlayerNotesTab : ScreenBase
     private static void DrawNotes(PlayerView player)
     {
         var notes = player.Notes;
-        ImGui.PushID("PlayerNotesText");
-        var isChanged = WrappingTextBox.Draw(ref notes, Language.NotesHint, MinNotesLines);
-        ImGui.PopID();
-        if (isChanged)
+        using var idScope = ImRaii.PushId("PlayerNotesText");
+        if (WrappingTextBox.Draw(ref notes, Language.NotesHint, MinNotesLines))
         {
             player.Notes = notes;
             ServiceContext.PlayerDataService.UpdatePlayerNotes(player.Id, notes);
@@ -347,7 +345,6 @@ public class PlayerNotesTab : ScreenBase
         {
             PlayerTagService.AssignTag(player.Id, tag_id);
             player.AssignedTags.Add(addedTag);
-            player.UnassignedTags.RemoveAll(t => t.Id == tag_id);
         }
     }
 
@@ -358,7 +355,6 @@ public class PlayerNotesTab : ScreenBase
         {
             PlayerTagService.UnassignTagFromPlayer(player.Id, tag_id);
             player.AssignedTags.Remove(removedTag);
-            player.UnassignedTags.Add(removedTag);
         }
     }
 
@@ -369,8 +365,7 @@ public class PlayerNotesTab : ScreenBase
     private IEnumerable<Tag> ShownTags(PlayerView player, bool is_hidden)
     {
         return player.AssignedTags.Select(t => ServiceContext.TagService.GetTagById(t.Id) ?? t)
-                                  .Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == is_hidden &&
-                                              this.MatchesTagSearch(t))
+                                  .Where(t => PlayerTagService.IsHidden(t, player.TagVisibilities) == is_hidden && this.MatchesTagSearch(t))
                                   .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase);
     }
 

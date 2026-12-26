@@ -70,8 +70,11 @@ public class SocialListRepository : RepositoryBase
         const string sql = @"
             INSERT INTO social_lists (content_id, list_type, data_center_id, list_number, page_count, add_players, sync_with_category, page_last_updated, created, updated)
             VALUES (@content_id, @list_type, @data_center_id, @list_number, @page_count, @add_players, @sync_with_category, @page_last_updated, @created, @updated) RETURNING id";
-        var newListId = this.Connection.ExecuteScalar<int>(sql, newListDTO);
-        this.ReplaceDefaultGroupIds(newListId, social_list.DefaultGroupIds);
+        using var turn = SaveTurn.EnterScope();
+        using var transaction = this.Connection.BeginTransaction();
+        var newListId = this.ExecuteScalar<int>(sql, newListDTO, transaction);
+        this.ReplaceDefaultGroupIds(newListId, social_list.DefaultGroupIds, transaction);
+        transaction.Commit();
         return newListId;
     }
 
@@ -93,8 +96,11 @@ public class SocialListRepository : RepositoryBase
                 page_last_updated = @page_last_updated,
                 updated = @updated
             WHERE id = @id;";
-        this.Connection.Execute(sql, changedListDTO);
-        this.ReplaceDefaultGroupIds(social_list.Id, social_list.DefaultGroupIds);
+        using var turn = SaveTurn.EnterScope();
+        using var transaction = this.Connection.BeginTransaction();
+        this.Execute(sql, changedListDTO, transaction);
+        this.ReplaceDefaultGroupIds(social_list.Id, social_list.DefaultGroupIds, transaction);
+        transaction.Commit();
     }
 
     #endregion
@@ -103,27 +109,26 @@ public class SocialListRepository : RepositoryBase
 
     public void DeleteSocialList(int social_list_id)
     {
-        this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @id", new { id = social_list_id });
-        this.Connection.Execute("DELETE FROM social_lists WHERE id = @id", new { id = social_list_id });
+        this.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @id; DELETE FROM social_lists WHERE id = @id;", new { id = social_list_id });
     }
 
     public void RemoveDefaultGroup(int group_id)
     {
         const string sql = "DELETE FROM social_list_default_groups WHERE category_id = @categoryId";
-        this.Connection.Execute(sql, new { categoryId = group_id });
+        this.Execute(sql, new { categoryId = group_id });
     }
 
     #endregion
 
     #region Helpers
 
-    private void ReplaceDefaultGroupIds(int social_list_id, IEnumerable<int> group_ids)
+    private void ReplaceDefaultGroupIds(int social_list_id, IEnumerable<int> group_ids, IDbTransaction transaction)
     {
-        this.Connection.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @socialListId", new { socialListId = social_list_id });
-        this.Connection.Execute(
+        this.Execute("DELETE FROM social_list_default_groups WHERE social_list_id = @socialListId", new { socialListId = social_list_id }, transaction);
+        this.Execute(
             "INSERT INTO social_list_default_groups (social_list_id, category_id) VALUES (@socialListId, @categoryId)",
             group_ids.Distinct()
-                     .Select(i => new { socialListId = social_list_id, categoryId = i }));
+                     .Select(i => new { socialListId = social_list_id, categoryId = i }), transaction);
     }
 
     #endregion

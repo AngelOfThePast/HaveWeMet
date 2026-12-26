@@ -194,14 +194,6 @@ public class EncounterEventRepository : RepositoryBase
         this.Run("UPDATE encounter_events SET your_deaths = COALESCE(your_deaths, 0) + 1 WHERE id = @id", new { id = event_id }, $"add your death to event {event_id}");
     }
 
-    public void UpdatePlayerId(int original_player_id, int new_player_id)
-    {
-        const string sql = @"
-            UPDATE OR IGNORE encounter_event_players SET player_id = @newPlayerId WHERE player_id = @originalPlayerId;
-            DELETE FROM encounter_event_players WHERE player_id = @originalPlayerId;";
-        this.Run(sql, new { originalPlayerId = original_player_id, newPlayerId = new_player_id }, $"move event players from {original_player_id} to {new_player_id}");
-    }
-
     #endregion
 
     #region Delete
@@ -209,11 +201,6 @@ public class EncounterEventRepository : RepositoryBase
     public void DeleteEvent(int event_id)
     {
         this.Run("DELETE FROM encounter_event_players WHERE event_id = @id; DELETE FROM encounter_events WHERE id = @id;", new { id = event_id }, $"delete event {event_id}");
-    }
-
-    public void DeleteByPlayerId(int player_id)
-    {
-        this.Run("DELETE FROM encounter_event_players WHERE player_id = @player_id", new { player_id }, $"delete event players for player {player_id}");
     }
 
     private static EncounterEvent ToEvent(EncounterEventDTO saved_encounter_event)

@@ -83,9 +83,7 @@ public static class Pill
         var isClicked = ImGui.InvisibleButton(control_id, pillSize);
         var isHovered = ImGui.IsItemHovered();
         var iconLeft = min.X + pillSize.X - height;
-        var isOverAction = action.HasValue &&
-                           isHovered &&
-                           ImGui.GetMousePos().X >= iconLeft;
+        var isOverAction = action.HasValue && isHovered && ImGui.GetMousePos().X >= iconLeft;
 
         DrawBody(min, pillSize, label, style, icon);
         if (action.HasValue)
@@ -94,8 +92,7 @@ public static class Pill
         }
 
         ShowTooltip(isHovered, isOverAction, action, label_tooltip);
-        return isClicked &&
-               isOverAction;
+        return isClicked && isOverAction;
     }
 
     private static void DrawAction(PillAction action, Vector2 center, float pill_height, Vector4 text_color, bool is_hovered)
@@ -191,17 +188,9 @@ public static class Pill
         return (Height / 2f) + (LeadingIconSize() / 2f) + pairedWidth + (LabelGapAfterIcon * scale);
     }
 
-    private static bool HasPairedIcon(TagIconChoice? icon, TagIconChoice? paired_icon)
-    {
-        return HasIcon(icon) &&
-               HasIcon(paired_icon);
-    }
+    private static bool HasPairedIcon(TagIconChoice? icon, TagIconChoice? paired_icon) => HasIcon(icon) && HasIcon(paired_icon);
 
-    private static bool HasIcon(TagIconChoice? icon)
-    {
-        return icon.HasValue &&
-               PickedIcon.Has(icon.Value.Type);
-    }
+    private static bool HasIcon(TagIconChoice? icon) => icon.HasValue && PickedIcon.Has(icon.Value.Type);
 
     private static float PairedIconShift()
     {

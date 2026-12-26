@@ -119,8 +119,7 @@ public class TagSettingsTab : SettingsScreenBase
         if (newTagName != null)
         {
             ServiceContext.TagService.CreateTag(newTagName);
-            var createdTag = ServiceContext.TagService.GetTagByName(newTagName);
-            this.EditPanel.Select(createdTag?.Id ?? 0);
+            this.EditPanel.Select(ServiceContext.TagService.GetTagByName(newTagName)?.Id ?? 0);
             this.NotifyConfigChanged();
         }
 

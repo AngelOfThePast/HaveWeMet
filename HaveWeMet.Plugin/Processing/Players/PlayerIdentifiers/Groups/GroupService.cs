@@ -163,8 +163,12 @@ public class GroupService : CacheServiceBase<Group>
                                                 .Concat(this.PlainGroupsByRank().Where(g => g.Id != group_id)));
     }
 
+    // The group is gone from every list first, so nobody can be added to it while it is being deleted.
     public void DeleteGroup(Group group_to_delete)
     {
+        this.Cache.TryRemove(group_to_delete.Id, out _);
+        this.BuildGroupFilters();
+        ServiceContext.ConfigService.GetConfig().ClearGroupIds(group_to_delete.Id);
         Task.Run(() => SafeAction.Run(() => this.DeleteGroupNow(group_to_delete), $"Failed to delete group {group_to_delete.Id}."));
     }
 
@@ -180,11 +184,9 @@ public class GroupService : CacheServiceBase<Group>
         PlayerConfigService.DeletePlayerConfigByGroupId(group_to_delete.Id);
         RepositoryContext.SocialListRepository.RemoveDefaultGroup(group_to_delete.Id);
         RepositoryContext.GroupRepository.DeleteGroup(group_to_delete.Id);
-        var config = ServiceContext.ConfigService.GetConfig();
-        config.ClearGroupIds(group_to_delete.Id);
         DutySettings.Prune();
-        ServiceContext.ConfigService.SaveConfig(config);
-        this.RefreshGroups();
+        ServiceContext.ConfigService.SaveConfig(ServiceContext.ConfigService.GetConfig());
+        this.BuildGroupFilters();
         ServiceContext.PlayerDataService.ClearGroupFromPlayers(group_to_delete.Id);
         ServiceContext.PlayerDataService.RecalculatePlayerRankings();
     }

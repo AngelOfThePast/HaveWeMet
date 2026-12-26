@@ -160,10 +160,18 @@ public static class FieldOpTests
         var laterId = (int)play.Number($"SELECT MAX(id) FROM encounters WHERE territory_type_id = {Anemos}");
         var earlierId = FieldOpVisits.EarlierVisit(laterId);
         play.Expect("found the earlier visit", true, earlierId != null);
+        RepositoryContext.EncounterRepository.SetNotes(earlierId!.Value, "good party");
+        RepositoryContext.EncounterRepository.SetNotes(laterId, "bad party");
+        RepositoryContext.EncounterRepository.SetRating(laterId, EncounterRating.Favorite);
+        PinnedRuns.Toggle(play.Known("Inside Fighter").Id, laterId);
         FieldOpVisits.RequestMerge(laterId, earlierId!.Value);
         play.See();
         play.Expect("visits", 1, play.Count($"encounters WHERE territory_type_id = {Anemos}"));
         play.Expect("fights in it", 2, play.Count($"encounter_events WHERE encounter_id = {earlierId}"));
+        var (rating, notes) = RepositoryContext.EncounterRepository.GetMemory(earlierId.Value);
+        play.Expect("notes of both", "good party\nbad party", notes);
+        play.Expect("rating", EncounterRating.Favorite, rating);
+        play.Expect("pinned to the one visit", true, PinnedRuns.IsPinned(play.Known("Inside Fighter").Id, earlierId.Value));
         play.ExpectTimesSeen("Inside Fighter", 1);
     }
 

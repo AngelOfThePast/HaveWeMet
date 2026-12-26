@@ -35,6 +35,8 @@ public static class RunGroups
 
     public static IReadOnlyDictionary<uint, int> DutyTypeRepeats(Player player) => Index.Get().TallyRepeats.DutyTypesOf(player);
 
+    public static void Forget() => Index.Invalidate();
+
     public static void Changed(int ended_run_id)
     {
         Index.Invalidate();

@@ -1411,24 +1411,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Combine Windows.
-        /// </summary>
-        internal static string CombineWindows {
-            get {
-                return ResourceManager.GetString("CombineWindows", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show the player list and details in one window instead of two..
-        /// </summary>
-        internal static string CombineWindowsHelp {
-            get {
-                return ResourceManager.GetString("CombineWindowsHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Completed.
         /// </summary>
         internal static string Completed {
@@ -1933,24 +1915,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Default Group.
-        /// </summary>
-        internal static string DefaultGroup {
-            get {
-                return ResourceManager.GetString("DefaultGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The group new players from this source are placed in..
-        /// </summary>
-        internal static string DefaultGroupHelp {
-            get {
-                return ResourceManager.GetString("DefaultGroupHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Default Groups.
         /// </summary>
         internal static string DefaultGroups {
@@ -2253,6 +2217,15 @@ namespace HaveWeMet {
         internal static string DeleteGroup {
             get {
                 return ResourceManager.GetString("DeleteGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the group {0}? Its players stay on your list..
+        /// </summary>
+        internal static string DeleteGroupQuestion {
+            get {
+                return ResourceManager.GetString("DeleteGroupQuestion", resourceCulture);
             }
         }
         
@@ -5524,15 +5497,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Name@World.
-        /// </summary>
-        internal static string NameWorld {
-            get {
-                return ResourceManager.GetString("NameWorld", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Never.
         /// </summary>
         internal static string Never {
@@ -5664,15 +5628,6 @@ namespace HaveWeMet {
         internal static string NoFloorSetsRecorded {
             get {
                 return ResourceManager.GetString("NoFloorSetsRecorded", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No history found..
-        /// </summary>
-        internal static string NoHistoryMessage {
-            get {
-                return ResourceManager.GetString("NoHistoryMessage", resourceCulture);
             }
         }
         
@@ -5956,15 +5911,6 @@ namespace HaveWeMet {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OK.
-        /// </summary>
-        internal static string OK {
-            get {
-                return ResourceManager.GetString("OK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Oldest first.
         /// </summary>
         internal static string OldestFirst {
@@ -6006,24 +5952,6 @@ namespace HaveWeMet {
         internal static string OnlyShowEnabledIconsHelp {
             get {
                 return ResourceManager.GetString("OnlyShowEnabledIconsHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Only Show Logged In.
-        /// </summary>
-        internal static string OnlyShowLoggedIn {
-            get {
-                return ResourceManager.GetString("OnlyShowLoggedIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Hides the window while you are not logged in to a character..
-        /// </summary>
-        internal static string OnlyShowLoggedInHelp {
-            get {
-                return ResourceManager.GetString("OnlyShowLoggedInHelp", resourceCulture);
             }
         }
         
@@ -6105,24 +6033,6 @@ namespace HaveWeMet {
         internal static string OpenVisitTooltip {
             get {
                 return ResourceManager.GetString("OpenVisitTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use CTRL + Enter For Newline.
-        /// </summary>
-        internal static string OptionCtrlNewline {
-            get {
-                return ResourceManager.GetString("OptionCtrlNewline", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to In notes, use CTRL + Enter to start a new line..
-        /// </summary>
-        internal static string OptionCtrlNewlineHelp {
-            get {
-                return ResourceManager.GetString("OptionCtrlNewlineHelp", resourceCulture);
             }
         }
         
@@ -7261,6 +7171,15 @@ namespace HaveWeMet {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Reset {0}? This removes their own settings, every tag and the groups you added them to..
+        /// </summary>
+        internal static string ResetPlayerQuestion {
+            get {
+                return ResourceManager.GetString("ResetPlayerQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Put the name, description, color and visibility back to the defaults..
         /// </summary>
         internal static string ResetTagTooltip {
@@ -7509,24 +7428,6 @@ namespace HaveWeMet {
         internal static string RunBackup {
             get {
                 return ResourceManager.GetString("RunBackup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Run Backup Before.
-        /// </summary>
-        internal static string RunBackupBeforeDataActions {
-            get {
-                return ResourceManager.GetString("RunBackupBeforeDataActions", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Make a backup before running a data action, so a mistake can be undone..
-        /// </summary>
-        internal static string RunBackupBeforeDataActionsHelp {
-            get {
-                return ResourceManager.GetString("RunBackupBeforeDataActionsHelp", resourceCulture);
             }
         }
         
@@ -8688,24 +8589,6 @@ namespace HaveWeMet {
         internal static string SyncedGroup {
             get {
                 return ResourceManager.GetString("SyncedGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sync with Dynamic Group.
-        /// </summary>
-        internal static string SyncWithGroup {
-            get {
-                return ResourceManager.GetString("SyncWithGroup", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Keep the players in this list in sync with a dynamic group..
-        /// </summary>
-        internal static string SyncWithGroupHelp {
-            get {
-                return ResourceManager.GetString("SyncWithGroupHelp", resourceCulture);
             }
         }
         

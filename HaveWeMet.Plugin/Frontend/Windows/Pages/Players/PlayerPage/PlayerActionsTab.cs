@@ -64,10 +64,7 @@ public class PlayerActionsTab : ScreenBase
 
         if (GlassControls.Button(Language.Reset, ButtonWidth))
         {
-            PlayerConfigService.RestorePlayerDefaults(player.Id);
-            PlayerGroupService.RemovePlayerAddedGroups(player.Id);
-            PlayerTagService.UnassignTagsFromPlayer(player.Id);
-            this.CloseThePlayer();
+            this.DeletePrompt.AskToConfirm(string.Format(Language.ResetPlayerQuestion, player.Name), Language.Reset, () => this.ResetPlayer(player.Id));
         }
 
         if (GlassControls.Button(Language.Delete, ButtonWidth))
@@ -84,6 +81,14 @@ public class PlayerActionsTab : ScreenBase
     #endregion
 
     #region Actions
+
+    private void ResetPlayer(int player_id)
+    {
+        PlayerConfigService.RestorePlayerDefaults(player_id);
+        PlayerGroupService.RemovePlayerAddedGroups(player_id);
+        PlayerTagService.UnassignTagsFromPlayer(player_id);
+        this.CloseThePlayer();
+    }
 
     private void DeletePlayer(int player_id)
     {

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
@@ -10,9 +11,17 @@ namespace HaveWeMet;
 
 public class BackupsTab : SettingsScreenBase
 {
+    #region Fields
+
+    private const long ReloadIntervalMs = 1000;
+    private const double BytesPerKilobyte = 1024;
+
+    #endregion
+
     #region Properties
 
     private List<Backup> Backups { get; set; } = [];
+    private long LoadedAt { get; set; }
     private ConfirmPrompt DeletePrompt { get; } = new("##BackupDeletePrompt");
     private bool HasDeleteFailed { get; set; }
     private bool HasBackupFailed { get; set; }
@@ -28,7 +37,11 @@ public class BackupsTab : SettingsScreenBase
 
     public override void Draw()
     {
-        this.Backups = BackupService.GetBackups();
+        if (Environment.TickCount64 - this.LoadedAt >= ReloadIntervalMs)
+        {
+            this.LoadBackups();
+        }
+
         using var child = ImRaii.Child("Backup");
         if (!child.Success)
         {
@@ -64,6 +77,7 @@ public class BackupsTab : SettingsScreenBase
         if (GlassControls.Button(Language.RunBackupCleanup))
         {
             ServiceContext.BackupService.AutoDeleteBackups();
+            this.LoadBackups();
         }
 
         this.DeletePrompt.Draw();
@@ -120,23 +134,42 @@ public class BackupsTab : SettingsScreenBase
     private static string FormatFileSize(long byte_count)
     {
         string[] sizes = [Language.Byte, Language.Kilobyte, Language.Megabyte, Language.Gigabyte, Language.Terabyte];
+        var size = (double)byte_count;
         var order = 0;
-        while (byte_count >= 1024 && order < sizes.Length - 1)
+        while (size >= BytesPerKilobyte && order < sizes.Length - 1)
         {
             order++;
-            byte_count /= 1024;
+            size /= BytesPerKilobyte;
         }
 
-        return $"{byte_count:0.##} {sizes[order]}";
+        return $"{size:0.##} {sizes[order]}";
     }
 
     #endregion
 
     #region Actions
 
-    private void RunBackup() => this.HasBackupFailed = !SafeAction.Run(() => ServiceContext.BackupService.RunBackup(BackupType.Manual), "Failed to back up the database.");
+    private void RunBackup()
+    {
+        this.HasBackupFailed = !SafeAction.Run(() => ServiceContext.BackupService.RunBackup(BackupType.Manual), "Failed to back up the database.");
+        this.LoadBackups();
+    }
 
-    private void Delete(Backup chosen_backup) => this.HasDeleteFailed = !ServiceContext.BackupService.DeleteBackup(chosen_backup);
+    private void Delete(Backup chosen_backup)
+    {
+        this.HasDeleteFailed = !ServiceContext.BackupService.DeleteBackup(chosen_backup);
+        this.LoadBackups();
+    }
+
+    #endregion
+
+    #region Loading
+
+    private void LoadBackups()
+    {
+        this.Backups = BackupService.GetBackups();
+        this.LoadedAt = Environment.TickCount64;
+    }
 
     #endregion
 }

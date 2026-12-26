@@ -23,7 +23,7 @@ public static class HuntShoutWatcher
 
     private static HashSet<XivChatType> TyftChats { get; } = [XivChatType.Shout, XivChatType.Yell, XivChatType.Say, XivChatType.Party, XivChatType.CrossParty, XivChatType.Alliance];
     private static List<HuntShout> Shouts { get; } = [];
-    private static object Lock { get; } = new();
+    private static Lock ShoutsLock { get; } = new();
 
     #endregion
 
@@ -37,7 +37,7 @@ public static class HuntShoutWatcher
 
     public static void Restore(HuntShoutsState state)
     {
-        lock (Lock)
+        lock (ShoutsLock)
         {
             Shouts.InsertRange(0, state.Shouts);
         }
@@ -69,7 +69,7 @@ public static class HuntShoutWatcher
 
     private static void OnChat(IChatMessage message)
     {
-        SafeAction.Run(() => NoteShout(message), "record a hunt shout");
+        SafeAction.Run(() => NoteShout(message), "Failed to record a hunt shout.");
     }
 
     private static void NoteShout(IChatMessage message)
@@ -92,7 +92,7 @@ public static class HuntShoutWatcher
         }
 
         var now = Clock.Now;
-        lock (Lock)
+        lock (ShoutsLock)
         {
             Shouts.Add(new HuntShout(now, sender?.PlayerName ?? string.Empty, sender?.World.RowId ?? 0, hasMapLink, saysTyft));
             Shouts.RemoveAll(s => s.At < now - KeptMilliseconds);
@@ -105,7 +105,7 @@ public static class HuntShoutWatcher
 
     public static HuntShoutsState ToState()
     {
-        lock (Lock)
+        lock (ShoutsLock)
         {
             return new HuntShoutsState(Shouts.ToList(), Interlocked.Read(ref LastSsSpawnAt));
         }
@@ -115,7 +115,7 @@ public static class HuntShoutWatcher
 
     public static int TyftsSince(long since)
     {
-        lock (Lock)
+        lock (ShoutsLock)
         {
             return Shouts.Count(s => s.SaysTyft && s.At >= since);
         }
@@ -123,7 +123,7 @@ public static class HuntShoutWatcher
 
     public static List<Shouter> MapLinkShoutersSince(long since)
     {
-        lock (Lock)
+        lock (ShoutsLock)
         {
             return Shouts.Where(s => s.HasMapLink && s.At >= since)
                          .GroupBy(s => (s.Name, s.WorldId))

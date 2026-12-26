@@ -70,7 +70,10 @@ public class DutyPage : EncounterPageBase
 
     #region Layout
 
-    protected override RightPiece? PieceBesideSummary() => this.ResultPiece() ?? (this.IsInRunGroup || this.IsTreasureDungeon ? null : this.PartyFinderPiece());
+    protected override RightPiece? PieceBesideSummary()
+    {
+        return this.ResultPiece() ?? (this.IsInRunGroup || this.IsTreasureDungeon ? null : this.PartyFinderPiece());
+    }
 
     protected virtual RightPiece? ResultPiece() => TreasureTiles.Piece(this.OpenedEncounter.TerritoryTypeId, this.Summons);
 

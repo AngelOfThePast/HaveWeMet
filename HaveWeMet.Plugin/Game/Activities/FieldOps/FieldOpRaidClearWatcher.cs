@@ -46,12 +46,12 @@ public static class FieldOpRaidClearWatcher
 
     private static void OnLogMessage(ILogMessage message)
     {
-        SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
+        SafeAction.Run(() => CheckForClear(message), "Failed to check a field op raid clear.");
     }
 
     private static void OnChat(IChatMessage message)
     {
-        SafeAction.Run(() => CheckForClear(message), "check a field op raid clear");
+        SafeAction.Run(() => CheckForClear(message), "Failed to check a field op raid clear.");
     }
 
     private static void CheckForClear(ILogMessage message)

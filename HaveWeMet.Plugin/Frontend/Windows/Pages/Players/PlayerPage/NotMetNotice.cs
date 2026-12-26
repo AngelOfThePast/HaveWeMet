@@ -70,8 +70,7 @@ public static class NotMetNotice
             return Language.Pvp;
         }
 
-        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) &&
-               foundTerritory.LocationType == LocationType.Overworld
+        return Sheets.TerritoryLookup.TryGetValue(territory_id, out var foundTerritory) && foundTerritory.LocationType == LocationType.Overworld
             ? Language.Overworld
             : Language.Duties;
     }
